@@ -1,0 +1,438 @@
+<https://server1.example/accounts/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://server1.example/video-channels/interviews> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Group> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#category> _:c14n28 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#datePublished> "2026-06-24T22:00:00.000Z" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#embedUrl> "https://server1.example/videos/embed/e6TjfMBXc5jAsLs1co4zHh" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#hasParts> "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/chapters" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#inLanguage> _:c14n16 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#isLiveBroadcast> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#license> _:c14n32 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://schema.org#subtitleLanguage> _:c14n31 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Video> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#aspectRatio> "1.7778E0"^^<http://schema.org#Float> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#commentsPolicy> "1"^^<http://schema.org#Number> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#downloadEnabled> "true"^^<http://schema.org#Boolean> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#downloads> "240"^^<http://schema.org#Number> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#playerSettings> "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/player-settings" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#state> "1"^^<http://schema.org#Number> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#uuid> "6a19252f-e799-404f-913f-1014c3a52fb6"^^<http://schema.org#identifier> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#views> "203"^^<http://schema.org#Number> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://joinpeertube.org/ns#waitTranscoding> "false"^^<http://schema.org#Boolean> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server1.example/accounts/alice> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server1.example/video-channels/interviews> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#audience> <https://server1.example/video-channels/interviews> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/accounts/alice/followers> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#comments> <https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/comments> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#content> "Example text" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#dislikes> <https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/dislikes> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#duration> "PT3361S"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#icon> _:c14n11 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#icon> _:c14n26 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#icon> _:c14n3 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#icon> _:c14n35 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#icon> _:c14n7 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#likes> <https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/likes> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#mediaType> "text/markdown" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#preview> _:c14n18 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#published> "2026-06-27T15:16:38.488Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#sensitive> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#shares> <https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/announces> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#to> <https://server1.example/video-channels/interviews> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#updated> "2026-10-04T13:06:42.007Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n10 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n13 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n22 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n24 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n30 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n38 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n42 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n8 .
+<https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> <https://www.w3.org/ns/activitystreams#url> _:c14n9 .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n0 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#height> "360"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/b839ecfb-b70e-4816-949f-782169b9c451-360-hls.torrent> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#width> "640"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n1 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/video-captions/ad61dbdf-0d2a-48ce-abdf-5fc8bdb31fb0-fr.vtt> .
+_:c14n1 <https://www.w3.org/ns/activitystreams#mediaType> "text/vtt" .
+_:c14n10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n10 <https://www.w3.org/ns/activitystreams#href> <wss://server1.example:443/tracker/socket> .
+_:c14n10 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n10 <https://www.w3.org/ns/activitystreams#rel> "tracker" .
+_:c14n10 <https://www.w3.org/ns/activitystreams#rel> "websocket" .
+_:c14n11 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n11 <https://www.w3.org/ns/activitystreams#height> "480"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n11 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n11 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/lazy-static/thumbnails/a3e82bc2-90cc-4261-b0ef-fb2d1116cc39.jpg> .
+_:c14n11 <https://www.w3.org/ns/activitystreams#width> "850"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n12 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n12 <https://www.w3.org/ns/activitystreams#height> "720"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n12 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641121> .
+_:c14n12 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n12 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n12 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n12 <https://www.w3.org/ns/activitystreams#width> "1280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n13 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n13 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6> .
+_:c14n13 <https://www.w3.org/ns/activitystreams#mediaType> "text/html" .
+_:c14n14 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n14 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n14 <https://www.w3.org/ns/activitystreams#height> "240"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n14 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641120> .
+_:c14n14 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n14 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n14 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n14 <https://www.w3.org/ns/activitystreams#width> "426"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n15 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n15 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n15 <https://www.w3.org/ns/activitystreams#height> "480"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n15 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/8351394d-671a-4ac2-a907-f09ab669e378-480-hls.torrent> .
+_:c14n15 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n15 <https://www.w3.org/ns/activitystreams#width> "854"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n16 <http://schema.org#identifier> "fr" .
+_:c14n16 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n17 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n17 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n17 <https://www.w3.org/ns/activitystreams#height> "720"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n17 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/ae1b5c4d-27c5-4e07-8c6b-61fa825ef9fa-720-hls.torrent> .
+_:c14n17 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n17 <https://www.w3.org/ns/activitystreams#width> "1280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n18 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n18 <https://www.w3.org/ns/activitystreams#rel> "storyboard" .
+_:c14n18 <https://www.w3.org/ns/activitystreams#url> _:c14n2 .
+_:c14n19 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n19 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n19 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n19 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641117> .
+_:c14n19 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n19 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n19 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n19 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n2 <https://joinpeertube.org/ns#tileDuration> "PT28S"^^<http://schema.org#Number> .
+_:c14n2 <https://joinpeertube.org/ns#tileHeight> "108"^^<http://schema.org#Number> .
+_:c14n2 <https://joinpeertube.org/ns#tileWidth> "192"^^<http://schema.org#Number> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#height> "1188"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/storyboards/25e5cdf9-a5ca-4373-b53c-dbb85f6f71fe.jpg> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n2 <https://www.w3.org/ns/activitystreams#width> "2112"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n20 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n20 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n20 <https://www.w3.org/ns/activitystreams#height> "240"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n20 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/25c032d6-2964-434f-a67a-59b1e8024128-240-hls.torrent> .
+_:c14n20 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n20 <https://www.w3.org/ns/activitystreams#width> "426"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n21 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n21 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n21 <https://www.w3.org/ns/activitystreams#height> "360"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n21 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641118> .
+_:c14n21 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n21 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n21 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n21 <https://www.w3.org/ns/activitystreams#width> "640"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n22 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n22 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n22 <https://joinpeertube.org/ns#size> "46637205"^^<http://schema.org#Number> .
+_:c14n22 <https://www.w3.org/ns/activitystreams#attachment> _:c14n57 .
+_:c14n22 <https://www.w3.org/ns/activitystreams#attachment> _:c14n58 .
+_:c14n22 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n22 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/web-videos/70d78e59-d3be-424a-ac67-13e78f3f3a88-0.mp4> .
+_:c14n22 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n22 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n23 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n23 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n23 <https://www.w3.org/ns/activitystreams#height> "480"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n23 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641119> .
+_:c14n23 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n23 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n23 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n23 <https://www.w3.org/ns/activitystreams#width> "854"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n24 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n24 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/tracker/announce> .
+_:c14n24 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n24 <https://www.w3.org/ns/activitystreams#rel> "http" .
+_:c14n24 <https://www.w3.org/ns/activitystreams#rel> "tracker" .
+_:c14n25 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n25 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/19720aa0-d6f9-40a5-980e-6bf56157734b-segments-sha256.json> .
+_:c14n25 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n25 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n26 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n26 <https://www.w3.org/ns/activitystreams#height> "157"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n26 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n26 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/lazy-static/thumbnails/8880a223-65da-4991-a58f-5fd2ae6e82ef.jpg> .
+_:c14n26 <https://www.w3.org/ns/activitystreams#width> "280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n27 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n27 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n27 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n27 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/f70531d7-20a5-4b6b-869b-8e5628c88f85-0-hls.torrent> .
+_:c14n27 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n27 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n28 <http://schema.org#identifier> "15" .
+_:c14n28 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n29 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n29 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n29 <https://www.w3.org/ns/activitystreams#height> "1080"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n29 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641115> .
+_:c14n29 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n29 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n29 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n29 <https://www.w3.org/ns/activitystreams#width> "1920"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#height> "720"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n3 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/lazy-static/thumbnails/0a4dbef9-6455-4952-8af1-d4d7b0fdb031.jpg> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#width> "1280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n30 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n30 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n30 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n30 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/e350ed67-010a-4ca4-a0d3-29f058c1b71a-0.torrent> .
+_:c14n30 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n30 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n31 <http://schema.org#identifier> "fr" .
+_:c14n31 <https://joinpeertube.org/ns#automaticallyGenerated> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+_:c14n31 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n31 <https://www.w3.org/ns/activitystreams#url> _:c14n1 .
+_:c14n31 <https://www.w3.org/ns/activitystreams#url> _:c14n46 .
+_:c14n32 <http://schema.org#identifier> "2" .
+_:c14n32 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n33 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n33 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n33 <https://joinpeertube.org/ns#size> "595014015"^^<http://schema.org#Number> .
+_:c14n33 <https://www.w3.org/ns/activitystreams#attachment> _:c14n67 .
+_:c14n33 <https://www.w3.org/ns/activitystreams#attachment> _:c14n68 .
+_:c14n33 <https://www.w3.org/ns/activitystreams#attachment> _:c14n69 .
+_:c14n33 <https://www.w3.org/ns/activitystreams#height> "720"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n33 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/9292241e-6fc2-4119-892a-8c969ad8cadc-720-fragmented.mp4> .
+_:c14n33 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n33 <https://www.w3.org/ns/activitystreams#width> "1280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n34 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n34 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n34 <https://www.w3.org/ns/activitystreams#height> "720"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n34 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fae1b5c4d-27c5-4e07-8c6b-61fa825ef9fa-720-hls.torrent&xt=urn:btih:17f35fc378ec7597a4d740c6508500150e229a4f&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F9292241e-6fc2-4119-892a-8c969ad8cadc-720-fragmented.mp4> .
+_:c14n34 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n34 <https://www.w3.org/ns/activitystreams#width> "1280"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n35 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n35 <https://www.w3.org/ns/activitystreams#height> "1400"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n35 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n35 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/lazy-static/thumbnails/00b8c46c-b116-43b8-8aa1-a160796eedda.jpg> .
+_:c14n35 <https://www.w3.org/ns/activitystreams#width> "1400"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n36 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n36 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n36 <https://www.w3.org/ns/activitystreams#height> "480"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n36 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F8351394d-671a-4ac2-a907-f09ab669e378-480-hls.torrent&xt=urn:btih:2dbda8f1e09bcd1d3552a8616dcf30b96baf27c0&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fb42979ed-bd2c-4e27-a6b3-9dd5ef54240e-480-fragmented.mp4> .
+_:c14n36 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n36 <https://www.w3.org/ns/activitystreams#width> "854"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n37 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n37 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n37 <https://www.w3.org/ns/activitystreams#height> "1080"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n37 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F8dc92fca-418b-4e51-a83e-e4d8bf5d7d64-1080-hls.torrent&xt=urn:btih:934f8b39b272f5323bf851bc75cc78fc2703d3bb&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F2f3620d2-ccd9-4e38-af0d-0d677636c5ac-1080-fragmented.mp4> .
+_:c14n37 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n37 <https://www.w3.org/ns/activitystreams#width> "1920"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n38 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n38 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n38 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n38 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fe350ed67-010a-4ca4-a0d3-29f058c1b71a-0.torrent&xt=urn:btih:08eb4b58cb188096b9283e2a61e9d1a4fb568d8e&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fweb-videos%2F70d78e59-d3be-424a-ac67-13e78f3f3a88-0.mp4> .
+_:c14n38 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n38 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n39 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n39 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n39 <https://www.w3.org/ns/activitystreams#height> "360"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n39 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fb839ecfb-b70e-4816-949f-782169b9c451-360-hls.torrent&xt=urn:btih:5126def72de2e36add922750c6c8410c58565ccf&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fd422a734-672b-4b27-81e3-f392c117ae13-360-fragmented.mp4> .
+_:c14n39 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n39 <https://www.w3.org/ns/activitystreams#width> "640"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n4 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n4 <https://www.w3.org/ns/activitystreams#height> "1080"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n4 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/lazy-static/torrents/8dc92fca-418b-4e51-a83e-e4d8bf5d7d64-1080-hls.torrent> .
+_:c14n4 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent" .
+_:c14n4 <https://www.w3.org/ns/activitystreams#width> "1920"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n40 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n40 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n40 <https://joinpeertube.org/ns#size> "1056906000"^^<http://schema.org#Number> .
+_:c14n40 <https://www.w3.org/ns/activitystreams#attachment> _:c14n70 .
+_:c14n40 <https://www.w3.org/ns/activitystreams#attachment> _:c14n71 .
+_:c14n40 <https://www.w3.org/ns/activitystreams#attachment> _:c14n72 .
+_:c14n40 <https://www.w3.org/ns/activitystreams#height> "1080"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n40 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/2f3620d2-ccd9-4e38-af0d-0d677636c5ac-1080-fragmented.mp4> .
+_:c14n40 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n40 <https://www.w3.org/ns/activitystreams#width> "1920"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n41 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n41 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n41 <https://joinpeertube.org/ns#size> "55021664"^^<http://schema.org#Number> .
+_:c14n41 <https://www.w3.org/ns/activitystreams#attachment> _:c14n62 .
+_:c14n41 <https://www.w3.org/ns/activitystreams#attachment> _:c14n63 .
+_:c14n41 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n41 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d91086b2-7f6f-433f-a8f0-f1e1ea5798bc-0-fragmented.mp4> .
+_:c14n41 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n41 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n42 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n42 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n42 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n42 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641116> .
+_:c14n42 <https://www.w3.org/ns/activitystreams#mediaType> "application/json" .
+_:c14n42 <https://www.w3.org/ns/activitystreams#rel> "metadata" .
+_:c14n42 <https://www.w3.org/ns/activitystreams#rel> "video/mp4" .
+_:c14n42 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n43 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n43 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n43 <https://joinpeertube.org/ns#size> "170226012"^^<http://schema.org#Number> .
+_:c14n43 <https://www.w3.org/ns/activitystreams#attachment> _:c14n64 .
+_:c14n43 <https://www.w3.org/ns/activitystreams#attachment> _:c14n65 .
+_:c14n43 <https://www.w3.org/ns/activitystreams#attachment> _:c14n66 .
+_:c14n43 <https://www.w3.org/ns/activitystreams#height> "240"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n43 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/2f9bbc0e-c06d-4e8a-bb10-e62c71f29475-240-fragmented.mp4> .
+_:c14n43 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n43 <https://www.w3.org/ns/activitystreams#width> "426"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n44 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n44 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n44 <https://joinpeertube.org/ns#size> "361397025"^^<http://schema.org#Number> .
+_:c14n44 <https://www.w3.org/ns/activitystreams#attachment> _:c14n54 .
+_:c14n44 <https://www.w3.org/ns/activitystreams#attachment> _:c14n55 .
+_:c14n44 <https://www.w3.org/ns/activitystreams#attachment> _:c14n56 .
+_:c14n44 <https://www.w3.org/ns/activitystreams#height> "480"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n44 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/b42979ed-bd2c-4e27-a6b3-9dd5ef54240e-480-fragmented.mp4> .
+_:c14n44 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n44 <https://www.w3.org/ns/activitystreams#width> "854"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n45 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n45 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n45 <https://www.w3.org/ns/activitystreams#height> "240"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n45 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F25c032d6-2964-434f-a67a-59b1e8024128-240-hls.torrent&xt=urn:btih:a63690e23be5644644b0e2cb267c811c0ff751bc&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F2f9bbc0e-c06d-4e8a-bb10-e62c71f29475-240-fragmented.mp4> .
+_:c14n45 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n45 <https://www.w3.org/ns/activitystreams#width> "426"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n46 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n46 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/ad61dbdf-0d2a-48ce-abdf-5fc8bdb31fb0-fr.m3u8> .
+_:c14n46 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-mpegURL" .
+_:c14n47 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n47 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n48 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n48 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n49 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n49 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n5 <https://joinpeertube.org/ns#fps> "24"^^<http://schema.org#Number> .
+_:c14n5 <https://joinpeertube.org/ns#size> "263184412"^^<http://schema.org#Number> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#attachment> _:c14n59 .
+_:c14n5 <https://www.w3.org/ns/activitystreams#attachment> _:c14n60 .
+_:c14n5 <https://www.w3.org/ns/activitystreams#attachment> _:c14n61 .
+_:c14n5 <https://www.w3.org/ns/activitystreams#height> "360"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d422a734-672b-4b27-81e3-f392c117ae13-360-fragmented.mp4> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#mediaType> "video/mp4" .
+_:c14n5 <https://www.w3.org/ns/activitystreams#width> "640"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n50 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n50 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n51 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n51 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n52 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n52 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n53 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://joinpeertube.org/ns#Infohash> .
+_:c14n53 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n54 <http://schema.org#value> "Example text" .
+_:c14n54 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n54 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n55 <http://schema.org#value> "Example text" .
+_:c14n55 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n55 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n56 <http://schema.org#value> "Example text" .
+_:c14n56 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n56 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n57 <http://schema.org#value> "Example text" .
+_:c14n57 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n57 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n58 <http://schema.org#value> "Example text" .
+_:c14n58 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n58 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n59 <http://schema.org#value> "Example text" .
+_:c14n59 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n59 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n6 <https://joinpeertube.org/ns#fps> "0"^^<http://schema.org#Number> .
+_:c14n6 <https://www.w3.org/ns/activitystreams#height> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n6 <https://www.w3.org/ns/activitystreams#href> <magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Ff70531d7-20a5-4b6b-869b-8e5628c88f85-0-hls.torrent&xt=urn:btih:dfe1bdd544fe0db34b0806b0368be818d83fb351&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fd91086b2-7f6f-433f-a8f0-f1e1ea5798bc-0-fragmented.mp4> .
+_:c14n6 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-bittorrent;x-scheme-handler/magnet" .
+_:c14n6 <https://www.w3.org/ns/activitystreams#width> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n60 <http://schema.org#value> "Example text" .
+_:c14n60 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n60 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n61 <http://schema.org#value> "Example text" .
+_:c14n61 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n61 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n62 <http://schema.org#value> "Example text" .
+_:c14n62 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n62 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n63 <http://schema.org#value> "Example text" .
+_:c14n63 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n63 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n64 <http://schema.org#value> "Example text" .
+_:c14n64 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n64 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n65 <http://schema.org#value> "Example text" .
+_:c14n65 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n65 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n66 <http://schema.org#value> "Example text" .
+_:c14n66 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n66 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n67 <http://schema.org#value> "Example text" .
+_:c14n67 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n67 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n68 <http://schema.org#value> "Example text" .
+_:c14n68 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n68 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n69 <http://schema.org#value> "Example text" .
+_:c14n69 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n69 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n7 <https://www.w3.org/ns/activitystreams#height> "1080"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n7 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n7 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/lazy-static/thumbnails/23511893-0ed4-4bc3-a407-d110eaa86926.jpg> .
+_:c14n7 <https://www.w3.org/ns/activitystreams#width> "1920"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n70 <http://schema.org#value> "Example text" .
+_:c14n70 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n70 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n71 <http://schema.org#value> "Example text" .
+_:c14n71 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n71 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n72 <http://schema.org#value> "Example text" .
+_:c14n72 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n72 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n8 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/w/e6TjfMBXc5jAsLs1co4zHh> .
+_:c14n8 <https://www.w3.org/ns/activitystreams#mediaType> "text/html" .
+_:c14n9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n9 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d3044d30-be6f-4b4a-a9ac-2815eb6a46ea-master.m3u8> .
+_:c14n9 <https://www.w3.org/ns/activitystreams#mediaType> "application/x-mpegURL" .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n0 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n12 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n14 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n15 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n17 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n19 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n20 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n21 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n23 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n25 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n27 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n29 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n33 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n34 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n36 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n37 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n39 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n4 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n40 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n41 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n43 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n44 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n45 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n47 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n48 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n49 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n5 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n50 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n51 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n52 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n53 .
+_:c14n9 <https://www.w3.org/ns/activitystreams#tag> _:c14n6 .

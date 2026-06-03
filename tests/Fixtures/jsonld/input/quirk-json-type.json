@@ -1,0 +1,24 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "pt": "https://joinpeertube.org/ns#",
+            "sc": "http://schema.org/",
+            "uuid": "sc:identifier",
+            "isLiveBroadcast": "sc:isLiveBroadcast",
+            "playlistSegmentHashes": {
+                "@type": "@json",
+                "@id": "pt:playlistSegmentHashes"
+            }
+        }
+    ],
+    "id": "https://video.example/videos/watch/0b6c1b1c-1d4b-4f5e-9a5d-1f0f9e4f6a10",
+    "type": "Video",
+    "name": "A video",
+    "uuid": "0b6c1b1c-1d4b-4f5e-9a5d-1f0f9e4f6a10",
+    "isLiveBroadcast": false,
+    "playlistSegmentHashes": {"segment-1.ts": "abc", "segment-2.ts": "def"},
+    "attributedTo": "https://video.example/accounts/alice",
+    "to": ["https://www.w3.org/ns/activitystreams#Public"]
+}

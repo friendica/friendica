@@ -1,0 +1,104 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        {
+            "ostatus": "http://ostatus.org#",
+            "atomUri": "ostatus:atomUri",
+            "inReplyToAtomUri": "ostatus:inReplyToAtomUri",
+            "conversation": "ostatus:conversation",
+            "sensitive": "as:sensitive",
+            "toot": "http://joinmastodon.org/ns#",
+            "votersCount": "toot:votersCount",
+            "quote": {
+                "@id": "https://w3id.org/fep/044f#quote",
+                "@type": "@id"
+            },
+            "quoteUri": "http://fedibird.com/ns#quoteUri",
+            "_misskey_quote": "https://misskey-hub.net/ns#_misskey_quote",
+            "quoteAuthorization": {
+                "@id": "https://w3id.org/fep/044f#quoteAuthorization",
+                "@type": "@id"
+            },
+            "gts": "https://gotosocial.org/ns#",
+            "interactionPolicy": {
+                "@id": "gts:interactionPolicy",
+                "@type": "@id"
+            },
+            "canFeature": {
+                "@id": "https://w3id.org/fep/7aa9#canFeature",
+                "@type": "@id"
+            },
+            "canQuote": {
+                "@id": "gts:canQuote",
+                "@type": "@id"
+            },
+            "automaticApproval": {
+                "@id": "gts:automaticApproval",
+                "@type": "@id"
+            },
+            "manualApproval": {
+                "@id": "gts:manualApproval",
+                "@type": "@id"
+            }
+        },
+        "https://w3id.org/security/v1"
+    ],
+    "id": "https://server1.example/users/alice/statuses/117383778193520657",
+    "type": "Note",
+    "summary": null,
+    "inReplyTo": "https://server2.example/users/bob/statuses/117383739288087655",
+    "published": "2026-10-04T17:18:30Z",
+    "url": "https://server1.example/@alice/117383778193520657",
+    "attributedTo": "https://server1.example/users/alice",
+    "to": [
+        "https://server1.example/users/alice/followers"
+    ],
+    "cc": [
+        "https://www.w3.org/ns/activitystreams#Public",
+        "https://server2.example/users/bob"
+    ],
+    "sensitive": false,
+    "atomUri": "https://server1.example/users/alice/statuses/117383778193520657",
+    "inReplyToAtomUri": "https://server2.example/users/bob/statuses/117383739288087655",
+    "conversation": "https://server1.example/contexts/1-117383656684365550",
+    "context": "https://server1.example/contexts/1-117383656684365550",
+    "content": "<p>Example text</p>",
+    "contentMap": {
+        "en": "<p>Example text</p>"
+    },
+    "interactionPolicy": {
+        "canQuote": {
+            "automaticApproval": [
+                "https://www.w3.org/ns/activitystreams#Public"
+            ]
+        }
+    },
+    "attachment": [],
+    "tag": [
+        {
+            "type": "Mention",
+            "href": "https://server2.example/users/bob",
+            "name": "@bob@server2.example"
+        }
+    ],
+    "replies": {
+        "id": "https://server1.example/users/alice/statuses/117383778193520657/replies",
+        "type": "Collection",
+        "first": {
+            "type": "CollectionPage",
+            "next": "https://server1.example/users/alice/statuses/117383778193520657/replies?only_other_accounts=true&page=true",
+            "partOf": "https://server1.example/users/alice/statuses/117383778193520657/replies",
+            "items": []
+        }
+    },
+    "likes": {
+        "id": "https://server1.example/users/alice/statuses/117383778193520657/likes",
+        "type": "Collection",
+        "totalItems": 0
+    },
+    "shares": {
+        "id": "https://server1.example/users/alice/statuses/117383778193520657/shares",
+        "type": "Collection",
+        "totalItems": 0
+    }
+}

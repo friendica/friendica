@@ -1,0 +1,44 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        {
+            "Hashtag": "as:Hashtag"
+        },
+        "https://w3id.org/security/v1"
+    ],
+    "id": "https://server1.example/user/alice/status/12695535",
+    "type": "Note",
+    "published": "2026-10-04T15:36:55.672958+00:00",
+    "attributedTo": "https://server1.example/user/alice",
+    "content": "<p>Example text</p>",
+    "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+    ],
+    "cc": [
+        "https://server1.example/user/alice/followers",
+        "https://server1.example/user/bob"
+    ],
+    "replies": {
+        "id": "https://server1.example/user/alice/status/12695535/replies",
+        "type": "OrderedCollection",
+        "totalItems": 0,
+        "first": "https://server1.example/user/alice/status/12695535/replies?page=1",
+        "last": "https://server1.example/user/alice/status/12695535/replies?page=1",
+        "@context": [
+            "https://www.w3.org/ns/activitystreams",
+            {
+                "Hashtag": "as:Hashtag"
+            }
+        ]
+    },
+    "inReplyTo": "https://server1.example/user/bob/status/12695509",
+    "tag": [
+        {
+            "type": "Mention",
+            "href": "https://server1.example/user/bob",
+            "name": "@bob@server1.example"
+        }
+    ],
+    "attachment": [],
+    "sensitive": false
+}

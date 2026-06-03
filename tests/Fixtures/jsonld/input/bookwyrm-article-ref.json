@@ -1,0 +1,51 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        {
+            "Hashtag": "as:Hashtag"
+        },
+        "https://w3id.org/security/v1"
+    ],
+    "id": "https://server1.example/user/alice/review/12501656",
+    "type": "Article",
+    "published": "2026-09-10T14:29:04.537666+00:00",
+    "attributedTo": "https://server1.example/user/alice",
+    "content": "<p>Example text</p>",
+    "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+    ],
+    "cc": [
+        "https://server1.example/user/alice/followers"
+    ],
+    "replies": {
+        "id": "https://server1.example/user/alice/review/12501656/replies",
+        "type": "OrderedCollection",
+        "totalItems": 0,
+        "first": "https://server1.example/user/alice/review/12501656/replies?page=1",
+        "last": "https://server1.example/user/alice/review/12501656/replies?page=1",
+        "@context": [
+            "https://www.w3.org/ns/activitystreams",
+            {
+                "Hashtag": "as:Hashtag"
+            }
+        ]
+    },
+    "tag": [],
+    "attachment": [
+        {
+            "type": "Document",
+            "url": "https://server2.example/images/previews/covers/2343050-91a69651-2ea0-4426-a4e0-5f5fb1cb11fe.jpg",
+            "name": "Example text",
+            "@context": [
+                "https://www.w3.org/ns/activitystreams",
+                {
+                    "Hashtag": "as:Hashtag"
+                }
+            ]
+        }
+    ],
+    "sensitive": false,
+    "inReplyToBook": "https://server1.example/book/2343050",
+    "name": "Example text",
+    "rating": 5
+}

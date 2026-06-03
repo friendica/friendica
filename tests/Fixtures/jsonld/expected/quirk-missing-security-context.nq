@@ -1,0 +1,3 @@
+<https://cloud.example/apps/social/@alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://cloud.example/apps/social/@alice> <http://www.w3.org/ns/ldp#inbox> <https://cloud.example/apps/social/@alice/inbox> .
+<https://cloud.example/apps/social/@alice> <https://www.w3.org/ns/activitystreams#preferredUsername> "alice" .

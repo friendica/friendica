@@ -1,0 +1,24 @@
+{
+    "@id": "https://books.example/user/alice/review/1/activity",
+    "@type": "as:Create",
+    "as:actor": {
+        "@id": "https://books.example/user/alice"
+    },
+    "as:object": {
+        "@id": "https://books.example/user/alice/review/1",
+        "@type": "as:Article",
+        "as:attachment": {
+            "@id": "./",
+            "@type": "as:Document",
+            "as:name": "Cover",
+            "as:url": {
+                "@id": "https://books.example/images/cover.jpg"
+            }
+        },
+        "as:content": "<p>Good book</p>",
+        "as:name": "Review"
+    },
+    "as:to": {
+        "@id": "as:Public"
+    }
+}
