@@ -9,13 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Event;
 
+use Friendica\Core\Event\AbstractEvent;
+
 /**
  * The worker is about to execute a queue entry.
  * Long running workers use it to drop per-request caches.
  *
  * @internal
  */
-final class WorkerJobStartEvent extends Event
+final class WorkerJobStartEvent extends AbstractEvent
 {
 	public const NAME = 'friendica.worker_job_start';
 
