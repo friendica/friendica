@@ -13,6 +13,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -47,6 +48,20 @@ Fired when a user is logging out.
 Fired when the worker is about to execute a queue entry. Long running workers use it to drop per-request caches. There is no legacy hook for this event.
 
 **Contained data:** None (notification-only event).
+
+### `\Friendica\Event\AccountAuthenticateEvent`
+
+Fired when a user attempts to login.
+
+**Contained data:**
+- `getUsername(): string` — the supplied username
+- `getPassword(): string` — the supplied password
+- `isAuthenticated(): bool` — set to true to authenticate the user
+- `getUserRecordArray(): ?array` — successful authentication must also return a valid user record
+
+**Modifiable:**
+- `setAuthenticated(bool $authenticated): void` — set to true to authenticate
+- `setUserRecordArray(?array $userRecord): void` — set the user record on success
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
