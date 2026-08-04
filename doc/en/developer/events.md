@@ -15,6 +15,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
 | `register_form` | `\Friendica\Event\AccountRegisterFormEvent` |
+| `register_post` | `\Friendica\Event\AccountRegisterPostEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -73,6 +74,16 @@ Fired when the registration form is displayed.
 
 **Modifiable:**
 - `setMarkupTemplate(string $template): void` — change the template markup
+
+### `\Friendica\Event\AccountRegisterPostEvent`
+
+Fired when the registration form is submitted.
+
+**Contained data:**
+- `getPostArray(): array` — the submitted POST data
+
+**Modifiable:**
+- `setPostArray(array $post): void` — change the POST data
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
