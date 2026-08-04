@@ -13,6 +13,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
 | `register_form` | `\Friendica\Event\AccountRegisterFormEvent` |
 | `register_post` | `\Friendica\Event\AccountRegisterPostEvent` |
@@ -106,6 +107,16 @@ Fired when a user account is being removed.
 
 **Modifiable:**
 - `setUserArray(array $user): void` — change the user record
+
+### `\Friendica\Event\LoggedInEvent`
+
+Fired when a user has logged in.
+
+**Contained data:**
+- `getRecordArray(): array` — the user record array
+
+**Modifiable:**
+- `setRecordArray(array $record): void` — change the user record
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
