@@ -12,6 +12,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 |-------------|-------------|
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
+| `logging_out` | `\Friendica\Event\LoggingOutEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -32,6 +33,12 @@ Fired when Friendica is initialized.
 ### `\Friendica\Event\HomeInitEvent`
 
 Fired once the home page is visited.
+
+**Contained data:** None (notification-only event).
+
+### `\Friendica\Event\LoggingOutEvent`
+
+Fired when a user is logging out.
 
 **Contained data:** None (notification-only event).
 

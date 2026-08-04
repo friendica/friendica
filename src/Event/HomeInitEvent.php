@@ -12,8 +12,6 @@ namespace Friendica\Event;
 /**
  * Event is emitted once the home page is visited.
  *
- * @since 3.7
- *
  * @internal
  */
 final class HomeInitEvent extends Event

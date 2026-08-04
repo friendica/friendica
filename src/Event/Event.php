@@ -18,8 +18,6 @@ use Friendica\Core\Event\NamedEvent;
  */
 class Event implements NamedEvent
 {
-	public const LOGGING_OUT = 'friendica.logging_out';
-
 	/**
 	 * The worker is about to execute a queue entry.
 	 * Long running workers use it to drop per-request caches.
