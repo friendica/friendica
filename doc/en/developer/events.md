@@ -13,6 +13,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
 | `register_form` | `\Friendica\Event\AccountRegisterFormEvent` |
@@ -117,6 +118,16 @@ Fired when a user has logged in.
 
 **Modifiable:**
 - `setRecordArray(array $record): void` — change the user record
+
+### `\Friendica\Event\LoginFormEvent`
+
+Fired when the login form is displayed.
+
+**Contained data:**
+- `getHtml(): string` — the login form HTML
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the login form HTML
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
