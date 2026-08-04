@@ -12,7 +12,7 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Event\ArrayFilterEvent;
-use Friendica\Event\EventDispatcher;
+use Friendica\Core\Event\EventDispatcher;
 use Friendica\Object\EMail\IEmail;
 use Friendica\Test\Util\EmailerSpy;
 use PHPUnit\Framework\TestCase;
