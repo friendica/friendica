@@ -10,6 +10,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 
 | Legacy Hook | Event Class |
 |-------------|-------------|
+| `init_1` | `\Friendica\Event\InitEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -20,6 +21,12 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 See the individual event documentation below for the full list.
 
 ## Current Events
+
+### `\Friendica\Event\InitEvent`
+
+Fired when Friendica is initialized.
+
+**Contained data:** None (notification-only event).
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 

@@ -38,6 +38,7 @@ use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Event\ConfigLoadedEvent;
 use Friendica\Event\Event;
+use Friendica\Event\InitEvent;
 use Friendica\Model\Contact\User as ContactUser;
 use Friendica\Module\Maintenance;
 use Friendica\Module\Response;
@@ -500,7 +501,7 @@ class App
 					System::externalRedirect($this->baseURL . '/' . $this->args->getQueryString());
 				}
 
-				$eventDispatcher->dispatch(new Event(Event::INIT));
+				$eventDispatcher->dispatch(new InitEvent());
 			}
 
 			DID::routeRequest($this->args->getCommand(), $serverVars);
