@@ -15,6 +15,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
 | `post_local` | `\Friendica\Event\InsertPostLocalEvent` |
 | `post_local_end` | `\Friendica\Event\InsertPostLocalEndEvent` |
+| `post_remote` | `\Friendica\Event\InsertPostRemoteEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -165,6 +166,16 @@ Fired when a local post is being inserted.
 ### `\Friendica\Event\InsertPostLocalEndEvent`
 
 Fired after a local post has been inserted.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\InsertPostRemoteEvent`
+
+Fired when a remote post is being inserted locally.
 
 **Contained data:**
 - `getItemArray(): array` — the item record array
