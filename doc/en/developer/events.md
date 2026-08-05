@@ -13,6 +13,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `display_item` | `\Friendica\Event\DisplayItemEvent` |
 | `post_local` | `\Friendica\Event\InsertPostLocalEvent` |
 | `post_local_end` | `\Friendica\Event\InsertPostLocalEndEvent` |
 | `post_remote` | `\Friendica\Event\InsertPostRemoteEvent` |
@@ -243,6 +244,17 @@ Fired after a post has been prepared for display.
 
 **Modifiable:**
 - `setHtml(string $html): void` — change the rendered HTML
+
+### `\Friendica\Event\DisplayItemEvent`
+
+Fired when formatting a post for display.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getTemplateDataArray(): array` — the template data array
+
+**Modifiable:**
+- `setTemplateDataArray(array $output): void` — change the template data
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
