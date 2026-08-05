@@ -13,6 +13,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `post_local` | `\Friendica\Event\InsertPostLocalEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -149,6 +150,16 @@ Fired when a ZRL init is triggered.
 **Contained data:**
 - `getZrlUrl(): string` — the ZRL URL
 - `getUrl(): string` — the command URL
+
+### `\Friendica\Event\InsertPostLocalEvent`
+
+Fired when a local post is being inserted.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
