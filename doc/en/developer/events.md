@@ -21,6 +21,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `register_account` | `\Friendica\Event\AccountRegisterEvent` |
 | `remove_user` | `\Friendica\Event\AccountRemoveEvent` |
 | `magic_auth_success` | `\Friendica\Event\MagicAuthSuccessEvent` |
+| `zrl_init` | `\Friendica\Event\ZrlInitEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -140,6 +141,14 @@ Fired when a magic-auth (OpenWebAuth) was successful.
 
 **Modifiable:**
 - `setVisitorArray(array $visitor): void` — change the visitor array
+
+### `\Friendica\Event\ZrlInitEvent`
+
+Fired when a ZRL init is triggered.
+
+**Contained data:**
+- `getZrlUrl(): string` — the ZRL URL
+- `getUrl(): string` — the command URL
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
