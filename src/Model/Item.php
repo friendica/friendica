@@ -21,6 +21,7 @@ use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\CacheItemEvent;
 use Friendica\Event\InsertPostRemoteEvent;
 use Friendica\Event\InsertPostRemoteEndEvent;
 use Friendica\Event\PreparePostEndEvent;
@@ -2908,18 +2909,12 @@ class Item
 		$item['rendered-html'] = BBCode::convertForUriId($item['uri-id'], $render_body);
 		$item['rendered-hash'] = hash('md5', BBCode::VERSION . '::' . $original_body);
 
-		$hook_data = [
-			'rendered-html' => $item['rendered-html'],
-			'rendered-hash' => $item['rendered-hash'],
-			'item'          => $item,
-		];
+		$event = DI::eventDispatcher()->dispatch(
+			new CacheItemEvent($item, $item['rendered-html'], $item['rendered-hash']),
+		);
 
-		$hook_data = DI::eventDispatcher()->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::CACHE_ITEM, $hook_data),
-		)->getArray();
-
-		$item['rendered-html'] = $hook_data['rendered-html'];
-		$item['rendered-hash'] = $hook_data['rendered-hash'];
+		$item['rendered-html'] = $event->getRenderedHtml();
+		$item['rendered-hash'] = $event->getRenderedHash();
 
 		return $item;
 	}
