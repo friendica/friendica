@@ -36,6 +36,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `enotify_store` | `\Friendica\Event\EnotifyStoreEvent` |
 | `photo_post_init` | `\Friendica\Event\PhotoUploadStartEvent` |
 | `photo_post_file` | `\Friendica\Event\PhotoUploadEvent` |
+| `photo_post_end` | `\Friendica\Event\PhotoUploadEndEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -423,6 +424,13 @@ Fired when a photo upload is being processed.
 - `setFilename(string $filename): void` — change the filename
 - `setFilesize(int $filesize): void` — change the filesize
 - `setType(string $type): void` — change the MIME type
+
+### `\Friendica\Event\PhotoUploadEndEvent`
+
+Fired after a photo upload has been processed.
+
+**Contained data:**
+- `getId(): string` — the resource ID of the uploaded photo, empty string if the upload failed (read-only)
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
