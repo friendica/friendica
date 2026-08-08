@@ -28,8 +28,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const PERMISSION_TOOLTIP_CONTENT = 'friendica.data.permission_tooltip_content';
 
-	public const PHOTO_UPLOAD_FORM = 'friendica.data.photo_upload_form';
-
 	public const DETECT_LANGUAGES = 'friendica.data.detect_languages';
 
 	public const CONTACT_PHOTO_MENU = 'friendica.data.contact_photo_menu';
