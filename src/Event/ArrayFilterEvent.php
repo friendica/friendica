@@ -22,8 +22,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const EVENT_UPDATED = 'friendica.data.event_updated';
 
-	public const OTHER_UNENCAPSULATE = 'friendica.data.other_unencapsulate';
-
 	public function __construct(string $name, private array $array)
 	{
 		parent::__construct($name);
