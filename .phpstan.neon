@@ -77,7 +77,6 @@ parameters:
             identifier: method.deprecated
             paths:
                 - tests/src/Module/Api/Friendica/DirectMessages/SearchTest.php
-                - tests/src/Module/Api/Friendica/Photoalbum/DeleteTest.php
                 - tests/src/Module/Api/GnuSocial/GnuSocial/ConfigTest.php
                 - tests/src/Module/Api/GnuSocial/GnuSocial/VersionTest.php
                 - tests/src/Module/Api/GnuSocial/Help/TestTest.php
