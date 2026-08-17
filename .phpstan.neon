@@ -81,7 +81,6 @@ parameters:
                 - tests/src/Module/Api/GnuSocial/GnuSocial/ConfigTest.php
                 - tests/src/Module/Api/GnuSocial/GnuSocial/VersionTest.php
                 - tests/src/Module/Api/GnuSocial/Help/TestTest.php
-                - tests/src/Module/Api/Twitter/DirectMessages/ConversationTest.php
                 - tests/src/Module/Api/Twitter/DirectMessages/InboxTest.php
                 - tests/src/Module/HTTPException/PageNotFoundTest.php
 
