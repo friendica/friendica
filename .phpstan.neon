@@ -87,7 +87,6 @@ parameters:
                 - tests/src/Module/Api/Twitter/DirectMessages/ConversationTest.php
                 - tests/src/Module/Api/Twitter/DirectMessages/InboxTest.php
                 - tests/src/Module/Api/Twitter/Media/UploadTest.php
-                - tests/src/Module/Api/Twitter/Users/SearchTest.php
                 - tests/src/Module/HTTPException/PageNotFoundTest.php
 
         # Item::markForDeletion*() deprecated since 2026.11. The test pins the shims until the pumpio addon is migrated,
