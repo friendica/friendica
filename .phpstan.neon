@@ -81,7 +81,6 @@ parameters:
                 - tests/src/Module/Api/GnuSocial/GnuSocial/ConfigTest.php
                 - tests/src/Module/Api/GnuSocial/GnuSocial/VersionTest.php
                 - tests/src/Module/Api/GnuSocial/Help/TestTest.php
-                - tests/src/Module/Api/Twitter/Account/RateLimitStatusTest.php
                 - tests/src/Module/Api/Twitter/Account/UpdateProfileTest.php
                 - tests/src/Module/Api/Twitter/DirectMessages/AllTest.php
                 - tests/src/Module/Api/Twitter/DirectMessages/ConversationTest.php
