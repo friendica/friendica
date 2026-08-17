@@ -91,6 +91,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `event_created` | `\Friendica\Event\EventCreatedEvent` |
 | `event_updated` | `\Friendica\Event\EventUpdatedEvent` |
 | `head` | `\Friendica\Event\HeadEvent` |
+| `footer` | `\Friendica\Event\FooterEvent` |
 | `getsiteinfo` | `\Friendica\Event\GetSiteInfoEvent` |
 | `globaldir_update` | `\Friendica\Event\GlobalDirUpdateEvent` |
 | `uexport_options` | `\Friendica\Event\UserExportOptionsEvent` |
@@ -465,6 +466,16 @@ Fired when the head of a page is rendered, to allow addons to add or change the 
 
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the head
+
+### `\Friendica\Event\FooterEvent`
+
+Fired when the footer of a page is rendered, to allow addons to add or change the HTML of the footer.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the footer
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the footer
 
 ### `\Friendica\Event\GetSiteInfoEvent`
 
