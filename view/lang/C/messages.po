@@ -3519,15 +3519,15 @@ msgstr ""
 msgid "Unprocessable Entity"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:38
+#: src/Factory/Api/Mastodon/Error.php:45
 msgid "Unauthorized"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:44
+#: src/Factory/Api/Mastodon/Error.php:51
 msgid "Token is not authorized with a valid user or is missing a required scope"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:51
+#: src/Factory/Api/Mastodon/Error.php:58
 msgid "Internal Server Error"
 msgstr ""
 
@@ -4451,7 +4451,7 @@ msgstr ""
 
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:39
+#: src/Module/OAuth/Acknowledge.php:57
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
@@ -4459,7 +4459,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:38
+#: src/Module/OAuth/Acknowledge.php:56
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "Yes"
 msgstr ""
@@ -9901,33 +9901,51 @@ msgstr ""
 msgid "%s reacted to your post"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:35
-msgid "Authorize application connection"
-msgstr ""
-
-#: src/Module/OAuth/Acknowledge.php:37
-msgid "Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?"
-msgstr ""
-
-#: src/Module/OAuth/Authorize.php:39
-msgid "Unsupported or missing response type"
-msgstr ""
-
-#: src/Module/OAuth/Authorize.php:44 src/Module/OAuth/Token.php:58
-msgid "Incomplete request data"
-msgstr ""
-
-#: src/Module/OAuth/Authorize.php:92
-#, php-format
-msgid "Please copy the following authentication code into your application and close this window: %s"
-msgstr ""
-
+#: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
 #: src/Module/OAuth/Token.php:64
 msgid "Invalid data or unknown client"
 msgstr ""
 
+#: src/Module/OAuth/Acknowledge.php:53
+msgid "Authorize application connection"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:55
+msgid "Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:58
+#: src/Module/OAuth/Token.php:94
+msgid "Incomplete request data"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:53
+msgid "The user has denied the request for authorization."
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:58
+msgid "Unsupported or missing response type"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:96
+msgid "The token could not be created."
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:112
+#, php-format
+msgid "Please copy the following authentication code into your application and close this window: %s"
+msgstr ""
+
+#: src/Module/OAuth/Revoke.php:34
+msgid "Invalid client credentials"
+msgstr ""
+
 #: src/Module/OAuth/Token.php:71
 msgid "Unsupported or missing grant type"
+msgstr ""
+
+#: src/Module/OAuth/Token.php:107
+msgid "Code not found or expired"
 msgstr ""
 
 #: src/Module/OpenSearch.php:50

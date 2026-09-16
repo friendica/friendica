@@ -68,7 +68,7 @@ class Token extends BaseApi
 
 		if (!in_array($grant_type, ['client_credentials', 'authorization_code'])) {
 			$this->logger->warning('Unsupported or missing grant type', ['request' => $_REQUEST]);
-			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Unsupported or missing grant type')));
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('unsupported_grant_type', $this->t('Unsupported or missing grant type')));
 		}
 
 		if ($grant_type === 'client_credentials') {
@@ -88,17 +88,23 @@ class Token extends BaseApi
 		}
 
 		// now check for $grant_type === 'authorization_code'
+		// The redirect_uri is mandatory here, it already had been checked against the registered ones in OAuth::getApplication
+		if (empty($request['redirect_uri'])) {
+			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
+		}
+
 		// For security reasons only allow freshly created tokens
-		$redirect_uri = strtok($request['redirect_uri'], '?');
-		$condition    = [
-			"`redirect_uri` LIKE ? AND `id` = ? AND `code` = ? AND `created_at` > ?",
-			$redirect_uri, $application['id'], $request['code'], DateTimeFormat::utc('now - 5 minutes'),
+		// @todo Verify the PKCE code_verifier against the code_challenge stored for this code, see RFC 7636
+		$condition = [
+			"`id` = ? AND `code` = ? AND `created_at` > ?",
+			$application['id'], $request['code'], DateTimeFormat::utc('now - 5 minutes'),
 		];
 
 		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid'], $condition);
 		if (!DBA::isResult($token)) {
 			$this->logger->notice('Token not found or outdated', $condition);
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_grant', $this->t('Code not found or expired')));
 		}
 
 		$owner = User::getOwnerDataById($token['uid']);

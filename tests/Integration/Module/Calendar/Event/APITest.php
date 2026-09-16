@@ -20,6 +20,7 @@ use Friendica\Module\Response;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\MockObject\NeverReturningMethodException;
 
 class APITest extends FixtureTestCase
 {
@@ -79,7 +80,11 @@ class APITest extends FixtureTestCase
 			['action' => API::ACTION_DELETE, 'id' => $eventId],
 		);
 
-		$module->handleRequest((new ServerRequest('POST', 'https://friendica.local/calendar/api/delete/' . $eventId))->withParsedBody($_REQUEST));
+		try {
+			$module->handleRequest((new ServerRequest('POST', 'https://friendica.local/calendar/api/delete/' . $eventId))->withParsedBody($_REQUEST));
+		} catch (NeverReturningMethodException) {
+			// The stubbed BaseURL::redirect() is declared to never return
+		}
 	}
 
 	public function testDeleteRemovesTheEventItem(): void
