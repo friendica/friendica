@@ -9,6 +9,7 @@ namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
 use Friendica\Model\Contact;
+use Friendica\Model\Contact\User;
 use Friendica\Test\FixtureTestCase;
 
 class ContactPostFiltersTest extends FixtureTestCase
@@ -45,6 +46,7 @@ class ContactPostFiltersTest extends FixtureTestCase
 	public function testBlockedUserSeesNoPosts(): void
 	{
 		DI::dba()->insert('user-contact', ['cid' => self::AUTHOR, 'uid' => self::UID, 'is-blocked' => true]);
+		User::resetIsBlockedCache();
 
 		$message = DI::l10n()->t('%s has blocked you', Contact::getById(self::AUTHOR, ['name'])['name']);
 
