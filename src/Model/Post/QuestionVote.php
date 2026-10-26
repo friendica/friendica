@@ -79,8 +79,74 @@ class QuestionVote
 			throw $e;
 		}
 
+		if (Post::exists(['uri-id' => $uri_id, 'origin' => true])) {
+			self::updateCounts($uri_id);
+			return;
+		}
+
 		// A single job sends the choices one after another, some systems reject votes that arrive in parallel
 		Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uri_id, ...$choices);
+	}
+
+	/**
+	 * Store a vote that a contact sent for a local question
+	 *
+	 * @param integer $uri_id    Id of the item-uri table entry of the question
+	 * @param integer $author_id Public contact id (uid=0) of the voter
+	 * @param string  $name      Name of the selected question option
+	 * @return bool false if the vote isn't valid
+	 * @throws \Exception
+	 */
+	public static function receive(int $uri_id, int $author_id, string $name): bool
+	{
+		$question = Question::getByURIId($uri_id, ['multiple', 'end-time']);
+		if (empty($question)) {
+			return false;
+		}
+
+		if (($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] < DateTimeFormat::utcNow())) {
+			return false;
+		}
+
+		$post = Post::selectFirst(['uid'], ['uri-id' => $uri_id, 'origin' => true]);
+		if (empty($post) || Contact::isBlocked($author_id) || Contact\User::isBlocked($author_id, $post['uid'])) {
+			return false;
+		}
+
+		if (!$question['multiple'] && self::hasVoted($uri_id, $author_id)) {
+			return false;
+		}
+
+		$id = array_search($name, array_column(QuestionOption::getByURIId($uri_id), 'name', 'id'), true);
+		if (($id === false) || !self::add($uri_id, $id, $author_id)) {
+			return false;
+		}
+
+		self::updateCounts($uri_id);
+		return true;
+	}
+
+	/**
+	 * Update the vote counts of a local question from the stored votes
+	 *
+	 * @param integer $uri_id Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	public static function updateCounts(int $uri_id): void
+	{
+		$counts = [];
+		$votes  = DBA::p("SELECT `id`, COUNT(*) AS `votes` FROM `post-question-vote` WHERE `uri-id` = ? GROUP BY `id`", $uri_id);
+		while ($vote = DBA::fetch($votes)) {
+			$counts[$vote['id']] = (int) $vote['votes'];
+		}
+		DBA::close($votes);
+
+		foreach (QuestionOption::getByURIId($uri_id) as $option) {
+			QuestionOption::update($uri_id, $option['id'], ['replies' => $counts[$option['id']] ?? 0], false);
+		}
+
+		$voters = DBA::fetchFirst("SELECT COUNT(DISTINCT `author-id`) AS `voters` FROM `post-question-vote` WHERE `uri-id` = ?", $uri_id);
+		Question::update($uri_id, ['voters' => (int) ($voters['voters'] ?? 0)], false);
 	}
 
 	/**

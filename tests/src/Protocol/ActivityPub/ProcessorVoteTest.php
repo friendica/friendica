@@ -1,0 +1,179 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+namespace Friendica\Test\src\Protocol\ActivityPub;
+
+use Friendica\Database\DBA;
+use Friendica\Model\Item;
+use Friendica\Model\ItemURI;
+use Friendica\Model\Post;
+use Friendica\Model\Post\Question;
+use Friendica\Model\Post\QuestionOption;
+use Friendica\Model\Post\QuestionVote;
+use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
+use Friendica\Util\Strings;
+
+class ProcessorVoteTest extends FixtureTestCase
+{
+	// Post 1 of the fixture is a local post of user 42 with the uri "1"
+	private const URI_ID = 1;
+	private const URI    = '1';
+	private const UID    = 42;
+
+	private function createQuestion(bool $multiple = false, string $endTime = ''): void
+	{
+		DBA::update('post', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
+		DBA::update('post-user', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
+		Question::insert(self::URI_ID, Question::validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, false));
+		if ($endTime) {
+			Question::update(self::URI_ID, ['end-time' => $endTime]);
+		}
+	}
+
+	private function createContact(array $fields = []): string
+	{
+		$url = 'https://mastodon.example/users/' . uniqid();
+		DBA::insert('contact', array_merge(['uid' => 0, 'url' => $url, 'nurl' => Strings::normaliseLink($url), 'uri-id' => ItemURI::getIdByURI($url), 'network' => 'apub', 'blocked' => false], $fields));
+		return $url;
+	}
+
+	private function vote(string $actor, string $name, array $fields = []): array
+	{
+		return array_merge([
+			'id'          => $actor . '/votes/' . uniqid(),
+			'object_type' => 'as:Note',
+			'reply-to-id' => self::URI,
+			'name'        => $name,
+			'content'     => null,
+			'attachments' => [],
+			'author'      => $actor,
+			'actor'       => $actor,
+		], $fields);
+	}
+
+	private function replies(): array
+	{
+		return array_map('intval', array_column(QuestionOption::getByURIId(self::URI_ID), 'replies'));
+	}
+
+	private function voters(): int
+	{
+		return (int) Question::getByURIId(self::URI_ID)['voters'];
+	}
+
+	public function testVoteIsDetected(): void
+	{
+		$this->createQuestion();
+
+		self::assertTrue(Processor::isVote($this->vote($this->createContact(), 'Pizza')));
+	}
+
+	public static function dataNoVote(): array
+	{
+		return [
+			'reply with content'   => ['Pizza', ['content' => '<p>I like Pizza</p>']],
+			'reply with media'     => ['Pizza', ['attachments' => [['url' => 'https://mastodon.example/image.png']]]],
+			'unknown option'       => ['Burger', []],
+			'option in other case' => ['pizza', []],
+			'forged author'        => ['Pizza', ['author' => 'https://mastodon.example/users/someone-else']],
+			'article'              => ['Pizza', ['object_type' => 'as:Article']],
+			'reply to other post'  => ['Pizza', ['reply-to-id' => '2']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataNoVote')]
+	public function testRegularRepliesAreNoVotes(string $name, array $fields): void
+	{
+		$this->createQuestion();
+
+		self::assertFalse(Processor::isVote($this->vote($this->createContact(), $name, $fields)));
+	}
+
+	public function testRepliesToPostsWithoutQuestionAreNoVotes(): void
+	{
+		self::assertFalse(Processor::isVote($this->vote($this->createContact(), 'Pizza')));
+	}
+
+	public function testVoteIsCounted(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
+
+		self::assertSame([0, 2, 1], $this->replies());
+		self::assertSame(3, $this->voters());
+	}
+
+	public function testSecondVoteOnSingleChoiceIsIgnored(): void
+	{
+		$this->createQuestion();
+		$actor = $this->createContact();
+
+		Processor::storeVote($this->vote($actor, 'Pizza'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+
+		self::assertSame([0, 1, 0], $this->replies());
+	}
+
+	public function testSeveralVotesOnMultipleChoiceAreCounted(): void
+	{
+		$this->createQuestion(true);
+		$actor = $this->createContact();
+
+		Processor::storeVote($this->vote($actor, 'Pizza'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+
+		self::assertSame([0, 1, 1], $this->replies());
+		self::assertSame(1, $this->voters());
+	}
+
+	public function testVoteAfterTheEndIsIgnored(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
+	}
+
+	public function testVoteOfBlockedContactIsIgnored(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(['blocked' => true]), 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
+	}
+
+	public function testLocalVoteOnLocalQuestionIsCountedDirectly(): void
+	{
+		$this->createQuestion();
+		$queued = DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]);
+
+		QuestionVote::vote(self::URI_ID, self::UID, [2], DI::l10n());
+
+		self::assertSame([0, 0, 1], $this->replies());
+		self::assertSame($queued, DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]));
+	}
+
+	public function testCreateActivityWithVoteIsRoutedAsVote(): void
+	{
+		$this->createQuestion();
+		$vote = $this->vote($this->createContact(), 'Pizza');
+
+		self::assertTrue(Receiver::routeActivities($vote, 'as:Create', true));
+
+		self::assertSame([0, 1, 0], $this->replies());
+		self::assertFalse(Post::exists(['uri' => $vote['id']]));
+	}
+}

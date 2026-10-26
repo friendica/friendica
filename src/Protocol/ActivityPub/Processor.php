@@ -237,6 +237,52 @@ class Processor
 	}
 
 	/**
+	 * Check if the activity is a vote for a local question.
+	 * Votes are notes without content that reply to the question and contain the name of the selected option.
+	 *
+	 * @param array $activity
+	 * @return bool
+	 * @throws \Exception
+	 */
+	public static function isVote(array $activity): bool
+	{
+		if (($activity['object_type'] != 'as:Note') || empty($activity['name']) || ($activity['reply-to-id'] == $activity['id'])) {
+			return false;
+		}
+
+		if ((trim(strip_tags($activity['content'] ?? '')) !== '') || !empty($activity['attachments']) || ($activity['author'] != $activity['actor'])) {
+			return false;
+		}
+
+		$question = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true, 'post-type' => Item::PT_POLL]);
+		if (empty($question)) {
+			return false;
+		}
+
+		return in_array($activity['name'], array_column(Post\QuestionOption::getByURIId($question['uri-id']), 'name'), true);
+	}
+
+	/**
+	 * Store a vote for a local question
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function storeVote(array $activity)
+	{
+		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
+		$author_id = Contact::getIdForURL($activity['author']);
+
+		if (!empty($question) && !empty($author_id) && Post\QuestionVote::receive($question['uri-id'], $author_id, $activity['name'])) {
+			DI::logger()->info('Vote stored', ['uri-id' => $question['uri-id'], 'author' => $activity['author']]);
+		} else {
+			DI::logger()->info('Vote rejected', ['question' => $activity['reply-to-id'], 'author' => $activity['author']]);
+		}
+
+		Queue::remove($activity);
+	}
+
+	/**
 	 * Updates a message
 	 *
 	 * @param array      $activity   Activity array

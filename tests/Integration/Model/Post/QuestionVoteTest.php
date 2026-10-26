@@ -19,8 +19,8 @@ use Friendica\Util\DateTimeFormat;
 
 class QuestionVoteTest extends FixtureTestCase
 {
-	// Post 1 of the fixture, visible to user 42
-	private const URI_ID = 1;
+	// Post 7 of the fixture is a remote post that is visible to user 42
+	private const URI_ID = 7;
 	private const UID    = 42;
 
 	private function createQuestion(bool $multiple = false, string $endTime = ''): void
