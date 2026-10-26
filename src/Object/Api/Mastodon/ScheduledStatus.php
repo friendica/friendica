@@ -64,12 +64,26 @@ class ScheduledStatus extends BaseDataTransferObject
 			'spoiler_text'   => $parameters['item']['title'] ?? '',
 			'visibility'     => $visibility[$parameters['item']['private'] ?? 1],
 			'scheduled_at'   => $this->scheduled_at,
-			'poll'           => null,
+			'poll'           => $this->getPoll($parameters['item']['question'] ?? []),
 			'idempotency'    => null,
 			'in_reply_to_id' => $in_reply_to_id,
 			'application_id' => '',
 		];
 
 		$this->media_attachments = $media_attachments;
+	}
+
+	private function getPoll(array $question): ?array
+	{
+		if (empty($question)) {
+			return null;
+		}
+
+		return [
+			'options'     => $question['options'],
+			'expires_in'  => (string) $question['expires-in'],
+			'multiple'    => $question['multiple'],
+			'hide_totals' => $question['hide-totals'],
+		];
 	}
 }

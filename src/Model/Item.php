@@ -881,6 +881,11 @@ class Item
 			unset($item['attachments']);
 		}
 
+		if (isset($item['question'])) {
+			Post\Question::insert($item['uri-id'], $item['question']);
+			unset($item['question']);
+		}
+
 		if (empty($item['quote-uri-id'])) {
 			$quote_id = DI::postFetcher()->getQuoteUriId($item['body']);
 			if (!empty($quote_id)) {

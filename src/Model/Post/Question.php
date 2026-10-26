@@ -10,6 +10,8 @@ namespace Friendica\Model\Post;
 use BadMethodCallException;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Network\HTTPException;
+use Friendica\Util\DateTimeFormat;
 
 class Question
 {
@@ -65,6 +67,82 @@ class Question
 		}, array_values($names));
 
 		return array_column(QuestionOption::getByURIId($uri_id), 'name') !== $names;
+	}
+
+	/**
+	 * Validate the question of a new post
+	 *
+	 * @param array   $options     Option names
+	 * @param integer $expires_in  Duration in seconds
+	 * @param bool    $multiple
+	 * @param bool    $hide_totals
+	 * @return array Question data for Item::insert
+	 * @throws HTTPException\UnprocessableEntityException
+	 */
+	public static function validate(array $options, int $expires_in, bool $multiple, bool $hide_totals): array
+	{
+		$config      = DI::config();
+		$max_options = (int) $config->get('poll', 'max_options');
+		$max_chars   = (int) $config->get('poll', 'max_characters_per_option');
+		$min_expires = (int) $config->get('poll', 'min_expiration');
+		$max_expires = (int) $config->get('poll', 'max_expiration');
+
+		$options = array_values(array_map(fn ($option) => trim((string) $option), $options));
+
+		if ((count($options) < 2) || (count($options) > $max_options)) {
+			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('A poll needs between %d and %d options.', 2, $max_options));
+		}
+
+		foreach ($options as $option) {
+			if ($option === '') {
+				throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must not be empty.'));
+			}
+			if (mb_strlen($option) > $max_chars) {
+				throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must not be longer than %d characters.', $max_chars));
+			}
+		}
+
+		if (count(array_unique($options)) != count($options)) {
+			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must be unique.'));
+		}
+
+		if (($expires_in < $min_expires) || ($expires_in > $max_expires)) {
+			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('The poll duration must be between %d and %d seconds.', $min_expires, $max_expires));
+		}
+
+		return ['options' => $options, 'expires-in' => $expires_in, 'multiple' => $multiple, 'hide-totals' => $hide_totals];
+	}
+
+	/**
+	 * Store the question of a new local post
+	 *
+	 * @param integer $uri_id
+	 * @param array   $question Question data from validate()
+	 * @throws \Exception
+	 */
+	public static function insert(int $uri_id, array $question): void
+	{
+		self::update($uri_id, [
+			'multiple'    => $question['multiple'],
+			'hide-totals' => $question['hide-totals'],
+			'voters'      => 0,
+			'end-time'    => DateTimeFormat::utc('now + ' . (int) $question['expires-in'] . ' seconds'),
+		]);
+
+		foreach ($question['options'] as $id => $name) {
+			QuestionOption::update($uri_id, $id, ['name' => $name, 'replies' => 0]);
+		}
+	}
+
+	/**
+	 * @param integer $uri_id
+	 * @param array   $fields Array of selected fields, empty for all
+	 * @return array|boolean  Question record if it exists, false otherwise
+	 * @throws \Exception
+	 */
+	public static function getByURIId(int $uri_id, array $fields = [])
+	{
+		return DBA::selectFirst('post-question', $fields, ['uri-id' => $uri_id]);
 	}
 
 	/**

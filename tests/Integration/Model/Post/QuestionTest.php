@@ -11,9 +11,13 @@ use Friendica\Database\DBA;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
+use Friendica\Network\HTTPException;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Protocol\ActivityPub\Transmitter;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class QuestionTest extends FixtureTestCase
 {
@@ -168,5 +172,95 @@ class QuestionTest extends FixtureTestCase
 	public function testMissingIncomingVotersCountIsNull(): void
 	{
 		self::assertNull($this->processQuestion([])['voters']);
+	}
+
+	public function testValidateReturnsTheQuestionData(): void
+	{
+		self::assertSame(
+			['options' => ['Yes', 'No'], 'expires-in' => 3600, 'multiple' => true, 'hide-totals' => false],
+			Question::validate([' Yes ', 'No'], 3600, true, false),
+		);
+	}
+
+	public static function dataInvalidQuestions(): array
+	{
+		return [
+			'one option'        => [['Yes'], 3600],
+			'too many options'  => [['A', 'B', 'C', 'D', 'E'], 3600],
+			'empty option'      => [['Yes', ' '], 3600],
+			'too long option'   => [['Yes', str_repeat('x', 51)], 3600],
+			'duplicate options' => [['Yes', 'Yes'], 3600],
+			'too short'         => [['Yes', 'No'], 299],
+			'too long'          => [['Yes', 'No'], 2629747],
+		];
+	}
+
+	#[DataProvider('dataInvalidQuestions')]
+	public function testValidateRejectsInvalidQuestions(array $options, int $expiresIn): void
+	{
+		$this->expectException(HTTPException\UnprocessableEntityException::class);
+		Question::validate($options, $expiresIn, false, false);
+	}
+
+	public function testInsertStoresTheQuestion(): void
+	{
+		$uriId = $this->createUriId();
+
+		Question::insert($uriId, Question::validate(['Yes', 'No'], 3600, false, true));
+
+		$question = Question::getByURIId($uriId);
+		self::assertSame(0, (int) $question['voters']);
+		self::assertSame(1, (int) $question['hide-totals']);
+		self::assertEqualsWithDelta(time() + 3600, strtotime($question['end-time'] . ' UTC'), 60);
+		self::assertSame(['Yes', 'No'], $this->optionNames($uriId));
+	}
+
+	private function createQuestionActivity(int $uriId): array
+	{
+		$method = new \ReflectionMethod(Transmitter::class, 'createQuestion');
+		return $method->invoke(null, $uriId);
+	}
+
+	public function testCreateQuestionForSingleChoice(): void
+	{
+		$uriId = $this->createUriId();
+		Question::insert($uriId, Question::validate(['Yes', 'No'], 3600, false, false));
+		QuestionOption::update($uriId, 0, ['replies' => 2]);
+		Question::update($uriId, ['voters' => 2]);
+
+		$data = $this->createQuestionActivity($uriId);
+
+		self::assertArrayNotHasKey('anyOf', $data);
+		self::assertSame(['type' => 'Note', 'name' => 'Yes', 'replies' => ['type' => 'Collection', 'totalItems' => 2]], $data['oneOf'][0]);
+		self::assertSame(2, $data['votersCount']);
+		self::assertArrayHasKey('endTime', $data);
+		self::assertArrayNotHasKey('closed', $data);
+	}
+
+	public function testCreateQuestionForMultipleChoice(): void
+	{
+		$uriId = $this->createUriId();
+		Question::insert($uriId, Question::validate(['Yes', 'No'], 3600, true, false));
+
+		$data = $this->createQuestionActivity($uriId);
+
+		self::assertArrayNotHasKey('oneOf', $data);
+		self::assertCount(2, $data['anyOf']);
+	}
+
+	public function testCreateQuestionHidesTotalsUntilClosed(): void
+	{
+		$uriId = $this->createUriId();
+		Question::insert($uriId, Question::validate(['Yes', 'No'], 3600, false, true));
+		QuestionOption::update($uriId, 0, ['replies' => 2]);
+		Question::update($uriId, ['voters' => 2]);
+
+		self::assertSame(0, $this->createQuestionActivity($uriId)['oneOf'][0]['replies']['totalItems']);
+
+		Question::update($uriId, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
+		$data = $this->createQuestionActivity($uriId);
+
+		self::assertSame(2, $data['oneOf'][0]['replies']['totalItems']);
+		self::assertSame($data['endTime'], $data['closed']);
 	}
 }

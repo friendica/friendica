@@ -44,11 +44,13 @@ class Poll extends BaseFactory
 			$expired = DateTimeFormat::utcNow() > DateTimeFormat::utc($question['end-time']);
 		}
 
+		$hidden = !empty($question['hide-totals']) && !$expired && !Post::exists(['uri-id' => $question['uri-id'], 'uid' => $uid, 'origin' => true]);
+
 		$votes   = 0;
 		$options = [];
 
 		foreach ($question_options as $option) {
-			$options[$option['id']] = ['title' => $option['name'], 'votes_count' => $option['replies']];
+			$options[$option['id']] = ['title' => $option['name'], 'votes_count' => $hidden ? null : $option['replies']];
 			$votes += $option['replies'];
 		}
 

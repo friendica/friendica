@@ -1771,6 +1771,47 @@ class Transmitter
 	}
 
 	/**
+	 * Creates the question specific fields of a poll
+	 *
+	 * @param integer $uri_id
+	 * @return array
+	 * @throws \Exception
+	 */
+	private static function createQuestion(int $uri_id): array
+	{
+		$question = Post\Question::getByURIId($uri_id);
+		if (empty($question)) {
+			return [];
+		}
+
+		$closed = ($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] < DateTimeFormat::utcNow());
+		$hidden = $question['hide-totals'] && !$closed;
+
+		$options = [];
+		foreach (Post\QuestionOption::getByURIId($uri_id) as $option) {
+			$options[] = [
+				'type'    => 'Note',
+				'name'    => $option['name'],
+				'replies' => ['type' => 'Collection', 'totalItems' => $hidden ? 0 : (int) $option['replies']],
+			];
+		}
+
+		$data = [
+			($question['multiple'] ? 'anyOf' : 'oneOf') => $options,
+			'votersCount'                               => $hidden ? 0 : (int) $question['voters'],
+		];
+
+		if ($question['end-time'] > DBA::NULL_DATETIME) {
+			$data['endTime'] = DateTimeFormat::utc($question['end-time'] . '+00:00', DateTimeFormat::ATOM);
+			if ($closed) {
+				$data['closed'] = $data['endTime'];
+			}
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Creates a note/article object array
 	 *
 	 * @param array $item
@@ -1835,6 +1876,10 @@ class Transmitter
 			$type = 'Note';
 		}
 
+		if (($type != 'Event') && (($item['post-type'] ?? 0) == Item::PT_POLL) && Post\Question::getByURIId($item['uri-id'], ['id'])) {
+			$type = 'Question';
+		}
+
 		if ($item['deleted']) {
 			$type = 'Tombstone';
 		}
@@ -1892,7 +1937,7 @@ class Transmitter
 
 		$body   = $item['body'];
 		$emojis = [];
-		if ($type == 'Note') {
+		if (in_array($type, ['Note', 'Question'])) {
 			$body = $item['raw-body'] ?? self::removePictures($body);
 		}
 		$body = self::addEmojiTags($emojis, $body);
@@ -1934,6 +1979,10 @@ class Transmitter
 			}
 
 			$data['content'] = BBCode::convertForUriId($item['uri-id'], $body, BBCode::ACTIVITYPUB);
+
+			if ($type == 'Question') {
+				$data = array_merge($data, self::createQuestion($item['uri-id']));
+			}
 		}
 
 		// The regular "content" field does contain a minimized HTML. This is done since systems like

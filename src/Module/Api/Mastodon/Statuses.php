@@ -346,6 +346,25 @@ class Statuses extends BaseApi
 
 		$item = DI::contentItem()->expandTags($item, $request['visibility'] == 'direct');
 
+		if (!empty($request['poll'])) {
+			if (!empty($request['media_ids'])) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Polls can\'t be combined with media attachments.')));
+			}
+
+			try {
+				$item['question'] = Post\Question::validate(
+					(array) ($request['poll']['options'] ?? []),
+					(int) ($request['poll']['expires_in'] ?? 0),
+					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
+					filter_var($request['poll']['hide_totals'] ?? false, FILTER_VALIDATE_BOOLEAN),
+				);
+			} catch (HTTPException\UnprocessableEntityException $e) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
+			}
+
+			$item['post-type'] = Item::PT_POLL;
+		}
+
 		if (!empty($request['media_ids'])) {
 			$item = $this->storeMediaIds($request['media_ids'], $item);
 		}
