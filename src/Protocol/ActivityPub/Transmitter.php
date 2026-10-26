@@ -1301,6 +1301,28 @@ class Transmitter
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 * @throws \ImagickException
 	 */
+	/**
+	 * Check if the item is a local poll that has got votes or that has ended.
+	 * Their vote counts are transmitted as an update without changing the post.
+	 *
+	 * @param array $item
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function isUpdatedQuestion(array $item): bool
+	{
+		if (empty($item['origin']) || (($item['post-type'] ?? 0) != Item::PT_POLL)) {
+			return false;
+		}
+
+		$question = Post\Question::getByURIId($item['uri-id'], ['voters', 'end-time']);
+		if (empty($question)) {
+			return false;
+		}
+
+		return ($question['voters'] > 0) || (($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow()));
+	}
+
 	private static function getTypeOfItem(array $item): string
 	{
 		$reshared = false;
@@ -1314,7 +1336,7 @@ class Transmitter
 		if ($reshared) {
 			$type = 'Announce';
 		} elseif ($item['verb'] == Activity::POST) {
-			if ($item['created'] == $item['edited']) {
+			if (($item['created'] == $item['edited']) && !self::isUpdatedQuestion($item)) {
 				$type = 'Create';
 			} else {
 				$type = 'Update';
@@ -1784,7 +1806,7 @@ class Transmitter
 			return [];
 		}
 
-		$closed = ($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] < DateTimeFormat::utcNow());
+		$closed = ($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow());
 		$hidden = $question['hide-totals'] && !$closed;
 
 		$options = [];

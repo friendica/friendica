@@ -8,6 +8,7 @@
 namespace Friendica\Model\Post;
 
 use BadMethodCallException;
+use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Network\HTTPException;
@@ -132,6 +133,20 @@ class Question
 		foreach ($question['options'] as $id => $name) {
 			QuestionOption::update($uri_id, $id, ['name' => $name, 'replies' => 0]);
 		}
+
+		$stored = self::getByURIId($uri_id, ['end-time']);
+		Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $stored['end-time']], 'UpdatePoll', $uri_id, true);
+	}
+
+	/**
+	 * Transmit the vote counts of a local question. Further calls within a minute are combined.
+	 *
+	 * @param integer $uri_id
+	 * @throws \Exception
+	 */
+	public static function scheduleUpdate(int $uri_id): void
+	{
+		Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => DateTimeFormat::utc('now + 1 minute')], 'UpdatePoll', $uri_id);
 	}
 
 	/**

@@ -81,6 +81,7 @@ class QuestionVote
 
 		if (Post::exists(['uri-id' => $uri_id, 'origin' => true])) {
 			self::updateCounts($uri_id);
+			Question::scheduleUpdate($uri_id);
 			return;
 		}
 
@@ -123,6 +124,7 @@ class QuestionVote
 		}
 
 		self::updateCounts($uri_id);
+		Question::scheduleUpdate($uri_id);
 		return true;
 	}
 

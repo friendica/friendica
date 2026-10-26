@@ -16,9 +16,12 @@ use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Protocol\ActivityPub\Transmitter;
+use Friendica\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
+use Friendica\Worker\UpdatePoll;
 
 class ProcessorVoteTest extends FixtureTestCase
 {
@@ -175,5 +178,66 @@ class ProcessorVoteTest extends FixtureTestCase
 
 		self::assertSame([0, 1, 0], $this->replies());
 		self::assertFalse(Post::exists(['uri' => $vote['id']]));
+	}
+
+	private function queued(string $command, array $parameters): array
+	{
+		return DBA::selectToArray('workerqueue', ['next_try'], ['command' => $command, 'parameter' => json_encode($parameters), 'done' => false]);
+	}
+
+	public function testCreatingAQuestionSchedulesTheClosing(): void
+	{
+		$this->createQuestion();
+
+		$jobs = $this->queued('UpdatePoll', [self::URI_ID, true]);
+		self::assertCount(1, $jobs);
+		self::assertSame(Question::getByURIId(self::URI_ID)['end-time'], $jobs[0]['next_try']);
+	}
+
+	public function testVotesScheduleOneUpdate(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
+		QuestionVote::vote(self::URI_ID, self::UID, [0], DI::l10n());
+
+		self::assertCount(1, $this->queued('UpdatePoll', [self::URI_ID]));
+	}
+
+	public function testUpdatePollQueuesTheDelivery(): void
+	{
+		$this->createQuestion();
+
+		UpdatePoll::execute(self::URI_ID);
+
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+	}
+
+	private function typeOfItem(): string
+	{
+		$item   = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]);
+		$method = new \ReflectionMethod(Transmitter::class, 'getTypeOfItem');
+		return $method->invoke(null, $item);
+	}
+
+	public function testQuestionIsCreatedUntilItGetsVotes(): void
+	{
+		DBA::update('post-user', ['created' => '2026-01-01 00:00:00', 'edited' => '2026-01-01 00:00:00'], ['uri-id' => self::URI_ID]);
+		$this->createQuestion();
+
+		self::assertSame('Create', $this->typeOfItem());
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		self::assertSame('Update', $this->typeOfItem());
+	}
+
+	public function testEndedQuestionIsUpdated(): void
+	{
+		DBA::update('post-user', ['created' => '2026-01-01 00:00:00', 'edited' => '2026-01-01 00:00:00'], ['uri-id' => self::URI_ID]);
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		self::assertSame('Update', $this->typeOfItem());
 	}
 }
