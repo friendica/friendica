@@ -3781,9 +3781,15 @@ class Item
 			$authorId = $uid ? Contact::getPublicIdByUserId($uid) : 0;
 			$hasVoted = $authorId ? Post\QuestionVote::hasVoted($item['uri-id'], $authorId) : false;
 
+			$hideTotals = $isOpen && !empty(Post\Question::getByURIId($item['uri-id'], ['hide-totals'])['hide-totals'])
+				&& !($uid && Post::exists(['uri-id' => $item['uri-id'], 'uid' => $uid, 'origin' => true]));
+
 			$options = Post\QuestionOption::getByURIId($item['uri-id']);
 			foreach ($options as $key => $option) {
-				if ($question['voters'] > 0) {
+				if ($hideTotals) {
+					$options[$key]['vote']    = $option['name'];
+					$options[$key]['percent'] = 0;
+				} elseif ($question['voters'] > 0) {
 					$percent                  = $option['replies'] / $question['voters'] * 100;
 					$options[$key]['vote']    = DI::l10n()->tt('%2$s (%3$d%%, %1$d vote)', '%2$s (%3$d%%, %1$d votes)', $option['replies'] ?? 0, $option['name'], round($percent, 1));
 					$options[$key]['percent'] = round($percent, 1);
@@ -3801,6 +3807,10 @@ class Item
 				$summary = DI::l10n()->t('Poll end: %s', DI::l10n()->relativeDateTime($question['endtime']));
 			} else {
 				$summary = '';
+			}
+
+			if ($hideTotals) {
+				$summary = trim($summary . ' ' . DI::l10n()->t('Results are shown when the poll ends.'));
 			}
 
 			$content .= Renderer::replaceMacros(Renderer::getMarkupTemplate('content/question.tpl'), [
