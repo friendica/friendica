@@ -19,6 +19,7 @@ use Friendica\Model\Post;
 use Friendica\Model\Subscription;
 use Friendica\Model\Tag;
 use Friendica\Model\User;
+use Friendica\Model\Verb;
 use Friendica\Network\HTTPException;
 use Friendica\Protocol\Activity;
 use Friendica\Util\Strings;
@@ -37,6 +38,7 @@ class UserNotification
 	public const TYPE_SHARED                 = 128;
 	public const TYPE_FOLLOW                 = 256;
 	public const TYPE_QUOTED                 = 512;
+	public const TYPE_POLL                   = 1024;
 
 	/**
 	 * Insert a new user notification entry
@@ -379,6 +381,46 @@ class UserNotification
 			return true;
 		} catch (Exception) {
 			return false;
+		}
+	}
+
+	/**
+	 * Notify the local author and the local voters that a question has ended
+	 *
+	 * @param int $uri_id Id of the item-uri table entry of the question
+	 * @return void
+	 * @throws Exception
+	 */
+	public static function insertPollNotifications(int $uri_id): void
+	{
+		$post = Post::selectFirst(['author-id', 'parent-uri-id'], ['uri-id' => $uri_id, 'deleted' => false]);
+		if (empty($post)) {
+			return;
+		}
+
+		$origin = Post::selectFirst(['uid'], ['uri-id' => $uri_id, 'origin' => true]);
+
+		$uids = [$origin['uid'] ?? 0];
+		foreach (QuestionVote::getVoters($uri_id) as $author_id) {
+			$uids[] = User::getIdForContactId($author_id);
+		}
+
+		foreach (array_unique(array_filter($uids)) as $uid) {
+			$notification = DI::notificationFactory()->createForUser(
+				$uid,
+				Verb::getID(Activity::POST),
+				self::TYPE_POLL,
+				$post['author-id'],
+				$uri_id,
+				$post['parent-uri-id'],
+			);
+
+			try {
+				$notification = DI::notification()->save($notification);
+				Subscription::pushByNotification($notification);
+			} catch (Exception) {
+
+			}
 		}
 	}
 

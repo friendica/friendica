@@ -693,7 +693,7 @@ class Notify extends BaseRepository
 			$type = NotificationFactory::getType($Notification);
 		}
 
-		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED])) {
+		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED, Model\Post\UserNotification::TYPE_POLL])) {
 			return true;
 		}
 
@@ -728,8 +728,8 @@ class Notify extends BaseRepository
 			return false;
 		}
 
-		if (in_array($type, [Notification::TYPE_LIKE, Notification::TYPE_RESHARE])) {
-			$this->logger->info('Notification type is like or reshare, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
+		if (in_array($type, [Notification::TYPE_LIKE, Notification::TYPE_RESHARE, Notification::TYPE_POLL])) {
+			$this->logger->info('Notification type is like, reshare or poll, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
 			return false;
 		}
 

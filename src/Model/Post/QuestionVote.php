@@ -87,6 +87,10 @@ class QuestionVote
 
 		// A single job sends the choices one after another, some systems reject votes that arrive in parallel
 		Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uri_id, ...$choices);
+
+		if (!empty($question['question-end-time']) && ($question['question-end-time'] > DBA::NULL_DATETIME)) {
+			Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $question['question-end-time']], 'UpdatePoll', $uri_id, true);
+		}
 	}
 
 	/**
@@ -226,6 +230,19 @@ class QuestionVote
 	{
 		$votes = DBA::selectToArray('post-question-vote', ['id'], ['uri-id' => $uri_id, 'author-id' => $author_id], ['order' => ['id']]);
 		return array_map(intval(...), array_column($votes, 'id'));
+	}
+
+	/**
+	 * Fetch the public contact ids of all voters of the question
+	 *
+	 * @param integer $uri_id Id of the item-uri table entry of the question
+	 * @return int[]
+	 * @throws \Exception
+	 */
+	public static function getVoters(int $uri_id): array
+	{
+		$voters = DBA::selectToArray('post-question-vote', ['author-id'], ['uri-id' => $uri_id], ['group_by' => ['author-id']]);
+		return array_map('intval', array_column($voters, 'author-id'));
 	}
 
 	/**

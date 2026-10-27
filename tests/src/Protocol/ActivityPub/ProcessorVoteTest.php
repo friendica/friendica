@@ -8,12 +8,16 @@
 namespace Friendica\Test\src\Protocol\ActivityPub;
 
 use Friendica\Database\DBA;
+use Friendica\DI;
 use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
+use Friendica\Factory\Api\Mastodon\Notification as MstdnNotificationFactory;
 use Friendica\Model\Post;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
+use Friendica\Model\Post\UserNotification;
+use Friendica\Object\Api\Mastodon\Notification as MstdnNotification;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Protocol\ActivityPub\Transmitter;
@@ -239,5 +243,66 @@ class ProcessorVoteTest extends FixtureTestCase
 		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
 
 		self::assertSame('Update', $this->typeOfItem());
+	}
+
+	private function pollNotifications(): array
+	{
+		return DBA::selectToArray('notification', [], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
+	}
+
+	public function testEndedQuestionNotifiesTheAuthor(): void
+	{
+		$this->createQuestion();
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
+
+		UpdatePoll::execute(self::URI_ID, true);
+
+		$notifications = $this->pollNotifications();
+		self::assertCount(1, $notifications);
+		self::assertSame(self::UID, (int) $notifications[0]['uid']);
+		self::assertSame((int) Post::selectFirst(['author-id'], ['uri-id' => self::URI_ID])['author-id'], (int) $notifications[0]['actor-id']);
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+	}
+
+	public function testEndedQuestionNotifiesOnlyOnce(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		UpdatePoll::execute(self::URI_ID, true);
+		UpdatePoll::execute(self::URI_ID, true);
+
+		self::assertCount(1, $this->pollNotifications());
+	}
+
+	public function testOpenQuestionDoesNotNotify(): void
+	{
+		$this->createQuestion();
+
+		UpdatePoll::execute(self::URI_ID, true);
+
+		self::assertCount(0, $this->pollNotifications());
+	}
+
+	public function testPollNotificationHasTheMastodonPollType(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		UpdatePoll::execute(self::URI_ID, true);
+
+		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
+		self::assertSame(MstdnNotification::TYPE_POLL, MstdnNotificationFactory::getType($notification));
+	}
+
+	public function testPollNotificationTellsTheAuthorTheirPollEnded(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		UpdatePoll::execute(self::URI_ID, true);
+
+		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
+		$message      = DI::notificationFactory()->getMessageFromNotification($notification);
+		self::assertStringStartsWith('Your poll ', $message['plain']);
+		self::assertStringEndsWith(' has ended', $message['plain']);
 	}
 }

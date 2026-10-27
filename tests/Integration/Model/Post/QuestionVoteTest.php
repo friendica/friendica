@@ -13,9 +13,11 @@ use Friendica\Model\Contact;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
+use Friendica\Model\Post\UserNotification;
 use Friendica\Network\HTTPException;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Worker\UpdatePoll;
 
 class QuestionVoteTest extends FixtureTestCase
 {
@@ -226,5 +228,29 @@ class QuestionVoteTest extends FixtureTestCase
 
 		self::assertSame($queued + 1, $this->queuedDeliveries());
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'SendPollVote', 'parameter' => json_encode([self::UID, self::URI_ID, 2, 0]), 'done' => false]));
+	}
+
+	public function testVoteSchedulesTheNotificationAtTheEnd(): void
+	{
+		$this->createQuestion();
+
+		QuestionVote::vote(self::URI_ID, self::UID, [1], DI::l10n());
+
+		$jobs = DBA::selectToArray('workerqueue', ['next_try'], ['command' => 'UpdatePoll', 'parameter' => json_encode([self::URI_ID, true]), 'done' => false]);
+		self::assertCount(1, $jobs);
+		self::assertSame(Question::getByURIId(self::URI_ID)['end-time'], $jobs[0]['next_try']);
+	}
+
+	public function testEndedQuestionNotifiesTheVoter(): void
+	{
+		$this->createQuestion();
+		QuestionVote::vote(self::URI_ID, self::UID, [1], DI::l10n());
+		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
+
+		UpdatePoll::execute(self::URI_ID, true);
+
+		$notifications = DBA::selectToArray('notification', ['uid'], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
+		self::assertSame([self::UID], array_map('intval', array_column($notifications, 'uid')));
+		self::assertSame(0, DBA::count('workerqueue', ['command' => 'Notifier', 'parameter' => json_encode([\Friendica\Protocol\Delivery::POST, self::URI_ID, self::UID]), 'done' => false]));
 	}
 }

@@ -288,6 +288,19 @@ class Notification extends BaseFactory implements ICanCreateFromTableRow
 						case Post\UserNotification::TYPE_QUOTED:
 							$msg = $l10n->t('%1$s shared your post %2$s');
 							break;
+
+						case Post\UserNotification::TYPE_POLL:
+							$own_poll = Post::exists(['uri-id' => $Notification->targetUriId, 'uid' => $Notification->uid, 'origin' => true]);
+							if ($own_poll && ($title != '')) {
+								$msg = $l10n->t('Your poll %2$s has ended');
+							} elseif ($own_poll) {
+								$msg = $l10n->t('Your poll has ended');
+							} elseif ($title != '') {
+								$msg = $l10n->t('The poll %2$s from %1$s that you voted in has ended');
+							} else {
+								$msg = $l10n->t('A poll from %1$s that you voted in has ended');
+							}
+							break;
 					}
 					break;
 			}
