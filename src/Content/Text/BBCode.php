@@ -474,15 +474,19 @@ class BBCode
 
 			$link_attributes = 'target="_blank" rel="noopener noreferrer"';
 
+			// The metadata is provided by remote systems and must not contain HTML
+			$url  = Strings::escapeHtml((string) $media->url);
+			$name = Strings::escapeHtml($media->name);
+
 			if ($preview_mode !== self::PREVIEW_NO_IMAGE && isset($media->preview)) {
 				if ($media->previewWidth >= 500) {
-					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="%s" /></a><br>', $media->url, $link_attributes, self::proxyUrl($media->preview, $simplehtml, $uriid), $media->name, $preview_class);
+					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="%s" /></a><br>', $url, $link_attributes, Strings::escapeHtml(self::proxyUrl($media->preview, $simplehtml, $uriid)), $name, $preview_class);
 				} else {
-					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="attachment-preview" /></a><br>', $media->url, $link_attributes, self::proxyUrl($media->preview, $simplehtml, $uriid), $media->name);
+					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="attachment-preview" /></a><br>', $url, $link_attributes, Strings::escapeHtml(self::proxyUrl($media->preview, $simplehtml, $uriid)), $name);
 				}
 			}
 
-			$return .= sprintf('<h4><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></h4>', $media->url, $media->name);
+			$return .= sprintf('<h4><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></h4>', $url, $name);
 		}
 
 		if (!isset($embed_media) && !$hide_description && !empty($media->description) && $media->description != $media->name) {
@@ -491,11 +495,12 @@ class BBCode
 		}
 
 		if (!isset($embed_media) && !empty($media->publisherUrl) && !empty($media->publisherName)) {
-			$provider_url = Network::sanitizeUrl((string) ($media->publisherUrl));
+			$provider_url   = Strings::escapeHtml(Network::sanitizeUrl((string) ($media->publisherUrl)));
+			$publisher_name = Strings::escapeHtml($media->publisherName);
 			if (!empty($media->authorName)) {
-				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s (%s)</a></sup>', $provider_url, $media->authorName, $media->publisherName);
+				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s (%s)</a></sup>', $provider_url, Strings::escapeHtml($media->authorName), $publisher_name);
 			} else {
-				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></sup>', $provider_url, $media->publisherName);
+				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></sup>', $provider_url, $publisher_name);
 			}
 		}
 
