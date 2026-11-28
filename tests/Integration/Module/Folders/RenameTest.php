@@ -25,7 +25,7 @@ use GuzzleHttp\Psr7\ServerRequest;
 
 class RenameTest extends FixtureTestCase
 {
-	private const USER_ID = 42; // Local user from api.fixture.php.
+	private const USER_ID = 1042; // Local user from api.fixture.php.
 
 	private array $originalRequest;
 
@@ -93,23 +93,23 @@ class RenameTest extends FixtureTestCase
 	public function testRenameMovesPosts(): void
 	{
 		$this->login();
-		$this->fileIntoFolder(1, 'Foo');
+		$this->fileIntoFolder(20001, 'Foo');
 
 		$this->post(['oldname' => 'Foo', 'newname' => 'Bar', 'form_security_token' => BaseModule::getFormSecurityToken('folder_rename')]);
 
-		self::assertFalse($this->isFiled(1, 'Foo'));
-		self::assertTrue($this->isFiled(1, 'Bar'));
+		self::assertFalse($this->isFiled(20001, 'Foo'));
+		self::assertTrue($this->isFiled(20001, 'Bar'));
 		self::assertSame([], DI::sysmsg()->flushNotices());
 	}
 
 	public function testCaseOnlyRenameShowsDedicatedNotice(): void
 	{
 		$this->login();
-		$this->fileIntoFolder(1, 'Bar');
+		$this->fileIntoFolder(20001, 'Bar');
 
 		$this->post(['oldname' => 'Bar', 'newname' => 'bar', 'form_security_token' => BaseModule::getFormSecurityToken('folder_rename')]);
 
-		self::assertTrue($this->isFiled(1, 'Bar'));
+		self::assertTrue($this->isFiled(20001, 'Bar'));
 		self::assertSame([DI::l10n()->t('Folder names that only differ in upper and lower case are the same folder.')], DI::sysmsg()->flushNotices());
 	}
 
@@ -125,12 +125,12 @@ class RenameTest extends FixtureTestCase
 	public function testRenameWithoutTokenIsRejected(): void
 	{
 		$this->login();
-		$this->fileIntoFolder(1, 'Foo');
+		$this->fileIntoFolder(20001, 'Foo');
 
 		$this->post(['oldname' => 'Foo', 'newname' => 'Bar']);
 
-		self::assertTrue($this->isFiled(1, 'Foo'));
-		self::assertFalse($this->isFiled(1, 'Bar'));
+		self::assertTrue($this->isFiled(20001, 'Foo'));
+		self::assertFalse($this->isFiled(20001, 'Bar'));
 	}
 
 	public function testVisitorIsRejected(): void

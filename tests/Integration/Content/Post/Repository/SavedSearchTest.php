@@ -16,7 +16,7 @@ use Friendica\Test\FixtureTestCase;
 /** Lists the saved searches of a user, based on api.fixture.php. */
 class SavedSearchTest extends FixtureTestCase
 {
-	private const USER_ID = 42;
+	private const USER_ID = 1042;
 
 	private SavedSearch $savedSearch;
 

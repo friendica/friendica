@@ -27,13 +27,13 @@ class ItemTest extends FixtureTestCase
 {
 	use PostMediaRowTrait;
 
-	private const UID = 42;
+	private const UID = 1042;
 
 	// Self contact of the user in the fixture
-	private const OWNER_ID = 48;
+	private const OWNER_ID = 3048;
 
 	// Followed contact of the user in the fixture that isn't a group
-	private const FRIEND_ID = 44;
+	private const FRIEND_ID = 3044;
 
 	protected function setUp(): void
 	{

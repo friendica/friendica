@@ -9,15 +9,14 @@ namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
 use Friendica\Model\Contact;
-use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 
 class ContactPostFiltersTest extends FixtureTestCase
 {
-	private const UID = ApiTestCase::SELF_USER['id'];
+	private const UID = 1042;
 
 	// Public contact of the fixture that is the author of the threads 1 and 3
-	private const AUTHOR = 43;
+	private const AUTHOR = 3043;
 
 	public function testOwnPublicContactIsSelf(): void
 	{

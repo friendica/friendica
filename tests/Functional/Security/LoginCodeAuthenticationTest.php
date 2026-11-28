@@ -28,7 +28,7 @@ use Psr\Log\NullLogger;
 
 final class LoginCodeAuthenticationTest extends FixtureTestCase
 {
-	private const UID = 42; // Local user from api.fixture.php.
+	private const UID = 1042; // Local user from api.fixture.php.
 
 	private UserSession $session;
 	private bool $twoFactorEnabled;

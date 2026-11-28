@@ -58,7 +58,7 @@ class GroupManagerTest extends FixtureTestCase
 		self::assertSame('group/' . rawurlencode('remotegroup@' . $host . '.example'), $this->getGroupManager()->getLink($contact));
 	}
 
-	private const UID     = 42;
+	private const UID     = 1042;
 	private const GROUP   = 9000;
 	private const AUTHOR  = 9001;
 	private const BLOCKED = 9002;

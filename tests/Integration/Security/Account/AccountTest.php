@@ -18,7 +18,7 @@ use Psr\Log\NullLogger;
 
 final class AccountTest extends FixtureTestCase
 {
-	private const USER_ID  = 42; // Local user from api.fixture.php.
+	private const USER_ID  = 1042; // Local user from api.fixture.php.
 	private const NICKNAME = 'selfcontact';
 	private const EMAIL    = 'selfcontact@example.com';
 

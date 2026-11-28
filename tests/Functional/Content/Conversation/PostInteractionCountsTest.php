@@ -17,10 +17,10 @@ use Friendica\Test\FixtureTestCase;
 
 class PostInteractionCountsTest extends FixtureTestCase
 {
-	// post-user 1 of user 42 in api.fixture.php
-	private const UID     = 42;
-	private const ITEM_ID = 1;
-	private const URI_ID  = 1;
+	// post-user 1 of user 1042 in api.fixture.php
+	private const UID     = 1042;
+	private const ITEM_ID = 1501;
+	private const URI_ID  = 20001;
 
 	private PostInteractionCounts $counts;
 
@@ -61,7 +61,7 @@ class PostInteractionCountsTest extends FixtureTestCase
 
 	public function testPrivateReactionIsAddedForItsAuthor(): void
 	{
-		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, '<43>', null, null, null, '🔥'));
+		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, '<3043>', null, null, null, '🔥'));
 
 		$own = $this->counts->getEmojis([self::URI_ID], self::UID)[self::URI_ID]['🔥'] ?? null;
 		self::assertNotNull($own);
@@ -73,7 +73,7 @@ class PostInteractionCountsTest extends FixtureTestCase
 	{
 		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, null, null, null, null, '🔥'));
 
-		self::assertSame([], $this->counts->getEmojis([self::URI_ID], self::UID, [2]));
+		self::assertSame([], $this->counts->getEmojis([self::URI_ID], self::UID, [20002]));
 		self::assertArrayHasKey('🔥', $this->counts->getEmojis([self::URI_ID], self::UID, [self::URI_ID])[self::URI_ID]);
 	}
 }

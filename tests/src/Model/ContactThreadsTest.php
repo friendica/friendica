@@ -10,18 +10,17 @@ namespace Friendica\Test\src\Model;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Contact\User;
-use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 
 class ContactThreadsTest extends FixtureTestCase
 {
-	private const UID = ApiTestCase::SELF_USER['id'];
+	private const UID = 1042;
 
 	// Public contact of the fixture that is the author of the threads 1 and 3
-	private const AUTHOR = 43;
+	private const AUTHOR = 3043;
 
 	// Public contact of the fixture that is the author of the threads 6 and 7
-	private const OTHER_AUTHOR = 45;
+	private const OTHER_AUTHOR = 3045;
 
 	protected function setUp(): void
 	{
@@ -29,9 +28,9 @@ class ContactThreadsTest extends FixtureTestCase
 
 		User::resetIsBlockedCache();
 
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-01 10:00:00'], ['uri-id' => 1, 'uid' => 0]);
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-02 10:00:00'], ['uri-id' => 3, 'uid' => 0]);
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-03 10:00:00'], ['uri-id' => 6, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-01 10:00:00'], ['uri-id' => 20001, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-02 10:00:00'], ['uri-id' => 20003, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-03 10:00:00'], ['uri-id' => 20006, 'uid' => 0]);
 	}
 
 	public function testAllThreadsAreNewerThanAnOldDate(): void
@@ -66,11 +65,11 @@ class ContactThreadsTest extends FixtureTestCase
 
 	public function testIsBlockedCacheIsInvalidatedForTheOtherContactId(): void
 	{
-		// 44 is the user contact, 45 the public contact of the same account
-		self::assertFalse(User::isIsBlocked(44, self::UID));
+		// 3044 is the user contact, 3045 the public contact of the same account
+		self::assertFalse(User::isIsBlocked(3044, self::UID));
 
-		User::setIsBlocked(45, self::UID, true);
+		User::setIsBlocked(3045, self::UID, true);
 
-		self::assertTrue(User::isIsBlocked(44, self::UID));
+		self::assertTrue(User::isIsBlocked(3044, self::UID));
 	}
 }

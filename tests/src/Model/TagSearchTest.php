@@ -9,12 +9,11 @@ namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
 use Friendica\Model\Tag;
-use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 
 class TagSearchTest extends FixtureTestCase
 {
-	private const UID = ApiTestCase::SELF_USER['id'];
+	private const UID = 1042;
 
 	protected function setUp(): void
 	{
@@ -24,30 +23,30 @@ class TagSearchTest extends FixtureTestCase
 		DI::dba()->insert('tag', ['name' => 'friendicatest', 'url' => '', 'type' => 0]);
 		$tagId = DI::dba()->lastInsertId();
 
-		foreach ([1, 3, 6] as $uriId) {
+		foreach ([20001, 20003, 20006] as $uriId) {
 			DI::dba()->insert('post-tag', ['uri-id' => $uriId, 'type' => Tag::HASHTAG, 'tid' => $tagId, 'cid' => 0]);
 		}
 	}
 
 	public function testAllPostsWithTheTagAreReturnedNewestFirst(): void
 	{
-		self::assertSame([6, 3, 1], Tag::getURIIdListByTag('friendicatest', self::UID));
+		self::assertSame([20006, 20003, 20001], Tag::getURIIdListByTag('friendicatest', self::UID));
 	}
 
 	public function testOnlyPostsAfterTheFirstUriIdAreReturned(): void
 	{
-		self::assertSame([6, 3], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 1));
-		self::assertSame([6], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 3));
-		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 6));
+		self::assertSame([20006, 20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20001));
+		self::assertSame([20006], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20003));
+		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20006));
 	}
 
 	public function testFirstAndLastUriIdCanBeCombined(): void
 	{
-		self::assertSame([3], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 6, 1));
+		self::assertSame([20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 20006, 20001));
 	}
 
 	public function testOtherTagsAreNotReturned(): void
 	{
-		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, 1));
+		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, 20001));
 	}
 }

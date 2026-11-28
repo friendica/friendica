@@ -20,7 +20,7 @@ class PostMediaTest extends FixtureTestCase
 {
 	use PostMediaRowTrait;
 
-	private const UID = 42;
+	private const UID = 1042;
 
 	private const IFRAME = '<span class="embedded-media"><iframe class="embed" src="https://media.example/player" style="" height="480px" width="620px" data-host="media.example" data-preview=""></iframe></span>';
 
@@ -162,7 +162,7 @@ class PostMediaTest extends FixtureTestCase
 		$this->disableExternalMedia();
 		$url = 'https://remote.example/watch/42';
 		DBA::insert('post-media', [
-			'uri-id'        => 1,
+			'uri-id'        => 20001,
 			'url'           => $url,
 			'type'          => PostMedia::TYPE_HTML,
 			'name'          => 'A page with player',
@@ -171,7 +171,7 @@ class PostMediaTest extends FixtureTestCase
 			'player-width'  => 640,
 		]);
 
-		$result = DI::postMediaRepository()->addEmbed('<a class="embed" href="' . $url . '">link</a>', self::UID, 1);
+		$result = DI::postMediaRepository()->addEmbed('<a class="embed" href="' . $url . '">link</a>', self::UID, 20001);
 
 		self::assertStringContainsString($url, $result);
 		self::assertStringNotContainsString('<iframe', $result);
