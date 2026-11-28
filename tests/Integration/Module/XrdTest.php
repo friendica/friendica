@@ -28,8 +28,7 @@ final class XrdTest extends FixtureTestCase
 	protected function tearDown(): void
 	{
 		unset($_GET['resource']);
-		// The owner data contains the address, which depends on the base url of each data set
-		(new \ReflectionProperty(User::class, 'owner'))->setValue(null, []);
+		self::resetOwnerCache();
 
 		parent::tearDown();
 	}
@@ -83,6 +82,7 @@ final class XrdTest extends FixtureTestCase
 			]);
 		DI::init($this->dice, true);
 
+		self::resetOwnerCache();
 		$_GET['resource'] = $resource;
 
 		$module = $this->dice->create(Xrd::class, [[], []]);
@@ -94,5 +94,11 @@ final class XrdTest extends FixtureTestCase
 		}
 
 		self::fail('Expected EarlyExitException');
+	}
+
+	/** The owner data contains the address, which depends on the base url of each data set. */
+	private static function resetOwnerCache(): void
+	{
+		(new \ReflectionProperty(User::class, 'owner'))->setValue(null, []);
 	}
 }
