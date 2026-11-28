@@ -13,7 +13,9 @@ use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
 use Friendica\DI;
 use Friendica\Model\Item;
+use Friendica\Util\Network;
 use Friendica\Util\Strings;
+use GuzzleHttp\Psr7\Uri;
 use IMAP\Connection;
 
 /**
@@ -31,6 +33,18 @@ class Email
 	public static function connect(string $mailbox, string $username, string $password)
 	{
 		if (!function_exists('imap_open')) {
+			return false;
+		}
+
+		try {
+			$uri = new Uri('imap://' . self::getMailboxHost($mailbox));
+		} catch (\InvalidArgumentException $exception) {
+			DI::logger()->notice('Invalid mail server', ['mailbox' => $mailbox, 'message' => $exception->getMessage()]);
+			return false;
+		}
+
+		if (($uri->getHost() === '') || Network::isPrivateTarget($uri)) {
+			DI::logger()->notice('Mail server is not on the public internet', ['mailbox' => $mailbox]);
 			return false;
 		}
 
@@ -90,6 +104,21 @@ class Email
 		$res = array_unique(array_merge($search1, $search2, $search3));
 
 		return $res;
+	}
+
+	/**
+	 * Fetches the host from a mailbox name in the form "{host:port/flags}folder"
+	 *
+	 * @param string $mailbox The mailbox name
+	 * @return string The host, empty if none could be found
+	 */
+	public static function getMailboxHost(string $mailbox): string
+	{
+		if (!preg_match('/^\{(\[[^\]]*\]|[^}:\/]*)/', $mailbox, $matches)) {
+			return '';
+		}
+
+		return $matches[1];
 	}
 
 	/**
