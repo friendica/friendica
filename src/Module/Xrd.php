@@ -17,6 +17,7 @@ use Friendica\Protocol\ActivityNamespace;
 use Friendica\Util\HTTPCache;
 use Friendica\Util\Network;
 use Friendica\Util\XML;
+use GuzzleHttp\Psr7\Uri;
 
 /**
  * Prints responses to /.well-known/webfinger  or /xrd requests
@@ -44,7 +45,8 @@ class Xrd extends BaseModule
 
 		if (Network::isValidHttpUrl($uri)) {
 			$name = ltrim(basename($uri), '~');
-			$host = parse_url($uri, PHP_URL_HOST);
+			$url  = new Uri($uri);
+			$host = $url->getHost() . ($url->getPort() !== null ? ':' . $url->getPort() : '');
 		} elseif (preg_match('/^[[:alpha:]][[:alnum:]+-.]+:/', $uri)) {
 			$local = str_replace('acct:', '', $uri);
 			if (str_starts_with($local, '//')) {
