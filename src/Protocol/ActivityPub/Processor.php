@@ -792,7 +792,7 @@ class Processor
 			}
 
 			// Local posts can also be tagged by contacts of the user
-			$tagger_is_contact = $item['origin'] && (Contact::isFollowerByURL($activity['actor'], $receiver) || Contact::isSharingByURL($activity['actor'], $receiver));
+			$tagger_is_contact = $item['origin'] && (Contact::isFollowerByURL($activity['actor'], $receiver, true) || Contact::isSharingByURL($activity['actor'], $receiver, true));
 			if (($item['author-link'] != $activity['actor']) && !$tagger_is_contact) {
 				DI::logger()->info('Not from the author or a contact, skipping update', ['id' => $item['id'], 'author' => $item['author-link'], 'actor' => $activity['actor']]);
 				continue;
@@ -859,7 +859,7 @@ class Processor
 			}
 		}
 
-		$fields = ['uri-id', 'author-id', 'owner-id', 'owner-link'];
+		$fields = ['uri-id', 'author-id', 'owner-id', 'owner-link', 'owner-contact-type'];
 		$parent = Post::selectFirst($fields, ['uri' => $activity['object_id']]);
 		if (empty($parent['uri-id'])) {
 			if (self::fetchMissingActivity($activity['object_id'], $activity, '', Receiver::COMPLETION_AUTO)) {
@@ -877,7 +877,7 @@ class Processor
 	/**
 	 * Checks if the actor may add or remove the post from a "featured" collection
 	 *
-	 * This is allowed for the author, the owner and people on the system of the owner (group moderators).
+	 * This is allowed for the author, the owner and - for groups - people on the system of the owner (group moderators).
 	 *
 	 * @param string $actor
 	 * @param array  $post
@@ -889,7 +889,7 @@ class Processor
 		}
 
 		$actor_host = strtolower((string) parse_url($actor, PHP_URL_HOST));
-		if (($actor_host !== '') && ($actor_host === strtolower((string) parse_url((string) $post['owner-link'], PHP_URL_HOST)))) {
+		if (((int) $post['owner-contact-type'] === Contact::TYPE_COMMUNITY) && ($actor_host !== '') && ($actor_host === strtolower((string) parse_url((string) $post['owner-link'], PHP_URL_HOST)))) {
 			return true;
 		}
 

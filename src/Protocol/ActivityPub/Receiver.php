@@ -2282,21 +2282,31 @@ class Receiver
 			$object_data['published'] = $object_data['updated'];
 		}
 
-		$actor  = JsonLD::fetchElement($object, 'as:attributedTo', '@id');
-		$author = JsonLD::fetchElement($object, 'as:actor', '@id');
+		$attributed_to = JsonLD::fetchElementArray($object, 'as:attributedTo', '@id') ?? [];
+		$author        = JsonLD::fetchElement($object, 'as:actor', '@id');
 
 		// A content object must not name people from other systems as its creator
 		$object_id = in_array($object_data['object_type'], self::CONTENT_TYPES) ? (string) $object_data['id'] : '';
 
-		if (($object_id !== '') && !is_null($author) && !self::isHostedBySigner($object_id, [$author])) {
-			DI::logger()->notice('Ignoring an actor from a different system', ['id' => $object_id, 'actor' => $author]);
-			$author = null;
+		if ($object_id !== '') {
+			if (!is_null($author) && !self::isHostedBySigner($object_id, [$author])) {
+				DI::logger()->notice('Ignoring an actor from a different system', ['id' => $object_id, 'actor' => $author]);
+				$author = null;
+			}
+
+			$foreign = array_filter($attributed_to, fn ($element): bool => !self::isHostedBySigner($object_id, [(string) $element]));
+			if (!empty($foreign)) {
+				DI::logger()->notice('Ignoring creators from a different system', ['id' => $object_id, 'attributedTo' => $foreign]);
+				$attributed_to = array_values(array_diff_key($attributed_to, $foreign));
+			}
 		}
+
+		$actor = $attributed_to[0] ?? null;
 		$author ??= $actor;
 
 		if (!empty($actor)) {
-			foreach (JsonLD::fetchElementArray($object, 'as:attributedTo', '@id') as $element) {
-				if (($element != $author) && (($object_id === '') || self::isHostedBySigner($object_id, [$element]))) {
+			foreach ($attributed_to as $element) {
+				if ($element != $author) {
 					$actor = $element;
 					break;
 				}
