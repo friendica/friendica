@@ -1,0 +1,101 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Database\Platform;
+
+use Friendica\Database\Capability\IDatabasePlatform;
+use Friendica\Database\DBA;
+use Friendica\Database\InsertMode;
+
+/**
+ * SQL dialect of MySQL and MariaDB
+ */
+class MySqlPlatform implements IDatabasePlatform
+{
+	public function buildLimit(int $count, ?int $offset = null): string
+	{
+		if ($offset === null) {
+			return ' LIMIT ' . $count;
+		}
+
+		return ' LIMIT ' . $offset . ', ' . $count;
+	}
+
+	public function buildRandomOrder(): string
+	{
+		return 'RAND()';
+	}
+
+	public function buildInsert(string $table, array $fields, InsertMode $mode): array
+	{
+		$sql = 'INSERT ';
+
+		if ($mode === InsertMode::Ignore) {
+			$sql .= 'IGNORE ';
+		}
+
+		$sql .= 'INTO ' . DBA::quoteIdentifier($table) . ' (' . $this->buildFieldList(array_keys($fields)) . ') VALUES (' . $this->buildPlaceholders(count($fields)) . ')';
+
+		$values = array_values($fields);
+
+		if ($mode !== InsertMode::Update) {
+			return [$sql, $values];
+		}
+
+		$sql .= ' ON DUPLICATE KEY UPDATE ' . implode(' = ?, ', array_map(DBA::quoteIdentifier(...), array_keys($fields))) . ' = ?';
+
+		return [$sql, array_merge($values, $values)];
+	}
+
+	public function buildBatchInsert(string $table, array $fields, int $rows, bool $ignore): string
+	{
+		$sql = 'INSERT ';
+
+		if ($ignore) {
+			$sql .= 'IGNORE ';
+		}
+
+		$row = '(' . $this->buildPlaceholders(count($fields)) . ')';
+
+		return $sql . 'INTO ' . DBA::quoteIdentifier($table) . ' (' . $this->buildFieldList($fields) . ') VALUES ' . implode(', ', array_fill(0, $rows, $row));
+	}
+
+	public function buildReplace(string $table, array $fields): string
+	{
+		return 'REPLACE ' . DBA::quoteIdentifier($table) . ' (' . $this->buildFieldList($fields) . ') VALUES (' . $this->buildPlaceholders(count($fields)) . ')';
+	}
+
+	public function buildUpdatePrefix(string $table, bool $ignore): string
+	{
+		return 'UPDATE ' . ($ignore ? 'IGNORE ' : '') . DBA::quoteIdentifier($table);
+	}
+
+	public function buildLockTable(string $table): string
+	{
+		return 'LOCK TABLES ' . DBA::quoteIdentifier($table) . ' WRITE';
+	}
+
+	public function buildUnlockTables(): string
+	{
+		return 'UNLOCK TABLES';
+	}
+
+	/**
+	 * @param string[] $fields
+	 */
+	private function buildFieldList(array $fields): string
+	{
+		return implode(', ', array_map(DBA::quoteIdentifier(...), $fields));
+	}
+
+	private function buildPlaceholders(int $count): string
+	{
+		return implode(', ', array_fill(0, $count, '?'));
+	}
+}

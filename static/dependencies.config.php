@@ -138,6 +138,9 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			[Dice::INSTANCE => \Friendica\Core\Config\Model\ReadOnlyFileConfig::class],
 		],
 	],
+	\Friendica\Database\Capability\IDatabasePlatform::class => [
+		'instanceOf' => \Friendica\Database\Platform\MySqlPlatform::class,
+	],
 	\Friendica\App\BaseURL::class => [
 		'constructParams' => [
 			$serverVars,
