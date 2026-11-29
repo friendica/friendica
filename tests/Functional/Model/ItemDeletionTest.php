@@ -215,7 +215,7 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testDeleteForUserRemovesOwnItem(): void
 	{
-		Item::deleteForUser(['id' => 1503], self::UID);
+		DI::postDeletion()->deleteForUser(['id' => 1503], self::UID);
 
 		self::assertSame([1503, 1509], $this->getDeletedIds());
 		self::assertTrue($this->isHiddenForUser(20003));
@@ -223,7 +223,7 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testDeleteForUserOnlyHidesPublicCopy(): void
 	{
-		Item::deleteForUser(['id' => 1513], self::UID);
+		DI::postDeletion()->deleteForUser(['id' => 1513], self::UID);
 
 		self::assertSame([], $this->getDeletedIds());
 		self::assertTrue($this->isHiddenForUser(20007));
@@ -231,8 +231,8 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testDeleteForUserIgnoresOtherUsers(): void
 	{
-		Item::deleteForUser(['id' => 1503], self::OTHER_UID);
-		Item::deleteForUser(['id' => 1503], 0);
+		DI::postDeletion()->deleteForUser(['id' => 1503], self::OTHER_UID);
+		DI::postDeletion()->deleteForUser(['id' => 1503], 0);
 
 		self::assertSame([], $this->getDeletedIds());
 		self::assertFalse($this->isHiddenForUser(20003));

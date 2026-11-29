@@ -17,6 +17,7 @@ use Friendica\Protocol\ActivityNamespace;
 use Friendica\Util\HTTPCache;
 use Friendica\Util\Network;
 use Friendica\Util\XML;
+use GuzzleHttp\Psr7\Uri;
 
 /**
  * Prints responses to /.well-known/webfinger  or /xrd requests
@@ -44,7 +45,8 @@ class Xrd extends BaseModule
 
 		if (Network::isValidHttpUrl($uri)) {
 			$name = ltrim(basename($uri), '~');
-			$host = parse_url($uri, PHP_URL_HOST);
+			$url  = new Uri($uri);
+			$host = $url->getHost() . ($url->getPort() !== null ? ':' . $url->getPort() : '');
 		} elseif (preg_match('/^[[:alpha:]][[:alnum:]+-.]+:/', $uri)) {
 			$local = str_replace('acct:', '', $uri);
 			if (str_starts_with($local, '//')) {
@@ -56,7 +58,8 @@ class Xrd extends BaseModule
 			throw new BadRequestException();
 		}
 
-		if (!empty($host) && $host !== DI::baseUrl()->getHost()) {
+		// The address of local users contains the port, when the base url has got a non-default port
+		if (!empty($host) && !in_array($host, [$this->baseUrl->getHost(), $this->baseUrl->getAuthority()], true)) {
 			DI::logger()->notice('Invalid host name for xrd query', ['host' => $host, 'uri' => $uri]);
 			throw new NotFoundException('Invalid host name for xrd query: ' . $host);
 		}
