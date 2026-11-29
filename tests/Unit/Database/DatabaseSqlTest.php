@@ -14,6 +14,7 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
+use Friendica\Database\Platform\MySqlPlatform;
 use Friendica\Test\Util\Database\RecordingDatabase;
 use Friendica\Test\Util\Database\RecordingPdo;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,6 +39,7 @@ class DatabaseSqlTest extends TestCase
 			$this->createStub(IManageConfigValues::class),
 			$dbaDefinition,
 			$this->createStub(ViewDefinition::class),
+			new MySqlPlatform(),
 			$connection,
 		);
 	}
