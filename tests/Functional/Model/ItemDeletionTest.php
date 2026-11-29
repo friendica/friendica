@@ -12,6 +12,7 @@ namespace Friendica\Test\Functional\Model;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Item;
 use Friendica\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
 
@@ -242,5 +243,23 @@ class ItemDeletionTest extends FixtureTestCase
 		DI::postDeletion()->markForDeletionById(1503);
 
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'Notifier', 'priority' => Worker::PRIORITY_HIGH]));
+	}
+
+	public function testMissingThreadRowStillAnnouncesOwnItem(): void
+	{
+		DBA::delete('post-thread-user', ['uri-id' => 20003, 'uid' => self::UID]);
+
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
+
+		self::assertSame([1503, 1509], $this->getDeletedIds());
+		self::assertSame([[Delivery::DELETION, 20003, self::UID]], $this->getNotifierJobs());
+	}
+
+	public function testDeprecatedItemMethodsDelegateToTheService(): void
+	{
+		self::assertTrue(Item::markForDeletionById(1503));
+		Item::markForDeletion(['id' => 1506]);
+
+		self::assertSame([1503, 1506, 1509, 1512], $this->getDeletedIds());
 	}
 }

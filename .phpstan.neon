@@ -96,6 +96,13 @@ parameters:
                 - tests/src/Module/Special/OptionsTest.php
                 - tests/src/Module/StatsCachingTest.php
 
+        # Item::markForDeletion*() deprecated since 2026.11, the test pins the shims until the pumpio addon is migrated.
+        -
+            message: '#^Call to deprecated method markForDeletion(?:ById)?\(\) of class Friendica\\Model\\Item#'
+            identifier: staticMethod.deprecated
+            paths:
+                - tests/Functional/Model/ItemDeletionTest.php
+
         # Arguments::getModuleName() deprecated since 2022.12.
         # Migration: replace with getModuleClass() (returns FQCN like
         # "Friendica\Module\Photos"). Not all callers can be migrated
