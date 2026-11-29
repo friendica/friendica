@@ -1391,9 +1391,7 @@ final readonly class ConversationDataProvider
 					continue;
 				}
 
-				if (!isset($convResponses[$mode][$activity['thr-parent-id']])) {
-					$convResponses[$mode][$activity['thr-parent-id']] = ['self' => 0];
-				}
+				$convResponses[$mode][$activity['thr-parent-id']] ??= ['self' => 0];
 
 				if ($pcid === $activity['author-id']) {
 					$convResponses[$mode][$activity['thr-parent-id']]['self'] = 1;

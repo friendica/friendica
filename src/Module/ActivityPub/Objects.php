@@ -91,10 +91,8 @@ class Objects extends BaseModule
 			$data['type']  = 'OrderedCollection';
 			$data['items'] = array_column($posts, 'uri');
 		} elseif (($this->parameters['activity'] ?? '') === 'reactions') {
-			$posts = Post::toArray(Post::selectPosts(['uri', 'body'], ['thr-parent-id' => $item['uri-id'], 'gravity' => Item::GRAVITY_ACTIVITY, 'verb' => [Activity::LIKE, Activity::EMOJIREACT], 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]));
-			$posts = array_filter($posts, function ($post) {
-				return EmojiReaction::isReaction((string) $post['body']);
-			});
+			$posts         = Post::toArray(Post::selectPosts(['uri', 'body'], ['thr-parent-id' => $item['uri-id'], 'gravity' => Item::GRAVITY_ACTIVITY, 'verb' => [Activity::LIKE, Activity::EMOJIREACT], 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]));
+			$posts         = array_filter($posts, fn ($post): bool => EmojiReaction::isReaction((string) $post['body']));
 			$data          = ['@context' => ActivityPub::CONTEXT];
 			$data['id']    = DI::baseUrl() . '/' . DI::args()->getQueryString();
 			$data['type']  = 'OrderedCollection';

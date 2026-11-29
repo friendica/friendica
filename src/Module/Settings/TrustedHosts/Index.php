@@ -77,9 +77,7 @@ class Index extends BaseSettings
 		$total = count($trusted);
 		$page  = array_slice($trusted, $pager->getStart(), $pager->getItemsPerPage());
 
-		$deleteCheckboxes = array_map(function (string $host) {
-			return ['delete[' . $host . ']'];
-		}, $page);
+		$deleteCheckboxes = array_map(fn (string $host): array => ['delete[' . $host . ']'], $page);
 
 		$tpl = Renderer::getMarkupTemplate('settings/trustedhosts.tpl');
 		return Renderer::replaceMacros($tpl, [
