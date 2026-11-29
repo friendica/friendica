@@ -1,5 +1,5 @@
 Upgrade from 2026.08 to 2026.11
-===============================
+========================
 
 All notable changes to **Friendica** will be documented in this file.
 As an *Addon or Theme maintainer* you can inform yourself about all breaking changes and deprecations.
@@ -15,6 +15,9 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Console\EJabberdAuthDaemon` with `\Friendica\Security\EJabberdAuth`).
    The config key `jabber.lockpath` is no longer used.
+
+- `\Friendica\Database\Database::__construct()` takes an `IDatabasePlatform` as fourth parameter.
+  Get `Database` from the DI container instead of creating it yourself.
 
 Optional (Deprecations)
 -----------------------
