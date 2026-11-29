@@ -1,11 +1,10 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
-//
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 /*
+ * SPDX-FileCopyrightText: Dalibor Karlovic, The Friendica project
+ *
+ * SPDX-License-Identifier: GPL-2.0-only
+ *
  * Originally written for joomla by Dalibor Karlovic <dado@krizevci.info>
  * modified for Friendica by Michael Vogel <icarus@dabo.de>
  * published under GPL
@@ -20,11 +19,13 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Database\Database;
 use Friendica\Model\User;
+use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
 use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Network\HTTPException\ForbiddenException;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -42,12 +43,27 @@ class EJabberdAuth
 	/** @var int Default timeout in seconds for outgoing HTTP requests */
 	private const DEFAULT_HTTP_TIMEOUT = 5;
 
+	/** @var int Lower bound of the timeout, 0 would disable it in the HTTP client */
+	private const MIN_HTTP_TIMEOUT = 1;
+
+	/** @var int Upper bound of the timeout, ejabberd aborts an extauth call after 30 s */
+	private const MAX_HTTP_TIMEOUT = 25;
+
+	/** @var array Only accounts that may log in count as XMPP users */
+	private const ACTIVE_USER_CONDITION = [
+		'blocked'         => false,
+		'account_removed' => false,
+		'account_expired' => false,
+		'verified'        => true,
+	];
+
 	public function __construct(
 		private readonly IManageConfigValues $config,
 		private readonly IManagePersonalConfigValues $pConfig,
 		private readonly Database $dba,
 		private readonly BaseURL $baseURL,
 		private readonly ICanSendHttpRequests $httpClient,
+		private readonly LoggerInterface $logger,
 	) {}
 
 	/**
@@ -76,7 +92,7 @@ class EJabberdAuth
 		// unknown. We deliberately do NOT fall back to a remote lookup against ourselves,
 		// which would be a wasted HTTP round-trip on every check (ejabberd calls isuser a lot).
 		if ($this->baseURL->getHost() === $server) {
-			return !empty(User::getByNickname($username, ['uid']));
+			return $this->getActiveUid($username) > 0;
 		}
 
 		return $this->checkUserRemote($username, $server);
@@ -124,19 +140,29 @@ class EJabberdAuth
 
 	private function checkXmppPassword(string $username, string $password): bool
 	{
-		$user = User::getByNickname($username, ['uid']);
-		if (empty($user['uid'])) {
+		$uid = $this->getActiveUid($username);
+		if ($uid === 0 || $password === '') {
 			return false;
 		}
 
 		// pConfig wraps any "password" key in a ParagonIE HiddenString to keep it out of logs,
-		// so we must cast to string before comparing. A missing value yields null → no match.
-		$xmppPassword = $this->pConfig->get($user['uid'], 'xmpp', 'password', null, true);
-		if ($xmppPassword === null) {
+		// so we must cast to string before comparing. A missing or empty value never matches.
+		$xmppPassword = (string) $this->pConfig->get($uid, 'xmpp', 'password', null, true);
+		if ($xmppPassword === '') {
 			return false;
 		}
 
-		return hash_equals((string) $xmppPassword, $password);
+		return hash_equals($xmppPassword, $password);
+	}
+
+	/**
+	 * Returns the uid of a local account that may log in, or 0.
+	 */
+	private function getActiveUid(string $nickname): int
+	{
+		$user = $this->dba->selectFirst('user', ['uid'], array_merge(['nickname' => $nickname], self::ACTIVE_USER_CONDITION));
+
+		return (int) ($user['uid'] ?? 0);
 	}
 
 	/**
@@ -150,11 +176,14 @@ class EJabberdAuth
 				HttpClientAccept::JSON,
 				$this->httpOptions(),
 			);
-		} catch (Throwable) {
+		} catch (Throwable $exception) {
+			$this->logger->notice('External user check failed.', ['user' => $user, 'host' => $host, 'error' => $exception->getMessage()]);
 			return false;
 		}
 
-		if (!$result->isSuccess() || (int) $result->getReturnCode() !== self::HTTP_OK) {
+		$this->logger->info('External user check.', ['user' => $user, 'host' => $host, 'code' => $result->getReturnCode(), 'redirect' => $result->isRedirectUrl()]);
+
+		if (!$this->isPlainOk($result)) {
 			return false;
 		}
 
@@ -173,11 +202,22 @@ class EJabberdAuth
 				'https://' . $host . '/api/account/verify_credentials.json?skip_status=true',
 				$this->httpOptions([HttpClientOptions::AUTH => [$user, $password]]),
 			);
-		} catch (Throwable) {
+		} catch (Throwable $exception) {
+			$this->logger->notice('External credential check failed.', ['user' => $user, 'host' => $host, 'error' => $exception->getMessage()]);
 			return false;
 		}
 
-		return $result->isSuccess() && (int) $result->getReturnCode() === self::HTTP_OK;
+		$this->logger->info('External credential check.', ['user' => $user, 'host' => $host, 'code' => $result->getReturnCode(), 'redirect' => $result->isRedirectUrl()]);
+
+		return $this->isPlainOk($result);
+	}
+
+	/**
+	 * A redirected request never counts: a login page or homepage behind the redirect would answer 200 for any password.
+	 */
+	private function isPlainOk(ICanHandleHttpResponses $result): bool
+	{
+		return $result->isSuccess() && !$result->isRedirectUrl() && (int) $result->getReturnCode() === self::HTTP_OK;
 	}
 
 	/**
@@ -195,7 +235,7 @@ class EJabberdAuth
 	{
 		return [
 			HttpClientOptions::REQUEST => HttpClientRequest::CONTACTVERIFIER,
-			HttpClientOptions::TIMEOUT => (int) $this->config->get('jabber', 'auth_http_timeout', self::DEFAULT_HTTP_TIMEOUT),
+			HttpClientOptions::TIMEOUT => max(self::MIN_HTTP_TIMEOUT, min(self::MAX_HTTP_TIMEOUT, (int) $this->config->get('jabber', 'auth_http_timeout', self::DEFAULT_HTTP_TIMEOUT))),
 		] + $extra;
 	}
 }

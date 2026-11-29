@@ -15,6 +15,7 @@ use Friendica\Security\EJabberdAuth;
 use Friendica\Test\FixtureTestCase;
 use Mockery;
 use Mockery\MockInterface;
+use Psr\Log\NullLogger;
 
 /**
  * End-to-end integration test for the ejabberd external auth daemon.
@@ -88,6 +89,7 @@ class EJabberdAuthDaemonIntegrationTest extends FixtureTestCase
 			DI::dba(),
 			DI::baseUrl(),
 			$httpClient,
+			new NullLogger(),
 		);
 
 		$console = new EJabberdAuthDaemon(

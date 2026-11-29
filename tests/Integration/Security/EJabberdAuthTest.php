@@ -17,6 +17,7 @@ use Friendica\Security\EJabberdAuth;
 use Friendica\Test\FixtureTestCase;
 use Mockery;
 use Mockery\MockInterface;
+use Psr\Log\NullLogger;
 
 /**
  * Integration tests for the {@see EJabberdAuth} service.
@@ -55,6 +56,7 @@ class EJabberdAuthTest extends FixtureTestCase
 			DI::dba(),
 			DI::baseUrl(),
 			$this->httpClient,
+			new NullLogger(),
 		);
 	}
 
@@ -115,14 +117,22 @@ class EJabberdAuthTest extends FixtureTestCase
 				'body'       => json_encode([]),
 				'expected'   => false,
 			],
+			'redirected' => [
+				'isSuccess'  => true,
+				'returnCode' => '200',
+				'body'       => json_encode(['nick' => 'someuser']),
+				'expected'   => false,
+				'isRedirect' => true,
+			],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataIsUserRemote')]
-	public function testIsUserRemote(bool $isSuccess, string $returnCode, string $body, bool $expected): void
+	public function testIsUserRemote(bool $isSuccess, string $returnCode, string $body, bool $expected, bool $isRedirect = false): void
 	{
 		$response = Mockery::mock(ICanHandleHttpResponses::class);
 		$response->shouldReceive('isSuccess')->andReturn($isSuccess);
+		$response->shouldReceive('isRedirectUrl')->andReturn($isRedirect);
 		$response->shouldReceive('getReturnCode')->andReturn($returnCode);
 		$response->shouldReceive('getBodyString')->andReturn($body);
 
@@ -186,6 +196,40 @@ class EJabberdAuthTest extends FixtureTestCase
 		$this->assertTrue($this->newService()->authenticate('admin', 'friendica.local', 'xmpp-secret'));
 	}
 
+	public function testAuthenticateLocalEmptyXmppAppPasswordIsRejected(): void
+	{
+		DI::pConfig()->set(51, 'xmpp', 'password', '');
+
+		$this->assertFalse($this->newService()->authenticate('admin', 'friendica.local', ''));
+	}
+
+	public static function dataInactiveAccount(): array
+	{
+		return [
+			'blocked'    => ['field' => 'blocked', 'value' => true],
+			'removed'    => ['field' => 'account_removed', 'value' => true],
+			'expired'    => ['field' => 'account_expired', 'value' => true],
+			'unverified' => ['field' => 'verified', 'value' => false],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataInactiveAccount')]
+	public function testInactiveAccountIsNoUser(string $field, bool $value): void
+	{
+		DI::dba()->update('user', [$field => $value], ['uid' => 51]);
+
+		$this->assertFalse($this->newService()->isUser('admin', 'friendica.local'));
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataInactiveAccount')]
+	public function testInactiveAccountRejectsXmppAppPassword(string $field, bool $value): void
+	{
+		DI::pConfig()->set(51, 'xmpp', 'password', 'xmpp-secret');
+		DI::dba()->update('user', [$field => $value], ['uid' => 51]);
+
+		$this->assertFalse($this->newService()->authenticate('admin', 'friendica.local', 'xmpp-secret'));
+	}
+
 	public function testAuthenticateLocalWrongXmppAppPassword(): void
 	{
 		DI::pConfig()->set(51, 'xmpp', 'password', 'xmpp-secret');
@@ -222,14 +266,21 @@ class EJabberdAuthTest extends FixtureTestCase
 				'returnCode' => '500',
 				'expected'   => false,
 			],
+			'redirected-to-login-page' => [
+				'isSuccess'  => true,
+				'returnCode' => '200',
+				'expected'   => false,
+				'isRedirect' => true,
+			],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataAuthenticateRemote')]
-	public function testAuthenticateRemote(bool $isSuccess, string $returnCode, bool $expected): void
+	public function testAuthenticateRemote(bool $isSuccess, string $returnCode, bool $expected, bool $isRedirect = false): void
 	{
 		$response = Mockery::mock(ICanHandleHttpResponses::class);
 		$response->shouldReceive('isSuccess')->andReturn($isSuccess);
+		$response->shouldReceive('isRedirectUrl')->andReturn($isRedirect);
 		$response->shouldReceive('getReturnCode')->andReturn($returnCode);
 
 		$this->httpClient->shouldReceive('head')
@@ -259,6 +310,7 @@ class EJabberdAuthTest extends FixtureTestCase
 		$response->shouldReceive('isSuccess')->andReturn(false);
 		$response->shouldReceive('getReturnCode')->andReturn('404');
 		$response->shouldReceive('getBodyString')->andReturn('');
+		$response->shouldReceive('isRedirectUrl')->andReturn(false);
 
 		// The matcher only accepts the call if the configured timeout (3) is passed through;
 		// if the service used any other value, Mockery would report an unmatched call.
@@ -273,6 +325,28 @@ class EJabberdAuthTest extends FixtureTestCase
 
 		// The lookup must fail (404) AND must have gone through the timeout matcher above.
 		$this->assertFalse($this->newService()->isUser('someuser', 'friendi.ca'));
+	}
+
+	public static function dataTimeoutIsClamped(): array
+	{
+		return [
+			'zero would disable the timeout' => ['configured' => 0, 'expected' => 1],
+			'negative'                       => ['configured' => -5, 'expected' => 1],
+			'above the ejabberd call limit'  => ['configured' => 60, 'expected' => 25],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataTimeoutIsClamped')]
+	public function testTimeoutIsClamped(int $configured, int $expected): void
+	{
+		DI::config()->set('jabber', 'auth_http_timeout', $configured);
+
+		$this->httpClient->shouldReceive('head')
+			->with(Mockery::any(), Mockery::on(fn ($opts): bool => $opts[HttpClientOptions::TIMEOUT] === $expected))
+			->andThrow(new \Exception('timeout'))
+			->once();
+
+		$this->assertFalse($this->newService()->authenticate('someuser', 'friendi.ca', 'somepass'));
 	}
 
 	// ------------------------------------------------------------------

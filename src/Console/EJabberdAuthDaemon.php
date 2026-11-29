@@ -76,7 +76,7 @@ final class EJabberdAuthDaemon extends Console
 		return <<<HELP
 auth_ejabberd - Daemon that communicates with the ejabberd server
 Synopsis
-	bin/console auth_ejabberd [-h|--help|-?] [-v]
+	bin/console auth_ejabberd [-h|--help|-?]
 
 Description
     ejabberd supports external authentication via a small daemon (script or binary)
@@ -84,7 +84,9 @@ Description
 
 Options
     -h|--help|-?            Show help information
-    -v                      Show more debug information.
+
+    Debug logging is enabled with the config value jabber.debug.
+    There is no -v option: it would print to STDOUT, which carries the protocol.
 
 Examples
 	bin/console auth_ejabberd
@@ -102,12 +104,17 @@ HELP;
 		openlog('auth_ejabberd', LOG_PID, LOG_USER);
 		$this->writeLog(LOG_NOTICE, 'start');
 
-		if (!$this->mode->isNormal()) {
-			$this->writeLog(LOG_ERR, 'The node isn\'t ready.');
-			throw new \RuntimeException('The node isn\'t ready.');
-		}
+		try {
+			if (!$this->mode->isNormal()) {
+				$this->writeLog(LOG_ERR, 'The node isn\'t ready.');
+				throw new \RuntimeException('The node isn\'t ready.');
+			}
 
-		$this->readStdin();
+			$this->readStdin();
+		} finally {
+			$this->writeLog(LOG_NOTICE, 'stop');
+			closelog();
+		}
 
 		return 0;
 	}
@@ -198,7 +205,11 @@ HELP;
 						return false;
 					}
 					[, $username, $server] = $command;
-					return $this->auth->isUser($username, $server);
+
+					$isUser = $this->auth->isUser($username, $server);
+					// Same messages as the former ExAuth, existing fail2ban filters match them.
+					$this->writeLog($isUser ? LOG_NOTICE : LOG_WARNING, ($isUser ? 'valid user: ' : 'invalid user: ') . $username);
+					return $isUser;
 
 				case self::COMMAND_AUTH:
 					if (count($command) < 4) {
@@ -206,7 +217,13 @@ HELP;
 						return false;
 					}
 					[, $username, $server, $password] = $command;
-					return $this->auth->authenticate($username, $server, $password);
+
+					$authenticated = $this->auth->authenticate($username, $server, $password);
+					$this->writeLog(
+						$authenticated ? LOG_NOTICE : LOG_WARNING,
+						($authenticated ? 'authenticated user ' : 'authentication failed for user ') . $username . '@' . $server,
+					);
+					return $authenticated;
 
 				case self::COMMAND_SET_PASS:
 					// Setting passwords from XMPP into Friendica is intentionally not supported.

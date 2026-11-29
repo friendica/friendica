@@ -304,7 +304,7 @@ class EJabberdAuthDaemonTest extends ConsoleTestCase
 		$theHelp = <<<HELP
 auth_ejabberd - Daemon that communicates with the ejabberd server
 Synopsis
-	bin/console auth_ejabberd [-h|--help|-?] [-v]
+	bin/console auth_ejabberd [-h|--help|-?]
 
 Description
     ejabberd supports external authentication via a small daemon (script or binary)
@@ -312,7 +312,9 @@ Description
 
 Options
     -h|--help|-?            Show help information
-    -v                      Show more debug information.
+
+    Debug logging is enabled with the config value jabber.debug.
+    There is no -v option: it would print to STDOUT, which carries the protocol.
 
 Examples
 	bin/console auth_ejabberd
