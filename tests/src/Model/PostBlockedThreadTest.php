@@ -12,18 +12,20 @@ namespace Friendica\Test\src\Model;
 use Friendica\DI;
 use Friendica\Model\Contact\User;
 use Friendica\Model\Post;
-use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 
 class PostBlockedThreadTest extends FixtureTestCase
 {
-	private const UID = ApiTestCase::SELF_USER['id'];
+	private const UID = 1042;
 
-	// Public contact of the fixture that is the author and owner of the thread 1
-	private const STARTER = 43;
+	// Public contact of the fixture that is the author and owner of the thread 20003
+	private const STARTER = 3043;
 
-	// The posts of the user in the thread 1
-	private const THREAD_POSTS = [1, 2, 4, 5];
+	// The thread of the starter
+	private const THREAD = 20003;
+
+	// The posts of the user in the thread 20003
+	private const THREAD_POSTS = [20003];
 
 	protected function setUp(): void
 	{
@@ -40,7 +42,7 @@ class PostBlockedThreadTest extends FixtureTestCase
 
 	private function setParticipation(bool $mention): void
 	{
-		DI::dba()->update('post-thread-user', ['mention' => $mention], ['uri-id' => 1, 'uid' => self::UID]);
+		DI::dba()->update('post-thread-user', ['mention' => $mention], ['uri-id' => self::THREAD, 'uid' => self::UID]);
 	}
 
 	/**
@@ -48,7 +50,7 @@ class PostBlockedThreadTest extends FixtureTestCase
 	 */
 	private function getThreadPosts(): array
 	{
-		$posts = Post::toArray(Post::selectForUser(self::UID, ['uri-id'], ['parent-uri-id' => 1, 'uid' => self::UID]));
+		$posts = Post::toArray(Post::selectForUser(self::UID, ['uri-id'], ['parent-uri-id' => self::THREAD, 'uid' => self::UID]));
 
 		$uriIds = array_map(fn (array $post): int => (int) $post['uri-id'], $posts);
 		sort($uriIds);
@@ -58,7 +60,7 @@ class PostBlockedThreadTest extends FixtureTestCase
 
 	private function isThreadVisible(): bool
 	{
-		return !empty(Post::toArray(Post::selectThreadForUser(self::UID, ['uri-id'], ['uri-id' => 1, 'uid' => self::UID])));
+		return !empty(Post::toArray(Post::selectThreadForUser(self::UID, ['uri-id'], ['uri-id' => self::THREAD, 'uid' => self::UID])));
 	}
 
 	public function testThreadIsVisibleWhenNotBlocked(): void
@@ -88,7 +90,7 @@ class PostBlockedThreadTest extends FixtureTestCase
 	public function testPostsAreHiddenWhenBlockedAndThreadDataIsMissing(): void
 	{
 		// Without a "post-thread-user" entry the "mention" field of the "post-user-view" is NULL
-		DI::dba()->delete('post-thread-user', ['uri-id' => 1, 'uid' => self::UID]);
+		DI::dba()->delete('post-thread-user', ['uri-id' => self::THREAD, 'uid' => self::UID]);
 		$this->block();
 
 		self::assertSame([], $this->getThreadPosts());
