@@ -676,9 +676,7 @@ class GroupManager
 			return [];
 		}
 
-		if (!isset($this->ignoredAuthors[$uid])) {
-			$this->ignoredAuthors[$uid] = array_map(intval(...), array_column($this->database->selectToArray('user-contact', ['cid'], ["`uid` = ? AND (`blocked` OR `ignored`)", $uid]), 'cid'));
-		}
+		$this->ignoredAuthors[$uid] ??= array_map(intval(...), array_column($this->database->selectToArray('user-contact', ['cid'], ["`uid` = ? AND (`blocked` OR `ignored`)", $uid]), 'cid'));
 
 		return $this->ignoredAuthors[$uid];
 	}

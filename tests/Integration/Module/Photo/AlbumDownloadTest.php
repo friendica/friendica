@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 class AlbumDownloadTest extends FixtureTestCase
 {
 	private const NICKNAME = 'selfcontact'; // Local user from api.fixture.php.
-	private const UID      = 42;
+	private const UID      = 1042;
 
 	protected function setUp(): void
 	{

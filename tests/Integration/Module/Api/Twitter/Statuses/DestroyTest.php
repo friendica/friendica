@@ -41,7 +41,7 @@ final class DestroyTest extends ApiTestCase
 	public function testApiStatusesDestroyWithId(): void
 	{
 		$request = (new ServerRequest('POST', 'https://friendica.local/api/statuses/destroy'))
-			->withParsedBody(['id' => 1]);
+			->withParsedBody(['id' => 20001]);
 
 		$response = $this->createModule()->handleRequest($request);
 
@@ -49,11 +49,11 @@ final class DestroyTest extends ApiTestCase
 
 		$json = $this->toJson($response);
 
-		self::assertEquals(1, $json->id);
+		self::assertEquals(20001, $json->id);
 		self::assertIsObject($json->user);
 		self::assertIsObject($json->friendica_author);
 
-		self::assertTrue(DI::dba()->exists('post-user', ['id' => 1, 'deleted' => true]));
+		self::assertTrue(DI::dba()->exists('post-user', ['id' => 1501, 'deleted' => true]));
 	}
 
 	public function testApiStatusesDestroyWithoutAuthenticatedUser(): void
@@ -61,7 +61,7 @@ final class DestroyTest extends ApiTestCase
 		AuthTestConfig::$authenticated = false;
 
 		$request = (new ServerRequest('POST', 'https://friendica.local/api/statuses/destroy'))
-			->withParsedBody(['id' => 1]);
+			->withParsedBody(['id' => 20001]);
 
 		$module = $this->createModule();
 

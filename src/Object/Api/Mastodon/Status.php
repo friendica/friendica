@@ -168,9 +168,7 @@ class Status extends BaseDataTransferObject
 		$this->poll              = $reblogged ? null : $poll;
 		$this->friendica         = $reblogged ? null : $friendica;
 		$this->emoji_reactions   = $reblogged ? [] : ($emoji_reactions ?: []);
-		$this->pleroma           = $reblogged ? null : ['emoji_reactions' => array_map(function ($reaction) {
-			return ['name' => $reaction['name'], 'count' => $reaction['count'], 'me' => $reaction['me']];
-		}, $this->emoji_reactions)];
+		$this->pleroma           = $reblogged ? null : ['emoji_reactions' => array_map(fn ($reaction): array => ['name' => $reaction['name'], 'count' => $reaction['count'], 'me' => $reaction['me']], $this->emoji_reactions)];
 	}
 
 	/**

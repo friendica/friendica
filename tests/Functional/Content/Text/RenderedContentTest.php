@@ -22,7 +22,7 @@ use PHPUnit\Framework\MockObject\Stub;
 class RenderedContentTest extends FixtureTestCase
 {
 	// Post of the fixture in api.fixture.php
-	private const URI_ID = 1;
+	private const URI_ID = 20001;
 	private const TEXT   = 'Some [b]bold[/b] text';
 	private const MODE   = BBCode::MASTODON_API;
 

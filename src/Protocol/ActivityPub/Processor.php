@@ -134,9 +134,7 @@ class Processor
 			$body,
 			array_combine(
 				array_column($emojis, 'name'),
-				array_map(function ($emoji) {
-					return '[emoji=' . $emoji['href'] . ']' . $emoji['name'] . '[/emoji]';
-				}, $emojis),
+				array_map(fn ($emoji): string => '[emoji=' . $emoji['href'] . ']' . $emoji['name'] . '[/emoji]', $emojis),
 			),
 		);
 
@@ -248,6 +246,13 @@ class Processor
 			}
 
 			self::postItem($activity, $item);
+			return;
+		}
+
+		$author_id = Contact::getIdForURL($activity['author'] ?? '');
+		if (empty($author_id) || ($author_id !== (int) $item['author-id'])) {
+			DI::logger()->notice('Update is not from the author of the post, skipping update', ['uri' => $activity['id'], 'author-id' => $item['author-id'], 'author-link' => $item['author-link'], 'update-author' => $activity['author'] ?? '', 'update-author-id' => $author_id]);
+			Queue::remove($activity);
 			return;
 		}
 

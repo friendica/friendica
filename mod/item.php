@@ -46,7 +46,6 @@ function item_post(): void
 	}
 
 	$uid = DI::userSession()->getLocalUserId();
-
 	if (!$uid) {
 		throw new HTTPException\ForbiddenException();
 	}
@@ -97,8 +96,13 @@ function item_drop(int $uid, string $dropitems): void
 
 function item_edit(int $uid, array $request, bool $preview, string $return_path): void
 {
-	$post = Post::selectFirst(array_merge(Item::ITEM_FIELDLIST, ['sensitive']), ['id' => $request['post_id'], 'uid' => $uid]);
-	if (!DBA::isResult($post)) {
+	$post = Post::selectOriginFirst(array_merge(Item::ITEM_FIELDLIST, ['sensitive']), [
+		'id'        => $request['post_id'],
+		'uid'       => $uid,
+		'author-id' => Contact::getPublicIdByUserId($uid),
+		'deleted'   => false,
+	]);
+	if (!$post) {
 		if ($return_path) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Unable to locate original post.'));
 			DI::baseUrl()->redirect($return_path);

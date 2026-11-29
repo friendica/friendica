@@ -18,7 +18,7 @@ use Friendica\Test\FixtureTestCase;
 /** Renames and deletes folders of a user, based on api.fixture.php. */
 class PostCategoryTest extends FixtureTestCase
 {
-	private const USER_ID   = 42;
+	private const USER_ID   = 1042;
 	private const OTHER_UID = 4242;
 
 	private PostCategory $postCategory;
@@ -66,45 +66,45 @@ class PostCategoryTest extends FixtureTestCase
 
 	public function testRenameMovesAllPostsOfTheUser(): void
 	{
-		$this->file(self::USER_ID, 1, 'Foo');
-		$this->file(self::USER_ID, 2, 'Foo');
+		$this->file(self::USER_ID, 20001, 'Foo');
+		$this->file(self::USER_ID, 20002, 'Foo');
 
 		self::assertTrue($this->postCategory->renameFolder(self::USER_ID, 'Foo', 'Bar'));
 
 		self::assertSame([], $this->postsInFolder(self::USER_ID, 'Foo'));
-		self::assertSame([1, 2], $this->postsInFolder(self::USER_ID, 'Bar'));
+		self::assertSame([20001, 20002], $this->postsInFolder(self::USER_ID, 'Bar'));
 	}
 
 	public function testRenameIntoExistingFolderMerges(): void
 	{
-		$this->file(self::USER_ID, 1, 'Foo');
-		$this->file(self::USER_ID, 2, 'Foo');
-		$this->file(self::USER_ID, 2, 'Bar');
-		$this->file(self::USER_ID, 3, 'Bar');
+		$this->file(self::USER_ID, 20001, 'Foo');
+		$this->file(self::USER_ID, 20002, 'Foo');
+		$this->file(self::USER_ID, 20002, 'Bar');
+		$this->file(self::USER_ID, 20003, 'Bar');
 
 		self::assertTrue($this->postCategory->renameFolder(self::USER_ID, 'Foo', 'Bar'));
 
 		self::assertSame([], $this->postsInFolder(self::USER_ID, 'Foo'));
-		self::assertSame([1, 2, 3], $this->postsInFolder(self::USER_ID, 'Bar'));
+		self::assertSame([20001, 20002, 20003], $this->postsInFolder(self::USER_ID, 'Bar'));
 	}
 
 	public function testRenameKeepsFoldersOfOtherUsers(): void
 	{
-		$this->file(self::USER_ID, 1, 'Foo');
-		$this->file(self::OTHER_UID, 1, 'Foo');
+		$this->file(self::USER_ID, 20001, 'Foo');
+		$this->file(self::OTHER_UID, 20001, 'Foo');
 
 		self::assertTrue($this->postCategory->renameFolder(self::USER_ID, 'Foo', 'Bar'));
 
-		self::assertSame([1], $this->postsInFolder(self::OTHER_UID, 'Foo'));
+		self::assertSame([20001], $this->postsInFolder(self::OTHER_UID, 'Foo'));
 		self::assertSame([], $this->postsInFolder(self::OTHER_UID, 'Bar'));
 	}
 
 	public function testRenameOnlyChangingCaseFails(): void
 	{
-		$this->file(self::USER_ID, 1, 'Bar');
+		$this->file(self::USER_ID, 20001, 'Bar');
 
 		self::assertFalse($this->postCategory->renameFolder(self::USER_ID, 'Bar', 'bar'));
-		self::assertSame([1], $this->postsInFolder(self::USER_ID, 'Bar'));
+		self::assertSame([20001], $this->postsInFolder(self::USER_ID, 'Bar'));
 	}
 
 	public function testRenameOfMissingFolderFailsWithoutCreatingTags(): void
@@ -117,15 +117,15 @@ class PostCategoryTest extends FixtureTestCase
 
 	public function testDeleteRemovesOnlyTheFolderOfTheUser(): void
 	{
-		$this->file(self::USER_ID, 1, 'Foo');
-		$this->file(self::USER_ID, 2, 'Bar');
-		$this->file(self::OTHER_UID, 1, 'Foo');
+		$this->file(self::USER_ID, 20001, 'Foo');
+		$this->file(self::USER_ID, 20002, 'Bar');
+		$this->file(self::OTHER_UID, 20001, 'Foo');
 
 		self::assertTrue($this->postCategory->deleteFolder(self::USER_ID, 'foo'));
 
 		self::assertSame([], $this->postsInFolder(self::USER_ID, 'Foo'));
-		self::assertSame([2], $this->postsInFolder(self::USER_ID, 'Bar'));
-		self::assertSame([1], $this->postsInFolder(self::OTHER_UID, 'Foo'));
+		self::assertSame([20002], $this->postsInFolder(self::USER_ID, 'Bar'));
+		self::assertSame([20001], $this->postsInFolder(self::OTHER_UID, 'Foo'));
 	}
 
 	public function testDeleteOfMissingFolderFailsWithoutCreatingTag(): void

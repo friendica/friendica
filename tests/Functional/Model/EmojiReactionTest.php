@@ -21,10 +21,10 @@ use Friendica\Test\FixtureTestCase;
  */
 class EmojiReactionTest extends FixtureTestCase
 {
-	// post-user 1 of user 42 in api.fixture.php
-	private const UID     = 42;
-	private const ITEM_ID = 1;
-	private const URI_ID  = 1;
+	// post-user 1 of user 1042 in api.fixture.php
+	private const UID     = 1042;
+	private const ITEM_ID = 1501;
+	private const URI_ID  = 20001;
 
 	private function getReactions(): array
 	{
@@ -39,7 +39,7 @@ class EmojiReactionTest extends FixtureTestCase
 
 	public function testPrivateReactionKeepsCountEntry(): void
 	{
-		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, '<43>', null, null, null, '🔥'));
+		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, '<3043>', null, null, null, '🔥'));
 		self::assertSame(0, $this->getStoredCount('🔥'));
 
 		self::assertTrue(Item::performActivity(self::ITEM_ID, 'unreact', self::UID, null, null, null, null, '🔥'));
@@ -71,7 +71,7 @@ class EmojiReactionTest extends FixtureTestCase
 	{
 		Item::performActivity(self::ITEM_ID, 'react', self::UID, null, null, null, null, '👍');
 
-		self::assertTrue(Post::exists(['thr-parent-id' => self::URI_ID, 'author-id' => 48, 'gravity' => Item::GRAVITY_ACTIVITY, 'deleted' => false]));
+		self::assertTrue(Post::exists(['thr-parent-id' => self::URI_ID, 'author-id' => 3048, 'gravity' => Item::GRAVITY_ACTIVITY, 'deleted' => false]));
 
 		$status = DI::mstdnStatus()->createFromUriId(self::URI_ID, self::UID, false)->toArray();
 		self::assertFalse($status['favourited']);

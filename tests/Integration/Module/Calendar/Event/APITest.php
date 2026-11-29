@@ -23,7 +23,7 @@ use GuzzleHttp\Psr7\ServerRequest;
 
 class APITest extends FixtureTestCase
 {
-	private const UID = 42;
+	private const UID = 1042;
 
 	private array $originalRequest;
 
@@ -40,14 +40,14 @@ class APITest extends FixtureTestCase
 	}
 
 	/**
-	 * Attaches an event to item 3 of user 42 and returns the event id.
+	 * Attaches an event to item 1503 of user 1042 and returns the event id.
 	 */
 	private function addEvent(string $type, int $uid = self::UID): int
 	{
-		DBA::insert('event', ['uid' => $uid, 'cid' => 42, 'type' => $type, 'summary' => 'Event', 'start' => '2026-11-17 10:00:00']);
+		DBA::insert('event', ['uid' => $uid, 'cid' => 3042, 'type' => $type, 'summary' => 'Event', 'start' => '2026-11-17 10:00:00']);
 		$eventId = DBA::lastInsertId();
 
-		DBA::update('post-user', ['event-id' => $eventId], ['id' => 3]);
+		DBA::update('post-user', ['event-id' => $eventId], ['id' => 1503]);
 
 		return $eventId;
 	}
@@ -89,8 +89,8 @@ class APITest extends FixtureTestCase
 
 		// The posts are only marked, so the deletion can still be distributed
 		self::assertFalse(DBA::exists('event', ['id' => $eventId]));
-		self::assertTrue(DBA::exists('post-user', ['id' => 3, 'deleted' => true]));
-		self::assertTrue(DBA::exists('post-user', ['id' => 9, 'deleted' => true]));
+		self::assertTrue(DBA::exists('post-user', ['id' => 1503, 'deleted' => true]));
+		self::assertTrue(DBA::exists('post-user', ['id' => 1509, 'deleted' => true]));
 		self::assertSame([], DI::sysmsg()->flushNotices());
 	}
 
@@ -98,14 +98,14 @@ class APITest extends FixtureTestCase
 	{
 		$this->delete($this->addEvent('birthday'));
 
-		self::assertTrue(DBA::exists('post-user', ['id' => 3, 'deleted' => false]));
+		self::assertTrue(DBA::exists('post-user', ['id' => 1503, 'deleted' => false]));
 		self::assertSame(['Failed to remove event'], DI::sysmsg()->flushNotices());
 	}
 
 	public function testDeleteRejectsEventOfOtherUser(): void
 	{
-		DBA::insert('user', ['uid' => 43, 'nickname' => 'other']);
-		$eventId = $this->addEvent('event', 43);
+		DBA::insert('user', ['uid' => 1043, 'nickname' => 'other']);
+		$eventId = $this->addEvent('event', 1043);
 
 		$this->expectException(NotFoundException::class);
 

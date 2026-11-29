@@ -27,9 +27,9 @@ use Psr\Log\NullLogger;
 final class PlayerTest extends FixtureTestCase
 {
 	// Owner of the post 1 of the fixture
-	private const OWNER_UID = 42;
-	private const OTHER_UID = 43;
-	private const URI_ID    = 1;
+	private const OWNER_UID = 1042;
+	private const OTHER_UID = 1043;
+	private const URI_ID    = 20001;
 
 	protected function setUp(): void
 	{

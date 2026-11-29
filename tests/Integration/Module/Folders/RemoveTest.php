@@ -24,7 +24,7 @@ use GuzzleHttp\Psr7\ServerRequest;
 
 class RemoveTest extends FixtureTestCase
 {
-	private const USER_ID = 42; // Local user from api.fixture.php.
+	private const USER_ID = 1042; // Local user from api.fixture.php.
 
 	private array $originalRequest;
 
@@ -49,7 +49,7 @@ class RemoveTest extends FixtureTestCase
 
 	private function isFiled(string $folder): bool
 	{
-		return DI::dba()->exists('post-category', ['uri-id' => 1, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID($folder)]);
+		return DI::dba()->exists('post-category', ['uri-id' => 20001, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID($folder)]);
 	}
 
 	/** @param array<string, string> $query */
@@ -82,7 +82,7 @@ class RemoveTest extends FixtureTestCase
 	public function testRemoveDeletesFolder(): void
 	{
 		$this->login();
-		self::assertTrue(DI::dba()->insert('post-category', ['uri-id' => 1, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID('Foo')]));
+		self::assertTrue(DI::dba()->insert('post-category', ['uri-id' => 20001, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID('Foo')]));
 
 		$this->get(['file' => 'Foo', 't' => BaseModule::getFormSecurityToken('folder_remove')]);
 
@@ -103,7 +103,7 @@ class RemoveTest extends FixtureTestCase
 	public function testRemoveWithWrongTokenIsRejected(): void
 	{
 		$this->login();
-		self::assertTrue(DI::dba()->insert('post-category', ['uri-id' => 1, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID('Foo')]));
+		self::assertTrue(DI::dba()->insert('post-category', ['uri-id' => 20001, 'uid' => self::USER_ID, 'type' => Category::FILE, 'tid' => Tag::getID('Foo')]));
 
 		$this->get(['file' => 'Foo', 't' => 'invalid']);
 

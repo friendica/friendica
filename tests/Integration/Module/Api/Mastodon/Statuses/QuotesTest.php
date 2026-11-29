@@ -19,10 +19,10 @@ use GuzzleHttp\Psr7\ServerRequest;
 final class QuotesTest extends ApiTestCase
 {
 	// Public post of the fixture in api.fixture.php that is quoted by the posts below
-	private const QUOTED_URI_ID = 1;
+	private const QUOTED_URI_ID = 20001;
 
-	// Public thread starters of the fixture. 4 is written by the contact 45, the other ones by the contact 43.
-	private const QUOTING_URI_IDS = [3, 4, 5];
+	// Public thread starters of the fixture. 20004 is written by the contact 3045, the other ones by the contact 3043.
+	private const QUOTING_URI_IDS = [20003, 20004, 20005];
 
 	protected function setUp(): void
 	{
@@ -52,55 +52,55 @@ final class QuotesTest extends ApiTestCase
 
 	public function testQuotesAreListedNewestFirst(): void
 	{
-		self::assertSame(['5', '4', '3'], $this->getQuoteIds());
+		self::assertSame(['20005', '20004', '20003'], $this->getQuoteIds());
 	}
 
 	public function testLimit(): void
 	{
-		self::assertSame(['5', '4'], $this->getQuoteIds(['limit' => '2']));
+		self::assertSame(['20005', '20004'], $this->getQuoteIds(['limit' => '2']));
 	}
 
 	public function testMaxId(): void
 	{
-		self::assertSame(['3'], $this->getQuoteIds(['max_id' => '4']));
+		self::assertSame(['20003'], $this->getQuoteIds(['max_id' => '20004']));
 	}
 
 	public function testSinceId(): void
 	{
-		self::assertSame(['5', '4'], $this->getQuoteIds(['since_id' => '3']));
+		self::assertSame(['20005', '20004'], $this->getQuoteIds(['since_id' => '20003']));
 	}
 
 	public function testMinId(): void
 	{
-		self::assertSame(['5', '4'], $this->getQuoteIds(['min_id' => '3']));
+		self::assertSame(['20005', '20004'], $this->getQuoteIds(['min_id' => '20003']));
 	}
 
 	public function testMinIdWithLimitReturnsTheStatusesNextToIt(): void
 	{
-		self::assertSame(['4'], $this->getQuoteIds(['min_id' => '3', 'limit' => '1']));
+		self::assertSame(['20004'], $this->getQuoteIds(['min_id' => '20003', 'limit' => '1']));
 	}
 
 	/** Tusky sends the ID of the last loaded status as "offset" */
 	public function testOffsetIsHandledLikeMaxId(): void
 	{
-		self::assertSame(['3'], $this->getQuoteIds(['offset' => '4']));
+		self::assertSame(['20003'], $this->getQuoteIds(['offset' => '20004']));
 	}
 
 	public function testOffsetIsIgnoredWhenAnotherBoundaryIsGiven(): void
 	{
-		self::assertSame(['4', '3'], $this->getQuoteIds(['max_id' => '5', 'offset' => '3']));
+		self::assertSame(['20004', '20003'], $this->getQuoteIds(['max_id' => '20005', 'offset' => '20003']));
 	}
 
 	public function testQuotesOfBlockedContactsAreLeftOut(): void
 	{
-		self::assertTrue(DI::dba()->insert('user-contact', ['uid' => self::SELF_USER['id'], 'cid' => 45, 'blocked' => true]));
+		self::assertTrue(DI::dba()->insert('user-contact', ['uid' => 1042, 'cid' => 3045, 'blocked' => true]));
 
-		self::assertSame(['5', '3'], $this->getQuoteIds());
+		self::assertSame(['20005', '20003'], $this->getQuoteIds());
 	}
 
 	public function testPostWithoutQuotesReturnsAnEmptyList(): void
 	{
-		self::assertSame([], $this->getQuoteIds([], 2));
+		self::assertSame([], $this->getQuoteIds([], 20002));
 	}
 
 	public function testUnknownPostIsNotFound(): void

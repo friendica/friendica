@@ -21,12 +21,12 @@ use Friendica\Test\FixtureTestCase;
 
 class PostFetcherTest extends FixtureTestCase
 {
-	// post-user 1 of user 42 in api.fixture.php: uri "1", guid "1", plink "https://friendica.local/display/1"
-	private const UID = 42;
+	// post-user 1501 of user 1042 in api.fixture.php: uri "https://friendica.local/objects/1", guid "1", plink "https://friendica.local/display/1"
+	private const UID = 1042;
 
 	public function testFetchByLinkReturnsKnownPostWithoutNetwork(): void
 	{
-		self::assertSame(1, DI::postFetcher()->fetchByLink('https://friendica.local/display/1', self::UID));
+		self::assertSame(1501, DI::postFetcher()->fetchByLink('https://friendica.local/display/1', self::UID));
 	}
 
 	public function testGetQuoteUriIdWithoutShareIsZero(): void
@@ -39,12 +39,12 @@ class PostFetcherTest extends FixtureTestCase
 		// The link points to post 2, so only the guid lookup returns post 1
 		$body = "[share guid='1' link='https://friendica.local/display/2']Parent status[/share]";
 
-		self::assertSame(1, DI::postFetcher()->getQuoteUriId($body, self::UID));
+		self::assertSame(20001, DI::postFetcher()->getQuoteUriId($body, self::UID));
 	}
 
 	public function testGetQuoteUriIdFindsSharedPostByMessageId(): void
 	{
-		self::assertSame(1, DI::postFetcher()->getQuoteUriId('[share]1[/share]', self::UID));
+		self::assertSame(20001, DI::postFetcher()->getQuoteUriId('[share]https://friendica.local/objects/1[/share]', self::UID));
 	}
 
 	public static function hookItemIdProvider(): array

@@ -108,12 +108,10 @@ class Groups extends BaseModule
 				$group['latest']   = $this->groupManager->getPostSummary($latest[$uriId], $backLink);
 			}
 
-			if (!isset($groups[$host])) {
-				$groups[$host] = array_merge($this->groupManager->getServerDescription($servers[$contact['gsid']] ?? [], $host), [
-					'gsid'   => $contact['gsid'],
-					'groups' => [],
-				]);
-			}
+			$groups[$host] ??= array_merge($this->groupManager->getServerDescription($servers[$contact['gsid']] ?? [], $host), [
+				'gsid'   => $contact['gsid'],
+				'groups' => [],
+			]);
 			$groups[$host]['groups'][] = $group;
 		}
 

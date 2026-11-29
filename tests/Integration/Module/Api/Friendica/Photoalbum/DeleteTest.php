@@ -28,8 +28,8 @@ final class DeleteTest extends ApiTestCase
 	public function testDeleteRemovesThePhotoPostsOfTheAlbum(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../../Fixtures/photo/photo.fixture.php', DI::dba());
-		DI::dba()->update('post-content', ['resource-id' => '709057080661a283a6aa598501504178'], ['uri-id' => 3]);
-		DI::dba()->update('post-user', ['post-type' => Item::PT_IMAGE], ['id' => 3]);
+		DI::dba()->update('post-content', ['resource-id' => '709057080661a283a6aa598501504178'], ['uri-id' => 20003]);
+		DI::dba()->update('post-user', ['post-type' => Item::PT_IMAGE], ['id' => 1503]);
 
 		$request = (new ServerRequest('POST', 'https://friendica.local/api/friendica/photoalbum/delete'))
 			->withParsedBody(['album' => 'test_album']);
@@ -38,8 +38,8 @@ final class DeleteTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
-		self::assertFalse(DI::dba()->exists('photo', ['album' => 'test_album', 'uid' => 42]));
-		self::assertTrue(DI::dba()->exists('post-user', ['id' => 3, 'deleted' => true]));
-		self::assertTrue(DI::dba()->exists('post-user', ['id' => 1, 'deleted' => false]));
+		self::assertFalse(DI::dba()->exists('photo', ['album' => 'test_album', 'uid' => 1042]));
+		self::assertTrue(DI::dba()->exists('post-user', ['id' => 1503, 'deleted' => true]));
+		self::assertTrue(DI::dba()->exists('post-user', ['id' => 1501, 'deleted' => false]));
 	}
 }
