@@ -51,7 +51,6 @@ parameters:
             paths:
                 - src/DI.php
                 - src/Model/Contact.php
-                - src/Model/Item.php
                 - src/Model/Mail.php
                 - src/Model/Subscription.php
                 - src/Module/Api/Friendica/Notification.php
@@ -68,6 +67,7 @@ parameters:
                 - src/Navigation/Notifications/Collection/Notifies.php
                 - src/Navigation/Notifications/Factory/FormattedNavNotification.php
                 - src/Object/Api/Friendica/Notification.php
+                - src/Post/Deletion.php
                 - src/Protocol/DFRN.php
 
         # Deprecated run() calls in tests are preserved for BC promise and

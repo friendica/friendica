@@ -908,6 +908,10 @@ deptrac:
       - Friendica\DI
     Friendica\Object\Image:
       - Friendica\DI
+    Friendica\Post\Deletion:
+      - Friendica\Navigation\Notifications\Repository\Notification
+      - Friendica\Navigation\Notifications\Repository\Notify
+      - Friendica\Protocol\Delivery
     Friendica\Profile\ProfileField\Entity\ProfileField:
       - Friendica\Security\PermissionSet\Entity\PermissionSet
     Friendica\Profile\ProfileField\Factory\ProfileField:
@@ -1118,6 +1122,8 @@ deptrac:
     Friendica\Worker\RemoveUnusedAvatars:
       - Friendica\DI
     Friendica\Worker\RemoveUnusedContacts:
+      - Friendica\DI
+    Friendica\Worker\RemoveUser:
       - Friendica\DI
     Friendica\Worker\SearchDirectory:
       - Friendica\DI

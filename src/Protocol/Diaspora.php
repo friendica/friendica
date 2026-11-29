@@ -2502,7 +2502,7 @@ class Diaspora
 				continue;
 			}
 
-			Item::markForDeletion(['id' => $item['id']]);
+			DI::postDeletion()->markForDeletion(['id' => $item['id']]);
 
 			DI::logger()->info('Deleted target ' . $target_guid . ' (' . $item['id'] . ') from user ' . $item['uid'] . ' parent: ' . $item['parent']);
 		}

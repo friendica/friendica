@@ -20,6 +20,7 @@ use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Post;
 use Friendica\Model\Tag;
+use Friendica\Post\Deletion;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ATProtocol;
 use Friendica\Util\DateTimeFormat;
@@ -42,7 +43,7 @@ class Processor
 	 * @param ATProtocol $atprotocol
 	 * @param Actor $actor
 	 */
-	public function __construct(private readonly Database $db, private readonly LoggerInterface $logger, private readonly BaseURL $baseURL, private readonly ATProtocol $atprotocol, private readonly Actor $actor) {}
+	public function __construct(private readonly Database $db, private readonly LoggerInterface $logger, private readonly BaseURL $baseURL, private readonly ATProtocol $atprotocol, private readonly Actor $actor, private readonly Deletion $deletion) {}
 
 	/**
 	 * Process account events and update contact archive state.
@@ -138,7 +139,7 @@ class Processor
 			$this->logger->info('Record not found', $condition);
 			return;
 		}
-		Item::markForDeletion($condition);
+		$this->deletion->markForDeletion($condition);
 		$this->logger->info('Record deleted', $condition);
 	}
 

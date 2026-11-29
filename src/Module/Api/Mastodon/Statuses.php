@@ -33,6 +33,7 @@ use Friendica\Module\BaseApi;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Deletion;
 use Friendica\Post\UriGenerator;
 use Friendica\Protocol\Activity;
 use Friendica\Util\DateTimeFormat;
@@ -58,6 +59,7 @@ class Statuses extends BaseApi
 		Notify $notify,
 		Notification $notification,
 		private readonly UriGenerator $postUriGenerator,
+		private readonly Deletion $deletion,
 		\Friendica\Factory\Api\Mastodon\Error $errorFactory,
 		AppHelper $appHelper,
 		L10n $l10n,
@@ -400,7 +402,7 @@ class Statuses extends BaseApi
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
-		if (!Item::markForDeletionById($item['id'])) {
+		if (!$this->deletion->markForDeletionById($item['id'])) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
