@@ -10,9 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\src\Protocol\ActivityPub;
 
 use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Util\JsonLD;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ReceiverTest extends FixtureTestCase
@@ -84,5 +87,126 @@ class ReceiverTest extends FixtureTestCase
 		$objectData = Receiver::getObjectDataFromActivity(self::compactedObject($type, self::htmlLink($href)));
 
 		self::assertSame($href, $objectData['alternate-url']);
+	}
+
+	private static function cacheFetchedActivity(string $url, array $data): void
+	{
+		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $url), ['@context' => 'https://www.w3.org/ns/activitystreams'] + $data);
+	}
+
+	public static function dataInlineObjectOfFetchedActivity(): array
+	{
+		$local  = 'https://friendica.local/objects/100';
+		$remote = 'https://domain.tld/objects/1';
+		$alice  = 'https://friendica.local/profile/selfcontact';
+		$bob    = 'https://domain.tld/profile/remotecontact';
+
+		return [
+			'own-object'     => [['id' => $local, 'type' => 'Event', 'attributedTo' => $alice, 'content' => 'inline'], $alice, 'inline'],
+			'reference-only' => [$local, $alice, 'origin'],
+			'foreign-object' => [['id' => $remote, 'type' => 'Event', 'attributedTo' => $alice, 'content' => 'inline'], $bob, 'origin'],
+			'foreign-author' => [['id' => $local, 'type' => 'Event', 'attributedTo' => $bob, 'content' => 'inline'], $alice, 'origin'],
+		];
+	}
+
+	#[DataProvider('dataInlineObjectOfFetchedActivity')]
+	public function testInlineObjectOfFetchedActivityHasToBelongToItsSystem(array|string $object, string $origin_author, string $expected): void
+	{
+		$activityId = 'https://friendica.local/activities/1';
+		$actor      = 'https://friendica.local/profile/selfcontact';
+		$objectId   = is_array($object) ? $object['id'] : $object;
+
+		self::cacheFetchedActivity($activityId, ['id' => $activityId, 'type' => 'Invite', 'actor' => $actor, 'object' => $object]);
+		self::cacheFetchedActivity($objectId, ['id' => $objectId, 'type' => 'Event', 'attributedTo' => $origin_author, 'content' => 'origin']);
+
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => $activityId,
+			'type'     => 'Invite',
+			'actor'    => $actor,
+			'object'   => $objectId,
+		]);
+
+		$trustSource = false;
+		$objectData  = Receiver::prepareObjectData($activity, 0, true, $trustSource);
+
+		self::assertTrue($trustSource);
+		self::assertSame($expected, $objectData['content']);
+	}
+
+	public static function dataAnnouncedActivity(): array
+	{
+		return [
+			'actor-of-the-group-system' => ['https://domain.tld/profile/remotecontact', true],
+			'actor-of-another-system'   => ['https://friendica.local/profile/selfcontact', false],
+		];
+	}
+
+	#[DataProvider('dataAnnouncedActivity')]
+	public function testGroupSignatureOnlyConfirmsActorsOfItsSystem(string $actor, bool $expected): void
+	{
+		$group  = 'https://domain.tld/profile/remotecontact';
+		$likeId = 'https://' . parse_url($actor, PHP_URL_HOST) . '/activities/like/1';
+
+		DBA::insert('apcontact', [
+			'url'     => $group,
+			'uri-id'  => 20049,
+			'type'    => 'Group',
+			'nick'    => 'remotecontact',
+			'inbox'   => 'https://domain.tld/inbox/remotecontact',
+			'pubkey'  => 'key',
+			'updated' => DateTimeFormat::utcNow(),
+		]);
+
+		DI::config()->set('system', 'decoupled_receiver', true);
+		DI::config()->set('debug', 'ap_inbox_store_untrusted', true);
+
+		// The origin doesn't confirm the activity
+		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $likeId), []);
+
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => 'https://domain.tld/activities/announce/1',
+			'type'     => 'Announce',
+			'actor'    => $group,
+			'object'   => [
+				'id'     => $likeId,
+				'type'   => 'Like',
+				'actor'  => $actor,
+				'object' => 'https://friendica.local/objects/1',
+			],
+		]);
+
+		Receiver::processActivity($activity, '', 0, true, true, [$group]);
+
+		self::assertTrue(DBA::exists('inbox-entry', ['activity-id' => $likeId, 'trust' => $expected]));
+	}
+
+	public function testFetchedObjectDoesNotConfirmADeletion(): void
+	{
+		$objectId = 'https://friendica.local/objects/1';
+		$actor    = 'https://friendica.local/profile/selfcontact';
+
+		// The origin still serves the object that somebody else claims to delete
+		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $objectId), [
+			'@context'     => 'https://www.w3.org/ns/activitystreams',
+			'id'           => $objectId,
+			'type'         => 'Note',
+			'attributedTo' => $actor,
+			'content'      => 'still here',
+		]);
+
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => $objectId,
+			'type'     => 'Delete',
+			'actor'    => $actor,
+			'object'   => ['id' => $objectId, 'type' => 'Note'],
+		]);
+
+		$trustSource = false;
+		Receiver::prepareObjectData($activity, 0, true, $trustSource);
+
+		self::assertFalse($trustSource);
 	}
 }
