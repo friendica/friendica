@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1600);
+	define('DB_UPDATE_VERSION', 1608);
 }
 
 return [
@@ -1021,19 +1021,20 @@ return [
 	"mailacct" => [
 		"comment" => "Mail account data for fetching mails",
 		"fields"  => [
-			"id"           => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
-			"uid"          => ["type" => "mediumint unsigned", "not null" => "1", "default" => "0", "foreign" => ["user" => "uid"], "comment" => "User id"],
-			"server"       => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"port"         => ["type" => "smallint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
-			"ssltype"      => ["type" => "varchar(16)", "not null" => "1", "default" => "", "comment" => ""],
-			"mailbox"      => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"user"         => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"pass"         => ["type" => "text", "comment" => ""],
-			"reply_to"     => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"action"       => ["type" => "tinyint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
-			"movetofolder" => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"pubmail"      => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => ""],
-			"last_check"   => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => ""],
+			"id"              => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"uid"             => ["type" => "mediumint unsigned", "not null" => "1", "default" => "0", "foreign" => ["user" => "uid"], "comment" => "User id"],
+			"server"          => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"port"            => ["type" => "smallint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
+			"ssltype"         => ["type" => "varchar(16)", "not null" => "1", "default" => "", "comment" => ""],
+			"novalidate_cert" => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Don't verify the server certificate"],
+			"mailbox"         => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"user"            => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"pass"            => ["type" => "text", "comment" => ""],
+			"reply_to"        => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"action"          => ["type" => "tinyint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
+			"movetofolder"    => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"pubmail"         => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => ""],
+			"last_check"      => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => ""],
 		],
 		"indexes" => [
 			"PRIMARY" => ["id"],

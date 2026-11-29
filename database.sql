@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica 2026.08-rc (Blutwurz)
--- DB_UPDATE_VERSION 1600
+-- DB_UPDATE_VERSION 1608
 -- ------------------------------------------
 
 
@@ -996,6 +996,7 @@ CREATE TABLE IF NOT EXISTS `mailacct` (
 	`server` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`port` smallint unsigned NOT NULL DEFAULT 0 COMMENT '',
 	`ssltype` varchar(16) NOT NULL DEFAULT '' COMMENT '',
+	`novalidate_cert` boolean NOT NULL DEFAULT '0' COMMENT 'Don\'t verify the server certificate',
 	`mailbox` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`user` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`pass` text COMMENT '',

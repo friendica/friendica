@@ -1545,3 +1545,13 @@ function update_1595()
 
 	return Update::SUCCESS;
 }
+
+function update_1608(): int
+{
+	// Mailboxes used to skip certificate validation unconditionally, keep existing accounts working.
+	if (!DBA::update('mailacct', ['novalidate_cert' => true], ["`server` != ?", ''])) {
+		return Update::FAILED;
+	}
+
+	return Update::SUCCESS;
+}
