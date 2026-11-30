@@ -11,7 +11,9 @@ use Friendica\App\Router;
 use Friendica\Core\EarlyExitException;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
+use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\Api\Mastodon\Statuses;
+use Friendica\Module\Response;
 use Friendica\Protocol\ActivityPub\Transmitter;
 use Friendica\Test\ApiTestCase;
 use Friendica\Util\DateTimeFormat;
@@ -34,9 +36,34 @@ final class StatusesPollTest extends ApiTestCase
 
 		try {
 			return $module->handleRequest($request);
-		} catch (EarlyExitException $e) { // @phpstan-ignore catch.neverThrown
+		} catch (EarlyExitException $e) {
 			return $e->getResponse();
 		}
+	}
+
+	private function put(int $id, array $body): ResponseInterface
+	{
+		// The module and its response are shared, so the module of an earlier request mustn't be reused
+		$this->dice = $this->dice->addRule(Statuses::class, [])->addRule(Response::class, [])->addRule(ApiResponse::class, []);
+		$this->useHttpMethod(Router::PUT);
+		$request = (new ServerRequest('PUT', 'https://friendica.local/api/v1/statuses/' . $id))->withParsedBody($body);
+		$module  = $this->dice->create(Statuses::class, [['REQUEST_METHOD' => Router::PUT], ['id' => $id]]);
+
+		try {
+			return $module->handleRequest($request);
+		} catch (EarlyExitException $e) {
+			return $e->getResponse();
+		}
+	}
+
+	private function createPoll(): int
+	{
+		$response = $this->post([
+			'status' => 'Which one?',
+			'poll'   => ['options' => ['Tacos', 'Pizza'], 'expires_in' => 3600],
+		]);
+
+		return (int) $this->toJson($response)->id;
 	}
 
 	public function testCreatePoll(): void
@@ -94,5 +121,55 @@ final class StatusesPollTest extends ApiTestCase
 		$json = $this->toJson($response);
 		self::assertSame(['Tacos', 'Pizza'], $json->params->poll->options);
 		self::assertSame('3600', $json->params->poll->expires_in);
+	}
+
+	public function testEditWithoutPollKeepsThePoll(): void
+	{
+		$id = $this->createPoll();
+
+		$response = $this->put($id, ['status' => 'Which one? (typo fixed)']);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame(['Tacos', 'Pizza'], array_column(Post\QuestionOption::getByURIId($id), 'name'));
+	}
+
+	public function testEditChangesThePoll(): void
+	{
+		$id = $this->createPoll();
+
+		$response = $this->put($id, [
+			'status' => 'Which one?',
+			'poll'   => ['options' => ['Tacos', 'Pizza', 'Sushi'], 'expires_in' => 3600],
+		]);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame(['Tacos', 'Pizza', 'Sushi'], array_column($this->toJson($response)->poll->options, 'title'));
+	}
+
+	public function testEditAddsAPoll(): void
+	{
+		$id = (int) $this->toJson($this->post(['status' => 'No poll yet']))->id;
+
+		$response = $this->put($id, [
+			'status' => 'Now with a poll',
+			'poll'   => ['options' => ['Yes', 'No'], 'expires_in' => 3600],
+		]);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame(Item::PT_POLL, (int) Post::selectFirst(['post-type'], ['uri-id' => $id, 'uid' => 42])['post-type']);
+		self::assertSame(['Yes', 'No'], array_column($this->toJson($response)->poll->options, 'title'));
+	}
+
+	public function testInvalidPollEditIsRejected(): void
+	{
+		$id = $this->createPoll();
+
+		$response = $this->put($id, [
+			'status' => 'Which one?',
+			'poll'   => ['options' => ['Tacos'], 'expires_in' => 3600],
+		]);
+
+		self::assertSame(422, $response->getStatusCode());
+		self::assertSame(['Tacos', 'Pizza'], array_column(Post\QuestionOption::getByURIId($id), 'name'));
 	}
 }

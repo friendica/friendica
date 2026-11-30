@@ -123,6 +123,45 @@ class Question
 	 */
 	public static function insert(int $uri_id, array $question): void
 	{
+		self::store($uri_id, $question);
+		self::scheduleClosing($uri_id);
+	}
+
+	/**
+	 * Change the question of an edited local post. Changed options or a changed choice type reset the votes
+	 * and restart the question, other edits keep the votes and the end time.
+	 *
+	 * @param integer $uri_id
+	 * @param array   $question Question data from validate()
+	 * @return bool true if the question has been restarted
+	 * @throws \Exception
+	 */
+	public static function edit(int $uri_id, array $question): bool
+	{
+		if (!self::getByURIId($uri_id, ['id'])) {
+			self::insert($uri_id, $question);
+			return true;
+		}
+
+		if (!self::isModified($uri_id, $question['multiple'], $question['options'])) {
+			self::update($uri_id, ['hide-totals' => $question['hide-totals']], false);
+			return false;
+		}
+
+		QuestionVote::deleteByURIId($uri_id);
+		QuestionOption::deleteFrom($uri_id, 0);
+		self::store($uri_id, $question);
+		self::scheduleClosing($uri_id);
+		return true;
+	}
+
+	/**
+	 * @param integer $uri_id
+	 * @param array   $question Question data from validate()
+	 * @throws \Exception
+	 */
+	private static function store(int $uri_id, array $question): void
+	{
 		self::update($uri_id, [
 			'multiple'    => $question['multiple'],
 			'hide-totals' => $question['hide-totals'],
@@ -133,9 +172,25 @@ class Question
 		foreach ($question['options'] as $id => $name) {
 			QuestionOption::update($uri_id, $id, ['name' => $name, 'replies' => 0]);
 		}
+	}
 
-		$stored = self::getByURIId($uri_id, ['end-time']);
-		Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $stored['end-time']], 'UpdatePoll', $uri_id, true);
+	/**
+	 * Schedule the closing of a local question at its end time. A pending closing is moved, since
+	 * Worker::add doesn't add a job that is already queued.
+	 *
+	 * @param integer $uri_id
+	 * @throws \Exception
+	 */
+	private static function scheduleClosing(int $uri_id): void
+	{
+		$end_time  = self::getByURIId($uri_id, ['end-time'])['end-time'];
+		$condition = ['command' => 'UpdatePoll', 'parameter' => json_encode([$uri_id, true]), 'done' => false, 'pid' => 0];
+
+		if (DBA::exists('workerqueue', $condition)) {
+			DBA::update('workerqueue', ['next_try' => $end_time], $condition);
+		} else {
+			Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $end_time], 'UpdatePoll', $uri_id, true);
+		}
 	}
 
 	/**
