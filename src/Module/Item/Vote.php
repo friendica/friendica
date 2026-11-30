@@ -12,6 +12,7 @@ namespace Friendica\Module\Item;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Post\PollRenderer;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Post;
@@ -34,6 +35,7 @@ class Vote extends BaseModule
 		private readonly IHandleUserSessions $session,
 		private readonly FormSecurityToken $formSecurityToken,
 		private readonly PollVoting $pollVoting,
+		private readonly PollRenderer $pollRenderer,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -58,7 +60,7 @@ class Vote extends BaseModule
 		}
 
 		$uid  = $this->session->getLocalUserId();
-		$item = Post::selectFirstForUser($uid, ['uri-id'], ['uid' => [0, $uid], 'id' => $this->parameters['id'] ?? 0]);
+		$item = Post::selectFirstForUser($uid, ['id', 'uri-id'], ['uid' => [0, $uid], 'id' => $this->parameters['id'] ?? 0]);
 		if (empty($item)) {
 			throw new HTTPException\NotFoundException();
 		}
@@ -71,6 +73,9 @@ class Vote extends BaseModule
 			throw new HTTPException\UnprocessableEntityException($e->getMessage(), $e);
 		}
 
-		$this->earlyJsonExit(['status' => 'ok']);
+		// The current counts, so the results are visible right after the vote
+		$item = Post::selectFirstForUser($uid, ['id', 'uri-id', 'question-id', 'question-multiple', 'question-voters', 'question-end-time'], ['id' => $item['id']]);
+
+		$this->earlyJsonExit(['status' => 'ok', 'html' => $this->pollRenderer->render($item ?: [], $uid)]);
 	}
 }

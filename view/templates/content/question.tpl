@@ -34,6 +34,8 @@
 	{{/foreach}}
 	</ul>
 {{/if}}
+{{if $summary}}
+	<div class="poll-summary">{{$summary}}</div>
+{{/if}}
 </div>
-{{$summary}}
 </p>

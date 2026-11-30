@@ -24,7 +24,6 @@ use Friendica\Event\ArrayFilterEvent;
 use Friendica\Model\Post\Category;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\HTTPException\ServiceUnavailableException;
-use Friendica\Post\PollVoting;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\ActivityPub\Processor;
@@ -3770,64 +3769,7 @@ class Item
 	private static function addQuestions(array $item, string $content, int $uid): string
 	{
 		DI::profiler()->startRecording('rendering');
-		if (!empty($item['question-id'])) {
-			$question = [
-				'id'       => $item['question-id'],
-				'multiple' => $item['question-multiple'],
-				'voters'   => $item['question-voters'],
-				'endtime'  => $item['question-end-time'],
-			];
-
-			$isOpen   = empty($question['endtime']) || $question['endtime'] == DBA::NULL_DATETIME || $question['endtime'] > DateTimeFormat::utcNow();
-			$authorId = $uid ? Contact::getPublicIdByUserId($uid) : 0;
-			$hasVoted = $authorId ? DI::pollVoteRepository()->hasVoted($item['uri-id'], $authorId) : false;
-
-			$hideTotals = $isOpen && !empty(Post\Question::getByURIId($item['uri-id'], ['hide-totals'])['hide-totals'])
-				&& !($uid && Post::exists(['uri-id' => $item['uri-id'], 'uid' => $uid, 'origin' => true]));
-
-			$options = Post\QuestionOption::getByURIId($item['uri-id']);
-			foreach ($options as $key => $option) {
-				if ($hideTotals) {
-					$options[$key]['vote']    = $option['name'];
-					$options[$key]['percent'] = 0;
-				} elseif ($question['voters'] > 0) {
-					$percent                  = $option['replies'] / $question['voters'] * 100;
-					$options[$key]['vote']    = DI::l10n()->tt('%2$s (%3$d%%, %1$d vote)', '%2$s (%3$d%%, %1$d votes)', $option['replies'] ?? 0, $option['name'], round($percent, 1));
-					$options[$key]['percent'] = round($percent, 1);
-				} else {
-					$options[$key]['vote']    = DI::l10n()->tt('%2$s (%1$d vote)', '%2$s (%1$d votes)', $option['replies'] ?? 0, $option['name']);
-					$options[$key]['percent'] = 0;
-				}
-			}
-
-			if (!empty($question['voters']) && !empty($question['endtime'])) {
-				$summary = DI::l10n()->tt('%d voter. Poll end: %s', '%d voters. Poll end: %s', $question['voters'] ?? 0, DI::l10n()->relativeDateTime($question['endtime']));
-			} elseif (!empty($question['voters'])) {
-				$summary = DI::l10n()->tt('%d voter.', '%d voters.', $question['voters'] ?? 0);
-			} elseif (!empty($question['endtime'])) {
-				$summary = DI::l10n()->t('Poll end: %s', DI::l10n()->relativeDateTime($question['endtime']));
-			} else {
-				$summary = '';
-			}
-
-			if ($hideTotals) {
-				$summary = trim($summary . ' ' . DI::l10n()->t('Results are shown when the poll ends.'));
-			}
-
-			$content .= Renderer::replaceMacros(Renderer::getMarkupTemplate('content/question.tpl'), [
-				'$item_id'       => $item['id'] ?? 0,
-				'$question'      => $question,
-				'$options'       => $options,
-				'$summary'       => $summary,
-				'$can_vote'      => $uid && $isOpen && !$hasVoted,
-				'$multiple'      => (bool) $question['multiple'],
-				'$vote_label'    => DI::l10n()->t('Vote'),
-				'$vote_recorded' => DI::l10n()->t('Your vote has been recorded.'),
-				'$vote_failed'   => DI::l10n()->t('Your vote could not be recorded. Please try again.'),
-				'$vote_legend'   => DI::l10n()->t('Poll options'),
-				'$vote_token'    => $uid ? DI::formSecurityToken()->create(PollVoting::FORM_TOKEN) : '',
-			]);
-		}
+		$content .= DI::pollRenderer()->render($item, $uid);
 		DI::profiler()->stopRecording();
 		return $content;
 	}

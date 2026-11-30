@@ -1460,9 +1460,14 @@ function doPollVote(form) {
 	showPosting();
 
 	$.post('item/' + form.dataset.item + '/vote', {choices: choices, form_security_token: form.dataset.token})
-		.done(function() {
-			// The options stay visible, so the results can still be seen after the vote
-			$form.find('input, .poll-vote-button').remove();
+		.done(function(response) {
+			// Show the current results in place of the form
+			var $poll = $('<div>').html(response.html).find('.poll');
+			if ($poll.length) {
+				$form.closest('.poll').replaceWith($poll);
+			} else {
+				$form.find('input, .poll-vote-button').remove();
+			}
 			$.jGrowl(form.dataset.voted, {sticky: false, theme: 'info', life: 5000});
 		})
 		.fail(function() {

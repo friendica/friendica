@@ -11,6 +11,7 @@ namespace Friendica\Test\Integration\Module\Item;
 
 use Friendica\App\Router;
 use Friendica\Core\EarlyExitException;
+use Friendica\Content\Post\PollRenderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\DI;
 use Friendica\Model\Contact;
@@ -55,7 +56,7 @@ final class VoteTest extends FixtureTestCase
 
 		$request = (new ServerRequest('POST', 'https://friendica.local/item/' . self::ITEM_ID . '/vote'))->withParsedBody($body);
 
-		$module = new Vote($session, $this->formSecurityToken, DI::pollVoting(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID], DI::eventDispatcher());
+		$module = new Vote($session, $this->formSecurityToken, DI::pollVoting(), $this->dice->create(PollRenderer::class), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => (string) self::ITEM_ID], DI::eventDispatcher());
 
 		try {
 			return $module->handleRequest($request);
@@ -79,8 +80,19 @@ final class VoteTest extends FixtureTestCase
 		$response = $this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
 
 		self::assertSame(200, $response->getStatusCode());
-		self::assertSame(['status' => 'ok'], json_decode((string) $response->getBody(), true));
+		self::assertSame('ok', json_decode((string) $response->getBody(), true)['status']);
 		self::assertSame([1], $this->ownChoices());
+	}
+
+	public function testVoteReturnsThePollWithTheCurrentCounts(): void
+	{
+		$response = $this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
+
+		$html = json_decode((string) $response->getBody(), true)['html'];
+		self::assertStringContainsString('class="poll"', $html);
+		self::assertStringContainsString('No (100%, 1 vote)', $html);
+		self::assertStringContainsString('1 voter.', $html);
+		self::assertStringNotContainsString('poll-form', $html);
 	}
 
 	public function testSecondVoteIsRejected(): void
