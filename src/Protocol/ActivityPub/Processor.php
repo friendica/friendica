@@ -268,7 +268,7 @@ class Processor
 	 * @param array $activity
 	 * @throws \Exception
 	 */
-	public static function storeVote(array $activity)
+	public static function storeVote(array $activity): void
 	{
 		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
 		$author_id = Contact::getIdForURL($activity['author']);

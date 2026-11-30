@@ -46,7 +46,7 @@ class Votes extends BaseApi
 	/**
 	 * @throws HTTPException\InternalServerErrorException
 	 */
-	protected function post(array $request = [])
+	protected function post(array $request = []): void
 	{
 		$this->checkAllowedScope(self::SCOPE_WRITE);
 		$uid = self::getCurrentUserID();

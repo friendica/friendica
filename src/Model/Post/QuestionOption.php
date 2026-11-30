@@ -74,11 +74,11 @@ class QuestionOption
 	 *
 	 * @param int $uri_id
 	 * @param int $id
-	 * @return array|bool
+	 * @return array Question option record, empty if it doesn't exist
 	 * @throws \Exception
 	 */
-	public static function getOption(int $uri_id, int $id)
+	public static function getOption(int $uri_id, int $id): array
 	{
-		return DBA::selectFirst('post-question-option', [], ['uri-id' => $uri_id, 'id' => $id]);
+		return DBA::selectFirst('post-question-option', [], ['uri-id' => $uri_id, 'id' => $id]) ?: [];
 	}
 }

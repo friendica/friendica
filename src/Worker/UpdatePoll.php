@@ -23,7 +23,7 @@ class UpdatePoll
 	 * @param integer $uri_id  Id of the item-uri table entry of the question
 	 * @param bool    $closing true when the poll has ended
 	 */
-	public static function execute(int $uri_id, bool $closing = false)
+	public static function execute(int $uri_id, bool $closing = false): void
 	{
 		if ($closing) {
 			$question = Post\Question::getByURIId($uri_id, ['end-time']);
