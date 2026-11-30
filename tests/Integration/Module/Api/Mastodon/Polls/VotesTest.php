@@ -38,12 +38,15 @@ final class VotesTest extends ApiTestCase
 		$this->questionId = (int) DI::dba()->selectFirst('post-question', ['id'], ['uri-id' => 20001])['id'];
 	}
 
+	/**
+	 * The route parameters are strings, like the router passes them on
+	 */
 	private function vote(array $choices, int $id = 0): ResponseInterface
 	{
 		$request = (new ServerRequest('POST', 'https://friendica.local/api/v1/polls/' . ($id ?: $this->questionId) . '/votes'))
 			->withParsedBody(['choices' => $choices]);
 
-		$module = new Votes(DI::mstdnPoll(), DI::pollVoting(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => $id ?: $this->questionId], DI::eventDispatcher());
+		$module = new Votes(DI::mstdnPoll(), DI::pollVoting(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => (string) ($id ?: $this->questionId)], DI::eventDispatcher());
 
 		try {
 			return $module->handleRequest($request);

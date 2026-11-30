@@ -77,6 +77,6 @@ class Votes extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
 		}
 
-		$this->earlyJsonExit($this->pollFactory->createFromId($this->parameters['id'], $uid)->toArray());
+		$this->earlyJsonExit($this->pollFactory->createFromId((int) $this->parameters['id'], $uid)->toArray());
 	}
 }
