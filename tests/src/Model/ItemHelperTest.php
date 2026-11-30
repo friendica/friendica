@@ -124,10 +124,17 @@ class ItemHelperTest extends FixtureTestCase
 	{
 		$this->block(self::STARTER);
 
-		foreach ([Activity::VIEW, Activity::READ, Activity::FOLLOW] as $verb) {
+		foreach ([Activity::VIEW, Activity::READ] as $verb) {
 			$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, $verb));
 			self::assertEquals(20003, $parent['uri-id'] ?? null, $verb);
 		}
+	}
+
+	public function testFollowIsRejectedWhenBlockedByThreadAuthor(): void
+	{
+		$this->block(self::STARTER);
+
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, Activity::FOLLOW)));
 	}
 
 	public function testReceivedCommentIsAcceptedWhenBlocked(): void

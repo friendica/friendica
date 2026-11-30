@@ -317,6 +317,7 @@ final readonly class ItemHelper
 	/**
 	 * Check if a local user tries to interact with a thread whose starter blocked them.
 	 * Editing and deleting their existing posts is still possible, since this is only checked for new items.
+	 * Participations (FOLLOW) are rejected as well, since they would tag the thread as "mention" and make it visible again.
 	 *
 	 * @param array $item
 	 * @param array $toplevel_parent
@@ -324,7 +325,7 @@ final readonly class ItemHelper
 	 */
 	private function isBlockedByThreadStarter(array $item, array $toplevel_parent): bool
 	{
-		if (!$item['origin'] || !$item['uid'] || in_array($item['verb'], [Activity::VIEW, Activity::READ, Activity::FOLLOW])) {
+		if (!$item['origin'] || !$item['uid'] || in_array($item['verb'], [Activity::VIEW, Activity::READ])) {
 			return false;
 		}
 
