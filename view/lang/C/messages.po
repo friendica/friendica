@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 06:02+0000\n"
+"POT-Creation-Date: 2026-11-30 14:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2173,7 +2173,7 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:328 src/Model/Item.php:2887
+#: src/Content/Item.php:328 src/Model/Item.php:2886
 msgid "event"
 msgstr ""
 
@@ -2182,7 +2182,7 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:335 src/Model/Item.php:2889
+#: src/Content/Item.php:335 src/Model/Item.php:2888
 #: src/Module/Post/Tag/Add.php:117
 msgid "photo"
 msgstr ""
@@ -2647,6 +2647,59 @@ msgstr ""
 msgid "This file isn't used in any of your posts."
 msgstr ""
 
+#: src/Content/Post/PollRenderer.php:65
+#, php-format
+msgid "%2$s (%3$d%%, %1$d vote)"
+msgid_plural "%2$s (%3$d%%, %1$d votes)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/Post/PollRenderer.php:68
+#, php-format
+msgid "%2$s (%1$d vote)"
+msgid_plural "%2$s (%1$d votes)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/Post/PollRenderer.php:79
+msgid "Vote"
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:80
+msgid "Your vote has been recorded."
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:81
+msgid "Your vote could not be recorded. Please try again."
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:82
+msgid "Poll options"
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:90
+#, php-format
+msgid "%d voter. Poll end: %s"
+msgid_plural "%d voters. Poll end: %s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/Post/PollRenderer.php:92
+#, php-format
+msgid "%d voter."
+msgid_plural "%d voters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/Post/PollRenderer.php:94
+#, php-format
+msgid "Poll end: %s"
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:100
+msgid "Results are shown when the poll ends."
+msgstr ""
+
 #: src/Content/Post/Repository/PostMedia.php:912
 msgid "Show external content?"
 msgstr ""
@@ -2675,8 +2728,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:939 src/Model/Item.php:3880
-#: src/Model/Item.php:3886 src/Model/Item.php:3887
+#: src/Content/Text/BBCode.php:939 src/Model/Item.php:3822
+#: src/Model/Item.php:3828 src/Model/Item.php:3829
 msgid "Link to source"
 msgstr ""
 
@@ -3825,107 +3878,54 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2891
+#: src/Model/Item.php:2890
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2893
+#: src/Model/Item.php:2892
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2896 src/Module/Post/Tag/Add.php:117
+#: src/Model/Item.php:2895 src/Module/Post/Tag/Add.php:117
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3121
+#: src/Model/Item.php:3120
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3123
+#: src/Model/Item.php:3122
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3125
+#: src/Model/Item.php:3124
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3129
+#: src/Model/Item.php:3128
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3731
+#: src/Model/Item.php:3730
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3758
+#: src/Model/Item.php:3757
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3760
+#: src/Model/Item.php:3759
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3795
-#, php-format
-msgid "%2$s (%3$d%%, %1$d vote)"
-msgid_plural "%2$s (%3$d%%, %1$d votes)"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Model/Item.php:3798
-#, php-format
-msgid "%2$s (%1$d vote)"
-msgid_plural "%2$s (%1$d votes)"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Model/Item.php:3804
-#, php-format
-msgid "%d voter. Poll end: %s"
-msgid_plural "%d voters. Poll end: %s"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Model/Item.php:3806
-#, php-format
-msgid "%d voter."
-msgid_plural "%d voters."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Model/Item.php:3808
-#, php-format
-msgid "Poll end: %s"
-msgstr ""
-
-#: src/Model/Item.php:3814
-msgid "Results are shown when the poll ends."
-msgstr ""
-
-#: src/Model/Item.php:3824
-msgid "Vote"
-msgstr ""
-
-#: src/Model/Item.php:3825
-msgid "Your vote has been recorded."
-msgstr ""
-
-#: src/Model/Item.php:3826
-msgid "Your vote could not be recorded. Please try again."
-msgstr ""
-
-#: src/Model/Item.php:3827
-msgid "Poll options"
-msgstr ""
-
-#: src/Model/Item.php:3863 src/Model/Item.php:3864
+#: src/Model/Item.php:3805 src/Model/Item.php:3806
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -3936,29 +3936,6 @@ msgstr ""
 
 #: src/Model/Photo.php:1205 src/Module/Media/Photo/Upload.php:148
 msgid "Wall Photos"
-msgstr ""
-
-#: src/Model/Post/Question.php:94
-#, php-format
-msgid "A poll needs between %d and %d options."
-msgstr ""
-
-#: src/Model/Post/Question.php:99
-msgid "Poll options must not be empty."
-msgstr ""
-
-#: src/Model/Post/Question.php:102
-#, php-format
-msgid "Poll options must not be longer than %d characters."
-msgstr ""
-
-#: src/Model/Post/Question.php:107
-msgid "Poll options must be unique."
-msgstr ""
-
-#: src/Model/Post/Question.php:111
-#, php-format
-msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
 #: src/Model/Profile.php:345 src/Module/Settings/Profile/Index.php:265
@@ -6204,8 +6181,8 @@ msgstr ""
 msgid "Missing parameters"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Statuses.php:148
-#: src/Module/Api/Mastodon/Statuses.php:376
+#: src/Module/Api/Mastodon/Statuses.php:150
+#: src/Module/Api/Mastodon/Statuses.php:378
 msgid "Polls can't be combined with media attachments."
 msgstr ""
 
@@ -7076,7 +7053,7 @@ msgstr[1] ""
 #: src/Module/Item/Language.php:37 src/Module/Item/Node.php:44
 #: src/Module/Item/Pin.php:26 src/Module/Item/Pin.php:41
 #: src/Module/Item/Searchtext.php:34 src/Module/Item/Star.php:27
-#: src/Module/Item/Vote.php:51 src/Module/Profile/Posts.php:43
+#: src/Module/Item/Vote.php:55 src/Module/Profile/Posts.php:43
 #: src/Module/Update/Display.php:23
 msgid "Access denied."
 msgstr ""
@@ -13443,6 +13420,29 @@ msgstr ""
 #: src/Object/EMail/ItemCCEMail.php:34
 #, php-format
 msgid "%s posted an update."
+msgstr ""
+
+#: src/Post/PollEditing.php:56
+#, php-format
+msgid "A poll needs between %d and %d options."
+msgstr ""
+
+#: src/Post/PollEditing.php:61
+msgid "Poll options must not be empty."
+msgstr ""
+
+#: src/Post/PollEditing.php:64
+#, php-format
+msgid "Poll options must not be longer than %d characters."
+msgstr ""
+
+#: src/Post/PollEditing.php:69
+msgid "Poll options must be unique."
+msgstr ""
+
+#: src/Post/PollEditing.php:73
+#, php-format
+msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
 #: src/Post/PollVoting.php:58
