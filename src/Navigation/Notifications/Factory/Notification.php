@@ -301,6 +301,14 @@ class Notification extends BaseFactory implements ICanCreateFromTableRow
 								$msg = $l10n->t('A poll from %1$s that you voted in has ended');
 							}
 							break;
+
+						case Post\UserNotification::TYPE_POLL_VOTE_FAILED:
+							if ($title != '') {
+								$msg = $l10n->t('Your vote in the poll %2$s from %1$s could not be delivered. Please vote again.');
+							} else {
+								$msg = $l10n->t('Your vote in a poll from %1$s could not be delivered. Please vote again.');
+							}
+							break;
 					}
 					break;
 			}

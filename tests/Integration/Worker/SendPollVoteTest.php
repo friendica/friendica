@@ -14,6 +14,7 @@ use Friendica\Model\ItemURI;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
+use Friendica\Model\Post\UserNotification;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use Friendica\Util\DateTimeFormat;
@@ -161,6 +162,17 @@ final class SendPollVoteTest extends MockedTestCase
 		$this->runQueued(3, 0, 1);
 
 		self::assertFalse(QuestionVote::hasVoted(self::URI_ID, $this->authorId));
+		self::assertSame(1, DBA::count('notification', ['uid' => self::UID, 'type' => UserNotification::TYPE_POLL_VOTE_FAILED, 'target-uri-id' => self::URI_ID]));
+	}
+
+	public function testRetriedVoteDoesNotNotify(): void
+	{
+		$this->storeVotes(0);
+		$this->respondWith([500]);
+
+		$this->runQueued(0, 0);
+
+		self::assertSame(0, DBA::count('notification', ['uid' => self::UID, 'type' => UserNotification::TYPE_POLL_VOTE_FAILED]));
 	}
 
 	public function testOnlyTheUnsentChoicesAreRetriedAfterAPartialFailure(): void

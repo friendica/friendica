@@ -693,7 +693,7 @@ class Notify extends BaseRepository
 			$type = NotificationFactory::getType($Notification);
 		}
 
-		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED, Model\Post\UserNotification::TYPE_POLL])) {
+		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED, Model\Post\UserNotification::TYPE_POLL, Model\Post\UserNotification::TYPE_POLL_VOTE_FAILED])) {
 			return true;
 		}
 
@@ -725,6 +725,11 @@ class Notify extends BaseRepository
 
 		if ($Notification->type === Model\Post\UserNotification::TYPE_NONE) {
 			$this->logger->info('Not an item based notification, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
+			return false;
+		}
+
+		if ($Notification->type === Model\Post\UserNotification::TYPE_POLL_VOTE_FAILED) {
+			$this->logger->info('Notification type is a failed poll vote, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
 			return false;
 		}
 

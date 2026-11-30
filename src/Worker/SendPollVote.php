@@ -62,6 +62,7 @@ class SendPollVote
 				foreach ($pending as $id) {
 					Post\QuestionVote::delete($uri_id, $id, $author_id);
 				}
+				Post\UserNotification::insertPollVoteFailedNotification($uid, $uri_id);
 			}
 			return;
 		}

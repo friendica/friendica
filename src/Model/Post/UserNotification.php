@@ -39,6 +39,7 @@ class UserNotification
 	public const TYPE_FOLLOW                 = 256;
 	public const TYPE_QUOTED                 = 512;
 	public const TYPE_POLL                   = 1024;
+	public const TYPE_POLL_VOTE_FAILED       = 2048;
 
 	/**
 	 * Insert a new user notification entry
@@ -421,6 +422,38 @@ class UserNotification
 			} catch (Exception) {
 
 			}
+		}
+	}
+
+	/**
+	 * Notify a local user that their vote on a question couldn't be delivered and has been removed
+	 *
+	 * @param int $uid    Id of the voting user
+	 * @param int $uri_id Id of the item-uri table entry of the question
+	 * @return void
+	 * @throws Exception
+	 */
+	public static function insertPollVoteFailedNotification(int $uid, int $uri_id): void
+	{
+		$post = Post::selectFirst(['author-id', 'parent-uri-id'], ['uri-id' => $uri_id, 'deleted' => false]);
+		if (empty($post)) {
+			return;
+		}
+
+		$notification = DI::notificationFactory()->createForUser(
+			$uid,
+			Verb::getID(Activity::POST),
+			self::TYPE_POLL_VOTE_FAILED,
+			$post['author-id'],
+			$uri_id,
+			$post['parent-uri-id'],
+		);
+
+		try {
+			$notification = DI::notification()->save($notification);
+			Subscription::pushByNotification($notification);
+		} catch (Exception $e) {
+			DI::logger()->notice('The notification could not be stored', ['uid' => $uid, 'uri-id' => $uri_id, 'exception' => $e]);
 		}
 	}
 
