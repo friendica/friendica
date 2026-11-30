@@ -687,6 +687,16 @@ abstract class DI
 		return self::$dice->create(Content\Post\Repository\PostMedia::class);
 	}
 
+	public static function pollVoteRepository(): Post\Repository\PollVote
+	{
+		return self::$dice->create(Post\Repository\PollVote::class);
+	}
+
+	public static function pollVoting(): Post\PollVoting
+	{
+		return self::$dice->create(Post\PollVoting::class);
+	}
+
 	public static function postMediaFactory(): Content\Post\Factory\PostMedia
 	{
 		return self::$dice->create(Content\Post\Factory\PostMedia::class);

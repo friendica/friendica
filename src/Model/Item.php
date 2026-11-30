@@ -24,6 +24,7 @@ use Friendica\Event\ArrayFilterEvent;
 use Friendica\Model\Post\Category;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\HTTPException\ServiceUnavailableException;
+use Friendica\Post\PollVoting;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\ActivityPub\Processor;
@@ -3779,7 +3780,7 @@ class Item
 
 			$isOpen   = empty($question['endtime']) || $question['endtime'] == DBA::NULL_DATETIME || $question['endtime'] > DateTimeFormat::utcNow();
 			$authorId = $uid ? Contact::getPublicIdByUserId($uid) : 0;
-			$hasVoted = $authorId ? Post\QuestionVote::hasVoted($item['uri-id'], $authorId) : false;
+			$hasVoted = $authorId ? DI::pollVoteRepository()->hasVoted($item['uri-id'], $authorId) : false;
 
 			$hideTotals = $isOpen && !empty(Post\Question::getByURIId($item['uri-id'], ['hide-totals'])['hide-totals'])
 				&& !($uid && Post::exists(['uri-id' => $item['uri-id'], 'uid' => $uid, 'origin' => true]));
@@ -3824,7 +3825,7 @@ class Item
 				'$vote_recorded' => DI::l10n()->t('Your vote has been recorded.'),
 				'$vote_failed'   => DI::l10n()->t('Your vote could not be recorded. Please try again.'),
 				'$vote_legend'   => DI::l10n()->t('Poll options'),
-				'$vote_token'    => $uid ? DI::formSecurityToken()->create(Post\QuestionVote::FORM_TOKEN) : '',
+				'$vote_token'    => $uid ? DI::formSecurityToken()->create(PollVoting::FORM_TOKEN) : '',
 			]);
 		}
 		DI::profiler()->stopRecording();

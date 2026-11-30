@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Worker;
 
 use Friendica\Core\Worker;
+use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
 use Friendica\Protocol\ActivityPub\Transmitter;
@@ -42,7 +43,7 @@ class SendPollVote
 		foreach ($choices as $key => $choice) {
 			// The vote is gone when the question had been modified in the meantime
 			$option = Post\QuestionOption::getOption($uri_id, $choice);
-			if (empty($option) || !Post\QuestionVote::exists($uri_id, $choice, $author_id)) {
+			if (empty($option) || !DI::pollVoteRepository()->exists($uri_id, $choice, $author_id)) {
 				continue;
 			}
 
@@ -62,7 +63,7 @@ class SendPollVote
 			// Worker::defer() logs when the retries are exhausted
 			if (!Worker::defer()) {
 				foreach ($pending as $id) {
-					Post\QuestionVote::delete($uri_id, $id, $author_id);
+					DI::pollVoteRepository()->delete($uri_id, $id, $author_id);
 				}
 				Post\UserNotification::insertPollVoteFailedNotification($uid, $uri_id);
 			}

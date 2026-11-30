@@ -222,7 +222,7 @@ class Processor
 		$names = array_map(fn ($option) => $option['name'], $activity['question']['options']);
 		if (Post\Question::isModified($item['uri-id'], $question['multiple'], $names)) {
 			DI::logger()->info('Question has been modified, votes are reset', ['uri-id' => $item['uri-id']]);
-			Post\QuestionVote::deleteByURIId($item['uri-id']);
+			DI::pollVoteRepository()->deleteByUriId($item['uri-id']);
 			Post\QuestionOption::deleteFrom($item['uri-id'], count($names));
 		}
 
@@ -273,7 +273,7 @@ class Processor
 		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
 		$author_id = Contact::getIdForURL($activity['author']);
 
-		if (!empty($question) && !empty($author_id) && Post\QuestionVote::receive($question['uri-id'], $author_id, $activity['name'])) {
+		if (!empty($question) && !empty($author_id) && DI::pollVoting()->receive($question['uri-id'], $author_id, $activity['name'])) {
 			DI::logger()->info('Vote stored', ['uri-id' => $question['uri-id'], 'author' => $activity['author']]);
 		} else {
 			DI::logger()->info('Vote rejected', ['question' => $activity['reply-to-id'], 'author' => $activity['author']]);

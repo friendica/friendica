@@ -17,7 +17,6 @@ use Friendica\Factory\Api\Mastodon\Notification as MstdnNotificationFactory;
 use Friendica\Model\Post;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\QuestionVote;
 use Friendica\Model\Post\UserNotification;
 use Friendica\Object\Api\Mastodon\Notification as MstdnNotification;
 use Friendica\Protocol\ActivityPub\Processor;
@@ -169,7 +168,7 @@ class ProcessorVoteTest extends FixtureTestCase
 		$this->createQuestion();
 		$queued = DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]);
 
-		QuestionVote::vote(self::URI_ID, self::UID, [2], DI::l10n());
+		DI::pollVoting()->vote(self::URI_ID, self::UID, [2]);
 
 		self::assertSame([0, 0, 1], $this->replies());
 		self::assertSame($queued, DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]));
@@ -206,7 +205,7 @@ class ProcessorVoteTest extends FixtureTestCase
 
 		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
 		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
-		QuestionVote::vote(self::URI_ID, self::UID, [0], DI::l10n());
+		DI::pollVoting()->vote(self::URI_ID, self::UID, [0]);
 
 		self::assertCount(1, $this->queued('UpdatePoll', [self::URI_ID]));
 	}

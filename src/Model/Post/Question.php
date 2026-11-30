@@ -148,7 +148,7 @@ class Question
 			return false;
 		}
 
-		QuestionVote::deleteByURIId($uri_id);
+		DI::pollVoteRepository()->deleteByUriId($uri_id);
 		QuestionOption::deleteFrom($uri_id, 0);
 		self::store($uri_id, $question);
 		self::scheduleClosing($uri_id);

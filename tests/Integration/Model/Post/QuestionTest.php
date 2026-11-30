@@ -10,9 +10,9 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Model\Post;
 
 use Friendica\Database\DBA;
+use Friendica\DI;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\QuestionVote;
 use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
@@ -112,11 +112,11 @@ class QuestionTest extends FixtureTestCase
 		$uriId = $this->createUriId();
 		$voter = $this->createPublicContact();
 		$this->storeQuestion($uriId, ['Tacos', 'Pizza', 'Sushi']);
-		QuestionVote::add($uriId, 1, $voter);
+		DI::pollVoteRepository()->insert($uriId, 1, $voter);
 
 		$this->storeQuestion($uriId, ['Tacos', 'Pizza', 'Sushi'], false, 5);
 
-		self::assertTrue(QuestionVote::hasVoted($uriId, $voter));
+		self::assertTrue(DI::pollVoteRepository()->hasVoted($uriId, $voter));
 	}
 
 	public function testChangedOptionsResetVotesAndRemoveStaleOptions(): void
@@ -124,11 +124,11 @@ class QuestionTest extends FixtureTestCase
 		$uriId = $this->createUriId();
 		$voter = $this->createPublicContact();
 		$this->storeQuestion($uriId, ['Tacos', 'Pizza', 'Sushi']);
-		QuestionVote::add($uriId, 1, $voter);
+		DI::pollVoteRepository()->insert($uriId, 1, $voter);
 
 		$this->storeQuestion($uriId, ['Tacos', 'Sushi']);
 
-		self::assertFalse(QuestionVote::hasVoted($uriId, $voter));
+		self::assertFalse(DI::pollVoteRepository()->hasVoted($uriId, $voter));
 		self::assertSame(['Tacos', 'Sushi'], $this->optionNames($uriId));
 	}
 
@@ -137,11 +137,11 @@ class QuestionTest extends FixtureTestCase
 		$uriId = $this->createUriId();
 		$voter = $this->createPublicContact();
 		$this->storeQuestion($uriId, ['Yes', 'No']);
-		QuestionVote::add($uriId, 0, $voter);
+		DI::pollVoteRepository()->insert($uriId, 0, $voter);
 
 		$this->storeQuestion($uriId, ['Yes', 'No'], true);
 
-		self::assertFalse(QuestionVote::hasVoted($uriId, $voter));
+		self::assertFalse(DI::pollVoteRepository()->hasVoted($uriId, $voter));
 	}
 
 	public function testVotersAreResetWhenTheRemoteCountIsZero(): void
@@ -276,7 +276,7 @@ class QuestionTest extends FixtureTestCase
 		$uriId = $this->createUriId();
 		Question::insert($uriId, Question::validate(['Yes', 'No'], 3600, false, false));
 		Question::update($uriId, ['end-time' => '2030-01-01 00:00:00']);
-		QuestionVote::add($uriId, 0, $this->createPublicContact());
+		DI::pollVoteRepository()->insert($uriId, 0, $this->createPublicContact());
 
 		self::assertFalse(Question::edit($uriId, Question::validate(['Yes', 'No'], 86400, false, true)));
 
@@ -290,7 +290,7 @@ class QuestionTest extends FixtureTestCase
 	{
 		$uriId = $this->createUriId();
 		Question::insert($uriId, Question::validate(['Yes', 'No', 'Maybe'], 3600, false, false));
-		QuestionVote::add($uriId, 0, $this->createPublicContact());
+		DI::pollVoteRepository()->insert($uriId, 0, $this->createPublicContact());
 
 		self::assertTrue(Question::edit($uriId, Question::validate(['Yes', 'No'], 86400, false, false)));
 

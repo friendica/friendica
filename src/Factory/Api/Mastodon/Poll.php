@@ -11,10 +11,19 @@ use Friendica\BaseFactory;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Repository\PollVote;
 use Friendica\Util\DateTimeFormat;
+use Psr\Log\LoggerInterface;
 
 class Poll extends BaseFactory
 {
+	public function __construct(
+		LoggerInterface $logger,
+		private readonly PollVote $pollVotes,
+	) {
+		parent::__construct($logger);
+	}
+
 	/**
 	 * @param int $id  Id the question
 	 * @param int $uid Item user
@@ -59,7 +68,7 @@ class Poll extends BaseFactory
 			$voted    = null;
 		} else {
 			$author_id = Contact::getPublicIdByUserId($uid);
-			$ownvotes  = $author_id ? Post\QuestionVote::getChoices($question['uri-id'], $author_id) : [];
+			$ownvotes  = $author_id ? $this->pollVotes->getChoices($question['uri-id'], $author_id) : [];
 			$voted     = !empty($ownvotes);
 		}
 

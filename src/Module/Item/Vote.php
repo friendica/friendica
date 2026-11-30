@@ -17,6 +17,9 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Post;
 use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Exception\InvalidVoteException;
+use Friendica\Post\Exception\PollNotFoundException;
+use Friendica\Post\PollVoting;
 use Friendica\Security\FormSecurityToken;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
@@ -29,6 +32,7 @@ class Vote extends BaseModule
 	public function __construct(
 		private readonly IHandleUserSessions $session,
 		private readonly FormSecurityToken $formSecurityToken,
+		private readonly PollVoting $pollVoting,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -47,7 +51,7 @@ class Vote extends BaseModule
 			throw new HTTPException\ForbiddenException($this->t('Access denied.'));
 		}
 
-		if (!$this->formSecurityToken->isRequestValid($request, $this->server, Post\QuestionVote::FORM_TOKEN)) {
+		if (!$this->formSecurityToken->isRequestValid($request, $this->server, PollVoting::FORM_TOKEN)) {
 			throw new HTTPException\ForbiddenException($this->formSecurityToken->getErrorMessage());
 		}
 
@@ -57,7 +61,13 @@ class Vote extends BaseModule
 			throw new HTTPException\NotFoundException();
 		}
 
-		Post\QuestionVote::vote($item['uri-id'], $uid, (array) ($request['choices'] ?? []), $this->l10n);
+		try {
+			$this->pollVoting->vote($item['uri-id'], $uid, (array) ($request['choices'] ?? []));
+		} catch (PollNotFoundException $e) {
+			throw new HTTPException\NotFoundException($e->getMessage(), $e);
+		} catch (InvalidVoteException $e) {
+			throw new HTTPException\UnprocessableEntityException($e->getMessage(), $e);
+		}
 
 		$this->earlyJsonExit(['status' => 'ok']);
 	}

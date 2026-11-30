@@ -16,9 +16,9 @@ use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\QuestionVote;
 use Friendica\Module\Item\Vote;
 use Friendica\Network\HTTPException;
+use Friendica\Post\PollVoting;
 use Friendica\Security\FormSecurityToken;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
@@ -55,7 +55,7 @@ final class VoteTest extends FixtureTestCase
 
 		$request = (new ServerRequest('POST', 'https://friendica.local/item/' . self::ITEM_ID . '/vote'))->withParsedBody($body);
 
-		$module = new Vote($session, $this->formSecurityToken, DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID]);
+		$module = new Vote($session, $this->formSecurityToken, DI::pollVoting(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID]);
 
 		try {
 			return $module->handleRequest($request);
@@ -66,12 +66,12 @@ final class VoteTest extends FixtureTestCase
 
 	private function validToken(): string
 	{
-		return $this->formSecurityToken->create(QuestionVote::FORM_TOKEN);
+		return $this->formSecurityToken->create(PollVoting::FORM_TOKEN);
 	}
 
 	private function ownChoices(): array
 	{
-		return QuestionVote::getChoices(self::URI_ID, Contact::getPublicIdByUserId(self::UID));
+		return DI::pollVoteRepository()->getChoices(self::URI_ID, Contact::getPublicIdByUserId(self::UID));
 	}
 
 	public function testValidVoteIsRecorded(): void

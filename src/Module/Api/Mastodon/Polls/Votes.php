@@ -19,6 +19,9 @@ use Friendica\Model\Post;
 use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Exception\InvalidVoteException;
+use Friendica\Post\Exception\PollNotFoundException;
+use Friendica\Post\PollVoting;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
@@ -29,6 +32,7 @@ class Votes extends BaseApi
 {
 	public function __construct(
 		private readonly Poll $pollFactory,
+		private readonly PollVoting $pollVoting,
 		Error $errorFactory,
 		AppHelper $appHelper,
 		L10n $l10n,
@@ -61,10 +65,10 @@ class Votes extends BaseApi
 		}
 
 		try {
-			Post\QuestionVote::vote($question['uri-id'], $uid, (array) $request['choices'], $this->l10n);
-		} catch (HTTPException\NotFoundException) {
+			$this->pollVoting->vote($question['uri-id'], $uid, (array) $request['choices']);
+		} catch (PollNotFoundException) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
-		} catch (HTTPException\UnprocessableEntityException $e) {
+		} catch (InvalidVoteException $e) {
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
 		}
 

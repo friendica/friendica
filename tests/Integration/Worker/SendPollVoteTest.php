@@ -15,7 +15,6 @@ use Friendica\Model\Contact;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\QuestionVote;
 use Friendica\Model\Post\UserNotification;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
@@ -87,7 +86,7 @@ final class SendPollVoteTest extends MockedTestCase
 	private function storeVotes(int ...$choices): void
 	{
 		foreach ($choices as $choice) {
-			QuestionVote::add(self::URI_ID, $choice, $this->authorId);
+			DI::pollVoteRepository()->insert(self::URI_ID, $choice, $this->authorId);
 		}
 	}
 
@@ -152,7 +151,7 @@ final class SendPollVoteTest extends MockedTestCase
 
 		self::assertCount(1, $this->requests);
 		self::assertGreaterThan(0, DBA::selectFirst('workerqueue', ['retrial'], ['id' => $id])['retrial']);
-		self::assertSame([0, 1], QuestionVote::getChoices(self::URI_ID, $this->authorId));
+		self::assertSame([0, 1], DI::pollVoteRepository()->getChoices(self::URI_ID, $this->authorId));
 	}
 
 	public function testVotesAreRemovedWhenTheRetriesAreExhausted(): void
@@ -163,7 +162,7 @@ final class SendPollVoteTest extends MockedTestCase
 
 		$this->runQueued(3, 0, 1);
 
-		self::assertFalse(QuestionVote::hasVoted(self::URI_ID, $this->authorId));
+		self::assertFalse(DI::pollVoteRepository()->hasVoted(self::URI_ID, $this->authorId));
 		self::assertSame(1, DBA::count('notification', ['uid' => self::UID, 'type' => UserNotification::TYPE_POLL_VOTE_FAILED, 'target-uri-id' => self::URI_ID]));
 	}
 
@@ -187,6 +186,6 @@ final class SendPollVoteTest extends MockedTestCase
 		self::assertSame(['Tacos', 'Pizza'], $this->sentNames());
 		self::assertSame(0, DBA::selectFirst('workerqueue', ['retrial'], ['id' => $id])['retrial']);
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'SendPollVote', 'parameter' => json_encode([self::UID, self::URI_ID, 1, 2]), 'done' => false]));
-		self::assertSame([0, 1, 2], QuestionVote::getChoices(self::URI_ID, $this->authorId));
+		self::assertSame([0, 1, 2], DI::pollVoteRepository()->getChoices(self::URI_ID, $this->authorId));
 	}
 }

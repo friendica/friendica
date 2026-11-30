@@ -402,7 +402,7 @@ class UserNotification
 		$origin = Post::selectFirst(['uid'], ['uri-id' => $uri_id, 'origin' => true]);
 
 		$uids = [$origin['uid'] ?? 0];
-		foreach (QuestionVote::getVoters($uri_id) as $author_id) {
+		foreach (DI::pollVoteRepository()->getVoters($uri_id) as $author_id) {
 			$uids[] = User::getIdForContactId($author_id);
 		}
 
