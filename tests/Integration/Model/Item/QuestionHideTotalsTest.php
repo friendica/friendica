@@ -19,10 +19,10 @@ use Friendica\Util\DateTimeFormat;
 
 class QuestionHideTotalsTest extends FixtureTestCase
 {
-	// Post 1 of the fixture is a local post of user 42, post 7 is a remote post that is visible to user 42
-	private const LOCAL_URI_ID  = 1;
-	private const REMOTE_URI_ID = 7;
-	private const UID           = 42;
+	// Post 20001 of the fixture is a local post of user 1042, post 20007 is a remote post that is visible to user 1042
+	private const LOCAL_URI_ID  = 20001;
+	private const REMOTE_URI_ID = 20007;
+	private const UID           = 1042;
 
 	protected function setUp(): void
 	{

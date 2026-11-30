@@ -28,9 +28,9 @@ final class SendPollVoteTest extends MockedTestCase
 {
 	use DiceHttpMockHandlerTrait;
 
-	// Post 1 of the fixture, visible to user 42
-	private const URI_ID = 1;
-	private const UID    = 42;
+	// Post 20007 of the fixture is a remote post of friendcontact (3045), visible to user 1042
+	private const URI_ID = 20007;
+	private const UID    = 1042;
 
 	// IP host: the HTTP client drops unresolvable host names before the mock handler.
 	private const AUTHOR = 'https://192.0.2.10/users/alice';
@@ -49,7 +49,7 @@ final class SendPollVoteTest extends MockedTestCase
 		DI::config()->set('system', 'block_private_addresses', false);
 
 		// The question is authored by a remote actor, so the votes go to its inbox
-		DBA::update('contact', ['url' => self::AUTHOR, 'nurl' => self::AUTHOR], ['id' => 43]);
+		DBA::update('contact', ['url' => self::AUTHOR, 'nurl' => self::AUTHOR], ['id' => 3045]);
 		DBA::insert('apcontact', [
 			'url'     => self::AUTHOR,
 			'uri-id'  => ItemURI::getIdByURI(self::AUTHOR),

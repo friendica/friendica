@@ -24,9 +24,9 @@ use Friendica\Worker\UpdatePoll;
 
 final class PollVotingTest extends FixtureTestCase
 {
-	// Post 7 of the fixture is a remote post that is visible to user 42
-	private const URI_ID = 7;
-	private const UID    = 42;
+	// Post 20007 of the fixture is a remote post that is visible to user 1042
+	private const URI_ID = 20007;
+	private const UID    = 1042;
 
 	private PollVoting $voting;
 

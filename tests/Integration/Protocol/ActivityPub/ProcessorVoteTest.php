@@ -30,10 +30,10 @@ use Friendica\Worker\UpdatePoll;
 
 class ProcessorVoteTest extends FixtureTestCase
 {
-	// Post 1 of the fixture is a local post of user 42 with the uri "1"
-	private const URI_ID = 1;
-	private const URI    = '1';
-	private const UID    = 42;
+	// Post 20001 of the fixture is a local post of user 1042
+	private const URI_ID = 20001;
+	private const URI    = 'https://friendica.local/objects/1';
+	private const UID    = 1042;
 
 	private function createQuestion(bool $multiple = false, string $endTime = ''): void
 	{

@@ -30,12 +30,12 @@ final class VotesTest extends ApiTestCase
 
 		$this->useHttpMethod(Router::POST);
 
-		// Post 1 of the fixture is visible to user 42
-		Question::update(1, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
-		QuestionOption::update(1, 0, ['name' => 'Yes', 'replies' => 3]);
-		QuestionOption::update(1, 1, ['name' => 'No', 'replies' => 1]);
+		// Post 20001 of the fixture is visible to user 1042
+		Question::update(20001, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
+		QuestionOption::update(20001, 0, ['name' => 'Yes', 'replies' => 3]);
+		QuestionOption::update(20001, 1, ['name' => 'No', 'replies' => 1]);
 
-		$this->questionId = (int) DI::dba()->selectFirst('post-question', ['id'], ['uri-id' => 1])['id'];
+		$this->questionId = (int) DI::dba()->selectFirst('post-question', ['id'], ['uri-id' => 20001])['id'];
 	}
 
 	private function vote(array $choices, int $id = 0): ResponseInterface

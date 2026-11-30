@@ -27,10 +27,10 @@ use Psr\Http\Message\ResponseInterface;
 
 final class VoteTest extends FixtureTestCase
 {
-	// Post 1 of the fixture, with the same id in post-user, visible to user 42
-	private const ITEM_ID = 1;
-	private const URI_ID  = 1;
-	private const UID     = 42;
+	// Post 20001 of the fixture (post-user 1501), visible to user 1042
+	private const ITEM_ID = 1501;
+	private const URI_ID  = 20001;
+	private const UID     = 1042;
 
 	private FormSecurityToken $formSecurityToken;
 

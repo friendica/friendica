@@ -159,7 +159,7 @@ final class StatusesPollTest extends ApiTestCase
 		]);
 
 		self::assertSame(200, $response->getStatusCode());
-		self::assertSame(Item::PT_POLL, (int) Post::selectFirst(['post-type'], ['uri-id' => $id, 'uid' => 42])['post-type']);
+		self::assertSame(Item::PT_POLL, (int) Post::selectFirst(['post-type'], ['uri-id' => $id, 'uid' => 1042])['post-type']);
 		self::assertSame(['Yes', 'No'], array_column($this->toJson($response)->poll->options, 'title'));
 	}
 
