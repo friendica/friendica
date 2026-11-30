@@ -113,6 +113,9 @@ class ActivityPub
 	public const ARTICLE_USE_SUMMARY = 1;
 	public const ARTICLE_EMBED_TITLE = 2;
 
+	/** Maximum number of pages that are followed when fetching an outbox */
+	public const MAX_OUTBOX_PAGES = 20;
+
 	/**
 	 * Checks if the web request is done for the AP protocol
 	 *
@@ -226,6 +229,26 @@ class ActivityPub
 	 */
 	public static function fetchOutbox(string $url, int $uid, int $max = 0)
 	{
+		self::fetchOutboxPage($url, $uid, $max, 1);
+	}
+
+	/**
+	 * Fetches a single outbox page and follows the "first" link up to a maximum number of pages
+	 *
+	 * @param string  $url
+	 * @param integer $uid  User ID
+	 * @param integer $max  Maximum number of activities to fetch (0 = all)
+	 * @param integer $page Number of the page that is fetched
+	 * @return void
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	private static function fetchOutboxPage(string $url, int $uid, int $max, int $page): void
+	{
+		if ($page > self::MAX_OUTBOX_PAGES) {
+			DI::logger()->info('Reached maximum number of outbox pages', ['url' => $url, 'uid' => $uid, 'pages' => self::MAX_OUTBOX_PAGES]);
+			return;
+		}
+
 		$data = HTTPSignature::fetch($url, $uid);
 		if (empty($data)) {
 			return;
@@ -236,7 +259,7 @@ class ActivityPub
 		} elseif (!empty($data['first']['orderedItems'])) {
 			$items = $data['first']['orderedItems'];
 		} elseif (!empty($data['first'])) {
-			self::fetchOutbox($data['first'], $uid);
+			self::fetchOutboxPage($data['first'], $uid, $max, $page + 1);
 			return;
 		} else {
 			$items = [];
