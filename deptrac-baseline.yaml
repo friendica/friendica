@@ -1123,6 +1123,8 @@ deptrac:
       - Friendica\DI
     Friendica\Worker\SearchDirectory:
       - Friendica\DI
+    Friendica\Worker\SendPollVote:
+      - Friendica\DI
     Friendica\Worker\SetSeen:
       - Friendica\DI
     Friendica\Worker\SpoolPost:
