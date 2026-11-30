@@ -60,8 +60,7 @@ class QuestionVote
 
 		DBA::transaction();
 		try {
-			// Locking the question row serialises parallel votes on it, so a second request only checks for existing votes after the first one committed
-			DBA::close(DBA::p("SELECT `uri-id` FROM `post-question` WHERE `uri-id` = ? FOR UPDATE", $uri_id));
+			self::lockQuestion($uri_id);
 
 			if (self::hasVoted($uri_id, $author_id)) {
 				throw new HTTPException\UnprocessableEntityException($l10n->t('You have already voted on this poll.'));
@@ -118,16 +117,27 @@ class QuestionVote
 			return false;
 		}
 
-		if (!$question['multiple'] && self::hasVoted($uri_id, $author_id)) {
-			return false;
-		}
-
 		$id = array_search($name, array_column(QuestionOption::getByURIId($uri_id), 'name', 'id'), true);
-		if (($id === false) || !self::add($uri_id, $id, $author_id)) {
+		if ($id === false) {
 			return false;
 		}
 
-		self::updateCounts($uri_id);
+		DBA::transaction();
+		try {
+			self::lockQuestion($uri_id);
+
+			if ((!$question['multiple'] && self::hasVoted($uri_id, $author_id)) || !self::add($uri_id, $id, $author_id)) {
+				DBA::rollback();
+				return false;
+			}
+
+			self::updateCounts($uri_id);
+			DBA::commit();
+		} catch (\Throwable $e) {
+			DBA::rollback();
+			throw $e;
+		}
+
 		Question::scheduleUpdate($uri_id);
 		return true;
 	}
@@ -243,6 +253,19 @@ class QuestionVote
 	{
 		$voters = DBA::selectToArray('post-question-vote', ['author-id'], ['uri-id' => $uri_id], ['group_by' => ['author-id']]);
 		return array_map('intval', array_column($voters, 'author-id'));
+	}
+
+	/**
+	 * Lock the question row until the end of the current transaction
+	 *
+	 * This serialises parallel votes on the question, so a second request only checks for existing votes after the first one committed.
+	 *
+	 * @param integer $uri_id Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	private static function lockQuestion(int $uri_id): void
+	{
+		DBA::close(DBA::p("SELECT `uri-id` FROM `post-question` WHERE `uri-id` = ? FOR UPDATE", $uri_id));
 	}
 
 	/**
