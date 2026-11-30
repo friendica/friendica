@@ -63,9 +63,7 @@ class Question
 			return true;
 		}
 
-		$names = array_map(function ($name) {
-			return DI::dbaDefinition()->truncateFieldsForTable('post-question-option', ['name' => $name])['name'] ?? null;
-		}, array_values($names));
+		$names = array_map(fn ($name) => DI::dbaDefinition()->truncateFieldsForTable('post-question-option', ['name' => $name])['name'] ?? null, array_values($names));
 
 		return array_column(QuestionOption::getByURIId($uri_id), 'name') !== $names;
 	}
