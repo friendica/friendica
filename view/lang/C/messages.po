@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:13+0100\n"
+"POT-Creation-Date: 2026-11-30 06:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,37 +18,37 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-#: mod/item.php:103 mod/item.php:106 mod/item.php:189 mod/item.php:192
+#: mod/item.php:107 mod/item.php:110 mod/item.php:193 mod/item.php:196
 msgid "Unable to locate original post."
 msgstr ""
 
-#: mod/item.php:157
+#: mod/item.php:161
 msgid "Post updated."
 msgstr ""
 
-#: mod/item.php:222 mod/item.php:226
+#: mod/item.php:226 mod/item.php:230
 msgid "Item wasn't stored."
 msgstr ""
 
-#: mod/item.php:236
+#: mod/item.php:240
 msgid "Item couldn't be fetched."
 msgstr ""
 
-#: mod/item.php:284 mod/item.php:288
+#: mod/item.php:288 mod/item.php:292
 msgid "Empty post discarded."
 msgstr ""
 
-#: mod/item.php:501 src/Module/Admin/Themes/Details.php:31
+#: mod/item.php:505 src/Module/Admin/Themes/Details.php:31
 #: src/Module/Admin/Themes/Index.php:51 src/Module/Debug/ItemBody.php:34
 #: src/Module/Debug/ItemBody.php:42 src/Module/Item/Feed.php:65
 #: src/Module/Item/Interactions.php:72
 msgid "Item not found."
 msgstr ""
 
-#: mod/item.php:525 mod/message.php:57 mod/message.php:141 mod/photos.php:117
+#: mod/item.php:529 mod/message.php:57 mod/message.php:141 mod/photos.php:117
 #: mod/photos.php:420 src/Model/Event.php:527 src/Module/Attach.php:40
 #: src/Module/BaseApi.php:97 src/Module/BaseNotifications.php:82
-#: src/Module/BaseSettings.php:38 src/Module/Calendar/Event/API.php:75
+#: src/Module/BaseSettings.php:38 src/Module/Calendar/Event/API.php:76
 #: src/Module/Calendar/Event/Form.php:73 src/Module/Calendar/Export.php:79
 #: src/Module/Calendar/Show.php:71 src/Module/Calendar/View.php:46
 #: src/Module/Channels.php:54 src/Module/Circle.php:49 src/Module/Circle.php:98
@@ -87,12 +87,12 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:291
+#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:289
 #: src/Module/Deck.php:78 view/theme/frio/theme.php:231
 msgid "Messages"
 msgstr ""
 
-#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:294
+#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:292
 msgid "New Message"
 msgstr ""
 
@@ -155,8 +155,8 @@ msgstr ""
 
 #: mod/message.php:193 mod/message.php:348 mod/photos.php:76 mod/photos.php:630
 #: src/Content/Conversation/StatusEditor.php:156 src/Module/Post/Edit.php:148
-#: src/Module/Profile/Photos.php:336 src/Module/Profile/Photos.php:356
-#: src/Module/Profile/Photos.php:359
+#: src/Module/Profile/Photos.php:332 src/Module/Profile/Photos.php:352
+#: src/Module/Profile/Photos.php:355
 msgid "Upload photo"
 msgstr ""
 
@@ -248,17 +248,17 @@ msgid "User not found."
 msgstr ""
 
 #: mod/photos.php:73 src/Module/BaseProfile.php:73
-#: src/Module/Profile/Photos.php:333
+#: src/Module/Profile/Photos.php:329
 msgid "Photo Albums"
 msgstr ""
 
-#: mod/photos.php:74 src/Module/Profile/Photos.php:334
-#: src/Module/Profile/Photos.php:354
+#: mod/photos.php:74 src/Module/Profile/Photos.php:330
+#: src/Module/Profile/Photos.php:350
 msgid "Recent Photos"
 msgstr ""
 
 #: mod/photos.php:88 src/Module/BaseSettings.php:60
-#: src/Module/Profile/Photos.php:317
+#: src/Module/Profile/Photos.php:315
 msgid "everybody"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 #: mod/photos.php:558 mod/photos.php:662 src/Module/Contact/Follow.php:168
 #: src/Module/Contact/Revoke.php:92 src/Module/Contact/Unfollow.php:107
 #: src/Module/Folders/Rename.php:96 src/Module/Media/BaseBrowser.php:86
-#: src/Module/Post/Edit.php:186 src/Module/Post/Tag/Remove.php:103
+#: src/Module/Post/Edit.php:186 src/Module/Post/Tag/Remove.php:105
 #: src/Module/Profile/RemoteFollow.php:110
 #: src/Module/Security/TwoFactor/SignOut.php:115
 #: src/Module/Settings/Profile/Photo/Crop.php:203
@@ -352,8 +352,8 @@ msgid "New album name: "
 msgstr ""
 
 #: mod/photos.php:579 mod/photos.php:821 src/Module/Calendar/Event/Form.php:124
-#: src/Module/Settings/Server/Index.php:104
-#: src/Module/Settings/TrustedHosts/Index.php:91
+#: src/Module/Settings/Server/Index.php:100
+#: src/Module/Settings/TrustedHosts/Index.php:89
 msgid "Save changes"
 msgstr ""
 
@@ -377,7 +377,7 @@ msgstr ""
 msgid "Show Oldest First"
 msgstr ""
 
-#: mod/photos.php:615 src/Module/Profile/Photos.php:304
+#: mod/photos.php:615 src/Module/Profile/Photos.php:303
 msgid "View Photo"
 msgstr ""
 
@@ -460,8 +460,8 @@ msgstr ""
 #: src/Module/Moderation/Users/Index.php:100
 #: src/Module/Settings/Attachments.php:133
 #: src/Module/Settings/Connectors.php:232
-#: src/Module/Settings/Server/Index.php:102
-#: src/Module/Settings/TrustedHosts/Index.php:90
+#: src/Module/Settings/Server/Index.php:98
+#: src/Module/Settings/TrustedHosts/Index.php:88
 msgid "Delete"
 msgstr ""
 
@@ -494,7 +494,7 @@ msgid "Ignore this author's server?"
 msgstr ""
 
 #: src/App/Page.php:249 src/Module/Settings/Server/Action.php:36
-#: src/Module/Settings/Server/Index.php:101
+#: src/Module/Settings/Server/Index.php:97
 msgid "You won't see any content from this server including reshares in your Network page, the community pages and individual conversations."
 msgstr ""
 
@@ -566,7 +566,7 @@ msgstr ""
 msgid "You can't upload any more files."
 msgstr ""
 
-#: src/App/Page.php:279 src/Content/Nav.php:240 src/Content/Text/HTML.php:887
+#: src/App/Page.php:279 src/Content/Nav.php:238 src/Content/Text/HTML.php:885
 #: src/Module/Deck.php:89 src/Module/Moderation/Blocklist/Contact.php:112
 #: src/Module/Moderation/Blocklist/Server/Index.php:103
 #: src/Module/Search/Index.php:109
@@ -676,19 +676,19 @@ msgid "All contacts"
 msgstr ""
 
 #: src/BaseModule.php:505 src/Content/Conversation/Factory/Channel.php:33
-#: src/Content/Widget.php:274 src/Core/ACL.php:183 src/Module/Contact.php:412
+#: src/Content/Widget.php:272 src/Core/ACL.php:183 src/Module/Contact.php:412
 #: src/Module/Privacy/PermissionTooltip.php:167
 #: src/Module/Privacy/PermissionTooltip.php:189
 #: src/Module/Settings/Channels.php:154
 msgid "Followers"
 msgstr ""
 
-#: src/BaseModule.php:510 src/Content/Widget.php:275 src/Module/Contact.php:413
+#: src/BaseModule.php:510 src/Content/Widget.php:273 src/Module/Contact.php:413
 #: src/Module/Settings/Channels.php:153
 msgid "Following"
 msgstr ""
 
-#: src/BaseModule.php:515 src/Content/Widget.php:276 src/Model/User.php:1511
+#: src/BaseModule.php:515 src/Content/Widget.php:274 src/Model/User.php:1511
 #: src/Module/Contact.php:414
 msgid "Friends"
 msgstr ""
@@ -963,7 +963,7 @@ msgstr ""
 msgid "RSS/Atom"
 msgstr ""
 
-#: src/Content/ContactSelector.php:122 src/Module/Admin/Roles.php:136
+#: src/Content/ContactSelector.php:122 src/Module/Admin/Roles.php:130
 #: src/Module/Moderation/Users/Active.php:82
 #: src/Module/Moderation/Users/Blocked.php:82
 #: src/Module/Moderation/Users/Create.php:59
@@ -1039,100 +1039,100 @@ msgstr ""
 msgid "%s (via %s)"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:891
-#: src/Content/Conversation/ConversationDataProvider.php:894
-#: src/Content/Conversation/ConversationDataProvider.php:897
-#: src/Content/Conversation/ConversationDataProvider.php:900
-#: src/Content/Conversation/ConversationDataProvider.php:903
+#: src/Content/Conversation/ConversationDataProvider.php:884
+#: src/Content/Conversation/ConversationDataProvider.php:887
+#: src/Content/Conversation/ConversationDataProvider.php:890
+#: src/Content/Conversation/ConversationDataProvider.php:893
+#: src/Content/Conversation/ConversationDataProvider.php:896
 #, php-format
 msgid "You had been addressed (%s)."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:906
+#: src/Content/Conversation/ConversationDataProvider.php:899
 #, php-format
 msgid "You are following %s."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:910
+#: src/Content/Conversation/ConversationDataProvider.php:903
 msgid "You subscribed to one or more tags in this post."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:910
+#: src/Content/Conversation/ConversationDataProvider.php:903
 #, php-format
 msgid "You subscribed to %s."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:928
+#: src/Content/Conversation/ConversationDataProvider.php:921
 #, php-format
 msgid "%s reshared this."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:930
+#: src/Content/Conversation/ConversationDataProvider.php:923
 msgid "Reshared"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:930
+#: src/Content/Conversation/ConversationDataProvider.php:923
 #, php-format
 msgid "Reshared by %s <%s>"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:933
+#: src/Content/Conversation/ConversationDataProvider.php:926
 #, php-format
 msgid "%s is participating in this thread."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:936
+#: src/Content/Conversation/ConversationDataProvider.php:929
 msgid "Stored for general reasons"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:939
+#: src/Content/Conversation/ConversationDataProvider.php:932
 msgid "Global post"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:942
+#: src/Content/Conversation/ConversationDataProvider.php:935
 msgid "Sent via an relay server"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:942
+#: src/Content/Conversation/ConversationDataProvider.php:935
 #, php-format
 msgid "Sent via the relay server %s <%s>"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:945
+#: src/Content/Conversation/ConversationDataProvider.php:938
 msgid "Fetched"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:945
+#: src/Content/Conversation/ConversationDataProvider.php:938
 #, php-format
 msgid "Fetched because of %s <%s>"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:948
+#: src/Content/Conversation/ConversationDataProvider.php:941
 msgid "Stored because of a child post to complete this thread."
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:951
+#: src/Content/Conversation/ConversationDataProvider.php:944
 msgid "Local delivery"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:954
+#: src/Content/Conversation/ConversationDataProvider.php:947
 msgid "Stored because of your activity (like, comment, bookmark, ...)"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:957
+#: src/Content/Conversation/ConversationDataProvider.php:950
 msgid "Distributed"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:960
+#: src/Content/Conversation/ConversationDataProvider.php:953
 msgid "Pushed to us"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:965
+#: src/Content/Conversation/ConversationDataProvider.php:958
 #, php-format
 msgid "Channel \"%s\": %s"
 msgstr ""
 
-#: src/Content/Conversation/ConversationDataProvider.php:965
+#: src/Content/Conversation/ConversationDataProvider.php:958
 #, php-format
 msgid "Channel \"%s\""
 msgstr ""
@@ -2008,7 +2008,7 @@ msgstr ""
 msgid "Network Widgets"
 msgstr ""
 
-#: src/Content/Feature.php:128 src/Content/Widget.php:250
+#: src/Content/Feature.php:128 src/Content/Widget.php:248
 #: src/Content/Widget/SidebarMenu.php:84 src/Model/Circle.php:593
 #: src/Module/Circle.php:161 src/Module/Circles.php:80
 #: src/Module/Contact.php:399 src/Module/Welcome.php:63
@@ -2020,9 +2020,9 @@ msgid "Display posts that have been created by accounts of the selected circle."
 msgstr ""
 
 #: src/Content/Feature.php:129 src/Content/GroupManager.php:117
-#: src/Content/Nav.php:249 src/Content/Nav.php:282
-#: src/Content/Text/HTML.php:902 src/Content/Widget.php:576
-#: src/Model/User.php:1525 src/Module/Groups.php:129
+#: src/Content/Nav.php:247 src/Content/Nav.php:280
+#: src/Content/Text/HTML.php:900 src/Content/Widget.php:574
+#: src/Model/User.php:1525 src/Module/Groups.php:127
 msgid "Groups"
 msgstr ""
 
@@ -2038,7 +2038,7 @@ msgstr ""
 msgid "Display posts from Organization and News Pages."
 msgstr ""
 
-#: src/Content/Feature.php:131 src/Content/Widget.php:545
+#: src/Content/Feature.php:131 src/Content/Widget.php:543
 msgid "Archives"
 msgstr ""
 
@@ -2046,7 +2046,7 @@ msgstr ""
 msgid "Display an archive where posts can be selected by month and year."
 msgstr ""
 
-#: src/Content/Feature.php:132 src/Content/Widget.php:323
+#: src/Content/Feature.php:132 src/Content/Widget.php:321
 msgid "Protocols"
 msgstr ""
 
@@ -2054,7 +2054,7 @@ msgstr ""
 msgid "Display posts with the selected protocols."
 msgstr ""
 
-#: src/Content/Feature.php:133 src/Content/Widget.php:582
+#: src/Content/Feature.php:133 src/Content/Widget.php:580
 #: src/Module/Settings/Account.php:399
 msgid "Account Types"
 msgstr ""
@@ -2063,7 +2063,7 @@ msgstr ""
 msgid "Display posts done by accounts with the selected account type."
 msgstr ""
 
-#: src/Content/Feature.php:134 src/Content/Widget.php:648
+#: src/Content/Feature.php:134 src/Content/Widget.php:646
 #: src/Content/Widget/SidebarMenu.php:85 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:519
@@ -2074,8 +2074,8 @@ msgstr ""
 msgid "Display posts in the system channels and user defined channels."
 msgstr ""
 
-#: src/Content/Feature.php:135 src/Content/Nav.php:244
-#: src/Content/Text/HTML.php:897 src/Content/Widget/SavedSearches.php:46
+#: src/Content/Feature.php:135 src/Content/Nav.php:242
+#: src/Content/Text/HTML.php:895 src/Content/Widget/SavedSearches.php:46
 #: src/Content/Widget/SidebarMenu.php:86 src/Content/Widget/TagCloud.php:54
 #: src/Module/Search/SavedList.php:84
 msgid "Tags"
@@ -2085,7 +2085,7 @@ msgstr ""
 msgid "Display posts that contain subscribed hashtags."
 msgstr ""
 
-#: src/Content/Feature.php:136 src/Content/Widget.php:353
+#: src/Content/Feature.php:136 src/Content/Widget.php:351
 #: src/Content/Widget/SidebarMenu.php:87 src/Module/Folders.php:83
 msgid "Folders"
 msgstr ""
@@ -2147,12 +2147,12 @@ msgid "External link to group"
 msgstr ""
 
 #: src/Content/GroupManager.php:123 src/Content/PagesManager.php:101
-#: src/Content/Widget.php:551
+#: src/Content/Widget.php:549
 msgid "show less"
 msgstr ""
 
 #: src/Content/GroupManager.php:124 src/Content/PagesManager.php:102
-#: src/Content/Widget.php:446 src/Content/Widget.php:552
+#: src/Content/Widget.php:444 src/Content/Widget.php:550
 msgid "show more"
 msgstr ""
 
@@ -2164,16 +2164,16 @@ msgstr ""
 msgid "Find groups to join"
 msgstr ""
 
-#: src/Content/GroupManager.php:458 src/Module/Groups.php:136
+#: src/Content/GroupManager.php:458 src/Module/Groups.php:134
 msgid "Threads"
 msgstr ""
 
 #: src/Content/GroupManager.php:460 src/Module/Group.php:207
-#: src/Module/Groups.php:137
+#: src/Module/Groups.php:135
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:328 src/Model/Item.php:2909
+#: src/Content/Item.php:328 src/Model/Item.php:2887
 msgid "event"
 msgstr ""
 
@@ -2182,7 +2182,7 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:335 src/Model/Item.php:2911
+#: src/Content/Item.php:335 src/Model/Item.php:2889
 #: src/Module/Post/Tag/Add.php:117
 msgid "photo"
 msgstr ""
@@ -2220,7 +2220,7 @@ msgstr ""
 msgid "Posts"
 msgstr ""
 
-#: src/Content/Item.php:431 src/Content/Nav.php:306 src/Model/Contact.php:1332
+#: src/Content/Item.php:431 src/Content/Nav.php:304 src/Model/Contact.php:1332
 #: src/Model/Contact.php:1343 src/Module/Admin/Addons/Details.php:140
 #: src/Module/Admin/Themes/Details.php:85 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
@@ -2247,7 +2247,7 @@ msgstr ""
 msgid "Connect/Follow"
 msgstr ""
 
-#: src/Content/Item.php:933
+#: src/Content/Item.php:931
 msgid "Unable to fetch user."
 msgstr ""
 
@@ -2280,7 +2280,7 @@ msgstr ""
 msgid "My Profile"
 msgstr ""
 
-#: src/Content/Nav.php:103 src/Content/Nav.php:278
+#: src/Content/Nav.php:103 src/Content/Nav.php:276
 #: src/Content/Widget/SidebarMenu.php:111 src/Module/Help.php:70
 #: view/theme/frio/theme.php:229
 msgid "Home"
@@ -2298,73 +2298,73 @@ msgstr ""
 msgid "Search: @name, !group, #tags, content"
 msgstr ""
 
-#: src/Content/Nav.php:205 src/Module/Security/Login.php:161
+#: src/Content/Nav.php:203 src/Module/Security/Login.php:161
 #: src/Module/Security/TwoFactor/SignOut.php:114
 msgid "Sign out"
 msgstr ""
 
-#: src/Content/Nav.php:205
+#: src/Content/Nav.php:203
 msgid "End this session"
 msgstr ""
 
-#: src/Content/Nav.php:207 src/Module/Bookmarklet.php:34
+#: src/Content/Nav.php:205 src/Module/Bookmarklet.php:34
 #: src/Module/LostPass.php:92 src/Module/Security/Login.php:162
 #: src/Module/Security/LoginCode.php:114
 #: src/Module/Security/ResetPassword.php:86
 msgid "Sign in"
 msgstr ""
 
-#: src/Content/Nav.php:212 src/Module/BaseProfile.php:70
+#: src/Content/Nav.php:210 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
 #: view/theme/frio/theme.php:223
 msgid "Photos"
 msgstr ""
 
-#: src/Content/Nav.php:212 view/theme/frio/theme.php:223
+#: src/Content/Nav.php:210 view/theme/frio/theme.php:223
 msgid "My photos"
 msgstr ""
 
-#: src/Content/Nav.php:213 src/Module/BaseSettings.php:155
+#: src/Content/Nav.php:211 src/Module/BaseSettings.php:155
 #: src/Module/Media/Attachment/Browser.php:31
 #: src/Module/Media/BaseBrowser.php:93 src/Module/Settings/Attachments.php:129
 msgid "Files"
 msgstr ""
 
-#: src/Content/Nav.php:213
+#: src/Content/Nav.php:211
 msgid "My uploaded files"
 msgstr ""
 
-#: src/Content/Nav.php:214 src/Module/BaseProfile.php:101
+#: src/Content/Nav.php:212 src/Module/BaseProfile.php:101
 #: src/Module/Profile/Notes.php:88
 msgid "Personal notes"
 msgstr ""
 
-#: src/Content/Nav.php:214 src/Module/BaseProfile.php:104
+#: src/Content/Nav.php:212 src/Module/BaseProfile.php:104
 msgid "Only you can see these"
 msgstr ""
 
-#: src/Content/Nav.php:221 src/Module/BaseProfile.php:41
+#: src/Content/Nav.php:219 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:494
 #: src/Module/Contact/Profile.php:448 src/Module/Profile/Profile.php:255
 #: src/Module/Welcome.php:44 view/theme/frio/theme.php:217
 msgid "Profile"
 msgstr ""
 
-#: src/Content/Nav.php:221 view/theme/frio/theme.php:217
+#: src/Content/Nav.php:219 view/theme/frio/theme.php:217
 msgid "My profile"
 msgstr ""
 
-#: src/Content/Nav.php:226 src/Module/Group.php:200
+#: src/Content/Nav.php:224 src/Module/Group.php:200
 #: src/Module/Security/Login.php:126
 msgid "Register"
 msgstr ""
 
-#: src/Content/Nav.php:226 src/Module/Register.php:220
+#: src/Content/Nav.php:224 src/Module/Register.php:220
 #: src/Module/Security/Login.php:125
 msgid "Create an account"
 msgstr ""
 
-#: src/Content/Nav.php:232 src/Module/Help.php:42
+#: src/Content/Nav.php:230 src/Module/Help.php:42
 #: src/Module/Settings/TwoFactor/AppSpecific.php:130
 #: src/Module/Settings/TwoFactor/Index.php:127
 #: src/Module/Settings/TwoFactor/Recovery.php:96
@@ -2372,46 +2372,46 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: src/Content/Nav.php:232
+#: src/Content/Nav.php:230
 msgid "Help and documentation"
 msgstr ""
 
-#: src/Content/Nav.php:236
+#: src/Content/Nav.php:234
 msgid "Apps"
 msgstr ""
 
-#: src/Content/Nav.php:236
+#: src/Content/Nav.php:234
 msgid "Addon applications, utilities, games"
 msgstr ""
 
-#: src/Content/Nav.php:240
+#: src/Content/Nav.php:238
 msgid "Search site content"
 msgstr ""
 
-#: src/Content/Nav.php:243 src/Content/Text/HTML.php:896
+#: src/Content/Nav.php:241 src/Content/Text/HTML.php:894
 msgid "Full Text"
 msgstr ""
 
-#: src/Content/Nav.php:245 src/Content/Nav.php:309
-#: src/Content/Text/HTML.php:898 src/Module/BaseProfile.php:60
+#: src/Content/Nav.php:243 src/Content/Nav.php:307
+#: src/Content/Text/HTML.php:896 src/Module/BaseProfile.php:60
 #: src/Module/Contact.php:198 src/Module/Contact.php:416
 #: src/Module/Contact.php:510 view/theme/frio/theme.php:233
 msgid "Contacts"
 msgstr ""
 
-#: src/Content/Nav.php:260
+#: src/Content/Nav.php:258
 msgid "Community"
 msgstr ""
 
-#: src/Content/Nav.php:264
+#: src/Content/Nav.php:262
 msgid "Deck"
 msgstr ""
 
-#: src/Content/Nav.php:264
+#: src/Content/Nav.php:262
 msgid "Show several timelines side by side"
 msgstr ""
 
-#: src/Content/Nav.php:265 src/Content/Post/Entity/FileKind.php:142
+#: src/Content/Nav.php:263 src/Content/Post/Entity/FileKind.php:142
 #: src/Module/BaseProfile.php:81 src/Module/BaseProfile.php:84
 #: src/Module/BaseProfile.php:90 src/Module/BaseProfile.php:93
 #: src/Module/Calendar/Show.php:113 src/Module/Settings/Display.php:520
@@ -2419,120 +2419,120 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
-#: src/Content/Nav.php:268
+#: src/Content/Nav.php:266
 msgid "Directory"
 msgstr ""
 
-#: src/Content/Nav.php:268
+#: src/Content/Nav.php:266
 msgid "People directory"
 msgstr ""
 
-#: src/Content/Nav.php:270 src/Module/BaseAdmin.php:70
+#: src/Content/Nav.php:268 src/Module/BaseAdmin.php:70
 #: src/Module/BaseModeration.php:97
 msgid "Information"
 msgstr ""
 
-#: src/Content/Nav.php:270
+#: src/Content/Nav.php:268
 msgid "Information about this friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:273 src/Module/Admin/Tos.php:64
+#: src/Content/Nav.php:271 src/Module/Admin/Tos.php:64
 #: src/Module/BaseAdmin.php:81 src/Module/Register.php:244
 #: src/Module/Tos.php:78
 msgid "Terms of Service"
 msgstr ""
 
-#: src/Content/Nav.php:273
+#: src/Content/Nav.php:271
 msgid "Terms of Service of this Friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:282
+#: src/Content/Nav.php:280
 msgid "Overview of your groups"
 msgstr ""
 
-#: src/Content/Nav.php:283
+#: src/Content/Nav.php:281
 msgid "Introductions"
 msgstr ""
 
-#: src/Content/Nav.php:283
+#: src/Content/Nav.php:281
 msgid "Friend Requests"
 msgstr ""
 
-#: src/Content/Nav.php:284 src/Module/BaseNotifications.php:133
+#: src/Content/Nav.php:282 src/Module/BaseNotifications.php:133
 #: src/Module/Deck.php:75 src/Module/Notifications/Introductions.php:63
 #: src/Module/Notifications/Stream.php:113 src/Module/Settings/Account.php:567
 msgid "Notifications"
 msgstr ""
 
-#: src/Content/Nav.php:285
+#: src/Content/Nav.php:283
 msgid "View all"
 msgstr ""
 
-#: src/Content/Nav.php:286 src/Module/Settings/Connectors.php:232
+#: src/Content/Nav.php:284 src/Module/Settings/Connectors.php:232
 msgid "Mark as read"
 msgstr ""
 
-#: src/Content/Nav.php:286
+#: src/Content/Nav.php:284
 msgid "Mark all system notifications as seen"
 msgstr ""
 
-#: src/Content/Nav.php:287
+#: src/Content/Nav.php:285
 msgid "Pause live updates"
 msgstr ""
 
-#: src/Content/Nav.php:287
+#: src/Content/Nav.php:285
 msgid "Pause live updates until you turn this back on"
 msgstr ""
 
-#: src/Content/Nav.php:288
+#: src/Content/Nav.php:286
 msgid "Live updates paused"
 msgstr ""
 
-#: src/Content/Nav.php:288
+#: src/Content/Nav.php:286
 msgid "Click to resume live updates"
 msgstr ""
 
-#: src/Content/Nav.php:291
+#: src/Content/Nav.php:289
 msgid "Private mail"
 msgstr ""
 
-#: src/Content/Nav.php:292
+#: src/Content/Nav.php:290
 msgid "Inbox"
 msgstr ""
 
-#: src/Content/Nav.php:293
+#: src/Content/Nav.php:291
 msgid "Outbox"
 msgstr ""
 
-#: src/Content/Nav.php:296
+#: src/Content/Nav.php:294
 msgid "Manage other accounts, including groups and pages"
 msgstr ""
 
-#: src/Content/Nav.php:298
+#: src/Content/Nav.php:296
 msgid "Switch Accounts"
 msgstr ""
 
-#: src/Content/Nav.php:301
+#: src/Content/Nav.php:299
 msgid "Add Account"
 msgstr ""
 
-#: src/Content/Nav.php:306
+#: src/Content/Nav.php:304
 msgid "Account settings"
 msgstr ""
 
-#: src/Content/Nav.php:309 view/theme/frio/theme.php:233
+#: src/Content/Nav.php:307 view/theme/frio/theme.php:233
 msgid "Manage/edit friends and contacts"
 msgstr ""
 
-#: src/Content/Nav.php:314 src/Module/BaseAdmin.php:115
+#: src/Content/Nav.php:312 src/Module/BaseAdmin.php:115
 msgid "Admin"
 msgstr ""
 
-#: src/Content/Nav.php:314
+#: src/Content/Nav.php:312
 msgid "Site setup and configuration"
 msgstr ""
 
-#: src/Content/Nav.php:318 src/Module/BaseModeration.php:117
+#: src/Content/Nav.php:316 src/Module/BaseModeration.php:117
 #: src/Module/Moderation/Blocklist/Contact.php:99
 #: src/Module/Moderation/Blocklist/Contact/Import.php:101
 #: src/Module/Moderation/Blocklist/Server/Add.php:105
@@ -2550,15 +2550,15 @@ msgstr ""
 msgid "Moderation"
 msgstr ""
 
-#: src/Content/Nav.php:318
+#: src/Content/Nav.php:316
 msgid "Content and user moderation"
 msgstr ""
 
-#: src/Content/Nav.php:321
+#: src/Content/Nav.php:319
 msgid "Navigation"
 msgstr ""
 
-#: src/Content/Nav.php:321
+#: src/Content/Nav.php:319
 msgid "Site map"
 msgstr ""
 
@@ -2665,7 +2665,7 @@ msgid "Always"
 msgstr ""
 
 #: src/Content/SpaBackButton.php:34 src/Module/Group.php:194
-#: src/Module/Groups.php:139 src/Module/Groups/Discover.php:123
+#: src/Module/Groups.php:137 src/Module/Groups/Discover.php:123
 #: src/Module/Item/Display.php:189
 msgid "Back"
 msgstr ""
@@ -2675,12 +2675,12 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:939 src/Model/Item.php:3876
-#: src/Model/Item.php:3882 src/Model/Item.php:3883
+#: src/Content/Text/BBCode.php:939 src/Model/Item.php:3880
+#: src/Model/Item.php:3886 src/Model/Item.php:3887
 msgid "Link to source"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:1744 src/Content/Text/HTML.php:926
+#: src/Content/Text/BBCode.php:1744 src/Content/Text/HTML.php:924
 msgid "Click to open/close"
 msgstr ""
 
@@ -2692,27 +2692,27 @@ msgstr ""
 msgid "Encrypted content"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:2191
+#: src/Content/Text/BBCode.php:2180
 msgid "Invalid source protocol"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:2215
+#: src/Content/Text/BBCode.php:2204
 msgid "Invalid link protocol"
 msgstr ""
 
-#: src/Content/Text/HTML.php:804
+#: src/Content/Text/HTML.php:802
 msgid "Loading more entries..."
 msgstr ""
 
-#: src/Content/Text/HTML.php:805
+#: src/Content/Text/HTML.php:803
 msgid "The end"
 msgstr ""
 
-#: src/Content/Text/HTML.php:881 src/Module/Search/SavedList.php:96
+#: src/Content/Text/HTML.php:879 src/Module/Search/SavedList.php:96
 msgid "Save search"
 msgstr ""
 
-#: src/Content/Text/HTML.php:889
+#: src/Content/Text/HTML.php:887
 msgid "@name, !group, #tags, content"
 msgstr ""
 
@@ -2783,64 +2783,64 @@ msgstr ""
 msgid "Local Directory"
 msgstr ""
 
-#: src/Content/Widget.php:252
+#: src/Content/Widget.php:250
 msgid "Everyone"
 msgstr ""
 
-#: src/Content/Widget.php:277 src/Module/Contact.php:415
+#: src/Content/Widget.php:275 src/Module/Contact.php:415
 msgid "No relationship"
 msgstr ""
 
-#: src/Content/Widget.php:282
+#: src/Content/Widget.php:280
 msgid "Relationships"
 msgstr ""
 
-#: src/Content/Widget.php:284 src/Module/Circle.php:326
+#: src/Content/Widget.php:282 src/Module/Circle.php:328
 #: src/Module/Contact.php:343
 msgid "All Contacts"
 msgstr ""
 
-#: src/Content/Widget.php:325
+#: src/Content/Widget.php:323
 msgid "All Protocols"
 msgstr ""
 
-#: src/Content/Widget.php:355 src/Content/Widget.php:387
+#: src/Content/Widget.php:353 src/Content/Widget.php:385
 #: src/Module/Folders.php:61
 msgid "Everything"
 msgstr ""
 
-#: src/Content/Widget.php:385
+#: src/Content/Widget.php:383
 msgid "Categories"
 msgstr ""
 
-#: src/Content/Widget.php:442
+#: src/Content/Widget.php:440
 #, php-format
 msgid "%d contact in common"
 msgid_plural "%d contacts in common"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Widget.php:553
+#: src/Content/Widget.php:551
 msgid "On this date"
 msgstr ""
 
-#: src/Content/Widget.php:573
+#: src/Content/Widget.php:571
 msgid "Persons"
 msgstr ""
 
-#: src/Content/Widget.php:574
+#: src/Content/Widget.php:572
 msgid "Organisations"
 msgstr ""
 
-#: src/Content/Widget.php:575 src/Model/Contact.php:2008
+#: src/Content/Widget.php:573 src/Model/Contact.php:2008
 msgid "News"
 msgstr ""
 
-#: src/Content/Widget.php:577
+#: src/Content/Widget.php:575
 msgid "Relays"
 msgstr ""
 
-#: src/Content/Widget.php:584 src/Module/BaseProfile.php:170
+#: src/Content/Widget.php:582 src/Module/BaseProfile.php:170
 #: src/Module/Moderation/BaseUsers.php:73
 msgid "All"
 msgstr ""
@@ -2873,13 +2873,13 @@ msgid "View Contacts"
 msgstr ""
 
 #: src/Content/Widget/Hovercard.php:59 src/Content/Widget/VCard.php:115
-#: src/Model/Profile.php:465 src/Module/Admin/Roles.php:141
+#: src/Model/Profile.php:465 src/Module/Admin/Roles.php:135
 #: src/Module/Contact.php:622
 msgid "Administrator"
 msgstr ""
 
 #: src/Content/Widget/Hovercard.php:61 src/Content/Widget/VCard.php:117
-#: src/Model/Profile.php:467 src/Module/Admin/Roles.php:142
+#: src/Model/Profile.php:467 src/Module/Admin/Roles.php:136
 #: src/Module/Contact.php:624 src/Module/Moderation/Users/Active.php:96
 #: src/Module/Moderation/Users/Blocked.php:96
 #: src/Module/Moderation/Users/Index.php:105
@@ -3019,299 +3019,299 @@ msgstr ""
 msgid "Please see the file \"doc/INSTALL.md\"."
 msgstr ""
 
-#: src/Core/Installer.php:266
+#: src/Core/Installer.php:264
 msgid "Could not find a command line version of PHP in the web server PATH."
 msgstr ""
 
-#: src/Core/Installer.php:267
+#: src/Core/Installer.php:265
 msgid "If you don't have a command line version of PHP installed on your server, you will not be able to run the background processing. See <a href='https://github.com/friendica/friendica/blob/stable/doc/Install.md#set-up-the-worker'>'Setup the worker'</a>"
 msgstr ""
 
-#: src/Core/Installer.php:272
+#: src/Core/Installer.php:270
 msgid "PHP executable path"
 msgstr ""
 
-#: src/Core/Installer.php:272
+#: src/Core/Installer.php:270
 msgid "Enter full path to php executable. You can leave this blank to continue the installation."
 msgstr ""
 
-#: src/Core/Installer.php:277
+#: src/Core/Installer.php:275
 msgid "Command line PHP"
 msgstr ""
 
-#: src/Core/Installer.php:286
+#: src/Core/Installer.php:284
 msgid "PHP executable is not the php cli binary (could be cgi-fgci version)"
 msgstr ""
 
-#: src/Core/Installer.php:287
+#: src/Core/Installer.php:285
 msgid "Found PHP version: "
 msgstr ""
 
-#: src/Core/Installer.php:289
+#: src/Core/Installer.php:287
 msgid "PHP cli binary"
 msgstr ""
 
-#: src/Core/Installer.php:302
+#: src/Core/Installer.php:300
 msgid "The command line version of PHP on your system does not have \"register_argc_argv\" enabled."
 msgstr ""
 
-#: src/Core/Installer.php:303
+#: src/Core/Installer.php:301
 msgid "This is required for message delivery to work."
 msgstr ""
 
-#: src/Core/Installer.php:308
+#: src/Core/Installer.php:306
 msgid "PHP register_argc_argv"
 msgstr ""
 
-#: src/Core/Installer.php:340
+#: src/Core/Installer.php:338
 msgid "Error: the \"openssl_pkey_new\" function on this system is not able to generate encryption keys"
 msgstr ""
 
-#: src/Core/Installer.php:341
+#: src/Core/Installer.php:339
 msgid "If running under Windows, please see \"http://www.php.net/manual/en/openssl.installation.php\"."
 msgstr ""
 
-#: src/Core/Installer.php:344
+#: src/Core/Installer.php:342
 msgid "Generate encryption keys"
 msgstr ""
 
-#: src/Core/Installer.php:396
+#: src/Core/Installer.php:394
 msgid "Error: Apache webserver mod-rewrite module is required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:400
+#: src/Core/Installer.php:398
 msgid "Apache mod_rewrite module"
 msgstr ""
 
-#: src/Core/Installer.php:406
+#: src/Core/Installer.php:404
 msgid "Error: PDO or MySQLi PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:410
+#: src/Core/Installer.php:408
 msgid "Error: The MySQL driver for PDO is not installed."
 msgstr ""
 
-#: src/Core/Installer.php:413
+#: src/Core/Installer.php:411
 msgid "PDO or MySQLi PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:419
+#: src/Core/Installer.php:417
 msgid "Error: The IntlChar module is not installed."
 msgstr ""
 
-#: src/Core/Installer.php:422
+#: src/Core/Installer.php:420
 msgid "IntlChar PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:430
+#: src/Core/Installer.php:428
 msgid "Error, XML PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:434
+#: src/Core/Installer.php:432
 msgid "XML PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:438
+#: src/Core/Installer.php:436
 msgid "libCurl PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:439
+#: src/Core/Installer.php:437
 msgid "Error: libCURL PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:446
+#: src/Core/Installer.php:444
 msgid "GD graphics PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:447
+#: src/Core/Installer.php:445
 msgid "Error: GD graphics PHP module with JPEG support required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:454
+#: src/Core/Installer.php:452
 msgid "OpenSSL PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:455
+#: src/Core/Installer.php:453
 msgid "Error: openssl PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:462
+#: src/Core/Installer.php:460
 msgid "Sodium PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:463
+#: src/Core/Installer.php:461
 msgid "Error: Sodium PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:470
+#: src/Core/Installer.php:468
 msgid "mb_string PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:471
+#: src/Core/Installer.php:469
 msgid "Error: mb_string PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:478
+#: src/Core/Installer.php:476
 msgid "iconv PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:479
+#: src/Core/Installer.php:477
 msgid "Error: iconv PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:486
+#: src/Core/Installer.php:484
 msgid "POSIX PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:487
+#: src/Core/Installer.php:485
 msgid "Error: POSIX PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:494
+#: src/Core/Installer.php:492
 msgid "Program execution functions"
 msgstr ""
 
-#: src/Core/Installer.php:495
+#: src/Core/Installer.php:493
 msgid "Error: Program execution functions (proc_open) required but not enabled."
 msgstr ""
 
-#: src/Core/Installer.php:502
+#: src/Core/Installer.php:500
 msgid "JSON PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:503
+#: src/Core/Installer.php:501
 msgid "Error: JSON PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:510
+#: src/Core/Installer.php:508
 msgid "File Information PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:511
+#: src/Core/Installer.php:509
 msgid "Error: File Information PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:518
+#: src/Core/Installer.php:516
 msgid "GNU Multiple Precision PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:519
+#: src/Core/Installer.php:517
 msgid "Error: GNU Multiple Precision PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:526
+#: src/Core/Installer.php:524
 msgid "IDN Functions PHP module"
 msgstr ""
 
-#: src/Core/Installer.php:527
+#: src/Core/Installer.php:525
 msgid "Error: IDN Functions PHP module required but not installed."
 msgstr ""
 
-#: src/Core/Installer.php:550
+#: src/Core/Installer.php:548
 msgid "The web installer needs to be able to create a file called \"local.config.php\" in the \"config\" folder of your web server and it is unable to do so."
 msgstr ""
 
-#: src/Core/Installer.php:551
+#: src/Core/Installer.php:549
 msgid "This is most often a permission setting, as the web server may not be able to write files in your folder - even if you can."
 msgstr ""
 
-#: src/Core/Installer.php:552
+#: src/Core/Installer.php:550
 msgid "At the end of this procedure, we will give you a text to save in a file named local.config.php in your Friendica \"config\" folder."
 msgstr ""
 
-#: src/Core/Installer.php:553
+#: src/Core/Installer.php:551
 msgid "You can alternatively skip this procedure and perform a manual installation. Please see the file \"doc/INSTALL.md\" for instructions."
 msgstr ""
 
-#: src/Core/Installer.php:556
+#: src/Core/Installer.php:554
 msgid "config/local.config.php is writable"
 msgstr ""
 
-#: src/Core/Installer.php:576
+#: src/Core/Installer.php:574
 msgid "Friendica uses the Smarty3 template engine to render its web views. Smarty3 compiles templates to PHP to speed up rendering."
 msgstr ""
 
-#: src/Core/Installer.php:577
+#: src/Core/Installer.php:575
 msgid "In order to store these compiled templates, the web server needs to have write access to the directory view/smarty3/ under the Friendica top level folder."
 msgstr ""
 
-#: src/Core/Installer.php:578
+#: src/Core/Installer.php:576
 msgid "Please ensure that the user that your web server runs as (e.g. www-data) has write access to this folder."
 msgstr ""
 
-#: src/Core/Installer.php:579
+#: src/Core/Installer.php:577
 msgid "Note: as a security measure, you should give the web server write access to view/smarty3/ only--not the template files (.tpl) that it contains."
 msgstr ""
 
-#: src/Core/Installer.php:582
+#: src/Core/Installer.php:580
 msgid "view/smarty3 is writable"
 msgstr ""
 
-#: src/Core/Installer.php:610
+#: src/Core/Installer.php:608
 msgid "Url rewrite in .htaccess seems not working. Make sure you copied .htaccess-dist to .htaccess."
 msgstr ""
 
-#: src/Core/Installer.php:611
+#: src/Core/Installer.php:609
 msgid "In some circumstances (like running inside containers), you can skip this error."
 msgstr ""
 
-#: src/Core/Installer.php:613
+#: src/Core/Installer.php:611
 msgid "Error message from Curl when fetching"
 msgstr ""
 
-#: src/Core/Installer.php:619
+#: src/Core/Installer.php:617
 msgid "Url rewrite is working"
 msgstr ""
 
-#: src/Core/Installer.php:648
+#: src/Core/Installer.php:646
 msgid "The detection of TLS to secure the communication between the browser and the new Friendica server failed."
 msgstr ""
 
-#: src/Core/Installer.php:649
+#: src/Core/Installer.php:647
 msgid "It is highly encouraged to use Friendica only over a secure connection as sensitive information like passwords will be transmitted."
 msgstr ""
 
-#: src/Core/Installer.php:650
+#: src/Core/Installer.php:648
 msgid "Please ensure that the connection to the server is secure."
 msgstr ""
 
-#: src/Core/Installer.php:651
+#: src/Core/Installer.php:649
 msgid "No TLS detected"
 msgstr ""
 
-#: src/Core/Installer.php:653
+#: src/Core/Installer.php:651
 msgid "TLS detected"
 msgstr ""
 
-#: src/Core/Installer.php:670
+#: src/Core/Installer.php:668
 msgid "ImageMagick PHP extension is not installed"
 msgstr ""
 
-#: src/Core/Installer.php:672
+#: src/Core/Installer.php:670
 msgid "ImageMagick PHP extension is installed"
 msgstr ""
 
-#: src/Core/Installer.php:685
+#: src/Core/Installer.php:683
 msgid "APCu PHP extension is not available (optional, only needed for the \"apcu\" cache driver)"
 msgstr ""
 
-#: src/Core/Installer.php:687
+#: src/Core/Installer.php:685
 msgid "APCu PHP extension is available"
 msgstr ""
 
-#: src/Core/Installer.php:699
+#: src/Core/Installer.php:697
 msgid "Zip PHP extension is not installed"
 msgstr ""
 
-#: src/Core/Installer.php:701
+#: src/Core/Installer.php:699
 msgid "Zip PHP extension is installed"
 msgstr ""
 
-#: src/Core/Installer.php:719
+#: src/Core/Installer.php:717
 msgid "Database already in use."
 msgstr ""
 
-#: src/Core/Installer.php:724
+#: src/Core/Installer.php:722
 msgid "Could not connect to database."
 msgstr ""
 
@@ -3453,7 +3453,7 @@ msgstr ""
 msgid "%s: Database update"
 msgstr ""
 
-#: src/Database/DBStructure.php:495
+#: src/Database/DBStructure.php:489
 #, php-format
 msgid "%s: updating %s table."
 msgstr ""
@@ -3503,7 +3503,7 @@ msgstr ""
 msgid "Edit circle"
 msgstr ""
 
-#: src/Model/Circle.php:598 src/Module/Circle.php:216 src/Module/Circles.php:63
+#: src/Model/Circle.php:598 src/Module/Circle.php:218 src/Module/Circles.php:63
 msgid "Contacts not in any circle"
 msgstr ""
 
@@ -3511,8 +3511,8 @@ msgstr ""
 msgid "Create a new circle"
 msgstr ""
 
-#: src/Model/Circle.php:601 src/Module/Circle.php:197 src/Module/Circle.php:221
-#: src/Module/Circle.php:307 src/Module/Circles.php:88
+#: src/Model/Circle.php:601 src/Module/Circle.php:198 src/Module/Circle.php:223
+#: src/Module/Circle.php:309 src/Module/Circles.php:88
 msgid "Circle Name: "
 msgstr ""
 
@@ -3825,97 +3825,140 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2913
+#: src/Model/Item.php:2891
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2915
+#: src/Model/Item.php:2893
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2918 src/Module/Post/Tag/Add.php:117
+#: src/Model/Item.php:2896 src/Module/Post/Tag/Add.php:117
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3143
+#: src/Model/Item.php:3121
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3145
+#: src/Model/Item.php:3123
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3147
+#: src/Model/Item.php:3125
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3151
+#: src/Model/Item.php:3129
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3751
+#: src/Model/Item.php:3731
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3778
+#: src/Model/Item.php:3758
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3780
+#: src/Model/Item.php:3760
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3805
+#: src/Model/Item.php:3795
 #, php-format
 msgid "%2$s (%3$d%%, %1$d vote)"
 msgid_plural "%2$s (%3$d%%, %1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3807
+#: src/Model/Item.php:3798
 #, php-format
 msgid "%2$s (%1$d vote)"
 msgid_plural "%2$s (%1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3812
+#: src/Model/Item.php:3804
 #, php-format
 msgid "%d voter. Poll end: %s"
 msgid_plural "%d voters. Poll end: %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3814
+#: src/Model/Item.php:3806
 #, php-format
 msgid "%d voter."
 msgid_plural "%d voters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3816
+#: src/Model/Item.php:3808
 #, php-format
 msgid "Poll end: %s"
 msgstr ""
 
-#: src/Model/Item.php:3859 src/Model/Item.php:3860
+#: src/Model/Item.php:3814
+msgid "Results are shown when the poll ends."
+msgstr ""
+
+#: src/Model/Item.php:3824
+msgid "Vote"
+msgstr ""
+
+#: src/Model/Item.php:3825
+msgid "Your vote has been recorded."
+msgstr ""
+
+#: src/Model/Item.php:3826
+msgid "Your vote could not be recorded. Please try again."
+msgstr ""
+
+#: src/Model/Item.php:3827
+msgid "Poll options"
+msgstr ""
+
+#: src/Model/Item.php:3863 src/Model/Item.php:3864
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
 
-#: src/Model/Mail.php:150
+#: src/Model/Mail.php:148
 msgid "[no subject]"
 msgstr ""
 
-#: src/Model/Photo.php:1209 src/Module/Media/Photo/Upload.php:148
+#: src/Model/Photo.php:1205 src/Module/Media/Photo/Upload.php:148
 msgid "Wall Photos"
+msgstr ""
+
+#: src/Model/Post/Question.php:94
+#, php-format
+msgid "A poll needs between %d and %d options."
+msgstr ""
+
+#: src/Model/Post/Question.php:99
+msgid "Poll options must not be empty."
+msgstr ""
+
+#: src/Model/Post/Question.php:102
+#, php-format
+msgid "Poll options must not be longer than %d characters."
+msgstr ""
+
+#: src/Model/Post/Question.php:107
+msgid "Poll options must be unique."
+msgstr ""
+
+#: src/Model/Post/Question.php:111
+#, php-format
+msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
 #: src/Model/Profile.php:345 src/Module/Settings/Profile/Index.php:265
@@ -4314,7 +4357,7 @@ msgstr ""
 #: src/Module/Admin/Addons/Details.php:137 src/Module/Admin/Addons/Index.php:83
 #: src/Module/Admin/Federation.php:225 src/Module/Admin/Logs/Settings.php:74
 #: src/Module/Admin/Logs/View.php:101 src/Module/Admin/Queue.php:64
-#: src/Module/Admin/Roles.php:130 src/Module/Admin/Site.php:463
+#: src/Module/Admin/Roles.php:124 src/Module/Admin/Site.php:463
 #: src/Module/Admin/Storage.php:118 src/Module/Admin/Summary.php:222
 #: src/Module/Admin/Themes/Details.php:82 src/Module/Admin/Themes/Index.php:103
 #: src/Module/Admin/Tos.php:63 src/Module/Moderation/Users/Pending.php:81
@@ -4633,8 +4676,8 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
-#: src/Module/Admin/Logs/View.php:115 src/Module/Admin/Roles.php:137
-#: src/Module/Debug/ActivityPubConversion.php:55
+#: src/Module/Admin/Logs/View.php:115 src/Module/Admin/Roles.php:131
+#: src/Module/Debug/ActivityPubConversion.php:53
 msgid "Source"
 msgstr ""
 
@@ -4726,77 +4769,77 @@ msgstr ""
 msgid "Please select a valid user."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:72
+#: src/Module/Admin/Roles.php:70
 msgid "The selected user cannot be assigned moderation rights."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:79
+#: src/Module/Admin/Roles.php:77
 msgid "Moderation rights have been granted."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:90
+#: src/Module/Admin/Roles.php:86
 msgid "Moderation rights have been removed."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:95
+#: src/Module/Admin/Roles.php:91
 msgid "Unknown role action."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:131 src/Module/BaseAdmin.php:76
+#: src/Module/Admin/Roles.php:125 src/Module/BaseAdmin.php:76
 msgid "Roles"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:132
+#: src/Module/Admin/Roles.php:126
 msgid "Manage moderators for this node. Administrator rights are read-only and managed through the node configuration."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:133
+#: src/Module/Admin/Roles.php:127
 msgid "Users with administrator rights (read-only)"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:134
+#: src/Module/Admin/Roles.php:128
 msgid "Users with moderation rights"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:135 src/Module/Admin/Roles.php:147
+#: src/Module/Admin/Roles.php:129 src/Module/Admin/Roles.php:141
 msgid "User"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:138 src/Module/Contact/Profile.php:444
+#: src/Module/Admin/Roles.php:132 src/Module/Contact/Profile.php:444
 #: src/Module/Moderation/Reports.php:353
 #: src/Module/Settings/TwoFactor/Index.php:148
 msgid "Actions"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:139
+#: src/Module/Admin/Roles.php:133
 msgid "No administrators found."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:140
+#: src/Module/Admin/Roles.php:134
 msgid "No users with moderation rights found."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:143
+#: src/Module/Admin/Roles.php:137
 msgid "Administrator + Moderator"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:144
+#: src/Module/Admin/Roles.php:138
 msgid "Remove moderation rights"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:145
+#: src/Module/Admin/Roles.php:139
 msgid "Administrators always keep moderation rights."
 msgstr ""
 
-#: src/Module/Admin/Roles.php:146
+#: src/Module/Admin/Roles.php:140
 msgid "Assign moderation rights"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:148
+#: src/Module/Admin/Roles.php:142
 msgid "Grant moderation rights"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:149
+#: src/Module/Admin/Roles.php:143
 msgid "All active users already have moderation rights."
 msgstr ""
 
@@ -6161,6 +6204,11 @@ msgstr ""
 msgid "Missing parameters"
 msgstr ""
 
+#: src/Module/Api/Mastodon/Statuses.php:148
+#: src/Module/Api/Mastodon/Statuses.php:376
+msgid "Polls can't be combined with media attachments."
+msgstr ""
+
 #: src/Module/Api/Mastodon/Statuses/Bookmark.php:36
 msgid "Only starting posts can be bookmarked"
 msgstr ""
@@ -6272,7 +6320,7 @@ msgstr ""
 msgid "Babel"
 msgstr ""
 
-#: src/Module/BaseAdmin.php:97 src/Module/Debug/ActivityPubConversion.php:131
+#: src/Module/BaseAdmin.php:97 src/Module/Debug/ActivityPubConversion.php:129
 msgid "ActivityPub Conversion"
 msgstr ""
 
@@ -6284,26 +6332,26 @@ msgstr ""
 msgid "User registrations waiting for confirmation"
 msgstr ""
 
-#: src/Module/BaseApi.php:596 src/Module/BaseApi.php:612
-#: src/Module/BaseApi.php:628
+#: src/Module/BaseApi.php:600 src/Module/BaseApi.php:616
+#: src/Module/BaseApi.php:632
 msgid "Too Many Requests"
 msgstr ""
 
-#: src/Module/BaseApi.php:597
+#: src/Module/BaseApi.php:601
 #, php-format
 msgid "Daily posting limit of %d post reached. The post was rejected."
 msgid_plural "Daily posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:613
+#: src/Module/BaseApi.php:617
 #, php-format
 msgid "Weekly posting limit of %d post reached. The post was rejected."
 msgid_plural "Weekly posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:629
+#: src/Module/BaseApi.php:633
 #, php-format
 msgid "Monthly posting limit of %d post reached. The post was rejected."
 msgid_plural "Monthly posting limit of %d posts reached. The post was rejected."
@@ -6453,7 +6501,7 @@ msgid "Display"
 msgstr ""
 
 #: src/Module/BaseSettings.php:113
-#: src/Module/Settings/TrustedHosts/Index.php:87
+#: src/Module/Settings/TrustedHosts/Index.php:85
 msgid "External content"
 msgstr ""
 
@@ -6495,24 +6543,24 @@ msgstr ""
 msgid "The post was created"
 msgstr ""
 
-#: src/Module/Calendar/Event/API.php:82 src/Module/Calendar/Event/API.php:119
+#: src/Module/Calendar/Event/API.php:83 src/Module/Calendar/Event/API.php:120
 #: src/Module/Calendar/Event/Form.php:67 src/Module/Calendar/View.php:53
 msgid "Invalid Request"
 msgstr ""
 
-#: src/Module/Calendar/Event/API.php:93
+#: src/Module/Calendar/Event/API.php:94
 msgid "Event id is missing."
 msgstr ""
 
-#: src/Module/Calendar/Event/API.php:115
+#: src/Module/Calendar/Event/API.php:116
 msgid "Failed to remove event"
 msgstr ""
 
-#: src/Module/Calendar/Event/API.php:171 src/Module/Calendar/Event/API.php:173
+#: src/Module/Calendar/Event/API.php:172 src/Module/Calendar/Event/API.php:174
 msgid "Event can not end before it has started."
 msgstr ""
 
-#: src/Module/Calendar/Event/API.php:180 src/Module/Calendar/Event/API.php:182
+#: src/Module/Calendar/Event/API.php:181 src/Module/Calendar/Event/API.php:183
 msgid "Event title and start time are required."
 msgstr ""
 
@@ -6657,7 +6705,7 @@ msgstr ""
 msgid "Could not create circle."
 msgstr ""
 
-#: src/Module/Circle.php:76 src/Module/Circle.php:234 src/Module/Circle.php:269
+#: src/Module/Circle.php:76 src/Module/Circle.php:236 src/Module/Circle.php:271
 msgid "Circle not found."
 msgstr ""
 
@@ -6712,60 +6760,60 @@ msgstr ""
 msgid "Bad request."
 msgstr ""
 
-#: src/Module/Circle.php:189
+#: src/Module/Circle.php:190
 msgid "Save Circle"
 msgstr ""
 
-#: src/Module/Circle.php:190 src/Module/Moderation/Blocklist/Contact.php:113
+#: src/Module/Circle.php:191 src/Module/Moderation/Blocklist/Contact.php:113
 #: src/Module/Moderation/Blocklist/Server/Index.php:104
 msgid "Filter"
 msgstr ""
 
-#: src/Module/Circle.php:196
+#: src/Module/Circle.php:197
 msgid "Create a circle of contacts/friends."
 msgstr ""
 
-#: src/Module/Circle.php:239
+#: src/Module/Circle.php:241
 msgid "Unable to remove circle."
 msgstr ""
 
-#: src/Module/Circle.php:301
+#: src/Module/Circle.php:303
 msgid "Delete Circle"
 msgstr ""
 
-#: src/Module/Circle.php:308
+#: src/Module/Circle.php:310
 msgid "Public circle"
 msgstr ""
 
-#: src/Module/Circle.php:308
+#: src/Module/Circle.php:310
 msgid "Public circles can be downloaded by others as CSV files."
 msgstr ""
 
-#: src/Module/Circle.php:313
+#: src/Module/Circle.php:315
 msgid "Edit Circle Name"
 msgstr ""
 
-#: src/Module/Circle.php:314 src/Module/Group.php:202 src/Module/Groups.php:140
+#: src/Module/Circle.php:316 src/Module/Group.php:202 src/Module/Groups.php:138
 msgid "Mark all as read"
 msgstr ""
 
-#: src/Module/Circle.php:324
+#: src/Module/Circle.php:326
 msgid "Members"
 msgstr ""
 
-#: src/Module/Circle.php:327
+#: src/Module/Circle.php:329
 msgid "Circle is empty"
 msgstr ""
 
-#: src/Module/Circle.php:343
+#: src/Module/Circle.php:345
 msgid "Remove contact from circle"
 msgstr ""
 
-#: src/Module/Circle.php:366
+#: src/Module/Circle.php:368
 msgid "Click on a contact to add or remove."
 msgstr ""
 
-#: src/Module/Circle.php:384
+#: src/Module/Circle.php:386
 msgid "Add contact to circle"
 msgstr ""
 
@@ -6803,7 +6851,7 @@ msgid "Only show blocked contacts"
 msgstr ""
 
 #: src/Module/Contact.php:367 src/Module/Contact.php:430
-#: src/Module/Settings/Server/Index.php:100
+#: src/Module/Settings/Server/Index.php:96
 msgid "Ignored"
 msgstr ""
 
@@ -6922,8 +6970,8 @@ msgid "Return to contact editor"
 msgstr ""
 
 #: src/Module/Contact/Advanced.php:118 src/Module/Contact/Profile.php:389
-#: src/Module/Debug/ActivityPubConversion.php:134
-#: src/Module/Debug/Babel.php:280 src/Module/Debug/Localtime.php:50
+#: src/Module/Debug/ActivityPubConversion.php:132
+#: src/Module/Debug/Babel.php:278 src/Module/Debug/Localtime.php:50
 #: src/Module/Debug/Probe.php:40 src/Module/Debug/WebFinger.php:37
 #: src/Module/FriendSuggest.php:142 src/Module/Install.php:216
 #: src/Module/Install.php:256 src/Module/Install.php:293
@@ -7028,7 +7076,8 @@ msgstr[1] ""
 #: src/Module/Item/Language.php:37 src/Module/Item/Node.php:44
 #: src/Module/Item/Pin.php:26 src/Module/Item/Pin.php:41
 #: src/Module/Item/Searchtext.php:34 src/Module/Item/Star.php:27
-#: src/Module/Profile/Posts.php:43 src/Module/Update/Display.php:23
+#: src/Module/Item/Vote.php:51 src/Module/Profile/Posts.php:43
+#: src/Module/Update/Display.php:23
 msgid "Access denied."
 msgstr ""
 
@@ -7510,23 +7559,23 @@ msgstr ""
 msgid "Only logged in users are permitted to perform a conversion."
 msgstr ""
 
-#: src/Module/Debug/ActivityPubConversion.php:51
+#: src/Module/Debug/ActivityPubConversion.php:49
 msgid "Formatted"
 msgstr ""
 
-#: src/Module/Debug/ActivityPubConversion.php:63
+#: src/Module/Debug/ActivityPubConversion.php:61
 msgid "Activity"
 msgstr ""
 
-#: src/Module/Debug/ActivityPubConversion.php:111
+#: src/Module/Debug/ActivityPubConversion.php:109
 msgid "Object data"
 msgstr ""
 
-#: src/Module/Debug/ActivityPubConversion.php:118
+#: src/Module/Debug/ActivityPubConversion.php:116
 msgid "Result Item"
 msgstr ""
 
-#: src/Module/Debug/ActivityPubConversion.php:123
+#: src/Module/Debug/ActivityPubConversion.php:121
 #: src/Module/Moderation/Item/Source.php:78
 #: src/Module/Security/TwoFactor/Recovery.php:96
 #: src/Module/Security/TwoFactor/Verify.php:82
@@ -7535,15 +7584,15 @@ msgid_plural "Errors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/Debug/ActivityPubConversion.php:132
+#: src/Module/Debug/ActivityPubConversion.php:130
 msgid "Source activity"
 msgstr ""
 
-#: src/Module/Debug/Babel.php:270
+#: src/Module/Debug/Babel.php:268
 msgid "Babel Diagnostic"
 msgstr ""
 
-#: src/Module/Debug/Babel.php:278
+#: src/Module/Debug/Babel.php:276
 msgid "Twitter Source / Tweet URL (requires API key)"
 msgstr ""
 
@@ -7826,23 +7875,23 @@ msgstr ""
 msgid "Server not found."
 msgstr ""
 
-#: src/Module/Groups.php:132 src/Module/Groups/Discover.php:118
+#: src/Module/Groups.php:130 src/Module/Groups/Discover.php:118
 msgid "Discover groups"
 msgstr ""
 
-#: src/Module/Groups.php:134
+#: src/Module/Groups.php:132
 msgid "Create group"
 msgstr ""
 
-#: src/Module/Groups.php:138
+#: src/Module/Groups.php:136
 msgid "No posts yet"
 msgstr ""
 
-#: src/Module/Groups.php:142
+#: src/Module/Groups.php:140
 msgid "You are not subscribed to any groups."
 msgstr ""
 
-#: src/Module/Groups.php:143
+#: src/Module/Groups.php:141
 msgid "Filter groups"
 msgstr ""
 
@@ -8839,7 +8888,7 @@ msgstr ""
 
 #: src/Module/Moderation/Blocklist/Server/Add.php:114
 #: src/Module/Settings/Server/Action.php:51
-#: src/Module/Settings/Server/Index.php:99
+#: src/Module/Settings/Server/Index.php:95
 msgid "Server Name"
 msgstr ""
 
@@ -9260,23 +9309,23 @@ msgstr ""
 msgid "Forward report"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:360
+#: src/Module/Moderation/Report/Create.php:362
 msgid "1. Pick a contact"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:361
+#: src/Module/Moderation/Report/Create.php:363
 msgid "2. Pick a category"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:362
+#: src/Module/Moderation/Report/Create.php:364
 msgid "2a. Pick rules"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:363
+#: src/Module/Moderation/Report/Create.php:365
 msgid "2b. Add comment"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:364
+#: src/Module/Moderation/Report/Create.php:366
 msgid "3. Pick posts"
 msgstr ""
 
@@ -9774,7 +9823,7 @@ msgstr ""
 
 #: src/Module/Notifications/Introductions.php:131
 #: src/Module/Notifications/Introductions.php:168
-#: src/Module/Post/Tag/Remove.php:102
+#: src/Module/Post/Tag/Remove.php:104
 #: src/Module/Settings/TwoFactor/Trusted.php:146
 msgid "Remove"
 msgstr ""
@@ -9842,11 +9891,11 @@ msgstr ""
 msgid "Show unread"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:197
+#: src/Module/Notifications/Ping.php:199
 msgid "{0} requested registration"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:206
+#: src/Module/Notifications/Ping.php:208
 #, php-format
 msgid "{0} and %d others requested registration"
 msgstr ""
@@ -9932,7 +9981,7 @@ msgstr ""
 msgid "This server is missing PHP's Zip extension, which is needed to download a photo album."
 msgstr ""
 
-#: src/Module/Post/Edit.php:91 src/Module/Post/Edit.php:105
+#: src/Module/Post/Edit.php:90 src/Module/Post/Edit.php:105
 msgid "Post not found."
 msgstr ""
 
@@ -9976,11 +10025,11 @@ msgstr ""
 msgid "Public post"
 msgstr ""
 
-#: src/Module/Post/Tag/Remove.php:100
+#: src/Module/Post/Tag/Remove.php:102
 msgid "Remove Item Tag"
 msgstr ""
 
-#: src/Module/Post/Tag/Remove.php:101
+#: src/Module/Post/Tag/Remove.php:103
 msgid "Select a tag to remove: "
 msgstr ""
 
@@ -10091,7 +10140,7 @@ msgstr ""
 msgid "Image file is empty."
 msgstr ""
 
-#: src/Module/Profile/Photos.php:310
+#: src/Module/Profile/Photos.php:309
 msgid "View Album"
 msgstr ""
 
@@ -12281,7 +12330,7 @@ msgid "Do you want to unignore this server?"
 msgstr ""
 
 #: src/Module/Settings/Server/Action.php:49
-#: src/Module/Settings/Server/Index.php:96
+#: src/Module/Settings/Server/Index.php:92
 msgid "Remote server settings"
 msgstr ""
 
@@ -12293,31 +12342,31 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: src/Module/Settings/Server/Index.php:97
+#: src/Module/Settings/Server/Index.php:93
 msgid "Here you can find all the remote servers you have taken individual moderation actions against. For a list of servers your node has blocked, please check out the <a href=\"friendica\">Information</a> page."
 msgstr ""
 
-#: src/Module/Settings/Server/Index.php:98
+#: src/Module/Settings/Server/Index.php:94
 msgid "This includes ignored servers. You can ignore a server by clicking the \"More\" options button on a post, and selecting the option to \"Ignore\" the server the given post is from."
 msgstr ""
 
-#: src/Module/Settings/Server/Index.php:103
+#: src/Module/Settings/Server/Index.php:99
 msgid "Delete all your settings for the remote server"
 msgstr ""
 
-#: src/Module/Settings/Server/Index.php:108
+#: src/Module/Settings/Server/Index.php:104
 msgid "You have not taken individual moderation actions against any servers."
 msgstr ""
 
-#: src/Module/Settings/TrustedHosts/Index.php:88
+#: src/Module/Settings/TrustedHosts/Index.php:86
 msgid "These are the hostnames you chose to always show embedded content from without being asked again. Remove an entry to be asked again the next time."
 msgstr ""
 
-#: src/Module/Settings/TrustedHosts/Index.php:89
+#: src/Module/Settings/TrustedHosts/Index.php:87
 msgid "Hostname"
 msgstr ""
 
-#: src/Module/Settings/TrustedHosts/Index.php:95
+#: src/Module/Settings/TrustedHosts/Index.php:93
 msgid "You haven't marked any hostname to always show its embedded content."
 msgstr ""
 
@@ -12893,15 +12942,15 @@ msgstr ""
 msgid "Our <strong>help</strong> pages may be consulted for detail on other program features and resources."
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:133
+#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:131
 msgid "{0} sent you a friend suggestion"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:135
+#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:133
 msgid "{0} wants to follow you"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:137
+#: src/Navigation/Notifications/Factory/FormattedNavNotification.php:135
 msgid "{0} has started following you"
 msgstr ""
 
@@ -13079,8 +13128,37 @@ msgstr ""
 msgid "%1$s commented on your thread %2$s"
 msgstr ""
 
+#: src/Navigation/Notifications/Factory/Notification.php:295
+#, php-format
+msgid "Your poll %2$s has ended"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/Notification.php:297
+msgid "Your poll has ended"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/Notification.php:299
+#, php-format
+msgid "The poll %2$s from %1$s that you voted in has ended"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/Notification.php:301
+#, php-format
+msgid "A poll from %1$s that you voted in has ended"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/Notification.php:307
+#, php-format
+msgid "Your vote in the poll %2$s from %1$s could not be delivered. Please vote again."
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/Notification.php:309
+#, php-format
+msgid "Your vote in a poll from %1$s could not be delivered. Please vote again."
+msgstr ""
+
 #: src/Navigation/Notifications/Repository/Notify.php:218
-#: src/Navigation/Notifications/Repository/Notify.php:776
+#: src/Navigation/Notifications/Repository/Notify.php:781
 msgid "[Friendica:Notify]"
 msgstr ""
 
@@ -13124,7 +13202,7 @@ msgid "%1$s commented on their %2$s %3$s"
 msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:334
-#: src/Navigation/Notifications/Repository/Notify.php:813
+#: src/Navigation/Notifications/Repository/Notify.php:818
 #, php-format
 msgid "%1$s Comment to conversation #%2$d by %3$s"
 msgstr ""
@@ -13136,7 +13214,7 @@ msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:340
 #: src/Navigation/Notifications/Repository/Notify.php:356
-#: src/Navigation/Notifications/Repository/Notify.php:839
+#: src/Navigation/Notifications/Repository/Notify.php:844
 #, php-format
 msgid "Please visit %s to view and/or reply to the conversation."
 msgstr ""
@@ -13328,22 +13406,22 @@ msgstr ""
 msgid "Please visit %s to have a look at the new registration."
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:807
+#: src/Navigation/Notifications/Repository/Notify.php:812
 #, php-format
 msgid "%s %s tagged you"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:810
+#: src/Navigation/Notifications/Repository/Notify.php:815
 #, php-format
 msgid "%s %s shared a new post"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:818
+#: src/Navigation/Notifications/Repository/Notify.php:823
 #, php-format
 msgid "%1$s %2$s liked your post #%3$d"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:821
+#: src/Navigation/Notifications/Repository/Notify.php:826
 #, php-format
 msgid "%1$s %2$s liked your comment on #%3$d"
 msgstr ""
@@ -13367,7 +13445,23 @@ msgstr ""
 msgid "%s posted an update."
 msgstr ""
 
-#: src/Protocol/ActivityPub/Receiver.php:611
+#: src/Post/PollVoting.php:58
+msgid "The poll has already ended."
+msgstr ""
+
+#: src/Post/PollVoting.php:62 src/Post/PollVoting.php:71
+msgid "Invalid choice."
+msgstr ""
+
+#: src/Post/PollVoting.php:67
+msgid "Invalid number of choices."
+msgstr ""
+
+#: src/Post/PollVoting.php:75
+msgid "You have already voted on this poll."
+msgstr ""
+
+#: src/Protocol/ActivityPub/Receiver.php:614
 msgid "Chat"
 msgstr ""
 
@@ -13491,8 +13585,8 @@ msgstr ""
 msgid "%s Administrator"
 msgstr ""
 
-#: src/Util/EMailer/NotifyMailBuilder.php:185
-#: src/Util/EMailer/NotifyMailBuilder.php:209
+#: src/Util/EMailer/NotifyMailBuilder.php:183
+#: src/Util/EMailer/NotifyMailBuilder.php:207
 #: src/Util/EMailer/SystemMailBuilder.php:92
 #: src/Util/EMailer/SystemMailBuilder.php:109
 msgid "thanks"
@@ -13705,7 +13799,7 @@ msgstr ""
 msgid "Repeat image to fill the screen."
 msgstr ""
 
-#: view/theme/frio/php/default.php:148
+#: view/theme/frio/php/default.php:146
 msgid "Back to top"
 msgstr ""
 
