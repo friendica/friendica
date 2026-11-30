@@ -138,13 +138,21 @@ class PollVote
 
 	/**
 	 * @param int $uriId Id of the item-uri table entry of the question
-	 * @return int[] Public contact ids of all voters of the poll
+	 * @return int[] Ids of the local users that voted on the poll
 	 * @throws \Exception
 	 */
-	public function getVoters(int $uriId): array
+	public function getLocalVoterUids(int $uriId): array
 	{
-		$voters = $this->database->selectToArray('post-question-vote', ['author-id'], ['uri-id' => $uriId], ['group_by' => ['author-id']]);
-		return array_map(intval(...), array_column($voters, 'author-id'));
+		// Votes are stored with the public contact, local users are found via their self contact with the same uri-id
+		$voters = $this->database->toArray($this->database->p(
+			"SELECT DISTINCT `self`.`uid` FROM `post-question-vote`
+				INNER JOIN `contact` AS `public` ON `public`.`id` = `post-question-vote`.`author-id` AND `public`.`uid` = 0
+				INNER JOIN `contact` AS `self` ON `self`.`uri-id` = `public`.`uri-id` AND `self`.`self`
+				WHERE `post-question-vote`.`uri-id` = ?",
+			$uriId,
+		));
+
+		return array_map(intval(...), array_column($voters, 'uid'));
 	}
 
 	/**

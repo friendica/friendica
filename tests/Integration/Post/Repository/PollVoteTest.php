@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Post\Repository;
 
 use Friendica\Database\DBA;
+use Friendica\Model\Contact;
 use Friendica\Post\Repository\PollVote;
 use Friendica\Test\FixtureTestCase;
 
@@ -160,19 +161,15 @@ final class PollVoteTest extends FixtureTestCase
 		self::assertFalse($this->votes->exists($uriId, 2, $authorId));
 	}
 
-	public function testGetVotersListsEachVoterOnce(): void
+	public function testGetLocalVoterUidsListsEachLocalUserOnce(): void
 	{
 		$uriId = $this->createUriId();
-		$alice = $this->createPublicContact();
-		$bob   = $this->createPublicContact('https://mastodon.example');
-		$this->votes->insert($uriId, 0, $alice);
-		$this->votes->insert($uriId, 1, $alice);
-		$this->votes->insert($uriId, 1, $bob);
+		$local = Contact::getPublicIdByUserId(1042);
+		$this->votes->insert($uriId, 0, $local);
+		$this->votes->insert($uriId, 1, $local);
+		$this->votes->insert($uriId, 1, $this->createPublicContact('https://mastodon.example'));
 
-		$voters = $this->votes->getVoters($uriId);
-		sort($voters);
-
-		self::assertSame([$alice, $bob], $voters);
+		self::assertSame([1042], $this->votes->getLocalVoterUids($uriId));
 	}
 
 	public function testCountsPerChoiceAndVoters(): void
