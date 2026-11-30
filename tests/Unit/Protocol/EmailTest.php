@@ -9,11 +9,37 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Protocol;
 
+use Dice\Dice;
+use Friendica\App\BaseURL;
+use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\DI;
 use Friendica\Protocol\Email;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 class EmailTest extends TestCase
 {
+	use MockeryPHPUnitIntegration;
+
+	private function useConfig(string $allowedInternalHosts = ''): void
+	{
+		$config = \Mockery::mock(IManageConfigValues::class);
+		$config->shouldReceive('get')->with('system', 'block_private_addresses', true)->andReturn(true);
+		$config->shouldReceive('get')->with('system', 'allowed_internal_hosts', '')->andReturn($allowedInternalHosts);
+
+		$baseUrl = \Mockery::mock(BaseURL::class);
+		$baseUrl->shouldReceive('getHost')->andReturn('friendica.local');
+
+		$dice = \Mockery::mock(Dice::class);
+		$dice->shouldReceive('create')->with(IManageConfigValues::class)->andReturn($config);
+		$dice->shouldReceive('create')->with(BaseURL::class)->andReturn($baseUrl);
+		$dice->shouldReceive('create')->with(LoggerInterface::class)->andReturn(new NullLogger());
+
+		DI::init($dice, true);
+	}
+
 	public static function dataMailboxHost(): array
 	{
 		return [
@@ -51,5 +77,46 @@ class EmailTest extends TestCase
 		$mailbox = Email::constructMailboxName(['server' => '192.168.1.1', 'port' => 993, 'ssltype' => 'ssl', 'mailbox' => 'INBOX']);
 
 		self::assertSame('192.168.1.1', Email::getMailboxHost($mailbox));
+	}
+
+	public static function dataMailServer(): array
+	{
+		return [
+			'public-ip' => [
+				'mailbox'  => '{93.184.215.14:993/ssl}INBOX',
+				'expected' => true,
+			],
+			'private-ip' => [
+				'mailbox'  => '{192.168.1.1:993/ssl}INBOX',
+				'expected' => false,
+			],
+			'loopback-ipv6' => [
+				'mailbox'  => '{[::1]:993/ssl}INBOX',
+				'expected' => false,
+			],
+			'unresolvable-host' => [
+				'mailbox'  => '{imap..invalid:993/ssl}INBOX',
+				'expected' => false,
+			],
+			'no-host' => [
+				'mailbox'  => 'INBOX',
+				'expected' => false,
+			],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataMailServer')]
+	public function testIsAllowedMailServer(string $mailbox, bool $expected): void
+	{
+		$this->useConfig();
+
+		self::assertSame($expected, Email::isAllowedMailServer($mailbox));
+	}
+
+	public function testAllowedInternalMailServer(): void
+	{
+		$this->useConfig('127.0.0.1');
+
+		self::assertTrue(Email::isAllowedMailServer('{127.0.0.1:1143/notls}INBOX'));
 	}
 }

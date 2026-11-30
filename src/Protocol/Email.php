@@ -36,15 +36,7 @@ class Email
 			return false;
 		}
 
-		try {
-			$uri = new Uri('imap://' . self::getMailboxHost($mailbox));
-		} catch (\InvalidArgumentException $exception) {
-			DI::logger()->notice('Invalid mail server', ['mailbox' => $mailbox, 'message' => $exception->getMessage()]);
-			return false;
-		}
-
-		if (($uri->getHost() === '') || Network::isPrivateTarget($uri)) {
-			DI::logger()->notice('Mail server is not on the public internet', ['mailbox' => $mailbox]);
+		if (!self::isAllowedMailServer($mailbox)) {
 			return false;
 		}
 
@@ -104,6 +96,31 @@ class Email
 		$res = array_unique(array_merge($search1, $search2, $search3));
 
 		return $res;
+	}
+
+	/**
+	 * Checks whether the server of the mailbox name may be connected to
+	 *
+	 * Hosts that can't be resolved are rejected, since imap_open() resolves them on its own.
+	 *
+	 * @param string $mailbox The mailbox name
+	 * @return bool
+	 */
+	public static function isAllowedMailServer(string $mailbox): bool
+	{
+		try {
+			$uri = new Uri('imap://' . self::getMailboxHost($mailbox));
+		} catch (\InvalidArgumentException $exception) {
+			DI::logger()->notice('Invalid mail server', ['mailbox' => $mailbox, 'message' => $exception->getMessage()]);
+			return false;
+		}
+
+		if (($uri->getHost() === '') || (Network::getPinnedAddresses($uri) === [])) {
+			DI::logger()->notice('Mail server is not on the public internet', ['mailbox' => $mailbox]);
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
