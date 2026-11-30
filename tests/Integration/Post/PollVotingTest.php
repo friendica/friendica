@@ -150,18 +150,20 @@ final class PollVotingTest extends FixtureTestCase
 
 		$this->voting->vote(self::URI_ID, self::UID, [1]);
 
-		$jobs = DBA::selectToArray('workerqueue', ['next_try'], ['command' => 'UpdatePoll', 'parameter' => json_encode([self::URI_ID, true]), 'done' => false]);
+		$endTime = Question::getByURIId(self::URI_ID)['end-time'];
+		$jobs    = DBA::selectToArray('workerqueue', ['next_try'], ['command' => 'UpdatePoll', 'parameter' => json_encode([self::URI_ID, $endTime]), 'done' => false]);
 		self::assertCount(1, $jobs);
-		self::assertSame(Question::getByURIId(self::URI_ID)['end-time'], $jobs[0]['next_try']);
+		self::assertSame($endTime, $jobs[0]['next_try']);
 	}
 
 	public function testEndedQuestionNotifiesTheVoter(): void
 	{
 		$this->createQuestion();
 		$this->voting->vote(self::URI_ID, self::UID, [1]);
-		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
+		$endTime = DateTimeFormat::utc('now - 1 minute');
+		Question::update(self::URI_ID, ['end-time' => $endTime]);
 
-		UpdatePoll::execute(self::URI_ID, true);
+		UpdatePoll::execute(self::URI_ID, $endTime);
 
 		$notifications = DBA::selectToArray('notification', ['uid'], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
 		self::assertSame([self::UID], array_map(intval(...), array_column($notifications, 'uid')));

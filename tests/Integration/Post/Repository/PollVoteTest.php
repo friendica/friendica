@@ -161,6 +161,15 @@ final class PollVoteTest extends FixtureTestCase
 		self::assertFalse($this->votes->exists($uriId, 2, $authorId));
 	}
 
+	public function testHasVotes(): void
+	{
+		$uriId = $this->createUriId();
+		self::assertFalse($this->votes->hasVotes($uriId));
+
+		$this->votes->insert($uriId, 0, $this->createPublicContact());
+		self::assertTrue($this->votes->hasVotes($uriId));
+	}
+
 	public function testGetLocalVoterUidsListsEachLocalUserOnce(): void
 	{
 		$uriId = $this->createUriId();

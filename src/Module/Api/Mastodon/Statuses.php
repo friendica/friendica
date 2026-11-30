@@ -34,6 +34,7 @@ use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Network\HTTPException;
 use Friendica\Post\Exception\InvalidPollException;
+use Friendica\Post\PollEditing;
 use Friendica\Post\UriGenerator;
 use Friendica\Protocol\Activity;
 use Friendica\Util\DateTimeFormat;
@@ -59,6 +60,7 @@ class Statuses extends BaseApi
 		Notify $notify,
 		Notification $notification,
 		private readonly UriGenerator $postUriGenerator,
+		private readonly PollEditing $pollEditing,
 		\Friendica\Factory\Api\Mastodon\Error $errorFactory,
 		AppHelper $appHelper,
 		L10n $l10n,
@@ -149,7 +151,7 @@ class Statuses extends BaseApi
 			}
 
 			try {
-				$question = Post\Question::validate(
+				$question = $this->pollEditing->validate(
 					(array) ($request['poll']['options'] ?? []),
 					(int) ($request['poll']['expires_in'] ?? 0),
 					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -210,7 +212,7 @@ class Statuses extends BaseApi
 		Post\Media::deleteByURIId($post['uri-id'], [PostMedia::TYPE_HTML]);
 
 		if (!empty($question)) {
-			Post\Question::edit($post['uri-id'], $question);
+			$this->pollEditing->edit($post['uri-id'], $question);
 			$item['post-type'] = Item::PT_POLL;
 		}
 
@@ -377,7 +379,7 @@ class Statuses extends BaseApi
 			}
 
 			try {
-				$item['question'] = Post\Question::validate(
+				$item['question'] = $this->pollEditing->validate(
 					(array) ($request['poll']['options'] ?? []),
 					(int) ($request['poll']['expires_in'] ?? 0),
 					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),

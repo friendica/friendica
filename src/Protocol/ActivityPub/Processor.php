@@ -207,31 +207,15 @@ class Processor
 		if (empty($activity['question'])) {
 			return;
 		}
-		$question = ['multiple' => $activity['question']['multiple']];
+		$options = array_map(fn (array $option): array => ['name' => $option['name'], 'replies' => (int) $option['replies']], $activity['question']['options']);
 
-		// A count of 0 is stored as well, since the remote system resets it when the question is modified
-		if (isset($activity['question']['voters'])) {
-			$question['voters'] = $activity['question']['voters'];
-		}
-
-		if (!empty($activity['question']['end-time'])) {
-			$question['end-time'] = DateTimeFormat::utc($activity['question']['end-time']);
-		}
-
-		// Changed options invalidate the existing votes, the remote system resets them as well
-		$names = array_map(fn ($option) => $option['name'], $activity['question']['options']);
-		if (Post\Question::isModified($item['uri-id'], $question['multiple'], $names)) {
-			DI::logger()->info('Question has been modified, votes are reset', ['uri-id' => $item['uri-id']]);
-			DI::pollVoteRepository()->deleteByUriId($item['uri-id']);
-			Post\QuestionOption::deleteFrom($item['uri-id'], count($names));
-		}
-
-		Post\Question::update($item['uri-id'], $question);
-
-		foreach ($activity['question']['options'] as $key => $option) {
-			$option = ['name' => $option['name'], 'replies' => $option['replies']];
-			Post\QuestionOption::update($item['uri-id'], $key, $option);
-		}
+		DI::pollEditing()->receive(
+			$item['uri-id'],
+			(bool) $activity['question']['multiple'],
+			isset($activity['question']['voters']) ? (int) $activity['question']['voters'] : null,
+			empty($activity['question']['end-time']) ? null : DateTimeFormat::utc($activity['question']['end-time']),
+			$options,
+		);
 
 		DI::logger()->debug('Storing incoming question', ['type' => $activity['type'], 'uri-id' => $item['uri-id'], 'question' => $activity['question']]);
 	}

@@ -39,7 +39,8 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		DBA::update('post', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
 		DBA::update('post-user', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
-		Question::insert(self::URI_ID, Question::validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, false));
+		$editing = DI::pollEditing();
+		$editing->create(self::URI_ID, $editing->validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, false));
 		if ($endTime) {
 			Question::update(self::URI_ID, ['end-time' => $endTime]);
 		}
@@ -194,9 +195,10 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		$this->createQuestion();
 
-		$jobs = $this->queued('UpdatePoll', [self::URI_ID, true]);
+		$endTime = Question::getByURIId(self::URI_ID)['end-time'];
+		$jobs    = $this->queued('UpdatePoll', [self::URI_ID, $endTime]);
 		self::assertCount(1, $jobs);
-		self::assertSame(Question::getByURIId(self::URI_ID)['end-time'], $jobs[0]['next_try']);
+		self::assertSame($endTime, $jobs[0]['next_try']);
 	}
 
 	public function testVotesScheduleOneUpdate(): void
@@ -246,6 +248,14 @@ class ProcessorVoteTest extends FixtureTestCase
 		self::assertSame('Update', $this->typeOfItem());
 	}
 
+	/**
+	 * Run the closing job of the poll at its current end time
+	 */
+	private function closePoll(): void
+	{
+		UpdatePoll::execute(self::URI_ID, Question::getByURIId(self::URI_ID)['end-time']);
+	}
+
 	private function pollNotifications(): array
 	{
 		return DBA::selectToArray('notification', [], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
@@ -257,7 +267,7 @@ class ProcessorVoteTest extends FixtureTestCase
 		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
 		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
 
-		UpdatePoll::execute(self::URI_ID, true);
+		$this->closePoll();
 
 		$notifications = $this->pollNotifications();
 		self::assertCount(1, $notifications);
@@ -270,17 +280,26 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
 
-		UpdatePoll::execute(self::URI_ID, true);
-		UpdatePoll::execute(self::URI_ID, true);
+		$this->closePoll();
+		$this->closePoll();
 
 		self::assertCount(1, $this->pollNotifications());
+	}
+
+	public function testClosingJobOfAChangedEndTimeDoesNotNotify(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		UpdatePoll::execute(self::URI_ID, DateTimeFormat::utc('now - 1 hour'));
+
+		self::assertCount(0, $this->pollNotifications());
 	}
 
 	public function testOpenQuestionDoesNotNotify(): void
 	{
 		$this->createQuestion();
 
-		UpdatePoll::execute(self::URI_ID, true);
+		$this->closePoll();
 
 		self::assertCount(0, $this->pollNotifications());
 	}
@@ -289,7 +308,7 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
 
-		UpdatePoll::execute(self::URI_ID, true);
+		$this->closePoll();
 
 		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
 		self::assertSame(MstdnNotification::TYPE_POLL, MstdnNotificationFactory::getType($notification));
@@ -299,7 +318,7 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
 
-		UpdatePoll::execute(self::URI_ID, true);
+		$this->closePoll();
 
 		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
 		$message      = DI::notificationFactory()->getMessageFromNotification($notification);

@@ -138,6 +138,16 @@ class PollVote
 
 	/**
 	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return bool true if anyone has voted on the poll
+	 * @throws \Exception
+	 */
+	public function hasVotes(int $uriId): bool
+	{
+		return $this->database->exists('post-question-vote', ['uri-id' => $uriId]);
+	}
+
+	/**
+	 * @param int $uriId Id of the item-uri table entry of the question
 	 * @return int[] Ids of the local users that voted on the poll
 	 * @throws \Exception
 	 */

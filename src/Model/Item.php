@@ -883,7 +883,7 @@ class Item
 		}
 
 		if (isset($item['question'])) {
-			Post\Question::insert($item['uri-id'], $item['question']);
+			DI::pollEditing()->create($item['uri-id'], $item['question']);
 			unset($item['question']);
 		}
 

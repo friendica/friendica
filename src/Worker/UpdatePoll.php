@@ -20,14 +20,15 @@ use Friendica\Util\DateTimeFormat;
 class UpdatePoll
 {
 	/**
-	 * @param integer $uri_id  Id of the item-uri table entry of the question
-	 * @param bool    $closing true when the poll has ended
+	 * @param integer $uri_id   Id of the item-uri table entry of the question
+	 * @param string  $end_time End time of the poll when it has to be closed, empty to only transmit the vote counts
 	 */
-	public static function execute(int $uri_id, bool $closing = false): void
+	public static function execute(int $uri_id, string $end_time = ''): void
 	{
-		if ($closing) {
+		if ($end_time !== '') {
+			// The job of an end time that has been changed in the meantime is outdated
 			$question = Post\Question::getByURIId($uri_id, ['end-time']);
-			if (empty($question) || ($question['end-time'] > DateTimeFormat::utcNow())) {
+			if (empty($question) || ($question['end-time'] !== $end_time) || ($end_time > DateTimeFormat::utcNow())) {
 				return;
 			}
 

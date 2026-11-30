@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Friendica\Post;
 
 use Friendica\Core\L10n;
-use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
@@ -31,6 +30,7 @@ class PollVoting
 
 	public function __construct(
 		private readonly PollVote $pollVotes,
+		private readonly PollScheduler $scheduler,
 		private readonly L10n $l10n,
 	) {}
 
@@ -77,16 +77,14 @@ class PollVoting
 
 		if (Post::exists(['uri-id' => $uriId, 'origin' => true])) {
 			$this->updateCounts($uriId);
-			Question::scheduleUpdate($uriId);
+			$this->scheduler->scheduleUpdate($uriId);
 			return;
 		}
 
-		// A single job sends the choices one after another, some systems reject votes that arrive in parallel
-		Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uriId, ...$choices);
+		$this->scheduler->scheduleDelivery($uid, $uriId, $choices);
 
-		if (!empty($question['question-end-time']) && ($question['question-end-time'] > DBA::NULL_DATETIME)) {
-			Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $question['question-end-time']], 'UpdatePoll', $uriId, true);
-		}
+		// The voter is notified when the poll ends
+		$this->scheduler->scheduleClosing($uriId, (string) ($question['question-end-time'] ?? ''));
 	}
 
 	/**
@@ -126,7 +124,7 @@ class PollVoting
 		}
 
 		$this->updateCounts($uriId);
-		Question::scheduleUpdate($uriId);
+		$this->scheduler->scheduleUpdate($uriId);
 		return true;
 	}
 
