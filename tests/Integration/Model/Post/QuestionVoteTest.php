@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Model\Post;
+namespace Friendica\Test\Integration\Model\Post;
 
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -203,5 +203,28 @@ class QuestionVoteTest extends FixtureTestCase
 	{
 		$this->expectException(HTTPException\NotFoundException::class);
 		QuestionVote::vote(self::URI_ID, self::UID, [0], DI::l10n());
+	}
+
+	public function testVoteRejectsNonNumericChoices(): void
+	{
+		$this->createQuestion();
+
+		try {
+			QuestionVote::vote(self::URI_ID, self::UID, ['abc'], DI::l10n());
+			self::fail('The non numeric choice has been accepted');
+		} catch (HTTPException\UnprocessableEntityException) {
+			self::assertFalse(QuestionVote::hasVoted(self::URI_ID, Contact::getPublicIdByUserId(self::UID)));
+		}
+	}
+
+	public function testVoteQueuesOneDeliveryForAllChoices(): void
+	{
+		$this->createQuestion(true);
+		$queued = $this->queuedDeliveries();
+
+		QuestionVote::vote(self::URI_ID, self::UID, [2, 0], DI::l10n());
+
+		self::assertSame($queued + 1, $this->queuedDeliveries());
+		self::assertTrue(DBA::exists('workerqueue', ['command' => 'SendPollVote', 'parameter' => json_encode([self::UID, self::URI_ID, 2, 0]), 'done' => false]));
 	}
 }

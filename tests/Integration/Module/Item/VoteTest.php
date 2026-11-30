@@ -1,0 +1,117 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+namespace Friendica\Test\Integration\Module\Item;
+
+use Friendica\App\Router;
+use Friendica\Core\EarlyExitException;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\DI;
+use Friendica\Model\Contact;
+use Friendica\Model\Post\Question;
+use Friendica\Model\Post\QuestionOption;
+use Friendica\Model\Post\QuestionVote;
+use Friendica\Module\Item\Vote;
+use Friendica\Network\HTTPException;
+use Friendica\Security\FormSecurityToken;
+use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
+use GuzzleHttp\Psr7\ServerRequest;
+use Psr\Http\Message\ResponseInterface;
+
+final class VoteTest extends FixtureTestCase
+{
+	// Post 1 of the fixture, with the same id in post-user, visible to user 42
+	private const ITEM_ID = 1;
+	private const URI_ID  = 1;
+	private const UID     = 42;
+
+	private FormSecurityToken $formSecurityToken;
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->useHttpMethod(Router::POST);
+
+		Question::update(self::URI_ID, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
+		QuestionOption::update(self::URI_ID, 0, ['name' => 'Yes', 'replies' => 0]);
+		QuestionOption::update(self::URI_ID, 1, ['name' => 'No', 'replies' => 0]);
+
+		$this->formSecurityToken = $this->dice->create(FormSecurityToken::class);
+	}
+
+	private function vote(array $body, int $uid = self::UID): ResponseInterface
+	{
+		$session = $this->createMock(IHandleUserSessions::class);
+		$session->method('isAuthenticated')->willReturn($uid > 0);
+		$session->method('getLocalUserId')->willReturn($uid ?: false);
+
+		$request = (new ServerRequest('POST', 'https://friendica.local/item/' . self::ITEM_ID . '/vote'))->withParsedBody($body);
+
+		$module = new Vote($session, $this->formSecurityToken, DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID]);
+
+		try {
+			return $module->handleRequest($request);
+		} catch (EarlyExitException $e) { // @phpstan-ignore catch.neverThrown
+			return $e->getResponse();
+		}
+	}
+
+	private function validToken(): string
+	{
+		return $this->formSecurityToken->create(QuestionVote::FORM_TOKEN);
+	}
+
+	private function ownChoices(): array
+	{
+		return QuestionVote::getChoices(self::URI_ID, Contact::getPublicIdByUserId(self::UID));
+	}
+
+	public function testValidVoteIsRecorded(): void
+	{
+		$response = $this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame(['status' => 'ok'], json_decode((string) $response->getBody(), true));
+		self::assertSame([1], $this->ownChoices());
+	}
+
+	public function testSecondVoteIsRejected(): void
+	{
+		$this->vote(['choices' => ['0'], 'form_security_token' => $this->validToken()]);
+
+		try {
+			$this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
+			self::fail('The second vote has been accepted');
+		} catch (HTTPException\UnprocessableEntityException) {
+			self::assertSame([0], $this->ownChoices());
+		}
+	}
+
+	public function testAnonymousRequestIsForbidden(): void
+	{
+		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->vote(['choices' => ['0'], 'form_security_token' => $this->validToken()], 0);
+	}
+
+	public function testMissingFormTokenIsForbidden(): void
+	{
+		try {
+			$this->vote(['choices' => ['0']]);
+			self::fail('The vote has been accepted without a form token');
+		} catch (HTTPException\ForbiddenException) {
+			self::assertSame([], $this->ownChoices());
+		}
+	}
+
+	public function testFormTokenOfAnotherFormIsForbidden(): void
+	{
+		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->vote(['choices' => ['0'], 'form_security_token' => $this->formSecurityToken->create('other_form')]);
+	}
+}

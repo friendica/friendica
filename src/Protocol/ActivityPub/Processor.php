@@ -209,7 +209,8 @@ class Processor
 		}
 		$question = ['multiple' => $activity['question']['multiple']];
 
-		if (!empty($activity['question']['voters'])) {
+		// A count of 0 is stored as well, since the remote system resets it when the question is modified
+		if (isset($activity['question']['voters'])) {
 			$question['voters'] = $activity['question']['voters'];
 		}
 

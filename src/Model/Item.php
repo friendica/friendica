@@ -3808,6 +3808,8 @@ class Item
 				'$vote_label'    => DI::l10n()->t('Vote'),
 				'$vote_recorded' => DI::l10n()->t('Your vote has been recorded.'),
 				'$vote_failed'   => DI::l10n()->t('Your vote could not be recorded. Please try again.'),
+				'$vote_legend'   => DI::l10n()->t('Poll options'),
+				'$vote_token'    => $uid ? DI::formSecurityToken()->create(Post\QuestionVote::FORM_TOKEN) : '',
 			]);
 		}
 		DI::profiler()->stopRecording();

@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Model\Item;
+namespace Friendica\Test\Integration\Model\Item;
 
 use Friendica\Core\Renderer;
 use Friendica\Render\FriendicaSmartyEngine;
@@ -35,6 +35,8 @@ class QuestionRenderTest extends FixtureTestCase
 			'$vote_label'    => 'Vote',
 			'$vote_recorded' => 'Your vote has been recorded.',
 			'$vote_failed'   => 'Your vote could not be recorded.',
+			'$vote_legend'   => 'Poll options',
+			'$vote_token'    => '1234.abcd',
 		]);
 	}
 
@@ -45,7 +47,10 @@ class QuestionRenderTest extends FixtureTestCase
 		self::assertStringContainsString('poll-form-42', $html);
 		self::assertStringContainsString('type="radio"', $html);
 		self::assertStringNotContainsString('type="checkbox"', $html);
-		self::assertStringContainsString('doPollVote(42,', $html);
+		self::assertStringContainsString('data-item="42"', $html);
+		self::assertStringContainsString('data-token="1234.abcd"', $html);
+		self::assertStringNotContainsString('onsubmit', $html);
+		self::assertStringContainsString('<legend class="sr-only">Poll options</legend>', $html);
 		self::assertStringContainsString('Tabs (60%, 3 votes)', $html);
 	}
 

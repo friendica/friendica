@@ -1870,7 +1870,8 @@ class Receiver
 			$question['end-time'] = JsonLD::fetchElement($object, 'as:endTime', '@value');
 		}
 
-		$question['voters']  = (int) JsonLD::fetchElement($object, 'toot:votersCount', '@value');
+		$voters_count        = JsonLD::fetchElement($object, 'toot:votersCount', '@value');
+		$question['voters']  = isset($voters_count) ? (int) $voters_count : null;
 		$question['options'] = [];
 
 		$voters = 0;

@@ -19,6 +19,9 @@ use Friendica\Util\DateTimeFormat;
 
 class QuestionVote
 {
+	/** Type of the form security token of the vote form in the web view */
+	public const FORM_TOKEN = 'item_vote';
+
 	/**
 	 * Store the votes of a local user and queue their delivery to the author of the question
 	 *
@@ -42,6 +45,10 @@ class QuestionVote
 			throw new HTTPException\UnprocessableEntityException($l10n->t('The poll has already ended.'));
 		}
 
+		if (array_filter($choices, fn ($choice) => filter_var($choice, FILTER_VALIDATE_INT) === false)) {
+			throw new HTTPException\UnprocessableEntityException($l10n->t('Invalid choice.'));
+		}
+
 		$choices = array_values(array_unique(array_map(intval(...), $choices)));
 		if (empty($choices) || (!$question['question-multiple'] && count($choices) > 1)) {
 			throw new HTTPException\UnprocessableEntityException($l10n->t('Invalid number of choices.'));
@@ -51,24 +58,29 @@ class QuestionVote
 			throw new HTTPException\UnprocessableEntityException($l10n->t('Invalid choice.'));
 		}
 
-		if (self::hasVoted($uri_id, $author_id)) {
-			throw new HTTPException\UnprocessableEntityException($l10n->t('You have already voted on this poll.'));
-		}
+		DBA::transaction();
+		try {
+			// Locking the question row serialises parallel votes on it, so a second request only checks for existing votes after the first one committed
+			DBA::close(DBA::p("SELECT `uri-id` FROM `post-question` WHERE `uri-id` = ? FOR UPDATE", $uri_id));
 
-		$added = [];
-		foreach ($choices as $choice) {
-			if (!self::add($uri_id, $choice, $author_id)) {
-				foreach ($added as $id) {
-					self::delete($uri_id, $id, $author_id);
-				}
+			if (self::hasVoted($uri_id, $author_id)) {
 				throw new HTTPException\UnprocessableEntityException($l10n->t('You have already voted on this poll.'));
 			}
-			$added[] = $choice;
+
+			foreach ($choices as $choice) {
+				if (!self::add($uri_id, $choice, $author_id)) {
+					throw new HTTPException\UnprocessableEntityException($l10n->t('You have already voted on this poll.'));
+				}
+			}
+
+			DBA::commit();
+		} catch (\Throwable $e) {
+			DBA::rollback();
+			throw $e;
 		}
 
-		foreach ($choices as $choice) {
-			Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uri_id, $choice);
-		}
+		// A single job sends the choices one after another, some systems reject votes that arrive in parallel
+		Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uri_id, ...$choices);
 	}
 
 	/**

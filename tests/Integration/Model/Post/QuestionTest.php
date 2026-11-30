@@ -5,13 +5,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Model\Post;
+namespace Friendica\Test\Integration\Model\Post;
 
 use Friendica\Database\DBA;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
 use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Test\FixtureTestCase;
 
 class QuestionTest extends FixtureTestCase
@@ -29,12 +30,33 @@ class QuestionTest extends FixtureTestCase
 		return DBA::lastInsertId();
 	}
 
-	private function storeQuestion(int $uriId, array $names, bool $multiple = false, int $replies = 0): void
+	private function storeQuestion(int $uriId, array $names, bool $multiple = false, int $replies = 0, ?int $voters = null): void
 	{
 		$options = array_map(fn ($name): array => ['name' => $name, 'replies' => $replies], $names);
 
 		$method = new \ReflectionMethod(Processor::class, 'storeQuestion');
-		$method->invoke(null, ['type' => 'as:Update', 'question' => ['multiple' => $multiple, 'options' => $options]], ['uri-id' => $uriId]);
+		$method->invoke(null, ['type' => 'as:Update', 'question' => ['multiple' => $multiple, 'voters' => $voters, 'options' => $options]], ['uri-id' => $uriId]);
+	}
+
+	private function storedVoters(int $uriId): ?int
+	{
+		$voters = DBA::selectFirst('post-question', ['voters'], ['uri-id' => $uriId])['voters'] ?? null;
+		return isset($voters) ? (int) $voters : null;
+	}
+
+	/**
+	 * Parse a question like an incoming ActivityPub object
+	 */
+	private function processQuestion(array $votersCount): array
+	{
+		$option = fn (string $name): array => [
+			'@type'      => 'as:Note',
+			'as:name'    => [['@value' => $name]],
+			'as:replies' => [['as:totalItems' => [['@value' => 0]]]],
+		];
+
+		$method = new \ReflectionMethod(Receiver::class, 'processQuestion');
+		return $method->invoke(null, ['as:anyOf' => [$option('Tacos'), $option('Pizza')]] + $votersCount);
 	}
 
 	private function optionNames(int $uriId): array
@@ -114,5 +136,37 @@ class QuestionTest extends FixtureTestCase
 		$this->storeQuestion($uriId, ['Yes', 'No'], true);
 
 		self::assertFalse(QuestionVote::hasVoted($uriId, $voter));
+	}
+
+	public function testVotersAreResetWhenTheRemoteCountIsZero(): void
+	{
+		$uriId = $this->createUriId();
+		$this->storeQuestion($uriId, ['Tacos', 'Pizza'], true, 1, 3);
+		self::assertSame(3, $this->storedVoters($uriId));
+
+		// An edited question arrives with the votes reset by the remote system
+		$this->storeQuestion($uriId, ['Tacos', 'Sushi'], true, 0, 0);
+
+		self::assertSame(0, $this->storedVoters($uriId));
+	}
+
+	public function testVotersAreKeptWhenTheRemoteSendsNoCount(): void
+	{
+		$uriId = $this->createUriId();
+		$this->storeQuestion($uriId, ['Tacos', 'Pizza'], true, 1, 3);
+
+		$this->storeQuestion($uriId, ['Tacos', 'Pizza'], true, 1);
+
+		self::assertSame(3, $this->storedVoters($uriId));
+	}
+
+	public function testIncomingVotersCountOfZeroIsKept(): void
+	{
+		self::assertSame(0, $this->processQuestion(['toot:votersCount' => [['@value' => 0]]])['voters']);
+	}
+
+	public function testMissingIncomingVotersCountIsNull(): void
+	{
+		self::assertNull($this->processQuestion([])['voters']);
 	}
 }

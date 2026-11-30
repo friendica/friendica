@@ -13,37 +13,57 @@ use Friendica\Model\Post;
 use Friendica\Protocol\ActivityPub\Transmitter;
 
 /**
- * Send the vote of a local user for a question option to the author of the question
+ * Send the votes of a local user for question options to the author of the question
  */
 class SendPollVote
 {
 	/**
-	 * @param integer $uid    Id of the voting user
-	 * @param integer $uri_id Id of the item-uri table entry of the question
-	 * @param integer $choice Id of the question option
+	 * The choices are sent one after another, since some systems (like GoToSocial) reject votes of the same voter that arrive in parallel.
+	 *
+	 * @param integer $uid        Id of the voting user
+	 * @param integer $uri_id     Id of the item-uri table entry of the question
+	 * @param integer ...$choices Ids of the question options
 	 */
-	public static function execute(int $uid, int $uri_id, int $choice)
+	public static function execute(int $uid, int $uri_id, int ...$choices): void
 	{
 		$author_id = Contact::getPublicIdByUserId($uid);
-
-		// The vote is gone when the question had been modified in the meantime
-		if (empty($author_id) || !Post\QuestionVote::exists($uri_id, $choice, $author_id)) {
+		if (empty($author_id)) {
 			return;
 		}
 
 		$question = Post::selectFirst(['uri', 'author-link'], ['uri-id' => $uri_id]);
-		$option   = Post\QuestionOption::getOption($uri_id, $choice);
-		if (empty($question) || empty($option)) {
+		if (empty($question)) {
 			return;
 		}
 
-		if (Transmitter::sendQuestionVote($question['uri'], $question['author-link'], $option['name'], $uid)) {
-			return;
-		}
+		$sent = 0;
+		foreach ($choices as $key => $choice) {
+			// The vote is gone when the question had been modified in the meantime
+			$option = Post\QuestionOption::getOption($uri_id, $choice);
+			if (empty($option) || !Post\QuestionVote::exists($uri_id, $choice, $author_id)) {
+				continue;
+			}
 
-		// Worker::defer() logs when the retries are exhausted
-		if (!Worker::defer()) {
-			Post\QuestionVote::delete($uri_id, $choice, $author_id);
+			if (Transmitter::sendQuestionVote($question['uri'], $question['author-link'], $option['name'], $uid)) {
+				++$sent;
+				continue;
+			}
+
+			$pending = array_slice($choices, $key);
+
+			// The choices that already went out mustn't be sent again, so the rest is retried in a new job
+			if ($sent > 0) {
+				Worker::add(Worker::PRIORITY_HIGH, 'SendPollVote', $uid, $uri_id, ...$pending);
+				return;
+			}
+
+			// Worker::defer() logs when the retries are exhausted
+			if (!Worker::defer()) {
+				foreach ($pending as $id) {
+					Post\QuestionVote::delete($uri_id, $id, $author_id);
+				}
+			}
+			return;
 		}
 	}
 }

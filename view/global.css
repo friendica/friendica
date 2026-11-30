@@ -1552,7 +1552,7 @@ summary.wall-item-summary {
 	top: 0;
 	bottom: 0;
 	left: 0;
-	background-color: rgba(49, 112, 143, 0.15);
+	background-color: var(--poll-bar-color, rgba(49, 112, 143, 0.15));
 }
 
 .poll-option label {

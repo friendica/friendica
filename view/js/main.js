@@ -1433,16 +1433,23 @@ function doIgnoreThread(ident) {
 
 /**
  * Submits the checked options of a poll in a single request
+ *
+ * The listener is delegated, so it also covers polls that are loaded later on.
  */
-function doPollVote(ident, votedMessage, failedMessage) {
-	ident = ident.toString();
-	var $button = $('#poll-form-' + ident + ' .poll-vote-button');
+$(document).on('submit', '.poll-form', function(e) {
+	e.preventDefault();
+	doPollVote(this);
+});
+
+function doPollVote(form) {
+	var $form = $(form);
+	var $button = $form.find('.poll-vote-button');
 	if ($button.prop('disabled')) {
 		return;
 	}
 
 	var choices = [];
-	$('input[name="poll-option-' + ident + '"]:checked').each(function() {
+	$form.find('input[name="poll-option-' + form.dataset.item + '"]:checked').each(function() {
 		choices.push($(this).val());
 	});
 	if (choices.length === 0) {
@@ -1452,14 +1459,15 @@ function doPollVote(ident, votedMessage, failedMessage) {
 	$button.prop('disabled', true);
 	showPosting();
 
-	$.post('item/' + ident + '/vote', {choices: choices})
+	$.post('item/' + form.dataset.item + '/vote', {choices: choices, form_security_token: form.dataset.token})
 		.done(function() {
-			$('#poll-form-' + ident).addClass('hidden');
-			$.jGrowl(votedMessage, {sticky: false, theme: 'info', life: 5000});
+			// The options stay visible, so the results can still be seen after the vote
+			$form.find('input, .poll-vote-button').remove();
+			$.jGrowl(form.dataset.voted, {sticky: false, theme: 'info', life: 5000});
 		})
 		.fail(function() {
 			$button.prop('disabled', false);
-			$.jGrowl(failedMessage, {sticky: false, theme: 'info', life: 5000});
+			$.jGrowl(form.dataset.failed, {sticky: false, theme: 'info', life: 5000});
 		})
 		.always(function() {
 			hideLoading();

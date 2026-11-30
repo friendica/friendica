@@ -7,7 +7,9 @@
 </p>
 <div class="poll">
 {{if $can_vote}}
-	<form id="poll-form-{{$item_id}}" class="poll-form" onsubmit="doPollVote({{$item_id}}, '{{$vote_recorded|escape:'javascript'}}', '{{$vote_failed|escape:'javascript'}}'); return false;">
+	<form id="poll-form-{{$item_id}}" class="poll-form" data-item="{{$item_id}}" data-token="{{$vote_token}}" data-voted="{{$vote_recorded}}" data-failed="{{$vote_failed}}">
+	<fieldset>
+	<legend class="sr-only">{{$vote_legend}}</legend>
 	<ul class="poll-options">
 	{{foreach $options as $option}}
 		<li class="poll-option">
@@ -19,6 +21,7 @@
 		</li>
 	{{/foreach}}
 	</ul>
+	</fieldset>
 	<button type="submit" class="poll-vote-button">{{$vote_label}}</button>
 	</form>
 {{else}}

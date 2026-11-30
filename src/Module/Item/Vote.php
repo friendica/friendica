@@ -15,6 +15,7 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Post;
 use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
+use Friendica\Security\FormSecurityToken;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
@@ -25,6 +26,7 @@ class Vote extends BaseModule
 {
 	public function __construct(
 		private readonly IHandleUserSessions $session,
+		private readonly FormSecurityToken $formSecurityToken,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -41,6 +43,10 @@ class Vote extends BaseModule
 	{
 		if (!$this->session->isAuthenticated()) {
 			throw new HTTPException\ForbiddenException($this->t('Access denied.'));
+		}
+
+		if (!$this->formSecurityToken->isRequestValid($request, $this->server, Post\QuestionVote::FORM_TOKEN)) {
+			throw new HTTPException\ForbiddenException($this->formSecurityToken->getErrorMessage());
 		}
 
 		$uid  = $this->session->getLocalUserId();
