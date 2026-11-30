@@ -1294,14 +1294,6 @@ class Transmitter
 	}
 
 	/**
-	 * Returns the activity type of a given item
-	 *
-	 * @param array $item Item array
-	 * @return string with activity type
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
-	 * @throws \ImagickException
-	 */
-	/**
 	 * Check if the item is a local poll that has got votes or that has ended.
 	 * Their vote counts are transmitted as an update without changing the post.
 	 *
@@ -1323,6 +1315,14 @@ class Transmitter
 		return ($question['voters'] > 0) || (($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow()));
 	}
 
+	/**
+	 * Returns the activity type of a given item
+	 *
+	 * @param array $item Item array
+	 * @return string with activity type
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @throws \ImagickException
+	 */
 	private static function getTypeOfItem(array $item): string
 	{
 		$reshared = false;
