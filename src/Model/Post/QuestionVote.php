@@ -45,7 +45,7 @@ class QuestionVote
 			throw new HTTPException\UnprocessableEntityException($l10n->t('The poll has already ended.'));
 		}
 
-		if (array_filter($choices, fn ($choice) => filter_var($choice, FILTER_VALIDATE_INT) === false)) {
+		if (array_filter($choices, fn ($choice): bool => filter_var($choice, FILTER_VALIDATE_INT) === false)) {
 			throw new HTTPException\UnprocessableEntityException($l10n->t('Invalid choice.'));
 		}
 
@@ -252,7 +252,7 @@ class QuestionVote
 	public static function getVoters(int $uri_id): array
 	{
 		$voters = DBA::selectToArray('post-question-vote', ['author-id'], ['uri-id' => $uri_id], ['group_by' => ['author-id']]);
-		return array_map('intval', array_column($voters, 'author-id'));
+		return array_map(intval(...), array_column($voters, 'author-id'));
 	}
 
 	/**

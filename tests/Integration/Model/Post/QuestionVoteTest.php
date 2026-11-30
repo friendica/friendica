@@ -250,7 +250,7 @@ class QuestionVoteTest extends FixtureTestCase
 		UpdatePoll::execute(self::URI_ID, true);
 
 		$notifications = DBA::selectToArray('notification', ['uid'], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
-		self::assertSame([self::UID], array_map('intval', array_column($notifications, 'uid')));
+		self::assertSame([self::UID], array_map(intval(...), array_column($notifications, 'uid')));
 		self::assertSame(0, DBA::count('workerqueue', ['command' => 'Notifier', 'parameter' => json_encode([\Friendica\Protocol\Delivery::POST, self::URI_ID, self::UID]), 'done' => false]));
 	}
 }

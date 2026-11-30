@@ -67,7 +67,7 @@ class ProcessorVoteTest extends FixtureTestCase
 
 	private function replies(): array
 	{
-		return array_map('intval', array_column(QuestionOption::getByURIId(self::URI_ID), 'replies'));
+		return array_map(intval(...), array_column(QuestionOption::getByURIId(self::URI_ID), 'replies'));
 	}
 
 	private function voters(): int

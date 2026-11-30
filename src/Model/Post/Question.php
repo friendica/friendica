@@ -88,7 +88,7 @@ class Question
 		$min_expires = (int) $config->get('poll', 'min_expiration');
 		$max_expires = (int) $config->get('poll', 'max_expiration');
 
-		$options = array_values(array_map(fn ($option) => trim((string) $option), $options));
+		$options = array_values(array_map(fn ($option): string => trim((string) $option), $options));
 
 		if ((count($options) < 2) || (count($options) > $max_options)) {
 			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('A poll needs between %d and %d options.', 2, $max_options));

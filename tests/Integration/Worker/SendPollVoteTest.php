@@ -78,7 +78,7 @@ final class SendPollVoteTest extends MockedTestCase
 	 */
 	private function respondWith(array $statusCodes): void
 	{
-		$this->httpRequestHandler->setHandler(new MockHandler(array_map(fn (int $code) => new Response($code), $statusCodes)));
+		$this->httpRequestHandler->setHandler(new MockHandler(array_map(fn (int $code): Response => new Response($code), $statusCodes)));
 		$this->httpRequestHandler->push(Middleware::history($this->requests));
 	}
 
@@ -114,7 +114,7 @@ final class SendPollVoteTest extends MockedTestCase
 	 */
 	private function sentNames(): array
 	{
-		return array_map(fn (array $transaction) => json_decode((string) $transaction['request']->getBody(), true)['object']['name'], $this->requests);
+		return array_map(fn (array $transaction): mixed => json_decode((string) $transaction['request']->getBody(), true)['object']['name'], $this->requests);
 	}
 
 	public function testSendsTheChoicesOneAfterAnother(): void
