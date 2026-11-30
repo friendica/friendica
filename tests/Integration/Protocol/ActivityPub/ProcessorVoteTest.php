@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Protocol\ActivityPub;
+namespace Friendica\Test\Integration\Protocol\ActivityPub;
 
 use Friendica\Database\DBA;
 use Friendica\DI;
