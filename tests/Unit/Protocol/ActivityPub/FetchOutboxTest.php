@@ -8,6 +8,7 @@
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
 use Dice\Dice;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Model\User;
@@ -31,6 +32,9 @@ class FetchOutboxTest extends TestCase
 	/** @var int Number of activities that were handed to the receiver */
 	private int $processed = 0;
 
+	/** @var string[] IDs of the activities that were handed to the receiver */
+	private array $processedIds = [];
+
 	/** @var array<string, array> Pages that the fake HTTP client serves */
 	private array $pages = [];
 
@@ -38,18 +42,20 @@ class FetchOutboxTest extends TestCase
 	{
 		parent::setUp();
 
-		$this->requests  = [];
-		$this->processed = 0;
-		$this->pages     = [];
+		$this->requests     = [];
+		$this->processed    = 0;
+		$this->processedIds = [];
+		$this->pages        = [];
 
-		// The activities have no type, so the receiver logs "Empty type" and returns. This is used to count them.
-		$logger = new class ($this->processed) extends AbstractLogger {
-			public function __construct(private int &$processed) {}
+		// The activities have no type, so the receiver logs "Empty type" and returns. This is used to count them and to record their IDs.
+		$logger = new class ($this->processed, $this->processedIds) extends AbstractLogger {
+			public function __construct(private int &$processed, /** @phpstan-ignore property.onlyWritten */ private array &$ids) {}
 
 			public function log($level, string|\Stringable $message, array $context = []): void
 			{
 				if ($message === 'Empty type') {
 					$this->processed++;
+					$this->ids[] = $context['activity']['@id'] ?? '';
 				}
 			}
 		};
@@ -74,6 +80,7 @@ class FetchOutboxTest extends TestCase
 		$dice = $this->createStub(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
 			ICanSendHttpRequests::class => $httpClient,
+			ICanCache::class            => $this->createStub(ICanCache::class),
 			BasePath::class             => $basePath,
 			IManageConfigValues::class  => $this->createStub(IManageConfigValues::class),
 			LoggerInterface::class      => $logger,
@@ -98,7 +105,7 @@ class FetchOutboxTest extends TestCase
 	{
 		$activities = [];
 		for ($i = 1; $i <= $count; $i++) {
-			$activities[] = ['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => 'https://example.test/' . $prefix . '/' . $i];
+			$activities[] = ['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => 'https://example.test/' . $prefix . '/' . $i, 'name' => 'Activity ' . $i];
 		}
 		return $activities;
 	}
@@ -110,6 +117,7 @@ class FetchOutboxTest extends TestCase
 		ActivityPub::fetchOutbox(self::OUTBOX, self::UID, 2);
 
 		self::assertSame(2, $this->processed);
+		self::assertSame(['https://example.test/a/1', 'https://example.test/a/2'], $this->processedIds);
 		self::assertSame([self::OUTBOX], $this->requests);
 	}
 
@@ -121,6 +129,7 @@ class FetchOutboxTest extends TestCase
 		ActivityPub::fetchOutbox(self::OUTBOX, self::UID, 1);
 
 		self::assertSame(1, $this->processed);
+		self::assertSame(['https://example.test/a/1'], $this->processedIds);
 		self::assertSame([self::OUTBOX, self::OUTBOX . '?page=1'], $this->requests);
 	}
 
@@ -131,7 +140,7 @@ class FetchOutboxTest extends TestCase
 		ActivityPub::fetchOutbox(self::OUTBOX, self::UID, 5);
 
 		self::assertSame(0, $this->processed);
-		self::assertCount(ActivityPub::MAX_OUTBOX_PAGES, $this->requests);
+		self::assertCount(20, $this->requests);
 	}
 
 	public function testChainBelowPageLimitIsFollowedCompletely(): void
@@ -143,6 +152,7 @@ class FetchOutboxTest extends TestCase
 		ActivityPub::fetchOutbox(self::OUTBOX, self::UID);
 
 		self::assertSame(3, $this->processed);
+		self::assertSame(['https://example.test/a/1', 'https://example.test/a/2', 'https://example.test/a/3'], $this->processedIds);
 		self::assertCount(3, $this->requests);
 	}
 }

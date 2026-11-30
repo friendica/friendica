@@ -221,6 +221,8 @@ class ActivityPub
 	/**
 	 * Fetches activities from the outbox of a given profile and processes it
 	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
+	 *
 	 * @param string  $url
 	 * @param integer $uid User ID
 	 * @param integer $max Maximum number of activities to fetch (0 = all)
@@ -234,6 +236,8 @@ class ActivityPub
 
 	/**
 	 * Fetches a single outbox page and follows the "first" link up to a maximum number of pages
+	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
 	 *
 	 * @param string  $url
 	 * @param integer $uid  User ID
