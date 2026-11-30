@@ -419,8 +419,8 @@ class UserNotification
 			try {
 				$notification = DI::notification()->save($notification);
 				Subscription::pushByNotification($notification);
-			} catch (Exception) {
-
+			} catch (Exception $e) {
+				DI::logger()->notice('The notification could not be stored', ['uid' => $uid, 'uri-id' => $uri_id, 'exception' => $e]);
 			}
 		}
 	}
