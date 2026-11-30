@@ -11,7 +11,7 @@ use BadMethodCallException;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Network\HTTPException;
+use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Util\DateTimeFormat;
 
 class Question
@@ -78,7 +78,7 @@ class Question
 	 * @param bool    $multiple
 	 * @param bool    $hide_totals
 	 * @return array Question data for Item::insert
-	 * @throws HTTPException\UnprocessableEntityException
+	 * @throws InvalidPollException
 	 */
 	public static function validate(array $options, int $expires_in, bool $multiple, bool $hide_totals): array
 	{
@@ -91,24 +91,24 @@ class Question
 		$options = array_values(array_map(fn ($option): string => trim((string) $option), $options));
 
 		if ((count($options) < 2) || (count($options) > $max_options)) {
-			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('A poll needs between %d and %d options.', 2, $max_options));
+			throw new InvalidPollException(DI::l10n()->t('A poll needs between %d and %d options.', 2, $max_options));
 		}
 
 		foreach ($options as $option) {
 			if ($option === '') {
-				throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must not be empty.'));
+				throw new InvalidPollException(DI::l10n()->t('Poll options must not be empty.'));
 			}
 			if (mb_strlen($option) > $max_chars) {
-				throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must not be longer than %d characters.', $max_chars));
+				throw new InvalidPollException(DI::l10n()->t('Poll options must not be longer than %d characters.', $max_chars));
 			}
 		}
 
 		if (count(array_unique($options)) != count($options)) {
-			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('Poll options must be unique.'));
+			throw new InvalidPollException(DI::l10n()->t('Poll options must be unique.'));
 		}
 
 		if (($expires_in < $min_expires) || ($expires_in > $max_expires)) {
-			throw new HTTPException\UnprocessableEntityException(DI::l10n()->t('The poll duration must be between %d and %d seconds.', $min_expires, $max_expires));
+			throw new InvalidPollException(DI::l10n()->t('The poll duration must be between %d and %d seconds.', $min_expires, $max_expires));
 		}
 
 		return ['options' => $options, 'expires-in' => $expires_in, 'multiple' => $multiple, 'hide-totals' => $hide_totals];

@@ -33,6 +33,7 @@ use Friendica\Module\BaseApi;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Post\UriGenerator;
 use Friendica\Protocol\Activity;
 use Friendica\Util\DateTimeFormat;
@@ -154,7 +155,7 @@ class Statuses extends BaseApi
 					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
 					filter_var($request['poll']['hide_totals'] ?? false, FILTER_VALIDATE_BOOLEAN),
 				);
-			} catch (HTTPException\UnprocessableEntityException $e) {
+			} catch (InvalidPollException $e) {
 				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
 			}
 		}
@@ -382,7 +383,7 @@ class Statuses extends BaseApi
 					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
 					filter_var($request['poll']['hide_totals'] ?? false, FILTER_VALIDATE_BOOLEAN),
 				);
-			} catch (HTTPException\UnprocessableEntityException $e) {
+			} catch (InvalidPollException $e) {
 				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
 			}
 

@@ -13,7 +13,7 @@ use Friendica\Database\DBA;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\QuestionVote;
-use Friendica\Network\HTTPException;
+use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Protocol\ActivityPub\Transmitter;
@@ -200,7 +200,7 @@ class QuestionTest extends FixtureTestCase
 	#[DataProvider('dataInvalidQuestions')]
 	public function testValidateRejectsInvalidQuestions(array $options, int $expiresIn): void
 	{
-		$this->expectException(HTTPException\UnprocessableEntityException::class);
+		$this->expectException(InvalidPollException::class);
 		Question::validate($options, $expiresIn, false, false);
 	}
 

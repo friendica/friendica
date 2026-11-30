@@ -98,6 +98,7 @@ final class StatusesPollTest extends ApiTestCase
 		]);
 
 		self::assertSame(422, $response->getStatusCode());
+		self::assertStringContainsString('A poll needs between 2 and 4 options.', $this->toJson($response)->error);
 	}
 
 	public function testPollWithMediaIsRejected(): void
