@@ -23,6 +23,7 @@ use Friendica\Post\Exception\InvalidVoteException;
 use Friendica\Post\Exception\PollNotFoundException;
 use Friendica\Post\PollVoting;
 use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,9 +43,13 @@ class Votes extends BaseApi
 		Profiler $profiler,
 		ApiResponse $response,
 		array $server,
-		array $parameters = [],
+		array $parameters,
+		EventDispatcherInterface $eventDispatcher,
 	) {
 		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
+
+		// BaseApi doesn't pass the dispatcher on to BaseModule
+		$this->setEventDispatcher($eventDispatcher);
 	}
 
 	/**

@@ -55,7 +55,7 @@ final class VoteTest extends FixtureTestCase
 
 		$request = (new ServerRequest('POST', 'https://friendica.local/item/' . self::ITEM_ID . '/vote'))->withParsedBody($body);
 
-		$module = new Vote($session, $this->formSecurityToken, DI::pollVoting(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID]);
+		$module = new Vote($session, $this->formSecurityToken, DI::pollVoting(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['id' => self::ITEM_ID], DI::eventDispatcher());
 
 		try {
 			return $module->handleRequest($request);
