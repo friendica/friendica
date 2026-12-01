@@ -1,0 +1,96 @@
+<https://server1.example/users/alice#ed25519-key> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#Multikey> .
+<https://server1.example/users/alice#ed25519-key> <https://w3id.org/security#controller> <https://server1.example/users/alice> .
+<https://server1.example/users/alice#main-key> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#Multikey> .
+<https://server1.example/users/alice#main-key> <https://w3id.org/security#controller> <https://server1.example/users/alice> .
+<https://server1.example/users/alice#main-key> <https://w3id.org/security#owner> <https://server1.example/users/alice> .
+<https://server1.example/users/alice#main-key> <https://w3id.org/security#publicKeyPem> "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n" .
+<https://server1.example/users/alice> <http://joinmastodon.org/ns#discoverable> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/users/alice> <http://joinmastodon.org/ns#featured> "https://server1.example/users/alice/collections/featured" .
+<https://server1.example/users/alice> <http://jsonld.mitra.social#subscribers> "https://server1.example/users/alice/subscribers" .
+<https://server1.example/users/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://server1.example/users/alice> <http://www.w3.org/ns/ldp#inbox> <https://server1.example/users/alice/inbox> .
+<https://server1.example/users/alice> <https://w3id.org/security#assertionMethod> <https://server1.example/users/alice#ed25519-key> .
+<https://server1.example/users/alice> <https://w3id.org/security#assertionMethod> <https://server1.example/users/alice#main-key> .
+<https://server1.example/users/alice> <https://w3id.org/security#publicKey> <https://server1.example/users/alice#main-key> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n0 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n1 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n11 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n12 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n13 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n14 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n15 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n16 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n2 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n5 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n6 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#followers> <https://server1.example/users/alice/followers> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#following> <https://server1.example/users/alice/following> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#generator> _:c14n8 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#icon> _:c14n7 .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#manuallyApprovesFollowers> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#outbox> <https://server1.example/users/alice/outbox> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#preferredUsername> "alice" .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#published> "2021-11-06T21:08:57.441927Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#summary> "<p>Example text</p>" .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#updated> "2026-06-24T18:40:36.148051Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/users/alice> <https://www.w3.org/ns/activitystreams#url> <https://server1.example/users/alice> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/users/alice/proposals/example:00000000000000000000000000000000> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#mediaType> "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "https://w3id.org/valueflows/ont/vf#Proposal" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "payment" .
+_:c14n1 <http://schema.org/value> "@alice:matrix.example" .
+_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n1 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n10 <http://purl.org/dc/terms/created> "2026-03-31T17:26:57.650227665Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#DataIntegrityProof> .
+_:c14n10 <https://w3id.org/security#cryptosuite> "eddsa-jcs-2022"^^<https://w3id.org/security#cryptosuiteString> .
+_:c14n10 <https://w3id.org/security#proofPurpose> "assertionMethod" .
+_:c14n10 <https://w3id.org/security#proofValue> "zTestProofValue" .
+_:c14n10 <https://w3id.org/security#verificationMethod> <did:key:z6MkTestKey#z6MkrJ9F3pUkBV28cAQ1LNhUmMHakZsx3GLg2eYgyHDv9tnT> .
+_:c14n11 <http://schema.org/value> "Example text" .
+_:c14n11 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n11 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n12 <http://schema.org/value> "Example text" .
+_:c14n12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n12 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n13 <http://schema.org/value> "Example text" .
+_:c14n13 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n13 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n14 <http://schema.org/value> "<p>Example text</p>" .
+_:c14n14 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n14 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n15 <http://schema.org/value> "<p>Example text</p>" .
+_:c14n15 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n15 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n16 <http://schema.org/value> "<p>Example text</p>" .
+_:c14n16 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n16 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n2 <http://schema.org/value> "@alice:matrix2.example" .
+_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PropertyValue> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n3 <https://www.w3.org/ns/activitystreams#href> <https://datatracker.ietf.org/doc/html/rfc9421> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n4 <https://www.w3.org/ns/activitystreams#href> <https://datatracker.ietf.org/doc/html/rfc9421#name-eddsa-using-curve-edwards25> .
+_:c14n4 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://jsonld.mitra.social#VerifiableIdentityStatement> .
+_:c14n5 <https://w3id.org/security#proof> _:c14n9 .
+_:c14n5 <https://www.w3.org/ns/activitystreams#alsoKnownAs> <https://server1.example/users/alice> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#subject> <did:pkh:eip155:1:0x0000000000000000000000000000000000000000> .
+_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://jsonld.mitra.social#VerifiableIdentityStatement> .
+_:c14n6 <https://w3id.org/security#proof> _:c14n10 .
+_:c14n6 <https://www.w3.org/ns/activitystreams#alsoKnownAs> <https://server1.example/users/alice> .
+_:c14n6 <https://www.w3.org/ns/activitystreams#subject> <did:key:z6MkTestKey> .
+_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n7 <https://www.w3.org/ns/activitystreams#mediaType> "image/png" .
+_:c14n7 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/media/6a785bf7dd05f61c3590e8935aa49156a499ac30fd1e402f79e7e164adb36e2c.png> .
+_:c14n8 <http://jsonld.mitra.social#implements> _:c14n3 .
+_:c14n8 <http://jsonld.mitra.social#implements> _:c14n4 .
+_:c14n8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Application> .
+_:c14n9 <http://purl.org/dc/terms/created> "2024-09-27T15:20:32.266850026Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://jsonld.mitra.social#MitraJcsEip191Signature2022> .
+_:c14n9 <https://w3id.org/security#proofPurpose> "assertionMethod" .
+_:c14n9 <https://w3id.org/security#proofValue> "zTestProofValue" .
+_:c14n9 <https://w3id.org/security#verificationMethod> <did:pkh:eip155:1:0x0000000000000000000000000000000000000000> .

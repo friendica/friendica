@@ -1,0 +1,66 @@
+{
+    "@context": [
+        "https://join-lemmy.org/context.json",
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1"
+    ],
+    "actor": "https://server1.example/c/alice",
+    "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+    ],
+    "object": {
+        "id": "https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0",
+        "actor": "https://server2.example/u/bob",
+        "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "object": {
+            "type": "Page",
+            "id": "https://server2.example/post/35270153",
+            "attributedTo": "https://server2.example/u/bob",
+            "to": [
+                "https://server1.example/c/alice",
+                "https://www.w3.org/ns/activitystreams#Public"
+            ],
+            "name": "Example text",
+            "cc": [],
+            "content": "Example text",
+            "mediaType": "text/html",
+            "source": {
+                "content": "Example text",
+                "mediaType": "text/markdown"
+            },
+            "attachment": [
+                {
+                    "href": "https://server3.example/Additional-donation/?readableEventId=EFFecting_Change_Livestream_How_to_Build_a_Decentralized_Web_That_Truly_Works_for_All3394082567&link=email",
+                    "mediaType": "text/html; charset=utf-8",
+                    "type": "Link"
+                }
+            ],
+            "sensitive": false,
+            "published": "2026-09-10T19:30:48.895703Z",
+            "language": {
+                "identifier": "en",
+                "name": "Example text"
+            },
+            "audience": "https://server1.example/c/alice",
+            "tag": [
+                {
+                    "href": "https://server2.example/post/35270153",
+                    "name": "#tag",
+                    "type": "Hashtag"
+                }
+            ]
+        },
+        "cc": [
+            "https://server1.example/c/alice"
+        ],
+        "type": "Create",
+        "audience": "https://server1.example/c/alice"
+    },
+    "cc": [
+        "https://server1.example/c/alice/followers"
+    ],
+    "type": "Announce",
+    "id": "https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f"
+}

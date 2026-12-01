@@ -1,0 +1,17 @@
+{
+    "@id": "https://video.example/videos/watch/0b6c1b1c-1d4b-4f5e-9a5d-1f0f9e4f6a10",
+    "@type": "as:Video",
+    "sc:identifier": "0b6c1b1c-1d4b-4f5e-9a5d-1f0f9e4f6a10",
+    "sc:isLiveBroadcast": false,
+    "pt:playlistSegmentHashes": {
+        "_:segment-1.ts": "abc",
+        "_:segment-2.ts": "def"
+    },
+    "as:attributedTo": {
+        "@id": "https://video.example/accounts/alice"
+    },
+    "as:name": "A video",
+    "as:to": {
+        "@id": "as:Public"
+    }
+}

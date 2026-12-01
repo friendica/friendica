@@ -1,0 +1,12 @@
+{
+    "@context": "https://www.w3.org/ns/activitystreams",
+    "id": "https://cloud.example/apps/social/@alice",
+    "type": "Person",
+    "preferredUsername": "alice",
+    "inbox": "https://cloud.example/apps/social/@alice/inbox",
+    "publicKey": {
+        "id": "https://cloud.example/apps/social/@alice#main-key",
+        "owner": "https://cloud.example/apps/social/@alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf\n9Cnzj4p4WGeKLs1Pt8QuKUpRKfFLfRYC9AIKjbJTWit+CqvjWYzvQwECAwEAAQ==\n-----END PUBLIC KEY-----\n"
+    }
+}

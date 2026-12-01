@@ -178,11 +178,34 @@ class JsonLDTest extends TestCase
 		self::assertNull($data);
 	}
 
-	private function initSignableEnvironment(): void
+	/**
+	 * Remote contexts that are used in the fixtures, but that aren't part of the static folder
+	 */
+	private const REMOTE_CONTEXTS = [
+		'https://join-lemmy.org/context.json'         => 'join-lemmy.jsonld',
+		'https://webmonetization.org/ns.jsonld'       => 'webmonetization.jsonld',
+		'https://schema.org/'                         => 'schemaorg-jsonldcontext.jsonld',
+		'https://schema.org/docs/jsonldcontext.json#' => 'schemaorg-jsonldcontext.jsonld',
+	];
+
+	private const FIXTURES = __DIR__ . '/../../Fixtures/jsonld';
+
+	private function initEnvironment(): void
 	{
 		$cache = \Mockery::mock(ICanCache::class);
-		$cache->shouldReceive('get')->andReturn(null);
-		$cache->shouldReceive('set')->andReturn(true);
+		$cache->shouldReceive('get')->andReturnUsing(function (string $key) {
+			$url = substr($key, strlen('documentLoader:'));
+			if (isset(self::REMOTE_CONTEXTS[$url])) {
+				return jsonld_default_document_loader(self::FIXTURES . '/contexts/' . self::REMOTE_CONTEXTS[$url]);
+			}
+			return null;
+		});
+		$cache->shouldReceive('set')->andReturnUsing(function (string $key) {
+			if (preg_match('~^documentLoader:https?://~', $key)) {
+				self::fail('A remote document had been fetched: ' . $key);
+			}
+			return true;
+		});
 
 		$basePath = \Mockery::mock(BasePath::class);
 		$basePath->shouldReceive('getPath')->andReturn(dirname(__DIR__, 3));
@@ -273,7 +296,7 @@ class JsonLDTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataSignable')]
 	public function testIsSignable(array $changes, bool $signable): void
 	{
-		$this->initSignableEnvironment();
+		$this->initEnvironment();
 
 		self::assertSame($signable, JsonLD::isSignable(array_merge($this->getSignedActivity(), $changes)));
 	}
@@ -413,8 +436,148 @@ class JsonLDTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataSignableDocuments')]
 	public function testIsSignableDocument(array $document): void
 	{
-		$this->initSignableEnvironment();
+		$this->initEnvironment();
 
 		self::assertTrue(JsonLD::isSignable($document));
+	}
+
+	public function testCompactWithoutContext(): void
+	{
+		$this->initEnvironment();
+
+		$compacted = JsonLD::compact(['id' => 'https://social.example/notes/1', 'type' => 'Note', 'content' => 'Hello', 'attributedTo' => 'https://social.example/users/alice']);
+		unset($compacted['@context']);
+
+		self::assertSame([
+			'@id'             => 'https://social.example/notes/1',
+			'@type'           => 'as:Note',
+			'as:attributedTo' => ['@id' => 'https://social.example/users/alice'],
+			'as:content'      => 'Hello',
+		], $compacted);
+	}
+
+	public function testCompactUndefinedType(): void
+	{
+		$this->initEnvironment();
+
+		$compacted = JsonLD::compact(['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => 'https://books.example/review/1', 'type' => 'Review', 'name' => 'Review']);
+		unset($compacted['@context']);
+
+		self::assertSame([
+			'@id'     => 'https://books.example/review/1',
+			'@type'   => '_:Review',
+			'as:name' => 'Review',
+		], $compacted);
+	}
+
+	public static function dataSuspiciousCommand(): array
+	{
+		$note = ['id' => 'https://social.example/notes/2', 'type' => 'Note', 'content' => 'Forged post'];
+
+		return [
+			'graph' => [
+				'changes' => ['@graph' => [$note, ['id' => 'https://social.example/notes/3', 'type' => 'Note']]],
+			],
+			'empty-graph' => [
+				'changes' => ['@graph' => []],
+			],
+			'included' => [
+				'changes' => ['@included' => $note],
+			],
+			'reverse' => [
+				'changes' => ['@reverse' => ['attributedTo' => $note]],
+			],
+			'nested-included' => [
+				'changes' => ['object' => ['id' => 'https://social.example/notes/1', 'type' => 'Note', '@included' => [$note]]],
+			],
+			'graph-container' => [
+				'changes' => ['@context' => ['https://www.w3.org/ns/activitystreams', ['replies' => ['@id' => 'as:replies', '@container' => '@graph']]]],
+			],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataSuspiciousCommand')]
+	public function testCompactSuspiciousCommand(array $changes): void
+	{
+		$this->initEnvironment();
+
+		self::assertSame([], JsonLD::compact(array_merge($this->getSignedActivity(), $changes), false));
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataSuspiciousCommand')]
+	public function testNormalizeSuspiciousCommand(array $changes): void
+	{
+		$this->initEnvironment();
+
+		self::assertSame([], JsonLD::normalize(array_merge($this->getSignedActivity(), $changes)));
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataSuspiciousCommand')]
+	public function testIsSignableSuspiciousCommand(array $changes): void
+	{
+		$this->initEnvironment();
+
+		self::assertFalse(JsonLD::isSignable(array_merge($this->getSignedActivity(), $changes)));
+	}
+
+	public static function dataFixtures(): array
+	{
+		$data = [];
+		foreach (glob(self::FIXTURES . '/input/*.json') as $file) {
+			$data[basename($file, '.json')] = ['name' => basename($file, '.json')];
+		}
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataFixtures')]
+	public function testCompactFixture(string $name): void
+	{
+		$this->initEnvironment();
+
+		$input    = json_decode(file_get_contents(self::FIXTURES . '/input/' . $name . '.json'), true);
+		$expected = json_decode(file_get_contents(self::FIXTURES . '/expected/' . $name . '.compact.json'), true);
+
+		$compacted = JsonLD::compact($input);
+		unset($compacted['@context']);
+
+		self::assertSame($expected, $compacted);
+	}
+
+	public static function dataNormalizeFixtures(): array
+	{
+		return array_filter(self::dataFixtures(), fn (array $fixture): bool => file_exists(self::FIXTURES . '/expected/' . $fixture['name'] . '.nq'));
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataNormalizeFixtures')]
+	public function testNormalizeFixture(string $name): void
+	{
+		$this->initEnvironment();
+
+		$input    = json_decode(file_get_contents(self::FIXTURES . '/input/' . $name . '.json'), true);
+		$expected = file_get_contents(self::FIXTURES . '/expected/' . $name . '.nq');
+
+		self::assertSame($expected, JsonLD::normalize($input));
+	}
+
+	/**
+	 * Normalizing doesn't apply the fixes for invalid JSON-LD, so these documents can't be normalized.
+	 */
+	public static function dataNormalizeInvalid(): array
+	{
+		return [
+			'empty-context-entry' => ['name' => 'quirk-empty-context-entry'],
+			'json-type'           => ['name' => 'quirk-json-type'],
+			'null-id'             => ['name' => 'quirk-null-id'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataNormalizeInvalid')]
+	public function testNormalizeInvalid(string $name): void
+	{
+		$this->initEnvironment();
+
+		$input = json_decode(file_get_contents(self::FIXTURES . '/input/' . $name . '.json'), true);
+
+		self::assertFalse(JsonLD::normalize($input));
 	}
 }
