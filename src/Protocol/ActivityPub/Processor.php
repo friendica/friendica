@@ -207,24 +207,63 @@ class Processor
 		if (empty($activity['question'])) {
 			return;
 		}
-		$question = ['multiple' => $activity['question']['multiple']];
+		$options = array_map(fn (array $option): array => ['name' => $option['name'], 'replies' => (int) $option['replies']], $activity['question']['options']);
 
-		if (!empty($activity['question']['voters'])) {
-			$question['voters'] = $activity['question']['voters'];
-		}
-
-		if (!empty($activity['question']['end-time'])) {
-			$question['end-time'] = DateTimeFormat::utc($activity['question']['end-time']);
-		}
-
-		Post\Question::update($item['uri-id'], $question);
-
-		foreach ($activity['question']['options'] as $key => $option) {
-			$option = ['name' => $option['name'], 'replies' => $option['replies']];
-			Post\QuestionOption::update($item['uri-id'], $key, $option);
-		}
+		DI::pollEditing()->receive(
+			$item['uri-id'],
+			(bool) $activity['question']['multiple'],
+			isset($activity['question']['voters']) ? (int) $activity['question']['voters'] : null,
+			empty($activity['question']['end-time']) ? null : DateTimeFormat::utc($activity['question']['end-time']),
+			$options,
+		);
 
 		DI::logger()->debug('Storing incoming question', ['type' => $activity['type'], 'uri-id' => $item['uri-id'], 'question' => $activity['question']]);
+	}
+
+	/**
+	 * Check if the activity is a vote for a local question.
+	 * Votes are notes without content that reply to the question and contain the name of the selected option.
+	 *
+	 * @param array $activity
+	 * @return bool
+	 * @throws \Exception
+	 */
+	public static function isVote(array $activity): bool
+	{
+		if (($activity['object_type'] != 'as:Note') || empty($activity['name']) || ($activity['reply-to-id'] == $activity['id'])) {
+			return false;
+		}
+
+		if ((trim(strip_tags($activity['content'] ?? '')) !== '') || !empty($activity['attachments']) || ($activity['author'] != $activity['actor'])) {
+			return false;
+		}
+
+		$question = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true, 'post-type' => Item::PT_POLL]);
+		if (empty($question)) {
+			return false;
+		}
+
+		return in_array($activity['name'], array_column(Post\QuestionOption::getByURIId($question['uri-id']), 'name'), true);
+	}
+
+	/**
+	 * Store a vote for a local question
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function storeVote(array $activity): void
+	{
+		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
+		$author_id = Contact::getIdForURL($activity['author']);
+
+		if (!empty($question) && !empty($author_id) && DI::pollVoting()->receive($question['uri-id'], $author_id, $activity['name'])) {
+			DI::logger()->info('Vote stored', ['uri-id' => $question['uri-id'], 'author' => $activity['author']]);
+		} else {
+			DI::logger()->info('Vote rejected', ['question' => $activity['reply-to-id'], 'author' => $activity['author']]);
+		}
+
+		Queue::remove($activity);
 	}
 
 	/**

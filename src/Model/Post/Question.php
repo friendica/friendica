@@ -41,6 +41,17 @@ class Question
 	}
 
 	/**
+	 * @param integer $uri_id
+	 * @param array   $fields Array of selected fields, empty for all
+	 * @return array Question record, empty if it doesn't exist
+	 * @throws \Exception
+	 */
+	public static function getByURIId(int $uri_id, array $fields = []): array
+	{
+		return DBA::selectFirst('post-question', $fields, ['uri-id' => $uri_id]) ?: [];
+	}
+
+	/**
 	 * @param integer $id     Question ID
 	 * @param array   $fields Array of selected fields, empty for all
 	 * @return array|boolean  Question record if it exists, false otherwise

@@ -512,6 +512,8 @@ deptrac:
       - Friendica\DI
     Friendica\Module\Api\Mastodon\Polls:
       - Friendica\DI
+    Friendica\Module\Api\Mastodon\Polls\Votes:
+      - Friendica\DI
     Friendica\Module\Api\Mastodon\Preferences:
       - Friendica\DI
     Friendica\Module\Api\Mastodon\Proofs:
@@ -1120,6 +1122,8 @@ deptrac:
     Friendica\Worker\RemoveUnusedContacts:
       - Friendica\DI
     Friendica\Worker\SearchDirectory:
+      - Friendica\DI
+    Friendica\Worker\SendPollVote:
       - Friendica\DI
     Friendica\Worker\SetSeen:
       - Friendica\DI

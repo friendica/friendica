@@ -859,7 +859,9 @@ class Receiver
 	{
 		switch ($type) {
 			case 'as:Create':
-				if (in_array($object_data['object_type'], self::CONTENT_TYPES)) {
+				if (ActivityPub\Processor::isVote($object_data)) {
+					ActivityPub\Processor::storeVote($object_data);
+				} elseif (in_array($object_data['object_type'], self::CONTENT_TYPES)) {
 					$item = ActivityPub\Processor::createItem($object_data, $fetch_parents);
 					ActivityPub\Processor::postItem($object_data, $item);
 				} elseif (in_array($object_data['object_type'], ['pt:CacheFile'])) {
@@ -1870,7 +1872,8 @@ class Receiver
 			$question['end-time'] = JsonLD::fetchElement($object, 'as:endTime', '@value');
 		}
 
-		$question['voters']  = (int) JsonLD::fetchElement($object, 'toot:votersCount', '@value');
+		$voters_count        = JsonLD::fetchElement($object, 'toot:votersCount', '@value');
+		$question['voters']  = isset($voters_count) ? (int) $voters_count : null;
 		$question['options'] = [];
 
 		$voters = 0;

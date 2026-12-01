@@ -1431,6 +1431,54 @@ function doIgnoreThread(ident) {
 		});
 }
 
+/**
+ * Submits the checked options of a poll in a single request
+ *
+ * The listener is delegated, so it also covers polls that are loaded later on.
+ */
+$(document).on('submit', '.poll-form', function(e) {
+	e.preventDefault();
+	doPollVote(this);
+});
+
+function doPollVote(form) {
+	var $form = $(form);
+	var $button = $form.find('.poll-vote-button');
+	if ($button.prop('disabled')) {
+		return;
+	}
+
+	var choices = [];
+	$form.find('input[name="poll-option-' + form.dataset.item + '"]:checked').each(function() {
+		choices.push($(this).val());
+	});
+	if (choices.length === 0) {
+		return;
+	}
+
+	$button.prop('disabled', true);
+	showPosting();
+
+	$.post('item/' + form.dataset.item + '/vote', {choices: choices, form_security_token: form.dataset.token})
+		.done(function(response) {
+			// Show the current results in place of the form
+			var $poll = $('<div>').html(response.html).find('.poll');
+			if ($poll.length) {
+				$form.closest('.poll').replaceWith($poll);
+			} else {
+				$form.find('input, .poll-vote-button').remove();
+			}
+			$.jGrowl(form.dataset.voted, {sticky: false, theme: 'info', life: 5000});
+		})
+		.fail(function() {
+			$button.prop('disabled', false);
+			$.jGrowl(form.dataset.failed, {sticky: false, theme: 'info', life: 5000});
+		})
+		.always(function() {
+			hideLoading();
+		});
+}
+
 function getPosition(e) {
 	var cursor = {x:0, y:0};
 

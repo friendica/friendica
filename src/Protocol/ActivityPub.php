@@ -105,6 +105,7 @@ class ActivityPub
 			'emojiReactions'            => ['@id' => 'http://fedibird.com/ns#emojiReactions', '@type' => '@id'],
 			'discoverable'              => 'toot:discoverable',
 			'indexable'                 => 'toot:indexable',
+			'votersCount'               => 'toot:votersCount',
 			'PropertyValue'             => 'schema:PropertyValue',
 			'value'                     => 'schema:value',
 		],
