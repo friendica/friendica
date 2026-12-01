@@ -23,6 +23,10 @@ use IMAP\Connection;
  */
 class Email
 {
+	public const SSLTYPE_TLS   = 'tls';
+	public const SSLTYPE_SSL   = 'ssl';
+	public const SSLTYPE_NOTLS = 'notls';
+
 	/**
 	 * @param string $mailbox  The mailbox name
 	 * @param string $username The username
@@ -141,15 +145,54 @@ class Email
 	/**
 	 * Returns mailbox name
 	 *
+	 * Unknown "ssltype" values fall back to TLS, an empty value keeps the c-client default.
+	 * The certificate is only left unchecked when the account explicitly asks for it.
+	 *
 	 * @param array   $mailacct mail account
 	 * @return string
 	 */
 	public static function constructMailboxName(array $mailacct): string
 	{
+		$ssltype = (string) ($mailacct['ssltype'] ?? '');
+		if ($ssltype !== '') {
+			$normalized = self::normalizeSslType($ssltype, true);
+			if ($normalized === null) {
+				DI::logger()->notice('Unknown ssltype, falling back to TLS', ['ssltype' => $ssltype, 'uid' => $mailacct['uid'] ?? null]);
+				$normalized = self::SSLTYPE_TLS;
+			}
+			$ssltype = $normalized;
+		}
+
 		$ret = '{' . $mailacct['server'] . ((intval($mailacct['port'])) ? ':' . $mailacct['port'] : '');
-		$ret .= (($mailacct['ssltype']) ?  '/' . $mailacct['ssltype'] . '/novalidate-cert' : '');
+		$ret .= $ssltype !== '' ? '/' . $ssltype : '';
+		if ($ssltype !== self::SSLTYPE_NOTLS && !empty($mailacct['novalidate_cert'])) {
+			$ret .= '/novalidate-cert';
+		}
 		$ret .= '}' . $mailacct['mailbox'];
 		return $ret;
+	}
+
+	/**
+	 * Returns the "ssltype" values a user may choose.
+	 *
+	 * @return string[]
+	 */
+	public static function getSslTypes(bool $allowInsecure): array
+	{
+		$types = [self::SSLTYPE_TLS, self::SSLTYPE_SSL];
+		if ($allowInsecure) {
+			$types[] = self::SSLTYPE_NOTLS;
+		}
+		return $types;
+	}
+
+	/**
+	 * Returns the normalized "ssltype" or null if the value isn't offered.
+	 */
+	public static function normalizeSslType(string $ssltype, bool $allowInsecure): ?string
+	{
+		$ssltype = strtolower(trim($ssltype));
+		return in_array($ssltype, self::getSslTypes($allowInsecure), true) ? $ssltype : null;
 	}
 
 	/**

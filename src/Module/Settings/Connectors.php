@@ -69,13 +69,19 @@ class Connectors extends BaseSettings
 		} elseif (!empty($request['mail-submit']) && function_exists('imap_open') && !$this->config->get('system', 'imap_disabled')) {
 			$mail_server       = $request['mail_server'] ?? '';
 			$mail_port         = $request['mail_port']   ?? '';
-			$mail_ssl          = strtolower(trim($request['mail_ssl'] ?? ''));
+			$mail_ssl          = Email::normalizeSslType(is_string($request['mail_ssl'] ?? null) ? $request['mail_ssl'] : '', (bool) $this->config->get('system', 'insecure_imap'));
+			$mail_novalidate   = !empty($request['mail_novalidate_cert']);
 			$mail_user         = $request['mail_user'] ?? '';
 			$mail_pass         = trim($request['mail_pass'] ?? '');
 			$mail_action       = trim($request['mail_action'] ?? '');
 			$mail_movetofolder = trim($request['mail_movetofolder'] ?? '');
 			$mail_replyto      = $request['mail_replyto'] ?? '';
 			$mail_pubmail      = $request['mail_pubmail'] ?? '';
+
+			if ($mail_ssl === null) {
+				$this->systemMessages->addNotice($this->t('Invalid security setting for the email account.'));
+				$this->baseUrl->redirect($this->args->getQueryString());
+			}
 
 			if (!$this->database->exists('mailacct', ['uid' => $this->session->getLocalUserId()])) {
 				$this->database->insert('mailacct', ['uid' => $this->session->getLocalUserId()]);
@@ -88,15 +94,16 @@ class Connectors extends BaseSettings
 			}
 
 			$r = $this->database->update('mailacct', [
-				'server'       => $mail_server,
-				'port'         => $mail_port,
-				'ssltype'      => $mail_ssl,
-				'user'         => $mail_user,
-				'action'       => $mail_action,
-				'movetofolder' => $mail_movetofolder,
-				'mailbox'      => 'INBOX',
-				'reply_to'     => $mail_replyto,
-				'pubmail'      => $mail_pubmail,
+				'server'          => $mail_server,
+				'port'            => $mail_port,
+				'ssltype'         => $mail_ssl,
+				'novalidate_cert' => $mail_novalidate,
+				'user'            => $mail_user,
+				'action'          => $mail_action,
+				'movetofolder'    => $mail_movetofolder,
+				'mailbox'         => 'INBOX',
+				'reply_to'        => $mail_replyto,
+				'pubmail'         => $mail_pubmail,
 			], ['uid' => $this->session->getLocalUserId()]);
 
 			$this->logger->debug('updating mailaccount', ['response' => $r]);
@@ -168,7 +175,10 @@ class Connectors extends BaseSettings
 
 		$mail_server       = $mail_account['server'] ?? '';
 		$mail_port         = (!empty($mail_account['port']) && is_numeric($mail_account['port'])) ? (int) $mail_account['port'] : '';
-		$mail_ssl          = $mail_account['ssltype']      ?? '';
+		$insecure_imap     = (bool) $this->config->get('system', 'insecure_imap');
+		$mail_ssl_stored   = (string) ($mail_account['ssltype'] ?? '');
+		$mail_ssl          = Email::normalizeSslType($mail_ssl_stored, $insecure_imap) ?? '';
+		$mail_novalidate   = (bool) ($mail_account['novalidate_cert'] ?? false);
 		$mail_user         = $mail_account['user']         ?? '';
 		$mail_replyto      = $mail_account['reply_to']     ?? '';
 		$mail_pubmail      = $mail_account['pubmail']      ?? 0;
@@ -176,9 +186,16 @@ class Connectors extends BaseSettings
 		$mail_movetofolder = $mail_account['movetofolder'] ?? '';
 		$mail_chk          = $mail_account['last_check']   ?? DBA::NULL_DATETIME;
 
-		$ssl_options = ['TLS' => 'TLS', 'SSL' => 'SSL'];
-		if ($this->config->get('system', 'insecure_imap')) {
-			$ssl_options['notls'] = $this->t('None');
+		$ssl_labels  = [Email::SSLTYPE_TLS => 'TLS', Email::SSLTYPE_SSL => 'SSL', Email::SSLTYPE_NOTLS => $this->t('None')];
+		$ssl_options = [];
+		foreach (Email::getSslTypes($insecure_imap) as $ssltype) {
+			$ssl_options[$ssltype] = $ssl_labels[$ssltype];
+		}
+
+		// Unencrypted connections can be disabled after an account was set up, the select can't show that value.
+		$mail_ssl_help = '';
+		if ($mail_ssl_stored !== '' && $mail_ssl === '') {
+			$mail_ssl_help = $this->t('The current setting "%s" is not available on this site. Saving the form switches this account to TLS.', htmlspecialchars($mail_ssl_stored));
 		}
 
 		$article_modes = [
@@ -224,7 +241,8 @@ class Connectors extends BaseSettings
 			'$mail_disabled'     => $mail_disabled,
 			'$mail_server'       => ['mail_server', $this->t('IMAP server name:'), $mail_server, ''],
 			'$mail_port'         => ['mail_port', $this->t('IMAP port:'), $mail_port, ''],
-			'$mail_ssl'          => ['mail_ssl', $this->t('Security:'), strtoupper($mail_ssl), '', $ssl_options],
+			'$mail_ssl'          => ['mail_ssl', $this->t('Security:'), $mail_ssl, $mail_ssl_help, $ssl_options],
+			'$mail_novalidate'   => ['mail_novalidate_cert', $this->t("Don't verify the server certificate"), $mail_novalidate, $this->t('Only for servers with a self-signed certificate. Otherwise an attacker between this server and the mail server can intercept your password.')],
 			'$mail_user'         => ['mail_user', $this->t('Email login name:'), $mail_user, ''],
 			'$mail_pass'         => ['mail_pass', $this->t('Email password:'), '', ''],
 			'$mail_replyto'      => ['mail_replyto', $this->t('Reply-to address:'), $mail_replyto, 'Optional'],

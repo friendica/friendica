@@ -28,6 +28,12 @@ This section contains backward compatibility breaks, make sure your code is comp
    Add required hostnames to `system.allowed_internal_hosts` as a comma-separated string.
    The protection can be disabled with `system.block_private_addresses`, but this is not recommended on public nodes.
 
+- IMAP server certificates are verified.
+
+   New mail accounts verify the certificate of the IMAP server.
+   Existing accounts using TLS or SSL keep working, because the update enables "Don't verify the server certificate" for them.
+   Users should untick that option in the connector settings unless their mail server uses a self-signed certificate.
+
 - The web server has to serve `.mjs` files as JavaScript.
 
    Friendica loads part of its JavaScript as ES modules, and browsers reject a module that is not served with a JavaScript MIME type.

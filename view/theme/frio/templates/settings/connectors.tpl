@@ -58,6 +58,7 @@
 						{{include file="field_input.tpl" field=$mail_server}}
 						{{include file="field_input.tpl" field=$mail_port}}
 						{{include file="field_select.tpl" field=$mail_ssl}}
+						{{include file="field_checkbox.tpl" field=$mail_novalidate}}
 						{{include file="field_input.tpl" field=$mail_user}}
 						{{include file="field_password.tpl" field=$mail_pass}}
 						{{include file="field_input.tpl" field=$mail_replyto}}
