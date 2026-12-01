@@ -726,6 +726,23 @@ return [
 		// Once the search terms of all channels exceed this length, the query gets split into several smaller ones.
 		'max_search_length' => 1000,
 	],
+	'poll' => [
+		// max_options (Integer)
+		// Maximum number of options of a poll.
+		'max_options' => 4,
+
+		// max_characters_per_option (Integer)
+		// Maximum number of characters of a poll option.
+		'max_characters_per_option' => 50,
+
+		// min_expiration (Integer)
+		// Minimum duration of a poll in seconds.
+		'min_expiration' => 300,
+
+		// max_expiration (Integer)
+		// Maximum duration of a poll in seconds.
+		'max_expiration' => 2629746,
+	],
 	'proxy' => [
 		// forwarded_for_headers (String)
 		// A comma separated list of all allowed header values to retrieve the real client IP
@@ -751,9 +768,12 @@ return [
 		// debug (Boolean)
 		// Enable debug level for the jabber account synchronisation.
 		'debug' => false,
-		// lockpath (Path)
-		// Must be writable by the ejabberd process. if set then it will prevent the running of multiple processes.
-		'lockpath' => '',
+		// auth_http_timeout (Integer)
+		// Timeout in seconds for the outgoing HTTP requests the ejabberd external auth daemon
+		// (bin/console auth_ejabberd) performs against remote hosts. Must stay well below
+		// ejabberd's own extauth call timeout so a slow remote host cannot keep a pooled auth
+		// worker busy long enough to be orphaned.
+		'auth_http_timeout' => 5,
 	],
 	'diaspora' => [
 		// native_photos (Boolean)

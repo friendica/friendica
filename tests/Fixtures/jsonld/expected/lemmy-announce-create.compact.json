@@ -1,0 +1,78 @@
+{
+    "@id": "https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f",
+    "@type": "as:Announce",
+    "as:actor": {
+        "@id": "https://server1.example/c/alice"
+    },
+    "as:cc": {
+        "@id": "https://server1.example/c/alice/followers"
+    },
+    "as:object": {
+        "@id": "https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0",
+        "@type": "as:Create",
+        "as:actor": {
+            "@id": "https://server2.example/u/bob"
+        },
+        "as:audience": {
+            "@id": "https://server1.example/c/alice"
+        },
+        "as:cc": {
+            "@id": "https://server1.example/c/alice"
+        },
+        "as:object": {
+            "@id": "https://server2.example/post/35270153",
+            "@type": "as:Page",
+            "http://schema.org/inLanguage": {
+                "http://schema.org/identifier": "en",
+                "as:name": "Example text"
+            },
+            "as:attachment": {
+                "@type": "as:Link",
+                "as:href": {
+                    "@id": "https://server3.example/Additional-donation/?readableEventId=EFFecting_Change_Livestream_How_to_Build_a_Decentralized_Web_That_Truly_Works_for_All3394082567&link=email"
+                },
+                "as:mediaType": "text/html; charset=utf-8"
+            },
+            "as:attributedTo": {
+                "@id": "https://server2.example/u/bob"
+            },
+            "as:audience": {
+                "@id": "https://server1.example/c/alice"
+            },
+            "as:cc": [],
+            "as:content": "Example text",
+            "as:mediaType": "text/html",
+            "as:name": "Example text",
+            "as:published": {
+                "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                "@value": "2026-09-10T19:30:48.895703Z"
+            },
+            "as:sensitive": false,
+            "as:source": {
+                "as:content": "Example text",
+                "as:mediaType": "text/markdown"
+            },
+            "as:tag": {
+                "@type": "as:Hashtag",
+                "as:href": {
+                    "@id": "https://server2.example/post/35270153"
+                },
+                "as:name": "#tag"
+            },
+            "as:to": [
+                {
+                    "@id": "https://server1.example/c/alice"
+                },
+                {
+                    "@id": "as:Public"
+                }
+            ]
+        },
+        "as:to": {
+            "@id": "as:Public"
+        }
+    },
+    "as:to": {
+        "@id": "as:Public"
+    }
+}

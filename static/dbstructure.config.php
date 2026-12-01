@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1607);
+	define('DB_UPDATE_VERSION', 1609);
 }
 
 return [
@@ -1021,19 +1021,20 @@ return [
 	"mailacct" => [
 		"comment" => "Mail account data for fetching mails",
 		"fields"  => [
-			"id"           => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
-			"uid"          => ["type" => "mediumint unsigned", "not null" => "1", "default" => "0", "foreign" => ["user" => "uid"], "comment" => "User id"],
-			"server"       => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"port"         => ["type" => "smallint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
-			"ssltype"      => ["type" => "varchar(16)", "not null" => "1", "default" => "", "comment" => ""],
-			"mailbox"      => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"user"         => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"pass"         => ["type" => "text", "comment" => ""],
-			"reply_to"     => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"action"       => ["type" => "tinyint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
-			"movetofolder" => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
-			"pubmail"      => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => ""],
-			"last_check"   => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => ""],
+			"id"              => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"uid"             => ["type" => "mediumint unsigned", "not null" => "1", "default" => "0", "foreign" => ["user" => "uid"], "comment" => "User id"],
+			"server"          => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"port"            => ["type" => "smallint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
+			"ssltype"         => ["type" => "varchar(16)", "not null" => "1", "default" => "", "comment" => ""],
+			"novalidate_cert" => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Don't verify the server certificate"],
+			"mailbox"         => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"user"            => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"pass"            => ["type" => "text", "comment" => ""],
+			"reply_to"        => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"action"          => ["type" => "tinyint unsigned", "not null" => "1", "default" => "0", "comment" => ""],
+			"movetofolder"    => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => ""],
+			"pubmail"         => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => ""],
+			"last_check"      => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => ""],
 		],
 		"indexes" => [
 			"PRIMARY" => ["id"],
@@ -1605,11 +1606,12 @@ return [
 	"post-question" => [
 		"comment" => "Question",
 		"fields"  => [
-			"id"       => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
-			"uri-id"   => ["type" => "int unsigned", "not null" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the item uri"],
-			"multiple" => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Multiple choice"],
-			"voters"   => ["type" => "int unsigned", "comment" => "Number of voters for this question"],
-			"end-time" => ["type" => "datetime", "default" => DBA::NULL_DATETIME, "comment" => "Question end time"],
+			"id"          => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"uri-id"      => ["type" => "int unsigned", "not null" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the item uri"],
+			"multiple"    => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Multiple choice"],
+			"voters"      => ["type" => "int unsigned", "comment" => "Number of voters for this question"],
+			"end-time"    => ["type" => "datetime", "default" => DBA::NULL_DATETIME, "comment" => "Question end time"],
+			"hide-totals" => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Hide the vote counts until the question has ended"],
 		],
 		"indexes" => [
 			"PRIMARY" => ["id"],
@@ -1626,6 +1628,19 @@ return [
 		],
 		"indexes" => [
 			"PRIMARY" => ["uri-id", "id"],
+		],
+	],
+	"post-question-vote" => [
+		"comment" => "Votes on question options by local users and remote contacts",
+		"fields"  => [
+			"uri-id"    => ["type" => "int unsigned", "not null" => "1", "primary" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the question uri"],
+			"id"        => ["type" => "int unsigned", "not null" => "1", "primary" => "1", "comment" => "Id of the question option"],
+			"author-id" => ["type" => "int unsigned", "not null" => "1", "primary" => "1", "foreign" => ["contact" => "id"], "comment" => "Link to the contact table with uid=0 of the voter"],
+			"created"   => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => "Creation date"],
+		],
+		"indexes" => [
+			"PRIMARY"   => ["uri-id", "id", "author-id"],
+			"author-id" => ["author-id"],
 		],
 	],
 	"post-searchindex" => [

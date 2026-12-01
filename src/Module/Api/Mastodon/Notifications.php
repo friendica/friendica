@@ -115,6 +115,11 @@ class Notifications extends BaseApi
 				Post\UserNotification::TYPE_SHARED]);
 		}
 
+		if (in_array(Notification::TYPE_POLL, $request['exclude_types'])) {
+			$condition = DBA::mergeConditions($condition, ["NOT `type` IN (?)",
+				Post\UserNotification::TYPE_POLL]);
+		}
+
 		if ($request['summary']) {
 			$count = DI::notification()->countForUser($uid, $condition);
 			$this->earlyJsonExit(['count' => $count]);

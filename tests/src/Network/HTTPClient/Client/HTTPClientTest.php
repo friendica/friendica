@@ -21,6 +21,8 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Utils;
+use GuzzleHttp\RequestOptions;
+use GuzzleHttp\Utils as GuzzleUtils;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
@@ -554,6 +556,34 @@ class HTTPClientTest extends MockedTestCase
 
 		self::assertEquals($url . '/final', $result->getRedirectUrl());
 		self::assertEquals('final', $result->getBodyString());
+	}
+
+	/**
+	 * Guzzle's stream handler rejects HTTP/2, see https://github.com/friendica/friendica/issues/16567
+	 */
+	public function testStreamedRequestUsesHttp11(): void
+	{
+		$mock = new MockHandler([new Response(200, [], 'hello')]);
+		$this->httpRequestHandler->setHandler($mock);
+
+		DI::httpClient()->get('https://mastodon.social', HttpClientAccept::DEFAULT, [HttpClientOptions::STREAM => true]);
+
+		self::assertSame('1.1', $mock->getLastRequest()->getProtocolVersion());
+		self::assertTrue($mock->getLastOptions()[RequestOptions::STREAM]);
+	}
+
+	/**
+	 * A streamed request must go through Guzzle's stream handler, independent of the HTTP/2 support of curl.
+	 */
+	public function testStreamedRequestIsReceived(): void
+	{
+		$url = $this->startServer();
+		$this->httpRequestHandler->setHandler(GuzzleUtils::chooseHandler());
+
+		$result = DI::httpClient()->get($url . '/final', HttpClientAccept::DEFAULT, [HttpClientOptions::STREAM => true]);
+
+		self::assertTrue($result->isSuccess(), $result->getError());
+		self::assertSame('final', $result->getBodyStream()->getContents());
 	}
 
 	public static function oversizedResponseProvider(): array

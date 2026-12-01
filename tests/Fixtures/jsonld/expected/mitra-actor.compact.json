@@ -1,0 +1,183 @@
+{
+    "@id": "https://server1.example/users/alice",
+    "@type": "as:Person",
+    "toot:discoverable": true,
+    "toot:featured": "https://server1.example/users/alice/collections/featured",
+    "http://jsonld.mitra.social#subscribers": "https://server1.example/users/alice/subscribers",
+    "ldp:inbox": {
+        "@id": "https://server1.example/users/alice/inbox"
+    },
+    "w3id:assertionMethod": [
+        {
+            "@id": "https://server1.example/users/alice#main-key",
+            "@type": "w3id:Multikey",
+            "_:publicKeyMultibase": "zTestKey",
+            "w3id:controller": {
+                "@id": "https://server1.example/users/alice"
+            }
+        },
+        {
+            "@id": "https://server1.example/users/alice#ed25519-key",
+            "@type": "w3id:Multikey",
+            "_:publicKeyMultibase": "z6MkTestKey",
+            "w3id:controller": {
+                "@id": "https://server1.example/users/alice"
+            }
+        }
+    ],
+    "w3id:publicKey": {
+        "@id": "https://server1.example/users/alice#main-key",
+        "w3id:owner": {
+            "@id": "https://server1.example/users/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "as:attachment": [
+        {
+            "@type": "http://jsonld.mitra.social#VerifiableIdentityStatement",
+            "w3id:proof": {
+                "@type": "http://jsonld.mitra.social#MitraJcsEip191Signature2022",
+                "dc:created": {
+                    "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                    "@value": "2024-09-27T15:20:32.266850026Z"
+                },
+                "w3id:proofPurpose": "assertionMethod",
+                "w3id:proofValue": "zTestProofValue",
+                "w3id:verificationMethod": {
+                    "@id": "did:pkh:eip155:1:0x0000000000000000000000000000000000000000"
+                }
+            },
+            "as:alsoKnownAs": {
+                "@id": "https://server1.example/users/alice"
+            },
+            "as:subject": {
+                "@id": "did:pkh:eip155:1:0x0000000000000000000000000000000000000000"
+            }
+        },
+        {
+            "@type": "http://jsonld.mitra.social#VerifiableIdentityStatement",
+            "w3id:proof": {
+                "@type": "w3id:DataIntegrityProof",
+                "dc:created": {
+                    "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                    "@value": "2026-03-31T17:26:57.650227665Z"
+                },
+                "w3id:cryptosuite": {
+                    "@type": "w3id:cryptosuiteString",
+                    "@value": "eddsa-jcs-2022"
+                },
+                "w3id:proofPurpose": "assertionMethod",
+                "w3id:proofValue": "zTestProofValue",
+                "w3id:verificationMethod": {
+                    "@id": "did:key:z6MkTestKey#z6MkrJ9F3pUkBV28cAQ1LNhUmMHakZsx3GLg2eYgyHDv9tnT"
+                }
+            },
+            "as:alsoKnownAs": {
+                "@id": "https://server1.example/users/alice"
+            },
+            "as:subject": {
+                "@id": "did:key:z6MkTestKey"
+            }
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/users/alice/proposals/example:00000000000000000000000000000000"
+            },
+            "as:mediaType": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+            "as:name": "Example text",
+            "as:rel": [
+                "payment",
+                "https://w3id.org/valueflows/ont/vf#Proposal"
+            ]
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "@alice:matrix.example",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "http://schema.org/PropertyValue",
+            "http://schema.org/value": "@alice:matrix2.example",
+            "as:name": "Example text"
+        }
+    ],
+    "as:followers": {
+        "@id": "https://server1.example/users/alice/followers"
+    },
+    "as:following": {
+        "@id": "https://server1.example/users/alice/following"
+    },
+    "as:generator": {
+        "@type": "as:Application",
+        "http://jsonld.mitra.social#implements": [
+            {
+                "as:href": {
+                    "@id": "https://datatracker.ietf.org/doc/html/rfc9421"
+                },
+                "as:name": "Example text"
+            },
+            {
+                "as:href": {
+                    "@id": "https://datatracker.ietf.org/doc/html/rfc9421#name-eddsa-using-curve-edwards25"
+                },
+                "as:name": "Example text"
+            }
+        ]
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:mediaType": "image/png",
+        "as:url": {
+            "@id": "https://server1.example/media/6a785bf7dd05f61c3590e8935aa49156a499ac30fd1e402f79e7e164adb36e2c.png"
+        }
+    },
+    "as:manuallyApprovesFollowers": false,
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/users/alice/outbox"
+    },
+    "as:preferredUsername": "alice",
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2021-11-06T21:08:57.441927Z"
+    },
+    "as:summary": "<p>Example text</p>",
+    "as:updated": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-06-24T18:40:36.148051Z"
+    },
+    "as:url": {
+        "@id": "https://server1.example/users/alice"
+    }
+}

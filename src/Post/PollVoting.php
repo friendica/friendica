@@ -1,0 +1,150 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Post;
+
+use Friendica\Core\L10n;
+use Friendica\Database\DBA;
+use Friendica\Model\Contact;
+use Friendica\Model\Post;
+use Friendica\Model\Post\Question;
+use Friendica\Model\Post\QuestionOption;
+use Friendica\Post\Exception\InvalidVoteException;
+use Friendica\Post\Exception\PollNotFoundException;
+use Friendica\Post\Repository\PollVote;
+use Friendica\Util\DateTimeFormat;
+
+/**
+ * Voting on polls: votes of local users and votes that remote contacts send for local polls
+ */
+class PollVoting
+{
+	/** Type of the form security token of the vote form in the web view */
+	public const FORM_TOKEN = 'item_vote';
+
+	public function __construct(
+		private readonly PollVote $pollVotes,
+		private readonly PollScheduler $scheduler,
+		private readonly L10n $l10n,
+	) {}
+
+	/**
+	 * Store the votes of a local user
+	 *
+	 * Votes on a local poll are counted directly. Votes on a remote poll are delivered to its author in the background.
+	 *
+	 * @param int   $uriId   Id of the item-uri table entry of the question
+	 * @param int   $uid     Id of the voting user
+	 * @param array $choices Ids of the selected options, as sent by the client
+	 * @throws PollNotFoundException if the poll isn't visible to the user
+	 * @throws InvalidVoteException  if the votes aren't valid
+	 * @throws \Exception
+	 */
+	public function vote(int $uriId, int $uid, array $choices): void
+	{
+		$question = Post::selectFirstForUser($uid, ['question-id', 'question-multiple', 'question-end-time'], ['uri-id' => $uriId, 'uid' => [0, $uid]]);
+		$authorId = Contact::getPublicIdByUserId($uid);
+		if (empty($question['question-id']) || empty($authorId)) {
+			throw new PollNotFoundException();
+		}
+
+		if ($this->hasEnded($question['question-end-time'] ?? null)) {
+			throw new InvalidVoteException($this->l10n->t('The poll has already ended.'));
+		}
+
+		if (array_filter($choices, fn ($choice): bool => filter_var($choice, FILTER_VALIDATE_INT) === false)) {
+			throw new InvalidVoteException($this->l10n->t('Invalid choice.'));
+		}
+
+		$choices = array_values(array_unique(array_map(intval(...), $choices)));
+		if (empty($choices) || (!$question['question-multiple'] && count($choices) > 1)) {
+			throw new InvalidVoteException($this->l10n->t('Invalid number of choices.'));
+		}
+
+		if (array_diff($choices, array_column(QuestionOption::getByURIId($uriId), 'id'))) {
+			throw new InvalidVoteException($this->l10n->t('Invalid choice.'));
+		}
+
+		if (!$this->pollVotes->insertFirstVotes($uriId, $authorId, $choices)) {
+			throw new InvalidVoteException($this->l10n->t('You have already voted on this poll.'));
+		}
+
+		if (Post::exists(['uri-id' => $uriId, 'origin' => true])) {
+			$this->updateCounts($uriId);
+			$this->scheduler->scheduleUpdate($uriId);
+			return;
+		}
+
+		$this->scheduler->scheduleDelivery($uid, $uriId, $choices);
+
+		// The voter is notified when the poll ends
+		$this->scheduler->scheduleClosing($uriId, (string) ($question['question-end-time'] ?? ''));
+	}
+
+	/**
+	 * Store a vote that a contact sent for a local poll
+	 *
+	 * Votes of blocked contacts, votes on ended polls, unknown options and repeated votes on single choice polls are ignored.
+	 *
+	 * @param int    $uriId    Id of the item-uri table entry of the question
+	 * @param int    $authorId Public contact id (uid=0) of the voter
+	 * @param string $name     Name of the selected option
+	 * @return bool false if the vote has been ignored
+	 * @throws \Exception
+	 */
+	public function receive(int $uriId, int $authorId, string $name): bool
+	{
+		$question = Question::getByURIId($uriId, ['multiple', 'end-time']);
+		if (empty($question) || $this->hasEnded($question['end-time'])) {
+			return false;
+		}
+
+		$post = Post::selectFirst(['uid'], ['uri-id' => $uriId, 'origin' => true]);
+		if (empty($post) || Contact::isBlocked($authorId) || Contact\User::isBlocked($authorId, $post['uid'])) {
+			return false;
+		}
+
+		$choice = array_search($name, array_column(QuestionOption::getByURIId($uriId), 'name', 'id'), true);
+		if ($choice === false) {
+			return false;
+		}
+
+		// Each choice of a multiple choice vote arrives on its own, a single choice poll only accepts the first one
+		$stored = $question['multiple']
+			? $this->pollVotes->insert($uriId, (int) $choice, $authorId)
+			: $this->pollVotes->insertFirstVotes($uriId, $authorId, [(int) $choice]);
+		if (!$stored) {
+			return false;
+		}
+
+		$this->updateCounts($uriId);
+		$this->scheduler->scheduleUpdate($uriId);
+		return true;
+	}
+
+	/**
+	 * Update the vote counts of a local poll from the stored votes
+	 *
+	 * @throws \Exception
+	 */
+	private function updateCounts(int $uriId): void
+	{
+		$counts = $this->pollVotes->countVotesPerChoice($uriId);
+		foreach (QuestionOption::getByURIId($uriId) as $option) {
+			QuestionOption::update($uriId, (int) $option['id'], ['replies' => $counts[(int) $option['id']] ?? 0], false);
+		}
+
+		Question::update($uriId, ['voters' => $this->pollVotes->countVoters($uriId)], false);
+	}
+
+	private function hasEnded(?string $endTime): bool
+	{
+		return !empty($endTime) && ($endTime > DBA::NULL_DATETIME) && ($endTime < DateTimeFormat::utcNow());
+	}
+}

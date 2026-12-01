@@ -1,0 +1,10 @@
+<https://events.example/?p=42> <http://schema.org/location> _:c14n0 .
+<https://events.example/?p=42> <http://schema.org/name> "Meetup" .
+<https://events.example/?p=42> <http://schema.org/startTime> "2026-11-01T18:00:00Z" .
+<https://events.example/?p=42> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/Event> .
+<https://events.example/?p=42> <https://www.w3.org/ns/activitystreams#attributedTo> <https://events.example/author/alice/> .
+_:c14n0 <http://schema.org/address> _:c14n1 .
+_:c14n0 <http://schema.org/name> "Town hall" .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/Place> .
+_:c14n1 <http://schema.org/streetAddress> "Main street 1" .
+_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/PostalAddress> .

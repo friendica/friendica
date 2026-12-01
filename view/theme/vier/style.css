@@ -3698,3 +3698,8 @@ video {
 	color: #fff;
 	text-align: center;
 }
+
+/* Poll results */
+:root {
+	--poll-bar-color: rgba(51, 102, 204, 0.15);
+}

@@ -81,6 +81,8 @@ class Notification extends BaseFactory
 			$type = MstdnNotification::TYPE_LIKE;
 		} elseif ($Notification->type === Post\UserNotification::TYPE_SHARED) {
 			$type = MstdnNotification::TYPE_POST;
+		} elseif ($Notification->type === Post\UserNotification::TYPE_POLL) {
+			$type = MstdnNotification::TYPE_POLL;
 		} elseif (in_array($Notification->type, [
 			Post\UserNotification::TYPE_EXPLICIT_TAGGED,
 			Post\UserNotification::TYPE_IMPLICIT_TAGGED,

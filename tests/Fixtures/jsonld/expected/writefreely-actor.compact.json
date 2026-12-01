@@ -1,0 +1,40 @@
+{
+    "@id": "https://server1.example/api/collections/alice",
+    "@type": "as:Person",
+    "ldp:inbox": {
+        "@id": "https://server1.example/api/collections/alice/inbox"
+    },
+    "w3id:publicKey": {
+        "@id": "https://server1.example/api/collections/alice#main-key",
+        "w3id:owner": {
+            "@id": "https://server1.example/api/collections/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "https://webmonetization.org/ns#monetization": {
+        "@id": "$ilp.example/alice"
+    },
+    "as:endpoints": [],
+    "as:followers": {
+        "@id": "https://server1.example/api/collections/alice/followers"
+    },
+    "as:following": {
+        "@id": "https://server1.example/api/collections/alice/following"
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:mediaType": "image/png",
+        "as:url": {
+            "@id": "https://server2.example/img/avatars/m.png"
+        }
+    },
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/api/collections/alice/outbox"
+    },
+    "as:preferredUsername": "alice",
+    "as:summary": "Example text",
+    "as:url": {
+        "@id": "https://server1.example/alice/"
+    }
+}

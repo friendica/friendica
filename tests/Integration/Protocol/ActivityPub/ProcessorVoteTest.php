@@ -1,0 +1,328 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Protocol\ActivityPub;
+
+use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Model\Item;
+use Friendica\Model\ItemURI;
+use Friendica\Factory\Api\Mastodon\Notification as MstdnNotificationFactory;
+use Friendica\Model\Post;
+use Friendica\Model\Post\Question;
+use Friendica\Model\Post\QuestionOption;
+use Friendica\Model\Post\UserNotification;
+use Friendica\Object\Api\Mastodon\Notification as MstdnNotification;
+use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Protocol\ActivityPub\Transmitter;
+use Friendica\Protocol\Delivery;
+use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
+use Friendica\Util\Strings;
+use Friendica\Worker\UpdatePoll;
+
+class ProcessorVoteTest extends FixtureTestCase
+{
+	// Post 20001 of the fixture is a local post of user 1042
+	private const URI_ID = 20001;
+	private const URI    = 'https://friendica.local/objects/1';
+	private const UID    = 1042;
+
+	private function createQuestion(bool $multiple = false, string $endTime = ''): void
+	{
+		DBA::update('post', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
+		DBA::update('post-user', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
+		$editing = DI::pollEditing();
+		$editing->create(self::URI_ID, $editing->validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, false));
+		if ($endTime) {
+			Question::update(self::URI_ID, ['end-time' => $endTime]);
+		}
+	}
+
+	private function createContact(array $fields = []): string
+	{
+		$url = 'https://mastodon.example/users/' . uniqid();
+		DBA::insert('contact', array_merge(['uid' => 0, 'url' => $url, 'nurl' => Strings::normaliseLink($url), 'uri-id' => ItemURI::getIdByURI($url), 'network' => 'apub', 'blocked' => false], $fields));
+		return $url;
+	}
+
+	private function vote(string $actor, string $name, array $fields = []): array
+	{
+		return array_merge([
+			'id'          => $actor . '/votes/' . uniqid(),
+			'object_type' => 'as:Note',
+			'reply-to-id' => self::URI,
+			'name'        => $name,
+			'content'     => null,
+			'attachments' => [],
+			'author'      => $actor,
+			'actor'       => $actor,
+		], $fields);
+	}
+
+	private function replies(): array
+	{
+		return array_map(intval(...), array_column(QuestionOption::getByURIId(self::URI_ID), 'replies'));
+	}
+
+	private function voters(): int
+	{
+		return (int) Question::getByURIId(self::URI_ID)['voters'];
+	}
+
+	public function testVoteIsDetected(): void
+	{
+		$this->createQuestion();
+
+		self::assertTrue(Processor::isVote($this->vote($this->createContact(), 'Pizza')));
+	}
+
+	public static function dataNoVote(): array
+	{
+		return [
+			'reply with content'   => ['Pizza', ['content' => '<p>I like Pizza</p>']],
+			'reply with media'     => ['Pizza', ['attachments' => [['url' => 'https://mastodon.example/image.png']]]],
+			'unknown option'       => ['Burger', []],
+			'option in other case' => ['pizza', []],
+			'forged author'        => ['Pizza', ['author' => 'https://mastodon.example/users/someone-else']],
+			'article'              => ['Pizza', ['object_type' => 'as:Article']],
+			'reply to other post'  => ['Pizza', ['reply-to-id' => '2']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataNoVote')]
+	public function testRegularRepliesAreNoVotes(string $name, array $fields): void
+	{
+		$this->createQuestion();
+
+		self::assertFalse(Processor::isVote($this->vote($this->createContact(), $name, $fields)));
+	}
+
+	public function testRepliesToPostsWithoutQuestionAreNoVotes(): void
+	{
+		self::assertFalse(Processor::isVote($this->vote($this->createContact(), 'Pizza')));
+	}
+
+	public function testVoteIsCounted(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
+
+		self::assertSame([0, 2, 1], $this->replies());
+		self::assertSame(3, $this->voters());
+	}
+
+	public function testSecondVoteOnSingleChoiceIsIgnored(): void
+	{
+		$this->createQuestion();
+		$actor = $this->createContact();
+
+		Processor::storeVote($this->vote($actor, 'Pizza'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+
+		self::assertSame([0, 1, 0], $this->replies());
+	}
+
+	public function testSeveralVotesOnMultipleChoiceAreCounted(): void
+	{
+		$this->createQuestion(true);
+		$actor = $this->createContact();
+
+		Processor::storeVote($this->vote($actor, 'Pizza'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+		Processor::storeVote($this->vote($actor, 'Sushi'));
+
+		self::assertSame([0, 1, 1], $this->replies());
+		self::assertSame(1, $this->voters());
+	}
+
+	public function testVoteAfterTheEndIsIgnored(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
+	}
+
+	public function testVoteOfBlockedContactIsIgnored(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(['blocked' => true]), 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
+	}
+
+	public function testLocalVoteOnLocalQuestionIsCountedDirectly(): void
+	{
+		$this->createQuestion();
+		$queued = DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]);
+
+		DI::pollVoting()->vote(self::URI_ID, self::UID, [2]);
+
+		self::assertSame([0, 0, 1], $this->replies());
+		self::assertSame($queued, DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]));
+	}
+
+	public function testCreateActivityWithVoteIsRoutedAsVote(): void
+	{
+		$this->createQuestion();
+		$vote = $this->vote($this->createContact(), 'Pizza');
+
+		self::assertTrue(Receiver::routeActivities($vote, 'as:Create', true));
+
+		self::assertSame([0, 1, 0], $this->replies());
+		self::assertFalse(Post::exists(['uri' => $vote['id']]));
+	}
+
+	private function queued(string $command, array $parameters): array
+	{
+		return DBA::selectToArray('workerqueue', ['next_try'], ['command' => $command, 'parameter' => json_encode($parameters), 'done' => false]);
+	}
+
+	public function testCreatingAQuestionSchedulesTheClosing(): void
+	{
+		$this->createQuestion();
+
+		$endTime = Question::getByURIId(self::URI_ID)['end-time'];
+		$jobs    = $this->queued('UpdatePoll', [self::URI_ID, $endTime]);
+		self::assertCount(1, $jobs);
+		self::assertSame($endTime, $jobs[0]['next_try']);
+	}
+
+	public function testVotesScheduleOneUpdate(): void
+	{
+		$this->createQuestion();
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
+		DI::pollVoting()->vote(self::URI_ID, self::UID, [0]);
+
+		self::assertCount(1, $this->queued('UpdatePoll', [self::URI_ID]));
+	}
+
+	public function testUpdatePollQueuesTheDelivery(): void
+	{
+		$this->createQuestion();
+
+		UpdatePoll::execute(self::URI_ID);
+
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+	}
+
+	private function typeOfItem(): string
+	{
+		$item   = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]);
+		$method = new \ReflectionMethod(Transmitter::class, 'getTypeOfItem');
+		return $method->invoke(null, $item);
+	}
+
+	public function testQuestionIsCreatedUntilItGetsVotes(): void
+	{
+		DBA::update('post-user', ['created' => '2026-01-01 00:00:00', 'edited' => '2026-01-01 00:00:00'], ['uri-id' => self::URI_ID]);
+		$this->createQuestion();
+
+		self::assertSame('Create', $this->typeOfItem());
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		self::assertSame('Update', $this->typeOfItem());
+	}
+
+	public function testEndedQuestionIsUpdated(): void
+	{
+		DBA::update('post-user', ['created' => '2026-01-01 00:00:00', 'edited' => '2026-01-01 00:00:00'], ['uri-id' => self::URI_ID]);
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		self::assertSame('Update', $this->typeOfItem());
+	}
+
+	/**
+	 * Run the closing job of the poll at its current end time
+	 */
+	private function closePoll(): void
+	{
+		UpdatePoll::execute(self::URI_ID, Question::getByURIId(self::URI_ID)['end-time']);
+	}
+
+	private function pollNotifications(): array
+	{
+		return DBA::selectToArray('notification', [], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
+	}
+
+	public function testEndedQuestionNotifiesTheAuthor(): void
+	{
+		$this->createQuestion();
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now - 1 minute')]);
+
+		$this->closePoll();
+
+		$notifications = $this->pollNotifications();
+		self::assertCount(1, $notifications);
+		self::assertSame(self::UID, (int) $notifications[0]['uid']);
+		self::assertSame((int) Post::selectFirst(['author-id'], ['uri-id' => self::URI_ID])['author-id'], (int) $notifications[0]['actor-id']);
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+	}
+
+	public function testEndedQuestionNotifiesOnlyOnce(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		$this->closePoll();
+		$this->closePoll();
+
+		self::assertCount(1, $this->pollNotifications());
+	}
+
+	public function testClosingJobOfAChangedEndTimeDoesNotNotify(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		UpdatePoll::execute(self::URI_ID, DateTimeFormat::utc('now - 1 hour'));
+
+		self::assertCount(0, $this->pollNotifications());
+	}
+
+	public function testOpenQuestionDoesNotNotify(): void
+	{
+		$this->createQuestion();
+
+		$this->closePoll();
+
+		self::assertCount(0, $this->pollNotifications());
+	}
+
+	public function testPollNotificationHasTheMastodonPollType(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		$this->closePoll();
+
+		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
+		self::assertSame(MstdnNotification::TYPE_POLL, MstdnNotificationFactory::getType($notification));
+	}
+
+	public function testPollNotificationTellsTheAuthorTheirPollEnded(): void
+	{
+		$this->createQuestion(false, DateTimeFormat::utc('now - 1 minute'));
+
+		$this->closePoll();
+
+		$notification = DI::notificationFactory()->createFromTableRow($this->pollNotifications()[0]);
+		$message      = DI::notificationFactory()->getMessageFromNotification($notification);
+		self::assertStringStartsWith('Your poll ', $message['plain']);
+		self::assertStringEndsWith(' has ended', $message['plain']);
+	}
+}

@@ -105,6 +105,7 @@ class ActivityPub
 			'emojiReactions'            => ['@id' => 'http://fedibird.com/ns#emojiReactions', '@type' => '@id'],
 			'discoverable'              => 'toot:discoverable',
 			'indexable'                 => 'toot:indexable',
+			'votersCount'               => 'toot:votersCount',
 			'PropertyValue'             => 'schema:PropertyValue',
 			'value'                     => 'schema:value',
 		],
@@ -114,6 +115,9 @@ class ActivityPub
 	public const ARTICLE_DEFAULT     = 0;
 	public const ARTICLE_USE_SUMMARY = 1;
 	public const ARTICLE_EMBED_TITLE = 2;
+
+	/** Maximum number of pages that are followed when fetching an outbox */
+	public const MAX_OUTBOX_PAGES = 20;
 
 	/**
 	 * Checks if the web request is done for the AP protocol
@@ -220,6 +224,8 @@ class ActivityPub
 	/**
 	 * Fetches activities from the outbox of a given profile and processes it
 	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
+	 *
 	 * @param string  $url
 	 * @param integer $uid User ID
 	 * @param integer $max Maximum number of activities to fetch (0 = all)
@@ -229,6 +235,29 @@ class ActivityPub
 	 */
 	public static function fetchOutbox(string $url, int $uid, int $max = 0, bool $latest = false)
 	{
+		self::fetchOutboxPage($url, $uid, $max, 1, $latest);
+	}
+
+	/**
+	 * Fetches a single outbox page and follows the "first" link up to a maximum number of pages
+	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
+	 *
+	 * @param string  $url
+	 * @param integer $uid  User ID
+	 * @param integer $max  Maximum number of activities to fetch (0 = all)
+	 * @param integer $page Number of the page that is fetched
+	 * @param boolean $latest Fetch the latest activities from the last page of outboxes that are sorted ascending (like NodeBB)
+	 * @return void
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	private static function fetchOutboxPage(string $url, int $uid, int $max, int $page, bool $latest = false): void
+	{
+		if ($page > self::MAX_OUTBOX_PAGES) {
+			DI::logger()->info('Reached maximum number of outbox pages', ['url' => $url, 'uid' => $uid, 'pages' => self::MAX_OUTBOX_PAGES]);
+			return;
+		}
+
 		$data = HTTPSignature::fetch($url, $uid);
 		if (empty($data)) {
 			return;
@@ -246,8 +275,8 @@ class ActivityPub
 			$items = $data['orderedItems'];
 		} elseif (!empty($data['first']['orderedItems'])) {
 			$items = $data['first']['orderedItems'];
-		} elseif (!empty($data['first'])) {
-			self::fetchOutbox($data['first'], $uid, $max);
+		} elseif (!empty($data['first']) && is_string($data['first'])) {
+			self::fetchOutboxPage($data['first'], $uid, $max, $page + 1);
 			return;
 		} else {
 			$items = [];

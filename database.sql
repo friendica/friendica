@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1607
+-- DB_UPDATE_VERSION 1609
 -- ------------------------------------------
 
 
@@ -996,6 +996,7 @@ CREATE TABLE IF NOT EXISTS `mailacct` (
 	`server` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`port` smallint unsigned NOT NULL DEFAULT 0 COMMENT '',
 	`ssltype` varchar(16) NOT NULL DEFAULT '' COMMENT '',
+	`novalidate_cert` boolean NOT NULL DEFAULT '0' COMMENT 'Don\'t verify the server certificate',
 	`mailbox` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`user` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`pass` text COMMENT '',
@@ -1617,6 +1618,7 @@ CREATE TABLE IF NOT EXISTS `post-question` (
 	`multiple` boolean NOT NULL DEFAULT '0' COMMENT 'Multiple choice',
 	`voters` int unsigned COMMENT 'Number of voters for this question',
 	`end-time` datetime DEFAULT '0001-01-01 00:00:00' COMMENT 'Question end time',
+	`hide-totals` boolean NOT NULL DEFAULT '0' COMMENT 'Hide the vote counts until the question has ended',
 	 PRIMARY KEY(`id`),
 	 UNIQUE INDEX `uri-id` (`uri-id`),
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
@@ -1633,6 +1635,20 @@ CREATE TABLE IF NOT EXISTS `post-question-option` (
 	 PRIMARY KEY(`uri-id`,`id`),
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Question option';
+
+--
+-- TABLE post-question-vote
+--
+CREATE TABLE IF NOT EXISTS `post-question-vote` (
+	`uri-id` int unsigned NOT NULL COMMENT 'Id of the item-uri table entry that contains the question uri',
+	`id` int unsigned NOT NULL COMMENT 'Id of the question option',
+	`author-id` int unsigned NOT NULL COMMENT 'Link to the contact table with uid=0 of the voter',
+	`created` datetime NOT NULL DEFAULT '0001-01-01 00:00:00' COMMENT 'Creation date',
+	 PRIMARY KEY(`uri-id`,`id`,`author-id`),
+	 INDEX `author-id` (`author-id`),
+	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`author-id`) REFERENCES `contact` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Votes on question options by local users and remote contacts';
 
 --
 -- TABLE post-searchindex
@@ -3712,7 +3728,7 @@ CREATE VIEW `network-thread-view` AS SELECT
 			AND (NOT `contact`.`readonly` AND NOT `contact`.`blocked` AND NOT `contact`.`pending`)
 			AND (`post-thread-user`.`hidden` IS NULL OR NOT `post-thread-user`.`hidden`)
 			AND NOT `authorcontact`.`blocked` AND NOT `ownercontact`.`blocked`
-			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR `is-blocked` OR `channel-only`))
+			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR (`is-blocked` AND NOT `post-thread-user`.`mention`) OR `channel-only`))
 			AND NOT EXISTS(SELECT `gsid` FROM `user-gserver` WHERE `uid` = `post-thread-user`.`uid` AND `gsid` IN (`authorcontact`.`gsid`, `ownercontact`.`gsid`) AND `ignored`);
 
 --
@@ -3745,7 +3761,7 @@ CREATE VIEW `network-thread-circle-view` AS SELECT
 			AND (NOT `contact`.`readonly` AND NOT `contact`.`blocked` AND NOT `contact`.`pending`)
 			AND (`post-thread-user`.`hidden` IS NULL OR NOT `post-thread-user`.`hidden`)
 			AND NOT `authorcontact`.`blocked` AND NOT `ownercontact`.`blocked`
-			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR `is-blocked`))
+			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR (`is-blocked` AND NOT `post-thread-user`.`mention`)))
 			AND NOT EXISTS(SELECT `gsid` FROM `user-gserver` WHERE `uid` = `post-thread-user`.`uid` AND `gsid` IN (`authorcontact`.`gsid`, `ownercontact`.`gsid`) AND `ignored`);
 
 --

@@ -775,6 +775,11 @@ class Item
 			unset($item['attachments']);
 		}
 
+		if (isset($item['question'])) {
+			DI::pollEditing()->create($item['uri-id'], $item['question']);
+			unset($item['question']);
+		}
+
 		if (empty($item['quote-uri-id'])) {
 			$quote_id = DI::postFetcher()->getQuoteUriId($item['body']);
 			if (!empty($quote_id)) {
@@ -3086,7 +3091,7 @@ class Item
 		$s = self::addLinkAttachment($item['uri-id'], $itemSplitAttachments, $body, $s, false, $shared_links, $uid, $item);
 		$s = self::addNonVisualAttachments($itemSplitAttachments['additional'], $item, $s, $uid);
 		$s = self::addHiddenAttachments($itemSplitAttachments['hidden'], $item, $s);
-		$s = self::addQuestions($item, $s);
+		$s = self::addQuestions($item, $s, $uid);
 
 		// Map.
 		if (str_contains($s, '<div class="map">') && !empty($item['coord'])) {
@@ -3655,43 +3660,10 @@ class Item
 		return $media . $content;
 	}
 
-	private static function addQuestions(array $item, string $content): string
+	private static function addQuestions(array $item, string $content, int $uid): string
 	{
 		DI::profiler()->startRecording('rendering');
-		if (!empty($item['question-id'])) {
-			$question = [
-				'id'       => $item['question-id'],
-				'multiple' => $item['question-multiple'],
-				'voters'   => $item['question-voters'],
-				'endtime'  => $item['question-end-time'],
-			];
-
-			$options = Post\QuestionOption::getByURIId($item['uri-id']);
-			foreach ($options as $key => $option) {
-				if ($question['voters'] > 0) {
-					$percent               = $option['replies'] / $question['voters'] * 100;
-					$options[$key]['vote'] = DI::l10n()->tt('%2$s (%3$d%%, %1$d vote)', '%2$s (%3$d%%, %1$d votes)', $option['replies'] ?? 0, $option['name'], round($percent, 1));
-				} else {
-					$options[$key]['vote'] = DI::l10n()->tt('%2$s (%1$d vote)', '%2$s (%1$d votes)', $option['replies'] ?? 0, $option['name']);
-				}
-			}
-
-			if (!empty($question['voters']) && !empty($question['endtime'])) {
-				$summary = DI::l10n()->tt('%d voter. Poll end: %s', '%d voters. Poll end: %s', $question['voters'] ?? 0, DI::l10n()->relativeDateTime($question['endtime']));
-			} elseif (!empty($question['voters'])) {
-				$summary = DI::l10n()->tt('%d voter.', '%d voters.', $question['voters'] ?? 0);
-			} elseif (!empty($question['endtime'])) {
-				$summary = DI::l10n()->t('Poll end: %s', DI::l10n()->relativeDateTime($question['endtime']));
-			} else {
-				$summary = '';
-			}
-
-			$content .= Renderer::replaceMacros(Renderer::getMarkupTemplate('content/question.tpl'), [
-				'$question' => $question,
-				'$options'  => $options,
-				'$summary'  => $summary,
-			]);
-		}
+		$content .= DI::pollRenderer()->render($item, $uid);
 		DI::profiler()->stopRecording();
 		return $content;
 	}

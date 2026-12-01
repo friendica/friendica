@@ -1,0 +1,12 @@
+{
+    "@id": "https://blog.example/api/collections/alice",
+    "@type": "as:Person",
+    "ldp:inbox": {
+        "@id": "https://blog.example/api/collections/alice/inbox"
+    },
+    "as:name": "Alice's blog",
+    "as:outbox": {
+        "@id": "https://blog.example/api/collections/alice/outbox"
+    },
+    "as:preferredUsername": "alice"
+}

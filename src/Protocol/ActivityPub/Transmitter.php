@@ -1294,6 +1294,28 @@ class Transmitter
 	}
 
 	/**
+	 * Check if the item is a local poll that has got votes or that has ended.
+	 * Their vote counts are transmitted as an update without changing the post.
+	 *
+	 * @param array $item
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function isUpdatedQuestion(array $item): bool
+	{
+		if (empty($item['origin']) || (($item['post-type'] ?? 0) != Item::PT_POLL)) {
+			return false;
+		}
+
+		$question = Post\Question::getByURIId($item['uri-id'], ['voters', 'end-time']);
+		if (empty($question)) {
+			return false;
+		}
+
+		return ($question['voters'] > 0) || (($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow()));
+	}
+
+	/**
 	 * Returns the activity type of a given item
 	 *
 	 * @param array $item Item array
@@ -1314,7 +1336,7 @@ class Transmitter
 		if ($reshared) {
 			$type = 'Announce';
 		} elseif ($item['verb'] == Activity::POST) {
-			if ($item['created'] == $item['edited']) {
+			if (($item['created'] == $item['edited']) && !self::isUpdatedQuestion($item)) {
 				$type = 'Create';
 			} else {
 				$type = 'Update';
@@ -1771,6 +1793,47 @@ class Transmitter
 	}
 
 	/**
+	 * Creates the question specific fields of a poll
+	 *
+	 * @param integer $uri_id
+	 * @return array
+	 * @throws \Exception
+	 */
+	private static function createQuestion(int $uri_id): array
+	{
+		$question = Post\Question::getByURIId($uri_id);
+		if (empty($question)) {
+			return [];
+		}
+
+		$closed = ($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow());
+		$hidden = $question['hide-totals'] && !$closed;
+
+		$options = [];
+		foreach (Post\QuestionOption::getByURIId($uri_id) as $option) {
+			$options[] = [
+				'type'    => 'Note',
+				'name'    => $option['name'],
+				'replies' => ['type' => 'Collection', 'totalItems' => $hidden ? 0 : (int) $option['replies']],
+			];
+		}
+
+		$data = [
+			($question['multiple'] ? 'anyOf' : 'oneOf') => $options,
+			'votersCount'                               => $hidden ? 0 : (int) $question['voters'],
+		];
+
+		if ($question['end-time'] > DBA::NULL_DATETIME) {
+			$data['endTime'] = DateTimeFormat::utc($question['end-time'] . '+00:00', DateTimeFormat::ATOM);
+			if ($closed) {
+				$data['closed'] = $data['endTime'];
+			}
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Creates a note/article object array
 	 *
 	 * @param array $item
@@ -1835,6 +1898,10 @@ class Transmitter
 			$type = 'Note';
 		}
 
+		if (($type != 'Event') && (($item['post-type'] ?? 0) == Item::PT_POLL) && Post\Question::getByURIId($item['uri-id'], ['id'])) {
+			$type = 'Question';
+		}
+
 		if ($item['deleted']) {
 			$type = 'Tombstone';
 		}
@@ -1892,7 +1959,7 @@ class Transmitter
 
 		$body   = $item['body'];
 		$emojis = [];
-		if ($type == 'Note') {
+		if (in_array($type, ['Note', 'Question'])) {
 			$body = $item['raw-body'] ?? self::removePictures($body);
 		}
 		$body = self::addEmojiTags($emojis, $body);
@@ -1934,6 +2001,10 @@ class Transmitter
 			}
 
 			$data['content'] = BBCode::convertForUriId($item['uri-id'], $body, BBCode::ACTIVITYPUB);
+
+			if ($type == 'Question') {
+				$data = array_merge($data, self::createQuestion($item['uri-id']));
+			}
 		}
 
 		// The regular "content" field does contain a minimized HTML. This is done since systems like
@@ -2325,6 +2396,67 @@ class Transmitter
 		];
 
 		DI::logger()->info('Sending activity ' . $activity . ' to ' . $target . ' for user ' . $uid);
+
+		$signed = LDSignature::sign($data, $owner);
+		return HTTPSignature::transmit($signed, $profile['inbox'], $owner);
+	}
+
+	/**
+	 * Creates a vote for a question option. Votes are notes without content that contain the name of the option.
+	 *
+	 * @param string $pollUri     The poll's own ActivityPub uri
+	 * @param string $pollAuthor  The poll author's actor url
+	 * @param string $optionName  The exact text of the chosen option
+	 * @param string $voterActor  The voting user's actor url
+	 * @return array
+	 */
+	public static function createQuestionVote(string $pollUri, string $pollAuthor, string $optionName, string $voterActor): array
+	{
+		return [
+			'@context' => ActivityPub::CONTEXT,
+			'id'       => DI::baseUrl() . '/activity/' . System::createGUID(),
+			'type'     => 'Create',
+			'actor'    => $voterActor,
+			'to'       => [$pollAuthor],
+			'object'   => [
+				'id'           => DI::baseUrl() . '/activity/' . System::createGUID(),
+				'type'         => 'Note',
+				'attributedTo' => $voterActor,
+				'to'           => [$pollAuthor],
+				'inReplyTo'    => $pollUri,
+				'name'         => $optionName,
+			],
+			'instrument' => self::getService(),
+		];
+	}
+
+	/**
+	 * Transmits a vote for a poll option to the poll's author.
+	 *
+	 * @param string  $pollUri    The poll's own ActivityPub uri
+	 * @param string  $pollAuthor The poll author's actor url
+	 * @param string  $optionName The exact text of the chosen option
+	 * @param integer $uid        The voting user's id
+	 * @return bool
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	public static function sendQuestionVote(string $pollUri, string $pollAuthor, string $optionName, int $uid): bool
+	{
+		$profile = APContact::getByURL($pollAuthor);
+		if (empty($profile['inbox'])) {
+			DI::logger()->warning('No inbox found for poll author', ['author' => $pollAuthor]);
+			return false;
+		}
+
+		$owner = User::getOwnerDataById($uid);
+		if (empty($owner)) {
+			DI::logger()->warning('No user found for actor, aborting', ['uid' => $uid]);
+			return false;
+		}
+
+		$data = self::createQuestionVote($pollUri, $profile['url'], $optionName, $owner['url']);
+
+		DI::logger()->info('Sending poll vote', ['option' => $optionName, 'poll' => $pollUri, 'uid' => $uid]);
 
 		$signed = LDSignature::sign($data, $owner);
 		return HTTPSignature::transmit($signed, $profile['inbox'], $owner);

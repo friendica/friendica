@@ -512,6 +512,8 @@ deptrac:
       - Friendica\DI
     Friendica\Module\Api\Mastodon\Polls:
       - Friendica\DI
+    Friendica\Module\Api\Mastodon\Polls\Votes:
+      - Friendica\DI
     Friendica\Module\Api\Mastodon\Preferences:
       - Friendica\DI
     Friendica\Module\Api\Mastodon\Proofs:
@@ -961,8 +963,6 @@ deptrac:
       - Friendica\DI
     Friendica\Security\BasicAuth:
       - Friendica\DI
-    Friendica\Security\ExAuth:
-      - Friendica\DI
     Friendica\Security\LegacyFormSecurityToken:
       - Friendica\DI
     Friendica\Security\OAuth:
@@ -1126,6 +1126,8 @@ deptrac:
     Friendica\Worker\RemoveUser:
       - Friendica\DI
     Friendica\Worker\SearchDirectory:
+      - Friendica\DI
+    Friendica\Worker\SendPollVote:
       - Friendica\DI
     Friendica\Worker\SetSeen:
       - Friendica\DI

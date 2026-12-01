@@ -1,0 +1,1015 @@
+{
+    "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6",
+    "@type": "as:Video",
+    "sc:category": {
+        "sc:identifier": "15",
+        "as:name": "Example text"
+    },
+    "sc:datePublished": "2026-06-24T22:00:00.000Z",
+    "sc:embedUrl": "https://server1.example/videos/embed/e6TjfMBXc5jAsLs1co4zHh",
+    "sc:eventSchedule": [],
+    "sc:hasParts": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/chapters",
+    "sc:inLanguage": {
+        "sc:identifier": "fr",
+        "as:name": "Example text"
+    },
+    "sc:isLiveBroadcast": false,
+    "sc:license": {
+        "sc:identifier": "2",
+        "as:name": "Example text"
+    },
+    "sc:subtitleLanguage": {
+        "sc:identifier": "fr",
+        "pt:automaticallyGenerated": true,
+        "as:name": "Example text",
+        "as:url": [
+            {
+                "@type": "as:Link",
+                "as:href": {
+                    "@id": "https://server1.example/lazy-static/video-captions/ad61dbdf-0d2a-48ce-abdf-5fc8bdb31fb0-fr.vtt"
+                },
+                "as:mediaType": "text/vtt"
+            },
+            {
+                "@type": "as:Link",
+                "as:href": {
+                    "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/ad61dbdf-0d2a-48ce-abdf-5fc8bdb31fb0-fr.m3u8"
+                },
+                "as:mediaType": "application/x-mpegURL"
+            }
+        ]
+    },
+    "pt:aspectRatio": {
+        "@type": "sc:Float",
+        "@value": 1.7778
+    },
+    "pt:commentsPolicy": {
+        "@type": "sc:Number",
+        "@value": 1
+    },
+    "pt:downloadEnabled": {
+        "@type": "sc:Boolean",
+        "@value": true
+    },
+    "pt:downloads": {
+        "@type": "sc:Number",
+        "@value": 240
+    },
+    "pt:playerSettings": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/player-settings",
+    "pt:state": {
+        "@type": "sc:Number",
+        "@value": 1
+    },
+    "pt:uuid": {
+        "@type": "sc:identifier",
+        "@value": "6a19252f-e799-404f-913f-1014c3a52fb6"
+    },
+    "pt:views": {
+        "@type": "sc:Number",
+        "@value": 203
+    },
+    "pt:waitTranscoding": {
+        "@type": "sc:Boolean",
+        "@value": false
+    },
+    "as:attributedTo": [
+        {
+            "@id": "https://server1.example/accounts/alice",
+            "@type": "as:Person"
+        },
+        {
+            "@id": "https://server1.example/video-channels/interviews",
+            "@type": "as:Group"
+        }
+    ],
+    "as:audience": {
+        "@id": "https://server1.example/video-channels/interviews"
+    },
+    "as:cc": {
+        "@id": "https://server1.example/accounts/alice/followers"
+    },
+    "as:comments": {
+        "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/comments"
+    },
+    "as:content": "Example text",
+    "as:dislikes": {
+        "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/dislikes"
+    },
+    "as:duration": {
+        "@type": "http://www.w3.org/2001/XMLSchema#duration",
+        "@value": "PT3361S"
+    },
+    "as:icon": [
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1080
+            },
+            "as:mediaType": "image/jpeg",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/thumbnails/23511893-0ed4-4bc3-a407-d110eaa86926.jpg"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1920
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1400
+            },
+            "as:mediaType": "image/jpeg",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/thumbnails/00b8c46c-b116-43b8-8aa1-a160796eedda.jpg"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1400
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 720
+            },
+            "as:mediaType": "image/jpeg",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/thumbnails/0a4dbef9-6455-4952-8af1-d4d7b0fdb031.jpg"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1280
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 480
+            },
+            "as:mediaType": "image/jpeg",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/thumbnails/a3e82bc2-90cc-4261-b0ef-fb2d1116cc39.jpg"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 850
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 157
+            },
+            "as:mediaType": "image/jpeg",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/thumbnails/8880a223-65da-4991-a58f-5fd2ae6e82ef.jpg"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 280
+            }
+        }
+    ],
+    "as:likes": {
+        "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/likes"
+    },
+    "as:mediaType": "text/markdown",
+    "as:name": "Example text",
+    "as:preview": {
+        "@type": "as:Image",
+        "as:rel": "storyboard",
+        "as:url": {
+            "pt:tileDuration": {
+                "@type": "sc:Number",
+                "@value": "PT28S"
+            },
+            "pt:tileHeight": {
+                "@type": "sc:Number",
+                "@value": 108
+            },
+            "pt:tileWidth": {
+                "@type": "sc:Number",
+                "@value": 192
+            },
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1188
+            },
+            "as:href": {
+                "@id": "https://server1.example/lazy-static/storyboards/25e5cdf9-a5ca-4373-b53c-dbb85f6f71fe.jpg"
+            },
+            "as:mediaType": "image/jpeg",
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 2112
+            }
+        }
+    },
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-06-27T15:16:38.488Z"
+    },
+    "as:sensitive": false,
+    "as:shares": {
+        "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6/announces"
+    },
+    "as:tag": [],
+    "as:to": [
+        {
+            "@id": "as:Public"
+        },
+        {
+            "@id": "https://server1.example/video-channels/interviews"
+        }
+    ],
+    "as:updated": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-10-04T13:06:42.007Z"
+    },
+    "as:url": [
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/w/e6TjfMBXc5jAsLs1co4zHh"
+            },
+            "as:mediaType": "text/html"
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/videos/watch/6a19252f-e799-404f-913f-1014c3a52fb6"
+            },
+            "as:mediaType": "text/html"
+        },
+        {
+            "@type": "as:Link",
+            "pt:fps": {
+                "@type": "sc:Number",
+                "@value": 0
+            },
+            "pt:size": {
+                "@type": "sc:Number",
+                "@value": 46637205
+            },
+            "as:attachment": [
+                {
+                    "@type": "sc:PropertyValue",
+                    "sc:value": "Example text",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "sc:PropertyValue",
+                    "sc:value": "Example text",
+                    "as:name": "Example text"
+                }
+            ],
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            },
+            "as:href": {
+                "@id": "https://server1.example/static/web-videos/70d78e59-d3be-424a-ac67-13e78f3f3a88-0.mp4"
+            },
+            "as:mediaType": "video/mp4",
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        {
+            "@type": "as:Link",
+            "pt:fps": {
+                "@type": "sc:Number",
+                "@value": 0
+            },
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            },
+            "as:href": {
+                "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641116"
+            },
+            "as:mediaType": "application/json",
+            "as:rel": [
+                "metadata",
+                "video/mp4"
+            ],
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        {
+            "@type": "as:Link",
+            "pt:fps": {
+                "@type": "sc:Number",
+                "@value": 0
+            },
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            },
+            "as:href": {
+                "@id": "https://server1.example/lazy-static/torrents/e350ed67-010a-4ca4-a0d3-29f058c1b71a-0.torrent"
+            },
+            "as:mediaType": "application/x-bittorrent",
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        {
+            "@type": "as:Link",
+            "pt:fps": {
+                "@type": "sc:Number",
+                "@value": 0
+            },
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            },
+            "as:href": {
+                "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fe350ed67-010a-4ca4-a0d3-29f058c1b71a-0.torrent&xt=urn:btih:08eb4b58cb188096b9283e2a61e9d1a4fb568d8e&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fweb-videos%2F70d78e59-d3be-424a-ac67-13e78f3f3a88-0.mp4"
+            },
+            "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d3044d30-be6f-4b4a-a9ac-2815eb6a46ea-master.m3u8"
+            },
+            "as:mediaType": "application/x-mpegURL",
+            "as:tag": [
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "pt:Infohash",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "as:Link",
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/19720aa0-d6f9-40a5-980e-6bf56157734b-segments-sha256.json"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:name": "Example text"
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 1056906000
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1080
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/2f3620d2-ccd9-4e38-af0d-0d677636c5ac-1080-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1920
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1080
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641115"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1920
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1080
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/8dc92fca-418b-4e51-a83e-e4d8bf5d7d64-1080-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1920
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1080
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F8dc92fca-418b-4e51-a83e-e4d8bf5d7d64-1080-hls.torrent&xt=urn:btih:934f8b39b272f5323bf851bc75cc78fc2703d3bb&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F2f3620d2-ccd9-4e38-af0d-0d677636c5ac-1080-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1920
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 595014015
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 720
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/9292241e-6fc2-4119-892a-8c969ad8cadc-720-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1280
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 720
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641121"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1280
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 720
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/ae1b5c4d-27c5-4e07-8c6b-61fa825ef9fa-720-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1280
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 720
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fae1b5c4d-27c5-4e07-8c6b-61fa825ef9fa-720-hls.torrent&xt=urn:btih:17f35fc378ec7597a4d740c6508500150e229a4f&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F9292241e-6fc2-4119-892a-8c969ad8cadc-720-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 1280
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 361397025
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 480
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/b42979ed-bd2c-4e27-a6b3-9dd5ef54240e-480-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 854
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 480
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641119"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 854
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 480
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/8351394d-671a-4ac2-a907-f09ab669e378-480-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 854
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 480
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F8351394d-671a-4ac2-a907-f09ab669e378-480-hls.torrent&xt=urn:btih:2dbda8f1e09bcd1d3552a8616dcf30b96baf27c0&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fb42979ed-bd2c-4e27-a6b3-9dd5ef54240e-480-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 854
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 263184412
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 360
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d422a734-672b-4b27-81e3-f392c117ae13-360-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 640
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 360
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641118"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 640
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 360
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/b839ecfb-b70e-4816-949f-782169b9c451-360-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 640
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 360
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Fb839ecfb-b70e-4816-949f-782169b9c451-360-hls.torrent&xt=urn:btih:5126def72de2e36add922750c6c8410c58565ccf&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fd422a734-672b-4b27-81e3-f392c117ae13-360-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 640
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 170226012
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 240
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/2f9bbc0e-c06d-4e8a-bb10-e62c71f29475-240-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 426
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 240
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641120"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 426
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 240
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/25c032d6-2964-434f-a67a-59b1e8024128-240-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 426
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 24
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 240
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2F25c032d6-2964-434f-a67a-59b1e8024128-240-hls.torrent&xt=urn:btih:a63690e23be5644644b0e2cb267c811c0ff751bc&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2F2f9bbc0e-c06d-4e8a-bb10-e62c71f29475-240-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 426
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 0
+                    },
+                    "pt:size": {
+                        "@type": "sc:Number",
+                        "@value": 55021664
+                    },
+                    "as:attachment": [
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        },
+                        {
+                            "@type": "sc:PropertyValue",
+                            "sc:value": "Example text",
+                            "as:name": "Example text"
+                        }
+                    ],
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/static/streaming-playlists/hls/6a19252f-e799-404f-913f-1014c3a52fb6/d91086b2-7f6f-433f-a8f0-f1e1ea5798bc-0-fragmented.mp4"
+                    },
+                    "as:mediaType": "video/mp4",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 0
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/api/v1/videos/6a19252f-e799-404f-913f-1014c3a52fb6/metadata/1641117"
+                    },
+                    "as:mediaType": "application/json",
+                    "as:rel": [
+                        "metadata",
+                        "video/mp4"
+                    ],
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 0
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    },
+                    "as:href": {
+                        "@id": "https://server1.example/lazy-static/torrents/f70531d7-20a5-4b6b-869b-8e5628c88f85-0-hls.torrent"
+                    },
+                    "as:mediaType": "application/x-bittorrent",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    }
+                },
+                {
+                    "@type": "as:Link",
+                    "pt:fps": {
+                        "@type": "sc:Number",
+                        "@value": 0
+                    },
+                    "as:height": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    },
+                    "as:href": {
+                        "@id": "magnet:?xs=https%3A%2F%2Fserver1.example%2Flazy-static%2Ftorrents%2Ff70531d7-20a5-4b6b-869b-8e5628c88f85-0-hls.torrent&xt=urn:btih:dfe1bdd544fe0db34b0806b0368be818d83fb351&dn=Ind%C3%A9pendance+num%C3%A9rique+%3A+peut-on+vraiment+se+passer+des+GAFAM+%3F&tr=https%3A%2F%2Fserver1.example%2Ftracker%2Fannounce&tr=wss%3A%2F%2Fserver1.example%3A443%2Ftracker%2Fsocket&ws=https%3A%2F%2Fserver1.example%2Fstatic%2Fstreaming-playlists%2Fhls%2F6a19252f-e799-404f-913f-1014c3a52fb6%2Fd91086b2-7f6f-433f-a8f0-f1e1ea5798bc-0-fragmented.mp4"
+                    },
+                    "as:mediaType": "application/x-bittorrent;x-scheme-handler/magnet",
+                    "as:width": {
+                        "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                        "@value": 0
+                    }
+                }
+            ]
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/tracker/announce"
+            },
+            "as:name": "Example text",
+            "as:rel": [
+                "tracker",
+                "http"
+            ]
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "wss://server1.example:443/tracker/socket"
+            },
+            "as:name": "Example text",
+            "as:rel": [
+                "tracker",
+                "websocket"
+            ]
+        }
+    ]
+}

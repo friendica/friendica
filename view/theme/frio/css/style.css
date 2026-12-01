@@ -24,6 +24,8 @@
 	--success-darker: color-mix(in oklab, var(--success), black 20%);
 	--info-darker: color-mix(in oklab, var(--info), black 20%);
 	--warning-darker: color-mix(in oklab, var(--warning), black 20%);
+	/* Follows the link colour of the scheme, so the poll results stay visible on dark schemes */
+	--poll-bar-color: color-mix(in srgb, $link_color 25%, transparent);
 }
 
 /* Helper classes that should no longer be needed once Bootstrap is updated to at least 4 */

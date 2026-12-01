@@ -207,24 +207,63 @@ class Processor
 		if (empty($activity['question'])) {
 			return;
 		}
-		$question = ['multiple' => $activity['question']['multiple']];
+		$options = array_map(fn (array $option): array => ['name' => $option['name'], 'replies' => (int) $option['replies']], $activity['question']['options']);
 
-		if (!empty($activity['question']['voters'])) {
-			$question['voters'] = $activity['question']['voters'];
-		}
-
-		if (!empty($activity['question']['end-time'])) {
-			$question['end-time'] = DateTimeFormat::utc($activity['question']['end-time']);
-		}
-
-		Post\Question::update($item['uri-id'], $question);
-
-		foreach ($activity['question']['options'] as $key => $option) {
-			$option = ['name' => $option['name'], 'replies' => $option['replies']];
-			Post\QuestionOption::update($item['uri-id'], $key, $option);
-		}
+		DI::pollEditing()->receive(
+			$item['uri-id'],
+			(bool) $activity['question']['multiple'],
+			isset($activity['question']['voters']) ? (int) $activity['question']['voters'] : null,
+			empty($activity['question']['end-time']) ? null : DateTimeFormat::utc($activity['question']['end-time']),
+			$options,
+		);
 
 		DI::logger()->debug('Storing incoming question', ['type' => $activity['type'], 'uri-id' => $item['uri-id'], 'question' => $activity['question']]);
+	}
+
+	/**
+	 * Check if the activity is a vote for a local question.
+	 * Votes are notes without content that reply to the question and contain the name of the selected option.
+	 *
+	 * @param array $activity
+	 * @return bool
+	 * @throws \Exception
+	 */
+	public static function isVote(array $activity): bool
+	{
+		if (($activity['object_type'] != 'as:Note') || empty($activity['name']) || ($activity['reply-to-id'] == $activity['id'])) {
+			return false;
+		}
+
+		if ((trim(strip_tags($activity['content'] ?? '')) !== '') || !empty($activity['attachments']) || ($activity['author'] != $activity['actor'])) {
+			return false;
+		}
+
+		$question = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true, 'post-type' => Item::PT_POLL]);
+		if (empty($question)) {
+			return false;
+		}
+
+		return in_array($activity['name'], array_column(Post\QuestionOption::getByURIId($question['uri-id']), 'name'), true);
+	}
+
+	/**
+	 * Store a vote for a local question
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function storeVote(array $activity): void
+	{
+		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
+		$author_id = Contact::getIdForURL($activity['author']);
+
+		if (!empty($question) && !empty($author_id) && DI::pollVoting()->receive($question['uri-id'], $author_id, $activity['name'])) {
+			DI::logger()->info('Vote stored', ['uri-id' => $question['uri-id'], 'author' => $activity['author']]);
+		} else {
+			DI::logger()->info('Vote rejected', ['question' => $activity['reply-to-id'], 'author' => $activity['author']]);
+		}
+
+		Queue::remove($activity);
 	}
 
 	/**
@@ -246,6 +285,13 @@ class Processor
 			}
 
 			self::postItem($activity, $item);
+			return;
+		}
+
+		// Local posts are only changed locally
+		if (DI::baseUrl()->isLocalUrl($item['uri'])) {
+			DI::logger()->notice('Update of a local post, skipping update', ['uri' => $activity['id'], 'actor' => $activity['actor'] ?? '']);
+			Queue::remove($activity);
 			return;
 		}
 
@@ -785,8 +831,10 @@ class Processor
 				continue;
 			}
 
-			if (($item['author-link'] != $activity['actor']) && !$item['origin']) {
-				DI::logger()->info('Not origin, not from the author, skipping update', ['id' => $item['id'], 'author' => $item['author-link'], 'actor' => $activity['actor']]);
+			// Local posts can also be tagged by contacts of the user
+			$tagger_is_contact = $item['origin'] && (Contact::isFollowerByURL($activity['actor'], $receiver, true) || Contact::isSharingByURL($activity['actor'], $receiver, true));
+			if (($item['author-link'] != $activity['actor']) && !$tagger_is_contact) {
+				DI::logger()->info('Not from the author or a contact, skipping update', ['id' => $item['id'], 'author' => $item['author-link'], 'actor' => $activity['actor']]);
 				continue;
 			}
 
@@ -865,10 +913,11 @@ class Processor
 			}
 		}
 
-		$parent = Post::selectFirst(['uri-id', 'author-id'], ['uri' => $activity['object_id']]);
+		$fields = ['uri-id', 'author-id', 'owner-id', 'owner-link', 'owner-contact-type'];
+		$parent = Post::selectFirst($fields, ['uri' => $activity['object_id']]);
 		if (empty($parent['uri-id'])) {
 			if (self::fetchMissingActivity($activity['object_id'], $activity, '', Receiver::COMPLETION_AUTO)) {
-				$parent = Post::selectFirst(['uri-id'], ['uri' => $activity['object_id']]);
+				$parent = Post::selectFirst($fields, ['uri' => $activity['object_id']]);
 			}
 		}
 
@@ -880,6 +929,29 @@ class Processor
 	}
 
 	/**
+	 * Checks if the actor may add or remove the post from a "featured" collection
+	 *
+	 * This is allowed for the author, the owner and - for groups - people on the system of the owner (group moderators).
+	 *
+	 * @param string $actor
+	 * @param array  $post
+	 */
+	private static function mayFeaturePost(string $actor, array $post): bool
+	{
+		if (in_array(Contact::getIdForURL($actor), [(int) $post['author-id'], (int) $post['owner-id']], true)) {
+			return true;
+		}
+
+		$actor_host = strtolower((string) parse_url($actor, PHP_URL_HOST));
+		if (((int) $post['owner-contact-type'] === Contact::TYPE_COMMUNITY) && ($actor_host !== '') && ($actor_host === strtolower((string) parse_url((string) $post['owner-link'], PHP_URL_HOST)))) {
+			return true;
+		}
+
+		DI::logger()->notice('Actor may not change the featured state of this post', ['actor' => $actor, 'uri-id' => $post['uri-id']]);
+		return false;
+	}
+
+	/**
 	 * Add a post to the "Featured" collection
 	 *
 	 * @param array $activity
@@ -887,7 +959,7 @@ class Processor
 	public static function addToFeaturedCollection(array $activity)
 	{
 		$post = self::getUriIdForFeaturedCollection($activity);
-		if (empty($post) || empty($post['author-id'])) {
+		if (empty($post) || empty($post['author-id']) || !self::mayFeaturePost($activity['actor'], $post)) {
 			Queue::remove($activity);
 			return;
 		}
@@ -906,7 +978,7 @@ class Processor
 	public static function removeFromFeaturedCollection(array $activity)
 	{
 		$post = self::getUriIdForFeaturedCollection($activity);
-		if (empty($post)) {
+		if (empty($post) || !self::mayFeaturePost($activity['actor'], $post)) {
 			Queue::remove($activity);
 			return;
 		}
@@ -2091,7 +2163,16 @@ class Processor
 		}
 
 		DI::logger()->notice('Refetch activity because of a host mismatch between requested and received id', ['url-host' => $url_host, 'id-host' => $id_host, 'url' => $url, 'id' => $id]);
-		return HTTPSignature::fetch($id);
+		$refetched = HTTPSignature::fetch($id);
+
+		// The refetched document has to belong to the system that delivered it
+		$refetched_id = (string) JsonLD::fetchElement(JsonLD::compact($refetched), '@id');
+		if (parse_url($refetched_id, PHP_URL_HOST) != $id_host) {
+			DI::logger()->notice('Refetched document belongs to a different host', ['url' => $url, 'id' => $id, 'refetched-id' => $refetched_id]);
+			return [];
+		}
+
+		return $refetched;
 	}
 
 	private static function isValidObject(array $object): bool
@@ -2690,6 +2771,12 @@ class Processor
 
 		$author_id = Contact::getIdForURL($activity['object_actor']);
 		if (empty($author_id)) {
+			return;
+		}
+
+		if (Contact::getIdForURL($activity['actor']) !== $author_id) {
+			DI::logger()->notice('Undo is not from the actor of the activity, skipping', ['uri' => $activity['object_id'], 'actor' => $activity['actor'], 'object-actor' => $activity['object_actor']]);
+			Queue::remove($activity);
 			return;
 		}
 

@@ -13,7 +13,9 @@ use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
 use Friendica\DI;
 use Friendica\Model\Item;
+use Friendica\Util\Network;
 use Friendica\Util\Strings;
+use GuzzleHttp\Psr7\Uri;
 use IMAP\Connection;
 
 /**
@@ -21,6 +23,10 @@ use IMAP\Connection;
  */
 class Email
 {
+	public const SSLTYPE_TLS   = 'tls';
+	public const SSLTYPE_SSL   = 'ssl';
+	public const SSLTYPE_NOTLS = 'notls';
+
 	/**
 	 * @param string $mailbox  The mailbox name
 	 * @param string $username The username
@@ -31,6 +37,10 @@ class Email
 	public static function connect(string $mailbox, string $username, string $password)
 	{
 		if (!function_exists('imap_open')) {
+			return false;
+		}
+
+		if (!self::isAllowedMailServer($mailbox)) {
 			return false;
 		}
 
@@ -93,17 +103,96 @@ class Email
 	}
 
 	/**
+	 * Checks whether the server of the mailbox name may be connected to
+	 *
+	 * Hosts that can't be resolved are rejected, since imap_open() resolves them on its own.
+	 *
+	 * @param string $mailbox The mailbox name
+	 * @return bool
+	 */
+	public static function isAllowedMailServer(string $mailbox): bool
+	{
+		try {
+			$uri = new Uri('imap://' . self::getMailboxHost($mailbox));
+		} catch (\InvalidArgumentException $exception) {
+			DI::logger()->notice('Invalid mail server', ['mailbox' => $mailbox, 'message' => $exception->getMessage()]);
+			return false;
+		}
+
+		if (($uri->getHost() === '') || (Network::getPinnedAddresses($uri) === [])) {
+			DI::logger()->notice('Mail server is not on the public internet', ['mailbox' => $mailbox]);
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Fetches the host from a mailbox name in the form "{host:port/flags}folder"
+	 *
+	 * @param string $mailbox The mailbox name
+	 * @return string The host, empty if none could be found
+	 */
+	public static function getMailboxHost(string $mailbox): string
+	{
+		if (!preg_match('/^\{(\[[^\]]*\]|[^}:\/]*)/', $mailbox, $matches)) {
+			return '';
+		}
+
+		return $matches[1];
+	}
+
+	/**
 	 * Returns mailbox name
+	 *
+	 * Unknown "ssltype" values fall back to TLS, an empty value keeps the c-client default.
+	 * The certificate is only left unchecked when the account explicitly asks for it.
 	 *
 	 * @param array   $mailacct mail account
 	 * @return string
 	 */
 	public static function constructMailboxName(array $mailacct): string
 	{
+		$ssltype = (string) ($mailacct['ssltype'] ?? '');
+		if ($ssltype !== '') {
+			$normalized = self::normalizeSslType($ssltype, true);
+			if ($normalized === null) {
+				DI::logger()->notice('Unknown ssltype, falling back to TLS', ['ssltype' => $ssltype, 'uid' => $mailacct['uid'] ?? null]);
+				$normalized = self::SSLTYPE_TLS;
+			}
+			$ssltype = $normalized;
+		}
+
 		$ret = '{' . $mailacct['server'] . ((intval($mailacct['port'])) ? ':' . $mailacct['port'] : '');
-		$ret .= (($mailacct['ssltype']) ?  '/' . $mailacct['ssltype'] . '/novalidate-cert' : '');
+		$ret .= $ssltype !== '' ? '/' . $ssltype : '';
+		if ($ssltype !== self::SSLTYPE_NOTLS && !empty($mailacct['novalidate_cert'])) {
+			$ret .= '/novalidate-cert';
+		}
 		$ret .= '}' . $mailacct['mailbox'];
 		return $ret;
+	}
+
+	/**
+	 * Returns the "ssltype" values a user may choose.
+	 *
+	 * @return string[]
+	 */
+	public static function getSslTypes(bool $allowInsecure): array
+	{
+		$types = [self::SSLTYPE_TLS, self::SSLTYPE_SSL];
+		if ($allowInsecure) {
+			$types[] = self::SSLTYPE_NOTLS;
+		}
+		return $types;
+	}
+
+	/**
+	 * Returns the normalized "ssltype" or null if the value isn't offered.
+	 */
+	public static function normalizeSslType(string $ssltype, bool $allowInsecure): ?string
+	{
+		$ssltype = strtolower(trim($ssltype));
+		return in_array($ssltype, self::getSslTypes($allowInsecure), true) ? $ssltype : null;
 	}
 
 	/**

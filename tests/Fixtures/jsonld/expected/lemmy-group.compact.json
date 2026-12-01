@@ -1,0 +1,58 @@
+{
+    "@id": "https://server1.example/c/alice",
+    "@type": "as:Group",
+    "toot:featured": {
+        "@id": "https://server1.example/c/alice/featured"
+    },
+    "http://schema.org/inLanguage": {
+        "http://schema.org/identifier": "en",
+        "as:name": "Example text"
+    },
+    "ldp:inbox": {
+        "@id": "https://server1.example/c/alice/inbox"
+    },
+    "lemmy:postingRestrictedToMods": false,
+    "w3id:publicKey": {
+        "@id": "https://server1.example/c/alice#main-key",
+        "w3id:owner": {
+            "@id": "https://server1.example/c/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "as:attributedTo": {
+        "@id": "https://server1.example/c/alice/moderators"
+    },
+    "as:endpoints": {
+        "as:sharedInbox": {
+            "@id": "https://server1.example/inbox"
+        }
+    },
+    "as:followers": {
+        "@id": "https://server1.example/c/alice/followers"
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:url": {
+            "@id": "https://server1.example/pictrs/image/1f910de9-62b5-43a9-8c93-94821c945577.png"
+        }
+    },
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/c/alice/outbox"
+    },
+    "as:preferredUsername": "alice",
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2020-03-16T13:55:00.695055Z"
+    },
+    "as:sensitive": false,
+    "as:source": {
+        "as:content": "Example text",
+        "as:mediaType": "text/markdown"
+    },
+    "as:summary": "<p>Example text</p>",
+    "as:updated": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2024-02-28T11:59:30.870949Z"
+    }
+}
