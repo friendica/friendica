@@ -40,7 +40,8 @@ class Firehose
 	) {}
 
 	/**
-	 * Connects to the firehose and reconnects with exponential back-off on failure.
+	 * Connects to the firehose and reconnects with exponential back-off.
+	 * The delay is only reset after data has been received.
 	 */
 	public function streamLoop(): void
 	{
@@ -48,43 +49,76 @@ class Firehose
 
 		/** @phpstan-ignore while.alwaysTrue */
 		while (true) {
-			try {
-				$body = $this->httpClient->get(
-					self::FIREHOSE_URL,
-					HttpClientAccept::STREAMING,
-					[
-						HttpClientOptions::REQUEST => HttpClientRequest::STREAMING,
-						HttpClientOptions::STREAM  => true,
-					],
-				)->getBodyStream();
-
-				// Reset retry delay on successful connection
+			if ($this->stream()) {
 				$retryDelay = 1;
-
-				$this->processStream($body);
-
-			} catch (\Throwable $e) {
-				$this->logger->info('Connection lost', ['code' => $e->getCode(), 'message' => $e->getMessage(), 'delay' => $retryDelay]);
-				sleep($retryDelay);
-				$retryDelay = min($retryDelay * 2, self::MAX_RETRY_DELAY);
 			}
+
+			$this->wait($retryDelay);
+			$retryDelay = min($retryDelay * 2, self::MAX_RETRY_DELAY);
 		}
+	}
+
+	/**
+	 * Reads the firehose until the connection ends.
+	 *
+	 * @return bool Whether data has been received
+	 */
+	private function stream(): bool
+	{
+		try {
+			$response = $this->httpClient->get(
+				self::FIREHOSE_URL,
+				HttpClientAccept::STREAMING,
+				[
+					HttpClientOptions::REQUEST => HttpClientRequest::STREAMING,
+					HttpClientOptions::STREAM  => true,
+				],
+			);
+
+			if (!$response->isSuccess()) {
+				$this->logger->warning('Unable to connect to the firehose.', ['code' => $response->getReturnCode(), 'error' => $response->getError()]);
+				return false;
+			}
+
+			return $this->processStream($response->getBodyStream());
+		} catch (\Throwable $e) {
+			$this->logger->warning('Firehose connection lost.', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
+			return false;
+		}
+	}
+
+	/**
+	 * Wrapper for sleep() for testing purposes
+	 */
+	protected function wait(int $seconds): void
+	{
+		sleep($seconds);
 	}
 
 	/**
 	 * Process the incoming stream from FediBuzz
 	 *
-	 * @param StreamInterface $body
-	 * @return void
+	 * @return bool Whether data has been received
 	 */
-	public function processStream(StreamInterface $body): void
+	public function processStream(StreamInterface $body): bool
 	{
 		$buffer       = '';
 		$currentEvent = null;
 		$currentData  = '';
+		$received     = false;
 
 		while (!$body->eof()) {
-			$buffer .= $body->read(8192);
+			try {
+				$chunk = $body->read(8192);
+			} catch (\RuntimeException $e) {
+				$this->logger->warning('Firehose connection lost.', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
+				return $received;
+			}
+
+			if ($chunk !== '') {
+				$received = true;
+			}
+			$buffer .= $chunk;
 
 			$lines  = explode("\n", $buffer);
 			$buffer = array_pop($lines);
@@ -94,6 +128,8 @@ class Firehose
 			}
 			flush();
 		}
+
+		return $received;
 	}
 
 	/**
