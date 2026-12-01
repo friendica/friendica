@@ -1329,7 +1329,7 @@ class Probe
 		$user = DBA::selectFirst('user', ['prvkey'], ['uid' => $uid]);
 
 		$condition = ["`uid` = ? AND `server` != ''", $uid];
-		$fields    = ['pass', 'user', 'server', 'port', 'ssltype', 'mailbox'];
+		$fields    = ['pass', 'user', 'server', 'port', 'ssltype', 'novalidate_cert', 'mailbox'];
 		$mailacct  = DBA::selectFirst('mailacct', $fields, $condition);
 
 		if (!DBA::isResult($user) || !DBA::isResult($mailacct)) {

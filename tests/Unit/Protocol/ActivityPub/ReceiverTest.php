@@ -13,6 +13,8 @@ use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Util\Profiler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 class ReceiverTest extends TestCase
 {
@@ -23,8 +25,9 @@ class ReceiverTest extends TestCase
 		// HTML::toPlaintext() records its runtime in the profiler
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
-			Profiler::class => $this->createStub(Profiler::class),
-			default         => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
+			Profiler::class        => $this->createStub(Profiler::class),
+			LoggerInterface::class => new NullLogger(),
+			default                => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
 		});
 
 		DI::init($dice, true);
@@ -208,5 +211,27 @@ class ReceiverTest extends TestCase
 		$method = new \ReflectionMethod(Receiver::class, 'isHostedBySigner');
 
 		self::assertSame($expected, $method->invoke(null, $objectId, $signer));
+	}
+
+	public static function dataCreator(): array
+	{
+		$mallory = 'https://attacker.example/users/mallory';
+		$alice   = 'https://friendica.local/profile/selfcontact';
+
+		return [
+			'actor-from-other-system'      => [['as:actor' => ['@id' => $alice], 'as:attributedTo' => ['@id' => $mallory]], $mallory, $mallory],
+			'additional-creator-elsewhere' => [['as:attributedTo' => [['@id' => $mallory], ['@id' => $alice]]], $mallory, $mallory],
+			'first-creator-elsewhere'      => [['as:attributedTo' => [['@id' => $alice], ['@id' => $mallory]]], $mallory, $mallory],
+			'only-creator-elsewhere'       => [['as:attributedTo' => ['@id' => $alice]], null, null],
+		];
+	}
+
+	#[DataProvider('dataCreator')]
+	public function testCreatorFromOtherSystemIsIgnored(array $fields, ?string $author, ?string $actor): void
+	{
+		$objectData = Receiver::getObjectDataFromActivity(['@id' => 'https://attacker.example/notes/1', '@type' => 'as:Note'] + $fields);
+
+		self::assertSame($author, $objectData['author']);
+		self::assertSame($actor, $objectData['actor']);
 	}
 }

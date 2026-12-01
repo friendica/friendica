@@ -1,0 +1,17 @@
+<https://server1.example/user/alice/status/12695535/replies> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#OrderedCollection> .
+<https://server1.example/user/alice/status/12695535/replies> <https://www.w3.org/ns/activitystreams#first> <https://server1.example/user/alice/status/12695535/replies?page=1> .
+<https://server1.example/user/alice/status/12695535/replies> <https://www.w3.org/ns/activitystreams#last> <https://server1.example/user/alice/status/12695535/replies?page=1> .
+<https://server1.example/user/alice/status/12695535/replies> <https://www.w3.org/ns/activitystreams#totalItems> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://server1.example/user/alice/status/12695535> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server1.example/user/alice> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/user/alice/followers> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/user/bob> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#inReplyTo> <https://server1.example/user/bob/status/12695509> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#published> "2026-10-04T15:36:55.672958+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#replies> <https://server1.example/user/alice/status/12695535/replies> .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#tag> _:c14n0 .
+<https://server1.example/user/alice/status/12695535> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Mention> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#href> <https://server1.example/user/bob> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "@bob@server1.example" .

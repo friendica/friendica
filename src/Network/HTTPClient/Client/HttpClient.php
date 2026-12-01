@@ -163,6 +163,8 @@ class HttpClient implements ICanSendHttpRequests
 			}
 		} else {
 			$conf[RequestOptions::STREAM] = true;
+			// Guzzle's stream handler rejects HTTP/2 before connecting
+			$conf[RequestOptions::VERSION] = '1.1';
 		}
 
 		$conf[RequestOptions::ON_HEADERS] = function (ResponseInterface $response) use ($maxBodySize, $sink): void {

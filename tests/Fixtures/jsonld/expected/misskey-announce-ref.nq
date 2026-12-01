@@ -1,0 +1,6 @@
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Announce> .
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <https://www.w3.org/ns/activitystreams#actor> <https://server1.example/users/alice> .
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/users/alice/followers> .
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <https://www.w3.org/ns/activitystreams#object> <https://server2.example/notes/arvk8sjf0iv202xa> .
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <https://www.w3.org/ns/activitystreams#published> "2026-10-03T06:19:26.454Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/notes/arvkg9dib6cf03i2/activity> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
