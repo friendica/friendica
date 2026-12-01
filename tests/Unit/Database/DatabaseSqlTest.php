@@ -15,7 +15,7 @@ use Friendica\Database\DBA;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Test\Util\Database\RecordingDatabase;
-use PDO;
+use Friendica\Test\Util\Database\RecordingPdo;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -26,16 +26,17 @@ use PHPUnit\Framework\TestCase;
  */
 class DatabaseSqlTest extends TestCase
 {
-	private function database(): RecordingDatabase
+	/**
+	 * @param array<string, array{fields: array<string, array{type: string}>}> $tables
+	 */
+	private function database(RecordingPdo $connection, array $tables = []): RecordingDatabase
 	{
-		$connection = $this->createStub(PDO::class);
-		$connection->method('getAttribute')->willReturn(false);
-		$connection->method('inTransaction')->willReturn(false);
-		$connection->method('quote')->willReturnCallback(fn (string $value): string => "'" . addslashes($value) . "'");
+		$dbaDefinition = $this->createStub(DbaDefinition::class);
+		$dbaDefinition->method('getAll')->willReturn($tables);
 
 		return new RecordingDatabase(
 			$this->createStub(IManageConfigValues::class),
-			$this->createStub(DbaDefinition::class),
+			$dbaDefinition,
 			$this->createStub(ViewDefinition::class),
 			$connection,
 		);
@@ -59,6 +60,10 @@ class DatabaseSqlTest extends TestCase
 			'insert update' => [
 				fn (Database $db): bool => $db->insert('contact', ['uid' => 1, 'name' => 'a'], Database::INSERT_UPDATE),
 				[['INSERT INTO `contact` (`uid`, `name`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `uid` = ?, `name` = ?', [1, 'a', 1, 'a']]],
+			],
+			'insert casts booleans' => [
+				fn (Database $db): bool => $db->insert('contact', ['blocked' => true, 'pending' => false]),
+				[['INSERT INTO `contact` (`blocked`, `pending`) VALUES (?, ?)', [1, 0]]],
 			],
 			'batch insert' => [
 				fn (Database $db): bool => $db->batchInsert('tag', [['name' => 'a', 'type' => 1], ['name' => 'b']]),
@@ -103,13 +108,21 @@ class DatabaseSqlTest extends TestCase
 					['REPLACE `pconfig` (`uid`, `k`, `v`) VALUES (?, ?, ?)', [1, 'y', 'x']],
 				],
 			],
+			'update on duplicate with existing row' => [
+				fn (Database $db) => $db->update('pconfig', ['v' => 'x'], ['uid' => 1, 'k' => 'y'], true),
+				[
+					['SELECT * FROM `pconfig` WHERE (`uid` = ? AND `k` = ?) LIMIT 1', [1, 'y']],
+					['UPDATE `pconfig` SET `v` = ? WHERE (`uid` = ? AND `k` = ?)', ['x', 1, 'y']],
+				],
+				[['rows' => [['uid' => 1, 'k' => 'y', 'v' => 'z']]]],
+			],
 			'delete' => [
 				fn (Database $db): bool => $db->delete('contact', ['id' => 5]),
-				[['DELETE FROM `contact`  WHERE (`id` = ?)', [5]]],
+				[['DELETE FROM `contact` WHERE (`id` = ?)', [5]]],
 			],
 			'delete with condition string' => [
 				fn (Database $db): bool => $db->delete('contact', ['`id` > ? AND `uid` = ?', 5, 1]),
-				[['DELETE FROM `contact`  WHERE (`id` > ? AND `uid` = ?)', [5, 1]]],
+				[['DELETE FROM `contact` WHERE (`id` > ? AND `uid` = ?)', [5, 1]]],
 			],
 			'select' => [
 				fn (Database $db) => $db->select('contact', ['id', 'name'], ['uid' => 1, 'network' => ['dfrn', 'apub'], 'deleted' => null]),
@@ -182,14 +195,99 @@ class DatabaseSqlTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param array{rows?: array<string, mixed>[], rowCount?: int}[] $results
+	 */
 	#[DataProvider('dataStatements')]
-	public function testStatements(\Closure $call, array $expected): void
+	public function testStatements(\Closure $call, array $expected, array $results = []): void
 	{
-		$db = $this->database();
+		$connection = new RecordingPdo(false, $results);
 
-		$call($db);
+		$call($this->database($connection));
 
-		self::assertSame($expected, $db->statements);
+		self::assertSame($expected, $connection->statements);
+	}
+
+	public static function dataReturnValues(): array
+	{
+		return [
+			'insert ignore inserted' => [
+				fn (Database $db): bool => $db->insert('contact', ['uid' => 1], Database::INSERT_IGNORE),
+				[['rowCount' => 1]],
+				true,
+			],
+			'insert ignore skipped' => [
+				fn (Database $db): bool => $db->insert('contact', ['uid' => 1], Database::INSERT_IGNORE),
+				[['rowCount' => 0]],
+				false,
+			],
+			'insert' => [
+				fn (Database $db): bool => $db->insert('contact', ['uid' => 1]),
+				[['rowCount' => 0]],
+				true,
+			],
+			'exists with row' => [
+				fn (Database $db): bool => $db->exists('contact', ['id' => 5]),
+				[['rows' => [['id' => 5]]]],
+				true,
+			],
+			'exists without row' => [
+				fn (Database $db): bool => $db->exists('contact', ['id' => 5]),
+				[],
+				false,
+			],
+			'count' => [
+				fn (Database $db): int => $db->count('contact', ['uid' => 1]),
+				[['rows' => [['count' => '3']]]],
+				3,
+			],
+			'count without row' => [
+				fn (Database $db): int => $db->count('contact', ['uid' => 1]),
+				[],
+				0,
+			],
+			'select first with row' => [
+				fn (Database $db) => $db->selectFirst('contact', ['id'], ['id' => 5]),
+				[['rows' => [['id' => '5']]]],
+				['id' => '5'],
+			],
+			'select first without row' => [
+				fn (Database $db) => $db->selectFirst('contact', ['id'], ['id' => 5]),
+				[],
+				false,
+			],
+		];
+	}
+
+	/**
+	 * @param array{rows?: array<string, mixed>[], rowCount?: int}[] $results
+	 */
+	#[DataProvider('dataReturnValues')]
+	public function testReturnValues(\Closure $call, array $results, mixed $expected): void
+	{
+		self::assertSame($expected, $call($this->database(new RecordingPdo(false, $results))));
+	}
+
+	public function testEmulatedPreparesCastFieldsByColumnType(): void
+	{
+		$tables = ['contact' => ['fields' => [
+			'id'     => ['type' => 'int unsigned'],
+			'uid'    => ['type' => 'mediumint unsigned'],
+			'rating' => ['type' => 'float'],
+			'name'   => ['type' => 'varchar(255)'],
+		]]];
+
+		$connection = new RecordingPdo(true, [[], ['rows' => [['id' => '5', 'rating' => '1.5', 'name' => '7']]]]);
+		$db         = $this->database($connection, $tables);
+
+		$db->insert('contact', ['uid' => '1', 'rating' => '0.5', 'name' => 7, 'other' => '2']);
+		$row = $db->selectFirst('contact', ['id', 'rating', 'name'], ['id' => 5]);
+
+		self::assertSame([
+			['INSERT INTO `contact` (`uid`, `rating`, `name`, `other`) VALUES (?, ?, ?, ?)', [1, '0.5', 7, '2']],
+			['SELECT `id`, `rating`, `name` FROM `contact` WHERE (`id` = ?) LIMIT 1', [5]],
+		], $connection->statements);
+		self::assertSame(['id' => 5, 'rating' => 1.5, 'name' => '7'], $row);
 	}
 
 	public function testQuoteIdentifierEscapesBackticks(): void

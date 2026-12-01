@@ -11,24 +11,17 @@ namespace Friendica\Test\Util\Database;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
-use Friendica\Database\DBA;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Util\Profiler;
-use PDO;
 use Psr\Log\NullLogger;
 
 /**
- * Database without a server that records every statement passed to p()
- *
- * Every statement succeeds and returns no rows.
+ * Database on top of RecordingPdo, without a server
  */
 class RecordingDatabase extends Database
 {
-	/** @var array{0: string, 1: array}[] */
-	public array $statements = [];
-
-	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition, PDO $connection)
+	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition, RecordingPdo $connection)
 	{
 		// The parent constructor connects to a server, so it is skipped on purpose
 		$this->config         = $config;
@@ -39,15 +32,5 @@ class RecordingDatabase extends Database
 		$this->connection     = $connection;
 		$this->driver         = self::PDO;
 		$this->connected      = true;
-	}
-
-	/**
-	 * @inheritDoc
-	 */
-	public function p(string $sql)
-	{
-		$this->statements[] = [$sql, array_values(DBA::getParam(func_get_args()))];
-
-		return true;
 	}
 }
