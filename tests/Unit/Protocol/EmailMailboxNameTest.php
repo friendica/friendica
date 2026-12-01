@@ -9,9 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Protocol;
 
+use Dice\Dice;
+use Friendica\DI;
 use Friendica\Protocol\Email;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 class EmailMailboxNameTest extends TestCase
 {
@@ -46,6 +50,10 @@ class EmailMailboxNameTest extends TestCase
 				['server' => 'imap.example.org', 'port' => 143, 'ssltype' => '', 'novalidate_cert' => 0, 'mailbox' => 'INBOX'],
 				'{imap.example.org:143}INBOX',
 			],
+			'empty ssltype without validation' => [
+				['server' => 'imap.example.org', 'port' => 143, 'ssltype' => '', 'novalidate_cert' => 1, 'mailbox' => 'INBOX'],
+				'{imap.example.org:143/novalidate-cert}INBOX',
+			],
 			'uppercase ssltype' => [
 				['server' => 'imap.example.org', 'port' => 993, 'ssltype' => 'SSL', 'novalidate_cert' => 0, 'mailbox' => 'INBOX'],
 				'{imap.example.org:993/ssl}INBOX',
@@ -57,10 +65,48 @@ class EmailMailboxNameTest extends TestCase
 		];
 	}
 
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->initLogger(new NullLogger());
+	}
+
 	#[DataProvider('dataMailboxName')]
 	public function testConstructMailboxName(array $mailacct, string $expected): void
 	{
 		self::assertSame($expected, Email::constructMailboxName($mailacct));
+	}
+
+	public function testUnknownSslTypeIsLogged(): void
+	{
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('notice')
+			->with(self::anything(), ['ssltype' => 'ssl/novalidate-cert', 'uid' => 42]);
+		$this->initLogger($logger);
+
+		Email::constructMailboxName(['uid' => 42, 'server' => 'imap.example.org', 'port' => 993, 'ssltype' => 'ssl/novalidate-cert', 'mailbox' => 'INBOX']);
+	}
+
+	public function testKnownSslTypeIsNotLogged(): void
+	{
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method(self::anything());
+		$this->initLogger($logger);
+
+		Email::constructMailboxName(['uid' => 42, 'server' => 'imap.example.org', 'port' => 993, 'ssltype' => 'TLS', 'mailbox' => 'INBOX']);
+	}
+
+	private function initLogger(LoggerInterface $logger): void
+	{
+		$dice = $this->createMock(Dice::class);
+		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
+			LoggerInterface::class => $logger,
+			default                => throw new \LogicException('Unexpected class requested: ' . $name),
+		});
+
+		DI::init($dice, true);
 	}
 
 	public static function dataSslType(): array

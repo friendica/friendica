@@ -109,7 +109,12 @@ class Email
 	{
 		$ssltype = (string) ($mailacct['ssltype'] ?? '');
 		if ($ssltype !== '') {
-			$ssltype = self::normalizeSslType($ssltype, true) ?? self::SSLTYPE_TLS;
+			$normalized = self::normalizeSslType($ssltype, true);
+			if ($normalized === null) {
+				DI::logger()->notice('Unknown ssltype, falling back to TLS', ['ssltype' => $ssltype, 'uid' => $mailacct['uid'] ?? null]);
+				$normalized = self::SSLTYPE_TLS;
+			}
+			$ssltype = $normalized;
 		}
 
 		$ret = '{' . $mailacct['server'] . ((intval($mailacct['port'])) ? ':' . $mailacct['port'] : '');

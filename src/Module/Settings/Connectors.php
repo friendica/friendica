@@ -175,7 +175,9 @@ class Connectors extends BaseSettings
 
 		$mail_server       = $mail_account['server'] ?? '';
 		$mail_port         = (!empty($mail_account['port']) && is_numeric($mail_account['port'])) ? (int) $mail_account['port'] : '';
-		$mail_ssl          = $mail_account['ssltype'] ?? '';
+		$insecure_imap     = (bool) $this->config->get('system', 'insecure_imap');
+		$mail_ssl_stored   = (string) ($mail_account['ssltype'] ?? '');
+		$mail_ssl          = Email::normalizeSslType($mail_ssl_stored, $insecure_imap) ?? '';
 		$mail_novalidate   = (bool) ($mail_account['novalidate_cert'] ?? false);
 		$mail_user         = $mail_account['user']         ?? '';
 		$mail_replyto      = $mail_account['reply_to']     ?? '';
@@ -186,8 +188,14 @@ class Connectors extends BaseSettings
 
 		$ssl_labels  = [Email::SSLTYPE_TLS => 'TLS', Email::SSLTYPE_SSL => 'SSL', Email::SSLTYPE_NOTLS => $this->t('None')];
 		$ssl_options = [];
-		foreach (Email::getSslTypes((bool) $this->config->get('system', 'insecure_imap')) as $ssltype) {
+		foreach (Email::getSslTypes($insecure_imap) as $ssltype) {
 			$ssl_options[$ssltype] = $ssl_labels[$ssltype];
+		}
+
+		// Unencrypted connections can be disabled after an account was set up, the select can't show that value.
+		$mail_ssl_help = '';
+		if ($mail_ssl_stored !== '' && $mail_ssl === '') {
+			$mail_ssl_help = $this->t('The current setting "%s" is not available on this site. Saving the form switches this account to TLS.', htmlspecialchars($mail_ssl_stored));
 		}
 
 		$article_modes = [
@@ -233,8 +241,8 @@ class Connectors extends BaseSettings
 			'$mail_disabled'     => $mail_disabled,
 			'$mail_server'       => ['mail_server', $this->t('IMAP server name:'), $mail_server, ''],
 			'$mail_port'         => ['mail_port', $this->t('IMAP port:'), $mail_port, ''],
-			'$mail_ssl'          => ['mail_ssl', $this->t('Security:'), $mail_ssl, '', $ssl_options],
-			'$mail_novalidate'   => ['mail_novalidate_cert', $this->t("Don't verify the server certificate"), $mail_novalidate, $this->t('Only for servers with a self-signed certificate. Otherwise anyone on the network path can read your email password. Existing accounts had this enabled on upgrade.')],
+			'$mail_ssl'          => ['mail_ssl', $this->t('Security:'), $mail_ssl, $mail_ssl_help, $ssl_options],
+			'$mail_novalidate'   => ['mail_novalidate_cert', $this->t("Don't verify the server certificate"), $mail_novalidate, $this->t('Only for servers with a self-signed certificate. Otherwise an attacker between this server and the mail server can intercept your password.')],
 			'$mail_user'         => ['mail_user', $this->t('Email login name:'), $mail_user, ''],
 			'$mail_pass'         => ['mail_pass', $this->t('Email password:'), '', ''],
 			'$mail_replyto'      => ['mail_replyto', $this->t('Reply-to address:'), $mail_replyto, 'Optional'],
