@@ -867,6 +867,19 @@ Lucas: For the right price, yes.[/share]',
 					'embed_height'  => 480,
 				],
 			],
+			'html-in-metadata' => [
+				'expected' => 'text <div class="type-link"><h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title&quot; onmouseover=&quot;alert(1)</a></h4><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">&lt;img src=x onerror=alert(2)&gt; (provider&lt;img src=x onerror=alert(3)&gt;)</a></sup></div>',
+				'data'     => [
+					'author_name'   => '<img src=x onerror=alert(2)>',
+					'author_url'    => 'http://domain.tld/author_url',
+					'provider_name' => 'provider<img src=x onerror=alert(3)>',
+					'provider_url'  => 'http://domain.tld/provider_url',
+					'text'          => 'text',
+					'title'         => 'title" onmouseover="alert(1)',
+					'type'          => 'link',
+					'url'           => 'http://domain.tld/page',
+				],
+			],
 		];
 	}
 
