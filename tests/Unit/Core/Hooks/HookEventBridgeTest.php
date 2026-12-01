@@ -24,7 +24,6 @@ use Friendica\Event\AclLookupEndEvent;
 use Friendica\Event\AddonSettingsPostEvent;
 use Friendica\Event\AddWorkerTaskEvent;
 use Friendica\Event\AppMenuEvent;
-use Friendica\Event\ArrayFilterEvent;
 use Friendica\Event\AvatarLookupEvent;
 use Friendica\Event\BbcodeToHtmlStartEvent;
 use Friendica\Event\BbcodeToMarkdownEndEvent;
@@ -82,7 +81,6 @@ use Friendica\Event\NetworkContentTabsEvent;
 use Friendica\Event\CollectRoutesEvent;
 use Friendica\Event\ConfigLoadedEvent;
 use Friendica\Event\HomeInitEvent;
-use Friendica\Event\HtmlFilterEvent;
 use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
 use Friendica\Event\ModuleContentEvent;
@@ -2850,7 +2848,7 @@ class HookEventBridgeTest extends TestCase
 		$this->assertNull($event->getUserinfoArray());
 	}
 
-	public static function getArrayFilterEventData(): array
+	public static function getLegacyHookNameData(): array
 	{
 		return [
 			['test', 'test'],
@@ -2897,14 +2895,17 @@ class HookEventBridgeTest extends TestCase
 			[StorageInstanceEvent::NAME, 'storage_instance'],
 			[DbStructureDefinitionEvent::NAME, 'dbstructure_definition'],
 			[DbViewDefinitionEvent::NAME, 'dbview_definition'],
+			[ModHomeContentEvent::NAME, 'home_content'],
+			[ModAboutContentEvent::NAME, 'about_hook'],
+			[ModProfileContentEvent::NAME, 'profile_advanced'],
+			[JotToolEvent::NAME, 'jot_tool'],
+			[ContactBlockEndEvent::NAME, 'contact_block_end'],
 		];
 	}
 
-	#[\PHPUnit\Framework\Attributes\DataProvider('getArrayFilterEventData')]
-	public function testOnArrayFilterEventCallsHookWithCorrectValue($name, $expected): void
+	#[\PHPUnit\Framework\Attributes\DataProvider('getLegacyHookNameData')]
+	public function testEventNamesAreMappedToTheLegacyHookNames(string $name, string $expected): void
 	{
-		$event = new ArrayFilterEvent($name, ['original']);
-
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
 		$reflectionProperty->setValue(null, function (string $name, $data) use ($expected) {
@@ -2914,36 +2915,7 @@ class HookEventBridgeTest extends TestCase
 			return $data;
 		});
 
-		HookEventBridge::onArrayFilterEvent($event);
-	}
-
-	public static function getHtmlFilterEventData(): array
-	{
-		return [
-			['test', 'test'],
-			[ModHomeContentEvent::NAME, 'home_content'],
-			[ModAboutContentEvent::NAME, 'about_hook'],
-			[ModProfileContentEvent::NAME, 'profile_advanced'],
-			[JotToolEvent::NAME, 'jot_tool'],
-			[ContactBlockEndEvent::NAME, 'contact_block_end'],
-		];
-	}
-
-	#[\PHPUnit\Framework\Attributes\DataProvider('getHtmlFilterEventData')]
-	public function testOnHtmlFilterEventCallsHookWithCorrectValue($name, $expected): void
-	{
-		$event = new HtmlFilterEvent($name, 'original');
-
-		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
-
-		$reflectionProperty->setValue(null, function (string $name, $data) use ($expected) {
-			$this->assertSame($expected, $name);
-			$this->assertSame('original', $data);
-
-			return $data;
-		});
-
-		HookEventBridge::onHtmlFilterEvent($event);
+		(new \ReflectionMethod(HookEventBridge::class, 'callHook'))->invoke(null, $name, ['original']);
 	}
 
 	public static function getModuleInitEventData(): array

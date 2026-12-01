@@ -527,7 +527,7 @@ class ItemTest extends ApiTestCase
 
 	/**
 	 * A post cancelled by an addon (via the `$post['cancel']` field set through the
-	 * INSERT_POST_LOCAL ArrayFilterEvent hook data) redirects when a return_path is given -
+	 * InsertPostLocalEvent data) redirects when a return_path is given -
 	 * unlike the no-return_path case, which falls through to the System::jsonExit() gap.
 	 */
 	public function testItemProcessCancelledPostWithReturnPathRedirectsWithoutStoring(): void

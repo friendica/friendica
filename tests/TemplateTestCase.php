@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * config, session, profiler and the event dispatcher. That keeps these tests in the `unit`
  * suite, so every contributor can run them without the Docker stack.
  *
- * The price is that the ArrayFilterEvent::TEMPLATE_VARS middleware (addon variable
+ * The price is that the TemplateVarsEvent middleware (addon variable
  * injection) is skipped - which is what a template test wants anyway.
  *
  * Guidelines for writing tests on top of this:

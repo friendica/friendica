@@ -21,7 +21,6 @@ use Friendica\Event\AclLookupEndEvent;
 use Friendica\Event\AddonSettingsPostEvent;
 use Friendica\Event\AddWorkerTaskEvent;
 use Friendica\Event\AppMenuEvent;
-use Friendica\Event\ArrayFilterEvent;
 use Friendica\Event\AvatarLookupEvent;
 use Friendica\Event\BbcodeToHtmlStartEvent;
 use Friendica\Event\BbcodeToMarkdownEndEvent;
@@ -101,7 +100,6 @@ use Friendica\Event\NetworkContentStartEvent;
 use Friendica\Event\NetworkContentTabsEvent;
 use Friendica\Event\ZrlInitEvent;
 use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Event\HtmlFilterEvent;
 use Friendica\Event\HomeInitEvent;
 use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
@@ -1343,13 +1341,6 @@ final class HookEventBridge
 		$event->setItemArray(is_array($hook_data) ? $hook_data : $event->getItemArray());
 	}
 
-	public static function onArrayFilterEvent(ArrayFilterEvent $event): void
-	{
-		$event->setArray(
-			static::callHook($event->getName(), $event->getArray()),
-		);
-	}
-
 	/**
 	 * Map the GenerateMapEvent to `generate_map` hook
 	 */
@@ -1639,13 +1630,6 @@ final class HookEventBridge
 		if (is_string($data['description'] ?? null)) {
 			$event->setDescription($data['description']);
 		}
-	}
-
-	public static function onHtmlFilterEvent(HtmlFilterEvent $event): void
-	{
-		$event->setHtml(
-			static::callHook($event->getName(), $event->getHtml()),
-		);
 	}
 
 	/**

@@ -89,7 +89,7 @@ class NavTest extends TestCase
 		$router = $this->createStub(Router::class);
 		$router->method('getModuleClass')->willReturn('');
 
-		// Returns the event unchanged, so the array passed to ArrayFilterEvent survives
+		// Returns the event unchanged, so the data passed to the events survives
 		$eventDispatcher = $this->createMock(EventDispatcherInterface::class);
 		$eventDispatcher->method('dispatch')->willReturnArgument(0);
 
