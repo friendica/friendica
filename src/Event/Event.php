@@ -18,12 +18,6 @@ use Friendica\Core\Event\NamedEvent;
  */
 class Event implements NamedEvent
 {
-	/**
-	 * The worker is about to execute a queue entry.
-	 * Long running workers use it to drop per-request caches.
-	 */
-	public const WORKER_JOB_START = 'friendica.worker_job_start';
-
 	public function __construct(private readonly string $name) {}
 
 	public function getName(): string

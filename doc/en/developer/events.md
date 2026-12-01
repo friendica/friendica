@@ -42,6 +42,12 @@ Fired when a user is logging out.
 
 **Contained data:** None (notification-only event).
 
+### `\Friendica\Event\WorkerJobStartEvent`
+
+Fired when the worker is about to execute a queue entry. Long running workers use it to drop per-request caches. There is no legacy hook for this event.
+
+**Contained data:** None (notification-only event).
+
 ### `\Friendica\Event\ConfigLoadedEvent`
 
 Fired after the configuration files have been loaded.
