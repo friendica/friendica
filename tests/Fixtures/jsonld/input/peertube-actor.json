@@ -1,0 +1,96 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "RsaSignature2017": "https://w3id.org/security#RsaSignature2017"
+        },
+        {
+            "pt": "https://joinpeertube.org/ns#",
+            "sc": "http://schema.org#",
+            "playerSettings": "pt:playerSettings",
+            "playlists": {
+                "@id": "pt:playlists",
+                "@type": "@id"
+            },
+            "support": {
+                "@type": "sc:Text",
+                "@id": "pt:support"
+            },
+            "lemmy": "https://join-lemmy.org/ns#",
+            "postingRestrictedToMods": "lemmy:postingRestrictedToMods",
+            "toot": "http://joinmastodon.org/ns#",
+            "indexable": "toot:indexable",
+            "discoverable": "toot:discoverable",
+            "email": "sc:email"
+        }
+    ],
+    "type": "Person",
+    "id": "https://server1.example/accounts/alice",
+    "following": "https://server1.example/accounts/alice/following",
+    "followers": "https://server1.example/accounts/alice/followers",
+    "playlists": "https://server1.example/accounts/alice/playlists",
+    "inbox": "https://server1.example/accounts/alice/inbox",
+    "outbox": "https://server1.example/accounts/alice/outbox",
+    "preferredUsername": "alice",
+    "name": "Example text",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "publicKey": {
+        "id": "https://server1.example/accounts/alice#main-key",
+        "owner": "https://server1.example/accounts/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "published": "2018-03-01T15:16:17.118Z",
+    "indexable": true,
+    "discoverable": true,
+    "icon": [
+        {
+            "type": "Image",
+            "mediaType": "image/png",
+            "height": 120,
+            "width": 120,
+            "url": "https://server1.example/lazy-static/avatars/18f94f9f-b042-4e96-a9ca-14bbdf96cf9c.png"
+        },
+        {
+            "type": "Image",
+            "mediaType": "image/png",
+            "height": 1500,
+            "width": 1500,
+            "url": "https://server1.example/lazy-static/avatars/5bcda318-5274-4682-9220-307f378f4382.png"
+        },
+        {
+            "type": "Image",
+            "mediaType": "image/png",
+            "height": 600,
+            "width": 600,
+            "url": "https://server1.example/lazy-static/avatars/3673fac2-f1d4-4d2d-b898-a99c4fbd70d0.png"
+        },
+        {
+            "type": "Image",
+            "mediaType": "image/png",
+            "height": 48,
+            "width": 48,
+            "url": "https://server1.example/lazy-static/avatars/9a70edb0-3eed-4f84-8d72-e5e6632b513a.png"
+        }
+    ],
+    "url": [
+        {
+            "type": "Link",
+            "mediaType": "text/html",
+            "href": "https://server1.example/a/alice/video-channels"
+        },
+        {
+            "type": "Link",
+            "mediaType": "text/html",
+            "href": "https://server1.example/a/alice"
+        },
+        {
+            "type": "Link",
+            "mediaType": "text/html",
+            "href": "https://server1.example/accounts/alice"
+        }
+    ],
+    "summary": null
+}

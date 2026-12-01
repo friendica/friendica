@@ -1,0 +1,101 @@
+<https://server1.example/author/alice/#main-key> <https://w3id.org/security#owner> <https://server1.example/author/alice/> .
+<https://server1.example/author/alice/#main-key> <https://w3id.org/security#publicKeyPem> "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n" .
+<https://server1.example/author/alice/> <http://joinmastodon.org/ns#discoverable> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/author/alice/> <http://joinmastodon.org/ns#featured> <https://server1.example/wp-json/activitypub/1.0/actors/1/collections/featured> .
+<https://server1.example/author/alice/> <http://joinmastodon.org/ns#featuredTags> <https://server1.example/wp-json/activitypub/1.0/actors/1/collections/tags> .
+<https://server1.example/author/alice/> <http://joinmastodon.org/ns#indexable> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/author/alice/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://server1.example/author/alice/> <http://www.w3.org/ns/ldp#inbox> <https://server1.example/wp-json/activitypub/1.0/actors/1/inbox> .
+<https://server1.example/author/alice/> <https://gotosocial.org/ns#interactionPolicy> _:c14n4 .
+<https://server1.example/author/alice/> <https://purl.archive.org/socialweb/webfinger#webfinger> "bob@server1.example" .
+<https://server1.example/author/alice/> <https://w3id.org/security#publicKey> <https://server1.example/author/alice/#main-key> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#alsoKnownAs> <https://server1.example/?author=1> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#alsoKnownAs> <https://server1.example/@bob> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#alsoKnownAs> <https://server1.example/author/alice/> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n0 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n10 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n11 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n12 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n13 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n14 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n15 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n16 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n17 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n18 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n19 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#attachment> _:c14n9 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#endpoints> _:c14n2 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#followers> <https://server1.example/wp-json/activitypub/1.0/actors/1/followers> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#following> <https://server1.example/wp-json/activitypub/1.0/actors/1/following> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#generator> _:c14n6 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#icon> _:c14n3 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#image> _:c14n8 .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#liked> <https://server1.example/wp-json/activitypub/1.0/actors/1/liked> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#manuallyApprovesFollowers> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#mediaType> "text/html" .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#outbox> <https://server1.example/wp-json/activitypub/1.0/actors/1/outbox> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#preferredUsername> "bob" .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#published> "2014-02-10T15:23:08Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#summary> "<p>Example text</p>" .
+<https://server1.example/author/alice/> <https://www.w3.org/ns/activitystreams#url> <https://server1.example/author/alice/> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#href> <https://server2.example> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "me" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "nofollow" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "noopener" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#rel> "noreferrer" .
+_:c14n1 <https://www.w3.org/ns/activitystreams#href> <https://datatracker.ietf.org/doc/html/rfc9421> .
+_:c14n1 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .
+_:c14n10 <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+_:c14n10 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n11 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .
+_:c14n11 <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+_:c14n11 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .
+_:c14n12 <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+_:c14n12 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n13 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .
+_:c14n13 <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+_:c14n13 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n14 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n14 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n14 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n15 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n15 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n15 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n16 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n16 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n16 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n17 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n17 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n17 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n18 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n18 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n18 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n19 <http://schema.org#value> "<p>Example text</p>" .
+_:c14n19 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n19 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n2 <https://www.w3.org/ns/activitystreams#oauthAuthorizationEndpoint> <https://server1.example/wp-json/activitypub/1.0/oauth/authorize> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#oauthTokenEndpoint> <https://server1.example/wp-json/activitypub/1.0/oauth/token> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#proxyUrl> <https://server1.example/wp-json/activitypub/1.0/proxy> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#sharedInbox> <https://server1.example/wp-json/activitypub/1.0/inbox> .
+_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#url> <https://server4.example/avatar/55be13f44d2f6b002041de75a3981568cfc3842eaa7a07e6a42f980539c129f3?s=120&d=mm&r=g> .
+_:c14n4 <https://w3id.org/fep/7aa9#canFeature> _:c14n5 .
+_:c14n5 <https://gotosocial.org/ns#automaticApproval> <https://server1.example/author/alice/> .
+_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Application> .
+_:c14n6 <https://w3id.org/fep/844e/implements> _:c14n7 .
+_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:c14n1 .
+_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:c14n8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n8 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/wp-content/uploads/2026/01/cropped-yellow.png> .
+_:c14n9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n9 <https://www.w3.org/ns/activitystreams#href> <https://server3.example/alice> .
+_:c14n9 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n9 <https://www.w3.org/ns/activitystreams#rel> "me" .
+_:c14n9 <https://www.w3.org/ns/activitystreams#rel> "nofollow" .
+_:c14n9 <https://www.w3.org/ns/activitystreams#rel> "noopener" .
+_:c14n9 <https://www.w3.org/ns/activitystreams#rel> "noreferrer" .

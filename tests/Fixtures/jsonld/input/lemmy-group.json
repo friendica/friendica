@@ -1,0 +1,43 @@
+{
+    "@context": [
+        "https://join-lemmy.org/context.json",
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1"
+    ],
+    "type": "Group",
+    "id": "https://server1.example/c/alice",
+    "preferredUsername": "alice",
+    "inbox": "https://server1.example/c/alice/inbox",
+    "followers": "https://server1.example/c/alice/followers",
+    "publicKey": {
+        "id": "https://server1.example/c/alice#main-key",
+        "owner": "https://server1.example/c/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "name": "Example text",
+    "summary": "<p>Example text</p>",
+    "source": {
+        "content": "Example text",
+        "mediaType": "text/markdown"
+    },
+    "icon": {
+        "type": "Image",
+        "url": "https://server1.example/pictrs/image/1f910de9-62b5-43a9-8c93-94821c945577.png"
+    },
+    "sensitive": false,
+    "attributedTo": "https://server1.example/c/alice/moderators",
+    "postingRestrictedToMods": false,
+    "outbox": "https://server1.example/c/alice/outbox",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "featured": "https://server1.example/c/alice/featured",
+    "language": [
+        {
+            "identifier": "en",
+            "name": "Example text"
+        }
+    ],
+    "published": "2020-03-16T13:55:00.695055Z",
+    "updated": "2024-02-28T11:59:30.870949Z"
+}

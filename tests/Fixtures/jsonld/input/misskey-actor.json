@@ -1,0 +1,128 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "Key": "sec:Key",
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "sensitive": "as:sensitive",
+            "Hashtag": "as:Hashtag",
+            "quoteUrl": "as:quoteUrl",
+            "toot": "http://joinmastodon.org/ns#",
+            "Emoji": "toot:Emoji",
+            "featured": "toot:featured",
+            "discoverable": "toot:discoverable",
+            "schema": "http://schema.org#",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value",
+            "misskey": "https://misskey-hub.net/ns#",
+            "_misskey_content": "misskey:_misskey_content",
+            "_misskey_quote": "misskey:_misskey_quote",
+            "_misskey_reaction": "misskey:_misskey_reaction",
+            "_misskey_votes": "misskey:_misskey_votes",
+            "_misskey_summary": "misskey:_misskey_summary",
+            "_misskey_followedMessage": "misskey:_misskey_followedMessage",
+            "_misskey_requireSigninToViewContents": "misskey:_misskey_requireSigninToViewContents",
+            "_misskey_makeNotesFollowersOnlyBefore": "misskey:_misskey_makeNotesFollowersOnlyBefore",
+            "_misskey_makeNotesHiddenBefore": "misskey:_misskey_makeNotesHiddenBefore",
+            "_misskey_license": "misskey:_misskey_license",
+            "freeText": {
+                "@id": "misskey:freeText",
+                "@type": "schema:text"
+            },
+            "isCat": "misskey:isCat",
+            "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+    ],
+    "type": "Person",
+    "id": "https://server1.example/users/alice",
+    "inbox": "https://server1.example/users/alice/inbox",
+    "outbox": "https://server1.example/users/alice/outbox",
+    "followers": "https://server1.example/users/alice/followers",
+    "following": "https://server1.example/users/alice/following",
+    "featured": "https://server1.example/users/alice/collections/featured",
+    "sharedInbox": "https://server1.example/inbox",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "url": "https://server1.example/@bob",
+    "preferredUsername": "bob",
+    "name": "Example text",
+    "summary": "<p>Example text</p>",
+    "_misskey_summary": "Example text",
+    "_misskey_followedMessage": "Example text",
+    "_misskey_requireSigninToViewContents": false,
+    "_misskey_makeNotesFollowersOnlyBefore": null,
+    "_misskey_makeNotesHiddenBefore": null,
+    "icon": {
+        "type": "Image",
+        "url": "https://server2.example/io/webpublic-5e656364-387d-420c-ab31-0a66af07c720.png",
+        "sensitive": false,
+        "name": null
+    },
+    "image": {
+        "type": "Image",
+        "url": "https://server2.example/misskey/361d91a4-da15-4367-a0c7-771569e28ca2.png",
+        "sensitive": false,
+        "name": null
+    },
+    "tag": [
+        {
+            "id": "https://server1.example/emojis/petthex_javasparrow",
+            "type": "Emoji",
+            "name": "Example text",
+            "updated": "2025-05-18T12:11:51.721Z",
+            "icon": {
+                "type": "Image",
+                "mediaType": "image/gif",
+                "url": "https://server2.example/io/a1ea8c9e-4908-4464-bc8d-673d89f17206.gif"
+            },
+            "_misskey_license": {
+                "freeText": "Public Domain.\n"
+            }
+        },
+        {
+            "type": "Hashtag",
+            "href": "https://server1.example/tags/misskey",
+            "name": "#tag"
+        },
+        {
+            "type": "Hashtag",
+            "href": "https://server1.example/tags/%E8%97%8D%E3%81%A1%E3%82%83%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%96",
+            "name": "#tag"
+        },
+        {
+            "type": "Hashtag",
+            "href": "https://server1.example/tags/%E3%82%8F%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC",
+            "name": "#tag"
+        }
+    ],
+    "manuallyApprovesFollowers": false,
+    "discoverable": true,
+    "publicKey": {
+        "id": "https://server1.example/users/alice#main-key",
+        "type": "Key",
+        "owner": "https://server1.example/users/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "isCat": true,
+    "attachment": [
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "Example text"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "Example text"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "Example text"
+        }
+    ],
+    "vcard:bday": "2000-01-01",
+    "vcard:Address": "Example"
+}

@@ -1,0 +1,123 @@
+{
+    "@id": "https://server1.example/users/alice",
+    "@type": "as:Person",
+    "toot:discoverable": true,
+    "toot:featured": "https://server1.example/users/alice/collections/featured",
+    "vcard:Address": "Example",
+    "vcard:bday": "2000-01-01",
+    "ldp:inbox": {
+        "@id": "https://server1.example/users/alice/inbox"
+    },
+    "misskey:_misskey_followedMessage": "Example text",
+    "misskey:_misskey_requireSigninToViewContents": false,
+    "misskey:_misskey_summary": "Example text",
+    "misskey:isCat": true,
+    "w3id:publicKey": {
+        "@id": "https://server1.example/users/alice#main-key",
+        "@type": "w3id:Key",
+        "w3id:owner": {
+            "@id": "https://server1.example/users/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "as:attachment": [
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "Example text",
+            "as:name": "Example text"
+        }
+    ],
+    "as:endpoints": {
+        "as:sharedInbox": {
+            "@id": "https://server1.example/inbox"
+        }
+    },
+    "as:followers": {
+        "@id": "https://server1.example/users/alice/followers"
+    },
+    "as:following": {
+        "@id": "https://server1.example/users/alice/following"
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:sensitive": false,
+        "as:url": {
+            "@id": "https://server2.example/io/webpublic-5e656364-387d-420c-ab31-0a66af07c720.png"
+        }
+    },
+    "as:image": {
+        "@type": "as:Image",
+        "as:sensitive": false,
+        "as:url": {
+            "@id": "https://server2.example/misskey/361d91a4-da15-4367-a0c7-771569e28ca2.png"
+        }
+    },
+    "as:manuallyApprovesFollowers": false,
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/users/alice/outbox"
+    },
+    "as:preferredUsername": "bob",
+    "as:sharedInbox": {
+        "@id": "https://server1.example/inbox"
+    },
+    "as:summary": "<p>Example text</p>",
+    "as:tag": [
+        {
+            "@id": "https://server1.example/emojis/petthex_javasparrow",
+            "@type": "toot:Emoji",
+            "misskey:_misskey_license": {
+                "misskey:freeText": {
+                    "@type": "sc:text",
+                    "@value": "Public Domain.\n"
+                }
+            },
+            "as:icon": {
+                "@type": "as:Image",
+                "as:mediaType": "image/gif",
+                "as:url": {
+                    "@id": "https://server2.example/io/a1ea8c9e-4908-4464-bc8d-673d89f17206.gif"
+                }
+            },
+            "as:name": "Example text",
+            "as:updated": {
+                "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                "@value": "2025-05-18T12:11:51.721Z"
+            }
+        },
+        {
+            "@type": "as:Hashtag",
+            "as:href": {
+                "@id": "https://server1.example/tags/misskey"
+            },
+            "as:name": "#tag"
+        },
+        {
+            "@type": "as:Hashtag",
+            "as:href": {
+                "@id": "https://server1.example/tags/%E8%97%8D%E3%81%A1%E3%82%83%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%96"
+            },
+            "as:name": "#tag"
+        },
+        {
+            "@type": "as:Hashtag",
+            "as:href": {
+                "@id": "https://server1.example/tags/%E3%82%8F%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC%E3%83%BC"
+            },
+            "as:name": "#tag"
+        }
+    ],
+    "as:url": {
+        "@id": "https://server1.example/@bob"
+    }
+}
