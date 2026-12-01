@@ -5,6 +5,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+declare(strict_types=1);
+
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
 use Dice\Dice;
@@ -140,7 +142,17 @@ class FetchOutboxTest extends TestCase
 		ActivityPub::fetchOutbox(self::OUTBOX, self::UID, 5);
 
 		self::assertSame(0, $this->processed);
-		self::assertCount(20, $this->requests);
+		self::assertCount(ActivityPub::MAX_OUTBOX_PAGES, $this->requests);
+	}
+
+	public function testEmbeddedEmptyFirstPageDoesNotFail(): void
+	{
+		$this->pages[self::OUTBOX] = ['first' => ['type' => 'OrderedCollectionPage', 'next' => self::OUTBOX . '?page=1']];
+
+		ActivityPub::fetchOutbox(self::OUTBOX, self::UID, 5);
+
+		self::assertSame(0, $this->processed);
+		self::assertSame([self::OUTBOX], $this->requests);
 	}
 
 	public function testChainBelowPageLimitIsFollowedCompletely(): void

@@ -262,7 +262,7 @@ class ActivityPub
 			$items = $data['orderedItems'];
 		} elseif (!empty($data['first']['orderedItems'])) {
 			$items = $data['first']['orderedItems'];
-		} elseif (!empty($data['first'])) {
+		} elseif (!empty($data['first']) && is_string($data['first'])) {
 			self::fetchOutboxPage($data['first'], $uid, $max, $page + 1);
 			return;
 		} else {
