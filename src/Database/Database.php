@@ -940,10 +940,12 @@ class Database
 
 		$param = $this->castFields($table, $param);
 
-		[$sql, $param] = $this->platform->buildInsert($table, $param, InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
+
+		[$sql, $param] = $this->platform->buildInsert($table, $param, $mode);
 
 		$result = $this->e($sql, $param);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
@@ -989,11 +991,12 @@ class Database
 			}
 		}
 
-		// INSERT_UPDATE is not supported for multiple rows and behaves like INSERT_DEFAULT
-		$sql = $this->platform->buildBatchInsert($table, $fields, count($rows), $duplicate_mode == self::INSERT_IGNORE);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
+
+		$sql = $this->platform->buildBatchInsert($table, $fields, count($rows), $mode);
 
 		$result = $this->e($sql, $all_values);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
