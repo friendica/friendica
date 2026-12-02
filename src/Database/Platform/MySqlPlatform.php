@@ -53,11 +53,11 @@ class MySqlPlatform implements IDatabasePlatform
 		return [$sql, array_merge($values, $values)];
 	}
 
-	public function buildBatchInsert(string $table, array $fields, int $rows, bool $ignore): string
+	public function buildBatchInsert(string $table, array $fields, int $rows, InsertMode $mode): string
 	{
 		$sql = 'INSERT ';
 
-		if ($ignore) {
+		if ($mode === InsertMode::Ignore) {
 			$sql .= 'IGNORE ';
 		}
 

@@ -41,9 +41,11 @@ interface IDatabasePlatform
 	/**
 	 * Builds a multi row insert with one placeholder per field and row
 	 *
+	 * InsertMode::Update is not supported for multiple rows and behaves like InsertMode::Default.
+	 *
 	 * @param string[] $fields Field names
 	 */
-	public function buildBatchInsert(string $table, array $fields, int $rows, bool $ignore): string;
+	public function buildBatchInsert(string $table, array $fields, int $rows, InsertMode $mode): string;
 
 	/**
 	 * Builds an insert that replaces rows with the same primary or unique key
