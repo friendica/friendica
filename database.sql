@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1609
+-- DB_UPDATE_VERSION 1610
 -- ------------------------------------------
 
 
@@ -1619,8 +1619,10 @@ CREATE TABLE IF NOT EXISTS `post-question` (
 	`voters` int unsigned COMMENT 'Number of voters for this question',
 	`end-time` datetime DEFAULT '0001-01-01 00:00:00' COMMENT 'Question end time',
 	`hide-totals` boolean NOT NULL DEFAULT '0' COMMENT 'Hide the vote counts until the question has ended',
+	`last-fetched` datetime DEFAULT '0001-01-01 00:00:00' COMMENT 'Last update of a remote question from its system',
 	 PRIMARY KEY(`id`),
 	 UNIQUE INDEX `uri-id` (`uri-id`),
+	 INDEX `end-time` (`end-time`),
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Question';
 

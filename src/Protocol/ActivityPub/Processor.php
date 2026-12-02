@@ -221,6 +221,54 @@ class Processor
 	}
 
 	/**
+	 * Fetch the current poll data of a remote question and store it.
+	 * The cache isn't used, since the counts have to be current.
+	 *
+	 * @param string $url   Id of the question
+	 * @param int    $uriId Id of the item-uri table entry of the question
+	 * @param int    $uid   User id that is used to fetch the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestion(string $url, int $uriId, int $uid): bool
+	{
+		$object = JsonLD::compact(HTTPSignature::fetch($url, $uid));
+		if (empty($object) || (JsonLD::fetchElement($object, '@id') !== $url)) {
+			DI::logger()->notice('Question could not be fetched', ['url' => $url, 'uid' => $uid]);
+			return false;
+		}
+
+		$question = Receiver::processQuestion($object);
+		if (empty($question)) {
+			DI::logger()->notice('Fetched object contains no poll', ['url' => $url, 'type' => JsonLD::fetchElement($object, '@type')]);
+			return false;
+		}
+
+		self::storeQuestion(['type' => JsonLD::fetchElement($object, '@type'), 'question' => $question], ['uri-id' => $uriId]);
+		return true;
+	}
+
+	/**
+	 * Fetch the current poll data of a remote question with the signature of a user that has got the post,
+	 * since the question might not be public
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestionByUriId(int $uriId): bool
+	{
+		$question = Post::selectFirst(['uri'], ['uri-id' => $uriId, 'deleted' => false]);
+		if (empty($question) || Post::exists(['uri-id' => $uriId, 'origin' => true])) {
+			return false;
+		}
+
+		$user = Post::selectFirst(['uid'], ["`uri-id` = ? AND `uid` != ?", $uriId, 0]);
+
+		return self::refreshQuestion($question['uri'], $uriId, (int) ($user['uid'] ?? 0));
+	}
+
+	/**
 	 * Check if the activity is a vote for a local question.
 	 * Votes are notes without content that reply to the question and contain the name of the selected option.
 	 *
@@ -313,7 +361,13 @@ class Processor
 		}
 
 		self::storeAttachments($activity, $item);
-		self::storeQuestion($activity, $item);
+
+		// Like on Mastodon, the poll is removed when the edited post isn't a question anymore
+		if ($activity['object_type'] === 'as:Question') {
+			self::storeQuestion($activity, $item);
+		} elseif (DI::pollEditing()->remove($item['uri-id'])) {
+			DI::logger()->info('Poll has been removed by an edit', ['uri-id' => $item['uri-id']]);
+		}
 
 		Post\History::add($item['uri-id'], $item);
 		Item::update($item, ['uri' => $activity['id']]);

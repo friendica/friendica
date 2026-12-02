@@ -12,6 +12,7 @@ namespace Friendica\Test\Integration\Post;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
+use Friendica\Model\Post;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\UserNotification;
@@ -144,7 +145,7 @@ final class PollVotingTest extends FixtureTestCase
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'SendPollVote', 'parameter' => json_encode([self::UID, self::URI_ID, 2, 0]), 'done' => false]));
 	}
 
-	public function testVoteSchedulesTheNotificationAtTheEnd(): void
+	public function testVoteSchedulesTheFinalCheckAfterTheEnd(): void
 	{
 		$this->createQuestion();
 
@@ -153,7 +154,7 @@ final class PollVotingTest extends FixtureTestCase
 		$endTime = Question::getByURIId(self::URI_ID)['end-time'];
 		$jobs    = DBA::selectToArray('workerqueue', ['next_try'], ['command' => 'UpdatePoll', 'parameter' => json_encode([self::URI_ID, $endTime]), 'done' => false]);
 		self::assertCount(1, $jobs);
-		self::assertSame($endTime, $jobs[0]['next_try']);
+		self::assertSame(DateTimeFormat::utc($endTime . ' + 5 minutes'), $jobs[0]['next_try']);
 	}
 
 	public function testEndedQuestionNotifiesTheVoter(): void
@@ -168,5 +169,66 @@ final class PollVotingTest extends FixtureTestCase
 		$notifications = DBA::selectToArray('notification', ['uid'], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
 		self::assertSame([self::UID], array_map(intval(...), array_column($notifications, 'uid')));
 		self::assertSame(0, DBA::count('workerqueue', ['command' => 'Notifier', 'parameter' => json_encode([\Friendica\Protocol\Delivery::POST, self::URI_ID, self::UID]), 'done' => false]));
+	}
+
+	public function testVoteStoresThePublicPostForTheUser(): void
+	{
+		$this->createQuestion();
+		self::assertFalse(Post::exists(['uri-id' => self::URI_ID, 'uid' => self::UID]));
+
+		$this->voting->vote(self::URI_ID, self::UID, [1]);
+
+		self::assertTrue(Post::exists(['uri-id' => self::URI_ID, 'uid' => self::UID]));
+	}
+
+	public function testVoteAddsTheVoteToTheCountsOfRemotePolls(): void
+	{
+		$this->createQuestion(true);
+		Question::update(self::URI_ID, ['voters' => 3]);
+		QuestionOption::update(self::URI_ID, 0, ['replies' => 2]);
+		QuestionOption::update(self::URI_ID, 1, ['replies' => 1]);
+
+		$this->voting->vote(self::URI_ID, self::UID, [2, 0]);
+
+		self::assertSame([3, 1, 1], array_map(intval(...), array_column(QuestionOption::getByURIId(self::URI_ID), 'replies')));
+		self::assertSame(4, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testVoteCountsTheFirstVoterOfRemotePolls(): void
+	{
+		$this->createQuestion();
+		Question::update(self::URI_ID, ['voters' => 0]);
+
+		$this->voting->vote(self::URI_ID, self::UID, [1]);
+
+		self::assertSame(1, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testVoteKeepsTheMissingVoterCountOfRemotePolls(): void
+	{
+		// Some systems only transmit the counts of the options
+		$this->createQuestion();
+		Question::update(self::URI_ID, ['voters' => 0]);
+		QuestionOption::update(self::URI_ID, 0, ['replies' => 5]);
+
+		$this->voting->vote(self::URI_ID, self::UID, [1]);
+
+		self::assertSame(1, (int) QuestionOption::getOption(self::URI_ID, 1)['replies']);
+		self::assertSame(0, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testVoteRejectsTheOwnPoll(): void
+	{
+		// Post 20001 of the fixture is a local post of user 1042
+		Question::update(20001, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
+		QuestionOption::update(20001, 0, ['name' => 'Yes', 'replies' => 0]);
+		QuestionOption::update(20001, 1, ['name' => 'No', 'replies' => 0]);
+
+		try {
+			$this->voting->vote(20001, self::UID, [0]);
+			self::fail('The vote on the own poll has been accepted');
+		} catch (InvalidVoteException) {
+			self::assertFalse(DI::pollVoteRepository()->hasVoted(20001, Contact::getPublicIdByUserId(self::UID)));
+		}
 	}
 }

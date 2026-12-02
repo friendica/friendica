@@ -27,9 +27,10 @@
 {{else}}
 	<ul class="poll-options">
 	{{foreach $options as $option}}
-		<li class="poll-option">
+		<li class="poll-option{{if $option.own}} poll-option-own{{/if}}">
 			<div class="poll-option-bar" style="width: {{$option.percent}}%;"></div>
 			{{$option.vote}}
+			{{if $option.own}}<span class="poll-option-own-marker" aria-hidden="true">✓</span><span class="sr-only">{{$own_choice}}</span>{{/if}}
 		</li>
 	{{/foreach}}
 	</ul>

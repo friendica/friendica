@@ -214,6 +214,9 @@ class Statuses extends BaseApi
 		if (!empty($question)) {
 			$this->pollEditing->edit($post['uri-id'], $question);
 			$item['post-type'] = Item::PT_POLL;
+		} elseif (($post['gravity'] == Item::GRAVITY_PARENT) && $this->pollEditing->remove($post['uri-id'])) {
+			// Like on Mastodon, an edit without poll removes it
+			$item['post-type'] = Item::PT_NOTE;
 		}
 
 		Item::update($item, ['id' => $post['id']]);

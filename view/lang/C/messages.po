@@ -2647,56 +2647,60 @@ msgstr ""
 msgid "This file isn't used in any of your posts."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:65
+#: src/Content/Post/PollRenderer.php:76
 #, php-format
 msgid "%2$s (%3$d%%, %1$d vote)"
 msgid_plural "%2$s (%3$d%%, %1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:68
+#: src/Content/Post/PollRenderer.php:79
 #, php-format
 msgid "%2$s (%1$d vote)"
 msgid_plural "%2$s (%1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:79
+#: src/Content/Post/PollRenderer.php:90
 msgid "Vote"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:80
+#: src/Content/Post/PollRenderer.php:91
 msgid "Your vote has been recorded."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:81
+#: src/Content/Post/PollRenderer.php:92
 msgid "Your vote could not be recorded. Please try again."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:82
+#: src/Content/Post/PollRenderer.php:93
 msgid "Poll options"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:90
+#: src/Content/Post/PollRenderer.php:94
+msgid "Your choice"
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:102
 #, php-format
 msgid "%d voter. Poll end: %s"
 msgid_plural "%d voters. Poll end: %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:92
+#: src/Content/Post/PollRenderer.php:104
 #, php-format
 msgid "%d voter."
 msgid_plural "%d voters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:94
+#: src/Content/Post/PollRenderer.php:106
 #, php-format
 msgid "Poll end: %s"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:100
+#: src/Content/Post/PollRenderer.php:112
 msgid "Results are shown when the poll ends."
 msgstr ""
 
@@ -6186,7 +6190,7 @@ msgid "Missing parameters"
 msgstr ""
 
 #: src/Module/Api/Mastodon/Statuses.php:150
-#: src/Module/Api/Mastodon/Statuses.php:378
+#: src/Module/Api/Mastodon/Statuses.php:381
 msgid "Polls can't be combined with media attachments."
 msgstr ""
 
@@ -13490,42 +13494,46 @@ msgstr ""
 msgid "%s posted an update."
 msgstr ""
 
-#: src/Post/PollEditing.php:56
+#: src/Post/PollEditing.php:58
 #, php-format
 msgid "A poll needs between %d and %d options."
 msgstr ""
 
-#: src/Post/PollEditing.php:61
+#: src/Post/PollEditing.php:63
 msgid "Poll options must not be empty."
 msgstr ""
 
-#: src/Post/PollEditing.php:64
+#: src/Post/PollEditing.php:66
 #, php-format
 msgid "Poll options must not be longer than %d characters."
 msgstr ""
 
-#: src/Post/PollEditing.php:69
+#: src/Post/PollEditing.php:71
 msgid "Poll options must be unique."
 msgstr ""
 
-#: src/Post/PollEditing.php:73
+#: src/Post/PollEditing.php:75
 #, php-format
 msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
-#: src/Post/PollVoting.php:58
+#: src/Post/PollVoting.php:59
 msgid "The poll has already ended."
 msgstr ""
 
-#: src/Post/PollVoting.php:62 src/Post/PollVoting.php:71
+#: src/Post/PollVoting.php:64
+msgid "You can't vote on your own poll."
+msgstr ""
+
+#: src/Post/PollVoting.php:68 src/Post/PollVoting.php:77
 msgid "Invalid choice."
 msgstr ""
 
-#: src/Post/PollVoting.php:67
+#: src/Post/PollVoting.php:73
 msgid "Invalid number of choices."
 msgstr ""
 
-#: src/Post/PollVoting.php:75
+#: src/Post/PollVoting.php:81
 msgid "You have already voted on this poll."
 msgstr ""
 

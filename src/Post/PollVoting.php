@@ -12,6 +12,7 @@ namespace Friendica\Post;
 use Friendica\Core\L10n;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
+use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
@@ -48,7 +49,7 @@ class PollVoting
 	 */
 	public function vote(int $uriId, int $uid, array $choices): void
 	{
-		$question = Post::selectFirstForUser($uid, ['question-id', 'question-multiple', 'question-end-time'], ['uri-id' => $uriId, 'uid' => [0, $uid]]);
+		$question = Post::selectFirstForUser($uid, ['parent-uri-id', 'question-id', 'question-multiple', 'question-end-time'], ['uri-id' => $uriId, 'uid' => [0, $uid]]);
 		$authorId = Contact::getPublicIdByUserId($uid);
 		if (empty($question['question-id']) || empty($authorId)) {
 			throw new PollNotFoundException();
@@ -56,6 +57,11 @@ class PollVoting
 
 		if ($this->hasEnded($question['question-end-time'] ?? null)) {
 			throw new InvalidVoteException($this->l10n->t('The poll has already ended.'));
+		}
+
+		// Like on Mastodon, the author of a poll can't vote on it
+		if (Post::exists(['uri-id' => $uriId, 'origin' => true, 'author-id' => $authorId])) {
+			throw new InvalidVoteException($this->l10n->t('You can\'t vote on your own poll.'));
 		}
 
 		if (array_filter($choices, fn ($choice): bool => filter_var($choice, FILTER_VALIDATE_INT) === false)) {
@@ -75,16 +81,21 @@ class PollVoting
 			throw new InvalidVoteException($this->l10n->t('You have already voted on this poll.'));
 		}
 
+		if (!Post::exists(['uri-id' => $question['parent-uri-id'], 'uid' => $uid])) {
+			Item::storeForUserByUriId($question['parent-uri-id'], $uid, ['post-reason' => Item::PR_ACTIVITY]);
+		}
+
 		if (Post::exists(['uri-id' => $uriId, 'origin' => true])) {
 			$this->updateCounts($uriId);
-			$this->scheduler->scheduleUpdate($uriId);
+			$this->distributeCounts($uriId);
 			return;
 		}
 
+		$this->addVotesToRemoteCounts($uriId, $choices);
 		$this->scheduler->scheduleDelivery($uid, $uriId, $choices);
 
-		// The voter is notified when the poll ends
-		$this->scheduler->scheduleClosing($uriId, (string) ($question['question-end-time'] ?? ''));
+		// The final counts are fetched and the voter is notified after the poll has ended
+		$this->scheduler->scheduleFinalCheck($uriId, (string) ($question['question-end-time'] ?? ''));
 	}
 
 	/**
@@ -124,8 +135,20 @@ class PollVoting
 		}
 
 		$this->updateCounts($uriId);
-		$this->scheduler->scheduleUpdate($uriId);
+		$this->distributeCounts($uriId);
 		return true;
+	}
+
+	/**
+	 * Transmit the counts of a local poll. Hidden counts are only transmitted when the poll ends.
+	 *
+	 * @throws \Exception
+	 */
+	private function distributeCounts(int $uriId): void
+	{
+		if (empty(Question::getByURIId($uriId, ['hide-totals'])['hide-totals'])) {
+			$this->scheduler->scheduleUpdate($uriId);
+		}
 	}
 
 	/**
@@ -141,6 +164,32 @@ class PollVoting
 		}
 
 		Question::update($uriId, ['voters' => $this->pollVotes->countVoters($uriId)], false);
+	}
+
+	/**
+	 * Add the votes of a local user to the counts of a remote poll, so the user sees the vote right away.
+	 * The next update of the poll from the remote system replaces the counts with the real ones.
+	 *
+	 * @param int   $uriId      Id of the item-uri table entry of the question
+	 * @param int[] $choices    Ids of the selected options
+	 * @param bool  $countVoter false if the user is already counted as a voter
+	 * @throws \Exception
+	 */
+	public function addVotesToRemoteCounts(int $uriId, array $choices, bool $countVoter = true): void
+	{
+		$voters  = (int) (Question::getByURIId($uriId, ['voters'])['voters'] ?? 0);
+		$replies = 0;
+		foreach (QuestionOption::getByURIId($uriId) as $option) {
+			$replies += (int) $option['replies'];
+			if (in_array((int) $option['id'], $choices, true)) {
+				QuestionOption::update($uriId, (int) $option['id'], ['replies' => (int) $option['replies'] + 1], false);
+			}
+		}
+
+		// Some systems don't transmit the number of voters, then it stays empty
+		if ($countVoter && (($voters > 0) || ($replies === 0))) {
+			Question::update($uriId, ['voters' => $voters + 1], false);
+		}
 	}
 
 	private function hasEnded(?string $endTime): bool

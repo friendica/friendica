@@ -11,6 +11,7 @@ namespace Friendica\Worker;
 
 use Friendica\Core\Worker;
 use Friendica\Model\Post;
+use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\Delivery;
 use Friendica\Util\DateTimeFormat;
 
@@ -25,21 +26,40 @@ class UpdatePoll
 	 */
 	public static function execute(int $uri_id, string $end_time = ''): void
 	{
+		$post = Post::selectFirst(['uid'], ['uri-id' => $uri_id, 'origin' => true, 'deleted' => false]);
+
 		if ($end_time !== '') {
-			// The job of an end time that has been changed in the meantime is outdated
 			$question = Post\Question::getByURIId($uri_id, ['end-time']);
-			if (empty($question) || ($question['end-time'] !== $end_time) || ($end_time > DateTimeFormat::utcNow())) {
+			if (!self::hasEndedAt($question, $end_time)) {
 				return;
+			}
+
+			// The final counts of a remote poll are fetched before the local voters are notified, like Mastodon does it.
+			// The end time might have been changed in the meantime.
+			if (empty($post) && Processor::refreshQuestionByUriId($uri_id)) {
+				$question = Post\Question::getByURIId($uri_id, ['end-time']);
+				if (!self::hasEndedAt($question, $end_time)) {
+					return;
+				}
 			}
 
 			Post\UserNotification::insertPollNotifications($uri_id);
 		}
 
-		$post = Post::selectFirst(['uid'], ['uri-id' => $uri_id, 'origin' => true, 'deleted' => false]);
 		if (empty($post)) {
 			return;
 		}
 
 		Worker::add(Worker::PRIORITY_HIGH, 'Notifier', Delivery::POST, $uri_id, (int) $post['uid']);
+	}
+
+	/**
+	 * The job of an end time that has been changed in the meantime is outdated
+	 *
+	 * @param array $question Question with the field end-time, empty if it doesn't exist
+	 */
+	private static function hasEndedAt(array $question, string $end_time): bool
+	{
+		return !empty($question) && ($question['end-time'] === $end_time) && ($end_time <= DateTimeFormat::utcNow());
 	}
 }
