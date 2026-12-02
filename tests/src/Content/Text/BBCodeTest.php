@@ -8,6 +8,7 @@
 namespace Friendica\Test\src\Content\Text;
 
 use Friendica\Content\Text\BBCode;
+use Friendica\Content\Text\HTML;
 use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Network\HTTPException\InternalServerErrorException;
@@ -16,9 +17,6 @@ use Friendica\Util\Strings;
 
 class BBCodeTest extends FixtureTestCase
 {
-	/** @var \HTMLPurifier */
-	public $HTMLPurifier;
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -27,18 +25,6 @@ class BBCodeTest extends FixtureTestCase
 		DI::config()->set('system', 'url', 'https://friendica.local');
 		DI::config()->set('system', 'no_smilies', false);
 		DI::config()->set('system', 'big_emojis', false);
-
-		$config = \HTMLPurifier_HTML5Config::createDefault();
-		$config->set('HTML.Doctype', 'HTML5');
-		$config->set('Attr.AllowedRel', [
-			'noreferrer' => true,
-			'noopener'   => true,
-		]);
-		$config->set('Attr.AllowedFrameTargets', [
-			'_blank' => true,
-		]);
-
-		$this->HTMLPurifier = new \HTMLPurifier($config);
 	}
 
 	public static function dataLinks()
@@ -134,7 +120,7 @@ class BBCodeTest extends FixtureTestCase
 	public function testAutoLinking(string $data, bool $assertHTML): void
 	{
 		$output = BBCode::convert($data);
-		$assert = $this->HTMLPurifier->purify('<a href="' . $data . '" target="_blank" rel="noopener noreferrer">' . Strings::getStyledURL($data) . '</a>');
+		$assert = HTML::purify('<a href="' . $data . '" target="_blank" rel="noopener noreferrer">' . Strings::getStyledURL($data) . '</a>');
 		if ($assertHTML) {
 			self::assertEquals($assert, $output);
 		} else {
