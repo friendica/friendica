@@ -63,7 +63,32 @@ class Token extends BaseApi
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('unsupported_grant_type', $this->t('Unsupported or missing grant type')));
 		}
 
-		// The redirect_uri is mandatory, it is checked against the registered ones in OAuth::getApplication
+		if ($grant_type === 'client_credentials') {
+			// the "client_credentials" are used as a token for the application itself, there is no redirection involved.
+			// see https://www.rfc-editor.org/rfc/rfc6749#section-4.4 and https://aaronparecki.com/oauth-2-simplified/#client-credentials
+			$application = OAuth::getApplicationByCredentials($request['client_id'], $request['client_secret']);
+			if (empty($application)) {
+				$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
+			}
+
+			$token = OAuth::createTokenForUser($application, 0, $request['scope']);
+			if (empty($token)) {
+				$this->logger->warning('The token could not be created', ['application' => $application['id']]);
+				$this->logAndJsonError(500, $this->errorFactory->InternalError());
+			}
+
+			$object = new \Friendica\Object\Api\Mastodon\Token(
+				$token['access_token'],
+				'Bearer',
+				$token['scopes'] ?? '',
+				$token['created_at'],
+				null,
+			);
+
+			$this->earlyJsonExit($object->toArray());
+		}
+
+		// The redirect_uri is mandatory for the authorization code, it is checked against the registered ones in OAuth::getApplication
 		if (empty($request['redirect_uri'])) {
 			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
@@ -72,22 +97,6 @@ class Token extends BaseApi
 		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
 		if (empty($application)) {
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
-		}
-
-		if ($grant_type === 'client_credentials') {
-			// the "client_credentials" are used as a token for the application itself.
-			// see https://aaronparecki.com/oauth-2-simplified/#client-credentials
-			$token = OAuth::createTokenForUser($application, 0, '');
-
-			$object = new \Friendica\Object\Api\Mastodon\Token(
-				$token['access_token'],
-				'Bearer',
-				$application['scopes'],
-				$token['created_at'],
-				null,
-			);
-
-			$this->earlyJsonExit($object->toArray());
 		}
 
 		// now check for $grant_type === 'authorization_code'
@@ -109,7 +118,7 @@ class Token extends BaseApi
 		$object = new \Friendica\Object\Api\Mastodon\Token(
 			$token['access_token'],
 			'Bearer',
-			$application['scopes'],
+			$token['scopes'] ?? '',
 			$token['created_at'],
 			$owner['url'],
 		);

@@ -29,11 +29,11 @@ class Acknowledge extends BaseApi
 		BaseModule::checkFormSecurityTokenForbiddenOnError('oauth_acknowledge');
 
 		if (($request['action'] ?? '') === 'deny') {
-			DI::appHelper()->redirect(DI::session()->get('return_path') . '&oauth_denied=1');
+			$this->appHelper->redirect(DI::session()->get('return_path') . '&oauth_denied=1');
 		}
 
 		DI::session()->set('oauth_acknowledge', true);
-		DI::appHelper()->redirect(DI::session()->get('return_path'));
+		$this->appHelper->redirect(DI::session()->get('return_path'));
 	}
 
 	protected function content(array $request = []): string
@@ -48,11 +48,34 @@ class Acknowledge extends BaseApi
 
 		DI::session()->set('return_path', 'oauth/authorize?' . $request['return_authorize']);
 
+		$descriptions = [
+			BaseApi::SCOPE_READ   => DI::l10n()->t('Read your posts, contacts, notifications and settings'),
+			BaseApi::SCOPE_WRITE  => DI::l10n()->t('Create posts and change your contacts, settings and other data'),
+			BaseApi::SCOPE_FOLLOW => DI::l10n()->t('Follow, unfollow, block and mute contacts'),
+			BaseApi::SCOPE_PUSH   => DI::l10n()->t('Receive push notifications'),
+		];
+
+		// The scope defaults to "read", like in the authorize module
+		$scopes = [];
+		foreach (OAuth::getScopeFlags($parameter('scope') ?: BaseApi::SCOPE_READ) as $scope => $requested) {
+			if ($requested) {
+				$scopes[] = $descriptions[$scope];
+			}
+		}
+
+		if ($parameter('redirect_uri') === 'urn:ietf:wg:oauth:2.0:oob') {
+			$redirect = DI::l10n()->t('The authorization code will be displayed to you, so that you can copy it into the application.');
+		} else {
+			$redirect = DI::l10n()->t('After the authorization you will be redirected to: %s', $parameter('redirect_uri'));
+		}
+
 		$o = Renderer::replaceMacros(Renderer::getMarkupTemplate('oauth_authorize.tpl'), [
 			'$form_security_token' => BaseModule::getFormSecurityToken('oauth_acknowledge'),
 			'$title'               => DI::l10n()->t('Authorize application connection'),
 			'$app'                 => ['name' => $application['name']],
-			'$authorize'           => DI::l10n()->t('Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?'),
+			'$authorize'           => DI::l10n()->t('Do you want to authorize this application? It requests the following permissions:'),
+			'$scopes'              => $scopes,
+			'$redirect'            => $redirect,
 			'$yes'                 => DI::l10n()->t('Yes'),
 			'$no'                  => DI::l10n()->t('No'),
 		]);

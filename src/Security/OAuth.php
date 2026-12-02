@@ -142,6 +142,23 @@ class OAuth
 	}
 
 	/**
+	 * Get the application record via its client credentials, without checking a redirect URI.
+	 * This is used for grants that don't involve a redirection, like "client_credentials".
+	 *
+	 * @param string $client_id
+	 * @param string $client_secret
+	 * @return array application record, empty if the credentials are invalid
+	 */
+	public static function getApplicationByCredentials(string $client_id, string $client_secret): array
+	{
+		if ($client_id === '' || $client_secret === '') {
+			return [];
+		}
+
+		return DBA::selectFirst('application', [], ['client_id' => $client_id, 'client_secret' => $client_secret]) ?: [];
+	}
+
+	/**
 	 * Splits the stored list of redirect URIs of an application.
 	 * Multiple URIs are stored separated by spaces, older entries could be separated by new lines as well.
 	 *
@@ -281,8 +298,8 @@ class OAuth
 	 */
 	public static function revokeToken(string $client_id, string $client_secret, string $access_token): bool
 	{
-		$application = DBA::selectFirst('application', ['id'], ['client_id' => $client_id, 'client_secret' => $client_secret]);
-		if (empty($application['id'])) {
+		$application = self::getApplicationByCredentials($client_id, $client_secret);
+		if (empty($application)) {
 			return false;
 		}
 

@@ -12,6 +12,12 @@
 	<h3>{{$app.name}}</h3>
 </div>
 <p>{{$authorize}}</p>
+<ul class="oauth-scopes">
+{{foreach $scopes as $scope}}
+	<li>{{$scope}}</li>
+{{/foreach}}
+</ul>
+<p>{{$redirect}}</p>
 <form method="POST">
 <input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 <div class="settings-submit-wrapper">

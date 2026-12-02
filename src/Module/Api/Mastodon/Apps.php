@@ -29,7 +29,7 @@ class Apps extends BaseApi
 	protected function post(array $request = [])
 	{
 		if (!empty($request['redirect_uris']) && is_array($request['redirect_uris'])) {
-			$request['redirect_uris'] = implode(' ', array_filter(array_map(trim(...), $request['redirect_uris'])));
+			$request['redirect_uris'] = $this->joinRedirectUris($request['redirect_uris']);
 		}
 
 		$request = $this->getRequest([
@@ -48,7 +48,7 @@ class Apps extends BaseApi
 			}
 
 			if (!empty($request['redirect_uris']) && is_array($request['redirect_uris'])) {
-				$request['redirect_uris'] = implode(' ', array_filter(array_map(trim(...), $request['redirect_uris'])));
+				$request['redirect_uris'] = $this->joinRedirectUris($request['redirect_uris']);
 			}
 		}
 
@@ -85,5 +85,16 @@ class Apps extends BaseApi
 
 		$this->logger->debug('Create new application', ['request' => $request, 'id' => DBA::lastInsertId()]);
 		$this->earlyJsonExit(DI::mstdnApplication()->createFromApplicationId(DBA::lastInsertId())->toArray());
+	}
+
+	/**
+	 * Joins the list of redirect URIs for storage. Empty entries and entries that aren't strings are dropped.
+	 *
+	 * @param array $redirect_uris
+	 * @return string URIs separated by spaces
+	 */
+	private function joinRedirectUris(array $redirect_uris): string
+	{
+		return implode(' ', array_filter(array_map(trim(...), array_filter($redirect_uris, is_string(...)))));
 	}
 }

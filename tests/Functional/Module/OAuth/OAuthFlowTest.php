@@ -11,13 +11,19 @@ namespace Friendica\Test\Functional\Module\OAuth;
 
 use Friendica\App\Router;
 use Friendica\AppHelper;
+use Friendica\BaseModule;
 use Friendica\Core\EarlyExitException;
+use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Module\Api\ApiResponse;
+use Friendica\Module\OAuth\Acknowledge;
 use Friendica\Module\OAuth\Authorize;
 use Friendica\Module\OAuth\Revoke;
 use Friendica\Module\OAuth\Token;
+use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\FoundException;
+use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -56,6 +62,7 @@ final class OAuthFlowTest extends FixtureTestCase
 	protected function tearDown(): void
 	{
 		DI::session()->clear();
+		unset($_REQUEST['form_security_token']);
 
 		parent::tearDown();
 	}
@@ -87,12 +94,9 @@ final class OAuthFlowTest extends FixtureTestCase
 	 */
 	private function authorize(array $query): string
 	{
-		$appHelper = $this->createStub(AppHelper::class);
-		$appHelper->method('redirect')->willReturnCallback(function (string $to): never {
-			throw new FoundException($to);
-		});
+		$this->useHttpMethod(Router::GET);
 
-		$module = new Authorize(DI::mstdnError(), $appHelper, DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
+		$module = new Authorize(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
 
 		try {
 			$module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/authorize'))->withQueryParams($query));
@@ -101,6 +105,50 @@ final class OAuthFlowTest extends FixtureTestCase
 		}
 
 		self::fail('The authorize request did not redirect');
+	}
+
+	/**
+	 * Returns an AppHelper whose redirect() throws a FoundException with the target as message
+	 */
+	private function redirectingAppHelper(): AppHelper
+	{
+		$appHelper = $this->createStub(AppHelper::class);
+		$appHelper->method('redirect')->willReturnCallback(function (string $to): never {
+			throw new FoundException($to);
+		});
+		return $appHelper;
+	}
+
+	/**
+	 * @return string The rendered consent page
+	 */
+	private function consentPage(array $query): string
+	{
+		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
+
+		$module = new Acknowledge(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
+
+		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/acknowledge'))->withQueryParams(['return_authorize' => http_build_query($query)]));
+
+		return (string) $response->getBody();
+	}
+
+	/**
+	 * @return string The URL the acknowledge form redirected to
+	 */
+	private function submitConsent(array $body): string
+	{
+		$this->useHttpMethod(Router::POST);
+
+		$module = new Acknowledge(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
+
+		try {
+			$module->handleRequest((new ServerRequest('POST', 'https://friendica.local/oauth/acknowledge'))->withParsedBody($body));
+		} catch (FoundException $redirect) {
+			return $redirect->getMessage();
+		}
+
+		self::fail('The acknowledge form did not redirect');
 	}
 
 	private function authorizeError(array $query): ResponseInterface
@@ -361,5 +409,117 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertSame(401, $response->getStatusCode());
 		self::assertSame('invalid_client', $this->json($response)['error']);
 		self::assertTrue(DI::dba()->exists('application-token', ['access_token' => 'existingaccesstoken']));
+	}
+
+	/**
+	 * @return array<string, array{array<string, string>}>
+	 */
+	public static function clientCredentialsRequests(): array
+	{
+		return [
+			'without redirect_uri' => [[]],
+			'with redirect_uri'    => [['redirect_uri' => self::REDIRECT_URI]],
+		];
+	}
+
+	#[DataProvider('clientCredentialsRequests')]
+	public function testClientCredentialsReturnAppToken(array $body): void
+	{
+		$response = $this->post(Token::class, array_merge([
+			'grant_type'    => 'client_credentials',
+			'client_id'     => self::CLIENT_ID,
+			'client_secret' => self::CLIENT_SECRET,
+		], $body));
+
+		self::assertSame(200, $response->getStatusCode());
+		$token = $this->json($response);
+		self::assertNotEmpty($token['access_token']);
+		self::assertSame('read', $token['scope']);
+		self::assertTrue(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => 0, 'access_token' => $token['access_token'], 'scopes' => 'read']));
+	}
+
+	public function testClientCredentialsWithWrongSecretAreUnauthorized(): void
+	{
+		$response = $this->post(Token::class, [
+			'grant_type'    => 'client_credentials',
+			'client_id'     => self::CLIENT_ID,
+			'client_secret' => 'wrong',
+		]);
+
+		self::assertSame(401, $response->getStatusCode());
+		self::assertSame('invalid_client', $this->json($response)['error']);
+	}
+
+	public function testTokenResponseReportsGrantedScopes(): void
+	{
+		$this->createToken('read', 'validcode');
+
+		$response = $this->tokenRequest(['code' => 'validcode']);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('read', $this->json($response)['scope']);
+	}
+
+	public function testConsentPageShowsApplicationScopesAndRedirectUri(): void
+	{
+		$this->login();
+
+		$page = $this->consentPage($this->authorizeQuery(['scope' => 'read write', 'client_name' => 'Crafted name']));
+
+		self::assertStringContainsString('OAuth test client', $page);
+		self::assertStringNotContainsString('Crafted name', $page);
+		self::assertStringContainsString('Read your posts, contacts, notifications and settings', $page);
+		self::assertStringContainsString('Create posts and change your contacts, settings and other data', $page);
+		self::assertStringNotContainsString('Follow, unfollow, block and mute contacts', $page);
+		self::assertStringContainsString(self::REDIRECT_URI, $page);
+		self::assertSame('oauth/authorize?' . http_build_query($this->authorizeQuery(['scope' => 'read write', 'client_name' => 'Crafted name'])), DI::session()->get('return_path'));
+	}
+
+	public function testConsentPageForUnknownClientIsNotFound(): void
+	{
+		$this->login();
+
+		$this->expectException(NotFoundException::class);
+
+		$this->consentPage($this->authorizeQuery(['client_id' => 'unknown']));
+	}
+
+	public function testConsentRequiresFormToken(): void
+	{
+		$this->login();
+		DI::session()->set('return_path', 'oauth/authorize?' . http_build_query($this->authorizeQuery()));
+
+		$this->expectException(ForbiddenException::class);
+
+		$this->submitConsent(['action' => 'authorize']);
+	}
+
+	public function testAcceptedConsentReturnsToAuthorize(): void
+	{
+		$this->login();
+		$return_path = 'oauth/authorize?' . http_build_query($this->authorizeQuery());
+		DI::session()->set('return_path', $return_path);
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('oauth_acknowledge');
+
+		self::assertSame($return_path, $this->submitConsent(['action' => 'authorize', 'form_security_token' => $_REQUEST['form_security_token']]));
+		self::assertTrue(DI::session()->get('oauth_acknowledge'));
+	}
+
+	public function testDeniedConsentIsReportedToTheClient(): void
+	{
+		$this->login();
+		$return_path = 'oauth/authorize?' . http_build_query($this->authorizeQuery());
+		DI::session()->set('return_path', $return_path);
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('oauth_acknowledge');
+
+		$url = $this->submitConsent(['action' => 'deny', 'form_security_token' => $_REQUEST['form_security_token']]);
+
+		self::assertSame($return_path . '&oauth_denied=1', $url);
+		self::assertNull(DI::session()->get('oauth_acknowledge'));
+
+		// The authorize module then sends the error to the client
+		$query = $this->queryOf($this->authorize($this->queryOf($url)));
+		self::assertSame('access_denied', $query['error']);
+		self::assertSame('xyz', $query['state']);
 	}
 }
