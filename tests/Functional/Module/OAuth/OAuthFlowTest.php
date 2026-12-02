@@ -15,16 +15,21 @@ use Friendica\BaseModule;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\Renderer;
 use Friendica\DI;
+use Friendica\Model\User\Cookie;
 use Friendica\Module\Api\ApiResponse;
+use Friendica\Module\Api\Mastodon\Apps;
 use Friendica\Module\OAuth\Acknowledge;
 use Friendica\Module\OAuth\Authorize;
 use Friendica\Module\OAuth\Revoke;
 use Friendica\Module\OAuth\Token;
+use Friendica\Module\Response;
+use Friendica\Module\WellKnown\OAuthAuthorizationServer;
 use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Test\Util\StaticCookie;
 use Friendica\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,7 +67,8 @@ final class OAuthFlowTest extends FixtureTestCase
 	protected function tearDown(): void
 	{
 		DI::session()->clear();
-		unset($_REQUEST['form_security_token']);
+		unset($_REQUEST['form_security_token'], $_SERVER['HTTP_AUTHORIZATION']);
+		StaticCookie::clearStatic();
 
 		parent::tearDown();
 	}
@@ -105,6 +111,20 @@ final class OAuthFlowTest extends FixtureTestCase
 		}
 
 		self::fail('The authorize request did not redirect');
+	}
+
+	/**
+	 * @return string The page that is displayed when the authorize request doesn't redirect
+	 */
+	private function authorizePage(array $query): string
+	{
+		$this->useHttpMethod(Router::GET);
+
+		$module = new Authorize(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
+
+		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/authorize'))->withQueryParams($query));
+
+		return (string) $response->getBody();
 	}
 
 	/**
@@ -521,5 +541,176 @@ final class OAuthFlowTest extends FixtureTestCase
 		$query = $this->queryOf($this->authorize($this->queryOf($url)));
 		self::assertSame('access_denied', $query['error']);
 		self::assertSame('xyz', $query['state']);
+	}
+
+	public function testUnregisteredScopeIsReportedToTheClient(): void
+	{
+		$this->login();
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['scope' => 'read follow'])));
+
+		self::assertSame('invalid_scope', $query['error']);
+		self::assertSame('xyz', $query['state']);
+		self::assertFalse(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => self::UID]));
+	}
+
+	public function testEmptyScopeDefaultsToRead(): void
+	{
+		$this->login();
+		DI::session()->set('oauth_acknowledge', true);
+
+		$this->authorize($this->authorizeQuery(['scope' => '']));
+
+		self::assertTrue(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => self::UID, 'scopes' => 'read', 'read' => true]));
+	}
+
+	public function testForceLoginLogsTheUserOut(): void
+	{
+		$this->dice = $this->dice->addRule(Cookie::class, ['instanceOf' => StaticCookie::class]);
+		DI::init($this->dice);
+		$this->login();
+		DI::cookie()->set('uid', self::UID);
+
+		$url = $this->authorize($this->authorizeQuery(['force_login' => 'true']));
+
+		self::assertStringStartsWith('login?', $url);
+		self::assertSame('', StaticCookie::$_COOKIE[Cookie::NAME], 'The "remember me" cookie must be cleared');
+		self::assertLessThan(time(), StaticCookie::$_EXPIRE);
+		self::assertFalse(DI::userSession()->getLocalUserId(), 'The session must be cleared');
+
+		parse_str($this->queryOf($url)['return_authorize'], $authorize);
+		self::assertArrayNotHasKey('force_login', $authorize, 'The user must not be logged out again after the login');
+	}
+
+	public function testOutOfBandCodeIsDisplayed(): void
+	{
+		$this->login();
+		$this->createToken('read write');
+
+		$page = $this->authorizePage($this->authorizeQuery(['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob']));
+
+		$token = DI::dba()->selectFirst('application-token', ['code'], ['application-id' => $this->applicationId, 'uid' => self::UID]);
+		self::assertNotSame('existingcode', $token['code']);
+		self::assertStringContainsString($token['code'], $page);
+	}
+
+	public function testOutOfBandErrorIsReturnedAsJson(): void
+	{
+		$response = $this->authorizeError($this->authorizeQuery(['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob', 'response_type' => 'token']));
+
+		self::assertSame(400, $response->getStatusCode());
+		self::assertSame('unsupported_response_type', $this->json($response)['error']);
+	}
+
+	public function testConsentPageForOutOfBandFlow(): void
+	{
+		$this->login();
+
+		$page = $this->consentPage($this->authorizeQuery(['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob']));
+
+		self::assertStringContainsString('The authorization code will be displayed to you', $page);
+		self::assertStringNotContainsString('urn:ietf:wg:oauth:2.0:oob', $page);
+	}
+
+	public function testClientCredentialsWithUnregisteredScopeAreRejected(): void
+	{
+		$response = $this->post(Token::class, [
+			'grant_type'    => 'client_credentials',
+			'client_id'     => self::CLIENT_ID,
+			'client_secret' => self::CLIENT_SECRET,
+			'scope'         => 'write follow push',
+		]);
+
+		self::assertSame(400, $response->getStatusCode());
+		self::assertSame('invalid_scope', $this->json($response)['error']);
+		self::assertFalse(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => 0]));
+	}
+
+	public function testClientCredentialsWithEmptyScopeGetRead(): void
+	{
+		$response = $this->post(Token::class, [
+			'grant_type'    => 'client_credentials',
+			'client_id'     => self::CLIENT_ID,
+			'client_secret' => self::CLIENT_SECRET,
+			'scope'         => '',
+		]);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('read', $this->json($response)['scope']);
+	}
+
+	public function testClientCredentialsFromBasicAuthHeader(): void
+	{
+		$_SERVER['HTTP_AUTHORIZATION'] = 'Basic ' . base64_encode(self::CLIENT_ID . ':' . self::CLIENT_SECRET);
+
+		$response = $this->post(Token::class, ['grant_type' => 'client_credentials']);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertNotEmpty($this->json($response)['access_token']);
+	}
+
+	/**
+	 * @return array<string, array{array<string, string>}>
+	 */
+	public static function incompleteClientCredentials(): array
+	{
+		return [
+			'missing client_id'     => [['client_id' => '']],
+			'missing client_secret' => [['client_secret' => '']],
+		];
+	}
+
+	#[DataProvider('incompleteClientCredentials')]
+	public function testIncompleteClientCredentialsAreUnauthorized(array $body): void
+	{
+		$response = $this->tokenRequest(array_merge(['code' => 'validcode'], $body));
+
+		self::assertSame(401, $response->getStatusCode());
+		self::assertSame('invalid_client', $this->json($response)['error']);
+	}
+
+	public function testAuthorizationServerMetadata(): void
+	{
+		$module = new OAuthAuthorizationServer(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), new Response(), [], [], DI::eventDispatcher());
+
+		try {
+			$module->handleRequest(new ServerRequest('GET', 'https://friendica.local/.well-known/oauth-authorization-server'));
+			self::fail('The request did not exit early');
+		} catch (EarlyExitException $e) {
+			$metadata = $this->json($e->getResponse());
+		}
+
+		$baseUrl = (string) DI::baseUrl();
+		self::assertSame($baseUrl, $metadata['issuer']);
+		self::assertSame($baseUrl . '/oauth/authorize', $metadata['authorization_endpoint']);
+		self::assertSame($baseUrl . '/oauth/token', $metadata['token_endpoint']);
+		self::assertSame($baseUrl . '/oauth/revoke', $metadata['revocation_endpoint']);
+		self::assertSame($baseUrl . '/api/v1/apps', $metadata['app_registration_endpoint']);
+		self::assertSame(['read', 'write', 'follow', 'push'], $metadata['scopes_supported']);
+		self::assertSame(['authorization_code', 'client_credentials'], $metadata['grant_types_supported']);
+	}
+
+	/**
+	 * @return array<string, array{array<mixed>, string}>
+	 */
+	public static function registeredRedirectUris(): array
+	{
+		return [
+			'several uris'       => [['https://a.example/cb', 'https://b.example/cb'], 'https://a.example/cb https://b.example/cb'],
+			'empty entries'      => [['https://a.example/cb', '', ' '], 'https://a.example/cb'],
+			'non-string entries' => [['https://a.example/cb', ['a' => 'x'], ['x']], 'https://a.example/cb'],
+			'whitespace'         => [[' https://a.example/cb '], 'https://a.example/cb'],
+		];
+	}
+
+	#[DataProvider('registeredRedirectUris')]
+	public function testAppRegistrationJoinsRedirectUris(array $redirect_uris, string $expected): void
+	{
+		$response = $this->post(Apps::class, ['client_name' => 'Registered client', 'redirect_uris' => $redirect_uris]);
+
+		self::assertSame(200, $response->getStatusCode());
+		$application = DI::dba()->selectFirst('application', ['redirect_uri'], ['name' => 'Registered client']);
+		self::assertSame($expected, $application['redirect_uri']);
+		self::assertSame(explode(' ', $expected), $this->json($response)['redirect_uris']);
 	}
 }

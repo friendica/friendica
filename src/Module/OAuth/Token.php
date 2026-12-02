@@ -71,7 +71,14 @@ class Token extends BaseApi
 				$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
 			}
 
-			$token = OAuth::createTokenForUser($application, 0, $request['scope']);
+			// An explicitly empty scope gets the same default as a missing one
+			$scope = trim($request['scope']) ?: self::SCOPE_READ;
+			if (!OAuth::isScopeGranted($application, $scope)) {
+				$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $scope, 'application' => $application['id']]);
+				$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_scope', $this->t('The requested scope is not allowed for this application')));
+			}
+
+			$token = OAuth::createTokenForUser($application, 0, $scope);
 			if (empty($token)) {
 				$this->logger->warning('The token could not be created', ['application' => $application['id']]);
 				$this->logAndJsonError(500, $this->errorFactory->InternalError());

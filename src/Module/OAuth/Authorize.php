@@ -58,7 +58,13 @@ class Authorize extends BaseApi
 			$this->authorizeError($request, 'unsupported_response_type', $this->t('Unsupported or missing response type'));
 		}
 
-		// @todo Compare the application scope and requested scope
+		// An explicitly empty scope gets the same default as a missing one
+		$request['scope'] = trim($request['scope']) ?: self::SCOPE_READ;
+		if (!OAuth::isScopeGranted($application, $request['scope'])) {
+			$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $request['scope'], 'application' => $application['id']]);
+			$this->authorizeError($request, 'invalid_scope', $this->t('The requested scope is not allowed for this application'));
+		}
+
 		// @todo Support PKCE (code_challenge/code_challenge_method), see RFC 7636
 
 		$uid = DI::userSession()->getLocalUserId();

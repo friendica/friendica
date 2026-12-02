@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 15:02+0000\n"
+"POT-Creation-Date: 2026-12-02 20:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9902,7 +9902,7 @@ msgid "%s reacted to your post"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
-#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:99
+#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:106
 msgid "Invalid data or unknown client"
 msgstr ""
 
@@ -9940,7 +9940,7 @@ msgid "Do you want to authorize this application? It requests the following perm
 msgstr ""
 
 #: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:56
-#: src/Module/OAuth/Token.php:94 src/Module/OAuth/Token.php:105
+#: src/Module/OAuth/Token.php:101 src/Module/OAuth/Token.php:112
 msgid "Incomplete request data"
 msgstr ""
 
@@ -9952,11 +9952,15 @@ msgstr ""
 msgid "Unsupported or missing response type"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:102
+#: src/Module/OAuth/Authorize.php:65 src/Module/OAuth/Token.php:78
+msgid "The requested scope is not allowed for this application"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:108
 msgid "The token could not be created."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:118
+#: src/Module/OAuth/Authorize.php:124
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""
@@ -9969,7 +9973,7 @@ msgstr ""
 msgid "Unsupported or missing grant type"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:113
+#: src/Module/OAuth/Token.php:120
 msgid "Code not found or expired"
 msgstr ""
 

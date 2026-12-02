@@ -186,16 +186,16 @@ class OAuth
 	}
 
 	/**
-	 * Checks if the given token already grants all of the requested scopes
+	 * Checks if the given token or application grants all of the requested scopes
 	 *
-	 * @param array  $token Token record
-	 * @param string $scope Requested scopes, separated by spaces
+	 * @param array  $record Token or application record
+	 * @param string $scope  Requested scopes, separated by spaces
 	 * @return bool
 	 */
-	public static function isScopeGranted(array $token, string $scope): bool
+	public static function isScopeGranted(array $record, string $scope): bool
 	{
 		foreach (self::getScopeFlags($scope) as $name => $requested) {
-			if ($requested && empty($token[$name])) {
+			if ($requested && empty($record[$name])) {
 				return false;
 			}
 		}
@@ -224,6 +224,12 @@ class OAuth
 	 */
 	public static function createTokenForUser(array $application, int $uid, string $scope)
 	{
+		// The token must not grant more than the scopes that had been registered for the application
+		if (!self::isScopeGranted($application, $scope)) {
+			DI::logger()->warning('Requested token scope is not allowed for the application', ['scope' => $scope, 'application' => $application['id'], 'uid' => $uid]);
+			return [];
+		}
+
 		$token = DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
 		if ($token) {
 			DI::logger()->info('Found existing user token.', ['application' => $application, 'uid' => $uid]);
@@ -242,12 +248,6 @@ class OAuth
 			'scopes'         => $scope,
 			'created_at'     => DateTimeFormat::utcNow(),
 		], self::getScopeFlags($scope));
-
-		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $scope) {
-			if ($fields[$scope] && !$application[$scope]) {
-				DI::logger()->warning('Requested token scope is not allowed for the application', ['token' => $fields, 'application' => $application]);
-			}
-		}
 
 		if (!DBA::insert('application-token', $fields, Database::INSERT_UPDATE)) {
 			return [];
