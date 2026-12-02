@@ -24,6 +24,14 @@ use Psr\Http\Message\UriInterface;
 class HTML
 {
 	/**
+	 * Purifier instances keyed by their allowed iframe domains.
+	 * Building a purifier is expensive and htmlpurifier-html5 >= 0.1.12 leaves a reference cycle per instance.
+	 *
+	 * @var array<string, \HTMLPurifier>
+	 */
+	private static array $purifiers = [];
+
+	/**
 	 * Search all instances of a specific HTML tag node in the provided DOM document and replaces them with BBCode text nodes.
 	 *
 	 * @see HTML::tagToBBCodeSub()
@@ -948,6 +956,25 @@ class HTML
 	 */
 	public static function purify(string $text, array $allowedIframeDomains = []): string
 	{
+		$key = serialize($allowedIframeDomains);
+
+		$HTMLPurifier = self::$purifiers[$key] ??= self::createPurifier($allowedIframeDomains);
+
+		$text = $HTMLPurifier->purify($text);
+
+		///** @var \HTMLPurifier_ErrorCollector $errorCollector */
+		// Uncomment to debug HTML Purifier behavior
+		//$errorCollector = $HTMLPurifier->context->get('ErrorCollector');
+		//var_dump($errorCollector->getRaw());
+
+		return $text;
+	}
+
+	/**
+	 * @param string[] $allowedIframeDomains List of allowed iframe source domains without the scheme
+	 */
+	private static function createPurifier(array $allowedIframeDomains): \HTMLPurifier
+	{
 		// Allows cid: URL scheme
 		\HTMLPurifier_URISchemeRegistry::instance()->register('cid', new HTMLPurifier_URIScheme_cid());
 
@@ -994,16 +1021,7 @@ class HTML
 		//$config->set('Core.CollectErrors', true);
 		//$config->set('Core.MaintainLineNumbers', true);
 
-		$HTMLPurifier = new \HTMLPurifier($config);
-
-		$text = $HTMLPurifier->purify($text);
-
-		///** @var \HTMLPurifier_ErrorCollector $errorCollector */
-		// Uncomment to debug HTML Purifier behavior
-		//$errorCollector = $HTMLPurifier->context->get('ErrorCollector');
-		//var_dump($errorCollector->getRaw());
-
-		return $text;
+		return new \HTMLPurifier($config);
 	}
 
 	/**
