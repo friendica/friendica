@@ -13,7 +13,7 @@ use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\DI;
-use Friendica\Event\EventDispatcher;
+use Friendica\Core\Event\EventDispatcher;
 use Friendica\Factory\Api\Mastodon\Error;
 use Friendica\Factory\Api\Twitter\User as TwitterUser;
 use Friendica\Module\Api\ApiResponse;

@@ -31,7 +31,7 @@ class UpdateServerDirectoryTest extends MockedTestCase
 
 		$this->setupHttpMockHandler();
 
-		/** @var \Friendica\Event\EventDispatcher */
+		/** @var \Friendica\Core\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		// The tasks are only collected, they aren't added to the worker queue
