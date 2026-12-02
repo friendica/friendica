@@ -113,15 +113,19 @@ class OAuth
 	 */
 	public static function getApplication(string $client_id, string $client_secret, string $redirect_uri)
 	{
+		// The query part isn't part of the registered URI, it is only compared without it
+		$redirect_uri = explode('?', $redirect_uri, 2)[0];
+		if ($redirect_uri === '') {
+			DI::logger()->warning('Empty redirection uri', ['client_id' => $client_id]);
+			return [];
+		}
+
 		$condition = ['client_id' => $client_id];
 		if (!empty($client_secret)) {
 			$condition['client_secret'] = $client_secret;
 		}
 
-		if (!empty($redirect_uri)) {
-			$redirect_uri = strtok($redirect_uri, '?');
-			$condition    = DBA::mergeConditions($condition, ["`redirect_uri` LIKE ?", '%' . $redirect_uri . '%']);
-		}
+		$condition = DBA::mergeConditions($condition, ["`redirect_uri` LIKE ?", '%' . $redirect_uri . '%']);
 
 		$application = DBA::selectFirst('application', [], $condition);
 		if (!DBA::isResult($application)) {
@@ -129,9 +133,7 @@ class OAuth
 			return [];
 		}
 
-		// The redirect_uri could contain several URI that are separated by spaces or new lines.
-		$uris = explode(' ', str_replace(["\n", "\r", "\t"], ' ', $application['redirect_uri']));
-		if (!in_array($redirect_uri, $uris)) {
+		if (!in_array($redirect_uri, self::parseRedirectUris($application['redirect_uri']), true)) {
 			DI::logger()->warning('Redirection uri does not match', ['redirect_uri' => $redirect_uri, 'application-redirect_uri' => $application['redirect_uri']]);
 			return [];
 		}
@@ -140,15 +142,47 @@ class OAuth
 	}
 
 	/**
-	 * Check if an token for the application and user exists
+	 * Splits the stored list of redirect URIs of an application.
+	 * Multiple URIs are stored separated by spaces, older entries could be separated by new lines as well.
 	 *
-	 * @param array $application
-	 * @param integer $uid
-	 * @return boolean
+	 * @param string $redirect_uri Stored value of the "redirect_uri" field
+	 * @return string[]
 	 */
-	public static function existsTokenForUser(array $application, int $uid)
+	public static function parseRedirectUris(string $redirect_uri): array
 	{
-		return DBA::exists('application-token', ['application-id' => $application['id'], 'uid' => $uid]);
+		return preg_split('/\s+/', trim($redirect_uri), -1, PREG_SPLIT_NO_EMPTY);
+	}
+
+	/**
+	 * Returns the scope flags that are contained in the given list of scopes
+	 *
+	 * @param string $scope List of scopes, separated by spaces
+	 * @return array<string, bool> Flag per scope, indexed by the scope name
+	 */
+	public static function getScopeFlags(string $scope): array
+	{
+		$flags = [];
+		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $name) {
+			$flags[$name] = (stripos($scope, $name) !== false);
+		}
+		return $flags;
+	}
+
+	/**
+	 * Checks if the given token already grants all of the requested scopes
+	 *
+	 * @param array  $token Token record
+	 * @param string $scope Requested scopes, separated by spaces
+	 * @return bool
+	 */
+	public static function isScopeGranted(array $token, string $scope): bool
+	{
+		foreach (self::getScopeFlags($scope) as $name => $requested) {
+			if ($requested && empty($token[$name])) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -176,26 +210,21 @@ class OAuth
 		$token = DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
 		if ($token) {
 			DI::logger()->info('Found existing user token.', ['application' => $application, 'uid' => $uid]);
-			$code         = $token['code'];
 			$access_token = $token['access_token'];
 		} else {
 			DI::logger()->info('Create new user token.', ['application' => $application, 'uid' => $uid]);
-			$code         = bin2hex(random_bytes(32));
 			$access_token = bin2hex(random_bytes(32));
 		}
 
-		$fields = [
+		// Every authorization gets a new code, so that a previously issued code can't be used again
+		$fields = array_merge([
 			'application-id' => $application['id'],
 			'uid'            => $uid,
-			'code'           => $code,
+			'code'           => bin2hex(random_bytes(32)),
 			'access_token'   => $access_token,
 			'scopes'         => $scope,
-			'read'           => (stripos($scope, BaseApi::SCOPE_READ) !== false),
-			'write'          => (stripos($scope, BaseApi::SCOPE_WRITE) !== false),
-			'follow'         => (stripos($scope, BaseApi::SCOPE_FOLLOW) !== false),
-			'push'           => (stripos($scope, BaseApi::SCOPE_PUSH) !== false),
 			'created_at'     => DateTimeFormat::utcNow(),
-		];
+		], self::getScopeFlags($scope));
 
 		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $scope) {
 			if ($fields[$scope] && !$application[$scope]) {
@@ -208,5 +237,57 @@ class OAuth
 		}
 
 		return DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
+	}
+
+	/**
+	 * Exchanges an authorization code for the token it was issued for.
+	 * The code is only accepted within five minutes after its creation and only once.
+	 *
+	 * @param array  $application Application record
+	 * @param string $code        Authorization code
+	 * @return array Token record, empty if the code is unknown, expired or had already been used
+	 */
+	public static function redeemCode(array $application, string $code): array
+	{
+		if ($code === '') {
+			return [];
+		}
+
+		$condition = [
+			"`id` = ? AND `code` = ? AND `created_at` > ?",
+			$application['id'], $code, DateTimeFormat::utc('now - 5 minutes'),
+		];
+
+		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid', 'scopes'], $condition);
+		if (!DBA::isResult($token)) {
+			return [];
+		}
+
+		// The condition contains the code, so only one of several concurrent requests can redeem it
+		if (!DBA::update('application-token', ['code' => ''], ['application-id' => $application['id'], 'uid' => $token['uid'], 'code' => $code]) || DBA::affectedRows() === 0) {
+			return [];
+		}
+
+		return $token;
+	}
+
+	/**
+	 * Revokes an access token of the given client
+	 *
+	 * @param string $client_id
+	 * @param string $client_secret
+	 * @param string $access_token Token to be revoked
+	 * @return bool false if the client credentials are invalid
+	 */
+	public static function revokeToken(string $client_id, string $client_secret, string $access_token): bool
+	{
+		$application = DBA::selectFirst('application', ['id'], ['client_id' => $client_id, 'client_secret' => $client_secret]);
+		if (empty($application['id'])) {
+			return false;
+		}
+
+		// Revocation is idempotent, see RFC 7009 section 2.2: revoking an unknown or already revoked token isn't an error.
+		DBA::delete('application-token', ['application-id' => $application['id'], 'access_token' => $access_token]);
+		return true;
 	}
 }

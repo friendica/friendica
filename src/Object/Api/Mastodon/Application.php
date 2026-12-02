@@ -8,6 +8,7 @@
 namespace Friendica\Object\Api\Mastodon;
 
 use Friendica\BaseDataTransferObject;
+use Friendica\Security\OAuth;
 
 /**
  * Class Application
@@ -51,8 +52,7 @@ class Application extends BaseDataTransferObject
 		$this->client_secret = $client_secret;
 		$this->id            = (string) $id;
 		$this->name          = $name;
-		// Multiple URIs are stored separated by spaces, older entries could be separated by new lines as well
-		$this->redirect_uris = $redirect_uri !== null ? preg_split('/\s+/', trim($redirect_uri), -1, PREG_SPLIT_NO_EMPTY) : null;
+		$this->redirect_uris = $redirect_uri !== null ? OAuth::parseRedirectUris($redirect_uri) : null;
 		$this->redirect_uri  = $redirect_uri !== null ? implode("\n", $this->redirect_uris) : null;
 		$this->website       = $website;
 		$this->vapid_key     = $vapid_key;

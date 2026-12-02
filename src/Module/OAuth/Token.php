@@ -7,11 +7,9 @@
 
 namespace Friendica\Module\OAuth;
 
-use Friendica\Database\DBA;
 use Friendica\Model\User;
 use Friendica\Module\BaseApi;
 use Friendica\Security\OAuth;
-use Friendica\Util\DateTimeFormat;
 
 /**
  * @see https://docs.joinmastodon.org/methods/oauth/#token
@@ -56,19 +54,24 @@ class Token extends BaseApi
 		if (empty($request['client_id']) || empty($request['client_secret'])) {
 			$this->logger->warning('Incomplete request data', ['request' => $request]);
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Incomplete request data')));
-			;
-		}
-
-		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
-		if (empty($application)) {
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
 		}
 
 		$grant_type = (string) $request['grant_type'];
 
 		if (!in_array($grant_type, ['client_credentials', 'authorization_code'])) {
-			$this->logger->warning('Unsupported or missing grant type', ['request' => $_REQUEST]);
+			$this->logger->warning('Unsupported or missing grant type', ['request' => $request]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('unsupported_grant_type', $this->t('Unsupported or missing grant type')));
+		}
+
+		// The redirect_uri is mandatory, it is checked against the registered ones in OAuth::getApplication
+		if (empty($request['redirect_uri'])) {
+			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
+		}
+
+		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
+		if (empty($application)) {
+			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
 		}
 
 		if ($grant_type === 'client_credentials') {
@@ -88,22 +91,16 @@ class Token extends BaseApi
 		}
 
 		// now check for $grant_type === 'authorization_code'
-		// The redirect_uri is mandatory here, it already had been checked against the registered ones in OAuth::getApplication
-		if (empty($request['redirect_uri'])) {
-			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
+		if (empty($request['code'])) {
+			$this->logger->warning('Missing code', ['request' => $request]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
 		}
 
-		// For security reasons only allow freshly created tokens
-		// @todo Verify the PKCE code_verifier against the code_challenge stored for this code, see RFC 7636
-		$condition = [
-			"`id` = ? AND `code` = ? AND `created_at` > ?",
-			$application['id'], $request['code'], DateTimeFormat::utc('now - 5 minutes'),
-		];
-
-		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid'], $condition);
-		if (!DBA::isResult($token)) {
-			$this->logger->notice('Token not found or outdated', $condition);
+		// @todo Check that the redirect_uri is identical to the one of the authorization request (RFC 6749 4.1.3),
+		// together with the PKCE code_verifier against the code_challenge (RFC 7636). Both have to be stored with the code.
+		$token = OAuth::redeemCode($application, $request['code']);
+		if (empty($token)) {
+			$this->logger->notice('Code not found, outdated or already used', ['application' => $application['id']]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_grant', $this->t('Code not found or expired')));
 		}
 

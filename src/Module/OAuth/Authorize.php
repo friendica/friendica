@@ -63,30 +63,36 @@ class Authorize extends BaseApi
 
 		$uid = DI::userSession()->getLocalUserId();
 
-		if (!empty($request['force_login']) && !empty($uid)) {
+		if (filter_var($request['force_login'], FILTER_VALIDATE_BOOLEAN) && !empty($uid)) {
 			$this->logger->info('Force fresh login for OAuth authorization', ['uid' => $uid]);
 			// Clearing only the session isn't sufficient, the "remember me" cookie would log the user in again right away.
 			DI::cookie()->clear();
 			DI::session()->clear();
-			// Drop force_login before rebuilding the redirect, otherwise we'd log the freshly authenticated user out again.
-			unset($_REQUEST['force_login']);
 			$uid = 0;
 		}
 
-		$redirect_request = $_REQUEST;
-		unset($redirect_request['pagename']);
-		$redirect = http_build_query($redirect_request);
+		// Only the known parameters are passed on. force_login is dropped, otherwise we'd log the freshly authenticated user out again.
+		$redirect = http_build_query(array_filter([
+			'response_type' => $request['response_type'],
+			'client_id'     => $request['client_id'],
+			'client_secret' => $request['client_secret'],
+			'redirect_uri'  => $request['redirect_uri'],
+			'scope'         => $request['scope'],
+			'state'         => $request['state'],
+		], fn ($value): bool => $value !== ''));
 
 		if (empty($uid)) {
 			$this->logger->info('Redirect to login');
-			DI::appHelper()->redirect('login?' . http_build_query(['return_authorize' => $redirect]));
+			$this->appHelper->redirect('login?' . http_build_query(['return_authorize' => $redirect]));
 		} else {
 			$this->logger->info('Already logged in user', ['uid' => $uid]);
 		}
 
-		if (!OAuth::existsTokenForUser($application, $uid) && !DI::session()->get('oauth_acknowledge')) {
+		// The user is asked again when the application requests more than the existing token grants
+		$existing = OAuth::getTokenForUser($application, $uid);
+		if ((empty($existing) || !OAuth::isScopeGranted($existing, $request['scope'])) && !DI::session()->get('oauth_acknowledge')) {
 			$this->logger->info('Redirect to acknowledge');
-			DI::appHelper()->redirect('oauth/acknowledge?' . http_build_query(['return_authorize' => $redirect]));
+			$this->appHelper->redirect('oauth/acknowledge?' . http_build_query(['return_authorize' => $redirect]));
 		}
 
 		DI::session()->remove('oauth_acknowledge');
@@ -131,6 +137,6 @@ class Authorize extends BaseApi
 	 */
 	private function redirectToClient(string $redirect_uri, array $params): never
 	{
-		DI::appHelper()->redirect($redirect_uri . (str_contains($redirect_uri, '?') ? '&' : '?') . http_build_query($params));
+		$this->appHelper->redirect($redirect_uri . (str_contains($redirect_uri, '?') ? '&' : '?') . http_build_query($params));
 	}
 }

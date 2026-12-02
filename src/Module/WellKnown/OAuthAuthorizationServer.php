@@ -9,8 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Module\WellKnown;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Core\L10n;
 use Friendica\Module\BaseApi;
+use Friendica\Module\Response;
+use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * OAuth 2.0 Authorization Server Metadata, allowing clients to discover our OAuth endpoints instead of hard-coding them.
@@ -18,6 +25,20 @@ use Friendica\Module\BaseApi;
  */
 class OAuthAuthorizationServer extends BaseModule
 {
+	public function __construct(
+		L10n $l10n,
+		BaseURL $baseUrl,
+		Arguments $args,
+		LoggerInterface $logger,
+		Profiler $profiler,
+		Response $response,
+		array $server,
+		array $parameters,
+		EventDispatcherInterface $eventDispatcher,
+	) {
+		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
+	}
+
 	protected function rawContent(array $request = []): never
 	{
 		$metadata = [
