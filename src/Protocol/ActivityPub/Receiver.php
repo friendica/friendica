@@ -1905,7 +1905,7 @@ class Receiver
 	 *
 	 * @return array Questions in a simplified format
 	 */
-	private static function processQuestion(array $object): array
+	public static function processQuestion(array $object): array
 	{
 		$question = [];
 
@@ -1919,9 +1919,12 @@ class Receiver
 			return [];
 		}
 
+		// "closed" contains the end time, some systems only set it to "true"
 		$closed = JsonLD::fetchElement($object, 'as:closed', '@value');
-		if (!empty($closed)) {
+		if (is_string($closed) && (strtotime($closed) !== false)) {
 			$question['end-time'] = $closed;
+		} elseif (!empty($closed) && ($closed !== 'false')) {
+			$question['end-time'] = DateTimeFormat::utcNow();
 		} else {
 			$question['end-time'] = JsonLD::fetchElement($object, 'as:endTime', '@value');
 		}
@@ -1937,13 +1940,13 @@ class Receiver
 				continue;
 			}
 
-			$name = JsonLD::fetchElement($option, 'as:name', '@value');
-
-			if (empty($option['as:replies'])) {
+			$name = JsonLD::fetchElement($option, 'as:name', '@value') ?? JsonLD::fetchElement($option, 'as:content', '@value');
+			if (($name === null) || ($name === '')) {
 				continue;
 			}
 
-			$replies = JsonLD::fetchElement($option['as:replies'], 'as:totalItems', '@value');
+			// Hidden counts are transmitted without a number
+			$replies = empty($option['as:replies']) ? 0 : (int) JsonLD::fetchElement($option['as:replies'], 'as:totalItems', '@value');
 
 			$question['options'][] = ['name' => $name, 'replies' => $replies];
 

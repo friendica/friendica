@@ -148,6 +148,17 @@ class PollVote
 
 	/**
 	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return int[] Public contact ids (uid=0) of the voters
+	 * @throws \Exception
+	 */
+	public function getVoterIds(int $uriId): array
+	{
+		$voters = $this->database->toArray($this->database->p("SELECT DISTINCT `author-id` FROM `post-question-vote` WHERE `uri-id` = ?", $uriId));
+		return array_map(intval(...), array_column($voters, 'author-id'));
+	}
+
+	/**
+	 * @param int $uriId Id of the item-uri table entry of the question
 	 * @return int[] Ids of the local users that voted on the poll
 	 * @throws \Exception
 	 */

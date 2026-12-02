@@ -13,6 +13,7 @@ use Friendica\App\Router;
 use Friendica\Core\EarlyExitException;
 use Friendica\Content\Post\PollRenderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Post\Question;
@@ -44,6 +45,11 @@ final class VoteTest extends FixtureTestCase
 		Question::update(self::URI_ID, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
 		QuestionOption::update(self::URI_ID, 0, ['name' => 'Yes', 'replies' => 0]);
 		QuestionOption::update(self::URI_ID, 1, ['name' => 'No', 'replies' => 0]);
+
+		// The author of a poll can't vote on it, so the local poll gets another author
+		foreach (['post', 'post-user', 'post-thread', 'post-thread-user'] as $table) {
+			DBA::update($table, ['author-id' => 3043], ['uri-id' => self::URI_ID]);
+		}
 
 		$this->formSecurityToken = $this->dice->create(FormSecurityToken::class);
 	}
@@ -93,6 +99,15 @@ final class VoteTest extends FixtureTestCase
 		self::assertStringContainsString('No (100%, 1 vote)', $html);
 		self::assertStringContainsString('1 voter.', $html);
 		self::assertStringNotContainsString('poll-form', $html);
+	}
+
+	public function testVoteReturnsThePollWithTheOwnChoiceMarked(): void
+	{
+		$response = $this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
+
+		$html = json_decode((string) $response->getBody(), true)['html'];
+		self::assertSame(1, substr_count($html, 'poll-option-own-marker'));
+		self::assertMatchesRegularExpression('/poll-option-own">.*?No \(100%, 1 vote\)/s', $html);
 	}
 
 	public function testSecondVoteIsRejected(): void

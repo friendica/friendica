@@ -11,6 +11,7 @@ namespace Friendica\Test\Integration\Module\Api\Mastodon\Polls;
 
 use Friendica\App\Router;
 use Friendica\Core\EarlyExitException;
+use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
@@ -34,6 +35,11 @@ final class VotesTest extends ApiTestCase
 		Question::update(20001, ['multiple' => false, 'end-time' => DateTimeFormat::utc('now + 1 day')]);
 		QuestionOption::update(20001, 0, ['name' => 'Yes', 'replies' => 3]);
 		QuestionOption::update(20001, 1, ['name' => 'No', 'replies' => 1]);
+
+		// The author of a poll can't vote on it, so the local poll gets another author
+		foreach (['post', 'post-user', 'post-thread', 'post-thread-user'] as $table) {
+			DBA::update($table, ['author-id' => 3043], ['uri-id' => 20001]);
+		}
 
 		$this->questionId = (int) DI::dba()->selectFirst('post-question', ['id'], ['uri-id' => 20001])['id'];
 	}

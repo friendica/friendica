@@ -8,6 +8,7 @@
 namespace Friendica\Factory\Api\Mastodon;
 
 use Friendica\BaseFactory;
+use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException;
@@ -49,8 +50,10 @@ class Poll extends BaseFactory
 
 		$expired = false;
 
-		if (!empty($question['end-time'])) {
+		if (!empty($question['end-time']) && ($question['end-time'] > DBA::NULL_DATETIME)) {
 			$expired = DateTimeFormat::utcNow() > DateTimeFormat::utc($question['end-time']);
+		} else {
+			$question['end-time'] = null;
 		}
 
 		$hidden = !empty($question['hide-totals']) && !$expired && !Post::exists(['uri-id' => $question['uri-id'], 'uid' => $uid, 'origin' => true]);
@@ -69,7 +72,9 @@ class Poll extends BaseFactory
 		} else {
 			$author_id = Contact::getPublicIdByUserId($uid);
 			$ownvotes  = $author_id ? $this->pollVotes->getChoices($question['uri-id'], $author_id) : [];
-			$voted     = !empty($ownvotes);
+
+			// Like on Mastodon, the author counts as having voted, so clients don't offer the vote
+			$voted = !empty($ownvotes) || ($author_id && Post::exists(['uri-id' => $question['uri-id'], 'origin' => true, 'author-id' => $author_id]));
 		}
 
 		return new \Friendica\Object\Api\Mastodon\Poll($question, $options, $expired, $votes, $ownvotes, $voted);
