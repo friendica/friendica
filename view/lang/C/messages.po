@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 12:45+0100\n"
+"POT-Creation-Date: 2026-12-02 20:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -469,7 +469,7 @@ msgstr ""
 msgid "Back to viewing"
 msgstr ""
 
-#: src/App.php:490
+#: src/App.php:451
 msgid "Apologies but the website is unavailable at the moment."
 msgstr ""
 
@@ -3519,15 +3519,15 @@ msgstr ""
 msgid "Unprocessable Entity"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:38
+#: src/Factory/Api/Mastodon/Error.php:45
 msgid "Unauthorized"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:44
+#: src/Factory/Api/Mastodon/Error.php:51
 msgid "Token is not authorized with a valid user or is missing a required scope"
 msgstr ""
 
-#: src/Factory/Api/Mastodon/Error.php:51
+#: src/Factory/Api/Mastodon/Error.php:58
 msgid "Internal Server Error"
 msgstr ""
 
@@ -4451,7 +4451,7 @@ msgstr ""
 
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:39
+#: src/Module/OAuth/Acknowledge.php:80
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
@@ -4459,7 +4459,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:38
+#: src/Module/OAuth/Acknowledge.php:79
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "Yes"
 msgstr ""
@@ -9901,33 +9901,80 @@ msgstr ""
 msgid "%s reacted to your post"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:35
+#: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
+#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:106
+msgid "Invalid data or unknown client"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:52
+msgid "Read your posts, contacts, notifications and settings"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:53
+msgid "Create posts and change your contacts, settings and other data"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:54
+msgid "Follow, unfollow, block and mute contacts"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:55
+msgid "Receive push notifications"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:67
+msgid "The authorization code will be displayed to you, so that you can copy it into the application."
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:69
+#, php-format
+msgid "After the authorization you will be redirected to: %s"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:74
 msgid "Authorize application connection"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:37
-msgid "Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?"
+#: src/Module/OAuth/Acknowledge.php:76
+msgid "Do you want to authorize this application? It requests the following permissions:"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:39
-msgid "Unsupported or missing response type"
-msgstr ""
-
-#: src/Module/OAuth/Authorize.php:44 src/Module/OAuth/Token.php:58
+#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:56
+#: src/Module/OAuth/Token.php:101 src/Module/OAuth/Token.php:112
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:92
+#: src/Module/OAuth/Authorize.php:53
+msgid "The user has denied the request for authorization."
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:58
+msgid "Unsupported or missing response type"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:65 src/Module/OAuth/Token.php:78
+msgid "The requested scope is not allowed for this application"
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:108
+msgid "The token could not be created."
+msgstr ""
+
+#: src/Module/OAuth/Authorize.php:124
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:64
-msgid "Invalid data or unknown client"
+#: src/Module/OAuth/Revoke.php:33
+msgid "Invalid client credentials"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:71
+#: src/Module/OAuth/Token.php:63
 msgid "Unsupported or missing grant type"
+msgstr ""
+
+#: src/Module/OAuth/Token.php:120
+msgid "Code not found or expired"
 msgstr ""
 
 #: src/Module/OpenSearch.php:50
