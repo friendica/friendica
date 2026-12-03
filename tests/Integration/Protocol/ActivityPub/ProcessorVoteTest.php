@@ -35,12 +35,12 @@ class ProcessorVoteTest extends FixtureTestCase
 	private const URI    = 'https://friendica.local/objects/1';
 	private const UID    = 1042;
 
-	private function createQuestion(bool $multiple = false, string $endTime = ''): void
+	private function createQuestion(bool $multiple = false, string $endTime = '', bool $hideTotals = false): void
 	{
 		DBA::update('post', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
 		DBA::update('post-user', ['post-type' => Item::PT_POLL], ['uri-id' => self::URI_ID]);
 		$editing = DI::pollEditing();
-		$editing->create(self::URI_ID, $editing->validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, false));
+		$editing->create(self::URI_ID, $editing->validate(['Tacos', 'Pizza', 'Sushi'], 3600, $multiple, $hideTotals));
 		if ($endTime) {
 			Question::update(self::URI_ID, ['end-time' => $endTime]);
 		}
@@ -167,6 +167,11 @@ class ProcessorVoteTest extends FixtureTestCase
 	public function testLocalVoteOnLocalQuestionIsCountedDirectly(): void
 	{
 		$this->createQuestion();
+
+		foreach (['post', 'post-user', 'post-thread', 'post-thread-user'] as $table) {
+			DBA::update($table, ['author-id' => 3043], ['uri-id' => self::URI_ID]);
+		}
+
 		$queued = DBA::count('workerqueue', ['command' => 'SendPollVote', 'done' => false]);
 
 		DI::pollVoting()->vote(self::URI_ID, self::UID, [2]);
@@ -207,7 +212,7 @@ class ProcessorVoteTest extends FixtureTestCase
 
 		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
 		Processor::storeVote($this->vote($this->createContact(), 'Sushi'));
-		DI::pollVoting()->vote(self::URI_ID, self::UID, [0]);
+		Processor::storeVote($this->vote($this->createContact(), 'Tacos'));
 
 		self::assertCount(1, $this->queued('UpdatePoll', [self::URI_ID]));
 	}
@@ -324,5 +329,45 @@ class ProcessorVoteTest extends FixtureTestCase
 		$message      = DI::notificationFactory()->getMessageFromNotification($notification);
 		self::assertStringStartsWith('Your poll ', $message['plain']);
 		self::assertStringEndsWith(' has ended', $message['plain']);
+	}
+
+	public function testHiddenCountsAreNotTransmittedBeforeTheEnd(): void
+	{
+		$this->createQuestion(false, '', true);
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		self::assertSame([0, 1, 0], $this->replies());
+		self::assertCount(0, $this->queued('UpdatePoll', [self::URI_ID]));
+	}
+
+	public function testRemoteVotersGetTheUpdate(): void
+	{
+		$this->createQuestion();
+		$voter = $this->createContact();
+		DBA::insert('apcontact', [
+			'url'     => $voter,
+			'uri-id'  => ItemURI::getIdByURI($voter),
+			'type'    => 'Person',
+			'inbox'   => $voter . '/inbox',
+			'pubkey'  => 'key',
+			'updated' => DateTimeFormat::utcNow(),
+		]);
+		Processor::storeVote($this->vote($voter, 'Pizza'));
+
+		$item    = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]);
+		$inboxes = Transmitter::addPollVoterInboxes($item);
+
+		self::assertArrayHasKey($voter . '/inbox', $inboxes);
+	}
+
+	public function testCommentsAreNotSentToTheVoters(): void
+	{
+		$this->createQuestion();
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+
+		$item = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]);
+
+		self::assertSame([], Transmitter::addPollVoterInboxes(array_merge($item, ['gravity' => Item::GRAVITY_COMMENT])));
 	}
 }

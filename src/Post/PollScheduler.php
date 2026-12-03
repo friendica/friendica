@@ -61,4 +61,21 @@ class PollScheduler
 
 		Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => $endTime], 'UpdatePoll', $uriId, $endTime);
 	}
+
+	/**
+	 * Close a remote poll a few minutes after its end time: fetch the final counts and notify the local voters.
+	 * The delay gives the remote system the time to count the last votes.
+	 *
+	 * @param int    $uriId   Id of the item-uri table entry of the question
+	 * @param string $endTime End time of the poll in UTC
+	 * @throws \Exception
+	 */
+	public function scheduleFinalCheck(int $uriId, string $endTime): void
+	{
+		if (($endTime === '') || ($endTime <= DBA::NULL_DATETIME)) {
+			return;
+		}
+
+		Worker::add(['priority' => Worker::PRIORITY_MEDIUM, 'delayed' => DateTimeFormat::utc($endTime . ' + 5 minutes')], 'UpdatePoll', $uriId, $endTime);
+	}
 }

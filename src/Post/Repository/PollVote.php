@@ -137,6 +137,49 @@ class PollVote
 	}
 
 	/**
+	 * Polls a voter voted on, newest vote first
+	 *
+	 * @param int    $authorId Public contact id (uid=0) of the voter
+	 * @param int    $start    Number of polls to skip
+	 * @param int    $limit    Maximum number of polls
+	 * @param string $before   Only polls with votes older than this date
+	 * @return array<int, string> Date of the vote, keyed by the uri-id of the question
+	 * @throws \Exception
+	 */
+	public function getVotedPolls(int $authorId, int $start, int $limit, string $before = ''): array
+	{
+		// The options of a multiple choice vote can arrive at different times, the first one counts
+		$having = $before !== '' ? "HAVING `created` < ?" : '';
+		$params = $before !== '' ? [$authorId, $before, $start, $limit] : [$authorId, $start, $limit];
+
+		$votes = $this->database->p(
+			"SELECT `uri-id`, MIN(`created`) AS `created` FROM `post-question-vote` WHERE `author-id` = ?
+				GROUP BY `uri-id` $having ORDER BY `created` DESC LIMIT ?, ?",
+			...$params,
+		);
+
+		$polls = [];
+		while ($vote = $this->database->fetch($votes)) {
+			$polls[(int) $vote['uri-id']] = $vote['created'];
+		}
+		$this->database->close($votes);
+
+		return $polls;
+	}
+
+	/**
+	 * @param int $uriId    Id of the item-uri table entry of the question
+	 * @param int $authorId Public contact id (uid=0) of the voter
+	 * @return string|null Date of the vote, null if the voter didn't vote on the poll
+	 * @throws \Exception
+	 */
+	public function getVoteDate(int $uriId, int $authorId): ?string
+	{
+		$vote = $this->database->selectFirst('post-question-vote', ['created'], ['uri-id' => $uriId, 'author-id' => $authorId], ['order' => ['created']]);
+		return $vote['created'] ?? null;
+	}
+
+	/**
 	 * @param int $uriId Id of the item-uri table entry of the question
 	 * @return bool true if anyone has voted on the poll
 	 * @throws \Exception
@@ -144,6 +187,17 @@ class PollVote
 	public function hasVotes(int $uriId): bool
 	{
 		return $this->database->exists('post-question-vote', ['uri-id' => $uriId]);
+	}
+
+	/**
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return int[] Public contact ids (uid=0) of the voters
+	 * @throws \Exception
+	 */
+	public function getVoterIds(int $uriId): array
+	{
+		$voters = $this->database->toArray($this->database->p("SELECT DISTINCT `author-id` FROM `post-question-vote` WHERE `uri-id` = ?", $uriId));
+		return array_map(intval(...), array_column($voters, 'author-id'));
 	}
 
 	/**

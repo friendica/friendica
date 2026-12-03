@@ -712,6 +712,7 @@ class Notifier
 
 		if ($target_item['origin']) {
 			$inboxes = ActivityPub\Transmitter::fetchTargetInboxes($target_item, $uid);
+			$inboxes = ActivityPub\Transmitter::addPollVoterInboxes($target_item, $inboxes);
 
 			if (in_array($target_item['private'], [Item::PUBLIC]) && in_array($target_item['gravity'], [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]) && !DI::pConfig()->get($uid, 'system', 'prevent-relay', false)) {
 				$inboxes       = ActivityPub\Transmitter::addRelayServerInboxesForItem($target_item['id'], $inboxes);

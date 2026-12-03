@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1609);
+	define('DB_UPDATE_VERSION', 1610);
 }
 
 return [
@@ -1606,16 +1606,18 @@ return [
 	"post-question" => [
 		"comment" => "Question",
 		"fields"  => [
-			"id"          => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
-			"uri-id"      => ["type" => "int unsigned", "not null" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the item uri"],
-			"multiple"    => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Multiple choice"],
-			"voters"      => ["type" => "int unsigned", "comment" => "Number of voters for this question"],
-			"end-time"    => ["type" => "datetime", "default" => DBA::NULL_DATETIME, "comment" => "Question end time"],
-			"hide-totals" => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Hide the vote counts until the question has ended"],
+			"id"           => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"uri-id"       => ["type" => "int unsigned", "not null" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the item uri"],
+			"multiple"     => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Multiple choice"],
+			"voters"       => ["type" => "int unsigned", "comment" => "Number of voters for this question"],
+			"end-time"     => ["type" => "datetime", "default" => DBA::NULL_DATETIME, "comment" => "Question end time"],
+			"hide-totals"  => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Hide the vote counts until the question has ended"],
+			"last-fetched" => ["type" => "datetime", "default" => DBA::NULL_DATETIME, "comment" => "Last update of a remote question from its system"],
 		],
 		"indexes" => [
-			"PRIMARY" => ["id"],
-			"uri-id"  => ["UNIQUE", "uri-id"],
+			"PRIMARY"  => ["id"],
+			"uri-id"   => ["UNIQUE", "uri-id"],
+			"end-time" => ["end-time"],
 		],
 	],
 	"post-question-option" => [

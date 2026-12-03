@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:12+0000\n"
+"POT-Creation-Date: 2026-12-03 17:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -241,8 +241,8 @@ msgstr[1] ""
 #: src/Module/Photo/AlbumDownload.php:51 src/Module/Profile/Common.php:39
 #: src/Module/Profile/Common.php:48 src/Module/Profile/Contacts.php:38
 #: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:230
-#: src/Module/Profile/Photos.php:64 src/Module/Profile/Posts.php:39
-#: src/Module/Profile/Posts.php:56 src/Module/Profile/RemoteFollow.php:47
+#: src/Module/Profile/Photos.php:64 src/Module/Profile/Posts.php:40
+#: src/Module/Profile/Posts.php:57 src/Module/Profile/RemoteFollow.php:47
 #: src/Module/Register.php:339
 msgid "User not found."
 msgstr ""
@@ -597,7 +597,7 @@ msgstr ""
 msgid "Food & Drink"
 msgstr ""
 
-#: src/App/Page.php:286 src/Module/BaseProfile.php:193
+#: src/App/Page.php:286 src/Module/BaseProfile.php:194
 msgid "Activities"
 msgstr ""
 
@@ -1223,6 +1223,14 @@ msgstr ""
 msgid "Posts with videos"
 msgstr ""
 
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Polls"
+msgstr ""
+
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Posts with polls"
+msgstr ""
+
 #: src/Content/Conversation/Factory/Community.php:29
 msgid "Local Community"
 msgstr ""
@@ -1319,7 +1327,7 @@ msgid "Reshared by"
 msgstr ""
 
 #: src/Content/Conversation/PostInteractions.php:105
-#: src/Module/BaseProfile.php:184
+#: src/Module/BaseProfile.php:185
 msgid "Quotes"
 msgstr ""
 
@@ -1873,7 +1881,7 @@ msgid "Created at"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:145
-#: src/Content/Widget/VCard.php:100 src/Model/Contact.php:1302
+#: src/Content/Widget/VCard.php:100 src/Model/Contact.php:1303
 #: src/Model/Profile.php:443
 msgid "Post to group"
 msgstr ""
@@ -1935,7 +1943,7 @@ msgid "Permission settings"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:213 src/Content/Item.php:432
-#: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1344
+#: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1345
 #: src/Model/Profile.php:485 src/Module/Admin/Logs/View.php:109
 #: src/Module/Post/Edit.php:200
 msgid "Message"
@@ -2200,28 +2208,28 @@ msgstr ""
 msgid "Fetch more replies"
 msgstr ""
 
-#: src/Content/Item.php:427 src/Model/Contact.php:1339
+#: src/Content/Item.php:427 src/Model/Contact.php:1340
 msgid "View Status"
 msgstr ""
 
-#: src/Content/Item.php:428 src/Content/Item.php:451 src/Model/Contact.php:1274
-#: src/Model/Contact.php:1330 src/Model/Contact.php:1340
+#: src/Content/Item.php:428 src/Content/Item.php:451 src/Model/Contact.php:1275
+#: src/Model/Contact.php:1331 src/Model/Contact.php:1341
 #: src/Module/Directory.php:143 src/Module/Settings/Profile/Index.php:271
 msgid "View Profile"
 msgstr ""
 
-#: src/Content/Item.php:429 src/Model/Contact.php:1341
+#: src/Content/Item.php:429 src/Model/Contact.php:1342
 msgid "View Photos"
 msgstr ""
 
-#: src/Content/Item.php:430 src/Model/Contact.php:1308
+#: src/Content/Item.php:430 src/Model/Contact.php:1309
 #: src/Model/Profile.php:450 src/Module/BaseProfile.php:49
 #: src/Module/Contact.php:502
 msgid "Posts"
 msgstr ""
 
-#: src/Content/Item.php:431 src/Content/Nav.php:304 src/Model/Contact.php:1332
-#: src/Model/Contact.php:1343 src/Module/Admin/Addons/Details.php:140
+#: src/Content/Item.php:431 src/Content/Nav.php:304 src/Model/Contact.php:1333
+#: src/Model/Contact.php:1344 src/Module/Admin/Addons/Details.php:140
 #: src/Module/Admin/Themes/Details.php:85 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
 #: view/theme/frio/theme.php:232
@@ -2242,7 +2250,7 @@ msgid "Block user"
 msgstr ""
 
 #: src/Content/Item.php:448 src/Content/Widget.php:71
-#: src/Model/Contact.php:1333 src/Model/Contact.php:1345
+#: src/Model/Contact.php:1334 src/Model/Contact.php:1346
 #: src/Module/Contact/Follow.php:162 view/theme/vier/theme.php:182
 msgid "Connect/Follow"
 msgstr ""
@@ -2647,56 +2655,60 @@ msgstr ""
 msgid "This file isn't used in any of your posts."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:65
+#: src/Content/Post/PollRenderer.php:76
 #, php-format
 msgid "%2$s (%3$d%%, %1$d vote)"
 msgid_plural "%2$s (%3$d%%, %1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:68
+#: src/Content/Post/PollRenderer.php:79
 #, php-format
 msgid "%2$s (%1$d vote)"
 msgid_plural "%2$s (%1$d votes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:79
+#: src/Content/Post/PollRenderer.php:90
 msgid "Vote"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:80
+#: src/Content/Post/PollRenderer.php:91
 msgid "Your vote has been recorded."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:81
+#: src/Content/Post/PollRenderer.php:92
 msgid "Your vote could not be recorded. Please try again."
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:82
+#: src/Content/Post/PollRenderer.php:93
 msgid "Poll options"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:90
+#: src/Content/Post/PollRenderer.php:94
+msgid "Your choice"
+msgstr ""
+
+#: src/Content/Post/PollRenderer.php:102
 #, php-format
 msgid "%d voter. Poll end: %s"
 msgid_plural "%d voters. Poll end: %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:92
+#: src/Content/Post/PollRenderer.php:104
 #, php-format
 msgid "%d voter."
 msgid_plural "%d voters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Post/PollRenderer.php:94
+#: src/Content/Post/PollRenderer.php:106
 #, php-format
 msgid "Poll end: %s"
 msgstr ""
 
-#: src/Content/Post/PollRenderer.php:100
+#: src/Content/Post/PollRenderer.php:112
 msgid "Results are shown when the poll ends."
 msgstr ""
 
@@ -2885,7 +2897,7 @@ msgstr ""
 msgid "Organisations"
 msgstr ""
 
-#: src/Content/Widget.php:573 src/Model/Contact.php:2008
+#: src/Content/Widget.php:573 src/Model/Contact.php:2058
 msgid "News"
 msgstr ""
 
@@ -2893,7 +2905,7 @@ msgstr ""
 msgid "Relays"
 msgstr ""
 
-#: src/Content/Widget.php:582 src/Module/BaseProfile.php:170
+#: src/Content/Widget.php:582 src/Module/BaseProfile.php:171
 #: src/Module/Moderation/BaseUsers.php:73
 msgid "All"
 msgstr ""
@@ -2966,7 +2978,7 @@ msgstr ""
 msgid "Show Less"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:105 src/Model/Contact.php:1306
+#: src/Content/Widget/VCard.php:105 src/Model/Contact.php:1307
 #: src/Model/Profile.php:448 src/Module/Moderation/Item/Source.php:76
 msgid "Mention"
 msgstr ""
@@ -2995,12 +3007,12 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:132 src/Model/Contact.php:1334
-#: src/Model/Contact.php:1346 src/Model/Profile.php:481
+#: src/Content/Widget/VCard.php:132 src/Model/Contact.php:1335
+#: src/Model/Contact.php:1347 src/Model/Profile.php:481
 msgid "Unfollow"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:139 src/Model/Contact.php:1304
+#: src/Content/Widget/VCard.php:139 src/Model/Contact.php:1305
 #: src/Model/Profile.php:445
 msgid "Group posts"
 msgstr ""
@@ -3573,83 +3585,83 @@ msgstr ""
 msgid "Edit circles"
 msgstr ""
 
-#: src/Model/Contact.php:1353 src/Module/Moderation/Users/Pending.php:87
+#: src/Model/Contact.php:1354 src/Module/Moderation/Users/Pending.php:87
 #: src/Module/Notifications/Introductions.php:128
 msgid "Approve"
 msgstr ""
 
-#: src/Model/Contact.php:1692 src/Model/Contact.php:1810
-#: src/Model/Contact.php:1962 src/Module/Contact/Profile.php:373
+#: src/Model/Contact.php:1693 src/Model/Contact.php:1834
+#: src/Model/Contact.php:2012 src/Module/Contact/Profile.php:373
 #, php-format
 msgid "%s has blocked you"
 msgstr ""
 
-#: src/Model/Contact.php:2007
+#: src/Model/Contact.php:2057
 msgid "Organisation"
 msgstr ""
 
-#: src/Model/Contact.php:2009 src/Module/Groups/Discover.php:130
+#: src/Model/Contact.php:2059 src/Module/Groups/Discover.php:130
 msgid "Group"
 msgstr ""
 
-#: src/Model/Contact.php:2010 src/Module/Moderation/BaseUsers.php:146
+#: src/Model/Contact.php:2060 src/Module/Moderation/BaseUsers.php:146
 msgid "Relay"
 msgstr ""
 
-#: src/Model/Contact.php:3351
+#: src/Model/Contact.php:3401
 msgid "Disallowed profile URL."
 msgstr ""
 
-#: src/Model/Contact.php:3356 src/Module/Friendica.php:91
+#: src/Model/Contact.php:3406 src/Module/Friendica.php:91
 msgid "Blocked domain"
 msgstr ""
 
-#: src/Model/Contact.php:3361
+#: src/Model/Contact.php:3411
 msgid "Connect URL missing."
 msgstr ""
 
-#: src/Model/Contact.php:3374
+#: src/Model/Contact.php:3424
 msgid "The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page."
 msgstr ""
 
-#: src/Model/Contact.php:3392
+#: src/Model/Contact.php:3442
 #, php-format
 msgid "Expected network %s does not match actual network %s"
 msgstr ""
 
-#: src/Model/Contact.php:3409
+#: src/Model/Contact.php:3459
 msgid "This seems to be a relay account. They can't be followed by users."
 msgstr ""
 
-#: src/Model/Contact.php:3416
+#: src/Model/Contact.php:3466
 msgid "The handle specified does not provide adequate information."
 msgstr ""
 
-#: src/Model/Contact.php:3418
+#: src/Model/Contact.php:3468
 msgid "No compatible communication protocols or feeds were discovered."
 msgstr ""
 
-#: src/Model/Contact.php:3421
+#: src/Model/Contact.php:3471
 msgid "An author or name was not found."
 msgstr ""
 
-#: src/Model/Contact.php:3424
+#: src/Model/Contact.php:3474
 msgid "No browser URL could be matched to this address."
 msgstr ""
 
-#: src/Model/Contact.php:3427
+#: src/Model/Contact.php:3477
 msgid "Unable to match @-style Identity Address with a known protocol or email contact."
 msgstr ""
 
-#: src/Model/Contact.php:3428
+#: src/Model/Contact.php:3478
 msgid "Use mailto: in front of address to force email check."
 msgstr ""
 
-#: src/Model/Contact.php:3434
+#: src/Model/Contact.php:3484
 msgid "Limited profile. This person will be unable to receive direct/personal notifications from you."
 msgstr ""
 
-#: src/Model/Contact.php:3493
+#: src/Model/Contact.php:3543
 msgid "Unable to retrieve contact information."
 msgstr ""
 
@@ -6177,12 +6189,12 @@ msgstr ""
 msgid "no valid user list submitted"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Apps.php:56
+#: src/Module/Api/Mastodon/Apps.php:57
 msgid "Missing parameters"
 msgstr ""
 
 #: src/Module/Api/Mastodon/Statuses.php:150
-#: src/Module/Api/Mastodon/Statuses.php:378
+#: src/Module/Api/Mastodon/Statuses.php:381
 msgid "Polls can't be combined with media attachments."
 msgstr ""
 
@@ -6380,7 +6392,7 @@ msgstr ""
 msgid "Profile Details"
 msgstr ""
 
-#: src/Module/BaseProfile.php:52 src/Module/BaseProfile.php:170
+#: src/Module/BaseProfile.php:52 src/Module/BaseProfile.php:171
 #: src/Module/Contact.php:505
 msgid "All posts"
 msgstr ""
@@ -6401,43 +6413,51 @@ msgstr ""
 msgid "Tips for New Members"
 msgstr ""
 
-#: src/Module/BaseProfile.php:174
+#: src/Module/BaseProfile.php:175
 msgid "Original"
 msgstr ""
 
-#: src/Module/BaseProfile.php:174
+#: src/Module/BaseProfile.php:175
 msgid "Posts without reshares and quotes"
 msgstr ""
 
-#: src/Module/BaseProfile.php:179
+#: src/Module/BaseProfile.php:180
 msgid "Reshares"
 msgstr ""
 
-#: src/Module/BaseProfile.php:179
+#: src/Module/BaseProfile.php:180
 msgid "Posts reshared"
 msgstr ""
 
-#: src/Module/BaseProfile.php:184
+#: src/Module/BaseProfile.php:185
 msgid "Posts quoting other posts"
 msgstr ""
 
-#: src/Module/BaseProfile.php:188 src/Module/Group.php:206
+#: src/Module/BaseProfile.php:189 src/Module/Group.php:206
 msgid "Comments"
 msgstr ""
 
-#: src/Module/BaseProfile.php:188
+#: src/Module/BaseProfile.php:189
 msgid "Individual Posts and Replies"
 msgstr ""
 
-#: src/Module/BaseProfile.php:193
+#: src/Module/BaseProfile.php:194
 msgid "Posts liked, disliked or reacted to"
 msgstr ""
 
-#: src/Module/BaseProfile.php:196
+#: src/Module/BaseProfile.php:199
+msgid "Votes"
+msgstr ""
+
+#: src/Module/BaseProfile.php:199
+msgid "Polls voted on"
+msgstr ""
+
+#: src/Module/BaseProfile.php:202
 msgid "Media"
 msgstr ""
 
-#: src/Module/BaseProfile.php:196
+#: src/Module/BaseProfile.php:202
 msgid "Posts containing media"
 msgstr ""
 
@@ -7053,8 +7073,8 @@ msgstr[1] ""
 #: src/Module/Item/Language.php:37 src/Module/Item/Node.php:44
 #: src/Module/Item/Pin.php:26 src/Module/Item/Pin.php:41
 #: src/Module/Item/Searchtext.php:34 src/Module/Item/Star.php:27
-#: src/Module/Item/Vote.php:55 src/Module/Profile/Posts.php:43
-#: src/Module/Update/Display.php:23
+#: src/Module/Item/Vote.php:55 src/Module/Profile/Posts.php:44
+#: src/Module/Profile/Posts.php:69 src/Module/Update/Display.php:23
 msgid "Access denied."
 msgstr ""
 
@@ -9902,7 +9922,7 @@ msgid "%s reacted to your post"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
-#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:106
+#: src/Module/OAuth/Token.php:73 src/Module/OAuth/Token.php:108
 msgid "Invalid data or unknown client"
 msgstr ""
 
@@ -9939,28 +9959,28 @@ msgstr ""
 msgid "Do you want to authorize this application? It requests the following permissions:"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:56
-#: src/Module/OAuth/Token.php:101 src/Module/OAuth/Token.php:112
+#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:58
+#: src/Module/OAuth/Token.php:103 src/Module/OAuth/Token.php:114
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:53
+#: src/Module/OAuth/Authorize.php:55
 msgid "The user has denied the request for authorization."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:58
+#: src/Module/OAuth/Authorize.php:60
 msgid "Unsupported or missing response type"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:65 src/Module/OAuth/Token.php:78
+#: src/Module/OAuth/Authorize.php:67 src/Module/OAuth/Token.php:80
 msgid "The requested scope is not allowed for this application"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:108
+#: src/Module/OAuth/Authorize.php:110
 msgid "The token could not be created."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:124
+#: src/Module/OAuth/Authorize.php:126
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""
@@ -9969,11 +9989,11 @@ msgstr ""
 msgid "Invalid client credentials"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:63
+#: src/Module/OAuth/Token.php:65
 msgid "Unsupported or missing grant type"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:120
+#: src/Module/OAuth/Token.php:122
 msgid "Code not found or expired"
 msgstr ""
 
@@ -13486,42 +13506,46 @@ msgstr ""
 msgid "%s posted an update."
 msgstr ""
 
-#: src/Post/PollEditing.php:56
+#: src/Post/PollEditing.php:58
 #, php-format
 msgid "A poll needs between %d and %d options."
 msgstr ""
 
-#: src/Post/PollEditing.php:61
+#: src/Post/PollEditing.php:63
 msgid "Poll options must not be empty."
 msgstr ""
 
-#: src/Post/PollEditing.php:64
+#: src/Post/PollEditing.php:66
 #, php-format
 msgid "Poll options must not be longer than %d characters."
 msgstr ""
 
-#: src/Post/PollEditing.php:69
+#: src/Post/PollEditing.php:71
 msgid "Poll options must be unique."
 msgstr ""
 
-#: src/Post/PollEditing.php:73
+#: src/Post/PollEditing.php:75
 #, php-format
 msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
-#: src/Post/PollVoting.php:58
+#: src/Post/PollVoting.php:59
 msgid "The poll has already ended."
 msgstr ""
 
-#: src/Post/PollVoting.php:62 src/Post/PollVoting.php:71
+#: src/Post/PollVoting.php:64
+msgid "You can't vote on your own poll."
+msgstr ""
+
+#: src/Post/PollVoting.php:68 src/Post/PollVoting.php:77
 msgid "Invalid choice."
 msgstr ""
 
-#: src/Post/PollVoting.php:67
+#: src/Post/PollVoting.php:73
 msgid "Invalid number of choices."
 msgstr ""
 
-#: src/Post/PollVoting.php:75
+#: src/Post/PollVoting.php:81
 msgid "You have already voted on this poll."
 msgstr ""
 

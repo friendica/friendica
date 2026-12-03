@@ -11,6 +11,7 @@ use Friendica\Core\Hook;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Post;
 use Friendica\Model\Tag;
 use Friendica\Protocol\Relay;
 use Friendica\Util\DateTimeFormat;
@@ -90,6 +91,11 @@ class Cron
 
 			// Update interaction scores
 			Worker::add(Worker::PRIORITY_LOW, 'UpdateScores');
+
+			// Fetch the current counts of remote polls
+			foreach (Post\Question::getOutdatedRemoteUriIds(DateTimeFormat::utc('now - 1 hour')) as $uri_id) {
+				Worker::add(Worker::PRIORITY_LOW, 'RefreshPoll', $uri_id);
+			}
 
 			if (DI::config()->get('system', 'optimize_tables')) {
 				DBA::optimizeTable('check-full-text-search');

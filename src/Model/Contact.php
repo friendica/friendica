@@ -28,6 +28,7 @@ use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\Probe;
 use Friendica\Object\Image;
+use Friendica\Post\Repository\PollVote;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Util\DateTimeFormat;
@@ -1771,6 +1772,29 @@ class Contact
 	}
 
 	/**
+	 * Returns the polls a given contact has voted on, newest vote first
+	 *
+	 * @param int      $cid       Contact ID
+	 * @param int      $uid       User ID
+	 * @param PollVote $pollVotes Repository of the poll votes
+	 * @param array    $request   Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	public static function getVotesFromId(int $cid, int $uid, PollVote $pollVotes, array $request = []): string
+	{
+		$before = '';
+		if (!empty($request['last_uriid'])) {
+			$before = $pollVotes->getVoteDate((int) $request['last_uriid'], $cid) ?? '';
+		}
+
+		$pager  = self::getActivityPager($uid);
+		$uriIds = array_keys($pollVotes->getVotedPolls($cid, $pager->getStart(), $pager->getItemsPerPage(), $before));
+
+		return self::renderActivityTargets($uriIds, $uid, $pager, $request);
+	}
+
+	/**
 	 * Returns the posts a given contact has reshared
 	 *
 	 * @param int   $cid     Contact ID
@@ -1834,28 +1858,54 @@ class Contact
 			$condition = DBA::mergeConditions($condition, ["`created` < ?", $request['last_created']]);
 		}
 
+		$pager = self::getActivityPager($uid);
+
+		$activities = Post::selectToArray(['uri-id', 'thr-parent-id'], $condition, ['order' => ['created' => true], 'limit' => [$pager->getStart(), $pager->getItemsPerPage()]]);
+
+		// The Diaspora style reshares are displayed themselves, for the other activities the target is displayed
+		$uriIds = array_column($activities, is_null($vids) ? 'uri-id' : 'thr-parent-id');
+
+		return self::renderActivityTargets($uriIds, $uid, $pager, $request);
+	}
+
+	/**
+	 * @param int $uid User ID
+	 * @return Pager Pager with the number of items per page of the user
+	 */
+	private static function getActivityPager(int $uid): Pager
+	{
 		if (DI::mode()->isMobile()) {
 			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_mobile_network', DI::config()->get('system', 'itemspage_network_mobile'));
 		} else {
 			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_network', DI::config()->get('system', 'itemspage_network'));
 		}
 
-		$pager = new Pager(DI::l10n(), DI::args()->getQueryString(), $itemsPerPage);
+		return new Pager(DI::l10n(), DI::args()->getQueryString(), $itemsPerPage);
+	}
 
-		$activities = Post::selectToArray(['uri-id', 'thr-parent-id'], $condition, ['order' => ['created' => true], 'limit' => [$pager->getStart(), $pager->getItemsPerPage()]]);
-
+	/**
+	 * Renders the posts that are the targets of activities in the order of the activities
+	 *
+	 * @param array $uriIds  URI-IDs of the posts, a post can appear multiple times
+	 * @param int   $uid     User ID
+	 * @param Pager $pager   Pager of the page
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	private static function renderActivityTargets(array $uriIds, int $uid, Pager $pager, array $request): string
+	{
 		$items = [];
-		if (!empty($activities)) {
-			// The Diaspora style reshares are displayed themselves, for the other activities the target is displayed
-			$uriIds = array_unique(array_column($activities, is_null($vids) ? 'uri-id' : 'thr-parent-id'));
-			$fields = array_merge(Item::DISPLAY_FIELDLIST, ['featured']);
-			$posts  = [];
-			foreach (Post::toArray(Post::selectForUser($uid, $fields, ['uri-id' => $uriIds])) as $post) {
+		if (!empty($uriIds)) {
+			$uniqueIds = array_unique($uriIds);
+			$fields    = array_merge(Item::DISPLAY_FIELDLIST, ['featured']);
+			$posts     = [];
+			foreach (Post::toArray(Post::selectForUser($uid, $fields, ['uri-id' => $uniqueIds])) as $post) {
 				$posts[$post['uri-id']] = $post;
 			}
 
 			// Keep the order of the activities
-			foreach ($uriIds as $uriId) {
+			foreach ($uniqueIds as $uriId) {
 				if (isset($posts[$uriId])) {
 					$items[] = $posts[$uriId];
 				}
@@ -1867,7 +1917,7 @@ class Contact
 		if (DI::pConfig()->get($uid, 'system', 'infinite_scroll', true)) {
 			$o .= HTML::scrollLoader($request);
 		} else {
-			$o .= $pager->renderMinimal(count($activities));
+			$o .= $pager->renderMinimal(count($uriIds));
 		}
 
 		return $o;
