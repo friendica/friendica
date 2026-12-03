@@ -318,9 +318,88 @@ final class OAuthFlowTest extends FixtureTestCase
 
 	public function testUnsupportedResponseTypeIsReportedToTheClient(): void
 	{
+		$this->login();
+
 		$query = $this->queryOf($this->authorize($this->authorizeQuery(['response_type' => 'token'])));
 
 		self::assertSame('unsupported_response_type', $query['error']);
+	}
+
+	/**
+	 * @return array<string, array{array<string, string>, string}>
+	 */
+	public static function anonymousErrors(): array
+	{
+		return [
+			'unsupported response type' => [['response_type' => 'token'], 'unsupported_response_type'],
+			'denied'                    => [['oauth_denied' => '1'], 'access_denied'],
+			'unregistered scope'        => [['scope' => 'follow'], 'invalid_scope'],
+		];
+	}
+
+	#[DataProvider('anonymousErrors')]
+	public function testErrorsForAnonymousUsersAreNotRedirected(array $query, string $error): void
+	{
+		$response = $this->authorizeError($this->authorizeQuery($query));
+
+		self::assertSame(400, $response->getStatusCode());
+		self::assertSame($error, $this->json($response)['error']);
+	}
+
+	public function testClientSecretIsNotPassedOn(): void
+	{
+		$url = $this->authorize($this->authorizeQuery(['client_secret' => self::CLIENT_SECRET]));
+
+		self::assertStringStartsWith('login?', $url);
+		self::assertStringNotContainsString(self::CLIENT_SECRET, $url);
+	}
+
+	public function testStateIsOnlyReturnedWhenSent(): void
+	{
+		$this->login();
+		DI::session()->set('oauth_acknowledge', true);
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['state' => ''])));
+		self::assertNotEmpty($query['code']);
+		self::assertArrayNotHasKey('state', $query);
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['state' => '', 'response_type' => 'token'])));
+		self::assertSame('unsupported_response_type', $query['error']);
+		self::assertArrayNotHasKey('state', $query);
+	}
+
+	/**
+	 * @return array<string, array{string, string, array<string, bool>}>
+	 */
+	public static function grantedScopes(): array
+	{
+		return [
+			'granular scope' => ['write:follows', 'write:follows', ['read' => false, 'write' => true, 'follow' => false]],
+			'unknown scope'  => ['read profile', 'read', ['read' => true, 'write' => false, 'follow' => false]],
+			'duplicates'     => ['read read:statuses read', 'read read:statuses', ['read' => true, 'write' => false, 'follow' => false]],
+		];
+	}
+
+	#[DataProvider('grantedScopes')]
+	public function testOnlySupportedScopesAreGranted(string $requested, string $granted, array $flags): void
+	{
+		$this->login();
+		DI::session()->set('oauth_acknowledge', true);
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['scope' => $requested])));
+
+		self::assertTrue(DI::dba()->exists('application-token', array_merge(['application-id' => $this->applicationId, 'uid' => self::UID, 'scopes' => $granted], $flags)));
+		self::assertSame($granted, $this->json($this->tokenRequest(['code' => $query['code']]))['scope']);
+	}
+
+	public function testOnlyUnknownScopesAreReportedToTheClient(): void
+	{
+		$this->login();
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['scope' => 'admin:read'])));
+
+		self::assertSame('invalid_scope', $query['error']);
+		self::assertFalse(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => self::UID]));
 	}
 
 	public function testMissingRedirectUriIsRejected(): void
@@ -639,6 +718,38 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertSame('read', $this->json($response)['scope']);
 	}
 
+	public function testClientCredentialsReportOnlySupportedScopes(): void
+	{
+		$response = $this->post(Token::class, [
+			'grant_type'    => 'client_credentials',
+			'client_id'     => self::CLIENT_ID,
+			'client_secret' => self::CLIENT_SECRET,
+			'scope'         => 'read profile',
+		]);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('read', $this->json($response)['scope']);
+	}
+
+	public function testWrongSecretFromBasicAuthHeaderRequestsAuthentication(): void
+	{
+		$_SERVER['HTTP_AUTHORIZATION'] = 'Basic ' . base64_encode(self::CLIENT_ID . ':wrong');
+
+		$response = $this->post(Token::class, ['grant_type' => 'client_credentials']);
+
+		self::assertSame(401, $response->getStatusCode());
+		self::assertSame('invalid_client', $this->json($response)['error']);
+		self::assertSame('Basic realm="Friendica"', $response->getHeaderLine('WWW-Authenticate'));
+	}
+
+	public function testWrongSecretInBodyDoesNotRequestAuthentication(): void
+	{
+		$response = $this->tokenRequest(['code' => 'validcode', 'client_secret' => 'wrong']);
+
+		self::assertSame(401, $response->getStatusCode());
+		self::assertFalse($response->hasHeader('WWW-Authenticate'));
+	}
+
 	public function testClientCredentialsFromBasicAuthHeader(): void
 	{
 		$_SERVER['HTTP_AUTHORIZATION'] = 'Basic ' . base64_encode(self::CLIENT_ID . ':' . self::CLIENT_SECRET);
@@ -687,6 +798,8 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertSame($baseUrl . '/oauth/revoke', $metadata['revocation_endpoint']);
 		self::assertSame($baseUrl . '/api/v1/apps', $metadata['app_registration_endpoint']);
 		self::assertSame(['read', 'write', 'follow', 'push'], $metadata['scopes_supported']);
+		self::assertSame(['code'], $metadata['response_types_supported']);
+		self::assertSame(['query'], $metadata['response_modes_supported']);
 		self::assertSame(['authorization_code', 'client_credentials'], $metadata['grant_types_supported']);
 	}
 
@@ -712,5 +825,13 @@ final class OAuthFlowTest extends FixtureTestCase
 		$application = DI::dba()->selectFirst('application', ['redirect_uri'], ['name' => 'Registered client']);
 		self::assertSame($expected, $application['redirect_uri']);
 		self::assertSame(explode(' ', $expected), $this->json($response)['redirect_uris']);
+	}
+
+	public function testAppRegistrationMapsGranularScopes(): void
+	{
+		$response = $this->post(Apps::class, ['client_name' => 'Granular client', 'redirect_uris' => self::REDIRECT_URI, 'scopes' => 'read write:follows admin:read']);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertTrue(DI::dba()->exists('application', ['name' => 'Granular client', 'read' => true, 'write' => true, 'follow' => false, 'push' => false]));
 	}
 }

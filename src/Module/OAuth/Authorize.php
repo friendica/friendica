@@ -48,26 +48,28 @@ class Authorize extends BaseApi
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
 		}
 
+		$uid = DI::userSession()->getLocalUserId();
+
 		if (!empty($request['oauth_denied'])) {
-			$this->logger->info('User denied the authorization request', ['application' => $application['name'], 'uid' => DI::userSession()->getLocalUserId()]);
-			$this->authorizeError($request, 'access_denied', $this->t('The user has denied the request for authorization.'));
+			$this->logger->info('User denied the authorization request', ['application' => $application['name'], 'uid' => $uid]);
+			$this->authorizeError($request, $uid, 'access_denied', $this->t('The user has denied the request for authorization.'));
 		}
 
 		if ($request['response_type'] != 'code') {
 			$this->logger->warning('Unsupported or missing response type', ['request' => $request]);
-			$this->authorizeError($request, 'unsupported_response_type', $this->t('Unsupported or missing response type'));
+			$this->authorizeError($request, $uid, 'unsupported_response_type', $this->t('Unsupported or missing response type'));
 		}
 
-		// An explicitly empty scope gets the same default as a missing one
-		$request['scope'] = trim($request['scope']) ?: self::SCOPE_READ;
-		if (!OAuth::isScopeGranted($application, $request['scope'])) {
+		// An explicitly empty scope gets the same default as a missing one. Only the supported scopes are granted.
+		$scope = implode(' ', OAuth::parseScopes(trim($request['scope']) ?: self::SCOPE_READ));
+		if ($scope === '' || !OAuth::isScopeGranted($application, $scope)) {
 			$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $request['scope'], 'application' => $application['id']]);
-			$this->authorizeError($request, 'invalid_scope', $this->t('The requested scope is not allowed for this application'));
+			$this->authorizeError($request, $uid, 'invalid_scope', $this->t('The requested scope is not allowed for this application'));
 		}
+
+		$request['scope'] = $scope;
 
 		// @todo Support PKCE (code_challenge/code_challenge_method), see RFC 7636
-
-		$uid = DI::userSession()->getLocalUserId();
 
 		if (filter_var($request['force_login'], FILTER_VALIDATE_BOOLEAN) && !empty($uid)) {
 			$this->logger->info('Force fresh login for OAuth authorization', ['uid' => $uid]);
@@ -78,10 +80,10 @@ class Authorize extends BaseApi
 		}
 
 		// Only the known parameters are passed on. force_login is dropped, otherwise we'd log the freshly authenticated user out again.
+		// The client_secret isn't needed for the authorization and would end up in the browser history and in access logs.
 		$redirect = http_build_query(array_filter([
 			'response_type' => $request['response_type'],
 			'client_id'     => $request['client_id'],
-			'client_secret' => $request['client_secret'],
 			'redirect_uri'  => $request['redirect_uri'],
 			'scope'         => $request['scope'],
 			'state'         => $request['state'],
@@ -105,7 +107,7 @@ class Authorize extends BaseApi
 
 		$token = OAuth::createTokenForUser($application, $uid, $request['scope']);
 		if (!$token) {
-			$this->authorizeError($request, 'server_error', $this->t('The token could not be created.'));
+			$this->authorizeError($request, $uid, 'server_error', $this->t('The token could not be created.'));
 		}
 
 		if ($request['redirect_uri'] !== 'urn:ietf:wg:oauth:2.0:oob') {
@@ -128,10 +130,12 @@ class Authorize extends BaseApi
 	 * Reports an OAuth error to the client, per RFC 6749 4.1.2.1: by redirecting to its (already validated)
 	 * redirect_uri with "error"/"error_description"/"state" appended, or as a JSON error if that isn't possible
 	 * because the client requested the out-of-band flow.
+	 * Anonymous visitors get the JSON error as well, since any registered application could otherwise use this
+	 * to redirect them to an arbitrary site, see RFC 9700 4.11.2.
 	 */
-	private function authorizeError(array $request, string $error, string $error_description): never
+	private function authorizeError(array $request, int $uid, string $error, string $error_description): never
 	{
-		if ($request['redirect_uri'] === 'urn:ietf:wg:oauth:2.0:oob') {
+		if ($request['redirect_uri'] === 'urn:ietf:wg:oauth:2.0:oob' || empty($uid)) {
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest($error, $error_description));
 		}
 
@@ -139,10 +143,11 @@ class Authorize extends BaseApi
 	}
 
 	/**
-	 * Redirects to the given client redirect_uri, appending the parameters to an already existing query
+	 * Redirects to the given client redirect_uri, appending the parameters to an already existing query.
+	 * Empty parameters are dropped, "state" is only returned when the client sent it (RFC 6749 4.1.2).
 	 */
 	private function redirectToClient(string $redirect_uri, array $params): never
 	{
-		$this->appHelper->redirect($redirect_uri . (str_contains($redirect_uri, '?') ? '&' : '?') . http_build_query($params));
+		$this->appHelper->redirect($redirect_uri . (str_contains($redirect_uri, '?') ? '&' : '?') . http_build_query(array_filter($params, fn ($value): bool => $value !== '')));
 	}
 }

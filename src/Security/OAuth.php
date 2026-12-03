@@ -171,16 +171,37 @@ class OAuth
 	}
 
 	/**
+	 * Returns the supported scopes from the given list of scopes.
+	 * Granular scopes like "write:follows" are kept, they are supported via the part before the colon.
+	 * Unknown scopes like "profile" or "admin:read" are dropped.
+	 *
+	 * @param string $scope List of scopes, separated by whitespace
+	 * @return string[]
+	 */
+	public static function parseScopes(string $scope): array
+	{
+		$supported = [BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH];
+
+		$scopes = [];
+		foreach (preg_split('/\s+/', trim($scope), -1, PREG_SPLIT_NO_EMPTY) as $entry) {
+			if (in_array(strtolower(explode(':', $entry, 2)[0]), $supported, true)) {
+				$scopes[] = $entry;
+			}
+		}
+		return array_values(array_unique($scopes));
+	}
+
+	/**
 	 * Returns the scope flags that are contained in the given list of scopes
 	 *
-	 * @param string $scope List of scopes, separated by spaces
+	 * @param string $scope List of scopes, separated by whitespace
 	 * @return array<string, bool> Flag per scope, indexed by the scope name
 	 */
 	public static function getScopeFlags(string $scope): array
 	{
-		$flags = [];
-		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $name) {
-			$flags[$name] = (stripos($scope, $name) !== false);
+		$flags = [BaseApi::SCOPE_READ => false, BaseApi::SCOPE_WRITE => false, BaseApi::SCOPE_FOLLOW => false, BaseApi::SCOPE_PUSH => false];
+		foreach (self::parseScopes($scope) as $entry) {
+			$flags[strtolower(explode(':', $entry, 2)[0])] = true;
 		}
 		return $flags;
 	}

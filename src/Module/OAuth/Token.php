@@ -40,6 +40,7 @@ class Token extends BaseApi
 			$authorization = $_SERVER['REDIRECT_REMOTE_USER'] ?? '';
 		}
 
+		$basic_auth = false;
 		if ((empty($request['client_id']) || empty($request['client_secret'])) && str_starts_with((string) $authorization, 'Basic ')) {
 			// Per RFC2617, usernames can't contain a colon but password can,
 			// so we cut on the first colon to obtain the username and the password
@@ -48,12 +49,13 @@ class Token extends BaseApi
 			if (count($datapair) == 2) {
 				$request['client_id']     = $datapair[0];
 				$request['client_secret'] = $datapair[1];
+				$basic_auth               = true;
 			}
 		}
 
 		if (empty($request['client_id']) || empty($request['client_secret'])) {
 			$this->logger->warning('Incomplete request data', ['request' => $request]);
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Incomplete request data')));
+			$this->unauthorizedClient($basic_auth, $this->t('Incomplete request data'));
 		}
 
 		$grant_type = (string) $request['grant_type'];
@@ -68,13 +70,13 @@ class Token extends BaseApi
 			// see https://www.rfc-editor.org/rfc/rfc6749#section-4.4 and https://aaronparecki.com/oauth-2-simplified/#client-credentials
 			$application = OAuth::getApplicationByCredentials($request['client_id'], $request['client_secret']);
 			if (empty($application)) {
-				$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
+				$this->unauthorizedClient($basic_auth, $this->t('Invalid data or unknown client'));
 			}
 
-			// An explicitly empty scope gets the same default as a missing one
-			$scope = trim($request['scope']) ?: self::SCOPE_READ;
-			if (!OAuth::isScopeGranted($application, $scope)) {
-				$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $scope, 'application' => $application['id']]);
+			// An explicitly empty scope gets the same default as a missing one. Only the supported scopes are granted.
+			$scope = implode(' ', OAuth::parseScopes(trim($request['scope']) ?: self::SCOPE_READ));
+			if ($scope === '' || !OAuth::isScopeGranted($application, $scope)) {
+				$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $request['scope'], 'application' => $application['id']]);
 				$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_scope', $this->t('The requested scope is not allowed for this application')));
 			}
 
@@ -103,7 +105,7 @@ class Token extends BaseApi
 
 		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
 		if (empty($application)) {
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
+			$this->unauthorizedClient($basic_auth, $this->t('Invalid data or unknown client'));
 		}
 
 		// now check for $grant_type === 'authorization_code'
@@ -131,5 +133,18 @@ class Token extends BaseApi
 		);
 
 		$this->earlyJsonExit($object->toArray());
+	}
+
+	/**
+	 * Reports invalid client credentials. When the client authenticated via the Authorization header,
+	 * the response has to contain a WWW-Authenticate header (RFC 6749 5.2).
+	 */
+	private function unauthorizedClient(bool $basic_auth, string $error_description): never
+	{
+		if ($basic_auth) {
+			$this->response->setHeader('Basic realm="Friendica"', 'WWW-Authenticate');
+		}
+
+		$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $error_description));
 	}
 }
