@@ -11,6 +11,7 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Core\Lock\Exception\LockPersistenceException;
 use Friendica\Core\System;
+use Friendica\Database\Capability\IDatabasePlatform;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Network\HTTPException\ServiceUnavailableException;
@@ -34,9 +35,9 @@ class Database
 	public const PDO    = 'pdo';
 	public const MYSQLI = 'mysqli';
 
-	public const INSERT_DEFAULT = 0;
-	public const INSERT_UPDATE  = 1;
-	public const INSERT_IGNORE  = 2;
+	public const INSERT_DEFAULT = InsertMode::Default->value;
+	public const INSERT_UPDATE  = InsertMode::Update->value;
+	public const INSERT_IGNORE  = InsertMode::Ignore->value;
 
 	public const LOCK_OPTIMIZE = 'database::optimize_tables';
 
@@ -80,7 +81,7 @@ class Database
 	/** @var string|null */
 	private $currentTable;
 
-	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition)
+	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition, protected IDatabasePlatform $platform)
 	{
 		// We are storing these values for being able to perform a reconnect
 		$this->config         = $config;
@@ -939,31 +940,12 @@ class Database
 
 		$param = $this->castFields($table, $param);
 
-		$table_string = DBA::buildTableString([$table]);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
 
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
-
-		$values_string = substr(str_repeat("?, ", count($param)), 0, -2);
-
-		$sql = "INSERT ";
-
-		if ($duplicate_mode == self::INSERT_IGNORE) {
-			$sql .= "IGNORE ";
-		}
-
-		$sql .= "INTO " . $table_string . " (" . $fields_string . ") VALUES (" . $values_string . ")";
-
-		if ($duplicate_mode == self::INSERT_UPDATE) {
-			$fields_string = implode(' = ?, ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
-
-			$sql .= " ON DUPLICATE KEY UPDATE " . $fields_string . " = ?";
-
-			$values = array_values($param);
-			$param  = array_merge_recursive($values, $values);
-		}
+		[$sql, $param] = $this->platform->buildInsert($table, $param, $mode);
 
 		$result = $this->e($sql, $param);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
@@ -999,35 +981,22 @@ class Database
 			return false;
 		}
 
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), $fields));
-		$table_string  = DBA::buildTableString([$table]);
-
-		$values_list = [];
-		$all_values  = [];
+		$all_values = [];
 
 		foreach ($rows as $row) {
 			$row = $this->castFields($table, $row);
-
-			$placeholders  = array_fill(0, count($fields), '?');
-			$values_list[] = '(' . implode(', ', $placeholders) . ')';
 
 			foreach ($fields as $field) {
 				$all_values[] = $row[$field] ?? null;
 			}
 		}
 
-		$values_string = implode(', ', $values_list);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
 
-		$sql = "INSERT ";
-
-		if ($duplicate_mode == self::INSERT_IGNORE) {
-			$sql .= "IGNORE ";
-		}
-
-		$sql .= "INTO " . $table_string . " (" . $fields_string . ") VALUES " . $values_string;
+		$sql = $this->platform->buildBatchInsert($table, $fields, count($rows), $mode);
 
 		$result = $this->e($sql, $all_values);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
@@ -1056,15 +1025,7 @@ class Database
 
 		$param = $this->castFields($table, $param);
 
-		$table_string = DBA::buildTableString([$table]);
-
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
-
-		$values_string = substr(str_repeat("?, ", count($param)), 0, -2);
-
-		$sql = "REPLACE " . $table_string . " (" . $fields_string . ") VALUES (" . $values_string . ")";
-
-		return $this->e($sql, $param);
+		return $this->e($this->platform->buildReplace($table, array_keys($param)), $param);
 	}
 
 	/**
@@ -1106,7 +1067,7 @@ class Database
 			$this->connection->autocommit(false);
 		}
 
-		$success = $this->e("LOCK TABLES " . DBA::buildTableString([$table]) . " WRITE");
+		$success = $this->e($this->platform->buildLockTable($table));
 
 		if ($this->driver == self::PDO) {
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, $this->pdo_emulate_prepares);
@@ -1139,7 +1100,7 @@ class Database
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
 		}
 
-		$success = $this->e("UNLOCK TABLES");
+		$success = $this->e($this->platform->buildUnlockTables());
 
 		if ($this->driver == self::PDO) {
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, $this->pdo_emulate_prepares);
@@ -1342,17 +1303,9 @@ class Database
 		}
 
 
-		$table_string = DBA::buildTableString([$table]);
-
 		$condition_string = DBA::buildCondition($condition);
 
-		if (!empty($params['ignore'])) {
-			$ignore = 'IGNORE ';
-		} else {
-			$ignore = '';
-		}
-
-		$sql = "UPDATE " . $ignore . $table_string . " SET "
+		$sql = $this->platform->buildUpdatePrefix($table, !empty($params['ignore'])) . " SET "
 			. ((count($fields) > 0) ? implode(" = ?, ", array_map(DBA::quoteIdentifier(...), array_keys($fields))) . " = ?" : "")
 			. ((count($direct_fields) > 0) ? ((count($fields) > 0) ? " , " : "") . implode(" , ", $direct_fields) : "")
 			. $condition_string;
@@ -1502,7 +1455,7 @@ class Database
 
 		$condition_string = DBA::buildCondition($condition);
 
-		$param_string = DBA::buildParameter($params);
+		$param_string = $this->buildParameter($params);
 
 		return "SELECT " . $select_string . " FROM " . $table_string . $condition_string . $param_string;
 	}
@@ -1943,5 +1896,61 @@ class Database
 		if (!$this->isResult($r)) {
 			throw new \RuntimeException("Failed updating `$table`: " . $this->errorMessage());
 		}
+	}
+
+	/**
+	 * Returns the SQL parameter string built from the provided parameter array
+	 *
+	 * Expected format for each key:
+	 *
+	 * group_by:
+	 *  - list of column names
+	 *
+	 * order:
+	 *  - numeric keyed column name => ASC
+	 *  - associative element with boolean value => DESC (true), ASC (false)
+	 *  - associative element with string value => 'ASC' or 'DESC' literally
+	 *  - 'RAND()' => random order
+	 *
+	 * limit:
+	 *  - single numeric value => count
+	 *  - list with two numeric values => offset, count
+	 */
+	public function buildParameter(array $params = []): string
+	{
+		$groupby_string = '';
+		if (!empty($params['group_by'])) {
+			$groupby_string = " GROUP BY " . implode(', ', array_map(DBA::quoteIdentifier(...), $params['group_by']));
+		}
+
+		$order_string = '';
+		if (isset($params['order'])) {
+			$order_string = " ORDER BY ";
+			foreach ($params['order'] as $fields => $order) {
+				if ($order === 'RAND()') {
+					$order_string .= $this->platform->buildRandomOrder() . ", ";
+				} elseif (!is_int($fields)) {
+					if ($order !== 'DESC' && $order !== 'ASC') {
+						$order = $order ? 'DESC' : 'ASC';
+					}
+
+					$order_string .= DBA::quoteIdentifier($fields) . " " . $order . ", ";
+				} else {
+					$order_string .= DBA::quoteIdentifier($order) . ", ";
+				}
+			}
+			$order_string = substr($order_string, 0, -2);
+		}
+
+		$limit_string = '';
+		if (isset($params['limit']) && is_numeric($params['limit'])) {
+			$limit_string = $this->platform->buildLimit(intval($params['limit']));
+		}
+
+		if (isset($params['limit']) && is_array($params['limit'])) {
+			$limit_string = $this->platform->buildLimit(intval($params['limit'][1]), intval($params['limit'][0]));
+		}
+
+		return $groupby_string . $order_string . $limit_string;
 	}
 }
