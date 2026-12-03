@@ -10,8 +10,17 @@ declare(strict_types=1);
 namespace Friendica\Core\Hooks;
 
 use Friendica\Core\Hook;
+use Friendica\Event\AccountAuthenticateEvent;
+use Friendica\Event\AccountRegisterEvent;
+use Friendica\Event\AccountRegisterFormEvent;
+use Friendica\Event\AccountRegisterPostEvent;
+use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\ArrayFilterEvent;
 use Friendica\Event\CollectRoutesEvent;
+use Friendica\Event\LoggedInEvent;
+use Friendica\Event\LoginFormEvent;
+use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\ZrlInitEvent;
 use Friendica\Event\ConfigLoadedEvent;
 use Friendica\Event\HtmlFilterEvent;
 use Friendica\Event\HomeInitEvent;
@@ -42,11 +51,11 @@ final class HookEventBridge
 		LoggingOutEvent::NAME                             => 'logging_out',
 		ConfigLoadedEvent::NAME                           => 'load_config',
 		CollectRoutesEvent::NAME                          => 'route_collection',
-		ArrayFilterEvent::ACCOUNT_AUTHENTICATE            => 'authenticate',
-		ArrayFilterEvent::ACCOUNT_REGISTER                => 'register_account',
-		ArrayFilterEvent::ACCOUNT_REGISTER_FORM           => 'register_form',
-		ArrayFilterEvent::ACCOUNT_REGISTER_POST           => 'register_post',
-		ArrayFilterEvent::ACCOUNT_REMOVE                  => 'remove_user',
+		AccountAuthenticateEvent::NAME                    => 'authenticate',
+		AccountRegisterEvent::NAME                        => 'register_account',
+		AccountRegisterFormEvent::NAME                    => 'register_form',
+		AccountRegisterPostEvent::NAME                    => 'register_post',
+		AccountRemoveEvent::NAME                          => 'remove_user',
 		ArrayFilterEvent::ACL_LOOKUP_END                  => 'acl_lookup_end',
 		ArrayFilterEvent::ADD_WORKER_TASK                 => 'proc_run',
 		ArrayFilterEvent::ADDON_SETTINGS_POST             => 'addon_settings_post',
@@ -94,9 +103,9 @@ final class HookEventBridge
 		ArrayFilterEvent::ITEM_PHOTO_MENU                 => 'item_photo_menu',
 		ArrayFilterEvent::ITEM_TAGGED                     => 'tagged',
 		ArrayFilterEvent::JOT_NETWORKS                    => 'jot_networks',
-		ArrayFilterEvent::LOGGED_IN                       => 'logged_in',
-		ArrayFilterEvent::LOGIN_FORM                      => 'login_hook',
-		ArrayFilterEvent::MAGIC_AUTH_SUCCESS              => 'magic_auth_success',
+		LoggedInEvent::NAME                               => 'logged_in',
+		LoginFormEvent::NAME                              => 'login_hook',
+		MagicAuthSuccessEvent::NAME                       => 'magic_auth_success',
 		ArrayFilterEvent::MAP_GET_COORDINATES             => 'Map::getCoordinates',
 		ArrayFilterEvent::MODERATION_USERS_TABS           => 'moderation_users_tabs',
 		ArrayFilterEvent::NAV_INFO                        => 'nav_info',
@@ -136,7 +145,7 @@ final class HookEventBridge
 		ArrayFilterEvent::UNBLOCK_CONTACT                 => 'unblock',
 		ArrayFilterEvent::UNFOLLOW_CONTACT                => 'unfollow',
 		ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'uexport_options',
-		ArrayFilterEvent::ZRL_INIT                        => 'zrl_init',
+		ZrlInitEvent::NAME                                => 'zrl_init',
 		HtmlFilterEvent::HEAD                             => 'head',
 		HtmlFilterEvent::FOOTER                           => 'footer',
 		HtmlFilterEvent::PAGE_HEADER                      => 'page_header',
@@ -160,11 +169,11 @@ final class HookEventBridge
 			LoggingOutEvent::NAME                             => 'onNamedEvent',
 			ConfigLoadedEvent::NAME                           => 'onConfigLoadedEvent',
 			CollectRoutesEvent::NAME                          => 'onCollectRoutesEvent',
-			ArrayFilterEvent::ACCOUNT_AUTHENTICATE            => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER                => 'onAccountRegisterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER_FORM           => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER_POST           => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REMOVE                  => 'onAccountRemoveEvent',
+			AccountAuthenticateEvent::NAME                    => 'onAccountAuthenticateEvent',
+			AccountRegisterEvent::NAME                        => 'onAccountRegisterEvent',
+			AccountRegisterFormEvent::NAME                    => 'onAccountRegisterFormEvent',
+			AccountRegisterPostEvent::NAME                    => 'onAccountRegisterPostEvent',
+			AccountRemoveEvent::NAME                          => 'onAccountRemoveEvent',
 			ArrayFilterEvent::ACL_LOOKUP_END                  => 'onArrayFilterEvent',
 			ArrayFilterEvent::ADD_WORKER_TASK                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::ADDON_SETTINGS_POST             => 'onArrayFilterEvent',
@@ -212,9 +221,9 @@ final class HookEventBridge
 			ArrayFilterEvent::ITEM_PHOTO_MENU                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::ITEM_TAGGED                     => 'onArrayFilterEvent',
 			ArrayFilterEvent::JOT_NETWORKS                    => 'onArrayFilterEvent',
-			ArrayFilterEvent::LOGGED_IN                       => 'onArrayFilterEvent',
-			ArrayFilterEvent::LOGIN_FORM                      => 'onLoginFormEvent',
-			ArrayFilterEvent::MAGIC_AUTH_SUCCESS              => 'onArrayFilterEvent',
+			LoggedInEvent::NAME                               => 'onLoggedInEvent',
+			LoginFormEvent::NAME                              => 'onLoginFormEvent',
+			MagicAuthSuccessEvent::NAME                       => 'onMagicAuthSuccessEvent',
 			ArrayFilterEvent::MAP_GET_COORDINATES             => 'onArrayFilterEvent',
 			ArrayFilterEvent::MODERATION_USERS_TABS           => 'onArrayFilterEvent',
 			ArrayFilterEvent::NAV_INFO                        => 'onArrayFilterEvent',
@@ -254,7 +263,7 @@ final class HookEventBridge
 			ArrayFilterEvent::UNBLOCK_CONTACT                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::UNFOLLOW_CONTACT                => 'onArrayFilterEvent',
 			ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'onArrayFilterEvent',
-			ArrayFilterEvent::ZRL_INIT                        => 'onArrayFilterEvent',
+			ZrlInitEvent::NAME                                => 'onZrlInitEvent',
 			HtmlFilterEvent::CONTACT_BLOCK_END                => 'onHtmlFilterEvent',
 			HtmlFilterEvent::FOOTER                           => 'onHtmlFilterEvent',
 			HtmlFilterEvent::HEAD                             => 'onHtmlFilterEvent',
@@ -429,31 +438,93 @@ final class HookEventBridge
 	}
 
 	/**
+	 * Map the ACCOUNT_AUTHENTICATE event to `authenticate` hook
+	 */
+	public static function onAccountAuthenticateEvent(AccountAuthenticateEvent $event): void
+	{
+		$addon_auth = [
+			'username'      => $event->getUsername(),
+			'password'      => $event->getPassword(),
+			'authenticated' => $event->isAuthenticated() ? 1 : 0,
+			'user_record'   => $event->getUserRecordArray(),
+		];
+
+		$addon_auth = static::callHook($event->getName(), $addon_auth);
+
+		$event->setAuthenticated(!empty($addon_auth['authenticated']));
+		$event->setUserRecordArray($addon_auth['user_record'] ?? null);
+	}
+
+	/**
+	 * Map the ACCOUNT_REGISTER_FORM event to `register_form` hook
+	 */
+	public static function onAccountRegisterFormEvent(AccountRegisterFormEvent $event): void
+	{
+		$template = $event->getMarkupTemplate();
+
+		$template = static::callHook($event->getName(), $template);
+
+		$event->setMarkupTemplate((string) $template);
+	}
+
+	/**
+	 * Map the ACCOUNT_REGISTER_POST event to `register_post` hook
+	 */
+	public static function onAccountRegisterPostEvent(AccountRegisterPostEvent $event): void
+	{
+		$data = ['post' => $event->getPostArray()];
+		$data = static::callHook($event->getName(), $data);
+		$event->setPostArray($data['post'] ?? []);
+	}
+
+	/**
 	 * Map the ACCOUNT_REGISTER event to `register_account` hook
 	 */
-	public static function onAccountRegisterEvent(ArrayFilterEvent $event): void
+	public static function onAccountRegisterEvent(AccountRegisterEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$uid = $data['uid'] ?? 0;
-
-		$data['uid'] = static::callHook($event->getName(), (int) $uid);
-
-		$event->setArray($data);
+		$event->setUserId((int) static::callHook($event->getName(), $event->getUserId()));
 	}
 
 	/**
 	 * Map the ACCOUNT_REMOVE event to `remove_account` hook
 	 */
-	public static function onAccountRemoveEvent(ArrayFilterEvent $event): void
+	public static function onAccountRemoveEvent(AccountRemoveEvent $event): void
 	{
-		$data = $event->getArray();
+		$event->setUserArray((array) static::callHook($event->getName(), $event->getUserArray()));
+	}
 
-		$user = $data['user'] ?? [];
+	/**
+	 * Map the LOGGED_IN event to `logged_in` hook
+	 */
+	public static function onLoggedInEvent(LoggedInEvent $event): void
+	{
+		static::callHook($event->getName(), $event->getRecordArray());
+	}
 
-		$data['user'] = static::callHook($event->getName(), (array) $user);
+	/**
+	 * Map the MAGIC_AUTH_SUCCESS event to `magic_auth_success` hook
+	 */
+	public static function onMagicAuthSuccessEvent(MagicAuthSuccessEvent $event): void
+	{
+		$data = [
+			'visitor' => $event->getVisitorArray(),
+			'url'     => $event->getUrl(),
+		];
+		$data = static::callHook($event->getName(), $data);
+		if (is_array($data['visitor'] ?? null)) {
+			$event->setVisitorArray($data['visitor']);
+		}
+	}
 
-		$event->setArray($data);
+	/**
+	 * Map the ZRL_INIT event to `zrl_init` hook
+	 */
+	public static function onZrlInitEvent(ZrlInitEvent $event): void
+	{
+		static::callHook($event->getName(), [
+			'zrl' => $event->getZrlUrl(),
+			'url' => $event->getUrl(),
+		]);
 	}
 
 	/**
@@ -487,12 +558,9 @@ final class HookEventBridge
 	 *
 	 * login_hook receives a string by reference, so we wrap/unwrap it in an array.
 	 */
-	public static function onLoginFormEvent(ArrayFilterEvent $event): void
+	public static function onLoginFormEvent(LoginFormEvent $event): void
 	{
-		$data         = $event->getArray();
-		$html         = $data['html'] ?? '';
-		$data['html'] = static::callHook($event->getName(), $html);
-		$event->setArray($data);
+		$event->setHtml((string) static::callHook($event->getName(), $event->getHtml()));
 	}
 
 	/**

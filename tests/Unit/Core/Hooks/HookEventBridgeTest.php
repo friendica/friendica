@@ -12,7 +12,15 @@ namespace Friendica\Test\Unit\Core\Hooks;
 use FastRoute\RouteCollector;
 use Friendica\Core\Config\Util\ConfigFileManager;
 use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Event\AccountAuthenticateEvent;
+use Friendica\Event\AccountRegisterEvent;
+use Friendica\Event\AccountRegisterFormEvent;
+use Friendica\Event\AccountRegisterPostEvent;
+use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\LoggedInEvent;
+use Friendica\Event\LoginFormEvent;
+use Friendica\Event\MagicAuthSuccessEvent;
 use Friendica\Event\CollectRoutesEvent;
 use Friendica\Event\ConfigLoadedEvent;
 use Friendica\Event\HomeInitEvent;
@@ -23,6 +31,7 @@ use Friendica\Event\ModuleContentEvent;
 use Friendica\Event\ModuleInitEvent;
 use Friendica\Event\ModulePostEvent;
 use Friendica\Event\ModulePostRecipientEvent;
+use Friendica\Event\ZrlInitEvent;
 use PHPUnit\Framework\TestCase;
 
 class HookEventBridgeTest extends TestCase
@@ -44,11 +53,11 @@ class HookEventBridgeTest extends TestCase
 			LoggingOutEvent::NAME                             => 'onNamedEvent',
 			ConfigLoadedEvent::NAME                           => 'onConfigLoadedEvent',
 			CollectRoutesEvent::NAME                          => 'onCollectRoutesEvent',
-			ArrayFilterEvent::ACCOUNT_AUTHENTICATE            => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER                => 'onAccountRegisterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER_FORM           => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REGISTER_POST           => 'onArrayFilterEvent',
-			ArrayFilterEvent::ACCOUNT_REMOVE                  => 'onAccountRemoveEvent',
+			AccountAuthenticateEvent::NAME                    => 'onAccountAuthenticateEvent',
+			AccountRegisterEvent::NAME                        => 'onAccountRegisterEvent',
+			AccountRegisterFormEvent::NAME                    => 'onAccountRegisterFormEvent',
+			AccountRegisterPostEvent::NAME                    => 'onAccountRegisterPostEvent',
+			AccountRemoveEvent::NAME                          => 'onAccountRemoveEvent',
 			ArrayFilterEvent::ACL_LOOKUP_END                  => 'onArrayFilterEvent',
 			ArrayFilterEvent::ADD_WORKER_TASK                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::ADDON_SETTINGS_POST             => 'onArrayFilterEvent',
@@ -96,9 +105,9 @@ class HookEventBridgeTest extends TestCase
 			ArrayFilterEvent::ITEM_PHOTO_MENU                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::ITEM_TAGGED                     => 'onArrayFilterEvent',
 			ArrayFilterEvent::JOT_NETWORKS                    => 'onArrayFilterEvent',
-			ArrayFilterEvent::LOGGED_IN                       => 'onArrayFilterEvent',
-			ArrayFilterEvent::LOGIN_FORM                      => 'onLoginFormEvent',
-			ArrayFilterEvent::MAGIC_AUTH_SUCCESS              => 'onArrayFilterEvent',
+			LoggedInEvent::NAME                               => 'onLoggedInEvent',
+			LoginFormEvent::NAME                              => 'onLoginFormEvent',
+			MagicAuthSuccessEvent::NAME                       => 'onMagicAuthSuccessEvent',
 			ArrayFilterEvent::MAP_GET_COORDINATES             => 'onArrayFilterEvent',
 			ArrayFilterEvent::MODERATION_USERS_TABS           => 'onArrayFilterEvent',
 			ArrayFilterEvent::NAV_INFO                        => 'onArrayFilterEvent',
@@ -138,7 +147,7 @@ class HookEventBridgeTest extends TestCase
 			ArrayFilterEvent::UNBLOCK_CONTACT                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::UNFOLLOW_CONTACT                => 'onArrayFilterEvent',
 			ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'onArrayFilterEvent',
-			ArrayFilterEvent::ZRL_INIT                        => 'onArrayFilterEvent',
+			ZrlInitEvent::NAME                                => 'onZrlInitEvent',
 			HtmlFilterEvent::CONTACT_BLOCK_END                => 'onHtmlFilterEvent',
 			HtmlFilterEvent::FOOTER                           => 'onHtmlFilterEvent',
 			HtmlFilterEvent::HEAD                             => 'onHtmlFilterEvent',
@@ -478,7 +487,7 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnAccountRegisterEventCallsHookWithCorrectValue(): void
 	{
-		$event = new ArrayFilterEvent(ArrayFilterEvent::ACCOUNT_REGISTER, ['uid' => 123]);
+		$event = new AccountRegisterEvent(123);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
@@ -494,7 +503,7 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnAccountRemoveEventCallsHookWithCorrectValue(): void
 	{
-		$event = new ArrayFilterEvent(ArrayFilterEvent::ACCOUNT_REMOVE, ['user' => ['uid' => 123]]);
+		$event = new AccountRemoveEvent(['uid' => 123]);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
@@ -522,6 +531,28 @@ class HookEventBridgeTest extends TestCase
 		});
 
 		HookEventBridge::onEventUpdatedEvent($event);
+	}
+
+	public function testOnMagicAuthSuccessEventCallsHookWithCorrectValue(): void
+	{
+		$visitor = ['id' => 42, 'name' => 'TestVisitor'];
+		$event   = new MagicAuthSuccessEvent($visitor, 'test=query');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('magic_auth_success', $name);
+			$this->assertSame(['id' => 42, 'name' => 'TestVisitor'], $data['visitor']);
+			$this->assertSame('test=query', $data['url']);
+
+			$data['visitor']['id'] = 99;
+
+			return $data;
+		});
+
+		HookEventBridge::onMagicAuthSuccessEvent($event);
+
+		$this->assertSame(99, $event->getVisitorArray()['id']);
 	}
 
 	public static function getArrayFilterEventData(): array
@@ -578,11 +609,10 @@ class HookEventBridgeTest extends TestCase
 			[ArrayFilterEvent::EDIT_CONTACT_FORM, 'contact_edit'],
 			[ArrayFilterEvent::EDIT_CONTACT_POST, 'contact_edit_post'],
 			[ArrayFilterEvent::AVATAR_LOOKUP, 'avatar_lookup'],
-			[ArrayFilterEvent::ACCOUNT_AUTHENTICATE, 'authenticate'],
-			[ArrayFilterEvent::ACCOUNT_REGISTER_FORM, 'register_form'],
-			[ArrayFilterEvent::ACCOUNT_REGISTER_POST, 'register_post'],
-			[ArrayFilterEvent::ACCOUNT_REGISTER, 'register_account'],
-			[ArrayFilterEvent::ACCOUNT_REMOVE, 'remove_user'],
+			[AccountAuthenticateEvent::NAME, 'authenticate'],
+			[AccountRegisterFormEvent::NAME, 'register_form'],
+			[AccountRegisterPostEvent::NAME, 'register_post'],
+			[AccountRegisterEvent::NAME, 'register_account'],
 			[ArrayFilterEvent::EVENT_CREATED, 'event_created'],
 			[ArrayFilterEvent::EVENT_UPDATED, 'event_updated'],
 			[ArrayFilterEvent::ADD_WORKER_TASK, 'proc_run'],
