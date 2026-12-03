@@ -1223,6 +1223,14 @@ msgstr ""
 msgid "Posts with videos"
 msgstr ""
 
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Polls"
+msgstr ""
+
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Posts with polls"
+msgstr ""
+
 #: src/Content/Conversation/Factory/Community.php:29
 msgid "Local Community"
 msgstr ""

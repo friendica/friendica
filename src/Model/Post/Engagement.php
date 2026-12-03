@@ -39,6 +39,7 @@ class Engagement
 	public const MEDIA_AUDIO = 4;
 	public const MEDIA_CARD  = 8;
 	public const MEDIA_POST  = 16;
+	public const MEDIA_POLL  = 32;
 
 	/**
 	 * Store engagement data from an item array
@@ -312,6 +313,10 @@ class Engagement
 			$body .= ' media_post';
 		}
 
+		if ($mediatype & self::MEDIA_POLL) {
+			$body .= ' media_poll';
+		}
+
 		$body .= ' ' . $item['title'] . ' ' . $item['content-warning'] . ' ' . $item['body'];
 
 		return BBCode::toSearchText($body, $item['uri-id']);
@@ -350,6 +355,9 @@ class Engagement
 	{
 		$media = Post\Media::getByURIId($uri_id);
 		$type  = !empty($quote_uri_id) ? self::MEDIA_POST : self::MEDIA_NONE;
+		if (Post\Question::exists($uri_id)) {
+			$type = $type | self::MEDIA_POLL;
+		}
 		foreach ($media as $entry) {
 			if ($entry['type'] == PostMedia::TYPE_IMAGE) {
 				$type = $type | self::MEDIA_IMAGE;
