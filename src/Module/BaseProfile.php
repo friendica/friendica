@@ -19,7 +19,7 @@ use Friendica\Model\User;
 class BaseProfile extends BaseModule
 {
 	/** Tabs that are displayed as filters below the "Posts" tab */
-	public const POSTS_TABS = ['status', 'original', 'reshares', 'quotes', 'posts', 'activities', 'media'];
+	public const POSTS_TABS = ['status', 'original', 'reshares', 'quotes', 'posts', 'activities', 'votes', 'media'];
 
 	/**
 	 * Returns the HTML for the profile pages tabs
@@ -141,7 +141,7 @@ class BaseProfile extends BaseModule
 			$pcid     = $is_owner ? DI::userSession()->getPublicContactId() : Contact::getPublicIdByUserId($owner['uid'] ?? 0);
 			$pcontact = $pcid ? Contact::getById($pcid, ['contact-type', 'network']) : [];
 
-			$o .= self::getPostsFilterHTML($baseProfileUrl . '/conversations', $baseProfileUrl, $current, $pcontact ?: []);
+			$o .= self::getPostsFilterHTML($baseProfileUrl . '/conversations', $baseProfileUrl, $current, $pcontact ?: [], $is_owner);
 		}
 
 		return $o;
@@ -156,9 +156,10 @@ class BaseProfile extends BaseModule
 	 * @param string $contactUrl URL prefix of the contact based filter pages
 	 * @param string $current    Currently selected filter
 	 * @param array  $contact    Contact array with the fields "contact-type" and "network"
+	 * @param bool   $showVotes  Show the filter for the polls the user voted on
 	 * @return string
 	 */
-	public static function getPostsFilterHTML(string $allUrl, string $contactUrl, string $current, array $contact): string
+	public static function getPostsFilterHTML(string $allUrl, string $contactUrl, string $current, array $contact, bool $showVotes = false): string
 	{
 		$network = $contact['network'] ?? '';
 		$isGroup = ($contact['contact-type'] ?? null) == Contact::TYPE_COMMUNITY;
@@ -191,6 +192,11 @@ class BaseProfile extends BaseModule
 		// Groups don't like or react to posts
 		if (!$isPlain && !$isGroup) {
 			$filters[] = ['label' => DI::l10n()->t('Activities'), 'url' => $contactUrl . '/activities', 'sel' => $current == 'activities' ? 'active' : '', 'title' => DI::l10n()->t('Posts liked, disliked or reacted to'), 'id' => 'activities-filter'];
+		}
+
+		// Only the user sees the own votes
+		if ($showVotes) {
+			$filters[] = ['label' => DI::l10n()->t('Votes'), 'url' => $contactUrl . '/votes', 'sel' => $current == 'votes' ? 'active' : '', 'title' => DI::l10n()->t('Polls voted on'), 'id' => 'votes-filter'];
 		}
 
 		$filters[] = ['label' => DI::l10n()->t('Media'), 'url' => $contactUrl . '/media', 'sel' => $current == 'media' ? 'active' : '', 'title' => DI::l10n()->t('Posts containing media'), 'id' => 'media-filter'];

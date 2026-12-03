@@ -58,7 +58,7 @@ final readonly class MediaUsage
 			'post-user-view',
 			['guid', 'title', 'body', 'created'],
 			['uri-id' => $uriIds, 'uid' => $uid, 'deleted' => false],
-			['order'  => ['created' => true], 'limit' => $limit],
+			['order' => ['created' => true], 'limit' => $limit],
 		);
 	}
 }
