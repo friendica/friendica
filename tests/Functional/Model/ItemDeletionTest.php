@@ -17,7 +17,7 @@ use Friendica\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
 
 /**
- * Pins the current behaviour of the deletion path before it moves out of Model\Item.
+ * Pins the behaviour of the deletion path in Post\Deletion.
  *
  * Fixture threads of user 1042 in api.fixture.php, written as user item / public copy:
  * - thread 1: parent 1/7 with the comments 2/8, 4/10 and 5/11
@@ -100,21 +100,21 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testUnknownItemIsNotDeleted(): void
 	{
-		self::assertFalse(Item::markForDeletionById(999));
+		self::assertFalse(DI::postDeletion()->markForDeletionById(999));
 		self::assertSame([], $this->getDeletedIds());
 	}
 
 	public function testItemIsOnlyDeletedOnce(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1503));
-		self::assertFalse(Item::markForDeletionById(1503));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
+		self::assertFalse(DI::postDeletion()->markForDeletionById(1503));
 
 		self::assertCount(1, $this->getNotifierJobs());
 	}
 
 	public function testOwnCommentTakesItsPublicCopyAlong(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1502));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1502));
 
 		self::assertSame([1502, 1508], $this->getDeletedIds());
 		self::assertSame([[Delivery::DELETION, 20002, self::UID]], $this->getNotifierJobs());
@@ -123,7 +123,7 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testOwnThreadTakesAllCommentsAlong(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1501));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1501));
 
 		self::assertSame(self::THREAD_1, $this->getDeletedIds());
 		self::assertFalse(DBA::exists('post-engagement', ['uri-id' => 20001]));
@@ -131,7 +131,7 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testOwnThreadNotifiesForEveryOwnItem(): void
 	{
-		Item::markForDeletionById(1501);
+		DI::postDeletion()->markForDeletionById(1501);
 
 		$notified = array_column($this->getNotifierJobs(), 1);
 		sort($notified);
@@ -145,14 +145,14 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testThreadLeavesOtherThreadsAlone(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1506));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1506));
 
 		self::assertSame([1506, 1512], $this->getDeletedIds());
 	}
 
 	public function testPublicThreadTakesItsCommentsAlong(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1513));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1513));
 
 		self::assertSame([1513, 1514], $this->getDeletedIds());
 	}
@@ -161,7 +161,7 @@ class ItemDeletionTest extends FixtureTestCase
 	{
 		$copyId = $this->copyThread3ToOtherUser();
 
-		self::assertTrue(Item::markForDeletionById(1503));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
 
 		self::assertSame([1503, 1509, $copyId], $this->getDeletedIds());
 		self::assertSame([[Delivery::DELETION, 20003, self::UID]], $this->getNotifierJobs());
@@ -171,7 +171,7 @@ class ItemDeletionTest extends FixtureTestCase
 	{
 		$copyId = $this->copyThread3ToOtherUser();
 
-		self::assertTrue(Item::markForDeletionById($copyId));
+		self::assertTrue(DI::postDeletion()->markForDeletionById($copyId));
 
 		self::assertSame([$copyId], $this->getDeletedIds());
 		self::assertSame([], $this->getNotifierJobs());
@@ -179,14 +179,14 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testConditionDeletesEveryMatch(): void
 	{
-		Item::markForDeletion(['uri-id' => [20002, 20003], 'uid' => self::UID]);
+		DI::postDeletion()->markForDeletion(['uri-id' => [20002, 20003], 'uid' => self::UID]);
 
 		self::assertSame([1502, 1503, 1508, 1509], $this->getDeletedIds());
 	}
 
 	public function testWithoutPriorityNobodyIsNotified(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1503, 0));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503, 0));
 
 		self::assertSame([1503, 1509], $this->getDeletedIds());
 		self::assertSame([], $this->getNotifierJobs());
@@ -194,7 +194,7 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testPublicCopyIsDeletedWithoutTheUserItem(): void
 	{
-		self::assertTrue(Item::markForDeletionById(1509));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1509));
 
 		self::assertSame([1509], $this->getDeletedIds());
 		self::assertSame([], $this->getNotifierJobs());
@@ -205,7 +205,7 @@ class ItemDeletionTest extends FixtureTestCase
 	{
 		DBA::update('post-user', ['origin' => false], ['id' => 1503]);
 
-		self::assertTrue(Item::markForDeletionById(1503));
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
 
 		self::assertSame([1503, 1509], $this->getDeletedIds());
 		self::assertTrue($this->isHiddenForUser(20003));
@@ -240,8 +240,26 @@ class ItemDeletionTest extends FixtureTestCase
 
 	public function testDefaultPriorityIsHigh(): void
 	{
-		Item::markForDeletionById(1503);
+		DI::postDeletion()->markForDeletionById(1503);
 
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'Notifier', 'priority' => Worker::PRIORITY_HIGH]));
+	}
+
+	public function testMissingThreadRowStillAnnouncesOwnItem(): void
+	{
+		DBA::delete('post-thread-user', ['uri-id' => 20003, 'uid' => self::UID]);
+
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
+
+		self::assertSame([1503, 1509], $this->getDeletedIds());
+		self::assertSame([[Delivery::DELETION, 20003, self::UID]], $this->getNotifierJobs());
+	}
+
+	public function testDeprecatedItemMethodsDelegateToTheService(): void
+	{
+		self::assertTrue(Item::markForDeletionById(1503));
+		Item::markForDeletion(['id' => 1506]);
+
+		self::assertSame([1503, 1506, 1509, 1512], $this->getDeletedIds());
 	}
 }

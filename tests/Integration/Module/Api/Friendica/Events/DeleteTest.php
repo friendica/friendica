@@ -43,7 +43,7 @@ final class DeleteTest extends ApiTestCase
 		$request = (new ServerRequest('POST', 'https://friendica.local/api/friendica/event_delete'))
 			->withParsedBody(['id' => $eventId]);
 
-		(new Delete(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
+		(new Delete(DI::postDeletion(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
 			->handleRequest($request);
 	}
 

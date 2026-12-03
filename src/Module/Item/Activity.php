@@ -7,13 +7,21 @@
 
 namespace Friendica\Module\Item;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\DI;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
+use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Deletion;
 use Friendica\Protocol\Diaspora;
+use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Performs an activity (like, dislike, announce, attendyes, attendno, attendmaybe)
@@ -21,6 +29,11 @@ use Friendica\Protocol\Diaspora;
  */
 class Activity extends BaseModule
 {
+	public function __construct(private readonly Deletion $deletion, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, EventDispatcherInterface $eventDispatcher, array $server, array $parameters = [])
+	{
+		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
+	}
+
 	protected function post(array $request = [])
 	{
 		if (!DI::userSession()->isAuthenticated()) {
@@ -40,7 +53,7 @@ class Activity extends BaseModule
 			if ($item['network'] == Protocol::DIASPORA) {
 				$quote = Post::selectFirst(['id'], ['quote-uri-id' => $item['uri-id'], 'body' => '', 'origin' => true, 'uid' => DI::userSession()->getLocalUserId()]);
 				if (!empty($quote['id'])) {
-					if (!Item::markForDeletionById($quote['id'])) {
+					if (!$this->deletion->markForDeletionById($quote['id'])) {
 						throw new HTTPException\BadRequestException();
 					}
 				} else {
