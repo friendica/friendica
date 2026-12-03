@@ -113,7 +113,7 @@ class Report extends \Friendica\BaseFactory implements ICanCreateFromTableRow
 		return new Entity\Report(
 			Contact::getPublicIdByUserId($reporterId),
 			$cid,
-			$contact['gsid'] ?? null,
+			$contact['gsid'],
 			$this->clock->now(),
 			$categoryId,
 			$reporterId,
