@@ -54,6 +54,17 @@ class Question
 	}
 
 	/**
+	 * Check if a post question entry exists for the given URI ID
+	 *
+	 * @param integer $uri_id
+	 * @return boolean exists?
+	 */
+	public static function exists(int $uri_id): bool
+	{
+		return DBA::exists('post-question', ['uri-id' => $uri_id]);
+	}
+
+	/**
 	 * @param integer $uri_id
 	 * @param array   $fields Array of selected fields, empty for all
 	 * @return array Question record, empty if it doesn't exist

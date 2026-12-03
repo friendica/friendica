@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:12+0000\n"
+"POT-Creation-Date: 2026-12-03 17:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1221,6 +1221,14 @@ msgstr ""
 
 #: src/Content/Conversation/Factory/Channel.php:38
 msgid "Posts with videos"
+msgstr ""
+
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Polls"
+msgstr ""
+
+#: src/Content/Conversation/Factory/Channel.php:39
+msgid "Posts with polls"
 msgstr ""
 
 #: src/Content/Conversation/Factory/Community.php:29
@@ -6181,7 +6189,7 @@ msgstr ""
 msgid "no valid user list submitted"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Apps.php:56
+#: src/Module/Api/Mastodon/Apps.php:57
 msgid "Missing parameters"
 msgstr ""
 
@@ -9914,7 +9922,7 @@ msgid "%s reacted to your post"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
-#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:106
+#: src/Module/OAuth/Token.php:73 src/Module/OAuth/Token.php:108
 msgid "Invalid data or unknown client"
 msgstr ""
 
@@ -9951,28 +9959,28 @@ msgstr ""
 msgid "Do you want to authorize this application? It requests the following permissions:"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:56
-#: src/Module/OAuth/Token.php:101 src/Module/OAuth/Token.php:112
+#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:58
+#: src/Module/OAuth/Token.php:103 src/Module/OAuth/Token.php:114
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:53
+#: src/Module/OAuth/Authorize.php:55
 msgid "The user has denied the request for authorization."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:58
+#: src/Module/OAuth/Authorize.php:60
 msgid "Unsupported or missing response type"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:65 src/Module/OAuth/Token.php:78
+#: src/Module/OAuth/Authorize.php:67 src/Module/OAuth/Token.php:80
 msgid "The requested scope is not allowed for this application"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:108
+#: src/Module/OAuth/Authorize.php:110
 msgid "The token could not be created."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:124
+#: src/Module/OAuth/Authorize.php:126
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""
@@ -9981,11 +9989,11 @@ msgstr ""
 msgid "Invalid client credentials"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:63
+#: src/Module/OAuth/Token.php:65
 msgid "Unsupported or missing grant type"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:120
+#: src/Module/OAuth/Token.php:122
 msgid "Code not found or expired"
 msgstr ""
 
