@@ -53,6 +53,15 @@ class PostTemplateBuilderPinTest extends TestCase
 		);
 	}
 
+	/**
+	 * @return array<string, mixed>|false
+	 */
+	private function pin(array $item, int $profileOwner, int $uid = self::UID, int $threadLevel = 1): array|false
+	{
+		return (new \ReflectionMethod(PostTemplateBuilder::class, 'buildPinData'))
+			->invoke($this->builder($uid), $item, $profileOwner, $threadLevel);
+	}
+
 	private function item(array $override = []): array
 	{
 		return $override + ['uid' => self::UID, 'origin' => true, 'private' => ItemModel::PUBLIC, 'featured' => false];
@@ -60,18 +69,18 @@ class PostTemplateBuilderPinTest extends TestCase
 
 	public function testOwnPublicPostOffersPin(): void
 	{
-		$pin = $this->builder(self::UID)->buildPinData($this->item(), self::UID);
+		$pin = $this->pin($this->item(), self::UID);
 
 		self::assertIsArray($pin);
-		self::assertSame('Pin', $pin['do']);
-		self::assertSame('Unpin', $pin['undo']);
+		self::assertSame('Pin to your wall', $pin['do']);
+		self::assertSame('Unpin from your wall', $pin['undo']);
 		self::assertSame('', $pin['classdo']);
 		self::assertSame('hidden', $pin['classundo']);
 	}
 
 	public function testPinnedPostOffersUnpin(): void
 	{
-		$pin = $this->builder(self::UID)->buildPinData($this->item(['featured' => true]), self::UID);
+		$pin = $this->pin($this->item(['featured' => true]), self::UID);
 
 		self::assertIsArray($pin);
 		self::assertSame('hidden', $pin['classdo']);
@@ -80,31 +89,36 @@ class PostTemplateBuilderPinTest extends TestCase
 
 	public function testUnlistedPostOffersPin(): void
 	{
-		self::assertIsArray($this->builder(self::UID)->buildPinData($this->item(['private' => ItemModel::UNLISTED]), self::UID));
+		self::assertIsArray($this->pin($this->item(['private' => ItemModel::UNLISTED]), self::UID));
 	}
 
 	public function testNoPinForPrivatePost(): void
 	{
-		self::assertFalse($this->builder(self::UID)->buildPinData($this->item(['private' => ItemModel::PRIVATE]), self::UID));
+		self::assertFalse($this->pin($this->item(['private' => ItemModel::PRIVATE]), self::UID));
 	}
 
 	public function testNoPinOnSomeoneElsesProfile(): void
 	{
-		self::assertFalse($this->builder(self::UID)->buildPinData($this->item(), self::UID + 1));
+		self::assertFalse($this->pin($this->item(), self::UID + 1));
 	}
 
 	public function testNoPinForVisitors(): void
 	{
-		self::assertFalse($this->builder(0)->buildPinData($this->item(), 0));
+		self::assertFalse($this->pin($this->item(), 0, 0));
 	}
 
 	public function testNoPinForPostsOfOtherNodes(): void
 	{
-		self::assertFalse($this->builder(self::UID)->buildPinData($this->item(['origin' => false]), self::UID));
+		self::assertFalse($this->pin($this->item(['origin' => false]), self::UID));
+	}
+
+	public function testNoPinForComments(): void
+	{
+		self::assertFalse($this->pin($this->item(), self::UID, self::UID, 2));
 	}
 
 	public function testNoPinForPublicCopies(): void
 	{
-		self::assertFalse($this->builder(self::UID)->buildPinData($this->item(['uid' => 0]), self::UID));
+		self::assertFalse($this->pin($this->item(['uid' => 0]), self::UID));
 	}
 }

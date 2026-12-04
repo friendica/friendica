@@ -233,7 +233,7 @@ final class PostTemplateBuilder
 		$tagger        = $menuData['tagger'];
 		$pin           = $menuData['pin'];
 
-		$ispinned  = !empty($item['featured']) ? 'pinned' : 'unpinned';
+		$ispinned  = 'unpinned';
 		$isstarred = 'unstarred';
 		$indent    = ($threadLevel > 1 ? 'comment' : '');
 		$shiny     = '';
@@ -532,7 +532,7 @@ final class PostTemplateBuilder
 			'starred'   => $this->l10n->t('Starred'),
 		];
 
-		$pin = $this->buildPinData($item, $profileOwner);
+		$pin = $this->buildPinData($item, $profileOwner, $threadLevel);
 
 		$tagger = '';
 		if ($this->uid && $profileOwner === $this->uid && !empty($item['uid'])) {
@@ -569,27 +569,25 @@ final class PostTemplateBuilder
 	/**
 	 * Builds the data for the "Pin" / "Unpin" menu entry.
 	 *
-	 * The entry is only offered for the viewer's own public or unlisted posts on their own profile.
+	 * The entry is only offered for the viewer's own public or unlisted top-level posts on their own profile.
 	 *
 	 * @param array<string, mixed> $item
-	 * @return array{do: string, undo: string, toggle: string, classdo: string, classundo: string, pinned: string}|false
+	 * @return array{do: string, undo: string, classdo: string, classundo: string}|false
 	 */
-	public function buildPinData(array $item, int $profileOwner): array|false
+	private function buildPinData(array $item, int $profileOwner, int $threadLevel): array|false
 	{
-		if (!$this->uid || $profileOwner !== $this->uid || empty($item['uid']) || empty($item['origin'])
-			|| !in_array($item['private'] ?? ItemModel::PRIVATE, [ItemModel::PUBLIC, ItemModel::UNLISTED])) {
+		if ($threadLevel !== 1 || !$this->uid || $profileOwner !== $this->uid || $item['uid'] === 0 || !$item['origin']
+			|| !in_array($item['private'], [ItemModel::PUBLIC, ItemModel::UNLISTED])) {
 			return false;
 		}
 
 		$featured = !empty($item['featured']);
 
 		return [
-			'do'        => $this->l10n->t('Pin'),
-			'undo'      => $this->l10n->t('Unpin'),
-			'toggle'    => $this->l10n->t('Toggle pin status'),
+			'do'        => $this->l10n->t('Pin to your wall'),
+			'undo'      => $this->l10n->t('Unpin from your wall'),
 			'classdo'   => $featured ? 'hidden' : '',
 			'classundo' => $featured ? '' : 'hidden',
-			'pinned'    => $this->l10n->t('Pinned'),
 		];
 	}
 
