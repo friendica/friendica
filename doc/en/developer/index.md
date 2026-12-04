@@ -177,6 +177,32 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - New properties on overridden `protected` methods
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
+- Constructors of classes that can be loaded via dependency injection (DI), e.g. modules, factories, repositories and services: get these classes via DI instead of instantiating them with `new`
+- Values of constants and default values of properties
+
+### Automated BC check
+
+Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI.
+It compares the public API of the pull request with its base branch and reports BC breaks.
+Code marked as `@internal` is skipped.
+
+The baseline in `.roave-backward-compatibility-check.xml` has two parts:
+
+1. Permanent rules for changes this promise doesn't cover:
+   constructors of modules and of all classes outside of `Object`, `Entity`, `Collection` and `Event` namespaces that are not exceptions,
+   values of constants and default values of properties.
+   Also checks Roave has to skip, because it can't compile `new` in initializers.
+2. The list of all BC breaks since the current release branch was created.
+
+If your pull request breaks BC, add each reported break to this list:
+one `<ignored-regex>` with the exact message and a short comment with the replacement.
+Describe the break for humans in `doc/en/developer/upgrade-<release>.md` under "Mandatory (Breaking changes)", with a before/after example if it helps.
+This applies to every break, also to removing hard-deprecated code after the 5-month period and to new optional parameters on methods that can be overridden.
+
+When the next release branch is created, empty the list in `develop` and create the next `upgrade-<release>.md`.
+If a fix on the release branch adds an entry, `bin/dev/sync-rc-into-develop.sh` merges it into `develop`, remove it there.
+
+To check the list for completeness, run the workflow "Code Quality" manually with `bc-check-from` set to the first commit of the current cycle, e.g. the merge base of `develop` and the release branch.
 
 ### Deprecation and removing features
 

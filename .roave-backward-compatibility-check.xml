@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2010-2026 the Friendica project
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<!--
+Configuration for roave/backward-compatibility-check, run in CI on every pull request.
+See doc/en/developer/index.md#automated-bc-check.
+
+Each <ignored-regex> is matched against the reported message,
+e.g. "[BC] REMOVED: Class Friendica\Foo has been deleted".
+
+The baseline has two parts:
+1. Permanent rules for changes the BC promise doesn't cover.
+2. The list of all BC breaks since the current release branch was created.
+   Add one entry per break, with the exact message, and a short comment
+   with the replacement. Describe the break in doc/en/developer/upgrade-<release>.md too.
+   Empty this list when the next release branch is created.
+-->
+<roave-bc-check>
+    <baseline>
+        <!-- 1. Permanent rules -->
+
+        <!--
+        Constructors of classes loaded via DI are not covered by the BC promise.
+        Modules are always loaded via DI. Other classes are, unless they live in
+        an Object, Entity, Collection or Event namespace or are exceptions:
+        these are instantiated with "new", so their constructors stay protected.
+        Roave reports constructor changes in two forms:
+        "... Friendica\Foo#__construct() ..." and "... Method __construct() of class Friendica\Foo".
+        -->
+        <ignored-regex>#Friendica\\Module\\[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception\#)[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception$)[A-Za-z0-9_\\]+$#</ignored-regex>
+
+        <!-- Values of constants and default values of properties are not covered by the BC promise. -->
+        <ignored-regex>#^\[BC\] CHANGED: Value of constant #</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED: Property [^ ]+ changed default value from #</ignored-regex>
+
+        <!-- Roave can't compile "new" in initializers, it skips these checks. They are no BC breaks. -->
+        <ignored-regex>#^\[BC\] SKIPPED: Unable to compile initializer #</ignored-regex>
+
+        <!-- 2. BC breaks since the 2026.08-rc branch, see doc/en/developer/upgrade-2026.11.md -->
+
+        <!-- New optional parameters: callers need no change, overriding methods must add the parameter. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method expandTags\(\) of class Friendica\\Content\\Item$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method finalizePost\(\) of class Friendica\\Content\\Item$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter only_quotes was added to Method getPostsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter only_original was added to Method getThreadsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter reaction was added to Method performActivity\(\) of class Friendica\\Model\\Item$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter first_uriid was added to Method getURIIdListBySearch\(\) of class Friendica\\Model\\Post\\Content$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter first_uriid was added to Method getURIIdListByTag\(\) of class Friendica\\Model\\Tag$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter highlightUriId was added to Method getDisplayData\(\) of class Friendica\\Module\\Item\\Display$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter latest was added to Method fetchOutbox\(\) of class Friendica\\Protocol\\ActivityPub$#</ignored-regex>
+
+        <!-- Pass the user id as the new second argument. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter uid was added to Method getAudioAttachment\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Content\\Post\\Repository\\PostMedia\#getAudioAttachment\(\) increased from 1 to 2$#</ignored-regex>
+
+        <!-- Call $this->getContactFilterTabs() instead of static::getContactFilterTabs(). -->
+        <ignored-regex>#^\[BC\] CHANGED\: Method getContactFilterTabs\(\) of class Friendica\\BaseModule changed scope from static to instance$#</ignored-regex>
+
+        <!-- Pass one of the Contact::NOTIFY_NEW_POSTS_* constants instead of a bool. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Default parameter value for parameter \$notifyNewPosts of Friendica\\Contact\\LocalRelationship\\Entity\\LocalRelationship\#__construct\(\) changed from false to 0$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$notifyNewPosts of Friendica\\Contact\\LocalRelationship\\Entity\\LocalRelationship\#__construct\(\) changed from bool to a non\-contravariant int$#</ignored-regex>
+
+        <!-- Create Mastodon API objects with the factories in Friendica\Factory\Api\Mastodon. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter note was added to Method __construct\(\) of class Friendica\\Object\\Api\\Mastodon\\Account$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Object\\Api\\Mastodon\\Account\#__construct\(\) increased from 4 to 5$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter content was added to Method __construct\(\) of class Friendica\\Object\\Api\\Mastodon\\Status$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Object\\Api\\Mastodon\\Status\#__construct\(\) increased from 13 to 14$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$quote of Friendica\\Object\\Api\\Mastodon\\Status\#__construct\(\) changed from array\|null to a non\-contravariant string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 13 of Friendica\\Object\\Api\\Mastodon\\Status\#__construct\(\) changed name from quote to content$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 14 of Friendica\\Object\\Api\\Mastodon\\Status\#__construct\(\) changed name from poll to quote$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 15 of Friendica\\Object\\Api\\Mastodon\\Status\#__construct\(\) changed name from emojis to poll$#</ignored-regex>
+
+        <!-- No replacement: interactions are shown by the module Friendica\Module\Item\Interactions now. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Content\\Conversation\\ActivityFormatter has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\DI\:\:activityFormatter\(\) was removed$#</ignored-regex>
+
+        <!-- Use the module Friendica\Module\Profile\Posts with the filter "media" instead. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Module\\Profile\\Media has been deleted$#</ignored-regex>
+
+        <!-- Use Friendica\Security\EJabberdAuth and Friendica\Console\EJabberdAuthDaemon instead. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Security\\ExAuth has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Util\\PidFile has been deleted$#</ignored-regex>
+    </baseline>
+</roave-bc-check>
