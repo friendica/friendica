@@ -191,6 +191,7 @@ The baseline in `.roave-backward-compatibility-check.xml` has two parts:
 1. Permanent rules for changes this promise doesn't cover:
    constructors of modules and of all classes outside of `Object`, `Entity`, `Collection` and `Event` namespaces that are not exceptions,
    values of constants and default values of properties.
+   Also checks Roave has to skip, because it can't compile `new` in initializers.
 2. The list of all BC breaks since the current release branch was created.
 
 If your pull request breaks BC, add each reported break to this list:

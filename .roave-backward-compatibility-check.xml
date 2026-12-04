@@ -39,6 +39,9 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED: Value of constant #</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED: Property [^ ]+ changed default value from #</ignored-regex>
 
+        <!-- Roave can't compile "new" in initializers, it skips these checks. They are no BC breaks. -->
+        <ignored-regex>#^\[BC\] SKIPPED: Unable to compile initializer #</ignored-regex>
+
         <!-- 2. BC breaks since the 2026.08-rc branch, see doc/en/developer/upgrade-2026.11.md -->
 
         <!-- New optional parameters: callers need no change, overriding methods must add the parameter. -->
