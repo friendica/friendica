@@ -16,6 +16,54 @@ This section contains backward compatibility breaks, make sure your code is comp
    The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Console\EJabberdAuthDaemon` with `\Friendica\Security\EJabberdAuth`).
    The config key `jabber.lockpath` is no longer used.
 
+- Removed `\Friendica\Content\Conversation\ActivityFormatter` and `\Friendica\DI::activityFormatter()` without replacement.
+
+   The interactions with a post are shown by the module `\Friendica\Module\Item\Interactions` now.
+
+- Removed the module `\Friendica\Module\Profile\Media`.
+
+   The media of a profile are shown by `\Friendica\Module\Profile\Posts` with the filter `media`.
+
+- `\Friendica\Content\Post\Repository\PostMedia::getAudioAttachment()` requires the user id as second argument.
+
+   ```php
+   // Before
+   $html = $postMediaRepository->getAudioAttachment($postMedia);
+   // After
+   $html = $postMediaRepository->getAudioAttachment($postMedia, $uid);
+   ```
+
+- `\Friendica\BaseModule::getContactFilterTabs()` is no longer static.
+
+   ```php
+   // Before
+   $tabs = static::getContactFilterTabs($baseUrl, $current, $displayCommonTab);
+   // After
+   $tabs = $this->getContactFilterTabs($baseUrl, $current, $displayCommonTab);
+   ```
+
+- The parameter `$notifyNewPosts` of `\Friendica\Contact\LocalRelationship\Entity\LocalRelationship::__construct()` is an `int` now.
+
+   Pass one of the `\Friendica\Model\Contact::NOTIFY_NEW_POSTS_*` constants instead of a `bool`.
+
+- The constructors of `\Friendica\Object\Api\Mastodon\Account` and `\Friendica\Object\Api\Mastodon\Status` have new required parameters.
+
+   `Account` requires `string $note` as fifth argument.
+   `Status` requires `string $content` after `$friendica`, which moves `$quote`, `$poll` and `$emojis` one position back.
+   Create these objects with the factories in `\Friendica\Factory\Api\Mastodon` instead.
+
+- New optional parameters on methods that can be overridden.
+
+   Callers need no change, but overriding methods must add the new parameter:
+
+   - `\Friendica\Content\Item::expandTags()` and `finalizePost()`: `$groupPost`
+   - `\Friendica\Model\Contact::getPostsFromId()`: `$only_quotes`
+   - `\Friendica\Model\Contact::getThreadsFromId()`: `$only_original`
+   - `\Friendica\Model\Item::performActivity()`: `$reaction`
+   - `\Friendica\Model\Post\Content::getURIIdListBySearch()` and `\Friendica\Model\Tag::getURIIdListByTag()`: `$first_uriid`
+   - `\Friendica\Module\Item\Display::getDisplayData()`: `$highlightUriId`
+   - `\Friendica\Protocol\ActivityPub::fetchOutbox()`: `$latest`
+
 Optional (Deprecations)
 -----------------------
 

@@ -8,6 +8,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      bc-check-from:
+        description: 'Roave BC Check: git ref to compare against, e.g. the start of the current release cycle'
+        required: false
+        type: string
 
 jobs:
 
@@ -319,8 +324,9 @@ jobs:
   roave-bc-check:
     name: Roave BC Check (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
-    # Compares the pull request against its base branch, so only pull requests are checked.
-    if: github.event_name == 'pull_request'
+    # Compares a pull request against its base branch,
+    # or a manual run against the ref given in the input bc-check-from.
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.bc-check-from != '')
 
     strategy:
       fail-fast: false
@@ -346,8 +352,10 @@ jobs:
       - name: Install Roave BC Check
         run: composer global require --no-interaction --no-progress roave/backward-compatibility-check:^8.27
 
-      # HEAD is the merge commit of the pull request, HEAD^1 the tip of the base branch.
+      # In a pull request, HEAD is its merge commit and HEAD^1 the tip of the base branch.
       # An explicit --from is required: Roave can't detect calendar version tags like 2026.05.
       - name: Run Roave BC Check
         continue-on-error: true
-        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from=HEAD^1 --to=HEAD --format=github-actions
+        env:
+          BC_CHECK_FROM: ${{ github.event_name == 'workflow_dispatch' && inputs.bc-check-from || 'HEAD^1' }}
+        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$BC_CHECK_FROM" --to=HEAD --format=github-actions
