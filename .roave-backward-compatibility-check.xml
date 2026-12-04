@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2010-2026 the Friendica project
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<!--
+Configuration for roave/backward-compatibility-check, run in CI on every pull request.
+See doc/en/developer/index.md#backward-compatibility.
+
+Add an <ignored-regex> only for BC breaks the BC promise allows, e.g. removing
+hard-deprecated code after the 5-month period. The regex is matched against
+the reported message, e.g. "[BC] REMOVED: Class Friendica\Foo has been deleted".
+-->
+<roave-bc-check>
+    <baseline>
+        <!--
+        Constructors of classes loaded via DI are not covered by the BC promise.
+        Modules are always loaded via DI. Other classes are, unless they live in
+        an Object, Entity, Collection or Event namespace or are exceptions:
+        these are instantiated with "new", so their constructors stay protected.
+        Roave reports constructor changes in two forms:
+        "... Friendica\Foo#__construct() ..." and "... Method __construct() of class Friendica\Foo".
+        -->
+        <ignored-regex>#Friendica\\Module\\[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception\#)[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception$)[A-Za-z0-9_\\]+$#</ignored-regex>
+    </baseline>
+</roave-bc-check>

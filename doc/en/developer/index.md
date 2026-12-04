@@ -177,6 +177,16 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - New properties on overridden `protected` methods
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
+- Constructors of classes that can be loaded via dependency injection (DI), e.g. modules, factories, repositories and services: get these classes via DI instead of instantiating them with `new`
+
+### Automated BC check
+
+Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI.
+It compares the public API of the pull request with its base branch and reports BC breaks.
+Code marked as `@internal` is skipped.
+Constructor changes are ignored for modules and for all classes outside of `Object`, `Entity`, `Collection` and `Event` namespaces that are not exceptions.
+
+If a reported break is allowed by this promise, e.g. removing hard-deprecated code after the 5-month period, add an `<ignored-regex>` for it to `.roave-backward-compatibility-check.xml`.
 
 ### Deprecation and removing features
 

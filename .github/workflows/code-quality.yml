@@ -315,3 +315,39 @@ jobs:
 
       - name: Run Stylelint
         run: npm run lint:css
+
+  roave-bc-check:
+    name: Roave BC Check (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    # Compares the pull request against its base branch, so only pull requests are checked.
+    if: github.event_name == 'pull_request'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        operating-system: ['ubuntu-latest']
+        php: ['8.5']
+
+    steps:
+      # Full history: Roave clones the repository locally and checks out both revisions.
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP with composer and extensions
+        uses: shivammathur/setup-php@v2 #https://github.com/shivammathur/setup-php
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      # Installed globally, its dependencies would conflict with Friendica's require-dev.
+      - name: Install Roave BC Check
+        run: composer global require --no-interaction --no-progress roave/backward-compatibility-check:^8.27
+
+      # HEAD is the merge commit of the pull request, HEAD^1 the tip of the base branch.
+      # An explicit --from is required: Roave can't detect calendar version tags like 2026.05.
+      - name: Run Roave BC Check
+        continue-on-error: true
+        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from=HEAD^1 --to=HEAD --format=github-actions
