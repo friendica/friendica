@@ -214,7 +214,6 @@ final class PostTemplateBuilder
 			'announce' => null,
 		];
 		$pinned = '';
-		$pin    = false;
 
 		$menuData      = $this->buildMenuData($item, $profileOwner, $threadLevel);
 		$languages     = $menuData['languages'];
@@ -229,15 +228,13 @@ final class PostTemplateBuilder
 		$report        = $menuData['report'];
 		$ignoreServer  = $menuData['ignoreServer'];
 		$filer         = $menuData['filer'];
-		$isstarred     = $menuData['isstarred'];
 		$star          = $menuData['star'];
 		$tagger        = $menuData['tagger'];
+		$pin           = $menuData['pin'];
 
-		$ispinned  = 'unpinned';
-		$isstarred = 'unstarred';
-		$indent    = ($threadLevel > 1 ? 'comment' : '');
-		$shiny     = '';
-		$osparkle  = '';
+		$indent   = ($threadLevel > 1 ? 'comment' : '');
+		$shiny    = '';
+		$osparkle = '';
 
 		$privacyData = $this->buildPrivacyData($item);
 		$privacy     = $privacyData['privacy'];
@@ -354,10 +351,8 @@ final class PostTemplateBuilder
 			'plink'                  => ItemModel::getPlink($item),
 			'browsershare'           => $browsershare,
 			'edpost'                 => $edpost,
-			'ispinned'               => $ispinned,
 			'pin'                    => $pin,
 			'pinned'                 => $pinned,
-			'isstarred'              => $isstarred,
 			'star'                   => $star,
 			'ignore'                 => $ignore_thread,
 			'tagger'                 => $tagger,
@@ -532,6 +527,8 @@ final class PostTemplateBuilder
 			'starred'   => $this->l10n->t('Starred'),
 		];
 
+		$pin = $this->buildPinData($item, $profileOwner);
+
 		$tagger = '';
 		if ($this->uid && $profileOwner === $this->uid && !empty($item['uid'])) {
 			$tagger = [
@@ -559,7 +556,33 @@ final class PostTemplateBuilder
 			'filer'         => $this->uid ? $this->l10n->t('Save to folder') : false,
 			'isstarred'     => !empty($item['starred']) ? 'starred' : 'unstarred',
 			'star'          => $star,
+			'pin'           => $pin,
 			'tagger'        => $tagger,
+		];
+	}
+
+	/**
+	 * Builds the data for the "Pin" / "Unpin" menu entry.
+	 *
+	 * The entry is only offered for the viewer's own public or unlisted top-level posts on their own profile.
+	 *
+	 * @param array<string, mixed> $item
+	 * @return array{do: string, undo: string, classdo: string, classundo: string}|false
+	 */
+	private function buildPinData(array $item, int $profileOwner): array|false
+	{
+		if (($item['gravity'] ?? null) !== ItemModel::GRAVITY_PARENT || !$this->uid || $profileOwner !== $this->uid || $item['uid'] === 0 || !$item['origin']
+			|| !in_array($item['private'], [ItemModel::PUBLIC, ItemModel::UNLISTED])) {
+			return false;
+		}
+
+		$featured = !empty($item['featured']);
+
+		return [
+			'do'        => $this->l10n->t('Pin to your wall'),
+			'undo'      => $this->l10n->t('Unpin from your wall'),
+			'classdo'   => $featured ? 'hidden' : '',
+			'classundo' => $featured ? '' : 'hidden',
 		];
 	}
 
