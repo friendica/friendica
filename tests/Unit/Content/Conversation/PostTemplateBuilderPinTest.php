@@ -56,15 +56,15 @@ class PostTemplateBuilderPinTest extends TestCase
 	/**
 	 * @return array<string, mixed>|false
 	 */
-	private function pin(array $item, int $profileOwner, int $uid = self::UID, int $threadLevel = 1): array|false
+	private function pin(array $item, int $profileOwner, int $uid = self::UID): array|false
 	{
 		return (new \ReflectionMethod(PostTemplateBuilder::class, 'buildPinData'))
-			->invoke($this->builder($uid), $item, $profileOwner, $threadLevel);
+			->invoke($this->builder($uid), $item, $profileOwner);
 	}
 
 	private function item(array $override = []): array
 	{
-		return $override + ['uid' => self::UID, 'origin' => true, 'private' => ItemModel::PUBLIC, 'featured' => false];
+		return $override + ['uid' => self::UID, 'origin' => true, 'private' => ItemModel::PUBLIC, 'featured' => false, 'gravity' => ItemModel::GRAVITY_PARENT];
 	}
 
 	public function testOwnPublicPostOffersPin(): void
@@ -112,9 +112,11 @@ class PostTemplateBuilderPinTest extends TestCase
 		self::assertFalse($this->pin($this->item(['origin' => false]), self::UID));
 	}
 
-	public function testNoPinForComments(): void
+	public function testNoPinForNonParentGravities(): void
 	{
-		self::assertFalse($this->pin($this->item(), self::UID, self::UID, 2));
+		foreach ([ItemModel::GRAVITY_ACTIVITY, ItemModel::GRAVITY_COMMENT, ItemModel::GRAVITY_UNKNOWN] as $gravity) {
+			self::assertFalse($this->pin($this->item(['gravity' => $gravity]), self::UID), 'gravity ' . $gravity);
+		}
 	}
 
 	public function testNoPinForPublicCopies(): void
