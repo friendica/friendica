@@ -8,6 +8,7 @@
 namespace Friendica\Util;
 
 use Exception;
+use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
@@ -51,6 +52,30 @@ use phpseclib3\Crypt\RSA;
 
 class HTTPSignature
 {
+	private const KEY_CACHE_PREFIX       = 'httpsignature:key:';
+	private const KEY_PENDING_SUFFIX     = ':pending';
+	private const SLOW_HOST_CACHE_PREFIX = 'httpsignature:slow-host:';
+
+	/**
+	 * Seconds a failed key request has to take until the host counts as slow, the connect timeout of the HTTP client
+	 */
+	private const SLOW_HOST_SECONDS = 10;
+
+	/**
+	 * Seconds to wait for another process that fetches the same key
+	 */
+	private const KEY_WAIT_SECONDS = 3;
+
+	/**
+	 * Microseconds between two looks into the cache while waiting for another process
+	 */
+	private const KEY_WAIT_INTERVAL = 100000;
+
+	/**
+	 * Seconds until the mark of a key fetch in progress expires, in case the fetching process dies
+	 */
+	private const KEY_PENDING_TTL = 2 * Duration::MINUTE;
+
 	// See draft-cavage-http-signatures-08
 	/**
 	 * Verifies a magic request
@@ -1450,9 +1475,9 @@ class HTTPSignature
 			return [];
 		}
 
-		$key = self::getKey($url);
+		$key = self::getKey($url) ?? [];
 		if (empty($key) && ($url !== $actor) && Network::isValidHttpUrl($actor)) {
-			$key = self::getKey($actor);
+			$key = self::getKey($actor) ?? [];
 		}
 
 		if (empty($key)) {
@@ -1470,9 +1495,9 @@ class HTTPSignature
 	 *
 	 * @param string $url          The key id or the actor
 	 * @param bool   $follow_owner Take the key of the owner when the url is a stand-alone key document
-	 * @return array with actor url and public key
+	 * @return array{url: string, pubkey: string, type: string}|array{}|null The key, null when the key can't be fetched at the moment
 	 */
-	private static function getKey(string $url, bool $follow_owner = true): array
+	private static function getKey(string $url, bool $follow_owner = true): ?array
 	{
 		$profile = APContact::getByURL($url, false);
 		if (!empty($profile) && ($profile['updated'] > DateTimeFormat::utc('now - 1 month')) && (!empty($profile['pubkey']) || ($profile['type'] === 'Tombstone'))) {
@@ -1491,19 +1516,109 @@ class HTTPSignature
 	/**
 	 * Fetches the public key from an actor or a stand-alone key document without signing the request
 	 *
+	 * The key is fetched while the request waits, so a slow remote system occupies the worker.
+	 * The result is cached, and only one process fetches a key at a time.
+	 * A host that answered slowly is skipped for a while.
+	 *
 	 * @param string $url          The key id or the actor
 	 * @param bool   $follow_owner Take the key of the owner when the url is a stand-alone key document
-	 * @return array with actor url and public key, empty when the document doesn't contain a key
+	 * @return array{url: string, pubkey: string, type: string}|array{}|null The key, empty when the document doesn't contain a key, null when the key can't be fetched at the moment
 	 */
-	private static function fetchUnsignedKey(string $url, bool $follow_owner): array
+	private static function fetchUnsignedKey(string $url, bool $follow_owner): ?array
 	{
+		$cachekey   = self::KEY_CACHE_PREFIX . hash('sha256', $url . ($follow_owner ? ':owner' : ''));
+		$pendingkey = $cachekey . self::KEY_PENDING_SUFFIX;
+
+		$key = DI::cache()->get($cachekey);
+		if (is_array($key)) {
+			return $key;
+		}
+
+		if (self::isSlowHost($url)) {
+			return null;
+		}
+
+		// The check and the mark aren't atomic, concurrent requests can still fetch the key twice.
+		if (!is_null(DI::cache()->get($pendingkey))) {
+			return self::waitForKey($url, $cachekey, $pendingkey);
+		}
+
+		DI::cache()->set($pendingkey, true, self::KEY_PENDING_TTL);
+		try {
+			$key = self::requestUnsignedKey($url, $follow_owner);
+			if (!is_null($key)) {
+				DI::cache()->set($cachekey, $key, Duration::FIVE_MINUTES);
+			}
+			return $key;
+		} finally {
+			DI::cache()->delete($pendingkey);
+		}
+	}
+
+	/**
+	 * Waits a short time for the key that another process fetches
+	 *
+	 * @return array{url: string, pubkey: string, type: string}|array{}|null The key, empty when the document doesn't contain a key, null when the other process didn't finish in time
+	 */
+	private static function waitForKey(string $url, string $cachekey, string $pendingkey): ?array
+	{
+		$end = DI::clock()->now()->modify('+' . self::KEY_WAIT_SECONDS . ' seconds');
+		do {
+			usleep(self::KEY_WAIT_INTERVAL);
+
+			$key = DI::cache()->get($cachekey);
+			if (is_array($key)) {
+				return $key;
+			}
+		} while (!is_null(DI::cache()->get($pendingkey)) && (DI::clock()->now() < $end));
+
+		DI::logger()->info('The key is still fetched by another process', ['url' => $url]);
+		return null;
+	}
+
+	/**
+	 * Checks if the host of the url recently answered a key request slowly
+	 */
+	private static function isSlowHost(string $url): bool
+	{
+		if (is_null(DI::cache()->get(self::getSlowHostCacheKey($url)))) {
+			return false;
+		}
+
+		DI::logger()->info('The host of the key answered slowly recently', ['url' => $url]);
+		return true;
+	}
+
+	private static function getSlowHostCacheKey(string $url): string
+	{
+		$parts = parse_url($url);
+		$host  = strtolower(($parts['scheme'] ?? '') . '://' . ($parts['host'] ?? '') . ':' . ($parts['port'] ?? ''));
+
+		return self::SLOW_HOST_CACHE_PREFIX . hash('sha256', $host);
+	}
+
+	/**
+	 * Requests the public key from an actor or a stand-alone key document
+	 *
+	 * @param string $url          The key id or the actor
+	 * @param bool   $follow_owner Take the key of the owner when the url is a stand-alone key document
+	 * @return array{url: string, pubkey: string, type: string}|array{}|null The key, empty when the document doesn't contain a key, null when the key can't be fetched at the moment
+	 */
+	private static function requestUnsignedKey(string $url, bool $follow_owner): ?array
+	{
+		$start      = DI::clock()->now();
 		$curlResult = DI::httpClient()->get($url, HttpClientAccept::JSON_AS, [HttpClientOptions::REQUEST => HttpClientRequest::ACTIVITYPUB]);
 		if ($curlResult->isGone()) {
 			return ['url' => $url, 'pubkey' => '', 'type' => 'Tombstone'];
 		}
 
 		if (!$curlResult->isSuccess()) {
-			DI::logger()->info('Fetching the key failed', ['url' => $url, 'return-code' => $curlResult->getReturnCode()]);
+			$seconds = DI::clock()->now()->getTimestamp() - $start->getTimestamp();
+			DI::logger()->info('Fetching the key failed', ['url' => $url, 'return-code' => $curlResult->getReturnCode(), 'error' => $curlResult->getError(), 'seconds' => $seconds]);
+			// A failure after a long wait, e.g. a timeout or a gateway error. Requests for the other actors of the host would wait the same way.
+			if ($seconds >= self::SLOW_HOST_SECONDS) {
+				DI::cache()->set(self::getSlowHostCacheKey($url), $curlResult->getReturnCode(), Duration::FIVE_MINUTES);
+			}
 			return [];
 		}
 
