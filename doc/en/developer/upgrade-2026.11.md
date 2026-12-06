@@ -52,6 +52,18 @@ This section contains backward compatibility breaks, make sure your code is comp
    `Status` requires `string $content` after `$friendica`, which moves `$quote`, `$poll` and `$emojis` one position back.
    Create these objects with the factories in `\Friendica\Factory\Api\Mastodon` instead.
 
+- The values of these constants changed. Use the constant, not its value:
+
+   - `\Friendica\Protocol\ActivityPub::CONTEXT`
+   - `\Friendica\App\Mode::BACKEND_CONTENT_TYPES`
+   - `\Friendica\App\Router::ALLOWED_METHODS`
+   - `\Friendica\Database\PostUpdate::VERSION`
+   - `\Friendica\App::VERSION` (deprecated, see below)
+
+- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Content\Widget\SidebarMenu`.
+
+   The constructors of the base classes are unchanged. Modules are loaded via DI, don't instantiate them with `new`.
+
 - New optional parameters on methods that can be overridden.
 
    Callers need no change, but overriding methods must add the new parameter:

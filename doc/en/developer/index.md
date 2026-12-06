@@ -178,20 +178,23 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
 - Constructors of classes that can be loaded via dependency injection (DI), e.g. modules, factories, repositories and services: get these classes via DI instead of instantiating them with `new`
-- Values of constants and default values of properties
+- Default values of properties
 
 ### Automated BC check
 
 Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI.
 It compares the public API of the pull request with its base branch and reports BC breaks.
-Code marked as `@internal` is skipped.
+Code marked as `@internal` is skipped, code marked as `@private` is still reported.
 
 The baseline in `.roave-backward-compatibility-check.xml` has two parts:
 
 1. Permanent rules for changes this promise doesn't cover:
-   constructors of modules and of all classes outside of `Object`, `Entity`, `Collection` and `Event` namespaces that are not exceptions,
-   values of constants and default values of properties.
+   constructors of modules and of all other classes that are loaded via DI, and default values of properties.
    Also checks Roave has to skip, because it can't compile `new` in initializers.
+   The constructor rules ignore every class except abstract classes (addons call `parent::__construct()`),
+   classes in `Object`, `Entity`, `Collection` and `Event` namespaces, exceptions,
+   and classes addons instantiate with `new` (`Content\Pager`, `Security\OAuth1`).
+   Add a new abstract class with a constructor to the regexes.
 2. The list of all BC breaks since the current release branch was created.
 
 If your pull request breaks BC, add each reported break to this list:
