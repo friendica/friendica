@@ -146,9 +146,9 @@ class OpenWebAuth
 
 		$appHelper->setContactId($event->getVisitorArray()['id']);
 
-		DI::sysmsg()->addInfo(DI::l10n()->t('OpenWebAuth: %1$s welcomes %2$s', DI::baseUrl()->getHost(), $event->getVisitorArray()['name']));
+		DI::sysmsg()->addInfo(DI::l10n()->t('OpenWebAuth: %1$s welcomes %2$s', DI::baseUrl()->getHost(), $visitor['name']));
 
-		DI::logger()->info('OpenWebAuth: auth success from ' . $event->getVisitorArray()['addr']);
+		DI::logger()->info('OpenWebAuth: auth success from ' . $visitor['addr']);
 	}
 
 	/**
