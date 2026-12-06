@@ -16,8 +16,8 @@ Pass from and to as long options (with two dashes, XML comments can't contain th
 Roave can't detect calendar version tags, so the option from is required.
 Roave installs the dependencies of both revisions. gapple/structured-fields before 2.3.5
 makes it abort with 'Provided path "gapple\Tests\StructuredFields\" ... is not a directory'.
-This branch has 2.3.4: commit the update of composer.lock (composer update gapple/structured-fields)
-on top of each revision that has the package and use these commits as from and to.
+This branch has 2.3.5. For an older revision that has the package, commit the update of
+composer.lock (composer update gapple/structured-fields) on top of it and use that commit.
 
 Each <ignored-regex> is matched against the reported message,
 e.g. "[BC] REMOVED: Class Friendica\Foo has been deleted".
