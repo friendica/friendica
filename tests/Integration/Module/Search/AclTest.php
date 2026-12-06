@@ -61,13 +61,11 @@ final class AclTest extends FixtureTestCase
 
 		try {
 			$module->handleRequest($request);
-			self::fail('The module is expected to exit with a JSON response');
-		} catch (EarlyExitException $e) {
-			$response = $e->getResponse();
+			self::fail('Expected EarlyExitException');
+		} catch (EarlyExitException $e) { // @phpstan-ignore catch.neverThrown
+			$json = json_decode((string) $e->getResponse()->getBody(), true, 512, JSON_THROW_ON_ERROR);
+
+			self::assertSame($expected, array_column($json['items'], 'name'));
 		}
-
-		$json = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-
-		self::assertSame($expected, array_column($json['items'], 'name'));
 	}
 }
