@@ -41,7 +41,7 @@ final readonly class InteractionCounts
 		$condition = DBA::mergeConditions($condition, ["NOT `deleted`"]);
 		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
 
-		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, GROUP_CONCAT(REPLACE(`author-name`, '" . self::SEPARATOR . "', ' ') SEPARATOR '" . self::SEPARATOR . "' LIMIT 50) AS `title`, MAX(`author-id` = ?) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
+		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, GROUP_CONCAT(REPLACE(`author-name`, '" . self::SEPARATOR . "', ' ') SEPARATOR '" . self::SEPARATOR . "' LIMIT 50) AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
 
 		return $this->dba->toArray($this->dba->p($sql, array_merge([$selfContact], $condition)));
 	}

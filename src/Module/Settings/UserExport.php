@@ -244,7 +244,7 @@ class UserExport extends BaseSettings
 		);
 
 		$photo = $this->exportMultiRow(
-			sprintf("SELECT * FROM `photo` WHERE uid = %d AND profile = 1", $user_id),
+			sprintf("SELECT * FROM `photo` WHERE uid = %d AND profile", $user_id),
 		);
 		foreach ($photo as &$p) {
 			$p['data'] = bin2hex((string) $p['data']);
