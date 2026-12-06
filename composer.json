@@ -127,10 +127,7 @@
 		"process-timeout": 0,
 		"sort-packages": true,
 		"autoloader-suffix": "Friendica",
-		"preferred-install": {
-			"gapple/structured-fields": "source",
-			"*": "dist"
-		},
+		"preferred-install": "dist",
 		"allow-plugins": {
 			"composer/installers": true,
 			"oomphinc/composer-installers-extender": true,

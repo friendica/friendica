@@ -355,7 +355,7 @@ jobs:
       # In a pull request, HEAD is its merge commit and HEAD^1 the tip of the base branch.
       # An explicit --from is required: Roave can't detect calendar version tags like 2026.05.
       - name: Run Roave BC Check
-        continue-on-error: true
         env:
           BC_CHECK_FROM: ${{ github.event_name == 'workflow_dispatch' && inputs.bc-check-from || 'HEAD^1' }}
-        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$BC_CHECK_FROM" --to=HEAD --format=github-actions
+        # Exit code 3: BC breaks found, reported without failing for now. Any other exit code is an error.
+        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$BC_CHECK_FROM" --to=HEAD --format=github-actions || [ $? -eq 3 ]

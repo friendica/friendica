@@ -204,6 +204,10 @@ If a fix on the release branch adds an entry, `bin/dev/sync-rc-into-develop.sh` 
 
 To check the list for completeness, run the workflow "Code Quality" manually with `bc-check-from` set to the first commit of the current cycle, e.g. the merge base of `develop` and the release branch.
 
+Roave installs the dependencies of both revisions.
+A revision with `gapple/structured-fields` before 2.3.5 makes it abort, because that version maps a `tests/` directory that is missing in the package.
+For such a revision, commit the update of `composer.lock` (`composer update gapple/structured-fields`) on top of it and use that commit.
+
 ### Deprecation and removing features
 
 As the development goes by Friendica needs to get rid of old code and concepts.
