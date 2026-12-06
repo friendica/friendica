@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1610);
+	define('DB_UPDATE_VERSION', 1611);
 }
 
 return [
@@ -963,6 +963,41 @@ return [
 		],
 		"indexes" => [
 			"PRIMARY" => ["k"],
+		],
+	],
+	"listen-track" => [
+		"comment" => "Tracks as they are received in listen activities, before any normalisation",
+		"fields"  => [
+			"id"             => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"hash"           => ["type" => "varbinary(64)", "not null" => "1", "comment" => "SHA-256 hash of the lowercased artist, title and album"],
+			"artist"         => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => "Artist as received"],
+			"title"          => ["type" => "varchar(255)", "not null" => "1", "default" => "", "comment" => "Title as received"],
+			"album"          => ["type" => "varchar(255)", "comment" => "Album as received"],
+			"length"         => ["type" => "int unsigned", "comment" => "Length of the track in milliseconds"],
+			"musicbrainz-id" => ["type" => "varbinary(36)", "comment" => "MusicBrainz recording id as received"],
+			"created"        => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => "Creation date"],
+		],
+		"indexes" => [
+			"PRIMARY" => ["id"],
+			"hash"    => ["UNIQUE", "hash"],
+		],
+	],
+	"listen" => [
+		"comment" => "Listen activities (scrobbles) of local users and remote contacts",
+		"fields"  => [
+			"id"        => ["type" => "int unsigned", "not null" => "1", "extra" => "auto_increment", "primary" => "1", "comment" => "sequential ID"],
+			"uri-id"    => ["type" => "int unsigned", "not null" => "1", "foreign" => ["item-uri" => "id"], "comment" => "Id of the item-uri table entry that contains the uri of the listen activity"],
+			"author-id" => ["type" => "int unsigned", "not null" => "1", "foreign" => ["contact" => "id"], "comment" => "Link to the contact table with uid=0 of the listener"],
+			"track-id"  => ["type" => "int unsigned", "not null" => "1", "foreign" => ["listen-track" => "id"], "comment" => "Link to the listen-track table"],
+			"created"   => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => "Date when the track had been listened to"],
+			"received"  => ["type" => "datetime", "not null" => "1", "default" => DBA::NULL_DATETIME, "comment" => "Date when the listen activity had been received"],
+		],
+		"indexes" => [
+			"PRIMARY"            => ["id"],
+			"uri-id"             => ["UNIQUE", "uri-id"],
+			"author-id_created"  => ["author-id", "created"],
+			"track-id_author-id" => ["track-id", "author-id"],
+			"received"           => ["received"],
 		],
 	],
 	"locks" => [

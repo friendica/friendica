@@ -17,6 +17,7 @@ use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Listen\TrackMetadata;
 use Friendica\Model\APContact;
 use Friendica\Model\Contact;
 use Friendica\Model\Conversation;
@@ -331,6 +332,95 @@ class Processor
 		}
 
 		Queue::remove($activity);
+	}
+
+	/**
+	 * Store a listen activity (scrobble)
+	 *
+	 * Supported are the formats of Pleroma, where the track data is embedded in the object,
+	 * and Funkwhale, where the referenced track is fetched.
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function processListen(array $activity): void
+	{
+		// The listens are displayed to every local user, so only public listens are stored
+		if (!isset($activity['receiver'][0])) {
+			DI::logger()->info('Non public listen ignored', ['id' => $activity['id'], 'actor' => $activity['actor']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		$listen = $activity['listen'] ?? [];
+		if (empty($listen['artist']) || empty($listen['title'])) {
+			$listen = self::getFunkwhaleListen($activity) ?: $listen;
+		}
+
+		$artist = is_string($listen['artist'] ?? null) ? mb_substr(trim($listen['artist']), 0, 255) : '';
+		$title  = is_string($listen['title'] ?? null) ? mb_substr(trim($listen['title']), 0, 255) : '';
+		$album  = is_string($listen['album'] ?? null) ? mb_substr(trim($listen['album']), 0, 255) : '';
+		$length = is_numeric($listen['length'] ?? null) ? (int) $listen['length'] : null;
+		$mbid   = is_string($listen['musicbrainz-id'] ?? null) ? strtolower(trim($listen['musicbrainz-id'])) : '';
+
+		if (($artist === '') || ($title === '')) {
+			DI::logger()->info('Unsupported Listen format', ['id' => $activity['id'], 'actor' => $activity['actor'], 'object_type' => $activity['object_type'], 'raw' => $activity['raw'] ?? '']);
+			Queue::remove($activity);
+			return;
+		}
+
+		$author_id = Contact::getIdForURL($activity['actor']);
+		$uri_id    = ItemURI::getIdByURI($activity['id']);
+		if (empty($author_id) || empty($uri_id)) {
+			DI::logger()->info('Listen rejected', ['id' => $activity['id'], 'actor' => $activity['actor'], 'author-id' => $author_id, 'uri-id' => $uri_id]);
+			Queue::remove($activity);
+			return;
+		}
+
+		if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $mbid)) {
+			$mbid = '';
+		}
+
+		$track = new TrackMetadata($artist, $title, $album !== '' ? $album : null, ($length !== null) && ($length >= 0) ? $length : null, $mbid !== '' ? $mbid : null);
+
+		// Listens from the future would stay on top of the list
+		$created = DateTimeFormat::utc($activity['published'] ?? 'now');
+		if ($created > DateTimeFormat::utcNow()) {
+			$created = DateTimeFormat::utcNow();
+		}
+
+		if (DI::listenRepository()->insert($uri_id, $author_id, $track, $created)) {
+			DI::logger()->info('Listen stored', ['id' => $activity['id'], 'author-id' => $author_id, 'artist' => $artist, 'title' => $title]);
+		} else {
+			DI::logger()->info('Listen not stored', ['id' => $activity['id'], 'author-id' => $author_id]);
+		}
+
+		Queue::remove($activity);
+	}
+
+	/**
+	 * Track data of a listen activity from Funkwhale
+	 *
+	 * Funkwhale only sends the type and the id of the track, so the track has to be fetched.
+	 *
+	 * @param array $activity Activity array
+	 * @return array Track data in the format of $activity['listen'], empty if the object isn't a Funkwhale track
+	 */
+	private static function getFunkwhaleListen(array $activity): array
+	{
+		$raw    = json_decode($activity['raw'] ?? '', true);
+		$object = is_array($raw) ? ($raw['object'] ?? null) : null;
+		if (!is_array($object) || (($object['type'] ?? '') !== 'Track') || !is_string($object['id'] ?? null)) {
+			return [];
+		}
+
+		$track = self::fetchCachedActivity($object['id'], 0);
+		if (empty($track)) {
+			DI::logger()->info('Funkwhale track could not be fetched', ['id' => $activity['id'], 'object' => $object['id']]);
+			return [];
+		}
+
+		return (new FunkwhaleTrackParser())->parse($track);
 	}
 
 	/**

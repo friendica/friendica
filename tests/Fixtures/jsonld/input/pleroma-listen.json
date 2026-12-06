@@ -1,0 +1,47 @@
+{
+	"@context": [
+		"https://www.w3.org/ns/activitystreams",
+		"https://pleroma.example/schemas/litepub-0.1.jsonld",
+		{
+			"@language": "und",
+			"htmlMfm": "https://w3id.org/fep/c16b#htmlMfm"
+		}
+	],
+	"actor": "https://pleroma.example/users/alice",
+	"cc": [],
+	"context": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795",
+	"directMessage": false,
+	"id": "https://pleroma.example/activities/84bfd71d-f659-49a5-b777-02f0910dbc2e",
+	"object": {
+		"actor": "https://pleroma.example/users/alice",
+		"album": "Blink Twice",
+		"artist": "Rose Gray",
+		"attachment": [],
+		"attributedTo": "https://pleroma.example/users/alice",
+		"cc": [
+			"https://pleroma.example/users/alice/followers"
+		],
+		"context": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795",
+		"conversation": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795",
+		"externalLink": null,
+		"id": "https://pleroma.example/objects/19128af5-26a7-43e6-9841-b025599a93db",
+		"length": 200248,
+		"published": "2026-12-05T10:06:17.247266Z",
+		"replies": {
+			"id": "https://pleroma.example/objects/19128af5-26a7-43e6-9841-b025599a93db/replies",
+			"totalItems": 0,
+			"type": "OrderedCollection"
+		},
+		"tag": [],
+		"title": "Blink Twice",
+		"to": [
+			"https://www.w3.org/ns/activitystreams#Public"
+		],
+		"type": "Audio"
+	},
+	"published": "2026-12-05T10:06:17.247158Z",
+	"to": [
+		"https://www.w3.org/ns/activitystreams#Public"
+	],
+	"type": "Listen"
+}

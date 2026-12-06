@@ -478,6 +478,21 @@ class Receiver
 			$object_data['target_id']   = self::fetchQuoteRequestInstrument($activity);
 			$object_data['object_id']   = JsonLD::fetchElement($activity, 'as:object', '@id');
 			$object_data['object_type'] = JsonLD::fetchElement($activity['as:object'], '@type');
+		} elseif ($type == 'as:Listen') {
+			$object_data = [];
+
+			$object_data['id']          = JsonLD::fetchElement($activity, '@id');
+			$object_data['object_id']   = $object_id;
+			$object_data['object_type'] = JsonLD::fetchElement($activity['as:object'], '@type');
+			$object_data['published']   = JsonLD::fetchElement($activity, 'as:published', '@value');
+
+			// The track data is only present when the object is embedded, it is defined in our copy of the LitePub context
+			$object_data['listen'] = [
+				'artist' => JsonLD::fetchElement($activity['as:object'], 'litepub:artist', '@value'),
+				'title'  => JsonLD::fetchElement($activity['as:object'], 'litepub:title', '@value'),
+				'album'  => JsonLD::fetchElement($activity['as:object'], 'litepub:album', '@value'),
+				'length' => JsonLD::fetchElement($activity['as:object'], 'litepub:length', '@value'),
+			];
 		} else {
 			$object_data = [];
 
@@ -1128,6 +1143,10 @@ class Receiver
 				} else {
 					return false;
 				}
+				break;
+
+			case 'as:Listen':
+				ActivityPub\Processor::processListen($object_data);
 				break;
 
 			case 'quote:QuoteRequest':

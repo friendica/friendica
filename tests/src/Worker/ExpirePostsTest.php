@@ -14,6 +14,7 @@ use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;
+use Friendica\Util\DateTimeFormat;
 use Friendica\Worker\ExpirePosts;
 
 class ExpirePostsTest extends DatabaseTestCase
@@ -117,6 +118,34 @@ class ExpirePostsTest extends DatabaseTestCase
 
 		self::assertTrue(DBA::exists('item-uri', ['id' => 9009]));
 		self::assertFalse(DBA::exists('item-uri', ['id' => 9010]));
+	}
+
+	public function testExpiredListensAreDeletedAndTracksKept(): void
+	{
+		DBA::insert('listen-track', ['id' => 9301, 'hash' => 'hash-9301', 'artist' => 'Rose Gray', 'title' => 'Blink Twice']);
+		$this->insertUri(9011);
+		$this->insertUri(9012);
+		DBA::insert('listen', ['uri-id' => 9011, 'author-id' => 9111, 'track-id' => 9301, 'created' => self::OLD, 'received' => self::OLD]);
+		DBA::insert('listen', ['uri-id' => 9012, 'author-id' => 9112, 'track-id' => 9301, 'created' => DateTimeFormat::utcNow(), 'received' => DateTimeFormat::utcNow()]);
+
+		(new \ReflectionMethod(ExpirePosts::class, 'deleteExpiredListens'))->invoke(null);
+
+		self::assertFalse(DBA::exists('listen', ['uri-id' => 9011]));
+		self::assertTrue(DBA::exists('listen', ['uri-id' => 9012]));
+		self::assertTrue(DBA::exists('listen-track', ['id' => 9301]));
+	}
+
+	public function testListensAreKeptWithoutLifespan(): void
+	{
+		DI::config()->set('system', 'dbclean-expire-days', 0);
+
+		DBA::insert('listen-track', ['id' => 9302, 'hash' => 'hash-9302', 'artist' => 'Rose Gray', 'title' => 'Blink Twice']);
+		$this->insertUri(9013);
+		DBA::insert('listen', ['uri-id' => 9013, 'author-id' => 9113, 'track-id' => 9302, 'created' => self::OLD, 'received' => self::OLD]);
+
+		(new \ReflectionMethod(ExpirePosts::class, 'deleteExpiredListens'))->invoke(null);
+
+		self::assertTrue(DBA::exists('listen', ['uri-id' => 9013]));
 	}
 
 	private function runExpiry(): void
