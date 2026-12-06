@@ -11,6 +11,7 @@ namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
 use Friendica\Core\Cache\Capability\ICanCache;
+use Friendica\Core\Cache\Type\ArrayCache;
 use Friendica\DI;
 use Friendica\Model\APContact;
 use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
@@ -19,6 +20,7 @@ use Friendica\Util\BasePath;
 use Friendica\Util\HTTPSignature;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -28,21 +30,35 @@ class HTTPSignatureTest extends TestCase
 
 	private ICanSendHttpRequests&MockObject $httpClient;
 
+	private ArrayCache $cache;
+
+	private \DateTimeImmutable $now;
+
+	/** @var (callable(): void)|null Runs whenever the clock is read */
+	private $onClock = null;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->httpClient = $this->createMock(ICanSendHttpRequests::class);
+		$this->cache      = new ArrayCache('localhost');
+		$this->now        = new \DateTimeImmutable('2026-12-06 12:00:00');
 
-		// The JSON-LD document loader needs the base path and a cache
-		$cache = $this->createMock(ICanCache::class);
-		$cache->method('get')->willReturn(null);
+		$clock = $this->createMock(ClockInterface::class);
+		$clock->method('now')->willReturnCallback(function (): \DateTimeImmutable {
+			if (is_callable($this->onClock)) {
+				($this->onClock)();
+			}
+			return $this->now = $this->now->modify('+1 second');
+		});
 
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
 			LoggerInterface::class      => new NullLogger(),
 			ICanSendHttpRequests::class => $this->httpClient,
-			ICanCache::class            => $cache,
+			ICanCache::class            => $this->cache,
+			ClockInterface::class       => $clock,
 			BasePath::class             => new BasePath(dirname(__DIR__, 3)),
 			default                     => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
 		});
@@ -55,7 +71,7 @@ class HTTPSignatureTest extends TestCase
 		return openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048]))['key'];
 	}
 
-	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false): ICanHandleHttpResponses
+	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false, string $error = ''): ICanHandleHttpResponses
 	{
 		$response = $this->createMock(ICanHandleHttpResponses::class);
 		$response->method('isGone')->willReturn($gone);
@@ -63,6 +79,7 @@ class HTTPSignatureTest extends TestCase
 		$response->method('getReturnCode')->willReturn($gone ? '410' : ($success ? '200' : '500'));
 		$response->method('getContentType')->willReturn($contentType);
 		$response->method('getBodyString')->willReturn($body);
+		$response->method('getError')->willReturn($error);
 
 		return $response;
 	}
@@ -78,7 +95,7 @@ class HTTPSignatureTest extends TestCase
 		]);
 	}
 
-	private function fetchUnsignedKey(string $url, bool $followOwner = true): array
+	private function fetchUnsignedKey(string $url, bool $followOwner = true): ?array
 	{
 		return (new \ReflectionMethod(HTTPSignature::class, 'fetchUnsignedKey'))->invoke(null, $url, $followOwner);
 	}
@@ -177,6 +194,127 @@ class HTTPSignatureTest extends TestCase
 		$this->httpClient->expects(self::once())->method('get')->willReturn($this->response(true, $document));
 
 		self::assertSame([], $this->fetchUnsignedKey('https://remote.example/keys/1', false));
+	}
+
+	/**
+	 * Every signed request asks for the key, often several times per request.
+	 * A failing remote system must not be asked again for each of them.
+	 */
+	public function testFailedKeyFetchIsNotRepeated(): void
+	{
+		$this->httpClient->expects(self::once())->method('get')->willReturn($this->response(false));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+	}
+
+	public function testFetchedKeyIsReused(): void
+	{
+		$pem = self::publicKey();
+		$this->httpClient->expects(self::once())->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, $pem)));
+
+		$first = $this->fetchUnsignedKey(self::ACTOR . '#main-key');
+
+		self::assertSame(trim($pem), $first['pubkey']);
+		self::assertSame($first, $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+	}
+
+	/**
+	 * Concurrent requests with the same key id must not each wait for the remote system.
+	 */
+	public function testConcurrentRequestDoesNotFetchTheKeyAgain(): void
+	{
+		$pem = self::publicKey();
+		$this->httpClient->expects(self::once())->method('get')->willReturnCallback(function () use ($pem): ICanHandleHttpResponses {
+			self::assertNull($this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+			return $this->response(true, $this->actorDocument(self::ACTOR, $pem));
+		});
+
+		self::assertSame(trim($pem), $this->fetchUnsignedKey(self::ACTOR . '#main-key')['pubkey']);
+	}
+
+	/**
+	 * A concurrent request takes the key as soon as the other process has stored it.
+	 */
+	public function testConcurrentRequestTakesTheKeyOfTheOtherProcess(): void
+	{
+		$key = ['url' => self::ACTOR, 'pubkey' => self::publicKey(), 'type' => 'Person'];
+		$this->httpClient->expects(self::once())->method('get')->willReturnCallback(function () use ($key): ICanHandleHttpResponses {
+			$this->onClock = function () use ($key): void {
+				foreach ($this->cache->getAllKeys() as $name) {
+					$this->cache->set(preg_replace('/:pending$/', '', $name), $key);
+				}
+			};
+			self::assertSame($key, $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+			$this->onClock = null;
+			return $this->response(false);
+		});
+
+		$this->fetchUnsignedKey(self::ACTOR . '#main-key');
+	}
+
+	/**
+	 * A host that doesn't answer must not be asked for other key ids either.
+	 */
+	public function testHostIsSkippedAfterTimeout(): void
+	{
+		$this->httpClient->expects(self::once())->method('get')->willReturnCallback(function (): ICanHandleHttpResponses {
+			$this->now = $this->now->modify('+60 seconds');
+			return $this->response(false, error: 'cURL error 28: Operation timed out');
+		});
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+		self::assertNull($this->fetchUnsignedKey('https://remote.example/users/bob#main-key'));
+	}
+
+	/**
+	 * The host is only skipped on the port that didn't answer.
+	 */
+	public function testOtherPortOfTheHostIsNotSkippedAfterTimeout(): void
+	{
+		$this->httpClient->expects(self::exactly(2))->method('get')->willReturnCallback(function (): ICanHandleHttpResponses {
+			$this->now = $this->now->modify('+60 seconds');
+			return $this->response(false, error: 'cURL error 28: Operation timed out');
+		});
+
+		self::assertSame([], $this->fetchUnsignedKey('https://remote.example:81/users/bob#main-key'));
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+	}
+
+	/**
+	 * A gateway error after a long wait occupies the worker as long as a timeout.
+	 */
+	public function testHostIsSkippedAfterSlowHttpError(): void
+	{
+		$this->httpClient->expects(self::once())->method('get')->willReturnCallback(function (): ICanHandleHttpResponses {
+			$this->now = $this->now->modify('+60 seconds');
+			return $this->response(false);
+		});
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+		self::assertNull($this->fetchUnsignedKey('https://remote.example/users/bob#main-key'));
+	}
+
+	/**
+	 * A fast failure, e.g. a response that is too large, doesn't occupy a worker.
+	 */
+	public function testHostIsNotSkippedAfterFastTransportFailure(): void
+	{
+		$this->httpClient->expects(self::exactly(2))->method('get')->willReturn($this->response(false, error: 'Response exceeds the size limit'));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+		self::assertSame([], $this->fetchUnsignedKey('https://remote.example/users/bob#main-key'));
+	}
+
+	/**
+	 * An HTTP error is a fast answer, it says nothing about the other actors of the host.
+	 */
+	public function testHostIsNotSkippedAfterHttpError(): void
+	{
+		$this->httpClient->expects(self::exactly(2))->method('get')->willReturn($this->response(false));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+		self::assertSame([], $this->fetchUnsignedKey('https://remote.example/users/bob#main-key'));
 	}
 
 	public function testGetPublicKeyReturnsRsaKey(): void
