@@ -452,7 +452,7 @@ final class HookEventBridge
 		$addon_auth = static::callHook($event->getName(), $addon_auth);
 
 		$event->setAuthenticated(!empty($addon_auth['authenticated']));
-		$event->setUserRecordArray($addon_auth['user_record'] ?? null);
+		$event->setUserRecordArray(is_array($addon_auth['user_record'] ?? null) ? $addon_auth['user_record'] : null);
 	}
 
 	/**
