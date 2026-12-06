@@ -48,7 +48,7 @@ class HttpClientErrorNumberTest extends MockedTestCase
 
 	public function testTimeoutIsReported(): void
 	{
-		$this->failWith(fn (RequestInterface $request) => new ConnectException('cURL error 28: Operation timed out', $request, null, ['errno' => CURLE_OPERATION_TIMEDOUT]));
+		$this->failWith(fn (RequestInterface $request): ConnectException => new ConnectException('cURL error 28: Operation timed out', $request, null, ['errno' => CURLE_OPERATION_TIMEDOUT]));
 
 		$result = DI::httpClient()->get(self::URL);
 
@@ -59,7 +59,7 @@ class HttpClientErrorNumberTest extends MockedTestCase
 
 	public function testRefusedConnectionIsNoTimeout(): void
 	{
-		$this->failWith(fn (RequestInterface $request) => new ConnectException('cURL error 7: Failed to connect', $request, null, ['errno' => CURLE_COULDNT_CONNECT]));
+		$this->failWith(fn (RequestInterface $request): ConnectException => new ConnectException('cURL error 7: Failed to connect', $request, null, ['errno' => CURLE_COULDNT_CONNECT]));
 
 		$result = DI::httpClient()->get(self::URL);
 
@@ -70,7 +70,7 @@ class HttpClientErrorNumberTest extends MockedTestCase
 
 	public function testErrorNumberOfARequestException(): void
 	{
-		$this->failWith(fn (RequestInterface $request) => new RequestException('cURL error 56: Recv failure', $request, null, new \RuntimeException('reset'), ['errno' => CURLE_RECV_ERROR]));
+		$this->failWith(fn (RequestInterface $request): RequestException => new RequestException('cURL error 56: Recv failure', $request, null, new \RuntimeException('reset'), ['errno' => CURLE_RECV_ERROR]));
 
 		$result = DI::httpClient()->get(self::URL);
 
