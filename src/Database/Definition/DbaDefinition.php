@@ -117,7 +117,12 @@ class DbaDefinition
 						$data[$field] = mb_substr($data[$field], 0, (int) $result[1]);
 					}
 				} elseif (is_string($data[$field]) && preg_match("/binary\((\d*)\)/", $type, $result)) {
-					$data[$field] = substr($data[$field], 0, (int) $result[1]);
+					// Binary columns are limited in bytes, so don't split a multi byte character if the value is text.
+					if (str_starts_with($type, 'varbinary') && mb_check_encoding($data[$field], 'UTF-8')) {
+						$data[$field] = mb_strcut($data[$field], 0, (int) $result[1], 'UTF-8');
+					} else {
+						$data[$field] = substr($data[$field], 0, (int) $result[1]);
+					}
 				} elseif (is_string($data[$field]) && isset(self::TEXT_LENGTHS[$type])) {
 					// Unlike char fields, text and blob fields are limited in bytes, not in characters.
 					// "mb_strcut" cuts at a byte offset without splitting a multi byte character.

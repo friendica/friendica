@@ -67,6 +67,21 @@ class DbaDefinitionTest extends TestCase
 		self::assertSame(65535, strlen((string) $fields['raw-data']));
 	}
 
+	public function testVarbinaryFieldsAreNotCutInTheMiddleOfAMultiByteCharacter(): void
+	{
+		// "uri" is a varbinary(383), the 383rd byte falls into the middle of a 2 byte character
+		$fields = $this->definition()->truncateFieldsForTable('item-uri', ['uri' => str_repeat('ä', 300)]);
+
+		self::assertSame(str_repeat('ä', 191), $fields['uri']);
+	}
+
+	public function testVarbinaryFieldsWithBinaryDataAreCutAtTheirByteLength(): void
+	{
+		$fields = $this->definition()->truncateFieldsForTable('item-uri', ['uri' => str_repeat("\xff", 400)]);
+
+		self::assertSame(str_repeat("\xff", 383), $fields['uri']);
+	}
+
 	public function testTextFieldsAreNotCutInTheMiddleOfAMultiByteCharacter(): void
 	{
 		// The 65535th byte falls into the middle of a 2 byte character
