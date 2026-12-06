@@ -28,3 +28,5 @@ This section contains deprecation notices. This changes will become mandatory in
    In templates use `{{$VERSION}}` instead of `{{constant('\Friendica\App::VERSION')}}`.
 
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
+
+- Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).

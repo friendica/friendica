@@ -51,6 +51,7 @@ return [
 
 		// disable_pdo (Boolean)
 		// PDO is used by default (if available). Otherwise, MySQLi will be used.
+		// Deprecated: MySQLi support and this setting will be removed in a future release.
 		'disable_pdo' => false,
 
 		// persistent (Boolean)

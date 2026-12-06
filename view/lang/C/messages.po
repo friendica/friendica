@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:12+0000\n"
+"POT-Creation-Date: 2026-12-06 22:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1994,7 +1994,7 @@ msgid "Add categories to your posts"
 msgstr ""
 
 #: src/Content/Feature.php:122 src/Model/Profile.php:826
-#: src/Module/Admin/Summary.php:223 src/Module/Item/Compose.php:170
+#: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:170
 #: src/Module/Moderation/Report/Create.php:320
 #: src/Module/Moderation/Summary.php:60
 msgid "Summary"
@@ -4335,7 +4335,7 @@ msgstr ""
 #: src/Module/Admin/Federation.php:225 src/Module/Admin/Logs/Settings.php:74
 #: src/Module/Admin/Logs/View.php:101 src/Module/Admin/Queue.php:64
 #: src/Module/Admin/Roles.php:124 src/Module/Admin/Site.php:463
-#: src/Module/Admin/Storage.php:118 src/Module/Admin/Summary.php:222
+#: src/Module/Admin/Storage.php:118 src/Module/Admin/Summary.php:227
 #: src/Module/Admin/Themes/Details.php:82 src/Module/Admin/Themes/Index.php:103
 #: src/Module/Admin/Tos.php:63 src/Module/Moderation/Users/Pending.php:81
 msgid "Administration"
@@ -4449,14 +4449,14 @@ msgstr ""
 msgid "Attempt to execute this update step automatically"
 msgstr ""
 
-#: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
+#: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:198
 #: src/Module/Notifications/Introductions.php:140
 #: src/Module/OAuth/Acknowledge.php:80
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
 
-#: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
+#: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:198
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
 #: src/Module/OAuth/Acknowledge.php:79
@@ -5952,104 +5952,108 @@ msgstr ""
 msgid "Changing the current backend is prohibited because it is set by an environment variable"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:40
+#: src/Module/Admin/Summary.php:41
 #, php-format
 msgid "Template engine (%s) error: %s"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:44
-#, php-format
-msgid "Your DB still runs with MyISAM tables. You should change the engine type to InnoDB. As Friendica will use InnoDB only features in the future, you should change this! See <a href=\"%s\">here</a> for a guide that may be helpful converting the table engines. You may also use the command <tt>php bin/console.php dbstructure toinnodb</tt> of your Friendica installation for an automatic conversion.<br />"
+#: src/Module/Admin/Summary.php:45
+msgid "Your database connection uses MySQLi. This is deprecated and will be removed in a future release. Please install the PDO MySQL extension and remove the \"database.disable_pdo\" setting."
 msgstr ""
 
 #: src/Module/Admin/Summary.php:49
 #, php-format
+msgid "Your DB still runs with MyISAM tables. You should change the engine type to InnoDB. As Friendica will use InnoDB only features in the future, you should change this! See <a href=\"%s\">here</a> for a guide that may be helpful converting the table engines. You may also use the command <tt>php bin/console.php dbstructure toinnodb</tt> of your Friendica installation for an automatic conversion.<br />"
+msgstr ""
+
+#: src/Module/Admin/Summary.php:54
+#, php-format
 msgid "Your DB still runs with InnoDB tables in the Antelope file format. You should change the file format to Barracuda. Friendica is using features that are not provided by the Antelope format. See <a href=\"%s\">here</a> for a guide that may be helpful converting the table engines. You may also use the command <tt>php bin/console.php dbstructure toinnodb</tt> of your Friendica installation for an automatic conversion.<br />"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:59
+#: src/Module/Admin/Summary.php:64
 #, php-format
 msgid "Your table_definition_cache is too low (%d). This can lead to the database error \"Prepared statement needs to be re-prepared\". Please set it at least to %d. See <a href=\"%s\">here</a> for more information.<br />"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:67
+#: src/Module/Admin/Summary.php:72
 #, php-format
 msgid "There is a new version of Friendica available for download. Your current version is %1$s, upstream version is %2$s"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:75
+#: src/Module/Admin/Summary.php:80
 msgid "The database update failed. Please run \"php bin/console.php dbstructure update\" from the command line and have a look at the errors that might appear."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:79
+#: src/Module/Admin/Summary.php:84
 msgid "The last update failed. Please run \"php bin/console.php dbstructure update\" from the command line and have a look at the errors that might appear. (Some of the errors are possibly inside the logfile.)"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:83
+#: src/Module/Admin/Summary.php:88
 msgid "The system.url entry is missing. This is a low level setting and can lead to unexpected behavior. Please add a valid entry as soon as possible in the config file or per console command!"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:88
+#: src/Module/Admin/Summary.php:93
 #, php-format
 msgid "The system.%s entry is set to \"apcu\", but APCu isn't available. Friendica uses a fallback driver instead. Please install and enable the APCu PHP extension or change the setting."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:94
+#: src/Module/Admin/Summary.php:99
 msgid "The worker was never executed. Please check your database structure!"
-msgstr ""
-
-#: src/Module/Admin/Summary.php:96
-#, php-format
-msgid "The last worker execution was on %s UTC. This is older than one hour. Please check your crontab settings."
 msgstr ""
 
 #: src/Module/Admin/Summary.php:101
 #, php-format
+msgid "The last worker execution was on %s UTC. This is older than one hour. Please check your crontab settings."
+msgstr ""
+
+#: src/Module/Admin/Summary.php:106
+#, php-format
 msgid "Friendica's configuration now is stored in config/local.config.php, please copy config/local-sample.config.php and move your config from <code>.htconfig.php</code>. See <a href=\"%s\">the Config help page</a> for help with the transition."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:105
+#: src/Module/Admin/Summary.php:110
 #, php-format
 msgid "Friendica's configuration now is stored in config/local.config.php, please copy config/local-sample.config.php and move your config from <code>config/local.ini.php</code>. See <a href=\"%s\">the Config help page</a> for help with the transition."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:112
+#: src/Module/Admin/Summary.php:117
 #, php-format
 msgid "<a href=\"%s\">%s</a> is not reachable on your system. This is a severe configuration issue that prevents server to server communication. See <a href=\"%s\">the installation page</a> for help."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:140
+#: src/Module/Admin/Summary.php:145
 #, php-format
 msgid "Friendica's system.basepath was updated from '%s' to '%s'. Please remove the system.basepath from your db to avoid differences."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:150
+#: src/Module/Admin/Summary.php:155
 #, php-format
 msgid "Friendica's current system.basepath '%s' is wrong and the config file '%s' isn't used."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:160
+#: src/Module/Admin/Summary.php:165
 #, php-format
 msgid "Friendica's current system.basepath '%s' is not equal to the config file '%s'. Please fix your configuration."
 msgstr ""
 
-#: src/Module/Admin/Summary.php:172
+#: src/Module/Admin/Summary.php:177
 msgid "Message queues"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:178
+#: src/Module/Admin/Summary.php:183
 msgid "Server Settings"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:225
+#: src/Module/Admin/Summary.php:230
 msgid "Version"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:229
+#: src/Module/Admin/Summary.php:234
 msgid "Active addons"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:232
+#: src/Module/Admin/Summary.php:237
 msgid "Enable new addons"
 msgstr ""
 
@@ -6177,7 +6181,7 @@ msgstr ""
 msgid "no valid user list submitted"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Apps.php:56
+#: src/Module/Api/Mastodon/Apps.php:57
 msgid "Missing parameters"
 msgstr ""
 
@@ -9902,7 +9906,7 @@ msgid "%s reacted to your post"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:46 src/Module/OAuth/Authorize.php:48
-#: src/Module/OAuth/Token.php:71 src/Module/OAuth/Token.php:106
+#: src/Module/OAuth/Token.php:73 src/Module/OAuth/Token.php:108
 msgid "Invalid data or unknown client"
 msgstr ""
 
@@ -9939,28 +9943,28 @@ msgstr ""
 msgid "Do you want to authorize this application? It requests the following permissions:"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:56
-#: src/Module/OAuth/Token.php:101 src/Module/OAuth/Token.php:112
+#: src/Module/OAuth/Authorize.php:42 src/Module/OAuth/Token.php:58
+#: src/Module/OAuth/Token.php:103 src/Module/OAuth/Token.php:114
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:53
+#: src/Module/OAuth/Authorize.php:55
 msgid "The user has denied the request for authorization."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:58
+#: src/Module/OAuth/Authorize.php:60
 msgid "Unsupported or missing response type"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:65 src/Module/OAuth/Token.php:78
+#: src/Module/OAuth/Authorize.php:67 src/Module/OAuth/Token.php:80
 msgid "The requested scope is not allowed for this application"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:108
+#: src/Module/OAuth/Authorize.php:110
 msgid "The token could not be created."
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:124
+#: src/Module/OAuth/Authorize.php:126
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""
@@ -9969,11 +9973,11 @@ msgstr ""
 msgid "Invalid client credentials"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:63
+#: src/Module/OAuth/Token.php:65
 msgid "Unsupported or missing grant type"
 msgstr ""
 
-#: src/Module/OAuth/Token.php:120
+#: src/Module/OAuth/Token.php:122
 msgid "Code not found or expired"
 msgstr ""
 
