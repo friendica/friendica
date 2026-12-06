@@ -474,7 +474,7 @@ final class HookEventBridge
 	{
 		$data = ['post' => $event->getPostArray()];
 		$data = static::callHook($event->getName(), $data);
-		$event->setPostArray($data['post'] ?? []);
+		$event->setPostArray(is_array($data['post'] ?? null) ? $data['post'] : $event->getPostArray());
 	}
 
 	/**

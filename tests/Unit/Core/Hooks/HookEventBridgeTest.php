@@ -533,6 +533,35 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onEventUpdatedEvent($event);
 	}
 
+	public static function getAccountRegisterPostHookResultData(): array
+	{
+		return [
+			'modified array'   => [['name' => 'changed'], ['name' => 'changed']],
+			'missing post'     => [null, ['name' => 'original']],
+			'post is false'    => [false, ['name' => 'original']],
+			'post is a string' => ['changed', ['name' => 'original']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getAccountRegisterPostHookResultData')]
+	public function testOnAccountRegisterPostEventOnlyAcceptsAnArrayFromTheHook($post, array $expected): void
+	{
+		$event = new AccountRegisterPostEvent(['name' => 'original']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) use ($post): array {
+			$this->assertSame('register_post', $name);
+			$this->assertSame(['post' => ['name' => 'original']], $data);
+
+			return $post === null ? [] : ['post' => $post];
+		});
+
+		HookEventBridge::onAccountRegisterPostEvent($event);
+
+		$this->assertSame($expected, $event->getPostArray());
+	}
+
 	public static function getAccountAuthenticateHookResultData(): array
 	{
 		$record = ['uid' => 7];
