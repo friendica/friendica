@@ -7,11 +7,9 @@
 
 namespace Friendica\Module\OAuth;
 
-use Friendica\Database\DBA;
 use Friendica\Model\User;
 use Friendica\Module\BaseApi;
 use Friendica\Security\OAuth;
-use Friendica\Util\DateTimeFormat;
 
 /**
  * @see https://docs.joinmastodon.org/methods/oauth/#token
@@ -42,6 +40,7 @@ class Token extends BaseApi
 			$authorization = $_SERVER['REDIRECT_REMOTE_USER'] ?? '';
 		}
 
+		$basic_auth = false;
 		if ((empty($request['client_id']) || empty($request['client_secret'])) && str_starts_with((string) $authorization, 'Basic ')) {
 			// Per RFC2617, usernames can't contain a colon but password can,
 			// so we cut on the first colon to obtain the username and the password
@@ -50,36 +49,47 @@ class Token extends BaseApi
 			if (count($datapair) == 2) {
 				$request['client_id']     = $datapair[0];
 				$request['client_secret'] = $datapair[1];
+				$basic_auth               = true;
 			}
 		}
 
 		if (empty($request['client_id']) || empty($request['client_secret'])) {
 			$this->logger->warning('Incomplete request data', ['request' => $request]);
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Incomplete request data')));
-			;
-		}
-
-		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
-		if (empty($application)) {
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
+			$this->unauthorizedClient($basic_auth, $this->t('Incomplete request data'));
 		}
 
 		$grant_type = (string) $request['grant_type'];
 
 		if (!in_array($grant_type, ['client_credentials', 'authorization_code'])) {
-			$this->logger->warning('Unsupported or missing grant type', ['request' => $_REQUEST]);
-			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Unsupported or missing grant type')));
+			$this->logger->warning('Unsupported or missing grant type', ['request' => $request]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('unsupported_grant_type', $this->t('Unsupported or missing grant type')));
 		}
 
 		if ($grant_type === 'client_credentials') {
-			// the "client_credentials" are used as a token for the application itself.
-			// see https://aaronparecki.com/oauth-2-simplified/#client-credentials
-			$token = OAuth::createTokenForUser($application, 0, '');
+			// the "client_credentials" are used as a token for the application itself, there is no redirection involved.
+			// see https://www.rfc-editor.org/rfc/rfc6749#section-4.4 and https://aaronparecki.com/oauth-2-simplified/#client-credentials
+			$application = OAuth::getApplicationByCredentials($request['client_id'], $request['client_secret']);
+			if (empty($application)) {
+				$this->unauthorizedClient($basic_auth, $this->t('Invalid data or unknown client'));
+			}
+
+			// An explicitly empty scope gets the same default as a missing one. Only the supported scopes are granted.
+			$scope = implode(' ', OAuth::parseScopes(trim($request['scope']) ?: self::SCOPE_READ));
+			if ($scope === '' || !OAuth::isScopeGranted($application, $scope)) {
+				$this->logger->warning('Requested scope exceeds the registered scopes', ['scope' => $request['scope'], 'application' => $application['id']]);
+				$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_scope', $this->t('The requested scope is not allowed for this application')));
+			}
+
+			$token = OAuth::createTokenForUser($application, 0, $scope);
+			if (empty($token)) {
+				$this->logger->warning('The token could not be created', ['application' => $application['id']]);
+				$this->logAndJsonError(500, $this->errorFactory->InternalError());
+			}
 
 			$object = new \Friendica\Object\Api\Mastodon\Token(
 				$token['access_token'],
 				'Bearer',
-				$application['scopes'],
+				$token['scopes'] ?? '',
 				$token['created_at'],
 				null,
 			);
@@ -87,18 +97,29 @@ class Token extends BaseApi
 			$this->earlyJsonExit($object->toArray());
 		}
 
-		// now check for $grant_type === 'authorization_code'
-		// For security reasons only allow freshly created tokens
-		$redirect_uri = strtok($request['redirect_uri'], '?');
-		$condition    = [
-			"`redirect_uri` LIKE ? AND `id` = ? AND `code` = ? AND `created_at` > ?",
-			$redirect_uri, $application['id'], $request['code'], DateTimeFormat::utc('now - 5 minutes'),
-		];
+		// The redirect_uri is mandatory for the authorization code, it is checked against the registered ones in OAuth::getApplication
+		if (empty($request['redirect_uri'])) {
+			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
+		}
 
-		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid'], $condition);
-		if (!DBA::isResult($token)) {
-			$this->logger->notice('Token not found or outdated', $condition);
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
+		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
+		if (empty($application)) {
+			$this->unauthorizedClient($basic_auth, $this->t('Invalid data or unknown client'));
+		}
+
+		// now check for $grant_type === 'authorization_code'
+		if (empty($request['code'])) {
+			$this->logger->warning('Missing code', ['request' => $request]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
+		}
+
+		// @todo Check that the redirect_uri is identical to the one of the authorization request (RFC 6749 4.1.3),
+		// together with the PKCE code_verifier against the code_challenge (RFC 7636). Both have to be stored with the code.
+		$token = OAuth::redeemCode($application, $request['code']);
+		if (empty($token)) {
+			$this->logger->notice('Code not found, outdated or already used', ['application' => $application['id']]);
+			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_grant', $this->t('Code not found or expired')));
 		}
 
 		$owner = User::getOwnerDataById($token['uid']);
@@ -106,11 +127,24 @@ class Token extends BaseApi
 		$object = new \Friendica\Object\Api\Mastodon\Token(
 			$token['access_token'],
 			'Bearer',
-			$application['scopes'],
+			$token['scopes'] ?? '',
 			$token['created_at'],
 			$owner['url'],
 		);
 
 		$this->earlyJsonExit($object->toArray());
+	}
+
+	/**
+	 * Reports invalid client credentials. When the client authenticated via the Authorization header,
+	 * the response has to contain a WWW-Authenticate header (RFC 6749 5.2).
+	 */
+	private function unauthorizedClient(bool $basic_auth, string $error_description): never
+	{
+		if ($basic_auth) {
+			$this->response->setHeader('Basic realm="Friendica"', 'WWW-Authenticate');
+		}
+
+		$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $error_description));
 	}
 }
