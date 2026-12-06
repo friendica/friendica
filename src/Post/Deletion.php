@@ -11,6 +11,7 @@ namespace Friendica\Post;
 
 use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
 use Friendica\Core\Worker;
+use Friendica\Core\Worker\Enum\NotifierCommand;
 use Friendica\Model\Event;
 use Friendica\Model\Item;
 use Friendica\Model\Photo;
@@ -18,7 +19,6 @@ use Friendica\Model\Post;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Post\Repository\UserPost;
-use Friendica\Protocol\Delivery;
 use Friendica\Util\DateTimeFormat;
 use Psr\Log\LoggerInterface;
 
@@ -166,7 +166,7 @@ final readonly class Deletion
 
 			// send the notification upstream/downstream
 			if ($priority) {
-				Worker::add(['priority' => $priority, 'dont_fork' => true], 'Notifier', Delivery::DELETION, $uriId, $uid);
+				Worker::add(['priority' => $priority, 'dont_fork' => true], 'Notifier', NotifierCommand::Deletion->value, $uriId, $uid);
 			}
 		} elseif ($uid !== 0) {
 			Post\User::update($uriId, $uid, ['hidden' => true]);

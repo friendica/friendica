@@ -913,7 +913,6 @@ deptrac:
     Friendica\Post\Deletion:
       - Friendica\Navigation\Notifications\Repository\Notification
       - Friendica\Navigation\Notifications\Repository\Notify
-      - Friendica\Protocol\Delivery
     Friendica\Profile\ProfileField\Entity\ProfileField:
       - Friendica\Security\PermissionSet\Entity\PermissionSet
     Friendica\Profile\ProfileField\Factory\ProfileField:
