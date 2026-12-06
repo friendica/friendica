@@ -9,7 +9,7 @@ namespace Friendica\Worker;
 
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
-use Friendica\DI;
+use Friendica\Model\Item;
 use Friendica\Model\Post;
 
 /**
@@ -36,7 +36,7 @@ class RemoveUser
 		do {
 			$items = Post::select(['id'], $condition, ['limit' => 100]);
 			while ($item = Post::fetch($items)) {
-				DI::postDeletion()->markForDeletionById($item['id'], Worker::PRIORITY_NEGLIGIBLE);
+				Item::markForDeletionById($item['id'], Worker::PRIORITY_NEGLIGIBLE);
 			}
 			DBA::close($items);
 		} while (Post::exists($condition));

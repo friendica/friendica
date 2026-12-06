@@ -1123,8 +1123,6 @@ deptrac:
       - Friendica\DI
     Friendica\Worker\RemoveUnusedContacts:
       - Friendica\DI
-    Friendica\Worker\RemoveUser:
-      - Friendica\DI
     Friendica\Worker\SearchDirectory:
       - Friendica\DI
     Friendica\Worker\SendPollVote:
