@@ -70,6 +70,7 @@ class Database
 	protected $pdo_emulate_prepares = false;
 	private $error                  = '';
 	private $errorno                = 0;
+	private string $sqlState        = '';
 	private $affected_rows          = 0;
 	protected $in_transaction       = false;
 	protected $in_retrial           = false;
@@ -444,6 +445,7 @@ class Database
 		$is_error            = false;
 		$this->error         = '';
 		$this->errorno       = 0;
+		$this->sqlState      = '';
 		$this->affected_rows = 0;
 
 		// We have to make some things different if this function is called from "e"
@@ -469,11 +471,12 @@ class Database
 				// If there are no arguments we use "query"
 				if (count($args) == 0) {
 					if (!$retval = $this->connection->query($this->replaceParameters($sql, $args))) {
-						$errorInfo     = $this->connection->errorInfo();
-						$this->error   = (string) $errorInfo[2];
-						$this->errorno = (int) $errorInfo[1];
-						$retval        = false;
-						$is_error      = true;
+						$errorInfo      = $this->connection->errorInfo();
+						$this->error    = (string) $errorInfo[2];
+						$this->errorno  = (int) $errorInfo[1];
+						$this->sqlState = (string) $errorInfo[0];
+						$retval         = false;
+						$is_error       = true;
 						break;
 					}
 					$this->affected_rows = $retval->rowCount();
@@ -484,11 +487,12 @@ class Database
 				$stmt = $this->connection->prepare($sql);
 
 				if (!$stmt) {
-					$errorInfo     = $this->connection->errorInfo();
-					$this->error   = (string) $errorInfo[2];
-					$this->errorno = (int) $errorInfo[1];
-					$retval        = false;
-					$is_error      = true;
+					$errorInfo      = $this->connection->errorInfo();
+					$this->error    = (string) $errorInfo[2];
+					$this->errorno  = (int) $errorInfo[1];
+					$this->sqlState = (string) $errorInfo[0];
+					$retval         = false;
+					$is_error       = true;
 					break;
 				}
 
@@ -504,11 +508,12 @@ class Database
 				}
 
 				if (!$stmt->execute()) {
-					$errorInfo     = $stmt->errorInfo();
-					$this->error   = (string) $errorInfo[2];
-					$this->errorno = (int) $errorInfo[1];
-					$retval        = false;
-					$is_error      = true;
+					$errorInfo      = $stmt->errorInfo();
+					$this->error    = (string) $errorInfo[2];
+					$this->errorno  = (int) $errorInfo[1];
+					$this->sqlState = (string) $errorInfo[0];
+					$retval         = false;
+					$is_error       = true;
 				} else {
 					$retval              = $stmt;
 					$this->affected_rows = $retval->rowCount();
@@ -524,10 +529,11 @@ class Database
 				if (!$can_be_prepared || (count($args) == 0)) {
 					$retval = $this->connection->query($this->replaceParameters($sql, $args));
 					if ($this->connection->errno) {
-						$this->error   = (string) $this->connection->error;
-						$this->errorno = (int) $this->connection->errno;
-						$retval        = false;
-						$is_error      = true;
+						$this->error    = (string) $this->connection->error;
+						$this->errorno  = (int) $this->connection->errno;
+						$this->sqlState = (string) $this->connection->sqlstate;
+						$retval         = false;
+						$is_error       = true;
 					} else {
 						if (isset($retval->num_rows)) {
 							$this->affected_rows = $retval->num_rows;
@@ -541,10 +547,11 @@ class Database
 				$stmt = $this->connection->stmt_init();
 
 				if (!$stmt->prepare($sql)) {
-					$this->error   = (string) $stmt->error;
-					$this->errorno = (int) $stmt->errno;
-					$retval        = false;
-					$is_error      = true;
+					$this->error    = (string) $stmt->error;
+					$this->errorno  = (int) $stmt->errno;
+					$this->sqlState = (string) $stmt->sqlstate;
+					$retval         = false;
+					$is_error       = true;
 					break;
 				}
 
@@ -572,10 +579,11 @@ class Database
 				}
 
 				if (!$stmt->execute()) {
-					$this->error   = (string) $this->connection->error;
-					$this->errorno = (int) $this->connection->errno;
-					$retval        = false;
-					$is_error      = true;
+					$this->error    = (string) $this->connection->error;
+					$this->errorno  = (int) $this->connection->errno;
+					$this->sqlState = (string) $this->connection->sqlstate;
+					$retval         = false;
+					$is_error       = true;
 				} else {
 					$stmt->store_result();
 					$retval              = $stmt;
@@ -597,8 +605,9 @@ class Database
 		// We are having an own error logging in the function "e"
 		if (($this->errorno != 0) && !$called_from_e) {
 			// We have to preserve the error code, somewhere in the logging it get lost
-			$error   = $this->error;
-			$errorno = $this->errorno;
+			$error    = $this->error;
+			$errorno  = $this->errorno;
+			$sqlState = $this->sqlState;
 
 			if ($this->testmode) {
 				throw new DatabaseException($error, $errorno, $this->replaceParameters($sql, $args));
@@ -611,7 +620,7 @@ class Database
 			]);
 
 			// On a lost connection we try to reconnect - but only once.
-			if ($errorno == 2006) {
+			if ($this->platform->isConnectionLost($sqlState, $errorno)) {
 				if ($this->in_retrial || !$this->reconnect()) {
 					// It doesn't make sense to continue when the database connection was lost
 					if ($this->in_retrial) {
@@ -639,8 +648,9 @@ class Database
 				}
 			}
 
-			$this->error   = (string) $error;
-			$this->errorno = (int) $errorno;
+			$this->error    = (string) $error;
+			$this->errorno  = (int) $errorno;
+			$this->sqlState = $sqlState;
 		}
 
 		$this->profiler->stopRecording();
@@ -700,12 +710,13 @@ class Database
 
 			$this->close($stmt);
 
-		} while (($this->errorno == 1213) && (--$timeout > 0));
+		} while ($this->platform->isDeadlock($this->sqlState, $this->errorno) && (--$timeout > 0));
 
 		if ($this->errorno != 0) {
 			// We have to preserve the error code, somewhere in the logging it get lost
-			$error   = $this->error;
-			$errorno = $this->errorno;
+			$error    = $this->error;
+			$errorno  = $this->errorno;
+			$sqlState = $this->sqlState;
 
 			if ($this->testmode) {
 				throw new DatabaseException($error, $errorno, $this->replaceParameters($sql, $params));
@@ -719,7 +730,7 @@ class Database
 
 			// On a lost connection we simply quit.
 			// A reconnect like in $this->p could be dangerous with modifications
-			if ($errorno == 2006) {
+			if ($this->platform->isConnectionLost($sqlState, $errorno)) {
 				$this->logger->notice('Giving up because of database error', [
 					'code'  => $errorno,
 					'error' => $error,
@@ -727,8 +738,9 @@ class Database
 				exit(1);
 			}
 
-			$this->error   = $error;
-			$this->errorno = $errorno;
+			$this->error    = $error;
+			$this->errorno  = $errorno;
+			$this->sqlState = $sqlState;
 		} elseif (!$retval) {
 			$this->logger->warning('Database execution was unsuccessful', ['sql' => $this->replaceParameters($sql, $params), 'timeout' => $timeout]);
 		}

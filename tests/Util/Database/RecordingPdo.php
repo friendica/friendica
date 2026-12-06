@@ -25,8 +25,11 @@ class RecordingPdo extends PDO
 	/** @var array<int, mixed> */
 	private array $attributes = [];
 
+	/** @var array{0: string, 1: ?int, 2: ?string} */
+	private array $errorInfo = ['00000', null, null];
+
 	/**
-	 * @param array{rows?: array<string, mixed>[], rowCount?: int}[] $results
+	 * @param array{rows?: array<string, mixed>[], rowCount?: int, error?: array{0: string, 1: int, 2: string}}[] $results
 	 */
 	public function __construct(bool $emulatePrepares = false, private array $results = [])
 	{
@@ -46,6 +49,11 @@ class RecordingPdo extends PDO
 		return true;
 	}
 
+	public function errorInfo(): array
+	{
+		return $this->errorInfo;
+	}
+
 	public function inTransaction(): bool
 	{
 		return false;
@@ -59,7 +67,10 @@ class RecordingPdo extends PDO
 	public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): PDOStatement|false
 	{
 		$statement = new RecordingStatement($this, $query);
-		$statement->execute();
+		if (!$statement->execute()) {
+			$this->errorInfo = $statement->errorInfo();
+			return false;
+		}
 
 		return $statement;
 	}
@@ -70,7 +81,7 @@ class RecordingPdo extends PDO
 	}
 
 	/**
-	 * @return array{rows?: array<string, mixed>[], rowCount?: int}
+	 * @return array{rows?: array<string, mixed>[], rowCount?: int, error?: array{0: string, 1: int, 2: string}}
 	 */
 	public function record(string $sql, array $params): array
 	{
