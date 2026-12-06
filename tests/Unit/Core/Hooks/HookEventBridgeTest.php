@@ -533,6 +533,44 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onEventUpdatedEvent($event);
 	}
 
+	public static function getAccountAuthenticateHookResultData(): array
+	{
+		$record = ['uid' => 7];
+
+		return [
+			'authenticated true with record'    => [true, $record, true, $record],
+			'authenticated 1 with record'       => [1, $record, true, $record],
+			'authenticated 0 with record'       => [0, $record, false, $record],
+			'authenticated false with record'   => [false, $record, false, $record],
+			'authenticated 1 with null record'  => [1, null, true, null],
+			'authenticated 1 with false record' => [1, false, true, null],
+			'authenticated 0 with false record' => [0, false, false, null],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getAccountAuthenticateHookResultData')]
+	public function testOnAccountAuthenticateEventHandlesTheHookResult($authenticated, $userRecord, bool $expectedAuthenticated, ?array $expectedRecord): void
+	{
+		$event = new AccountAuthenticateEvent('user', 'secret');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) use ($authenticated, $userRecord): array {
+			$this->assertSame('authenticate', $name);
+			$this->assertSame(['username' => 'user', 'password' => 'secret', 'authenticated' => 0, 'user_record' => null], $data);
+
+			$data['authenticated'] = $authenticated;
+			$data['user_record']   = $userRecord;
+
+			return $data;
+		});
+
+		HookEventBridge::onAccountAuthenticateEvent($event);
+
+		$this->assertSame($expectedAuthenticated, $event->isAuthenticated());
+		$this->assertSame($expectedRecord, $event->getUserRecordArray());
+	}
+
 	public function testOnMagicAuthSuccessEventCallsHookWithCorrectValue(): void
 	{
 		$visitor = ['id' => 42, 'name' => 'TestVisitor'];
