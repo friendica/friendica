@@ -75,6 +75,31 @@ The Nginx configuration is located in `.docker/nginx/nginx.conf`
 ### Environment variables
 The defaults live in `.docker/.dist.env`. Copy that file to `.docker/.env.local` and adjust it there — both files are read by every service, and `.env.local` wins.
 
+## Additional instances for other branches
+
+`bin/dev/stack.sh` starts a separate instance for a git worktree, with its own database and port (8100 to 8199).
+The instance from `docker compose` is not affected.
+
+```bash
+git worktree add ../friendica-test <branch>
+bin/dev/stack.sh up ../friendica-test      # prints the URL, login: admin / friendica-dev-stack
+bin/dev/stack.sh exec ../friendica-test php vendor/bin/phpunit -c tests/phpunit.xml <test file>
+bin/dev/stack.sh purge ../friendica-test
+```
+
+## Testing federation
+
+`bin/dev/fake-ap.sh` adds a fake remote ActivityPub server to such an instance.
+
+```bash
+bin/dev/fake-ap.sh up ../friendica-test
+bin/dev/fake-ap.sh put ../friendica-test /note/1 note.json
+bin/dev/fake-ap.sh send ../friendica-test /inbox/admin create.json
+bin/dev/fake-ap.sh log ../friendica-test
+```
+
+Run `bin/dev/stack.sh` or `bin/dev/fake-ap.sh` without arguments for all commands.
+
 ## Troubleshooting
 
 ### Restart container:
