@@ -1714,7 +1714,7 @@ class Contact
 		}
 
 		if ($only_quotes) {
-			$condition = DBA::mergeConditions($condition, ["`quote-uri-id` IS NOT NULL AND IFNULL(`body`, '') != ''"]);
+			$condition = DBA::mergeConditions($condition, ["`quote-uri-id` IS NOT NULL AND COALESCE(`body`, '') != ''"]);
 		}
 
 		if (DI::mode()->isMobile()) {
@@ -1818,7 +1818,7 @@ class Contact
 
 		if (is_null($vids)) {
 			$condition = DBA::mergeConditions($condition, [
-				"`author-id` = ? AND `gravity` = ? AND `protocol` = ? AND IFNULL(`body`, '') = '' AND `quote-uri-id` IS NOT NULL",
+				"`author-id` = ? AND `gravity` = ? AND `protocol` = ? AND COALESCE(`body`, '') = '' AND `quote-uri-id` IS NOT NULL",
 				$cid, Item::GRAVITY_PARENT, Conversation::PARCEL_DIASPORA,
 			]);
 		} else {
@@ -1920,8 +1920,8 @@ class Contact
 			$sql   = $sql1 . " UNION " . $sql2;
 		}
 
-		$sql .= " ORDER BY `created` DESC LIMIT ?, ?";
-		$union = array_merge($union, [$start, $limit]);
+		$sql .= " ORDER BY `created` DESC LIMIT ? OFFSET ?";
+		$union = array_merge($union, [$limit, $start]);
 		return Post::toArray(DBA::p($sql, $union));
 	}
 

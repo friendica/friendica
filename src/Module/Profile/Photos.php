@@ -290,11 +290,11 @@ class Photos extends \Friendica\Module\BaseProfile
 			  $sql_extra
 			GROUP BY `resource-id`
 			ORDER BY `created` DESC
-			LIMIT ? , ?",
+			LIMIT ? OFFSET ?",
 			$this->owner['uid'],
 			Photo::DEFAULT,
-			$pager->getStart(),
 			$pager->getItemsPerPage(),
+			$pager->getStart(),
 		));
 
 		$photos = array_map(fn ($photo): array => [

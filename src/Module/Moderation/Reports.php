@@ -174,7 +174,7 @@ class Reports extends BaseModeration
 	`report`.`id`, `report`.`cid`, `report`.`comment`, `report`.`forward`, `report`.`created`, `report`.`reporter-id`,
 	`report`.`category-id`, `report`.`status`, `report`.`resolution`, `report`.`assigned-uid`, `report`.`last-editor-uid`,
 	(
-		SELECT GROUP_CONCAT(`report-rule`.`text` ORDER BY `report-rule`.`line-id` SEPARATOR \"\n\")
+		SELECT GROUP_CONCAT(`report-rule`.`text` ORDER BY `report-rule`.`line-id` SEPARATOR '\n')
 		FROM `report-rule`
 		WHERE `report-rule`.`rid` = `report`.`id`
 		GROUP BY `report-rule`.`rid`
@@ -203,9 +203,9 @@ LEFT JOIN `contact` `reporter` ON `reporter`.`id` = `report`.`reporter-id`
 		}
 
 		$reportSql .= ' WHERE ' . (empty($whereParts) ? '1=1' : implode(' AND ', $whereParts));
-		$reportSql .= ' ORDER BY `report`.`created` DESC LIMIT ?, ?';
-		$reportParams[] = $pager->getStart();
+		$reportSql .= ' ORDER BY `report`.`created` DESC LIMIT ? OFFSET ?';
 		$reportParams[] = $pager->getItemsPerPage();
+		$reportParams[] = $pager->getStart();
 
 		$query = $this->database->p($reportSql, ...$reportParams);
 

@@ -472,7 +472,7 @@ class Post
 		// Threads the user already participated in stay reachable, so that they can still edit or delete their own posts
 		if (in_array($view, ['post-user-view', 'post-thread-user-view'])) {
 			// "mention" can be NULL in "post-user-view" because of the left join on "post-thread-user"
-			$is_blocked = '(`is-blocked` AND NOT IFNULL(' . DBA::quoteIdentifier($view) . '.`mention`, false))';
+			$is_blocked = '(`is-blocked` AND NOT COALESCE(' . DBA::quoteIdentifier($view) . '.`mention`, false))';
 		} else {
 			$is_blocked = '`is-blocked`';
 		}

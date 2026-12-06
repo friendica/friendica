@@ -116,7 +116,7 @@ class FriendSuggest extends BaseModule
 			AND NOT `pending`
 			AND NOT `archive`
 			AND NOT `deleted`
-			AND `notify` != ""',
+			AND `notify` != \'\'',
 			DI::userSession()->getLocalUserId(),
 			$ucid, // Don't offer the contact as a suggestion for themselves
 			Protocol::DFRN,

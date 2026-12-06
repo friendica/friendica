@@ -523,8 +523,8 @@ class Relation
 		$condition = DBA::mergeConditions($condition, ["`cid` = ? and `follows`", $cid]);
 		$sql       = "SELECT `contact`.* FROM `contact-relation` INNER JOIN `contact` ON `contact`.`id` = `relation-cid` WHERE " . array_shift($condition);
 		if ($count > 0) {
-			$sql .= " LIMIT ?, ?";
-			$condition = array_merge($condition, [$offset, $count]);
+			$sql .= " LIMIT ? OFFSET ?";
+			$condition = array_merge($condition, [$count, $offset]);
 		}
 		return DBA::toArray(DBA::p($sql, $condition));
 	}
@@ -561,8 +561,8 @@ class Relation
 		$condition = DBA::mergeConditions($condition, ["`relation-cid` = ? and `follows`", $cid]);
 		$sql       = "SELECT `contact`.* FROM `contact-relation` INNER JOIN `contact` ON `contact`.`id` = `cid` WHERE " . array_shift($condition);
 		if ($count > 0) {
-			$sql .= " LIMIT ?, ?";
-			$condition = array_merge($condition, [$offset, $count]);
+			$sql .= " LIMIT ? OFFSET ?";
+			$condition = array_merge($condition, [$count, $offset]);
 		}
 		return DBA::toArray(DBA::p($sql, $condition));
 	}
@@ -613,8 +613,8 @@ class Relation
 		$union      = array_merge($condition1, $condition2);
 		$sql        = $sql1 . " INTERSECT " . $sql2;
 		if ($count > 0) {
-			$sql .= " LIMIT ?, ?";
-			$union = array_merge($union, [$offset, $count]);
+			$sql .= " LIMIT ? OFFSET ?";
+			$union = array_merge($union, [$count, $offset]);
 		}
 		return DBA::toArray(DBA::p($sql, $union));
 	}
@@ -665,8 +665,8 @@ class Relation
 		$union      = array_merge($condition1, $condition2);
 		$sql        = $sql1 . " UNION " . $sql2;
 		if ($count > 0) {
-			$sql .= " LIMIT ?, ?";
-			$union = array_merge($union, [$offset, $count]);
+			$sql .= " LIMIT ? OFFSET ?";
+			$union = array_merge($union, [$count, $offset]);
 		}
 		return DBA::toArray(DBA::p($sql, $union));
 	}
@@ -721,8 +721,8 @@ class Relation
 		$union      = array_merge($condition1, $condition2);
 		$sql        = $sql1 . " INTERSECT " . $sql2;
 		if ($count > 0) {
-			$sql .= " LIMIT ?, ?";
-			$union = array_merge($union, [$offset, $count]);
+			$sql .= " LIMIT ? OFFSET ?";
+			$union = array_merge($union, [$count, $offset]);
 		}
 		return DBA::toArray(DBA::p($sql, $union));
 	}

@@ -78,9 +78,9 @@ class Discover extends BaseModule
 		// The total is determined in the same scan, so that the matching accounts don't have to be loaded
 		$contacts = $this->database->toArray($this->database->p(
 			"SELECT `id`, `url`, `addr`, `name`, `about`, `thumb`, `avatar`, `updated`, `gsid`, `last-item`, `manually-approve`, COUNT(*) OVER () AS `total`
-				FROM `account-view`" . $sql . " ORDER BY `last-item` DESC LIMIT ?, ?",
+				FROM `account-view`" . $sql . " ORDER BY `last-item` DESC LIMIT ? OFFSET ?",
 			...$where,
-			...[$pager->getStart(), $pager->getItemsPerPage()],
+			...[$pager->getItemsPerPage(), $pager->getStart()],
 		));
 
 		if (!empty($contacts)) {

@@ -541,11 +541,11 @@ function photos_content()
 			MIN(`type`) AS `type`, MAX(`scale`) AS `scale`, MIN(`desc`) AS `desc`,
 			MIN(`created`) AS `created`
 			FROM `photo` WHERE `uid` = ? AND `album` = ?
-			AND `scale` <= 4 $sql_extra GROUP BY `resource-id` ORDER BY `created` $order LIMIT ? , ?",
+			AND `scale` <= 4 $sql_extra GROUP BY `resource-id` ORDER BY `created` $order LIMIT ? OFFSET ?",
 			intval($owner_uid),
 			DBA::escape($album),
-			$pager->getStart(),
 			$pager->getItemsPerPage(),
+			$pager->getStart(),
 		));
 
 		if ($cmd === 'drop') {
