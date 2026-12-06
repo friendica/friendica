@@ -64,6 +64,21 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    The constructors of the base classes are unchanged. Modules are loaded via DI, don't instantiate them with `new`.
 
+- Removed `\Friendica\Security\OAuth::existsTokenForUser()`. Use `\Friendica\Security\OAuth::getTokenForUser()` and check the result instead.
+
+   ```php
+   // Before
+   if (OAuth::existsTokenForUser($application, $uid)) { … }
+   // After
+   if (OAuth::getTokenForUser($application, $uid)) { … }
+   ```
+
+- `\Friendica\Core\System::externalRedirect()`, `\Friendica\App\BaseURL::redirect()` and `\Friendica\AppHelper::redirect()` have the return type `never`.
+
+   Overriding methods must declare it.
+
+- The parameter `$gsid` of `\Friendica\Moderation\Factory\Report::createFromReportsRequest()` accepts `null` now.
+
 - New optional parameters on methods that can be overridden.
 
    Callers need no change, but overriding methods must add the new parameter:

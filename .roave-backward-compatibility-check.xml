@@ -163,5 +163,16 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 8 of Friendica\\BaseModule\#__construct\(\) changed name from eventDispatcher to parameters$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseFactory\#__construct\(\) increased from 1 to 2$#</ignored-regex>
 
+        <!-- Use OAuth::getTokenForUser() and check the result instead. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Security\\OAuth\:\:existsTokenForUser\(\) was removed$#</ignored-regex>
+
+        <!-- The methods never return, they have the return type never now. Overriding methods must declare it. -->
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:externalRedirect\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\App\\BaseURL\#redirect\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\AppHelper\#redirect\(\) changed from no type to never$#</ignored-regex>
+
+        <!-- The parameter $gsid accepts null now. -->
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$gsid of Friendica\\Moderation\\Factory\\Report\#createFromReportsRequest\(\) changed from int to int\|null$#</ignored-regex>
+
     </baseline>
 </roave-bc-check>
