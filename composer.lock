@@ -647,16 +647,16 @@
         },
         {
             "name": "gapple/structured-fields",
-            "version": "v2.3.4",
+            "version": "v2.3.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gapple/structured-fields.git",
-                "reference": "d93e2605be70a319639a5515dbb666268fd50e99"
+                "reference": "cc0199baa6b8129dce20012527a89b9618592a78"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gapple/structured-fields/zipball/d93e2605be70a319639a5515dbb666268fd50e99",
-                "reference": "d93e2605be70a319639a5515dbb666268fd50e99",
+                "url": "https://api.github.com/repos/gapple/structured-fields/zipball/cc0199baa6b8129dce20012527a89b9618592a78",
+                "reference": "cc0199baa6b8129dce20012527a89b9618592a78",
                 "shasum": ""
             },
             "require": {
@@ -681,8 +681,7 @@
             },
             "autoload": {
                 "psr-4": {
-                    "gapple\\StructuredFields\\": "src/",
-                    "gapple\\Tests\\StructuredFields\\": "tests/"
+                    "gapple\\StructuredFields\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -715,8 +714,8 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-10-27T21:19:59+00:00",
-            "published-time": "2026-11-21T18:19:42+00:00"
+            "time": "2026-12-05T02:35:00+00:00",
+            "published-time": "2026-12-05T02:41:58+00:00"
         },
         {
             "name": "geekwright/po",
