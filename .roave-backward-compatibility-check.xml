@@ -35,19 +35,23 @@ The baseline has two parts:
 
         <!--
         Constructors of classes loaded via DI are not covered by the BC promise.
-        Modules are always loaded via DI. Other classes are, unless they live in
-        an Object, Entity, Collection or Event namespace or are exceptions:
-        these are instantiated with "new", so their constructors stay protected.
+        Modules are always loaded via DI. Other classes are, unless they
+        - are abstract: addons call their constructors with parent::__construct(),
+        - live in an Object, Entity, Collection or Event namespace or are exceptions,
+        - are instantiated by addons with "new": Content\Pager and Security\OAuth1.
+        Their constructors stay protected.
         Roave reports constructor changes in two forms:
         "... Friendica\Foo#__construct() ..." and "... Method __construct() of class Friendica\Foo".
+        Abstract classes are recognized by name: Base* (but not BaseURL and BasePath),
+        ContactEndpoint, DirectMessagesEndpoint, TemplateEngine and MailBuilder.
+        Add new abstract classes with a constructor to the regexes below.
         -->
-        <ignored-regex>#Friendica\\Module\\[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
-        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\[A-Za-z0-9_\\]+$#</ignored-regex>
-        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception\#)[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
-        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception$)[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
 
-        <!-- Values of constants and default values of properties are not covered by the BC promise. -->
-        <ignored-regex>#^\[BC\] CHANGED: Value of constant #</ignored-regex>
+        <!-- Default values of properties are not covered by the BC promise. -->
         <ignored-regex>#^\[BC\] CHANGED: Property [^ ]+ changed default value from #</ignored-regex>
 
         <!-- Roave can't compile "new" in initializers, it skips these checks. They are no BC breaks. -->
@@ -264,5 +268,48 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$session of Friendica\\App\\Page\#run\(\) changed from Friendica\\Core\\Session\\Model\\UserSession to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\App\\Router\#\$routeCollector changed from having no type to FastRoute\\RouteCollector\|null$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Object\\Email\#__toString\(\) changed from no type to string$#</ignored-regex>
+        <!-- The value of these constants changed, see upgrade-2026.08.md. Use App::version() instead of App::VERSION. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Network\\HTTPClient\\Client\\HttpClientAccept\:\:IMAGE changed from 'image\/webp,image\/png,image\/jpeg,image\/gif,image\/\*;q\=0\.9,\*\/\*;q\=0\.8' to 'image\/avif,image\/webp,image\/png,image\/jpeg,image\/gif,image\/\*;q\=0\.9,\*\/\*;q\=0\.8'$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Core\\Logger\\Capability\\IHaveCallIntrospections\:\:IGNORE_CLASS_LIST changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Model\\Item\:\:DISPLAY_FIELDLIST changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Protocol\\ActivityPub\:\:CONTEXT changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Protocol\\ActivityPub\\Receiver\:\:CONTENT_TYPES changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Util\\Images\:\:IMAGETYPES changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\App\:\:VERSION changed from '2026\.05' to '2026\.08\-rc'$#</ignored-regex>
+
+        <!-- Third party: Smarty was updated. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Smarty\:\:SMARTY_VERSION changed from '4\.5\.6' to '4\.6\.1'$#</ignored-regex>
+
+        <!-- BaseModule::__construct() has the new optional parameter $eventDispatcher.
+             The other entries are reported for modules that inherited this constructor and got their own.
+             Modules are loaded via DI. Subclasses that call parent::__construct() must pass the arguments in the order of the base class. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter request was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conversationRenderer was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter eventDispatcher was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter statusEditor was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseModule\#__construct\(\) increased from 7 to 8$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\App\\Request$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to request$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to server$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseModule\#__construct\(\) increased from 7 to 9$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\ConversationRenderer$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$baseUrl of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\BaseURL to a non\-contravariant Friendica\\Core\\L10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$args of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\Arguments to a non\-contravariant Friendica\\App\\BaseURL$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$logger of Friendica\\BaseModule\#__construct\(\) changed from Psr\\Log\\LoggerInterface to a non\-contravariant Friendica\\App\\Arguments$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$profiler of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Util\\Profiler to a non\-contravariant Psr\\Log\\LoggerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$response of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Module\\Response to a non\-contravariant Friendica\\Util\\Profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\Module\\Response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$parameters of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Psr\\EventDispatcher\\EventDispatcherInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to conversationRenderer$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\BaseModule\#__construct\(\) changed name from baseUrl to l10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 2 of Friendica\\BaseModule\#__construct\(\) changed name from args to baseUrl$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 3 of Friendica\\BaseModule\#__construct\(\) changed name from logger to args$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 4 of Friendica\\BaseModule\#__construct\(\) changed name from profiler to logger$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 5 of Friendica\\BaseModule\#__construct\(\) changed name from response to profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to eventDispatcher$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\StatusEditor$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to statusEditor$#</ignored-regex>
+
     </baseline>
 </roave-bc-check>

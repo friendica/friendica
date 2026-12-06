@@ -229,6 +229,22 @@ This section contains backward compatibility breaks, make sure your code is comp
 
 - The default value of the parameter `$params` of `\Friendica\Content\Post\Repository\PostMedia::_select()` changed.
 
+- The values of these constants changed. Use the constant, not its value:
+
+   - `\Friendica\App::VERSION` (use `\Friendica\App::version()`)
+   - `\Friendica\Core\Logger\Capability\IHaveCallIntrospections::IGNORE_CLASS_LIST`
+   - `\Friendica\Model\Item::DISPLAY_FIELDLIST`
+   - `\Friendica\Network\HTTPClient\Client\HttpClientAccept::IMAGE`
+   - `\Friendica\Protocol\ActivityPub::CONTEXT`
+   - `\Friendica\Protocol\ActivityPub\Receiver::CONTENT_TYPES`
+   - `\Friendica\Util\Images::IMAGETYPES`
+
+- `\Friendica\BaseModule::__construct()` has the new optional parameter `$eventDispatcher`.
+
+   Many modules have their own constructor now instead of inheriting this one, e.g. with new `\Friendica\Content\Conversation\ConversationRenderer` or `\Friendica\Content\Conversation\StatusEditor` parameters.
+   Modules are loaded via DI, don't instantiate them with `new`.
+   Subclasses that call `parent::__construct()` must pass the arguments in the order of the base class.
+
 - New optional parameters on methods that can be overridden.
 
    Callers need no change, but overriding methods must add the new parameter:
@@ -241,7 +257,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Util\Writer\ViewDefinitionSqlWriter::createView()`: `$replace`
    - `\Friendica\Worker\AddContact::execute()` and `add()`: `$circle`
 
-- Types were added to parameters, return values and properties. Overriding methods and subclasses must declare compatible types:
+- Types were added to parameters, return values and properties. Callers must pass matching values, and overriding methods and subclasses must declare compatible types:
 
    - The log methods of `\Friendica\Core\Logger\Type\AbstractLogger`, `ProfilerLogger` and `WorkerLogger` require `string|\Stringable $message`, as in PSR-3.
    - The exit methods of `\Friendica\Core\System`, `\Friendica\Module\BaseApi::logAndJsonError()` and the `rawContent()`, `get()` or `post()` methods of 20 modules return `never`.
