@@ -46,22 +46,33 @@ final readonly class PollRenderer
 
 		$voters  = (int) ($item['question-voters'] ?? 0);
 		$endTime = (string) ($item['question-end-time'] ?? '');
+		if ($endTime <= DBA::NULL_DATETIME) {
+			$endTime = '';
+		}
 
-		$isOpen   = ($endTime === '') || ($endTime <= DBA::NULL_DATETIME) || ($endTime > DateTimeFormat::utcNow());
+		$isOpen   = ($endTime === '') || ($endTime > DateTimeFormat::utcNow());
 		$authorId = $uid ? Contact::getPublicIdByUserId($uid) : 0;
-		$hasVoted = $authorId && $this->pollVotes->hasVoted($item['uri-id'], $authorId);
+		$choices  = $authorId ? $this->pollVotes->getChoices($item['uri-id'], $authorId) : [];
+		$hasVoted = !empty($choices);
+		$isAuthor = $authorId && Post::exists(['uri-id' => $item['uri-id'], 'origin' => true, 'author-id' => $authorId]);
 
 		// The author always sees the results
 		$hideTotals = $isOpen && !empty(Question::getByURIId($item['uri-id'], ['hide-totals'])['hide-totals'])
 			&& !($uid && Post::exists(['uri-id' => $item['uri-id'], 'uid' => $uid, 'origin' => true]));
 
 		$options = QuestionOption::getByURIId($item['uri-id']);
+
+		// Like Mastodon, the number of votes is the base when the remote system doesn't transmit the number of voters
+		$base = $voters ?: array_sum(array_column($options, 'replies'));
+
 		foreach ($options as $key => $option) {
+			$options[$key]['own'] = in_array((int) $option['id'], $choices, true);
+
 			if ($hideTotals) {
 				$options[$key]['vote']    = $option['name'];
 				$options[$key]['percent'] = 0;
-			} elseif ($voters > 0) {
-				$percent                  = $option['replies'] / $voters * 100;
+			} elseif ($base > 0) {
+				$percent                  = $option['replies'] / $base * 100;
 				$options[$key]['vote']    = $this->l10n->tt('%2$s (%3$d%%, %1$d vote)', '%2$s (%3$d%%, %1$d votes)', $option['replies'] ?? 0, $option['name'], round($percent, 1));
 				$options[$key]['percent'] = round($percent, 1);
 			} else {
@@ -74,12 +85,13 @@ final readonly class PollRenderer
 			'$item_id'       => $item['id'] ?? 0,
 			'$options'       => $options,
 			'$summary'       => $this->summary($voters, $endTime, $hideTotals),
-			'$can_vote'      => $uid && $isOpen && !$hasVoted,
+			'$can_vote'      => $uid && $isOpen && !$hasVoted && !$isAuthor,
 			'$multiple'      => (bool) $item['question-multiple'],
 			'$vote_label'    => $this->l10n->t('Vote'),
 			'$vote_recorded' => $this->l10n->t('Your vote has been recorded.'),
 			'$vote_failed'   => $this->l10n->t('Your vote could not be recorded. Please try again.'),
 			'$vote_legend'   => $this->l10n->t('Poll options'),
+			'$own_choice'    => $this->l10n->t('Your choice'),
 			'$vote_token'    => $uid ? $this->formSecurityToken->create(PollVoting::FORM_TOKEN) : '',
 		]);
 	}

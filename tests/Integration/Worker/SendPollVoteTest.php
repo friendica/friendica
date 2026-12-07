@@ -35,6 +35,7 @@ final class SendPollVoteTest extends MockedTestCase
 	// IP host: the HTTP client drops unresolvable host names before the mock handler.
 	private const AUTHOR = 'https://192.0.2.10/users/alice';
 	private const INBOX  = 'https://192.0.2.10/users/alice/inbox';
+	private const OBJECT = 'https://192.0.2.10/objects/7';
 
 	/** @var array<int, array<string, mixed>> */
 	private array $requests = [];
@@ -76,11 +77,55 @@ final class SendPollVoteTest extends MockedTestCase
 
 	/**
 	 * @param int[] $statusCodes Response codes of the remote inbox, in the order of the requests
+	 * @param array|null $question Question that the remote system returns before the votes are sent
 	 */
-	private function respondWith(array $statusCodes): void
+	private function respondWith(array $statusCodes, ?array $question = null): void
 	{
-		$this->httpRequestHandler->setHandler(new MockHandler(array_map(fn (int $code): Response => new Response($code), $statusCodes)));
+		$responses = array_map(fn (int $code): Response => new Response($code), $statusCodes);
+		if ($question !== null) {
+			array_unshift($responses, new Response(200, ['Content-Type' => 'application/activity+json'], json_encode($question)));
+		}
+
+		$this->httpRequestHandler->setHandler(new MockHandler($responses));
 		$this->httpRequestHandler->push(Middleware::history($this->requests));
+	}
+
+	/**
+	 * Give the question an address on the remote system, so it can be fetched
+	 */
+	private function makeFetchable(): void
+	{
+		DBA::update('item-uri', ['uri' => self::OBJECT], ['id' => self::URI_ID]);
+	}
+
+	/**
+	 * @param int[] $replies Counts of the options
+	 */
+	private function remoteQuestion(array $replies, int $voters): array
+	{
+		$options = [];
+		foreach (['Tacos', 'Pizza', 'Sushi'] as $id => $name) {
+			$options[] = ['type' => 'Note', 'name' => $name, 'replies' => ['type' => 'Collection', 'totalItems' => $replies[$id]]];
+		}
+
+		return [
+			'@context'     => ['https://www.w3.org/ns/activitystreams', ['toot' => 'http://joinmastodon.org/ns#', 'votersCount' => 'toot:votersCount']],
+			'id'           => self::OBJECT,
+			'type'         => 'Question',
+			'attributedTo' => self::AUTHOR,
+			'content'      => 'Lunch?',
+			'endTime'      => DateTimeFormat::utc('now + 1 day', DateTimeFormat::ATOM),
+			'votersCount'  => $voters,
+			'anyOf'        => $options,
+		];
+	}
+
+	/**
+	 * @return int[] Counts of the options
+	 */
+	private function storedReplies(): array
+	{
+		return array_map(intval(...), array_column(QuestionOption::getByURIId(self::URI_ID), 'replies'));
 	}
 
 	private function storeVotes(int ...$choices): void
@@ -115,7 +160,8 @@ final class SendPollVoteTest extends MockedTestCase
 	 */
 	private function sentNames(): array
 	{
-		return array_map(fn (array $transaction): mixed => json_decode((string) $transaction['request']->getBody(), true)['object']['name'], $this->requests);
+		$posts = array_filter($this->requests, fn (array $transaction): bool => $transaction['request']->getMethod() === 'POST');
+		return array_values(array_map(fn (array $transaction): mixed => json_decode((string) $transaction['request']->getBody(), true)['object']['name'], $posts));
 	}
 
 	public function testSendsTheChoicesOneAfterAnother(): void
@@ -187,5 +233,65 @@ final class SendPollVoteTest extends MockedTestCase
 		self::assertSame(0, DBA::selectFirst('workerqueue', ['retrial'], ['id' => $id])['retrial']);
 		self::assertTrue(DBA::exists('workerqueue', ['command' => 'SendPollVote', 'parameter' => json_encode([self::UID, self::URI_ID, 1, 2]), 'done' => false]));
 		self::assertSame([0, 1, 2], DI::pollVoteRepository()->getChoices(self::URI_ID, $this->authorId));
+	}
+
+	public function testFetchesTheCountsBeforeTheVotesAreSent(): void
+	{
+		$this->makeFetchable();
+		$this->storeVotes(0, 2);
+		$this->respondWith([202, 202], $this->remoteQuestion([5, 2, 1], 7));
+
+		SendPollVote::execute(self::UID, self::URI_ID, 0, 2);
+
+		self::assertSame('GET', $this->requests[0]['request']->getMethod());
+		self::assertSame(self::OBJECT, (string) $this->requests[0]['request']->getUri());
+		self::assertSame(['Tacos', 'Sushi'], $this->sentNames());
+		self::assertSame([6, 2, 2], $this->storedReplies());
+		self::assertSame(8, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testContinuedVoteDoesNotCountTheVoterAgain(): void
+	{
+		// "Tacos" has been sent by a previous job already
+		$this->makeFetchable();
+		$this->storeVotes(0, 1, 2);
+		$this->respondWith([202, 202], $this->remoteQuestion([5, 2, 1], 7));
+
+		SendPollVote::execute(self::UID, self::URI_ID, 1, 2);
+
+		self::assertSame(['Pizza', 'Sushi'], $this->sentNames());
+		self::assertSame([5, 3, 2], $this->storedReplies());
+		self::assertSame(7, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testVotesAreSentWhenTheQuestionCannotBeFetched(): void
+	{
+		$this->makeFetchable();
+		Question::update(self::URI_ID, ['voters' => 1]);
+		QuestionOption::update(self::URI_ID, 0, ['replies' => 1]);
+		$this->storeVotes(0);
+		$this->respondWith([404, 202]);
+
+		SendPollVote::execute(self::UID, self::URI_ID, 0);
+
+		self::assertSame(['Tacos'], $this->sentNames());
+		self::assertSame([1, 0, 0], $this->storedReplies());
+		self::assertSame(1, (int) Question::getByURIId(self::URI_ID)['voters']);
+	}
+
+	public function testModifiedQuestionIsNotVotedOn(): void
+	{
+		// The remote system changed the options, so the votes are reset
+		$this->makeFetchable();
+		$this->storeVotes(0);
+		$question                     = $this->remoteQuestion([0, 0, 0], 0);
+		$question['anyOf'][0]['name'] = 'Burger';
+		$this->respondWith([202], $question);
+
+		SendPollVote::execute(self::UID, self::URI_ID, 0);
+
+		self::assertSame([], $this->sentNames());
+		self::assertSame([0, 0, 0], $this->storedReplies());
+		self::assertFalse(DI::pollVoteRepository()->hasVoted(self::URI_ID, $this->authorId));
 	}
 }

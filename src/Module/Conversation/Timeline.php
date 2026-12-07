@@ -409,6 +409,10 @@ class Timeline extends BaseModule
 			if (!$cache) {
 				$condition = ["`media-type` & ?", 4];
 			}
+		} elseif ($this->selectedTab == ChannelEntity::POLL) {
+			if (!$cache) {
+				$condition = ["`media-type` & ?", 32];
+			}
 		} elseif ($this->selectedTab == ChannelEntity::LANGUAGE) {
 			if (!$cache) {
 				$condition = ["`language` = ?", User::getLanguageCode($uid)];

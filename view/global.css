@@ -1560,6 +1560,16 @@ summary.wall-item-summary {
 	z-index: 1;
 }
 
+.poll-option-own {
+	font-weight: bold;
+}
+
+.poll-option-own-marker {
+	position: relative;
+	z-index: 1;
+	margin-left: 0.3em;
+}
+
 .poll-vote-button {
 	margin-top: 0.5em;
 }

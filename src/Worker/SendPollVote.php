@@ -13,6 +13,7 @@ use Friendica\Core\Worker;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
+use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Transmitter;
 
 /**
@@ -37,6 +38,16 @@ class SendPollVote
 		$question = Post::selectFirst(['uri', 'author-link'], ['uri-id' => $uri_id]);
 		if (empty($question)) {
 			return;
+		}
+
+		// The counts are fetched before the votes go out, since it isn't known when the remote system counts them.
+		// A job that continues a partially sent vote doesn't count the user as a new voter again.
+		if (Processor::refreshQuestion($question['uri'], $uri_id, $uid)) {
+			$stored  = DI::pollVoteRepository()->getChoices($uri_id, $author_id);
+			$pending = array_values(array_intersect($choices, $stored));
+			if (!empty($pending)) {
+				DI::pollVoting()->addVotesToRemoteCounts($uri_id, $pending, count($pending) === count($stored));
+			}
 		}
 
 		$sent = 0;

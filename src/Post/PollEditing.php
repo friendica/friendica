@@ -11,7 +11,9 @@ namespace Friendica\Post;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
+use Friendica\Database\DBA;
 use Friendica\Database\Definition\DbaDefinition;
+use Friendica\Model\Post;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Post\Exception\InvalidPollException;
@@ -116,10 +118,29 @@ class PollEditing
 	}
 
 	/**
+	 * Remove the poll of a post, its votes and its options
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the post
+	 * @return bool false if the post had no poll
+	 * @throws \Exception
+	 */
+	public function remove(int $uriId): bool
+	{
+		if (!Question::getByURIId($uriId, ['id'])) {
+			return false;
+		}
+
+		$this->pollVotes->deleteByUriId($uriId);
+		QuestionOption::deleteFrom($uriId, 0);
+		Question::delete($uriId);
+		return true;
+	}
+
+	/**
 	 * Store the poll of a remote post
 	 *
 	 * Changed options or a changed choice type reset the votes, the remote system resets them as well.
-	 * When the end time changes, the local voters are notified at the new end time.
+	 * When the end time changes, the local voters are notified after the new end time.
 	 *
 	 * @param int        $uriId    Id of the item-uri table entry of the post
 	 * @param bool       $multiple true if more than one option can be selected
@@ -132,6 +153,11 @@ class PollEditing
 	{
 		$stored = Question::getByURIId($uriId, ['end-time']);
 
+		// An ended poll keeps its end time, "closed: true" without a date would move it on every fetch
+		if (($endTime !== null) && !empty($stored) && ($stored['end-time'] > DBA::NULL_DATETIME) && ($stored['end-time'] <= DateTimeFormat::utcNow()) && ($endTime <= DateTimeFormat::utcNow())) {
+			$endTime = $stored['end-time'];
+		}
+
 		$names = array_column($options, 'name');
 		if ($this->isModified($uriId, $multiple, $names)) {
 			$this->logger->info('Poll has been modified, votes are reset', ['uri-id' => $uriId]);
@@ -139,7 +165,7 @@ class PollEditing
 			QuestionOption::deleteFrom($uriId, count($names));
 		}
 
-		$question = ['multiple' => $multiple];
+		$question = ['multiple' => $multiple, 'last-fetched' => DateTimeFormat::utcNow()];
 
 		// A count of 0 is stored as well, since the remote system resets it when the poll is modified
 		if ($voters !== null) {
@@ -157,7 +183,47 @@ class PollEditing
 		}
 
 		if (!empty($stored) && ($endTime !== null) && ($stored['end-time'] !== $endTime) && $this->pollVotes->hasVotes($uriId)) {
-			$this->scheduler->scheduleClosing($uriId, $endTime);
+			$this->scheduler->scheduleFinalCheck($uriId, $endTime);
+		}
+	}
+
+	/**
+	 * Check if the counts of a running remote poll should be fetched again. Like on Mastodon, a poll is fetched at most once a minute.
+	 * Ended polls are fetched by the final check and the cron job, which retries a failed fetch.
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the post
+	 * @throws \Exception
+	 */
+	public function isOutdated(int $uriId): bool
+	{
+		$question = Question::getByURIId($uriId, ['end-time', 'last-fetched']);
+		if (empty($question) || Post::exists(['uri-id' => $uriId, 'origin' => true])) {
+			return false;
+		}
+
+		$lastFetched = (string) ($question['last-fetched'] ?? DBA::NULL_DATETIME);
+		if ($lastFetched > DateTimeFormat::utc('now - 1 minute')) {
+			return false;
+		}
+
+		$endTime = (string) ($question['end-time'] ?? DBA::NULL_DATETIME);
+		if ($endTime <= DBA::NULL_DATETIME) {
+			return true;
+		}
+
+		return $endTime > DateTimeFormat::utcNow();
+	}
+
+	/**
+	 * Fetch the current counts of a remote poll in the background when they are outdated
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the post
+	 * @throws \Exception
+	 */
+	public function refreshIfOutdated(int $uriId): void
+	{
+		if ($this->isOutdated($uriId)) {
+			$this->scheduler->scheduleRefresh($uriId);
 		}
 	}
 

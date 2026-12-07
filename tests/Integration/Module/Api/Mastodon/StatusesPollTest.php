@@ -79,7 +79,7 @@ final class StatusesPollTest extends ApiTestCase
 		$json = $this->toJson($response);
 		self::assertTrue($json->poll->multiple);
 		self::assertSame(['Tacos', 'Pizza'], array_column($json->poll->options, 'title'));
-		self::assertFalse($json->poll->voted);
+		self::assertTrue($json->poll->voted);
 
 		$post = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => $json->id]);
 		self::assertSame(Item::PT_POLL, (int) $post['post-type']);
@@ -126,14 +126,17 @@ final class StatusesPollTest extends ApiTestCase
 		self::assertSame('3600', $json->params->poll->expires_in);
 	}
 
-	public function testEditWithoutPollKeepsThePoll(): void
+	public function testEditWithoutPollRemovesThePoll(): void
 	{
+		// Mastodon clients send the poll with every edit, like on Mastodon an edit without poll removes it
 		$id = $this->createPoll();
 
 		$response = $this->put($id, ['status' => 'Which one? (typo fixed)']);
 
 		self::assertSame(200, $response->getStatusCode());
-		self::assertSame(['Tacos', 'Pizza'], array_column(Post\QuestionOption::getByURIId($id), 'name'));
+		self::assertSame([], Post\QuestionOption::getByURIId($id));
+		self::assertSame([], Post\Question::getByURIId($id));
+		self::assertNull($this->toJson($response)->poll);
 	}
 
 	public function testEditChangesThePoll(): void

@@ -33,6 +33,7 @@ Auf der Profilseite kannst du die Kanal-Frequenz für jeden Kontakt definieren. 
 * Bilder: Beiträge mit Bildern.
 * Audio: Beiträge mit Audio.
 * Videos: Beiträge mit Videos.
+* Abstimmungen: Beiträge mit Abstimmungen.
 
 ## Vom Benutzer eingestellte Kanäle
 
@@ -100,6 +101,7 @@ Alternativen werden durch "|" dargestellt.
     * media:audio - Dieser Beitrag enthält Audio
     * media:card - Dieser Beitrag enthält eine Linkvorschau-'card'
     * media:post - Dieser Beitrag verweist auf einen anderen Beitrag, was bedeutet, es ist ein zitierter Beitrag
+    * media:poll - Dieser Beitrag enthält eine Abstimmung
 * network | net - Verwende dies um Netzwerke in deinen Kanal einzuschließen oder von ihm auszuschließen.
     * network:apub | network:activitypub - ActivityPub (verwendet von den Systemen im Fediverse)
     * network:dfrn | network:friendica - altes Friendica-Protokoll. Heutzutage nutzt Friendica meist ActivityPub.

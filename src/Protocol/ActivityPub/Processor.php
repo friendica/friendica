@@ -221,6 +221,73 @@ class Processor
 	}
 
 	/**
+	 * Fetch the current poll data of a remote question and store it.
+	 * The cache isn't used, since the counts have to be current.
+	 * A failed attempt on a running poll is stored as well, so an unreachable remote system isn't fetched on every request.
+	 * An ended poll is fetched again by the cron job until the final counts have arrived.
+	 *
+	 * @param string $url   Id of the question
+	 * @param int    $uriId Id of the item-uri table entry of the question
+	 * @param int    $uid   User id that is used to fetch the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestion(string $url, int $uriId, int $uid): bool
+	{
+		$object = JsonLD::compact(HTTPSignature::fetch($url, $uid));
+		if (empty($object) || (JsonLD::fetchElement($object, '@id') !== $url)) {
+			DI::logger()->notice('Question could not be fetched', ['url' => $url, 'uid' => $uid]);
+			self::storeFailedFetch($uriId);
+			return false;
+		}
+
+		$question = Receiver::processQuestion($object);
+		if (empty($question)) {
+			DI::logger()->notice('Fetched object contains no poll', ['url' => $url, 'type' => JsonLD::fetchElement($object, '@type')]);
+			self::storeFailedFetch($uriId);
+			return false;
+		}
+
+		self::storeQuestion(['type' => JsonLD::fetchElement($object, '@type'), 'question' => $question], ['uri-id' => $uriId]);
+		return true;
+	}
+
+	/**
+	 * Store the time of a failed fetch of a running poll. The time isn't stored for an ended poll,
+	 * since a fetch time after the end marks the final counts as fetched.
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	private static function storeFailedFetch(int $uriId): void
+	{
+		$endTime = (string) (Post\Question::getByURIId($uriId, ['end-time'])['end-time'] ?? DBA::NULL_DATETIME);
+		if (($endTime <= DBA::NULL_DATETIME) || ($endTime > DateTimeFormat::utcNow())) {
+			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
+		}
+	}
+
+	/**
+	 * Fetch the current poll data of a remote question with the signature of a user that has got the post,
+	 * since the question might not be public
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestionByUriId(int $uriId): bool
+	{
+		$question = Post::selectFirst(['uri'], ['uri-id' => $uriId, 'deleted' => false]);
+		if (empty($question) || Post::exists(['uri-id' => $uriId, 'origin' => true])) {
+			return false;
+		}
+
+		$user = Post::selectFirst(['uid'], ["`uri-id` = ? AND `uid` != ?", $uriId, 0]);
+
+		return self::refreshQuestion($question['uri'], $uriId, (int) ($user['uid'] ?? 0));
+	}
+
+	/**
 	 * Check if the activity is a vote for a local question.
 	 * Votes are notes without content that reply to the question and contain the name of the selected option.
 	 *
@@ -313,7 +380,13 @@ class Processor
 		}
 
 		self::storeAttachments($activity, $item);
-		self::storeQuestion($activity, $item);
+
+		// Like on Mastodon, the poll is removed when the edited post isn't a question anymore
+		if ($activity['object_type'] === 'as:Question') {
+			self::storeQuestion($activity, $item);
+		} elseif (DI::pollEditing()->remove($item['uri-id'])) {
+			DI::logger()->info('Poll has been removed by an edit', ['uri-id' => $item['uri-id']]);
+		}
 
 		Post\History::add($item['uri-id'], $item);
 		Item::update($item, ['uri' => $activity['id']]);

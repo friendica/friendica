@@ -16,6 +16,7 @@ use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Post\PollEditing;
 use Friendica\Post\Repository\PollVote;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PollEditingTest extends FixtureTestCase
@@ -249,7 +250,7 @@ final class PollEditingTest extends FixtureTestCase
 
 		$jobs = $this->closingJobs($uriId, '2030-01-02 00:00:00');
 		self::assertCount(1, $jobs);
-		self::assertSame('2030-01-02 00:00:00', $jobs[0]['next_try']);
+		self::assertSame('2030-01-02 00:05:00', $jobs[0]['next_try']);
 	}
 
 	public function testReceivedUnchangedEndTimeSchedulesNothing(): void
@@ -271,5 +272,125 @@ final class PollEditingTest extends FixtureTestCase
 		$this->receive($uriId, ['Yes', 'No'], false, 0, null, '2030-01-02 00:00:00');
 
 		self::assertCount(0, $this->closingJobs($uriId, '2030-01-02 00:00:00'));
+	}
+
+	public function testReceivedClosedFlagKeepsTheEndTimeOfAnEndedPoll(): void
+	{
+		$uriId   = $this->createUriId();
+		$endTime = DateTimeFormat::utc('now - 1 hour');
+		$this->receive($uriId, ['Yes', 'No'], false, 0, null, $endTime);
+		$this->votes->insert($uriId, 0, $this->createPublicContact());
+
+		// "closed: true" without a date arrives as the current time
+		$closed = DateTimeFormat::utcNow();
+		$this->receive($uriId, ['Yes', 'No'], false, 1, 1, $closed);
+
+		self::assertSame($endTime, Question::getByURIId($uriId)['end-time']);
+		self::assertCount(0, $this->closingJobs($uriId, $closed));
+	}
+
+	public function testReceivedClosedFlagEndsARunningPoll(): void
+	{
+		$uriId = $this->createUriId();
+		$this->receive($uriId, ['Yes', 'No'], false, 0, null, DateTimeFormat::utc('now + 1 day'));
+		$this->votes->insert($uriId, 0, $this->createPublicContact());
+
+		$closed = DateTimeFormat::utcNow();
+		$this->receive($uriId, ['Yes', 'No'], false, 1, 1, $closed);
+
+		self::assertSame($closed, Question::getByURIId($uriId)['end-time']);
+		self::assertCount(1, $this->closingJobs($uriId, $closed));
+	}
+
+	public function testRemoveDeletesThePollAndItsVotes(): void
+	{
+		$uriId = $this->createUriId();
+		$this->receive($uriId, ['Yes', 'No']);
+		$this->votes->insert($uriId, 0, $this->createPublicContact());
+
+		self::assertTrue($this->editing->remove($uriId));
+
+		self::assertSame([], Question::getByURIId($uriId));
+		self::assertSame([], $this->optionNames($uriId));
+		self::assertFalse($this->votes->hasVotes($uriId));
+	}
+
+	public function testRemoveWithoutPollDoesNothing(): void
+	{
+		self::assertFalse($this->editing->remove($this->createUriId()));
+	}
+
+	public function testReceivedPollStoresTheFetchTime(): void
+	{
+		$uriId = $this->createUriId();
+
+		$this->receive($uriId, ['Yes', 'No']);
+
+		self::assertGreaterThan(DateTimeFormat::utc('now - 1 minute'), Question::getByURIId($uriId)['last-fetched']);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: bool}>
+	 */
+	public static function outdatedProvider(): array
+	{
+		return [
+			'open, never fetched'              => ['now + 1 day', '', true],
+			'open, fetched just now'           => ['now + 1 day', 'now', false],
+			'open, fetched a while ago'        => ['now + 1 day', 'now - 5 minutes', true],
+			'without end, fetched a while ago' => ['', 'now - 5 minutes', true],
+			'ended, fetched before the end'    => ['now - 1 hour', 'now - 2 hours', false],
+			'ended, fetched after the end'     => ['now - 1 hour', 'now - 30 minutes', false],
+		];
+	}
+
+	#[DataProvider('outdatedProvider')]
+	public function testIsOutdated(string $endTime, string $lastFetched, bool $outdated): void
+	{
+		$uriId = $this->createUriId();
+		$this->receive($uriId, ['Yes', 'No']);
+		Question::update($uriId, [
+			'end-time'     => $endTime ? DateTimeFormat::utc($endTime) : DBA::NULL_DATETIME,
+			'last-fetched' => $lastFetched ? DateTimeFormat::utc($lastFetched) : DBA::NULL_DATETIME,
+		]);
+
+		self::assertSame($outdated, $this->editing->isOutdated($uriId));
+	}
+
+	/**
+	 * @return array{next_try: string}[]
+	 */
+	private function refreshJobs(int $uriId): array
+	{
+		return DBA::selectToArray('workerqueue', ['next_try'], ['command' => 'RefreshPoll', 'parameter' => json_encode([$uriId]), 'done' => false]);
+	}
+
+	public function testOutdatedPollIsRefreshedInTheBackground(): void
+	{
+		$uriId = $this->createUriId();
+		$this->receive($uriId, ['Yes', 'No'], false, 0, null, DateTimeFormat::utc('now + 1 day'));
+		Question::update($uriId, ['last-fetched' => DateTimeFormat::utc('now - 5 minutes')]);
+
+		$this->editing->refreshIfOutdated($uriId);
+
+		self::assertCount(1, $this->refreshJobs($uriId));
+	}
+
+	public function testCurrentPollIsNotRefreshed(): void
+	{
+		$uriId = $this->createUriId();
+		$this->receive($uriId, ['Yes', 'No'], false, 0, null, DateTimeFormat::utc('now + 1 day'));
+
+		$this->editing->refreshIfOutdated($uriId);
+
+		self::assertCount(0, $this->refreshJobs($uriId));
+	}
+
+	public function testLocalPollIsNeverOutdated(): void
+	{
+		// Post 20001 of the fixture is a local post
+		$this->editing->create(20001, $this->editing->validate(['Yes', 'No'], 3600, false, false));
+
+		self::assertFalse($this->editing->isOutdated(20001));
 	}
 }

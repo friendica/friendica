@@ -19,15 +19,16 @@ use Friendica\Model\Profile as ProfileModel;
 use Friendica\Module\BaseProfile;
 use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Repository\PollVote;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
 /**
- * Shows a filtered list of the posts of a profile (media, original posts, reshares, quotes, comments, activities)
+ * Shows a filtered list of the posts of a profile (media, original posts, reshares, quotes, comments, activities, votes)
  */
 class Posts extends BaseProfile
 {
-	public function __construct(private Page $page, private readonly AppHelper $appHelper, private readonly IHandleUserSessions $session, private readonly IManageConfigValues $config, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	public function __construct(private Page $page, private readonly AppHelper $appHelper, private readonly IHandleUserSessions $session, private readonly IManageConfigValues $config, private readonly PollVote $pollVotes, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
@@ -63,12 +64,18 @@ class Posts extends BaseProfile
 
 		$o = $raw ? '' : self::getTabsHTML($filter, $is_owner, $profile['nickname'], $profile['hide-friends']);
 
+		// Others don't see on which polls a user voted
+		if ($filter === 'votes' && !$is_owner) {
+			throw new HTTPException\ForbiddenException($this->t('Access denied.'));
+		}
+
 		return $o . match ($filter) {
 			'activities' => Contact::getActivitiesFromId($cid, $uid, $request),
 			'media'      => Contact::getPostsFromId($cid, $uid, true, $request),
 			'original'   => Contact::getThreadsFromId($cid, $uid, 0, 0, $request, true),
 			'quotes'     => Contact::getQuotesFromId($cid, $uid, $request),
 			'reshares'   => Contact::getResharesFromId($cid, $uid, $request),
+			'votes'      => Contact::getVotesFromId($cid, $uid, $this->pollVotes, $request),
 			default      => Contact::getPostsFromId($cid, $uid, false, $request),
 		};
 	}

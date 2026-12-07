@@ -33,6 +33,7 @@ On the contact page you can define the channel frequency for every contact. The 
 * Images: Posts with images.
 * Audio: Posts with audio.
 * Videos: Posts with videos.
+* Polls: Posts with polls.
 
 ## User defined Channels
 
@@ -100,6 +101,7 @@ Alternatives are presented with "|".
     * media:audio - The post contains audio
     * media:card - The post contains a link preview card
     * media:post - The post links another post, means it is a quoted post
+    * media:poll - The post contains a poll
 * network | net - Use this to include or exclude some networks from your channel.
     * network:apub | network:activitypub - ActivityPub (Used by the systems in the Fediverse)
     * network:dfrn | network:friendica - Legacy Friendica protocol. Nowayday Friendica mostly uses ActivityPub.

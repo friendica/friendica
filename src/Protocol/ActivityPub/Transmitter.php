@@ -94,6 +94,43 @@ class Transmitter
 	}
 
 	/**
+	 * Add the inboxes of the remote voters of a local poll, so they get the current counts
+	 * even when they don't follow the author. Voters that aren't allowed to see the poll anymore are skipped.
+	 *
+	 * @param array $item    Post with the fields uri-id, uid, origin, private, gravity and post-type
+	 * @param array $inboxes Inboxes with the contact ids that are delivered to
+	 * @return array Inboxes with the contact ids
+	 * @throws \Exception
+	 */
+	public static function addPollVoterInboxes(array $item, array $inboxes = []): array
+	{
+		if (empty($item['origin']) || ($item['gravity'] != Item::GRAVITY_PARENT) || (($item['post-type'] ?? 0) != Item::PT_POLL)) {
+			return $inboxes;
+		}
+
+		foreach (DI::pollVoting()->getAllowedVoterIds($item['uri-id']) as $voterId) {
+			$voter = Contact::getById($voterId, ['url']);
+			if (empty($voter['url']) || Contact::isLocal($voter['url']) || Network::isUriBlocked(new Uri($voter['url']))) {
+				continue;
+			}
+
+			// Voters on non public polls aren't necessarily addressed, so they get it in their own inbox
+			$profile = APContact::getByURL($voter['url'], false);
+			$target  = (($item['private'] ?? Item::PRIVATE) == Item::PUBLIC ? ($profile['sharedinbox'] ?? '') : '') ?: ($profile['inbox'] ?? '');
+			if (empty($target) || self::archivedInbox($target)) {
+				continue;
+			}
+
+			$contact = Contact::getByURLForUser($voter['url'], $item['uid'], false, ['id']);
+			if (!in_array($contact['id'] ?? 0, $inboxes[$target] ?? [])) {
+				$inboxes[$target][] = $contact['id'] ?? 0;
+			}
+		}
+
+		return $inboxes;
+	}
+
+	/**
 	 * Subscribe to a relay and updates contact on success
 	 *
 	 * @param string $url Subscribe actor url
@@ -1820,7 +1857,7 @@ class Transmitter
 
 		$data = [
 			($question['multiple'] ? 'anyOf' : 'oneOf') => $options,
-			'votersCount'                               => $hidden ? 0 : (int) $question['voters'],
+			'votersCount'                               => (int) $question['voters'],
 		];
 
 		if ($question['end-time'] > DBA::NULL_DATETIME) {
