@@ -11,6 +11,7 @@ namespace Friendica\Test\Integration\Protocol\ActivityPub;
 
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
 use Friendica\Factory\Api\Mastodon\Notification as MstdnNotificationFactory;
@@ -341,9 +342,8 @@ class ProcessorVoteTest extends FixtureTestCase
 		self::assertCount(0, $this->queued('UpdatePoll', [self::URI_ID]));
 	}
 
-	public function testRemoteVotersGetTheUpdate(): void
+	private function createVoter(): string
 	{
-		$this->createQuestion();
 		$voter = $this->createContact();
 		DBA::insert('apcontact', [
 			'url'     => $voter,
@@ -353,12 +353,82 @@ class ProcessorVoteTest extends FixtureTestCase
 			'pubkey'  => 'key',
 			'updated' => DateTimeFormat::utcNow(),
 		]);
+		return $voter;
+	}
+
+	/**
+	 * Restrict the poll to the given public contacts
+	 */
+	private function restrictQuestion(array $contactIds): void
+	{
+		$allow = implode('', array_map(fn (int $cid): string => '<' . $cid . '>', $contactIds));
+		$psid  = DI::permissionSet()->selectOrCreate(DI::permissionSetFactory()->createFromString(self::UID, $allow))->id;
+		DBA::update('post-user', ['private' => Item::PRIVATE, 'psid' => $psid], ['uri-id' => self::URI_ID, 'uid' => self::UID]);
+	}
+
+	private function voterInboxes(): array
+	{
+		return Transmitter::addPollVoterInboxes(Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]));
+	}
+
+	public function testRemoteVotersGetTheUpdate(): void
+	{
+		$this->createQuestion();
+		$voter = $this->createVoter();
 		Processor::storeVote($this->vote($voter, 'Pizza'));
 
-		$item    = Post::selectFirst(Item::DELIVER_FIELDLIST, ['uri-id' => self::URI_ID, 'origin' => true]);
-		$inboxes = Transmitter::addPollVoterInboxes($item);
+		self::assertArrayHasKey($voter . '/inbox', $this->voterInboxes());
+	}
 
-		self::assertArrayHasKey($voter . '/inbox', $inboxes);
+	public function testBlockedVotersDontGetTheUpdate(): void
+	{
+		$this->createQuestion();
+		$voter = $this->createVoter();
+		Processor::storeVote($this->vote($voter, 'Pizza'));
+
+		Contact\User::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
+
+		self::assertArrayNotHasKey($voter . '/inbox', $this->voterInboxes());
+	}
+
+	public function testVotersRemovedFromTheAudienceDontGetTheUpdate(): void
+	{
+		$this->createQuestion();
+		$voter  = $this->createVoter();
+		$other  = $this->createVoter();
+		$voters = [Contact::getIdForURL($voter, 0, false), Contact::getIdForURL($other, 0, false)];
+		$this->restrictQuestion($voters);
+		Processor::storeVote($this->vote($voter, 'Pizza'));
+		Processor::storeVote($this->vote($other, 'Sushi'));
+
+		$this->restrictQuestion([$voters[1]]);
+
+		$inboxes = $this->voterInboxes();
+		self::assertArrayNotHasKey($voter . '/inbox', $inboxes);
+		self::assertArrayHasKey($other . '/inbox', $inboxes);
+	}
+
+	public function testVoteOfContactOutsideTheAudienceIsIgnored(): void
+	{
+		$this->createQuestion();
+		$addressed = $this->createContact();
+		$this->restrictQuestion([Contact::getIdForURL($addressed, 0, false)]);
+
+		Processor::storeVote($this->vote($this->createContact(), 'Pizza'));
+		Processor::storeVote($this->vote($addressed, 'Sushi'));
+
+		self::assertSame([0, 0, 1], $this->replies());
+	}
+
+	public function testVoteOfContactBlockedByTheAuthorIsIgnored(): void
+	{
+		$this->createQuestion();
+		$voter = $this->createContact();
+		Contact\User::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
+
+		Processor::storeVote($this->vote($voter, 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
 	}
 
 	public function testCommentsAreNotSentToTheVoters(): void

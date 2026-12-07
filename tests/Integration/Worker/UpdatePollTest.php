@@ -74,7 +74,7 @@ final class UpdatePollTest extends MockedTestCase
 	/**
 	 * @param int[] $replies Counts of the options
 	 */
-	private function remoteQuestion(array $replies, int $voters, string $endTime): Response
+	private function remoteQuestion(array $replies, int $voters, string $endTime, bool $closedFlagOnly = false): Response
 	{
 		$options = [];
 		foreach (['Tacos', 'Pizza'] as $id => $name) {
@@ -92,7 +92,11 @@ final class UpdatePollTest extends MockedTestCase
 			'oneOf'        => $options,
 		];
 
-		if ($endTime <= DateTimeFormat::utcNow()) {
+		if ($closedFlagOnly) {
+			// Some systems only set "closed" to "true" and don't send the end time
+			unset($question['endTime']);
+			$question['closed'] = true;
+		} elseif ($endTime <= DateTimeFormat::utcNow()) {
 			$question['closed'] = $question['endTime'];
 		}
 
@@ -125,6 +129,26 @@ final class UpdatePollTest extends MockedTestCase
 
 		self::assertSame([1, 0], array_map(intval(...), array_column(QuestionOption::getByURIId(self::URI_ID), 'replies')));
 		self::assertSame(1, $this->pollNotifications());
+	}
+
+	public function testFinalCheckOfAPollWithClosedFlagNotifiesOnce(): void
+	{
+		$this->respondWith($this->remoteQuestion([4, 3], 7, $this->endTime, true));
+
+		UpdatePoll::execute(self::URI_ID, $this->endTime);
+
+		self::assertSame($this->endTime, Question::getByURIId(self::URI_ID)['end-time']);
+		self::assertSame(0, DBA::count('workerqueue', ['command' => 'UpdatePoll', 'done' => false]));
+		self::assertSame(1, $this->pollNotifications());
+	}
+
+	public function testFailedFetchStoresTheFetchTime(): void
+	{
+		$this->respondWith(new Response(404));
+
+		UpdatePoll::execute(self::URI_ID, $this->endTime);
+
+		self::assertGreaterThan(DateTimeFormat::utc('now - 1 minute'), Question::getByURIId(self::URI_ID)['last-fetched']);
 	}
 
 	public function testExtendedPollIsNotClosed(): void

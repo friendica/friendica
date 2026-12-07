@@ -153,6 +153,11 @@ class PollEditing
 	{
 		$stored = Question::getByURIId($uriId, ['end-time']);
 
+		// An ended poll keeps its end time, "closed: true" without a date would move it on every fetch
+		if (($endTime !== null) && !empty($stored) && ($stored['end-time'] > DBA::NULL_DATETIME) && ($stored['end-time'] <= DateTimeFormat::utcNow()) && ($endTime <= DateTimeFormat::utcNow())) {
+			$endTime = $stored['end-time'];
+		}
+
 		$names = array_column($options, 'name');
 		if ($this->isModified($uriId, $multiple, $names)) {
 			$this->logger->info('Poll has been modified, votes are reset', ['uri-id' => $uriId]);
@@ -211,6 +216,19 @@ class PollEditing
 		}
 
 		return ($lastFetched < $endTime) && ($endTime > DateTimeFormat::utc('now - 1 day'));
+	}
+
+	/**
+	 * Fetch the current counts of a remote poll in the background when they are outdated
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the post
+	 * @throws \Exception
+	 */
+	public function refreshIfOutdated(int $uriId): void
+	{
+		if ($this->isOutdated($uriId)) {
+			$this->scheduler->scheduleRefresh($uriId);
+		}
 	}
 
 	/**

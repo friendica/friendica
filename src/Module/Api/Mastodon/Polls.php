@@ -18,7 +18,6 @@ use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException;
 use Friendica\Post\PollEditing;
-use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
@@ -61,18 +60,17 @@ class Polls extends BaseApi
 	}
 
 	/**
-	 * Like Mastodon, the current counts of a remote poll are fetched when a user requests it
+	 * Like Mastodon, the current counts of a remote poll are fetched in the background when a user requests it
 	 */
 	private function refreshRemotePoll(int $id, int $uid): void
 	{
 		$question = Post\Question::getById($id, ['uri-id']);
-		if (empty($uid) || empty($question) || !$this->pollEditing->isOutdated($question['uri-id'])) {
+		if (empty($uid) || empty($question)) {
 			return;
 		}
 
-		$post = Post::selectFirstForUser($uid, ['uri'], ['uri-id' => $question['uri-id'], 'uid' => [0, $uid]]);
-		if (!empty($post)) {
-			Processor::refreshQuestion($post['uri'], $question['uri-id'], $uid);
+		if (Post::exists(['uri-id' => $question['uri-id'], 'uid' => [0, $uid]])) {
+			$this->pollEditing->refreshIfOutdated($question['uri-id']);
 		}
 	}
 }

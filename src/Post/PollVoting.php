@@ -29,6 +29,9 @@ class PollVoting
 	/** Type of the form security token of the vote form in the web view */
 	public const FORM_TOKEN = 'item_vote';
 
+	/** Fields of a post that are needed to check its audience */
+	private const AUDIENCE_FIELDS = ['uid', 'private', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid'];
+
 	public function __construct(
 		private readonly PollVote $pollVotes,
 		private readonly PollScheduler $scheduler,
@@ -101,7 +104,8 @@ class PollVoting
 	/**
 	 * Store a vote that a contact sent for a local poll
 	 *
-	 * Votes of blocked contacts, votes on ended polls, unknown options and repeated votes on single choice polls are ignored.
+	 * Votes of blocked contacts or contacts that aren't allowed to see the poll, votes on ended polls, unknown options
+	 * and repeated votes on single choice polls are ignored.
 	 *
 	 * @param int    $uriId    Id of the item-uri table entry of the question
 	 * @param int    $authorId Public contact id (uid=0) of the voter
@@ -116,8 +120,8 @@ class PollVoting
 			return false;
 		}
 
-		$post = Post::selectFirst(['uid'], ['uri-id' => $uriId, 'origin' => true]);
-		if (empty($post) || Contact::isBlocked($authorId) || Contact\User::isBlocked($authorId, $post['uid'])) {
+		$post = Post::selectFirst(self::AUDIENCE_FIELDS, ['uri-id' => $uriId, 'origin' => true]);
+		if (empty($post) || !$this->isAllowedToSee($post, $this->getAudience($post), $authorId)) {
 			return false;
 		}
 
@@ -137,6 +141,64 @@ class PollVoting
 		$this->updateCounts($uriId);
 		$this->distributeCounts($uriId);
 		return true;
+	}
+
+	/**
+	 * Fetch the remote and local voters of a local poll that are still allowed to see it.
+	 * Voters that have been blocked or removed from the audience in the meantime aren't returned.
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return int[] Public contact ids (uid=0) of the voters
+	 * @throws \Exception
+	 */
+	public function getAllowedVoterIds(int $uriId): array
+	{
+		$post = Post::selectFirst(self::AUDIENCE_FIELDS, ['uri-id' => $uriId, 'origin' => true]);
+		if (empty($post)) {
+			return [];
+		}
+
+		$audience = $this->getAudience($post);
+		return array_values(array_filter($this->pollVotes->getVoterIds($uriId), fn (int $voterId): bool => $this->isAllowedToSee($post, $audience, $voterId)));
+	}
+
+	/**
+	 * Fetch the contacts a private post is addressed to
+	 *
+	 * @param array $post Post with the fields of AUDIENCE_FIELDS
+	 * @return int[]|null Contact ids of the audience, null for a post that isn't private
+	 * @throws \Exception
+	 */
+	private function getAudience(array $post): ?array
+	{
+		if ((int) $post['private'] !== Item::PRIVATE) {
+			return null;
+		}
+
+		return array_map(intval(...), Item::enumeratePermissions($post));
+	}
+
+	/**
+	 * Check if a contact is allowed to see a local post: it mustn't be blocked, and a private post has to be addressed to it
+	 *
+	 * @param array      $post      Post with the fields of AUDIENCE_FIELDS
+	 * @param int[]|null $audience  Contact ids of the audience of a private post, null for a post that isn't private
+	 * @param int        $contactId Public contact id (uid=0)
+	 * @throws \Exception
+	 */
+	private function isAllowedToSee(array $post, ?array $audience, int $contactId): bool
+	{
+		if (Contact::isBlocked($contactId) || Contact\User::isBlocked($contactId, (int) $post['uid'])) {
+			return false;
+		}
+
+		if ($audience === null) {
+			return true;
+		}
+
+		// The permissions can contain the public contact as well as the user contact
+		$ids = array_filter([$contactId, (int) (Contact::getPublicAndUserContactID($contactId, (int) $post['uid'])['user'] ?? 0)]);
+		return !empty(array_intersect($ids, $audience));
 	}
 
 	/**

@@ -223,6 +223,7 @@ class Processor
 	/**
 	 * Fetch the current poll data of a remote question and store it.
 	 * The cache isn't used, since the counts have to be current.
+	 * A failed attempt is stored as well, so an unreachable remote system isn't fetched on every request.
 	 *
 	 * @param string $url   Id of the question
 	 * @param int    $uriId Id of the item-uri table entry of the question
@@ -235,12 +236,14 @@ class Processor
 		$object = JsonLD::compact(HTTPSignature::fetch($url, $uid));
 		if (empty($object) || (JsonLD::fetchElement($object, '@id') !== $url)) {
 			DI::logger()->notice('Question could not be fetched', ['url' => $url, 'uid' => $uid]);
+			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
 			return false;
 		}
 
 		$question = Receiver::processQuestion($object);
 		if (empty($question)) {
 			DI::logger()->notice('Fetched object contains no poll', ['url' => $url, 'type' => JsonLD::fetchElement($object, '@type')]);
+			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
 			return false;
 		}
 

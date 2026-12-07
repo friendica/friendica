@@ -30,6 +30,17 @@ class PollScheduler
 	}
 
 	/**
+	 * Fetch the current counts of a remote poll
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	public function scheduleRefresh(int $uriId): void
+	{
+		Worker::add(Worker::PRIORITY_HIGH, 'RefreshPoll', $uriId);
+	}
+
+	/**
 	 * Deliver the votes of a local user on a remote poll to its author
 	 *
 	 * @param int   $uid     Id of the voting user

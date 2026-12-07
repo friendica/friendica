@@ -95,7 +95,7 @@ class Transmitter
 
 	/**
 	 * Add the inboxes of the remote voters of a local poll, so they get the current counts
-	 * even when they don't follow the author
+	 * even when they don't follow the author. Voters that aren't allowed to see the poll anymore are skipped.
 	 *
 	 * @param array $item    Post with the fields uri-id, uid, origin, private, gravity and post-type
 	 * @param array $inboxes Inboxes with the contact ids that are delivered to
@@ -108,7 +108,7 @@ class Transmitter
 			return $inboxes;
 		}
 
-		foreach (DI::pollVoteRepository()->getVoterIds($item['uri-id']) as $voterId) {
+		foreach (DI::pollVoting()->getAllowedVoterIds($item['uri-id']) as $voterId) {
 			$voter = Contact::getById($voterId, ['url']);
 			if (empty($voter['url']) || Contact::isLocal($voter['url']) || Network::isUriBlocked(new Uri($voter['url']))) {
 				continue;
