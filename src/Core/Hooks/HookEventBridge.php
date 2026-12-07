@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Core\Hooks;
 
 use Friendica\Core\Hook;
+use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use Friendica\Core\Storage\Capability\ICanReadFromStorage;
 use Friendica\Event\AccountAuthenticateEvent;
 use Friendica\Event\AccountRegisterEvent;
 use Friendica\Event\AccountRegisterFormEvent;
@@ -507,7 +509,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setEnabled((bool) $hook_data['enabled']);
+		$event->setEnabled(isset($hook_data['enabled']) ? (bool) $hook_data['enabled'] : $event->isEnabled());
 	}
 
 	/**
@@ -962,7 +964,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setAppMenuArray((array) $hook_data['app_menu']);
+		$event->setAppMenuArray(static::arrayOrKeep($hook_data['app_menu'] ?? null, $event->getAppMenuArray()));
 	}
 
 	/**
@@ -1127,10 +1129,10 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setTotal((int) $hook_data['tot']);
-		$event->setStart((int) $hook_data['start']);
-		$event->setCount((int) $hook_data['count']);
-		$event->setItems((array) $hook_data['items']);
+		$event->setTotal(is_numeric($hook_data['tot'] ?? null) ? (int) $hook_data['tot'] : $event->getTotal());
+		$event->setStart(is_numeric($hook_data['start'] ?? null) ? (int) $hook_data['start'] : $event->getStart());
+		$event->setCount(is_numeric($hook_data['count'] ?? null) ? (int) $hook_data['count'] : $event->getCount());
+		$event->setItems(static::arrayOrKeep($hook_data['items'] ?? null, $event->getItems()));
 	}
 
 	/**
@@ -1191,7 +1193,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setTabsArray((array) $hook_data['tabs']);
+		$event->setTabsArray(static::arrayOrKeep($hook_data['tabs'] ?? null, $event->getTabsArray()));
 	}
 
 	/**
@@ -1208,9 +1210,9 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setBanner((string) ($hook_data['banner'] ?? ''));
-		$event->setNavArray((array) ($hook_data['nav'] ?? []));
-		$event->setSitelocation((string) ($hook_data['sitelocation'] ?? ''));
+		$event->setBanner(static::stringOrKeep($hook_data['banner'] ?? null, $event->getBanner()));
+		$event->setNavArray(static::arrayOrKeep($hook_data['nav'] ?? null, $event->getNavArray()));
+		$event->setSitelocation(static::stringOrKeep($hook_data['sitelocation'] ?? null, $event->getSitelocation()));
 		$event->setUserinfoArray(is_array($hook_data['userinfo'] ?? null) ? $hook_data['userinfo'] : null);
 	}
 
@@ -1371,7 +1373,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		if (isset($hook_data['storage_config'])) {
+		if (($hook_data['storage_config'] ?? null) instanceof ICanConfigureStorage) {
 			$event->setConfig($hook_data['storage_config']);
 		}
 	}
@@ -1388,7 +1390,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		if (isset($hook_data['storage'])) {
+		if (($hook_data['storage'] ?? null) instanceof ICanReadFromStorage) {
 			$event->setStorage($hook_data['storage']);
 		}
 	}

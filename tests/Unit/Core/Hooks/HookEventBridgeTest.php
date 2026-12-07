@@ -1232,9 +1232,7 @@ class HookEventBridgeTest extends TestCase
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data): array {
-			return [];
-		});
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
 
 		HookEventBridge::onStorageConfigEvent($event);
 
@@ -1272,9 +1270,7 @@ class HookEventBridgeTest extends TestCase
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data): array {
-			return [];
-		});
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
 
 		HookEventBridge::onStorageInstanceEvent($event);
 
@@ -1953,9 +1949,7 @@ class HookEventBridgeTest extends TestCase
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data): array {
-			return [];
-		});
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
 
 		HookEventBridge::onNavInfoEvent($event);
 
@@ -2196,6 +2190,15 @@ class HookEventBridgeTest extends TestCase
 			'profile_sidebar'             => [fn (): ProfileSidebarEvent => new ProfileSidebarEvent([], 'entry'), 'onProfileSidebarEvent', 'entry', 'getEntry', 'entry', 'new'],
 			'profile_tabs'                => [fn (): ProfileTabsEvent => new ProfileTabsEvent(true, 'nick', 'profile', [['a' => 1]]), 'onProfileTabsEvent', 'tabs', 'getTabsArray', [['a' => 1]], [['b' => 2]]],
 			'contact_photo_menu'          => [fn (): ContactPhotoMenuEvent => new ContactPhotoMenuEvent([], ['a' => ['b']]), 'onContactPhotoMenuEvent', 'menu', 'getMenu', ['a' => ['b']], ['c' => ['d']]],
+			'app_menu'                    => [fn (): AppMenuEvent => new AppMenuEvent(['a']), 'onAppMenuEvent', 'app_menu', 'getAppMenuArray', ['a'], ['b']],
+			'moderation_users_tabs'       => [fn (): ModerationUsersTabsEvent => new ModerationUsersTabsEvent([['a' => 1]], 'tab'), 'onModerationUsersTabsEvent', 'tabs', 'getTabsArray', [['a' => 1]], [['b' => 2]]],
+			'acl_lookup_end tot'          => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'tot', 'getTotal', 1, 5],
+			'acl_lookup_end start'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'start', 'getStart', 2, 5],
+			'acl_lookup_end count'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'count', 'getCount', 3, 5],
+			'acl_lookup_end items'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'items', 'getItems', ['a'], ['b']],
+			'nav_info banner'             => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'banner', 'getBanner', 'banner', 'new'],
+			'nav_info nav'                => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'nav', 'getNavArray', ['a'], ['b']],
+			'nav_info sitelocation'       => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'sitelocation', 'getSitelocation', 'location', 'new'],
 		];
 
 		$data = [];
@@ -2458,5 +2461,39 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::$handler($event);
 
 		$this->assertSame($expected, $event->$getter());
+	}
+
+	public function testStorageHandlersOnlyAcceptStorageObjectsFromTheHook(): void
+	{
+		$config  = $this->createStub(ICanConfigureStorage::class);
+		$storage = $this->createStub(ICanReadFromStorage::class);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		foreach ([false, 'storage', ['a']] as $wrong) {
+			$configEvent  = new StorageConfigEvent('backend', $config);
+			$storageEvent = new StorageInstanceEvent('backend', $storage);
+
+			$reflectionProperty->setValue(null, fn (string $name, array $data): array => ['storage_config' => $wrong, 'storage' => $wrong]);
+
+			HookEventBridge::onStorageConfigEvent($configEvent);
+			HookEventBridge::onStorageInstanceEvent($storageEvent);
+
+			$this->assertSame($config, $configEvent->getConfig());
+			$this->assertSame($storage, $storageEvent->getStorage());
+		}
+
+		$newConfig    = $this->createStub(ICanConfigureStorage::class);
+		$newStorage   = $this->createStub(ICanReadFromStorage::class);
+		$configEvent  = new StorageConfigEvent('backend', $config);
+		$storageEvent = new StorageInstanceEvent('backend', $storage);
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => ['storage_config' => $newConfig, 'storage' => $newStorage]);
+
+		HookEventBridge::onStorageConfigEvent($configEvent);
+		HookEventBridge::onStorageInstanceEvent($storageEvent);
+
+		$this->assertSame($newConfig, $configEvent->getConfig());
+		$this->assertSame($newStorage, $storageEvent->getStorage());
 	}
 }
