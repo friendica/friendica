@@ -13,6 +13,7 @@ use Friendica\Core\Cache\Type\APCuCache;
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Core\Renderer;
 use Friendica\Core\Update;
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Database\DBStructure;
 use Friendica\DI;
@@ -38,6 +39,10 @@ class Summary extends BaseAdmin
 		$templateEngine->testInstall($errors);
 		foreach ($errors as $error) {
 			$warningtext[] = DI::l10n()->t('Template engine (%s) error: %s', $templateEngine::$name, $error);
+		}
+
+		if (DBA::getDriver() === Database::MYSQLI) {
+			$warningtext[] = DI::l10n()->t('Your database connection uses MySQLi. This is deprecated and will be removed in a future release. Please install the PDO MySQL extension and remove the "database.disable_pdo" setting.');
 		}
 
 		if (DBA::count('information_schema.tables', ['engine' => 'myisam', 'table_schema' => DBA::databaseName()])) {
