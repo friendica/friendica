@@ -1150,6 +1150,17 @@ class HookEventBridgeTest extends TestCase
 			'prepare_post_filter_content' => [fn (): PreparePostFilterContentEvent => new PreparePostFilterContentEvent([], 1, ['a']), 'onPreparePostFilterContentEvent', 'filter_reasons', 'getFilterReasons', ['a'], ['b']],
 			'prepare_post'                => [fn (): PreparePostEvent => new PreparePostEvent([], 'html', false, []), 'onPreparePostEvent', 'html', 'getHtml', 'html', 'new'],
 			'prepare_post_end'            => [fn (): PreparePostEndEvent => new PreparePostEndEvent([], 'html'), 'onPreparePostEndEvent', 'html', 'getHtml', 'html', 'new'],
+			'photo_post_file src'         => [fn (): PhotoUploadEvent => new PhotoUploadEvent('src', 'name', 10, 'image/png'), 'onPhotoUploadEvent', 'src', 'getSrc', 'src', 'new'],
+			'photo_post_file filename'    => [fn (): PhotoUploadEvent => new PhotoUploadEvent('src', 'name', 10, 'image/png'), 'onPhotoUploadEvent', 'filename', 'getFilename', 'name', 'new'],
+			'photo_post_file filesize'    => [fn (): PhotoUploadEvent => new PhotoUploadEvent('src', 'name', 10, 'image/png'), 'onPhotoUploadEvent', 'filesize', 'getFilesize', 10, 20],
+			'photo_post_file type'        => [fn (): PhotoUploadEvent => new PhotoUploadEvent('src', 'name', 10, 'image/png'), 'onPhotoUploadEvent', 'type', 'getType', 'image/png', 'image/gif'],
+			'network_content_tabs'        => [fn (): NetworkContentTabsEvent => new NetworkContentTabsEvent([['a']]), 'onNetworkContentTabsEvent', 'tabs', 'getTabs', [['a']], [['b']]],
+			'parse_link'                  => [fn (): ParseLinkEvent => new ParseLinkEvent('https://friendica.example', 'json', 'text'), 'onParseLinkEvent', 'text', 'getText', 'text', 'new'],
+			'render_location'             => [fn (): RenderLocationEvent => new RenderLocationEvent('location', 'coord', 'html'), 'onRenderLocationEvent', 'html', 'getHtml', 'html', 'new'],
+			'smiley_list texts'           => [fn (): SmileyListEvent => new SmileyListEvent(['a'], ['b']), 'onSmileyListEvent', 'texts', 'getTexts', ['a'], ['c']],
+			'smiley_list icons'           => [fn (): SmileyListEvent => new SmileyListEvent(['a'], ['b']), 'onSmileyListEvent', 'icons', 'getIcons', ['b'], ['c']],
+			'template_vars'               => [fn (): TemplateVarsEvent => new TemplateVarsEvent('template', ['a' => 1]), 'onTemplateVarsEvent', 'vars', 'getVars', ['a' => 1], ['b' => 2]],
+			'ocr_detection'               => [fn (): OcrDetectionEvent => new OcrDetectionEvent('binary data', 'desc'), 'onOcrDetectionEvent', 'description', 'getDescription', 'desc', 'new'],
 		];
 
 		$data = [];

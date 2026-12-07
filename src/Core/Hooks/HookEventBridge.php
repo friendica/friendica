@@ -643,10 +643,10 @@ final class HookEventBridge
 
 		$data = static::callHook($event->getName(), $data);
 
-		$event->setSrc($data['src']);
-		$event->setFilename($data['filename']);
-		$event->setFilesize((int) $data['filesize']);
-		$event->setType($data['type']);
+		$event->setSrc(static::stringOrKeep($data['src'] ?? null, $event->getSrc()));
+		$event->setFilename(static::stringOrKeep($data['filename'] ?? null, $event->getFilename()));
+		$event->setFilesize(is_numeric($data['filesize'] ?? null) ? (int) $data['filesize'] : $event->getFilesize());
+		$event->setType(static::stringOrKeep($data['type'] ?? null, $event->getType()));
 	}
 
 	/**
@@ -879,9 +879,7 @@ final class HookEventBridge
 			'tabs' => $event->getTabs(),
 		]);
 
-		if (isset($data['tabs'])) {
-			$event->setTabs($data['tabs']);
-		}
+		$event->setTabs(static::arrayOrKeep($data['tabs'] ?? null, $event->getTabs()));
 	}
 
 	public static function onParseLinkEvent(ParseLinkEvent $event): void
@@ -892,7 +890,7 @@ final class HookEventBridge
 			'text'   => $event->getText(),
 		]);
 
-		if (isset($data['text'])) {
+		if (is_string($data['text'] ?? null)) {
 			$event->setText($data['text']);
 		}
 	}
@@ -905,9 +903,7 @@ final class HookEventBridge
 			'html'     => $event->getHtml(),
 		]);
 
-		if (isset($data['html'])) {
-			$event->setHtml($data['html']);
-		}
+		$event->setHtml(static::stringOrKeep($data['html'] ?? null, $event->getHtml()));
 	}
 
 	public static function onPageInfoEvent(PageInfoEvent $event): void
@@ -924,13 +920,8 @@ final class HookEventBridge
 			'icons' => $event->getIcons(),
 		]);
 
-		if (isset($data['texts'])) {
-			$event->setTexts($data['texts']);
-		}
-
-		if (isset($data['icons'])) {
-			$event->setIcons($data['icons']);
-		}
+		$event->setTexts(static::arrayOrKeep($data['texts'] ?? null, $event->getTexts()));
+		$event->setIcons(static::arrayOrKeep($data['icons'] ?? null, $event->getIcons()));
 	}
 
 	public static function onTemplateVarsEvent(TemplateVarsEvent $event): void
@@ -940,9 +931,7 @@ final class HookEventBridge
 			'vars'     => $event->getVars(),
 		]);
 
-		if (isset($data['vars'])) {
-			$event->setVars($data['vars']);
-		}
+		$event->setVars(static::arrayOrKeep($data['vars'] ?? null, $event->getVars()));
 	}
 
 	public static function onJotNetworksEvent(JotNetworksEvent $event): void
@@ -962,7 +951,7 @@ final class HookEventBridge
 
 		$data = static::callHook($event->getName(), $hookData);
 
-		if (isset($data['description'])) {
+		if (is_string($data['description'] ?? null)) {
 			$event->setDescription($data['description']);
 		}
 	}
