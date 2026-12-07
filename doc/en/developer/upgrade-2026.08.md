@@ -178,6 +178,94 @@ This section contains backward compatibility breaks, make sure your code is comp
    }
    ```
 
+- Removed `\Friendica\Content\Conversation` and `\Friendica\DI::conversation()`. Use `\Friendica\Content\Conversation\ConversationRenderer` and `\Friendica\Content\Conversation\ConversationDataProvider` instead.
+
+   Both are available via constructor injection or `\Friendica\DI::conversationRenderer()` and `\Friendica\DI::conversationDataProvider()`.
+   The protected property `$conversation` of the modules `Conversation\Channel`, `Conversation\Community`, `Conversation\Network`, `Item\Display` and `Profile\Notes` was removed as well.
+
+- Removed `\Friendica\Object\Thread` and `\Friendica\Object\Post` without replacement. Posts are rendered by `\Friendica\Content\Conversation\ConversationRenderer` now.
+
+- Removed the unused abstract class `\Friendica\BaseModel` without replacement.
+
+- Removed `\Friendica\Core\Config\ValueObject\Cache::toConfigValue()`. Use `\Friendica\Core\PConfig\Util\ValueConversion::toConfigValue()` instead.
+
+- Removed `\Friendica\Factory\Api\Mastodon\Conversation::createFromConvId()`. Use `createFromMailId()` instead.
+
+- Removed `\Friendica\Protocol\ActivityPub\Queue::deleteByWorkerId()` without replacement.
+
+- Removed protected members of modules without replacement: `\Friendica\Module\Security\TwoFactor\Verify::$pConfig`, `\Friendica\Module\Media\Photo\Browser::map_files()`, `\Friendica\Module\Media\Attachment\Browser::map_files()` and `\Friendica\Module\User\Import::IMPORT_DEBUG`.
+
+- New methods in interfaces. Implementations must add them:
+
+   - `\Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses::getBodyStream()`
+   - `\Friendica\Core\Session\Capability\IHandleSessions::regenerateId()`
+   - `\Friendica\Core\Session\Capability\IHandleUserSessions::regenerateId()`
+
+- The methods of `\Friendica\Content\GroupManager` and `\Friendica\Content\Widget\Hovercard::getHTML()` are no longer static.
+
+   Get these classes via constructor injection and call the methods on the instance.
+   The parameters and return values of `GroupManager` have types now.
+
+   *Before*
+   ```php
+   $groups = \Friendica\Content\GroupManager::getList($uid, false);
+   ```
+   *After*
+   ```php
+   public function __construct(
+       private \Friendica\Content\GroupManager $groupManager,
+   ) {}
+
+   $groups = $this->groupManager->getList($uid, false);
+   ```
+
+- The third parameter of `\Friendica\Module\Item\Display::getDisplayData()` is `bool $force` now instead of `int $updateUid`.
+
+- `\Friendica\Module\BaseApi` is abstract now.
+
+- The parameter `$parent` of `\Friendica\Model\Contact::getThreadsFromId()` was renamed to `$parentUriId`. Update calls with named arguments.
+
+- `\Friendica\Core\Worker::add()` has typed parameters now: `$run_parameter` replaces `$args`, and `$command` was added. See the deprecation below.
+
+- The default value of the parameter `$params` of `\Friendica\Content\Post\Repository\PostMedia::_select()` changed.
+
+- The values of these constants changed. Use the constant, not its value:
+
+   - `\Friendica\App::VERSION` (use `\Friendica\App::version()`)
+   - `\Friendica\Core\Logger\Capability\IHaveCallIntrospections::IGNORE_CLASS_LIST`
+   - `\Friendica\Model\Item::DISPLAY_FIELDLIST`
+   - `\Friendica\Network\HTTPClient\Client\HttpClientAccept::IMAGE`
+   - `\Friendica\Protocol\ActivityPub::CONTEXT`
+   - `\Friendica\Protocol\ActivityPub\Receiver::CONTENT_TYPES`
+   - `\Friendica\Util\Images::IMAGETYPES`
+
+- `\Friendica\BaseModule::__construct()` has the new optional parameter `$eventDispatcher`.
+
+   Many modules have their own constructor now instead of inheriting this one, e.g. with new `\Friendica\Content\Conversation\ConversationRenderer` or `\Friendica\Content\Conversation\StatusEditor` parameters.
+   Modules are loaded via DI, don't instantiate them with `new`.
+   Subclasses that call `parent::__construct()` must pass the arguments in the order of the base class.
+
+- New optional parameters on methods that can be overridden.
+
+   Callers need no change, but overriding methods must add the new parameter:
+
+   - `\Friendica\Content\Text\BBCode::setMentions()`: `$private_contacts`
+   - `\Friendica\Model\Circle::update()`: `$public`
+   - `\Friendica\Module\Contact\Follow::process()`: `$introId`
+   - `\Friendica\Security\OpenWebAuth::addVisitorCookieForHandle()`: `$update`
+   - `\Friendica\Util\Temporal::getDateTimeField()`: `$show_tip`
+   - `\Friendica\Util\Writer\ViewDefinitionSqlWriter::createView()`: `$replace`
+   - `\Friendica\Worker\AddContact::execute()` and `add()`: `$circle`
+
+- Types were added to parameters, return values and properties. Callers must pass matching values, and overriding methods and subclasses must declare compatible types:
+
+   - The log methods of `\Friendica\Core\Logger\Type\AbstractLogger`, `ProfilerLogger` and `WorkerLogger` require `string|\Stringable $message`, as in PSR-3.
+   - The exit methods of `\Friendica\Core\System`, `\Friendica\Module\BaseApi::logAndJsonError()` and the `rawContent()`, `get()` or `post()` methods of 20 modules return `never`.
+   - `\Friendica\App\Page::run()` accepts `\Friendica\Core\Session\Capability\IHandleUserSessions` instead of `\Friendica\Core\Session\Model\UserSession`.
+   - Further types in `\Friendica\App\Router`, `\Friendica\Core\Config\Model\ReadOnlyFileConfig`, `\Friendica\Core\PConfig\Util\ValueConversion`, `\Friendica\Object\Email`, `\Friendica\Security\OAuth1`, `\Friendica\Util\Crypto`, `\Friendica\Util\Temporal`, `\Friendica\Util\XML` and the media browser modules.
+
+   `.roave-backward-compatibility-check.xml` lists every single change.
+
 Optional (Deprecations)
 -----------------------
 

@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2010-2026 the Friendica project
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<!--
+Configuration for roave/backward-compatibility-check.
+This branch has no CI job. Run the check by hand in a clone with the full history,
+with this file in the current directory (needs PHP 8.4 or newer and ext-intl):
+
+  composer global require roave/backward-compatibility-check
+  roave-backward-compatibility-check from=2026.05-1 to=<commit>
+
+Pass from and to as long options (with two dashes, XML comments can't contain them).
+Roave can't detect calendar version tags, so the option from is required.
+Roave installs the dependencies of both revisions. gapple/structured-fields before 2.3.5
+makes it abort with 'Provided path "gapple\Tests\StructuredFields\" ... is not a directory'.
+This branch has 2.3.5. For an older revision that has the package, commit the update of
+composer.lock (composer update gapple/structured-fields) on top of it and use that commit.
+
+Each <ignored-regex> is matched against the reported message,
+e.g. "[BC] REMOVED: Class Friendica\Foo has been deleted".
+
+The baseline has two parts:
+1. Permanent rules for changes the BC promise doesn't cover.
+2. The list of all BC breaks since the current release branch was created.
+   Add one entry per break, with the exact message, and a short comment
+   with the replacement. Describe the break in doc/en/developer/upgrade-<release>.md too.
+   Empty this list when the next release branch is created.
+-->
+<roave-bc-check>
+    <baseline>
+        <!-- 1. Permanent rules -->
+
+        <!--
+        Constructors of classes loaded via DI are not covered by the BC promise.
+        Modules are always loaded via DI. Other classes are, unless they
+        - are abstract: addons call their constructors with parent::__construct(),
+        - live in an Object, Entity, Collection or Event namespace or are exceptions,
+        - are instantiated by addons with "new": Content\Pager and Security\OAuth1.
+        Their constructors stay protected.
+        Roave reports constructor changes in two forms:
+        "... Friendica\Foo#__construct() ..." and "... Method __construct() of class Friendica\Foo".
+        Abstract classes are recognized by name: Abstract*, Base* (but not BaseURL and BasePath),
+        ContactEndpoint, DirectMessagesEndpoint, TemplateEngine and MailBuilder.
+        Add new abstract classes with a constructor to the regexes below.
+        -->
+        <ignored-regex>#Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
+
+        <!-- Default values of properties are not covered by the BC promise. -->
+        <ignored-regex>#^\[BC\] CHANGED: Property [^ ]+ changed default value from #</ignored-regex>
+
+        <!-- Roave can't compile "new" in initializers, it skips these checks. They are no BC breaks. -->
+        <ignored-regex>#^\[BC\] SKIPPED: Unable to compile initializer #</ignored-regex>
+
+        <!-- 2. BC breaks since the 2026.05 release, see doc/en/developer/upgrade-2026.08.md -->
+
+        <!-- Removed after deprecation, see upgrade-2026.08.md. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Logger\\Factory\\SyslogLogger has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Logger\\Factory\\AbstractLoggerTypeFactory has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Logger\\Factory\\Logger has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Logger\\Factory\\StreamLogger has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Logger has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Addon\\Model\\AddonLoader has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Addon\\Capability\\ICanLoadAddons has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Core\\Worker\\Repository\\Process\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Core\\Addon has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Protocol\\Diaspora\\Repository\\DiasporaContact\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\DI\:\:workerLogger\(\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Security\\PermissionSet\\Repository\\PermissionSet\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Contact\\FriendSuggest\\Repository\\FriendSuggest\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Contact\\LocalRelationship\\Repository\\LocalRelationship\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Contact\\Introduction\\Repository\\Introduction\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\BaseRepository\#_selectOne\(\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Navigation\\Notifications\\Repository\\Notify\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Navigation\\Notifications\\Repository\\Notification\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Profile\\ProfileField\\Repository\\ProfileField\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Content\\Conversation\\Repository\\UserDefinedChannel\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Content\\Post\\Repository\\PostMedia\#_selectOne\(\) \(inherited from Friendica\\BaseRepository\) was removed$#</ignored-regex>
+
+        <!-- New methods in interfaces: implementations must add them. -->
+        <ignored-regex>#^\[BC\] ADDED\: Method getBodyStream\(\) was added to interface Friendica\\Network\\HTTPClient\\Capability\\ICanHandleHttpResponses$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Method regenerateId\(\) was added to interface Friendica\\Core\\Session\\Capability\\IHandleSessions$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Method regenerateId\(\) was added to interface Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
+
+        <!-- Get Friendica\Content\GroupManager via constructor injection and call its methods on the instance. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Method getList\(\) of class Friendica\\Content\\GroupManager changed scope from static to instance$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$uid of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to a non\-contravariant int$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$lastitem of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to a non\-contravariant bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$showhidden of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to a non\-contravariant bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$showprivate of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to a non\-contravariant bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to array$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$uid of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to int$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$lastitem of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$showhidden of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$showprivate of Friendica\\Content\\GroupManager\:\:getList\(\) changed from no type to bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Method widget\(\) of class Friendica\\Content\\GroupManager changed scope from static to instance$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Method profileAdvanced\(\) of class Friendica\\Content\\GroupManager changed scope from static to instance$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$uid of Friendica\\Content\\GroupManager\:\:profileAdvanced\(\) changed from no type to a non\-contravariant int$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Content\\GroupManager\:\:profileAdvanced\(\) changed from no type to string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$uid of Friendica\\Content\\GroupManager\:\:profileAdvanced\(\) changed from no type to int$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Method countUnseenItems\(\) of class Friendica\\Content\\GroupManager changed scope from static to instance$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Content\\GroupManager\:\:countUnseenItems\(\) changed from no type to array$#</ignored-regex>
+
+        <!-- Get Friendica\Content\Widget\Hovercard via constructor injection and call getHTML() on the instance. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Method getHTML\(\) of class Friendica\\Content\\Widget\\Hovercard changed scope from static to instance$#</ignored-regex>
+
+        <!-- Use Friendica\Content\Conversation\ConversationRenderer and ConversationDataProvider, e.g. via DI::conversationRenderer(). -->
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\DI\:\:conversation\(\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Conversation\\Channel\#\$conversation was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Conversation\\Network\#\$conversation was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Conversation\\Community\#\$conversation was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Item\\Display\#\$conversation was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Profile\\Notes\#\$conversation was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Content\\Conversation has been deleted$#</ignored-regex>
+
+        <!-- No replacement: posts are rendered by Friendica\Content\Conversation\ConversationRenderer. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Object\\Thread has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Object\\Post has been deleted$#</ignored-regex>
+
+        <!-- No replacement, the class was unused. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\BaseModel has been deleted$#</ignored-regex>
+
+        <!-- Use Friendica\Core\PConfig\Util\ValueConversion::toConfigValue() instead. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Core\\Config\\ValueObject\\Cache\:\:toConfigValue\(\) was removed$#</ignored-regex>
+
+        <!-- Use createFromMailId() instead. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Factory\\Api\\Mastodon\\Conversation\#createFromConvId\(\) was removed$#</ignored-regex>
+
+        <!-- No replacement. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Protocol\\ActivityPub\\Queue\:\:deleteByWorkerId\(\) was removed$#</ignored-regex>
+
+        <!-- Removed protected members of modules, no replacement. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Property Friendica\\Module\\Security\\TwoFactor\\Verify\#\$pConfig was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Module\\Media\\Photo\\Browser\#map_files\(\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Method Friendica\\Module\\Media\\Attachment\\Browser\#map_files\(\) was removed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED\: Constant Friendica\\Module\\User\\Import\:\:IMPORT_DEBUG was removed$#</ignored-regex>
+
+        <!-- Worker::add() has typed parameters $run_parameter and $command now, see upgrade-2026.08.md. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter run_parameter was added to Method add\(\) of class Friendica\\Core\\Worker$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter command was added to Method add\(\) of class Friendica\\Core\\Worker$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\Core\\Worker\:\:add\(\) changed name from args to run_parameter$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\Worker\:\:add\(\) changed from no type to int$#</ignored-regex>
+
+        <!-- Parameter $parent was renamed to $parentUriId: update named arguments. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter parentUriId was added to Method getThreadsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 3 of Friendica\\Model\\Contact\:\:getThreadsFromId\(\) changed name from parent to parentUriId$#</ignored-regex>
+
+        <!-- The third parameter is bool $force now instead of int $updateUid. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Default parameter value for parameter \$updateUid of Friendica\\Module\\Item\\Display\#getDisplayData\(\) changed from 0 to false$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$updateUid of Friendica\\Module\\Item\\Display\#getDisplayData\(\) changed from int to a non\-contravariant bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 2 of Friendica\\Module\\Item\\Display\#getDisplayData\(\) changed name from updateUid to force$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$updateUid of Friendica\\Module\\Item\\Display\#getDisplayData\(\) changed from int to bool$#</ignored-regex>
+
+        <!-- BaseApi is abstract now: extend it instead of instantiating it. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Class Friendica\\Module\\BaseApi became abstract$#</ignored-regex>
+
+        <!-- Default value of $params changed. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Default parameter value for parameter \$params of Friendica\\Content\\Post\\Repository\\PostMedia\#_select\(\) changed from array \(#</ignored-regex>
+
+        <!-- New optional parameters: callers need no change, overriding methods must add the parameter. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter public was added to Method update\(\) of class Friendica\\Model\\Circle$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter update was added to Method addVisitorCookieForHandle\(\) of class Friendica\\Security\\OpenWebAuth$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter replace was added to Method createView\(\) of class Friendica\\Util\\Writer\\ViewDefinitionSqlWriter$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter show_tip was added to Method getDateTimeField\(\) of class Friendica\\Util\\Temporal$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter introId was added to Method process\(\) of class Friendica\\Module\\Contact\\Follow$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter circle was added to Method execute\(\) of class Friendica\\Worker\\AddContact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter circle was added to Method add\(\) of class Friendica\\Worker\\AddContact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter private_contacts was added to Method setMentions\(\) of class Friendica\\Content\\Text\\BBCode$#</ignored-regex>
+
+        <!-- Types were added or widened: overriding methods and subclasses must declare compatible types. -->
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:httpExit\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:jsonExit\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:exit\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:htmlUpdateExit\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#emergency\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#emergency\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#alert\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#alert\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#critical\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#critical\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#error\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#error\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#warning\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#warning\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#notice\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#notice\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#info\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#info\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#debug\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#debug\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#log\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\AbstractLogger\#log\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#emergency\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#emergency\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#alert\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#alert\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#critical\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#critical\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#error\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#error\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#warning\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#warning\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#notice\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#notice\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#info\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#info\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#debug\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#debug\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#log\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\ProfilerLogger\#log\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#emergency\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#emergency\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#alert\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#alert\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#critical\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#critical\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#error\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#error\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#warning\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#warning\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#notice\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#notice\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#info\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#info\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#debug\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#debug\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#log\(\) changed from no type to a non\-contravariant string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$message of Friendica\\Core\\Logger\\Type\\WorkerLogger\#log\(\) changed from no type to string\|Stringable$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\Config\\Model\\ReadOnlyFileConfig\#reload\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\PConfig\\Util\\ValueConversion\:\:toConfigValue\(\) changed from no type to mixed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Security\\OAuth1\\OAuthRequest\#__toString\(\) changed from no type to string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Security\\OAuth1\\OAuthToken\#__toString\(\) changed from no type to string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Security\\OAuth1\\OAuthConsumer\#__toString\(\) changed from no type to string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Util\\Crypto\:\:rsaVerify\(\) changed from no type to bool$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$label of Friendica\\Util\\Temporal\:\:getDateTimeField\(\) changed from no type to a non\-contravariant string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$label of Friendica\\Util\\Temporal\:\:getDateTimeField\(\) changed from no type to string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$xml_element of Friendica\\Util\\XML\:\:elementToArray\(\) changed from no type to mixed$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\ReallySimpleDiscovery\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\BaseApi\#logAndJsonError\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Endorsements\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Announcements\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Proofs\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\CustomEmojis\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Instance\\Rules\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Instance\\ExtendedDescription\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\InstanceV2\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Accounts\\IdentityProofs\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Accounts\\FeaturedTags\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Notifications\\Clear\#post\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Filters\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Api\\Mastodon\\Markers\#get\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Filer\\RemoveTag\#post\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Filer\\SaveTag\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Statistics\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\AccountManagementControlDocument\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\Admin\\PhpInfo\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\WellKnown\\SecurityTxt\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Module\\WellKnown\\NodeInfo\#rawContent\(\) changed from no type to never$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Photo\\Browser\#\$session changed from having no type to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Photo\\Browser\#\$appHelper changed from having no type to Friendica\\AppHelper$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Attachment\\Browser\#\$session changed from having no type to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Attachment\\Browser\#\$appHelper changed from having no type to Friendica\\AppHelper$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$session of Friendica\\App\\Page\#run\(\) changed from Friendica\\Core\\Session\\Model\\UserSession to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\App\\Router\#\$routeCollector changed from having no type to FastRoute\\RouteCollector\|null$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Object\\Email\#__toString\(\) changed from no type to string$#</ignored-regex>
+        <!-- The value of these constants changed, see upgrade-2026.08.md. Use App::version() instead of App::VERSION. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Network\\HTTPClient\\Client\\HttpClientAccept\:\:IMAGE changed from 'image\/webp,image\/png,image\/jpeg,image\/gif,image\/\*;q\=0\.9,\*\/\*;q\=0\.8' to 'image\/avif,image\/webp,image\/png,image\/jpeg,image\/gif,image\/\*;q\=0\.9,\*\/\*;q\=0\.8'$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Core\\Logger\\Capability\\IHaveCallIntrospections\:\:IGNORE_CLASS_LIST changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Model\\Item\:\:DISPLAY_FIELDLIST changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Protocol\\ActivityPub\:\:CONTEXT changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Protocol\\ActivityPub\\Receiver\:\:CONTENT_TYPES changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Util\\Images\:\:IMAGETYPES changed from array \(#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\App\:\:VERSION changed from '2026\.05' to '2026\.08\-rc'$#</ignored-regex>
+
+        <!-- Third party: Smarty was updated. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Smarty\:\:SMARTY_VERSION changed from '4\.5\.6' to '4\.6\.1'$#</ignored-regex>
+
+        <!-- BaseModule::__construct() has the new optional parameter $eventDispatcher.
+             The other entries are reported for modules that inherited this constructor and got their own.
+             Modules are loaded via DI. Subclasses that call parent::__construct() must pass the arguments in the order of the base class. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter request was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conversationRenderer was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter eventDispatcher was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter statusEditor was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseModule\#__construct\(\) increased from 7 to 8$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\App\\Request$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to request$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to server$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseModule\#__construct\(\) increased from 7 to 9$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\ConversationRenderer$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$baseUrl of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\BaseURL to a non\-contravariant Friendica\\Core\\L10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$args of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\Arguments to a non\-contravariant Friendica\\App\\BaseURL$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$logger of Friendica\\BaseModule\#__construct\(\) changed from Psr\\Log\\LoggerInterface to a non\-contravariant Friendica\\App\\Arguments$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$profiler of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Util\\Profiler to a non\-contravariant Psr\\Log\\LoggerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$response of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Module\\Response to a non\-contravariant Friendica\\Util\\Profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\Module\\Response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$parameters of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Psr\\EventDispatcher\\EventDispatcherInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to conversationRenderer$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\BaseModule\#__construct\(\) changed name from baseUrl to l10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 2 of Friendica\\BaseModule\#__construct\(\) changed name from args to baseUrl$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 3 of Friendica\\BaseModule\#__construct\(\) changed name from logger to args$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 4 of Friendica\\BaseModule\#__construct\(\) changed name from profiler to logger$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 5 of Friendica\\BaseModule\#__construct\(\) changed name from response to profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to eventDispatcher$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\StatusEditor$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to statusEditor$#</ignored-regex>
+
+    </baseline>
+</roave-bc-check>
