@@ -30,7 +30,7 @@ final class CronDeliveryTest extends FixtureTestCase
 
 		(new \ReflectionMethod(Cron::class, 'deliverAPPosts'))->invoke(null);
 
-		$queued = implode(array_column(DI::dba()->selectToArray('workerqueue', ['parameter'], ['command' => 'APDelivery']), 'parameter'));
+		$queued = implode('', array_column(DI::dba()->selectToArray('workerqueue', ['parameter'], ['command' => 'APDelivery']), 'parameter'));
 
 		self::assertStringContainsString('personal.example', $queued);
 		self::assertStringNotContainsString('shared.example', $queued);
