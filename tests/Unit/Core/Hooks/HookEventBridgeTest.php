@@ -869,4 +869,54 @@ class HookEventBridgeTest extends TestCase
 
 		HookEventBridge::onModulePostRecipientEvent($event);
 	}
+
+	public static function getHookResultTypeData(): array
+	{
+		$cases = [
+			'display_item'                => [fn () => new DisplayItemEvent([], ['a' => 1]), 'onDisplayItemEvent', 'output', 'getTemplateDataArray', ['a' => 1], ['b' => 2]],
+			'cache_item html'             => [fn () => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-html', 'getRenderedHtml', 'html', 'new'],
+			'cache_item hash'             => [fn () => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-hash', 'getRenderedHash', 'hash', 'new'],
+			'check_item_notification'     => [fn () => new CheckItemNotificationEvent(1, ['a']), 'onCheckItemNotificationEvent', 'profiles', 'getProfilesArray', ['a'], ['b']],
+			'conversation_start'          => [fn () => new ConversationStartEvent([['id' => 1]], 'network', false, false), 'onConversationStartEvent', 'items', 'getItemsArray', [['id' => 1]], [['id' => 2]]],
+			'item_photo_menu'             => [fn () => new ItemPhotoMenuEvent([], ['a' => 'b']), 'onItemPhotoMenuEvent', 'menu', 'getMenuArray', ['a' => 'b'], ['c' => 'd']],
+			'directory_item'              => [fn () => new DirectoryItemEvent([], ['a' => 'b']), 'onDirectoryItemEvent', 'entry', 'getEntryArray', ['a' => 'b'], ['c' => 'd']],
+			'prepare_post_filter_content' => [fn () => new PreparePostFilterContentEvent([], 1, ['a']), 'onPreparePostFilterContentEvent', 'filter_reasons', 'getFilterReasons', ['a'], ['b']],
+			'prepare_post'                => [fn () => new PreparePostEvent([], 'html', false, []), 'onPreparePostEvent', 'html', 'getHtml', 'html', 'new'],
+			'prepare_post_end'            => [fn () => new PreparePostEndEvent([], 'html'), 'onPreparePostEndEvent', 'html', 'getHtml', 'html', 'new'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $key, $getter, $original, $changed]) {
+			$wrong = is_array($original) ? 'a string' : ['an array'];
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $key, $getter, $changed, $changed];
+			$data[$name . ': missing key is kept']   = [$factory, $handler, null, $getter, null, $original];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $key, $getter, false, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $key, $getter, $wrong, $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getHookResultTypeData')]
+	public function testBridgeHandlersIgnoreHookResultsOfTheWrongType(\Closure $factory, string $handler, ?string $key, string $getter, $hookValue, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) use ($key, $hookValue): array {
+			if ($key !== null) {
+				$data[$key] = $hookValue;
+			} else {
+				$data = [];
+			}
+
+			return $data;
+		});
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
 }

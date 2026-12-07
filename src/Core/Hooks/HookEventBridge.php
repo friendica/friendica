@@ -316,7 +316,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setTemplateDataArray($hook_data['output'] ?? []);
+		$event->setTemplateDataArray(static::arrayOrKeep($hook_data['output'] ?? null, $event->getTemplateDataArray()));
 	}
 
 	/**
@@ -332,8 +332,8 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setRenderedHtml($hook_data['rendered-html'] ?? '');
-		$event->setRenderedHash($hook_data['rendered-hash'] ?? '');
+		$event->setRenderedHtml(static::stringOrKeep($hook_data['rendered-html'] ?? null, $event->getRenderedHtml()));
+		$event->setRenderedHash(static::stringOrKeep($hook_data['rendered-hash'] ?? null, $event->getRenderedHash()));
 	}
 
 	/**
@@ -348,7 +348,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setProfilesArray($hook_data['profiles'] ?? []);
+		$event->setProfilesArray(static::arrayOrKeep($hook_data['profiles'] ?? null, $event->getProfilesArray()));
 	}
 
 	/**
@@ -365,7 +365,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setItemsArray($hook_data['items'] ?? []);
+		$event->setItemsArray(static::arrayOrKeep($hook_data['items'] ?? null, $event->getItemsArray()));
 	}
 
 	/**
@@ -409,7 +409,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setMenuArray($hook_data['menu'] ?? []);
+		$event->setMenuArray(static::arrayOrKeep($hook_data['menu'] ?? null, $event->getMenuArray()));
 	}
 
 	/**
@@ -424,7 +424,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setEntryArray($hook_data['entry'] ?? []);
+		$event->setEntryArray(static::arrayOrKeep($hook_data['entry'] ?? null, $event->getEntryArray()));
 	}
 
 	/**
@@ -528,7 +528,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setFilterReasons($hook_data['filter_reasons'] ?? []);
+		$event->setFilterReasons(static::arrayOrKeep($hook_data['filter_reasons'] ?? null, $event->getFilterReasons()));
 	}
 
 	/**
@@ -545,7 +545,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setHtml($hook_data['html'] ?? '');
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 	}
 
 	/**
@@ -560,7 +560,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setHtml($hook_data['html'] ?? '');
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 	}
 
 	/**
@@ -822,6 +822,28 @@ final class HookEventBridge
 		$event->setHtml(
 			static::callHook($event->getModuleName() . '_post_recipient', $event->getHtml()),
 		);
+	}
+
+	/**
+	 * Returns the value from a hook result if it is an array, otherwise the current value.
+	 *
+	 * Addons can return anything via the legacy hooks, but the events are typed.
+	 *
+	 * @param mixed $value
+	 */
+	private static function arrayOrKeep($value, array $current): array
+	{
+		return is_array($value) ? $value : $current;
+	}
+
+	/**
+	 * Returns the value from a hook result if it is a string, otherwise the current value.
+	 *
+	 * @param mixed $value
+	 */
+	private static function stringOrKeep($value, string $current): string
+	{
+		return is_string($value) ? $value : $current;
 	}
 
 	/**
