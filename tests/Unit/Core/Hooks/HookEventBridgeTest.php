@@ -2979,6 +2979,11 @@ class HookEventBridgeTest extends TestCase
 			'nav_info banner'             => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'banner', 'getBanner', 'banner', 'new'],
 			'nav_info nav'                => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'nav', 'getNavArray', ['a'], ['b']],
 			'nav_info sitelocation'       => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'sitelocation', 'getSitelocation', 'location', 'new'],
+			'email_getmessage text'       => [fn (): EmailGetMessageEvent => new EmailGetMessageEvent('text', 'html', []), 'onEmailGetMessageEvent', 'text', 'getText', 'text', 'new'],
+			'email_getmessage html'       => [fn (): EmailGetMessageEvent => new EmailGetMessageEvent('text', 'html', []), 'onEmailGetMessageEvent', 'html', 'getHtml', 'html', 'new'],
+			'generate_map'                => [fn (): GenerateMapEvent => new GenerateMapEvent('1', '2', 1, 'html'), 'onGenerateMapEvent', 'html', 'getHtml', 'html', 'new'],
+			'generate_named_map'          => [fn (): GenerateNamedMapEvent => new GenerateNamedMapEvent('location', 1, 'html'), 'onGenerateNamedMapEvent', 'html', 'getHtml', 'html', 'new'],
+			'other_encapsulate'           => [fn (): OtherEncapsulateEvent => new OtherEncapsulateEvent('data', 'pubkey', 'alg'), 'onOtherEncapsulateEvent', 'result', 'getResult', 'data', 'new'],
 		];
 
 		$data = [];

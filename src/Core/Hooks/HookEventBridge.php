@@ -1316,8 +1316,8 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setText((string) ($hook_data['text'] ?? $event->getText()));
-		$event->setHtml((string) ($hook_data['html'] ?? $event->getHtml()));
+		$event->setText(static::stringOrKeep($hook_data['text'] ?? null, $event->getText()));
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 		$event->setItemArray(is_array($hook_data['item'] ?? null) ? $hook_data['item'] : $event->getItemArray());
 	}
 
@@ -1354,7 +1354,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setHtml((string) ($hook_data['html'] ?? $event->getHtml()));
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 	}
 
 	/**
@@ -1370,7 +1370,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setHtml((string) ($hook_data['html'] ?? $event->getHtml()));
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 	}
 
 	/**
@@ -1404,7 +1404,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setResult((string) ($hook_data['result'] ?? $event->getResult()));
+		$event->setResult(static::stringOrKeep($hook_data['result'] ?? null, $event->getResult()));
 	}
 
 	/**
