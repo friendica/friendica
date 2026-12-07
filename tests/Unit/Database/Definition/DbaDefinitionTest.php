@@ -13,6 +13,7 @@ use Dice\Dice;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\DI;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DbaDefinitionTest extends TestCase
@@ -65,6 +66,63 @@ class DbaDefinitionTest extends TestCase
 		$fields = $this->definition()->truncateFieldsForTable('post-media-exif', ['raw-data' => str_repeat('a', 70000)]);
 
 		self::assertSame(65535, strlen((string) $fields['raw-data']));
+	}
+
+	public function testVarbinaryFieldsAreNotCutInTheMiddleOfAMultiByteCharacter(): void
+	{
+		// "uri" is a varbinary(383), the 383rd byte falls into the middle of a 2 byte character
+		$fields = $this->definition()->truncateFieldsForTable('item-uri', ['uri' => str_repeat('ä', 300)]);
+
+		self::assertSame(str_repeat('ä', 191), $fields['uri']);
+	}
+
+	public function testVarbinaryFieldsWithBinaryDataAreCutAtTheirByteLength(): void
+	{
+		$fields = $this->definition()->truncateFieldsForTable('item-uri', ['uri' => str_repeat("\xff", 400)]);
+
+		self::assertSame(str_repeat("\xff", 383), $fields['uri']);
+	}
+
+	/**
+	 * The database counts code points, so an emoji sequence is more than one character and can be cut apart.
+	 *
+	 * @return array<string, array{emoji: string, codePoints: int, bytes: int}>
+	 */
+	public static function dataEmojiSequences(): array
+	{
+		return [
+			'woman technologist' => ['emoji' => "\u{1F469}\u{200D}\u{1F4BB}", 'codePoints' => 3, 'bytes' => 11],
+			'thumbs up'          => ['emoji' => "\u{1F44D}\u{1F3FD}", 'codePoints' => 2, 'bytes' => 8],
+			'runner'             => ['emoji' => "\u{1F3C3}\u{1F3FB}", 'codePoints' => 2, 'bytes' => 8],
+		];
+	}
+
+	#[DataProvider('dataEmojiSequences')]
+	public function testEmojiSequencesInVarcharFieldsCountAsSeveralCharacters(string $emoji, int $codePoints, int $bytes): void
+	{
+		$definition = $this->definition();
+
+		// "Artist" is a varchar(255)
+		$fitting = str_repeat('a', 255 - $codePoints) . $emoji;
+		self::assertSame($fitting, $definition->truncateFieldsForTable('post-media-exif', ['Artist' => $fitting])['Artist']);
+
+		$tooLong = 'a' . $fitting;
+		self::assertSame(mb_substr($tooLong, 0, 255), $definition->truncateFieldsForTable('post-media-exif', ['Artist' => $tooLong])['Artist']);
+	}
+
+	#[DataProvider('dataEmojiSequences')]
+	public function testEmojiSequencesInVarbinaryFieldsAreOnlyCutBetweenCodePoints(string $emoji, int $codePoints, int $bytes): void
+	{
+		$definition = $this->definition();
+
+		// "uri" is a varbinary(383)
+		$fitting = str_repeat('a', 383 - $bytes) . $emoji;
+		self::assertSame($fitting, $definition->truncateFieldsForTable('item-uri', ['uri' => $fitting])['uri']);
+
+		// The last code point of the sequence doesn't fit anymore, the ones before it are kept
+		$fields = $definition->truncateFieldsForTable('item-uri', ['uri' => 'a' . $fitting]);
+		self::assertSame('a' . str_repeat('a', 383 - $bytes) . mb_substr($emoji, 0, $codePoints - 1), $fields['uri']);
+		self::assertTrue(mb_check_encoding($fields['uri'], 'UTF-8'));
 	}
 
 	public function testTextFieldsAreNotCutInTheMiddleOfAMultiByteCharacter(): void
