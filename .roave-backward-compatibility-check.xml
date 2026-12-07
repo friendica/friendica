@@ -42,14 +42,14 @@ The baseline has two parts:
         Their constructors stay protected.
         Roave reports constructor changes in two forms:
         "... Friendica\Foo#__construct() ..." and "... Method __construct() of class Friendica\Foo".
-        Abstract classes are recognized by name: Base* (but not BaseURL and BasePath),
+        Abstract classes are recognized by name: Abstract*, Base* (but not BaseURL and BasePath),
         ContactEndpoint, DirectMessagesEndpoint, TemplateEngine and MailBuilder.
         Add new abstract classes with a constructor to the regexes below.
         -->
-        <ignored-regex>#Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
-        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
-        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
-        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\Module\\(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
+        <ignored-regex>#Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+\#__construct\(\)#</ignored-regex>
+        <ignored-regex>#Method __construct\(\) of class Friendica\\(?!(?:Core\\)?Event\\)(?![A-Za-z0-9_\\]*\b(?:Object|Entity|Collection)\\)(?![A-Za-z0-9_\\]*Exception(?:\#|$))(?!Content\\Pager(?:\#|$))(?!Security\\OAuth1\\)(?![A-Za-z0-9_\\]*?(?&lt;![A-Za-z0-9_])(?:Abstract[A-Z][A-Za-z0-9_]*|Base(?!URL|Path)[A-Z][A-Za-z0-9_]*|ContactEndpoint|DirectMessagesEndpoint|TemplateEngine|MailBuilder)(?:\#|$))[A-Za-z0-9_\\]+$#</ignored-regex>
 
         <!-- Default values of properties are not covered by the BC promise. -->
         <ignored-regex>#^\[BC\] CHANGED: Property [^ ]+ changed default value from #</ignored-regex>
