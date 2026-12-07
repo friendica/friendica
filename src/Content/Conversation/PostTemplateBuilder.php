@@ -554,7 +554,6 @@ final class PostTemplateBuilder
 			'report'        => $moderationButtons['report'],
 			'ignoreServer'  => $moderationButtons['ignoreServer'],
 			'filer'         => $this->uid ? $this->l10n->t('Save to folder') : false,
-			'isstarred'     => !empty($item['starred']) ? 'starred' : 'unstarred',
 			'star'          => $star,
 			'pin'           => $pin,
 			'tagger'        => $tagger,
@@ -571,7 +570,7 @@ final class PostTemplateBuilder
 	 */
 	private function buildPinData(array $item, int $profileOwner): array|false
 	{
-		if (($item['gravity'] ?? null) !== ItemModel::GRAVITY_PARENT || !$this->uid || $profileOwner !== $this->uid || $item['uid'] === 0 || !$item['origin']
+		if ($item['gravity'] !== ItemModel::GRAVITY_PARENT || !$this->uid || $profileOwner !== $this->uid || $item['uid'] === 0 || !$item['origin']
 			|| !in_array($item['private'], [ItemModel::PUBLIC, ItemModel::UNLISTED])) {
 			return false;
 		}
