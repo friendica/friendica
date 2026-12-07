@@ -873,16 +873,16 @@ class HookEventBridgeTest extends TestCase
 	public static function getHookResultTypeData(): array
 	{
 		$cases = [
-			'display_item'                => [fn () => new DisplayItemEvent([], ['a' => 1]), 'onDisplayItemEvent', 'output', 'getTemplateDataArray', ['a' => 1], ['b' => 2]],
-			'cache_item html'             => [fn () => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-html', 'getRenderedHtml', 'html', 'new'],
-			'cache_item hash'             => [fn () => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-hash', 'getRenderedHash', 'hash', 'new'],
-			'check_item_notification'     => [fn () => new CheckItemNotificationEvent(1, ['a']), 'onCheckItemNotificationEvent', 'profiles', 'getProfilesArray', ['a'], ['b']],
-			'conversation_start'          => [fn () => new ConversationStartEvent([['id' => 1]], 'network', false, false), 'onConversationStartEvent', 'items', 'getItemsArray', [['id' => 1]], [['id' => 2]]],
-			'item_photo_menu'             => [fn () => new ItemPhotoMenuEvent([], ['a' => 'b']), 'onItemPhotoMenuEvent', 'menu', 'getMenuArray', ['a' => 'b'], ['c' => 'd']],
-			'directory_item'              => [fn () => new DirectoryItemEvent([], ['a' => 'b']), 'onDirectoryItemEvent', 'entry', 'getEntryArray', ['a' => 'b'], ['c' => 'd']],
-			'prepare_post_filter_content' => [fn () => new PreparePostFilterContentEvent([], 1, ['a']), 'onPreparePostFilterContentEvent', 'filter_reasons', 'getFilterReasons', ['a'], ['b']],
-			'prepare_post'                => [fn () => new PreparePostEvent([], 'html', false, []), 'onPreparePostEvent', 'html', 'getHtml', 'html', 'new'],
-			'prepare_post_end'            => [fn () => new PreparePostEndEvent([], 'html'), 'onPreparePostEndEvent', 'html', 'getHtml', 'html', 'new'],
+			'display_item'                => [fn (): DisplayItemEvent => new DisplayItemEvent([], ['a' => 1]), 'onDisplayItemEvent', 'output', 'getTemplateDataArray', ['a' => 1], ['b' => 2]],
+			'cache_item html'             => [fn (): CacheItemEvent => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-html', 'getRenderedHtml', 'html', 'new'],
+			'cache_item hash'             => [fn (): CacheItemEvent => new CacheItemEvent([], 'html', 'hash'), 'onCacheItemEvent', 'rendered-hash', 'getRenderedHash', 'hash', 'new'],
+			'check_item_notification'     => [fn (): CheckItemNotificationEvent => new CheckItemNotificationEvent(1, ['a']), 'onCheckItemNotificationEvent', 'profiles', 'getProfilesArray', ['a'], ['b']],
+			'conversation_start'          => [fn (): ConversationStartEvent => new ConversationStartEvent([['id' => 1]], 'network', false, false), 'onConversationStartEvent', 'items', 'getItemsArray', [['id' => 1]], [['id' => 2]]],
+			'item_photo_menu'             => [fn (): ItemPhotoMenuEvent => new ItemPhotoMenuEvent([], ['a' => 'b']), 'onItemPhotoMenuEvent', 'menu', 'getMenuArray', ['a' => 'b'], ['c' => 'd']],
+			'directory_item'              => [fn (): DirectoryItemEvent => new DirectoryItemEvent([], ['a' => 'b']), 'onDirectoryItemEvent', 'entry', 'getEntryArray', ['a' => 'b'], ['c' => 'd']],
+			'prepare_post_filter_content' => [fn (): PreparePostFilterContentEvent => new PreparePostFilterContentEvent([], 1, ['a']), 'onPreparePostFilterContentEvent', 'filter_reasons', 'getFilterReasons', ['a'], ['b']],
+			'prepare_post'                => [fn (): PreparePostEvent => new PreparePostEvent([], 'html', false, []), 'onPreparePostEvent', 'html', 'getHtml', 'html', 'new'],
+			'prepare_post_end'            => [fn (): PreparePostEndEvent => new PreparePostEndEvent([], 'html'), 'onPreparePostEndEvent', 'html', 'getHtml', 'html', 'new'],
 		];
 
 		$data = [];
