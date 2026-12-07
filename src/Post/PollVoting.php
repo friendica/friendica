@@ -105,7 +105,7 @@ class PollVoting
 	 * Store a vote that a contact sent for a local poll
 	 *
 	 * Votes of blocked contacts or contacts that aren't allowed to see the poll, votes on ended polls, unknown options
-	 * and repeated votes on single choice polls are ignored.
+	 * and repeated votes on single choice polls are ignored. Polls that are addressed to a group accept the votes of its members.
 	 *
 	 * @param int    $uriId    Id of the item-uri table entry of the question
 	 * @param int    $authorId Public contact id (uid=0) of the voter
@@ -121,7 +121,7 @@ class PollVoting
 		}
 
 		$post = Post::selectFirst(self::AUDIENCE_FIELDS, ['uri-id' => $uriId, 'origin' => true]);
-		if (empty($post) || !$this->isAllowedToSee($post, $this->getAudience($post), $authorId)) {
+		if (empty($post) || !$this->isAllowedToVote($post, $this->getAudience($post), $authorId)) {
 			return false;
 		}
 
@@ -179,6 +179,26 @@ class PollVoting
 	}
 
 	/**
+	 * Check if a contact is allowed to vote on a local poll
+	 *
+	 * The members of a group aren't known, so a private poll that is addressed to a group accepts the votes of every
+	 * contact that isn't blocked. These voters don't get the counts directly, the group distributes them to its members.
+	 *
+	 * @param array      $post      Post with the fields of AUDIENCE_FIELDS
+	 * @param int[]|null $audience  Contact ids of the audience of a private post, null for a post that isn't private
+	 * @param int        $contactId Public contact id (uid=0)
+	 * @throws \Exception
+	 */
+	private function isAllowedToVote(array $post, ?array $audience, int $contactId): bool
+	{
+		if (!empty($audience) && Contact::exists(['id' => $audience, 'contact-type' => Contact::TYPE_COMMUNITY])) {
+			return !$this->isBlocked($post, $contactId);
+		}
+
+		return $this->isAllowedToSee($post, $audience, $contactId);
+	}
+
+	/**
 	 * Check if a contact is allowed to see a local post: it mustn't be blocked, and a private post has to be addressed to it
 	 *
 	 * @param array      $post      Post with the fields of AUDIENCE_FIELDS
@@ -188,7 +208,7 @@ class PollVoting
 	 */
 	private function isAllowedToSee(array $post, ?array $audience, int $contactId): bool
 	{
-		if (Contact::isBlocked($contactId) || Contact\User::isBlocked($contactId, (int) $post['uid'])) {
+		if ($this->isBlocked($post, $contactId)) {
 			return false;
 		}
 
@@ -199,6 +219,17 @@ class PollVoting
 		// The permissions can contain the public contact as well as the user contact
 		$ids = array_filter([$contactId, (int) (Contact::getPublicAndUserContactID($contactId, (int) $post['uid'])['user'] ?? 0)]);
 		return !empty(array_intersect($ids, $audience));
+	}
+
+	/**
+	 * @param array $post      Post with the field uid
+	 * @param int   $contactId Public contact id (uid=0)
+	 * @return bool true if the contact is blocked by the system or by the author of the post
+	 * @throws \Exception
+	 */
+	private function isBlocked(array $post, int $contactId): bool
+	{
+		return Contact::isBlocked($contactId) || Contact\User::isBlocked($contactId, (int) $post['uid']);
 	}
 
 	/**

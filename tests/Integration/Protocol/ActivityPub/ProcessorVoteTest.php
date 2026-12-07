@@ -420,6 +420,33 @@ class ProcessorVoteTest extends FixtureTestCase
 		self::assertSame([0, 0, 1], $this->replies());
 	}
 
+	public function testVoteOfAGroupMemberIsCounted(): void
+	{
+		$this->createQuestion();
+		$group = $this->createContact(['uid' => self::UID, 'contact-type' => Contact::TYPE_COMMUNITY]);
+		$this->restrictQuestion([Contact::getIdForURL($group, self::UID, false)]);
+		$member = $this->createVoter();
+
+		Processor::storeVote($this->vote($member, 'Pizza'));
+
+		self::assertSame([0, 1, 0], $this->replies());
+
+		// The group distributes the counts to its members
+		self::assertArrayNotHasKey($member . '/inbox', $this->voterInboxes());
+	}
+
+	public function testVoteOfABlockedGroupMemberIsIgnored(): void
+	{
+		$this->createQuestion();
+		$group = $this->createContact(['uid' => self::UID, 'contact-type' => Contact::TYPE_COMMUNITY]);
+		$this->restrictQuestion([Contact::getIdForURL($group, self::UID, false)]);
+		$member = $this->createContact(['blocked' => true]);
+
+		Processor::storeVote($this->vote($member, 'Pizza'));
+
+		self::assertSame([0, 0, 0], $this->replies());
+	}
+
 	public function testVoteOfContactBlockedByTheAuthorIsIgnored(): void
 	{
 		$this->createQuestion();

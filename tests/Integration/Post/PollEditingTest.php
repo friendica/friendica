@@ -335,13 +335,12 @@ final class PollEditingTest extends FixtureTestCase
 	public static function outdatedProvider(): array
 	{
 		return [
-			'open, never fetched'                => ['now + 1 day', '', true],
-			'open, fetched just now'             => ['now + 1 day', 'now', false],
-			'open, fetched a while ago'          => ['now + 1 day', 'now - 5 minutes', true],
-			'without end, fetched a while ago'   => ['', 'now - 5 minutes', true],
-			'ended, fetched before the end'      => ['now - 1 hour', 'now - 2 hours', true],
-			'ended, fetched after the end'       => ['now - 1 hour', 'now - 30 minutes', false],
-			'ended long ago, fetched before end' => ['now - 2 days', 'now - 3 days', false],
+			'open, never fetched'              => ['now + 1 day', '', true],
+			'open, fetched just now'           => ['now + 1 day', 'now', false],
+			'open, fetched a while ago'        => ['now + 1 day', 'now - 5 minutes', true],
+			'without end, fetched a while ago' => ['', 'now - 5 minutes', true],
+			'ended, fetched before the end'    => ['now - 1 hour', 'now - 2 hours', false],
+			'ended, fetched after the end'     => ['now - 1 hour', 'now - 30 minutes', false],
 		];
 	}
 

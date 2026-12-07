@@ -223,7 +223,8 @@ class Processor
 	/**
 	 * Fetch the current poll data of a remote question and store it.
 	 * The cache isn't used, since the counts have to be current.
-	 * A failed attempt is stored as well, so an unreachable remote system isn't fetched on every request.
+	 * A failed attempt on a running poll is stored as well, so an unreachable remote system isn't fetched on every request.
+	 * An ended poll is fetched again by the cron job until the final counts have arrived.
 	 *
 	 * @param string $url   Id of the question
 	 * @param int    $uriId Id of the item-uri table entry of the question
@@ -236,19 +237,34 @@ class Processor
 		$object = JsonLD::compact(HTTPSignature::fetch($url, $uid));
 		if (empty($object) || (JsonLD::fetchElement($object, '@id') !== $url)) {
 			DI::logger()->notice('Question could not be fetched', ['url' => $url, 'uid' => $uid]);
-			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
+			self::storeFailedFetch($uriId);
 			return false;
 		}
 
 		$question = Receiver::processQuestion($object);
 		if (empty($question)) {
 			DI::logger()->notice('Fetched object contains no poll', ['url' => $url, 'type' => JsonLD::fetchElement($object, '@type')]);
-			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
+			self::storeFailedFetch($uriId);
 			return false;
 		}
 
 		self::storeQuestion(['type' => JsonLD::fetchElement($object, '@type'), 'question' => $question], ['uri-id' => $uriId]);
 		return true;
+	}
+
+	/**
+	 * Store the time of a failed fetch of a running poll. The time isn't stored for an ended poll,
+	 * since a fetch time after the end marks the final counts as fetched.
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	private static function storeFailedFetch(int $uriId): void
+	{
+		$endTime = (string) (Post\Question::getByURIId($uriId, ['end-time'])['end-time'] ?? DBA::NULL_DATETIME);
+		if (($endTime <= DBA::NULL_DATETIME) || ($endTime > DateTimeFormat::utcNow())) {
+			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
+		}
 	}
 
 	/**

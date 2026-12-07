@@ -12,12 +12,14 @@ namespace Friendica\Test\Integration\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
+use Friendica\Model\Item;
 use Friendica\Model\Post\Question;
 use Friendica\Model\Post\QuestionOption;
 use Friendica\Model\Post\UserNotification;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Worker\RefreshPoll;
 use Friendica\Worker\UpdatePoll;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Middleware;
@@ -142,13 +144,27 @@ final class UpdatePollTest extends MockedTestCase
 		self::assertSame(1, $this->pollNotifications());
 	}
 
-	public function testFailedFetchStoresTheFetchTime(): void
+	public function testFailedFetchOfARunningPollStoresTheFetchTime(): void
 	{
+		Question::update(self::URI_ID, ['end-time' => DateTimeFormat::utc('now + 1 day')]);
+		$this->respondWith(new Response(404));
+
+		RefreshPoll::execute(self::URI_ID);
+
+		self::assertGreaterThan(DateTimeFormat::utc('now - 1 minute'), Question::getByURIId(self::URI_ID)['last-fetched']);
+	}
+
+	public function testFailedFinalCheckIsRetriedByTheCron(): void
+	{
+		// The cron job only fetches polls that a local user has got
+		Item::storeForUserByUriId(self::URI_ID, self::UID);
+
 		$this->respondWith(new Response(404));
 
 		UpdatePoll::execute(self::URI_ID, $this->endTime);
 
-		self::assertGreaterThan(DateTimeFormat::utc('now - 1 minute'), Question::getByURIId(self::URI_ID)['last-fetched']);
+		self::assertLessThan($this->endTime, Question::getByURIId(self::URI_ID)['last-fetched']);
+		self::assertContains(self::URI_ID, Question::getOutdatedRemoteUriIds(DateTimeFormat::utc('now - 1 hour')));
 	}
 
 	public function testExtendedPollIsNotClosed(): void

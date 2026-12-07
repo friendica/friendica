@@ -188,8 +188,8 @@ class PollEditing
 	}
 
 	/**
-	 * Check if the counts of a remote poll should be fetched again. Like on Mastodon, a poll is fetched at most once a minute
-	 * and not anymore after it has been fetched after its end. Ended polls are only fetched on the day they ended.
+	 * Check if the counts of a running remote poll should be fetched again. Like on Mastodon, a poll is fetched at most once a minute.
+	 * Ended polls are fetched by the final check and the cron job, which retries a failed fetch.
 	 *
 	 * @param int $uriId Id of the item-uri table entry of the post
 	 * @throws \Exception
@@ -211,11 +211,7 @@ class PollEditing
 			return true;
 		}
 
-		if ($endTime > DateTimeFormat::utcNow()) {
-			return true;
-		}
-
-		return ($lastFetched < $endTime) && ($endTime > DateTimeFormat::utc('now - 1 day'));
+		return $endTime > DateTimeFormat::utcNow();
 	}
 
 	/**
