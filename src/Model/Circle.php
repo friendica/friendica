@@ -404,7 +404,7 @@ class Circle
 		$followers_collection = false;
 		$networks             = Protocol::SUPPORT_PRIVATE;
 
-		$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != \'\'', $uid]);
+		$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != ?', $uid, '']);
 		if (DBA::isResult($mailacct)) {
 			$pubmail = $mailacct['pubmail'];
 		}

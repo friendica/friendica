@@ -270,7 +270,7 @@ class ACL
 		$jotnets_fields = [];
 		if ($for_federation) {
 			if (function_exists('imap_open') && !DI::config()->get('system', 'imap_disabled')) {
-				$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != \'\'', $user['uid']]);
+				$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != ?', $user['uid'], '']);
 				if (DBA::isResult($mailacct)) {
 					$jotnets_fields[] = [
 						'type'  => 'checkbox',
