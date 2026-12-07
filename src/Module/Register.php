@@ -100,7 +100,7 @@ class Register extends BaseModule
 
 		$max_dailies = intval(DI::config()->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$count = DBA::count('user', ['`register_date` > UTC_TIMESTAMP - INTERVAL 1 day']);
+			$count = DBA::count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($count >= $max_dailies) {
 				$this->logger->notice('max daily registrations exceeded.');
 				DI::sysmsg()->addNotice(DI::l10n()->t('This site has exceeded the number of allowed daily account registrations. Please try again tomorrow.'));
@@ -291,7 +291,7 @@ class Register extends BaseModule
 
 		$max_dailies = intval(DI::config()->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$count = DBA::count('user', ['`register_date` > UTC_TIMESTAMP - INTERVAL 1 day']);
+			$count = DBA::count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($count >= $max_dailies) {
 				return;
 			}

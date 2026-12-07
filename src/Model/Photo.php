@@ -211,7 +211,7 @@ class Photo
 			$sqlExtra2 = "";
 		} else {
 			$sqlExtra  = '';
-			$sqlExtra2 = ' ORDER BY created DESC LIMIT 0, 10';
+			$sqlExtra2 = ' ORDER BY created DESC LIMIT 10';
 		}
 
 		return DBA::toArray(

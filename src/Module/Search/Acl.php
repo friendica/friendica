@@ -188,10 +188,10 @@ class Acl extends BaseModule
 					$sql_extra
 				GROUP BY `circle`.`name`, `circle`.`id`
 				ORDER BY `circle`.`name`
-				LIMIT ?, ?",
+				LIMIT ? OFFSET ?",
 				$this->session->getLocalUserId(),
-				$start,
 				$count,
+				$start,
 			));
 
 			foreach ($circles as $circle) {

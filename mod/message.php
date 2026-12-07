@@ -398,7 +398,7 @@ function get_messages(int $uid, int $start, int $limit): array
 				GROUP BY `parent-uri`
 			)
 		ORDER BY `mailcreated` DESC
-		LIMIT ?, ?', $uid, $uid, $uid, $uid, $uid, $start, $limit));
+		LIMIT ? OFFSET ?', $uid, $uid, $uid, $uid, $uid, $limit, $start));
 }
 
 function render_messages(array $msg, string $t): string

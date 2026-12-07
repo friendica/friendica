@@ -549,14 +549,14 @@ class GroupManager
 				UNION ALL
 				(SELECT `uri-id`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ? AND NOT `deleted`
 					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
-				ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?, ?",
+				ORDER BY `commented` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
 				$pcid,
 				$offset + $size,
 				$uid,
 				$pcid,
 				$offset + $size,
-				$offset,
 				$size,
+				$offset,
 			));
 
 			$complete   = count($candidates) < $size;

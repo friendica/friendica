@@ -161,7 +161,7 @@ class Notification extends BaseRepository
 			$type_condition
 		    $like_condition
 		    $announce_condition
-		    GROUP BY IFNULL(`parent-uri-id`, `actor-id`)
+		    GROUP BY COALESCE(`parent-uri-id`, `actor-id`)
 		)
 		AND `user-contact`.`cid` IS NULL
 		ORDER BY `seen`, `id` DESC
