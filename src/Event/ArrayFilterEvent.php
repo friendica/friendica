@@ -150,16 +150,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const AVATAR_LOOKUP = 'friendica.data.avatar_lookup';
 
-	public const ACCOUNT_AUTHENTICATE = 'friendica.data.account_authenticate';
-
-	public const ACCOUNT_REGISTER_FORM = 'friendica.data.account_register_form';
-
-	public const ACCOUNT_REGISTER_POST = 'friendica.data.account_register_post';
-
-	public const ACCOUNT_REGISTER = 'friendica.data.account_register';
-
-	public const ACCOUNT_REMOVE = 'friendica.data.account_remove';
-
 	public const EVENT_CREATED = 'friendica.data.event_created';
 
 	public const EVENT_UPDATED = 'friendica.data.event_updated';
@@ -196,12 +186,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const GLOBAL_DIR_UPDATE = 'friendica.data.global_dir_update';
 
-	public const LOGGED_IN = 'friendica.data.logged_in';
-
-	public const LOGIN_FORM = 'friendica.data.login_form';
-
-	public const MAGIC_AUTH_SUCCESS = 'friendica.data.magic_auth_success';
-
 	public const MAP_GET_COORDINATES = 'friendica.data.map_get_coordinates';
 
 	public const NOTIFIER_END = 'friendica.data.notifier_end';
@@ -217,8 +201,6 @@ final class ArrayFilterEvent extends AbstractEvent
 	public const TEMPLATE_VARS = 'friendica.data.template_vars';
 
 	public const USER_EXPORT_OPTIONS = 'friendica.data.user_export_options';
-
-	public const ZRL_INIT = 'friendica.data.zrl_init';
 
 	public function __construct(string $name, private array $array)
 	{
