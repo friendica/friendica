@@ -602,9 +602,9 @@ class Event
 		}
 
 		if ($ignore === true) {
-			$sql_ignore = " AND `event`.`ignore` = 1";
+			$sql_ignore = " AND `event`.`ignore`";
 		} elseif ($ignore === false) {
-			$sql_ignore = " AND `event`.`ignore` = 0";
+			$sql_ignore = " AND NOT `event`.`ignore`";
 		} else {
 			$sql_ignore = "";
 		}

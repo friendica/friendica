@@ -48,7 +48,7 @@ class Tweets extends BaseApi
 		$params = ['order' => ['uri-id' => true], 'limit' => [$start, $count]];
 		if (preg_match('/^#(\w+)$/', $searchTerm, $matches) === 1) {
 			$searchTerm = $matches[1];
-			$condition  = ["`uri-id` > ? AND `name` = ? AND (NOT `private` OR (`private` AND `uid` = ?))", $since_id, $searchTerm, $uid];
+			$condition  = ["`uri-id` > ? AND `name` = ? AND (`private` = ? OR (`private` != ? AND `uid` = ?))", $since_id, $searchTerm, Item::PUBLIC, Item::PUBLIC, $uid];
 
 			$tags   = DBA::select('tag-search-view', ['uri-id'], $condition);
 			$uriids = [];
