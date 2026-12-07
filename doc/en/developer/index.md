@@ -177,6 +177,39 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - New properties on overridden `protected` methods
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
+- Constructors of classes that can be loaded via dependency injection (DI), e.g. modules, factories, repositories and services: get these classes via DI instead of instantiating them with `new`
+- Default values of properties
+
+### Automated BC check
+
+Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI.
+It compares the public API of the pull request with its base branch and reports BC breaks.
+Code marked as `@internal` is skipped, code marked as `@private` is still reported.
+
+The baseline in `.roave-backward-compatibility-check.xml` has two parts:
+
+1. Permanent rules for changes this promise doesn't cover:
+   constructors of modules and of all other classes that are loaded via DI, and default values of properties.
+   Also checks Roave has to skip, because it can't compile `new` in initializers.
+   The constructor rules ignore every class except abstract classes (addons call `parent::__construct()`),
+   classes in `Object`, `Entity`, `Collection` and `Event` namespaces, exceptions,
+   and classes addons instantiate with `new` (`Content\Pager`, `Security\OAuth1`).
+   Add a new abstract class with a constructor to the regexes.
+2. The list of all BC breaks since the current release branch was created.
+
+If your pull request breaks BC, add each reported break to this list:
+one `<ignored-regex>` with the exact message and a short comment with the replacement.
+Describe the break for humans in `doc/en/developer/upgrade-<release>.md` under "Mandatory (Breaking changes)", with a before/after example if it helps.
+This applies to every break, also to removing hard-deprecated code after the 5-month period and to new optional parameters on methods that can be overridden.
+
+When the next release branch is created, empty the list in `develop` and create the next `upgrade-<release>.md`.
+If a fix on the release branch adds an entry, `bin/dev/sync-rc-into-develop.sh` merges it into `develop`, remove it there.
+
+To check the list for completeness, run the workflow "Code Quality" manually with `bc-check-from` set to the first commit of the current cycle, e.g. the merge base of `develop` and the release branch.
+
+Roave installs the dependencies of both revisions.
+A revision with `gapple/structured-fields` before 2.3.5 makes it abort, because that version maps a `tests/` directory that is missing in the package.
+For such a revision, commit the update of `composer.lock` (`composer update gapple/structured-fields`) on top of it and use that commit.
 
 ### Deprecation and removing features
 
