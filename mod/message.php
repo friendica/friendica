@@ -387,7 +387,7 @@ function get_messages(int $uid, int $start, int $limit): array
 			c.`network`,
 			(SELECT COUNT(*) FROM `mail` WHERE `parent-uri` = m.`parent-uri` AND `uid` = ?) AS `count`,
 			(SELECT MAX(`created`) FROM `mail` WHERE `parent-uri` = m.`parent-uri` AND `uid` = ?) AS `mailcreated`,
-			(SELECT MIN(CASE WHEN `seen` THEN 1 ELSE 0 END) FROM `mail` WHERE `parent-uri` = m.`parent-uri` AND `uid` = ?) AS `mailseen`
+			NOT EXISTS (SELECT 1 FROM `mail` WHERE `parent-uri` = m.`parent-uri` AND `uid` = ? AND NOT `seen`) AS `mailseen`
 		FROM `mail` m
 		LEFT JOIN `contact` c ON m.`contact-id` = c.`id`
 		WHERE m.`uid` = ?
