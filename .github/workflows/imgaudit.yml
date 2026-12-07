@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2010-2026 the Friendica project
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Container image audit
+
+on:
+  pull_request:
+    paths:
+      - '**/Dockerfile'
+      - '**/Dockerfile.*'
+      - '**/*.Dockerfile'
+      - '**/Containerfile'
+      - '**/compose.yml'
+      - '**/compose.yaml'
+      - '**/compose.*.yml'
+      - '**/compose.*.yaml'
+      - '**/docker-compose.yml'
+      - '**/docker-compose.yaml'
+      - '**/docker-compose.*.yml'
+      - '**/docker-compose.*.yaml'
+      - '**/*.hcl'
+      - '.github/workflows/**'
+      - '.imgaudit.yaml'
+  schedule:
+    # Every Monday at 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imgaudit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  imgaudit:
+    name: Audit container images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Audit images
+        uses: amirparsadd/imgaudit@49a764e # v1.1.2
+        with:
+          version: v1.1.2
+          fail-on: none
+          format: github
