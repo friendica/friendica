@@ -489,7 +489,8 @@ class Receiver
 
 			// An Undo is done on the object of an object, so we need that type as well
 			if (($type == 'as:Undo') && !empty($object_data['object_object'])) {
-				$object_data['object_object_type'] = self::fetchObjectType([], $object_data['object_object'], $fetch_uid);
+				// The type of the undone activity tells whether its target is content, which avoids fetching it
+				$object_data['object_object_type'] = self::fetchObjectType(['@type' => $object_data['object_type']], $object_data['object_object'], $fetch_uid);
 			}
 
 			if (!$trust_source && ($type == 'as:Delete') && in_array($object_data['object_type'], array_merge(['as:Tombstone', ''], self::CONTENT_TYPES))
