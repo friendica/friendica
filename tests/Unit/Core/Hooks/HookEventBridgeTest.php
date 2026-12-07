@@ -325,12 +325,10 @@ class HookEventBridgeTest extends TestCase
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data): array {
-			return [
-				'contact' => ['name' => 'original'],
-				'output'  => null,
-			];
-		});
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => [
+			'contact' => ['name' => 'original'],
+			'output'  => null,
+		]);
 
 		HookEventBridge::onEditContactFormEvent($event);
 
@@ -1122,12 +1120,10 @@ class HookEventBridgeTest extends TestCase
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data): array {
-			return [
-				'profile' => ['name' => 'original'],
-				'entry'   => null,
-			];
-		});
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => [
+			'profile' => ['name' => 'original'],
+			'entry'   => null,
+		]);
 
 		HookEventBridge::onProfileSettingsFormEvent($event);
 
@@ -1596,6 +1592,11 @@ class HookEventBridgeTest extends TestCase
 			'smiley_list icons'           => [fn (): SmileyListEvent => new SmileyListEvent(['a'], ['b']), 'onSmileyListEvent', 'icons', 'getIcons', ['b'], ['c']],
 			'template_vars'               => [fn (): TemplateVarsEvent => new TemplateVarsEvent('template', ['a' => 1]), 'onTemplateVarsEvent', 'vars', 'getVars', ['a' => 1], ['b' => 2]],
 			'ocr_detection'               => [fn (): OcrDetectionEvent => new OcrDetectionEvent('binary data', 'desc'), 'onOcrDetectionEvent', 'description', 'getDescription', 'desc', 'new'],
+			'detect_languages'            => [fn (): DetectLanguagesEvent => new DetectLanguagesEvent('text', ['en'], 1, 2), 'onDetectLanguagesEvent', 'detected', 'getDetected', ['en'], ['de']],
+			'follow_contact'              => [fn (): FollowContactEvent => new FollowContactEvent('https://friendica.example/profile', 42, ['a' => 1]), 'onFollowContactEvent', 'contact', 'getContactArray', ['a' => 1], ['b' => 2]],
+			'profile_sidebar'             => [fn (): ProfileSidebarEvent => new ProfileSidebarEvent([], 'entry'), 'onProfileSidebarEvent', 'entry', 'getEntry', 'entry', 'new'],
+			'profile_tabs'                => [fn (): ProfileTabsEvent => new ProfileTabsEvent(true, 'nick', 'profile', [['a' => 1]]), 'onProfileTabsEvent', 'tabs', 'getTabsArray', [['a' => 1]], [['b' => 2]]],
+			'contact_photo_menu'          => [fn (): ContactPhotoMenuEvent => new ContactPhotoMenuEvent([], ['a' => ['b']]), 'onContactPhotoMenuEvent', 'menu', 'getMenu', ['a' => ['b']], ['c' => ['d']]],
 		];
 
 		$data = [];
@@ -1799,5 +1800,29 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::$handler($event);
 
 		$this->assertSame($expected, $event->$getter());
+	}
+
+	public static function getProfileSidebarStartHookResultData(): array
+	{
+		return [
+			'modified array' => [['name' => 'changed'], ['name' => 'changed']],
+			'false'          => [false, ['name' => 'original']],
+			'null'           => [null, ['name' => 'original']],
+			'string'         => ['changed', ['name' => 'original']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getProfileSidebarStartHookResultData')]
+	public function testOnProfileSidebarStartEventOnlyAcceptsAnArrayFromTheHook($hookResult, array $expected): void
+	{
+		$event = new ProfileSidebarStartEvent(['name' => 'original']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::onProfileSidebarStartEvent($event);
+
+		$this->assertSame($expected, $event->getProfileArray());
 	}
 }

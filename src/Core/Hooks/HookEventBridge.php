@@ -421,7 +421,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setDetected((array) $hook_data['detected']);
+		$event->setDetected(static::arrayOrKeep($hook_data['detected'] ?? null, $event->getDetected()));
 	}
 
 	/**
@@ -458,7 +458,7 @@ final class HookEventBridge
 			return;
 		}
 
-		$event->setContactArray($hook_data['contact'] ?? $event->getContactArray());
+		$event->setContactArray(static::arrayOrKeep($hook_data['contact'] ?? null, $event->getContactArray()));
 	}
 
 	/**
@@ -758,7 +758,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setEntry($hook_data['entry'] ?? $event->getEntry());
+		$event->setEntry(static::stringOrKeep($hook_data['entry'] ?? null, $event->getEntry()));
 	}
 
 	/**
@@ -797,9 +797,7 @@ final class HookEventBridge
 	{
 		$profile = static::callHook($event->getName(), $event->getProfileArray());
 
-		if (isset($profile)) {
-			$event->setProfileArray($profile);
-		}
+		$event->setProfileArray(static::arrayOrKeep($profile, $event->getProfileArray()));
 	}
 
 	/**
@@ -816,9 +814,7 @@ final class HookEventBridge
 			'tabs'     => $event->getTabsArray(),
 		]);
 
-		if (isset($data['tabs'])) {
-			$event->setTabsArray($data['tabs']);
-		}
+		$event->setTabsArray(static::arrayOrKeep($data['tabs'] ?? null, $event->getTabsArray()));
 	}
 
 	/**
@@ -1228,9 +1224,7 @@ final class HookEventBridge
 			'menu'    => $event->getMenu(),
 		]);
 
-		if (isset($data['menu'])) {
-			$event->setMenu($data['menu']);
-		}
+		$event->setMenu(static::arrayOrKeep($data['menu'] ?? null, $event->getMenu()));
 	}
 
 	public static function onJotNetworksEvent(JotNetworksEvent $event): void
