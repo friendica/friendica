@@ -623,7 +623,7 @@ class Network extends Timeline
 		}
 
 		if ($systemchannels || $userchannels) {
-			$sql .= DBA::buildParameter($params);
+			$sql .= $this->database->buildParameter($params);
 		}
 
 		$result = $this->database->p($sql, $condition);
