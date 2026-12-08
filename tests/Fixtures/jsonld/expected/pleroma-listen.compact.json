@@ -1,0 +1,68 @@
+{
+    "@id": "https://pleroma.example/activities/84bfd71d-f659-49a5-b777-02f0910dbc2e",
+    "@type": "as:Listen",
+    "litepub:directMessage": false,
+    "as:actor": {
+        "@id": "https://pleroma.example/users/alice"
+    },
+    "as:cc": [],
+    "as:context": {
+        "@id": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795"
+    },
+    "as:object": {
+        "@id": "https://pleroma.example/objects/19128af5-26a7-43e6-9841-b025599a93db",
+        "@type": "as:Audio",
+        "litepub:album": {
+            "@language": "und",
+            "@value": "Blink Twice"
+        },
+        "litepub:artist": {
+            "@language": "und",
+            "@value": "Rose Gray"
+        },
+        "litepub:length": 200248,
+        "litepub:title": {
+            "@language": "und",
+            "@value": "Blink Twice"
+        },
+        "ostatus:conversation": {
+            "@id": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795"
+        },
+        "as:actor": {
+            "@id": "https://pleroma.example/users/alice"
+        },
+        "as:attachment": [],
+        "as:attributedTo": {
+            "@id": "https://pleroma.example/users/alice"
+        },
+        "as:cc": {
+            "@id": "https://pleroma.example/users/alice/followers"
+        },
+        "as:context": {
+            "@id": "https://pleroma.example/contexts/9200fac2-f1b4-4080-a95a-764d3b975795"
+        },
+        "as:published": {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-12-05T10:06:17.247266Z"
+        },
+        "as:replies": {
+            "@id": "https://pleroma.example/objects/19128af5-26a7-43e6-9841-b025599a93db/replies",
+            "@type": "as:OrderedCollection",
+            "as:totalItems": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        "as:tag": [],
+        "as:to": {
+            "@id": "as:Public"
+        }
+    },
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-12-05T10:06:17.247158Z"
+    },
+    "as:to": {
+        "@id": "as:Public"
+    }
+}

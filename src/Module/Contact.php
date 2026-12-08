@@ -45,6 +45,7 @@ class Contact extends BaseModule
 	public const TAB_RESHARES      = 8;
 	public const TAB_QUOTES        = 9;
 	public const TAB_ORIGINAL      = 10;
+	public const TAB_LISTENS       = 11;
 
 	/** Tabs that are displayed as filters below the "Posts" tab */
 	private const POSTS_TABS = [self::TAB_CONVERSATIONS, self::TAB_POSTS, self::TAB_MEDIA, self::TAB_ACTIVITIES, self::TAB_RESHARES, self::TAB_QUOTES, self::TAB_ORIGINAL];
@@ -515,6 +516,17 @@ class Contact extends BaseModule
 				'accesskey' => 't',
 			],
 		];
+
+		if (DI::listenRepository()->hasListens($pcid)) {
+			$tabs[] = [
+				'label'     => DI::l10n()->t('Music'),
+				'url'       => 'contact/' . $pcid . '/listens',
+				'sel'       => (($active_tab == self::TAB_LISTENS) ? 'active' : ''),
+				'title'     => DI::l10n()->t('Recently played tracks'),
+				'id'        => 'listens-tab',
+				'accesskey' => 'j',
+			];
+		}
 
 		if (!empty($contact['network']) && in_array($contact['network'], [Protocol::FEED, Protocol::MAIL]) && ($cid != $pcid)) {
 			$tabs[] = [

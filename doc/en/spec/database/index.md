@@ -42,6 +42,8 @@
 | [intro](help/spec/database/db-intro) |  |
 | [item-uri](help/spec/database/db-item-uri) | URI and GUID for items |
 | [key-value](help/spec/database/db-key-value) | A key value storage |
+| [listen](help/spec/database/db-listen) | Listen activities (scrobbles) of local users and remote contacts |
+| [listen-track](help/spec/database/db-listen-track) | Tracks as they are received in listen activities, before any normalisation |
 | [locks](help/spec/database/db-locks) |  |
 | [mail](help/spec/database/db-mail) | private messages |
 | [mailacct](help/spec/database/db-mailacct) | Mail account data for fetching mails |

@@ -94,6 +94,10 @@ deptrac:
                 must_not:
                     - type: layer
                       value: Base
+        - name: Feature/Listen
+          collectors:
+              - type: directory
+                value: src/Listen/.*
         - name: Feature/Moderation
           collectors:
               - type: directory
@@ -159,6 +163,7 @@ deptrac:
             - Delivery
             - Feature/Channel
             - Feature/Contact
+            - Feature/Listen
             - Feature/Moderation
             - Feature/Navigation
             - Feature/Privacy
@@ -177,6 +182,7 @@ deptrac:
             - Domain
             - Base
         Feature/Contact: *feature
+        Feature/Listen: *feature
         Feature/Moderation: *feature
         Feature/Navigation: *feature
         Feature/Privacy: *feature
@@ -187,6 +193,7 @@ deptrac:
         Delivery:
             - Feature/Channel
             - Feature/Contact
+            - Feature/Listen
             - Feature/Moderation
             - Feature/Navigation
             - Feature/Privacy

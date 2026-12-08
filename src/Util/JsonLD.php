@@ -101,13 +101,20 @@ class JsonLD
 			System::exit();
 		}
 
-		$result = DI::cache()->get('documentLoader:' . $url);
+		$cachekey = 'documentLoader:' . $url;
+
+		// Changes to our local copies have to be used immediately
+		if (str_starts_with((string) $url, DI::basePath() . '/static/')) {
+			$cachekey .= ':' . filemtime($url);
+		}
+
+		$result = DI::cache()->get($cachekey);
 		if (!is_null($result)) {
 			return $result;
 		}
 
 		$data = jsonld_default_document_loader($url);
-		DI::cache()->set('documentLoader:' . $url, $data, Duration::DAY);
+		DI::cache()->set($cachekey, $data, Duration::DAY);
 		return $data;
 	}
 

@@ -209,4 +209,38 @@ class ReceiverTest extends FixtureTestCase
 
 		self::assertFalse($trustSource);
 	}
+
+	public function testPleromaListenIsPrepared(): void
+	{
+		$activity = JsonLD::compact(json_decode(file_get_contents(__DIR__ . '/../../../Fixtures/jsonld/input/pleroma-listen.json'), true));
+
+		$trustSource = true;
+		$objectData  = Receiver::prepareObjectData($activity, 0, true, $trustSource);
+
+		self::assertSame('https://pleroma.example/activities/84bfd71d-f659-49a5-b777-02f0910dbc2e', $objectData['id']);
+		self::assertSame('https://pleroma.example/objects/19128af5-26a7-43e6-9841-b025599a93db', $objectData['object_id']);
+		self::assertSame('as:Audio', $objectData['object_type']);
+		self::assertSame('2026-12-05T10:06:17.247158Z', $objectData['published']);
+		self::assertSame(['artist' => 'Rose Gray', 'title' => 'Blink Twice', 'album' => 'Blink Twice', 'length' => 200248], $objectData['listen']);
+		self::assertArrayHasKey(0, $objectData['receiver']);
+	}
+
+	public function testFunkwhaleListenIsPrepared(): void
+	{
+		$activity = JsonLD::compact([
+			'@context' => ['https://www.w3.org/ns/activitystreams', 'https://w3id.org/security/v1', 'https://funkwhale.audio/ns'],
+			'type'     => 'Listen',
+			'id'       => 'https://funkwhale.example/federation/music/listenings/1',
+			'actor'    => 'https://funkwhale.example/federation/actors/alice',
+			'object'   => ['type' => 'Track', 'id' => 'https://funkwhale.example/federation/music/tracks/1'],
+			'to'       => ['https://www.w3.org/ns/activitystreams#Public'],
+		]);
+
+		$trustSource = true;
+		$objectData  = Receiver::prepareObjectData($activity, 0, true, $trustSource);
+
+		self::assertSame('https://funkwhale.example/federation/music/tracks/1', $objectData['object_id']);
+		self::assertSame('https://funkwhale.audio/ns#Track', $objectData['object_type']);
+		self::assertSame(['artist' => null, 'title' => null, 'album' => null, 'length' => null], $objectData['listen']);
+	}
 }

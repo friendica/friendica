@@ -51,6 +51,9 @@ class ExpirePosts
 		DI::logger()->notice('Expire posts - delete external posts');
 		self::deleteExpiredExternalPosts();
 
+		DI::logger()->notice('Expire posts - delete expired listens');
+		self::deleteExpiredListens();
+
 		if (DI::config()->get('system', 'add_missing_posts')) {
 			DI::logger()->notice('Expire posts - add missing posts');
 			self::addMissingEntries();
@@ -192,6 +195,33 @@ class ExpirePosts
 	}
 
 	/**
+	 * Delete listen activities that are older than the lifespan of remote items
+	 *
+	 * The tracks are kept, so that their later normalisation isn't lost.
+	 */
+	private static function deleteExpiredListens()
+	{
+		$limit       = (int) DI::config()->get('system', 'dbclean-expire-limit');
+		$expire_days = (int) DI::config()->get('system', 'dbclean-expire-days');
+		if (($limit === 0) || ($expire_days === 0)) {
+			return;
+		}
+
+		$condition = ["`received` < ?", DateTimeFormat::utc('now - ' . $expire_days . ' days')];
+		$pass      = 0;
+		do {
+			++$pass;
+			$ids = array_column(DBA::selectToArray('listen', ['id'], $condition, ['limit' => $limit]), 'id');
+			if (empty($ids)) {
+				break;
+			}
+			DBA::delete('listen', ['id' => $ids]);
+			$affected_count = DBA::affectedRows();
+			DI::logger()->notice('Deleted expired listens', ['pass' => $pass, 'rows' => $affected_count]);
+		} while ($affected_count);
+	}
+
+	/**
 	 * Delete unused item-uri entries
 	 */
 	private static function deleteUnusedItemUri()
@@ -260,6 +290,7 @@ class ExpirePosts
 			['diaspora-contact', 'uri-id'],
 			['user-contact', 'uri-id'],
 			['inbox-status', 'uri-id'],
+			['listen', 'uri-id'],
 			['post-delivery', 'uri-id'],
 			['post-delivery', 'inbox-id'],
 			['event', 'uri-id'],

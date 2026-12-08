@@ -39,7 +39,11 @@
                 "@id": "as:alsoKnownAs",
                 "@type": "@id"
             },
-            "vcard": "http://www.w3.org/2006/vcard/ns#"
+            "vcard": "http://www.w3.org/2006/vcard/ns#",
+            "artist": "litepub:artist",
+            "album": "litepub:album",
+            "title": "litepub:title",
+            "length": "litepub:length"
         }
     ]
 }

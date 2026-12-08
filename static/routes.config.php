@@ -459,6 +459,7 @@ return [
 		'/{id:\d+}/advanced'          => [Module\Contact\Advanced::class,       [R::GET, R::POST]],
 		'/{id:\d+}/conversations'     => [Module\Contact\Conversations::class,  [R::GET]],
 		'/{id:\d+}/contacts[/{type}]' => [Module\Contact\Contacts::class,       [R::GET]],
+		'/{id:\d+}/listens'           => [Module\Contact\Listens::class,        [R::GET]],
 		'/{id:\d+}/media'             => [Module\Contact\Media::class,          [R::GET]],
 		'/{id:\d+}/original'          => [Module\Contact\Original::class,       [R::GET]],
 		'/{id:\d+}/posts'             => [Module\Contact\Posts::class,          [R::GET]],

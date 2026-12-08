@@ -500,6 +500,11 @@ abstract class DI
 		return self::$dice->create(Contact\Introduction\Factory\Introduction::class);
 	}
 
+	public static function listenRepository(): Listen\Repository\Listen
+	{
+		return self::$dice->create(Listen\Repository\Listen::class);
+	}
+
 	public static function report(): Moderation\Repository\Report
 	{
 		return self::$dice->create(Moderation\Repository\Report::class);

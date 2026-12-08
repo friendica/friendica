@@ -676,20 +676,20 @@ msgid "All contacts"
 msgstr ""
 
 #: src/BaseModule.php:505 src/Content/Conversation/Factory/Channel.php:33
-#: src/Content/Widget.php:272 src/Core/ACL.php:183 src/Module/Contact.php:412
+#: src/Content/Widget.php:272 src/Core/ACL.php:183 src/Module/Contact.php:413
 #: src/Module/Privacy/PermissionTooltip.php:167
 #: src/Module/Privacy/PermissionTooltip.php:189
 #: src/Module/Settings/Channels.php:154
 msgid "Followers"
 msgstr ""
 
-#: src/BaseModule.php:510 src/Content/Widget.php:273 src/Module/Contact.php:413
+#: src/BaseModule.php:510 src/Content/Widget.php:273 src/Module/Contact.php:414
 #: src/Module/Settings/Channels.php:153
 msgid "Following"
 msgstr ""
 
 #: src/BaseModule.php:515 src/Content/Widget.php:274 src/Model/User.php:1511
-#: src/Module/Contact.php:414
+#: src/Module/Contact.php:415
 msgid "Friends"
 msgstr ""
 
@@ -1448,8 +1448,8 @@ msgid "Reply to %s"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:399
-#: src/Module/BaseProfile.php:138 src/Module/Contact.php:409
-#: src/Module/Contact.php:531 src/Module/Conversation/Channel.php:102
+#: src/Module/BaseProfile.php:138 src/Module/Contact.php:410
+#: src/Module/Contact.php:543 src/Module/Conversation/Channel.php:102
 #: src/Module/Conversation/Community.php:91
 #: src/Module/Conversation/Network.php:409
 #: src/Module/Moderation/BaseUsers.php:127
@@ -1735,7 +1735,7 @@ msgid "Quote shared by: %s"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1078
-#: src/Module/Contact.php:612 src/Module/Item/Compose.php:175
+#: src/Module/Contact.php:624 src/Module/Item/Compose.php:175
 msgid "This is you"
 msgstr ""
 
@@ -2019,7 +2019,7 @@ msgstr ""
 #: src/Content/Feature.php:128 src/Content/Widget.php:248
 #: src/Content/Widget/SidebarMenu.php:84 src/Model/Circle.php:593
 #: src/Module/Circle.php:161 src/Module/Circles.php:80
-#: src/Module/Contact.php:399 src/Module/Welcome.php:63
+#: src/Module/Contact.php:400 src/Module/Welcome.php:63
 msgid "Circles"
 msgstr ""
 
@@ -2224,7 +2224,7 @@ msgstr ""
 
 #: src/Content/Item.php:430 src/Model/Contact.php:1309
 #: src/Model/Profile.php:450 src/Module/BaseProfile.php:49
-#: src/Module/Contact.php:502
+#: src/Module/Contact.php:503
 msgid "Posts"
 msgstr ""
 
@@ -2236,7 +2236,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Content/Item.php:433 src/Module/Contact.php:460
+#: src/Content/Item.php:433 src/Module/Contact.php:461
 #: src/Module/Contact/Profile.php:554
 msgid "Collapse"
 msgstr ""
@@ -2352,7 +2352,7 @@ msgid "Only you can see these"
 msgstr ""
 
 #: src/Content/Nav.php:219 src/Module/BaseProfile.php:41
-#: src/Module/BaseSettings.php:86 src/Module/Contact.php:494
+#: src/Module/BaseSettings.php:86 src/Module/Contact.php:495
 #: src/Module/Contact/Profile.php:448 src/Module/Profile/Profile.php:255
 #: src/Module/Welcome.php:44 view/theme/frio/theme.php:217
 msgid "Profile"
@@ -2402,8 +2402,8 @@ msgstr ""
 
 #: src/Content/Nav.php:243 src/Content/Nav.php:307
 #: src/Content/Text/HTML.php:896 src/Module/BaseProfile.php:60
-#: src/Module/Contact.php:198 src/Module/Contact.php:416
-#: src/Module/Contact.php:510 view/theme/frio/theme.php:233
+#: src/Module/Contact.php:199 src/Module/Contact.php:417
+#: src/Module/Contact.php:511 view/theme/frio/theme.php:233
 msgid "Contacts"
 msgstr ""
 
@@ -2816,7 +2816,7 @@ msgstr ""
 msgid "Examples: Robert Morgenstein, Fishing"
 msgstr ""
 
-#: src/Content/Widget.php:73 src/Module/Contact.php:450
+#: src/Content/Widget.php:73 src/Module/Contact.php:451
 #: src/Module/Directory.php:81 src/Module/Groups/Discover.php:127
 #: view/theme/vier/theme.php:184
 msgid "Find"
@@ -2852,7 +2852,7 @@ msgstr ""
 msgid "Everyone"
 msgstr ""
 
-#: src/Content/Widget.php:275 src/Module/Contact.php:415
+#: src/Content/Widget.php:275 src/Module/Contact.php:416
 msgid "No relationship"
 msgstr ""
 
@@ -2861,7 +2861,7 @@ msgid "Relationships"
 msgstr ""
 
 #: src/Content/Widget.php:282 src/Module/Circle.php:328
-#: src/Module/Contact.php:343
+#: src/Module/Contact.php:344
 msgid "All Contacts"
 msgstr ""
 
@@ -2939,13 +2939,13 @@ msgstr ""
 
 #: src/Content/Widget/Hovercard.php:59 src/Content/Widget/VCard.php:115
 #: src/Model/Profile.php:465 src/Module/Admin/Roles.php:135
-#: src/Module/Contact.php:622
+#: src/Module/Contact.php:634
 msgid "Administrator"
 msgstr ""
 
 #: src/Content/Widget/Hovercard.php:61 src/Content/Widget/VCard.php:117
 #: src/Model/Profile.php:467 src/Module/Admin/Roles.php:136
-#: src/Module/Contact.php:624 src/Module/Moderation/Users/Active.php:96
+#: src/Module/Contact.php:636 src/Module/Moderation/Users/Active.php:96
 #: src/Module/Moderation/Users/Blocked.php:96
 #: src/Module/Moderation/Users/Index.php:105
 msgid "Moderator"
@@ -4954,7 +4954,7 @@ msgid "Policies"
 msgstr ""
 
 #: src/Module/Admin/Site.php:471 src/Module/Calendar/Event/Form.php:265
-#: src/Module/Contact.php:521 src/Module/Profile/Profile.php:263
+#: src/Module/Contact.php:533 src/Module/Profile/Profile.php:263
 msgid "Advanced"
 msgstr ""
 
@@ -6392,16 +6392,16 @@ msgstr ""
 msgid "Stream"
 msgstr ""
 
-#: src/Module/BaseProfile.php:44 src/Module/Contact.php:497
+#: src/Module/BaseProfile.php:44 src/Module/Contact.php:498
 msgid "Profile Details"
 msgstr ""
 
 #: src/Module/BaseProfile.php:52 src/Module/BaseProfile.php:171
-#: src/Module/Contact.php:505
+#: src/Module/Contact.php:506
 msgid "All posts"
 msgstr ""
 
-#: src/Module/BaseProfile.php:63 src/Module/Contact.php:513
+#: src/Module/BaseProfile.php:63 src/Module/Contact.php:514
 msgid "View all known contacts"
 msgstr ""
 
@@ -6634,7 +6634,7 @@ msgstr ""
 msgid "Don't specify ending"
 msgstr ""
 
-#: src/Module/Calendar/Event/Form.php:248
+#: src/Module/Calendar/Event/Form.php:248 src/Module/Contact/Listens.php:82
 msgid "Title"
 msgstr ""
 
@@ -6724,7 +6724,8 @@ msgstr ""
 #: src/Module/Contact/BasePosts.php:80 src/Module/Contact/Contacts.php:49
 #: src/Module/Contact/Conversations.php:52
 #: src/Module/Contact/Conversations.php:57
-#: src/Module/Contact/Conversations.php:62 src/Module/Contact/Media.php:45
+#: src/Module/Contact/Conversations.php:62 src/Module/Contact/Listens.php:54
+#: src/Module/Contact/Listens.php:59 src/Module/Contact/Media.php:45
 #: src/Module/Contact/Profile.php:154 src/Module/Contact/Profile.php:159
 #: src/Module/Contact/Profile.php:178 src/Module/Contact/Redir.php:68
 #: src/Module/Contact/Redir.php:122 src/Module/FriendSuggest.php:61
@@ -6822,142 +6823,150 @@ msgstr ""
 msgid "Filter circles"
 msgstr ""
 
-#: src/Module/Contact.php:104
+#: src/Module/Contact.php:105
 #, php-format
 msgid "%d contact edited."
 msgid_plural "%d contacts edited."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/Contact.php:346
+#: src/Module/Contact.php:347
 msgid "Show all contacts"
 msgstr ""
 
-#: src/Module/Contact.php:351 src/Module/Contact.php:421
+#: src/Module/Contact.php:352 src/Module/Contact.php:422
 #: src/Module/Moderation/BaseUsers.php:89
 msgid "Pending"
 msgstr ""
 
-#: src/Module/Contact.php:354
+#: src/Module/Contact.php:355
 msgid "Only show pending contacts"
 msgstr ""
 
-#: src/Module/Contact.php:359 src/Module/Contact.php:424
+#: src/Module/Contact.php:360 src/Module/Contact.php:425
 #: src/Module/Moderation/BaseUsers.php:97
 msgid "Blocked"
 msgstr ""
 
-#: src/Module/Contact.php:362
+#: src/Module/Contact.php:363
 msgid "Only show blocked contacts"
 msgstr ""
 
-#: src/Module/Contact.php:367 src/Module/Contact.php:430
+#: src/Module/Contact.php:368 src/Module/Contact.php:431
 #: src/Module/Settings/Server/Index.php:96
 msgid "Ignored"
 msgstr ""
 
-#: src/Module/Contact.php:370
+#: src/Module/Contact.php:371
 msgid "Only show ignored contacts"
 msgstr ""
 
-#: src/Module/Contact.php:375 src/Module/Contact.php:433
+#: src/Module/Contact.php:376 src/Module/Contact.php:434
 msgid "Collapsed"
 msgstr ""
 
-#: src/Module/Contact.php:378
+#: src/Module/Contact.php:379
 msgid "Only show collapsed contacts"
 msgstr ""
 
-#: src/Module/Contact.php:383 src/Module/Contact.php:436
+#: src/Module/Contact.php:384 src/Module/Contact.php:437
 msgid "Archived"
 msgstr ""
 
-#: src/Module/Contact.php:386
+#: src/Module/Contact.php:387
 msgid "Only show archived contacts"
 msgstr ""
 
-#: src/Module/Contact.php:391 src/Module/Contact.php:427
+#: src/Module/Contact.php:392 src/Module/Contact.php:428
 msgid "Hidden"
 msgstr ""
 
-#: src/Module/Contact.php:394
+#: src/Module/Contact.php:395
 msgid "Only show hidden contacts"
 msgstr ""
 
-#: src/Module/Contact.php:402
+#: src/Module/Contact.php:403
 msgid "Organize your contact circles"
 msgstr ""
 
-#: src/Module/Contact.php:448
+#: src/Module/Contact.php:449
 msgid "Search your contacts"
 msgstr ""
 
-#: src/Module/Contact.php:449 src/Module/Search/Index.php:211
+#: src/Module/Contact.php:450 src/Module/Search/Index.php:211
 #, php-format
 msgid "Results for: %s"
 msgstr ""
 
-#: src/Module/Contact.php:457
+#: src/Module/Contact.php:458
 msgid "Update"
 msgstr ""
 
-#: src/Module/Contact.php:458 src/Module/Contact/Profile.php:538
+#: src/Module/Contact.php:459 src/Module/Contact/Profile.php:538
 #: src/Module/Moderation/Blocklist/Contact.php:108
 #: src/Module/Moderation/Users/Active.php:93
 #: src/Module/Moderation/Users/Index.php:101
 msgid "Block"
 msgstr ""
 
-#: src/Module/Contact.php:458 src/Module/Contact/Profile.php:538
+#: src/Module/Contact.php:459 src/Module/Contact/Profile.php:538
 #: src/Module/Moderation/Blocklist/Contact.php:109
 #: src/Module/Moderation/Users/Blocked.php:94
 #: src/Module/Moderation/Users/Index.php:103
 msgid "Unblock"
 msgstr ""
 
-#: src/Module/Contact.php:459 src/Module/Contact/Profile.php:546
+#: src/Module/Contact.php:460 src/Module/Contact/Profile.php:546
 #: src/Module/Notifications/Introductions.php:130
 #: src/Module/Notifications/Introductions.php:206
 msgid "Ignore"
 msgstr ""
 
-#: src/Module/Contact.php:459 src/Module/Contact/Profile.php:546
+#: src/Module/Contact.php:460 src/Module/Contact/Profile.php:546
 msgid "Unignore"
 msgstr ""
 
-#: src/Module/Contact.php:460 src/Module/Contact/Profile.php:554
+#: src/Module/Contact.php:461 src/Module/Contact/Profile.php:554
 msgid "Uncollapse"
 msgstr ""
 
-#: src/Module/Contact.php:462
+#: src/Module/Contact.php:463
 msgid "Batch Actions"
 msgstr ""
 
-#: src/Module/Contact.php:524
+#: src/Module/Contact.php:522
+msgid "Music"
+msgstr ""
+
+#: src/Module/Contact.php:525 src/Module/Contact/Listens.php:80
+msgid "Recently played tracks"
+msgstr ""
+
+#: src/Module/Contact.php:536
 msgid "Advanced Contact Settings"
 msgstr ""
 
-#: src/Module/Contact.php:579 src/Module/Contact/Profile.php:273
+#: src/Module/Contact.php:591 src/Module/Contact/Profile.php:273
 msgid "Friend"
 msgstr ""
 
-#: src/Module/Contact.php:583 src/Module/Contact/Profile.php:274
+#: src/Module/Contact.php:595 src/Module/Contact/Profile.php:274
 msgid "Follows you"
 msgstr ""
 
-#: src/Module/Contact.php:587 src/Module/Contact/Profile.php:275
+#: src/Module/Contact.php:599 src/Module/Contact/Profile.php:275
 msgid "You follow"
 msgstr ""
 
-#: src/Module/Contact.php:605
+#: src/Module/Contact.php:617
 msgid "Pending outgoing contact request"
 msgstr ""
 
-#: src/Module/Contact.php:607
+#: src/Module/Contact.php:619
 msgid "Pending incoming contact request"
 msgstr ""
 
-#: src/Module/Contact.php:626 src/Module/Contact/Profile.php:397
+#: src/Module/Contact.php:638 src/Module/Contact/Profile.php:397
 #, php-format
 msgid "Visit %s's profile [%s]"
 msgstr ""
@@ -7137,6 +7146,26 @@ msgstr ""
 
 #: src/Module/Contact/Follow.php:219
 msgid "The contact could not be added."
+msgstr ""
+
+#: src/Module/Contact/Listens.php:81
+msgid "Artist"
+msgstr ""
+
+#: src/Module/Contact/Listens.php:83
+msgid "Album"
+msgstr ""
+
+#: src/Module/Contact/Listens.php:84
+msgid "Length"
+msgstr ""
+
+#: src/Module/Contact/Listens.php:85
+msgid "Played"
+msgstr ""
+
+#: src/Module/Contact/Listens.php:87
+msgid "No played tracks known."
 msgstr ""
 
 #: src/Module/Contact/MatchInterests.php:81
@@ -13553,7 +13582,7 @@ msgstr ""
 msgid "You have already voted on this poll."
 msgstr ""
 
-#: src/Protocol/ActivityPub/Receiver.php:616
+#: src/Protocol/ActivityPub/Receiver.php:631
 msgid "Chat"
 msgstr ""
 
