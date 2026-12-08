@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Security;
+namespace Friendica\Post;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 

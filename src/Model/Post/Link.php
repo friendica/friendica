@@ -16,7 +16,7 @@ use Friendica\Util\HTTPSignature;
 use Friendica\Util\Images;
 use Friendica\Util\Proxy;
 use Friendica\Object\Image;
-use Friendica\Security\MediaUrlSigner;
+use Friendica\Post\MediaUrlSigner;
 use Friendica\Util\Network;
 use Friendica\Util\ParseUrl;
 

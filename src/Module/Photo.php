@@ -33,7 +33,7 @@ use Friendica\Worker\UpdateContact;
 use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
-use Friendica\Security\MediaUrlSigner;
+use Friendica\Post\MediaUrlSigner;
 
 /**
  * Photo Module

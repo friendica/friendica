@@ -23,7 +23,7 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Security\MediaUrlSigner;
+use Friendica\Post\MediaUrlSigner;
 use Friendica\Util\ParseUrl;
 use Friendica\Util\Proxy;
 use Friendica\Util\Strings;

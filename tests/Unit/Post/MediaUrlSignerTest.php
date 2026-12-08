@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\Unit\Security;
+namespace Friendica\Test\Unit\Post;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Security\MediaUrlSigner;
+use Friendica\Post\MediaUrlSigner;
 use PHPUnit\Framework\TestCase;
 
 final class MediaUrlSignerTest extends TestCase
