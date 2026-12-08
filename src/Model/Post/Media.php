@@ -28,6 +28,7 @@ use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Object\Image;
 use Friendica\Protocol\ActivityPub;
+use Friendica\Security\MediaUrlSigner;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Images;
 use Friendica\Util\Network;
@@ -1570,9 +1571,11 @@ class Media
 	 */
 	public static function getPreviewUrlForId(int $id, string $size = ''): string
 	{
-		return DI::baseUrl() . '/photo/preview/'
+		$url = DI::baseUrl() . '/photo/preview/'
 			. (Proxy::getPixelsFromSize($size) ? Proxy::getPixelsFromSize($size) . '/' : '')
 			. $id;
+
+		return DI::mediaUrlSigner()->sign($url, MediaUrlSigner::TABLE_MEDIA, $id);
 	}
 
 	/**
@@ -1584,9 +1587,11 @@ class Media
 	 */
 	public static function getUrlForId(int $id, string $size = ''): string
 	{
-		return DI::baseUrl() . '/photo/media/'
+		$url = DI::baseUrl() . '/photo/media/'
 			. (Proxy::getPixelsFromSize($size) ? Proxy::getPixelsFromSize($size) . '/' : '')
 			. $id;
+
+		return DI::mediaUrlSigner()->sign($url, MediaUrlSigner::TABLE_MEDIA, $id);
 	}
 
 	/**

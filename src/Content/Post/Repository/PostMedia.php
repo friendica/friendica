@@ -23,6 +23,7 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Security\MediaUrlSigner;
 use Friendica\Util\ParseUrl;
 use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
@@ -50,6 +51,7 @@ class PostMedia extends BaseRepository
 		private readonly IManagePersonalConfigValues $pConfig,
 		private readonly IManageConfigValues $config,
 		private readonly BaseURL $baseURL,
+		private readonly MediaUrlSigner $mediaUrlSigner,
 	) {
 		parent::__construct($database, $logger, $entityFactory);
 	}
@@ -523,7 +525,7 @@ class PostMedia extends BaseRepository
 	public function getVideoAttachment(PostMediaEntity $postMedia, int $uid): string
 	{
 		if ($postMedia->preview || ($postMedia->blurhash && $this->config->get('system', 'ffmpeg_installed'))) {
-			$preview_url = $this->baseURL . $postMedia->getPreviewPath(Proxy::SIZE_MEDIUM);
+			$preview_url = $this->mediaUrlSigner->sign($this->baseURL . $postMedia->getPreviewPath(Proxy::SIZE_MEDIUM), MediaUrlSigner::TABLE_MEDIA, (int) $postMedia->id);
 		} else {
 			$preview_url = '';
 		}

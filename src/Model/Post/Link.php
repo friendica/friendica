@@ -16,6 +16,7 @@ use Friendica\Util\HTTPSignature;
 use Friendica\Util\Images;
 use Friendica\Util\Proxy;
 use Friendica\Object\Image;
+use Friendica\Security\MediaUrlSigner;
 use Friendica\Util\Network;
 use Friendica\Util\ParseUrl;
 
@@ -82,9 +83,9 @@ class Link
 			Proxy::SIZE_SMALL  => $url .= Proxy::PIXEL_SMALL . '/',
 			Proxy::SIZE_MEDIUM => $url .= Proxy::PIXEL_MEDIUM . '/',
 			Proxy::SIZE_LARGE  => $url .= Proxy::PIXEL_LARGE . '/',
-			default            => $url . $id,
+			default            => $url,
 		};
-		return $url . $id;
+		return DI::mediaUrlSigner()->sign($url . $id, MediaUrlSigner::TABLE_LINK, $id);
 	}
 
 	/**
