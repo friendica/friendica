@@ -149,6 +149,7 @@ purge_stack() {
 	[ -f "$STATE/$1.config" ] && [ -n "$wt" ] && rm -f "$wt/config/local.config.php"
 	docker volume rm "$1-db" >/dev/null 2>&1 || true
 	rm -f "$STATE/$1.used" "$STATE/$1.config" "$STATE/$1.ready"
+	rm -rf "${STATE:?}/$1-ap"
 }
 
 gc() {

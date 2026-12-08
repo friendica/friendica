@@ -4,17 +4,21 @@
 # SPDX-License-Identifier: CC0-1.0
 #
 # A fake remote ActivityPub server next to a stack.sh instance, to test federation without a second node.
-# Friendica reaches it as http://ap.test. It has one actor (tester@ap.test), serves any object you give it
-# and logs every request.
+# Friendica reaches it as http://ap.test and http://ap2.test, two hosts with one actor each (http://<host>/actor).
+# It serves any object you give it and logs every request.
 #
-#   fake-ap.sh up <path>                       start, adds ap.test to system.allowed_internal_hosts
-#   fake-ap.sh put <path> <url-path> <file>    serve the JSON file at http://ap.test<url-path>
-#   fake-ap.sh ctl <path> <url-path> status <code> | slow <seconds> | clear
-#   fake-ap.sh send <path> <url-path> <file>   send the file as signed activity, e.g. to /inbox or /inbox/<nick>
-#   fake-ap.sh log <path> [--clear]            requests made by Friendica, inbox bodies (first 400 characters)
-#   fake-ap.sh down <path>                     remove the fake server
+#   fake-ap.sh up <path>                    start, adds both hosts to system.allowed_internal_hosts
+#   fake-ap.sh put <path> <url> <file>      serve the JSON file at <url>
+#   fake-ap.sh ctl <path> <url> status <code> | slow <seconds> | clear
+#   fake-ap.sh send <path> <url-path> <file> [--as <actor> | --unsigned]
+#                                           send the file to Friendica, e.g. to /inbox or /inbox/<nick>,
+#                                           signed by http://ap.test/actor, by <actor> or not at all
+#   fake-ap.sh log <path> [--clear]         requests made by Friendica, inbox bodies (first 400 characters)
+#   fake-ap.sh down <path>                  remove the fake server, the objects are kept until stack.sh purge
 #
-# Fetch a remote object: search for http://ap.test/<url-path> while logged in.
+# <url> is a path on ap.test (/note/1) or a full URL (http://ap2.test/note/1).
+# Examples of objects and activities are in fake-ap/examples/.
+# Fetch a remote object: search for its URL while logged in.
 # Run queued jobs: stack.sh exec <path> php php bin/console.php worker -n
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -31,18 +35,32 @@ cmd="${1:-}"; wt="${2:-}"
 [ -d "$wt" ] || { echo "no such worktree: $wt" >&2; exit 1; }
 slug="$(slug_of "$(cd "$wt" && pwd)")"
 ap="$slug-ap"
-pathkey() { docker exec "$ap" php -r 'echo md5($argv[1]);' "$1"; }
+HOSTS="ap.test ap2.test"
+STATE="$(cd "$DIR" && cd "$(git rev-parse --git-common-dir)" && pwd)/friendica-stacks"
+OBJECTS="$STATE/$slug-ap/objects"
+
+# Objects and controls are stored per host and path, a path alone means ap.test.
+urlkey() {
+	local url="$1" host=ap.test
+	case "$url" in
+	http://*) url="${url#http://}"; host="${url%%/*}"; url="/${url#*/}" ;;
+	esac
+	docker exec "$ap" php -r 'echo md5($argv[1]);' "$host$url"
+}
 
 case "$cmd" in
 up)
 	docker inspect "$slug-nginx" >/dev/null 2>&1 || { echo "stack not running; run: stack.sh up $wt" >&2; exit 1; }
 	if ! docker inspect "$ap" >/dev/null 2>&1; then
-		docker run -d --name "$ap" --label "friendica.devstack=$slug" --user root --network "$slug-net" --network-alias ap.test \
+		docker run -d --name "$ap" --label "friendica.devstack=$slug" --user root --network "$slug-net" --network-alias ap.test --network-alias ap2.test \
 			-w /srv -e XDEBUG_MODE=off --entrypoint php docker-php:latest -S 0.0.0.0:80 /srv/router.php >/dev/null
 	fi
 	docker exec "$ap" mkdir -p /srv/objects /srv/ctl
+	# A new container would lose the objects otherwise.
+	mkdir -p "$OBJECTS"
+	docker cp "$OBJECTS/." "$ap:/srv/objects/" >/dev/null
 	# One key for all runs: Friendica caches the public key of the actor.
-	keys="$(cd "$DIR" && cd "$(git rev-parse --git-common-dir)" && pwd)/friendica-stacks/fake-ap"
+	keys="$STATE/fake-ap"
 	mkdir -p "$keys"
 	if [ ! -f "$keys/key.pem" ]; then
 		openssl genrsa -out "$keys/key.pem" 2048 2>/dev/null
@@ -53,14 +71,21 @@ up)
 	docker cp "$DIR/fake-ap/router.php" "$ap:/srv/router.php" >/dev/null
 	docker cp "$DIR/fake-ap/sign.php" "$ap:/srv/sign.php" >/dev/null
 	cur="$("$STACK" exec "$wt" php php bin/console.php config system allowed_internal_hosts | sed -n 's/^system.allowed_internal_hosts => //p')"
-	case ",$cur," in *,ap.test,*) ;; *) "$STACK" exec "$wt" php php bin/console.php config system allowed_internal_hosts "${cur:+$cur,}ap.test" >/dev/null ;; esac
-	docker exec "$slug-php" curl -sf -o /dev/null http://ap.test/actor && echo "fake AP server: http://ap.test/actor (container $ap)"
+	new="$cur"
+	for h in $HOSTS; do
+		case ",$new," in *,"$h",*) ;; *) new="${new:+$new,}$h" ;; esac
+	done
+	[ "$new" = "$cur" ] || "$STACK" exec "$wt" php php bin/console.php config system allowed_internal_hosts "$new" >/dev/null
+	docker exec "$slug-php" curl -sf -o /dev/null http://ap.test/actor && echo "fake AP server: http://ap.test/actor and http://ap2.test/actor (container $ap)"
 	;;
 put)
-	docker cp "${4:?json file}" "$ap:/srv/objects/$(pathkey "${3:?path}").json" >/dev/null
+	k="$(urlkey "${3:?url}")"
+	mkdir -p "$OBJECTS"
+	cp "${4:?json file}" "$OBJECTS/$k.json"
+	docker cp "$OBJECTS/$k.json" "$ap:/srv/objects/$k.json" >/dev/null
 	;;
 ctl)
-	k="$(pathkey "${3:?path}")"
+	k="$(urlkey "${3:?url}")"
 	case "${4:-}" in
 	status) docker exec "$ap" sh -c "echo ${5:?code} > /srv/ctl/$k.status" ;;
 	slow)   docker exec "$ap" sh -c "echo ${5:?seconds} > /srv/ctl/$k.slow" ;;
@@ -70,8 +95,14 @@ ctl)
 	;;
 send)
 	host="$("$STACK" url "$wt" | sed 's#^http://##')"
+	case "${5:-}" in
+	'') key_id=http://ap.test/actor#main-key ;;
+	--as) key_id="${6:?actor}#main-key" ;;
+	--unsigned) key_id='' ;;
+	*) echo "send: --as <actor> | --unsigned" >&2; exit 1 ;;
+	esac
 	docker cp "${4:?json file}" "$ap:/srv/send.json" >/dev/null
-	docker exec "$ap" php /srv/sign.php "http://$slug-nginx${3:?path}" "$host" /srv/send.json
+	docker exec "$ap" php /srv/sign.php "http://$slug-nginx${3:?path}" "$host" /srv/send.json "$key_id"
 	;;
 log)
 	if [ "${3:-}" = --clear ]; then

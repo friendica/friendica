@@ -93,10 +93,14 @@ bin/dev/stack.sh purge ../friendica-test
 
 ```bash
 bin/dev/fake-ap.sh up ../friendica-test
-bin/dev/fake-ap.sh put ../friendica-test /note/1 note.json
-bin/dev/fake-ap.sh send ../friendica-test /inbox/admin create.json
+bin/dev/fake-ap.sh put ../friendica-test /note/1 bin/dev/fake-ap/examples/note.json
+bin/dev/fake-ap.sh send ../friendica-test /inbox/admin bin/dev/fake-ap/examples/create.json
 bin/dev/fake-ap.sh log ../friendica-test
 ```
+
+It answers as two hosts, `ap.test` and `ap2.test`, each with an actor at `/actor`.
+`send ... --as http://ap2.test/actor` signs as the second actor, `send ... --unsigned` sends without a signature.
+Objects survive a restart of the fake server and are removed by `stack.sh purge`.
 
 Run `bin/dev/stack.sh` or `bin/dev/fake-ap.sh` without arguments for all commands.
 
