@@ -352,14 +352,23 @@ class Processor
 			return;
 		}
 
+		// The id of the listen is unique, so a listen with a foreign id could suppress the real one
+		$id_host    = strtolower((string) parse_url($activity['id'], PHP_URL_HOST));
+		$actor_host = strtolower((string) parse_url($activity['actor'], PHP_URL_HOST));
+		if (($id_host === '') || ($id_host !== $actor_host)) {
+			DI::logger()->info('Listen id and actor are on different hosts', ['id' => $activity['id'], 'actor' => $activity['actor']]);
+			Queue::remove($activity);
+			return;
+		}
+
 		$listen = $activity['listen'] ?? [];
 		if (empty($listen['artist']) || empty($listen['title'])) {
 			$listen = self::getFunkwhaleListen($activity) ?: $listen;
 		}
 
-		$artist = is_string($listen['artist'] ?? null) ? mb_substr(trim($listen['artist']), 0, 255) : '';
-		$title  = is_string($listen['title'] ?? null) ? mb_substr(trim($listen['title']), 0, 255) : '';
-		$album  = is_string($listen['album'] ?? null) ? mb_substr(trim($listen['album']), 0, 255) : '';
+		$artist = is_string($listen['artist'] ?? null) ? trim($listen['artist']) : '';
+		$title  = is_string($listen['title'] ?? null) ? trim($listen['title']) : '';
+		$album  = is_string($listen['album'] ?? null) ? trim($listen['album']) : '';
 		$length = is_numeric($listen['length'] ?? null) ? (int) $listen['length'] : null;
 		$mbid   = is_string($listen['musicbrainz-id'] ?? null) ? strtolower(trim($listen['musicbrainz-id'])) : '';
 
@@ -371,7 +380,7 @@ class Processor
 
 		$author_id = Contact::getIdForURL($activity['actor']);
 		$uri_id    = ItemURI::getIdByURI($activity['id']);
-		if (empty($author_id) || empty($uri_id)) {
+		if (empty($author_id) || empty($uri_id) || Contact::isBlocked($author_id)) {
 			DI::logger()->info('Listen rejected', ['id' => $activity['id'], 'actor' => $activity['actor'], 'author-id' => $author_id, 'uri-id' => $uri_id]);
 			Queue::remove($activity);
 			return;
@@ -408,15 +417,14 @@ class Processor
 	 */
 	private static function getFunkwhaleListen(array $activity): array
 	{
-		$raw    = json_decode($activity['raw'] ?? '', true);
-		$object = is_array($raw) ? ($raw['object'] ?? null) : null;
-		if (!is_array($object) || (($object['type'] ?? '') !== 'Track') || !is_string($object['id'] ?? null)) {
+		// Type and id come from the trusted activity, the raw body could be forged
+		if ((($activity['object_type'] ?? '') !== 'https://funkwhale.audio/ns#Track') || !is_string($activity['object_id'] ?? null)) {
 			return [];
 		}
 
-		$track = self::fetchCachedActivity($object['id'], 0);
+		$track = self::fetchCachedActivity($activity['object_id'], 0);
 		if (empty($track)) {
-			DI::logger()->info('Funkwhale track could not be fetched', ['id' => $activity['id'], 'object' => $object['id']]);
+			DI::logger()->info('Funkwhale track could not be fetched', ['id' => $activity['id'], 'object' => $activity['object_id']]);
 			return [];
 		}
 

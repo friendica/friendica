@@ -28,6 +28,7 @@ use Friendica\Module\Security\Login;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -37,15 +38,30 @@ class Listens extends BaseModule
 {
 	private const ITEMS_PER_PAGE = 50;
 
-	public function __construct(L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, private Page $page, private readonly IHandleUserSessions $userSession, private readonly Listen $listens, $server, array $parameters = [])
-	{
-		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
+	private const MILLISECONDS_PER_MINUTE = 60000;
+	private const MILLISECONDS_PER_SECOND = 1000;
+
+	public function __construct(
+		private Page $page,
+		private readonly IHandleUserSessions $userSession,
+		private readonly Listen $listens,
+		L10n $l10n,
+		BaseURL $baseUrl,
+		Arguments $args,
+		LoggerInterface $logger,
+		Profiler $profiler,
+		Response $response,
+		array $server,
+		array $parameters,
+		EventDispatcherInterface $eventDispatcher,
+	) {
+		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
 	}
 
 	protected function content(array $request = []): string
 	{
 		if (!$this->userSession->getLocalUserId()) {
-			return Login::form($_SERVER['REQUEST_URI']);
+			return Login::form($this->server['REQUEST_URI']);
 		}
 
 		$pcid = ModelContact::getPublicContactId(intval($this->parameters['id']), $this->userSession->getLocalUserId());
@@ -69,7 +85,7 @@ class Listens extends BaseModule
 				'artist' => $listen['artist'],
 				'title'  => $listen['title'],
 				'album'  => $listen['album'] ?? '',
-				'length' => isset($listen['length']) ? sprintf('%d:%02d', intdiv($listen['length'], 60000), intdiv($listen['length'] % 60000, 1000)) : '',
+				'length' => isset($listen['length']) ? sprintf('%d:%02d', intdiv($listen['length'], self::MILLISECONDS_PER_MINUTE), intdiv($listen['length'] % self::MILLISECONDS_PER_MINUTE, self::MILLISECONDS_PER_SECOND)) : '',
 				'ago'    => $this->l10n->relativeDateTime($listen['created']),
 				'date'   => $this->l10n->fullDateTime($listen['created']),
 				'utc'    => DateTimeFormat::utc($listen['created']),

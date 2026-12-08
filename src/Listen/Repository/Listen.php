@@ -10,8 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Listen\Repository;
 
 use Friendica\Database\Database;
+use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Listen\TrackMetadata;
 use Friendica\Util\DateTimeFormat;
+use Psr\Clock\ClockInterface;
 
 /**
  * Listen activities ("listen") and the tracks they refer to ("listen-track")
@@ -23,6 +25,8 @@ class Listen
 {
 	public function __construct(
 		private readonly Database $database,
+		private readonly DbaDefinition $definition,
+		private readonly ClockInterface $clock,
 	) {}
 
 	/**
@@ -47,7 +51,7 @@ class Listen
 			'author-id' => $authorId,
 			'track-id'  => $trackId,
 			'created'   => $created,
-			'received'  => DateTimeFormat::utcNow(),
+			'received'  => $this->clock->now()->format(DateTimeFormat::MYSQL),
 		], Database::INSERT_IGNORE);
 	}
 
@@ -105,15 +109,17 @@ class Listen
 	{
 		$hash = $track->hash();
 
-		$this->database->insert('listen-track', [
+		$fields = $this->definition->truncateFieldsForTable('listen-track', [
 			'hash'           => $hash,
 			'artist'         => $track->artist,
 			'title'          => $track->title,
 			'album'          => $track->album,
 			'length'         => $track->length,
 			'musicbrainz-id' => $track->musicbrainzId,
-			'created'        => DateTimeFormat::utcNow(),
-		], Database::INSERT_IGNORE);
+			'created'        => $this->clock->now()->format(DateTimeFormat::MYSQL),
+		]);
+
+		$this->database->insert('listen-track', $fields, Database::INSERT_IGNORE);
 
 		$row = $this->database->selectFirst('listen-track', ['id', 'musicbrainz-id'], ['hash' => $hash]);
 		if (empty($row['id'])) {

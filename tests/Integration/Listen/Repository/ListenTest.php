@@ -9,10 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Listen\Repository;
 
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
+use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Listen\Repository\Listen;
 use Friendica\Listen\TrackMetadata;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\Clock\FrozenClock;
 
 final class ListenTest extends FixtureTestCase
 {
@@ -22,7 +25,7 @@ final class ListenTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		$this->listens = $this->dice->create(Listen::class);
+		$this->listens = new Listen($this->dice->create(Database::class), $this->dice->create(DbaDefinition::class), new FrozenClock(new \DateTimeImmutable('2026-12-05 11:00:00', new \DateTimeZone('UTC'))));
 	}
 
 	private function createUriId(): int
@@ -178,5 +181,28 @@ final class ListenTest extends FixtureTestCase
 
 		$trackId = DBA::selectFirst('listen', ['track-id'], ['uri-id' => $first])['track-id'];
 		self::assertSame('0f9fa2d8-1c5f-4a3e-9d55-6a1b9c3f6d2e', DBA::selectFirst('listen-track', ['musicbrainz-id'], ['id' => $trackId])['musicbrainz-id']);
+	}
+
+	public function testInsertUsesTheClockForTheReceivedDates(): void
+	{
+		$uriId = $this->createUriId();
+
+		$this->listens->insert($uriId, $this->createPublicContact(), new TrackMetadata('Rose Gray', 'Blink Twice'), '2026-12-05 10:06:17');
+
+		$listen = DBA::selectFirst('listen', ['track-id', 'received'], ['uri-id' => $uriId]);
+		self::assertSame('2026-12-05 11:00:00', $listen['received']);
+		self::assertSame('2026-12-05 11:00:00', DBA::selectFirst('listen-track', ['created'], ['id' => $listen['track-id']])['created']);
+	}
+
+	public function testInsertTruncatesTheTrack(): void
+	{
+		$uriId = $this->createUriId();
+
+		$this->listens->insert($uriId, $this->createPublicContact(), new TrackMetadata(str_repeat('ä', 300), 'Blink Twice', null, 99999999999), '2026-12-05 10:06:17');
+
+		$listen = DBA::selectFirst('listen', ['track-id'], ['uri-id' => $uriId]);
+		$track  = DBA::selectFirst('listen-track', ['artist', 'length'], ['id' => $listen['track-id']]);
+		self::assertSame(str_repeat('ä', 255), $track['artist']);
+		self::assertSame(4294967295, (int) $track['length']);
 	}
 }

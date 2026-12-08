@@ -21,10 +21,10 @@ use Friendica\Util\Strings;
 
 class ProcessorListenTest extends FixtureTestCase
 {
-	private function createContact(): string
+	private function createContact(string $host = 'pleroma.example', bool $blocked = false): string
 	{
-		$url = 'https://pleroma.example/users/' . uniqid();
-		DBA::insert('contact', ['uid' => 0, 'url' => $url, 'nurl' => Strings::normaliseLink($url), 'uri-id' => ItemURI::getIdByURI($url), 'network' => 'apub', 'blocked' => false]);
+		$url = 'https://' . $host . '/users/' . uniqid();
+		DBA::insert('contact', ['uid' => 0, 'url' => $url, 'nurl' => Strings::normaliseLink($url), 'uri-id' => ItemURI::getIdByURI($url), 'network' => 'apub', 'blocked' => $blocked]);
 		return $url;
 	}
 
@@ -58,7 +58,7 @@ class ProcessorListenTest extends FixtureTestCase
 	 */
 	private function funkwhaleListen(string $actor, array $track): array
 	{
-		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $track['id']), $track, Duration::FIVE_MINUTES);
+		$this->cacheTrack($track);
 
 		$id = 'https://funkwhale.example/federation/music/listenings/' . uniqid();
 
@@ -79,6 +79,11 @@ class ProcessorListenTest extends FixtureTestCase
 				'actor'    => $actor,
 			]),
 		];
+	}
+
+	private function cacheTrack(array $track): void
+	{
+		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $track['id']), $track, Duration::FIVE_MINUTES);
 	}
 
 	/**
@@ -226,7 +231,7 @@ class ProcessorListenTest extends FixtureTestCase
 
 	public function testFunkwhaleListenIsStored(): void
 	{
-		$actor    = $this->createContact();
+		$actor    = $this->createContact('funkwhale.example');
 		$activity = $this->funkwhaleListen($actor, $this->funkwhaleTrack());
 
 		Processor::processListen($activity);
@@ -242,7 +247,7 @@ class ProcessorListenTest extends FixtureTestCase
 
 	public function testInvalidMusicBrainzIdIsIgnored(): void
 	{
-		$activity = $this->funkwhaleListen($this->createContact(), $this->funkwhaleTrack(['musicbrainzId' => 'not-an-id']));
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack(['musicbrainzId' => 'not-an-id']));
 
 		Processor::processListen($activity);
 
@@ -251,7 +256,7 @@ class ProcessorListenTest extends FixtureTestCase
 
 	public function testFunkwhaleListenWithUnusableTrackIsIgnored(): void
 	{
-		$activity = $this->funkwhaleListen($this->createContact(), $this->funkwhaleTrack(['artist_credit' => []]));
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack(['artist_credit' => []]));
 
 		Processor::processListen($activity);
 
@@ -260,14 +265,56 @@ class ProcessorListenTest extends FixtureTestCase
 
 	public function testListenWithOtherObjectTypeIsIgnored(): void
 	{
-		$activity = $this->funkwhaleListen($this->createContact(), $this->funkwhaleTrack());
-		$raw      = json_decode($activity['raw'], true);
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack());
 
-		$raw['object']['type'] = 'Audio';
-		$activity['raw']       = json_encode($raw);
+		$activity['object_type'] = 'as:Audio';
 
 		Processor::processListen($activity);
 
 		self::assertSame([], $this->getListen($activity['id']));
+	}
+
+	public function testFunkwhaleTrackIsTakenFromTheTrustedActivity(): void
+	{
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack());
+		$forged   = $this->funkwhaleTrack(['name' => 'Forged']);
+		$raw      = json_decode($activity['raw'], true);
+
+		$this->cacheTrack($forged);
+		$raw['object']['id'] = $forged['id'];
+		$activity['raw']     = json_encode($raw);
+
+		Processor::processListen($activity);
+
+		self::assertSame('Blink Twice', $this->getListen($activity['id'])['title']);
+	}
+
+	public function testListenWithIdOfAnotherHostIsIgnored(): void
+	{
+		$activity = $this->listen($this->createContact());
+
+		$activity['id'] = 'https://funkwhale.example/federation/music/listenings/' . uniqid();
+
+		Processor::processListen($activity);
+
+		self::assertSame([], $this->getListen($activity['id']));
+	}
+
+	public function testListenOfBlockedContactIsIgnored(): void
+	{
+		$activity = $this->listen($this->createContact('pleroma.example', true));
+
+		Processor::processListen($activity);
+
+		self::assertSame([], $this->getListen($activity['id']));
+	}
+
+	public function testLengthIsLimitedToTheColumnRange(): void
+	{
+		$activity = $this->listen($this->createContact(), ['length' => 99999999999]);
+
+		Processor::processListen($activity);
+
+		self::assertSame(4294967295, (int) $this->getListen($activity['id'])['length']);
 	}
 }
