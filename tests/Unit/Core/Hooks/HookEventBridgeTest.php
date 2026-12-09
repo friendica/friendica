@@ -2496,4 +2496,43 @@ class HookEventBridgeTest extends TestCase
 		$this->assertSame($newConfig, $configEvent->getConfig());
 		$this->assertSame($newStorage, $storageEvent->getStorage());
 	}
+
+	public static function getSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'DbStructureDefinition'    => [fn (): DbStructureDefinitionEvent => new DbStructureDefinitionEvent(['table' => ['comment' => 'c']]), 'onDbStructureDefinitionEvent', 'getDefinitionArray'],
+			'DbViewDefinition'         => [fn (): DbViewDefinitionEvent => new DbViewDefinitionEvent(['view' => ['query' => 'q']]), 'onDbViewDefinitionEvent', 'getDefinitionArray'],
+			'FeatureGet'               => [fn (): FeatureGetEvent => new FeatureGetEvent(['group' => ['title', [['feature', 'label', 'desc', true, false]]]]), 'onFeatureGetEvent', 'getFeatures'],
+			'GetSiteInfo'              => [fn (): GetSiteInfoEvent => new GetSiteInfoEvent(['a' => 1]), 'onGetSiteInfoEvent', 'getSiteInfoArray'],
+			'PermissionTooltipContent' => [fn (): PermissionTooltipContentEvent => new PermissionTooltipContentEvent(['a' => 1]), 'onPermissionTooltipContentEvent', 'getModelArray'],
+			'UserExportOptions'        => [fn (): UserExportOptionsEvent => new UserExportOptionsEvent([['option', 'label', 'desc']]), 'onUserExportOptionsEvent', 'getOptionsArray'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
 }

@@ -448,9 +448,7 @@ final class HookEventBridge
 	 */
 	public static function onDbStructureDefinitionEvent(DbStructureDefinitionEvent $event): void
 	{
-		$event->setDefinitionArray(
-			static::callHook($event->getName(), $event->getDefinitionArray()),
-		);
+		$event->setDefinitionArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDefinitionArray()), $event->getDefinitionArray()));
 	}
 
 	/**
@@ -458,9 +456,7 @@ final class HookEventBridge
 	 */
 	public static function onDbViewDefinitionEvent(DbViewDefinitionEvent $event): void
 	{
-		$event->setDefinitionArray(
-			static::callHook($event->getName(), $event->getDefinitionArray()),
-		);
+		$event->setDefinitionArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDefinitionArray()), $event->getDefinitionArray()));
 	}
 
 	/**
@@ -517,9 +513,7 @@ final class HookEventBridge
 	 */
 	public static function onFeatureGetEvent(FeatureGetEvent $event): void
 	{
-		$event->setFeatures(
-			(array) static::callHook($event->getName(), $event->getFeatures()),
-		);
+		$event->setFeatures(static::arrayOrKeep(static::callHook($event->getName(), $event->getFeatures()), $event->getFeatures()));
 	}
 
 	/**
@@ -548,9 +542,7 @@ final class HookEventBridge
 	 */
 	public static function onGetSiteInfoEvent(GetSiteInfoEvent $event): void
 	{
-		$event->setSiteInfoArray(
-			static::callHook($event->getName(), $event->getSiteInfoArray()),
-		);
+		$event->setSiteInfoArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getSiteInfoArray()), $event->getSiteInfoArray()));
 	}
 
 	/**
@@ -692,9 +684,7 @@ final class HookEventBridge
 	 */
 	public static function onPermissionTooltipContentEvent(PermissionTooltipContentEvent $event): void
 	{
-		$event->setModelArray(
-			(array) static::callHook($event->getName(), $event->getModelArray()),
-		);
+		$event->setModelArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getModelArray()), $event->getModelArray()));
 	}
 
 	/**
@@ -1446,9 +1436,7 @@ final class HookEventBridge
 	 */
 	public static function onUserExportOptionsEvent(UserExportOptionsEvent $event): void
 	{
-		$event->setOptionsArray(
-			static::callHook($event->getName(), $event->getOptionsArray()),
-		);
+		$event->setOptionsArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getOptionsArray()), $event->getOptionsArray()));
 	}
 
 	public static function onContactPhotoMenuEvent(ContactPhotoMenuEvent $event): void
