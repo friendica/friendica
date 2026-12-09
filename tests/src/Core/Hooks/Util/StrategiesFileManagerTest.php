@@ -93,6 +93,25 @@ class StrategiesFileManagerTest extends MockedTestCase
 					[LoggerInterface::class, NullLogger::class, 'null'],
 				],
 			],
+			'withAddonsUsingOldClassName' => [
+				'content' => <<<EOF
+					<?php
+
+					return [];
+					EOF,
+				'addonContent' => <<<'EOF'
+					<?php
+
+					return [
+						'Friendica\Core\Lock\Capability\ICanLock' => [
+							\Psr\Log\NullLogger::class => ['null'],
+						],
+					];
+					EOF,
+				'assertStrategies' => [
+					[\Friendica\Base\Lock\Capability\ICanLock::class, NullLogger::class, 'null'],
+				],
+			],
 			'withAddonsWithString' => [
 				'content' => <<<EOF
 					<?php

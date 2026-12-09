@@ -280,7 +280,17 @@ final class AddonManagerHelper implements AddonHelper
 			throw new AddonInvalidConfigFileException('Error loading config file ' . $configFile);
 		}
 
-		return $config;
+		$rules = [];
+		foreach ($config as $name => $rule) {
+			$current    = LegacyClassNames::toCurrent((string) $name);
+			$translated = is_array($rule) ? LegacyClassNames::translateRule($rule) : $rule;
+			if ($current !== $name || $translated !== $rule) {
+				@trigger_error(sprintf('The addon %s uses old class names in the rule for %s, see static/legacy-class-map.php', $addonId, $name), \E_USER_DEPRECATED);
+			}
+			$rules[$current] = $translated;
+		}
+
+		return $rules;
 	}
 
 	/**
