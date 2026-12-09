@@ -142,8 +142,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const MAP_GET_COORDINATES = 'friendica.data.map_get_coordinates';
 
-	public const NOTIFY = 'friendica.data.notify';
-
 	public const OCR_DETECTION = 'friendica.data.ocr_detection';
 
 	public const OTHER_ENCAPSULATE = 'friendica.data.other_encapsulate';

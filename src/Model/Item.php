@@ -2971,10 +2971,6 @@ class Item
 		$uid             = DI::userSession()->getLocalUserId();
 		$eventDispatcher = DI::eventDispatcher();
 
-		$hook_data = [
-			'item' => $item,
-		];
-
 		$preparePostStartEvent = $eventDispatcher->dispatch(new PreparePostStartEvent($item));
 		$item                  = $preparePostStartEvent->getItemArray();
 
@@ -3135,8 +3131,6 @@ class Item
 		);
 
 		$s = $event->getHtml();
-
-		unset($hook_data);
 
 		if (!$attach) {
 			// Replace the blockquotes with quotes that are used in mails.

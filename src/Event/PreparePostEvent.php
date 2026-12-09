@@ -23,12 +23,11 @@ final class PreparePostEvent extends AbstractEvent
 	public const NAME = 'friendica.data.prepare_post';
 
 	/**
+	 * @internal
+	 *
 	 * @param array<string, mixed> $item
-	 * @param string $html
-	 * @param bool $preview
 	 * @param array<string> $filterReasons
 	 */
-	/** @internal */
 	public function __construct(
 		private readonly array $item,
 		private string $html,

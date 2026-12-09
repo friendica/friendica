@@ -23,10 +23,11 @@ final class PreparePostFilterContentEvent extends AbstractEvent
 	public const NAME = 'friendica.data.prepare_post_filter_content';
 
 	/**
+	 * @internal
+	 *
 	 * @param array<string, mixed> $item
 	 * @param array<string> $filterReasons
 	 */
-	/** @internal */
 	public function __construct(
 		private readonly array $item,
 		private readonly int $uid,

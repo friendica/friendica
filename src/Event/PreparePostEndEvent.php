@@ -23,10 +23,10 @@ final class PreparePostEndEvent extends AbstractEvent
 	public const NAME = 'friendica.data.prepare_post_end';
 
 	/**
+	 * @internal
+	 *
 	 * @param array<string, mixed> $item
-	 * @param string $html
 	 */
-	/** @internal */
 	public function __construct(
 		private readonly array $item,
 		private string $html,

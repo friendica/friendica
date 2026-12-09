@@ -240,6 +240,8 @@ Fired before content filtering is applied to a post.
 **Modifiable:**
 - `setFilterReasons(array $filterReasons): void` — change the filter reasons
 
+The legacy hook `prepare_body_content_filter` has the same data. The key `uid` is the ID of the local user, `0` for anonymous visitors. It was previously only set by the Mastodon API status factory and is now set by all callers.
+
 ### `\Friendica\Event\PreparePostEvent`
 
 Fired when a post is being prepared for display.
