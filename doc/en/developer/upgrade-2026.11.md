@@ -11,18 +11,20 @@ Mandatory (Breaking changes)
 
 This section contains backward compatibility breaks, make sure your code is compatible with these entries before upgrading.
 
+- The legacy hooks `<module class>_mod_content` are named after the new module class, e.g. `Friendica\Module\Home_mod_content` is `Friendica\Delivery\Module\Home_mod_content`.
+
 - Removed `\Friendica\Security\ExAuth`, `\Friendica\Util\PidFile` and `\Friendica\App::processEjabberd()`.
 
-   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Console\EJabberdAuthDaemon` with `\Friendica\Security\EJabberdAuth`).
+   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Delivery\Console\EJabberdAuthDaemon` with `\Friendica\Feature\Auth\EJabberdAuth`).
    The config key `jabber.lockpath` is no longer used.
 
 - Removed `\Friendica\Content\Conversation\ActivityFormatter` and `\Friendica\DI::activityFormatter()` without replacement.
 
-   The interactions with a post are shown by the module `\Friendica\Module\Item\Interactions` now.
+   The interactions with a post are shown by the module `\Friendica\Delivery\Module\Item\Interactions` now.
 
 - Removed the module `\Friendica\Module\Profile\Media`.
 
-   The media of a profile are shown by `\Friendica\Module\Profile\Posts` with the filter `media`.
+   The media of a profile are shown by `\Friendica\Delivery\Module\Profile\Posts` with the filter `media`.
 
 - `\Friendica\Content\Post\Repository\PostMedia::getAudioAttachment()` requires the user id as second argument.
 
@@ -60,7 +62,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Database\PostUpdate::VERSION`
    - `\Friendica\App::VERSION` (deprecated, see below)
 
-- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Content\Widget\SidebarMenu`.
+- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Delivery\Content\Widget\SidebarMenu`.
 
    The constructors of the base classes are unchanged. Modules are loaded via DI, don't instantiate them with `new`.
 
@@ -105,3 +107,15 @@ This section contains deprecation notices. This changes will become mandatory in
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
+
+- Deprecated the old class names below `\Friendica\`, they will be removed in a future release. Use the new names in the tier namespaces `Base`, `Domain`, `Feature` and `Delivery`.
+
+   Every class moved, except `\Friendica\App` and `\Friendica\DI`, e.g. `\Friendica\Model\Item` is `\Friendica\Domain\Post\Item` and `\Friendica\Core\Hook` is `\Friendica\Base\Hooks\Hook`.
+   The full list is in `static/legacy-class-aliases.php`.
+   The old names still work, but `instanceof` and `is_a()` with an old name only match after that old name was used once.
+   The scripts in `bin/dev/tier-namespaces/` rename them in an addon:
+
+   ```sh
+   TIERNS_MAP=/tmp/map.json python3 bin/dev/tier-namespaces/map.py <checkout of the last release>
+   php bin/dev/tier-namespaces/rewrite.php . /tmp/map.json addon/<name>
+   ```

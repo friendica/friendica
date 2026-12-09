@@ -20,7 +20,7 @@ Before reading further, use this table to find the right place for your code:
 
 | I want to…                                                                                                  | Use                                            |
 |-------------------------------------------------------------------------------------------------------------|------------------------------------------------|
-| Receive a URL, read input, return a page                                                                    | **Module** (`src/Module/`)                     |
+| Receive a URL, read input, return a page                                                                    | **Module** (`src/Delivery/Module/`)            |
 | Check syntax and types of user input                                                                        | **Module** — at the top of `post()` / `get()`  |
 | Decide what should happen (business logic)                                                                  | **Service** (`src/*/`)                         |
 | Load or save one domain object and the data that must stay consistent with it ([what is this?](#key-terms)) | **Repository** (`src/*/Repository/`)           |
@@ -28,7 +28,7 @@ Before reading further, use this table to find the right place for your code:
 | Turn a database row into a typed object                                                                     | **Factory** (`src/*/Factory/`)                 |
 | Hold a typed list of entities                                                                               | **Collection** (`src/*/Collection/`)           |
 | Represent an immutable value                                                                                | **Value Object** — standalone `readonly class` |
-| Turn domain objects into template data or HTML ([§2.4](#presentation-layer-content))                        | **Presentation** (`src/Content/<Feature>/`)    |
+| Turn domain objects into template data or HTML ([§2.4](#presentation-layer-content))                        | **Presentation** (`src/Delivery/Content/`)    |
 
 **Decision tree:**
 
@@ -195,17 +195,27 @@ It is the destination the [incremental migration above](#migrating-legacy) aims 
 
 **The direction rule (our main heuristic):** code dependencies point the same way as the foreign keys — never back, no cycles.
 It is not imported theory, it is our own schema: the small tables everything points at (`item-uri`, `user`, `contact`) are the core **nouns**, the tables pointing at them are **features**, code that only delivers or displays is **delivery**, and the plumbing is the **base**.
-So `Model\Contact` must not know about `Notifications` — just as the `contact` table does not point at `notification`, but the other way round.
+So `Domain\Contact\Contact` must not know about `Feature\Notification` — just as the `contact` table does not point at `notification`, but the other way round.
 
 ```
-  Tier 3 · Delivery   Modules · Content renderers · Workers · Protocol adapters · Console   (nothing depends on these)
-     ▼   feature ↔ feature: cross-feature effects via the event bus (src/Event/), not direct imports
-  Tier 2 · Features   <Feature> = Service + Entity/Factory/Repository (write) + Read Repository (read)
+  Tier 3 · Delivery   src/Delivery/   Module · Content renderers · Worker · Protocol adapters · Console · Api
      ▼
-  Tier 1 · Domain     Contact · Post (item-uri) · User   (the big Model/ classes today)
+  Tier 2 · Feature    src/Feature/    one area per topic: Service + Entity/Factory/Repository + Read Repository
+     ▼                                areas never use each other, neither by import nor by event
+  Tier 1 · Domain     src/Domain/     Contact · Post (item-uri) · User · Media · PermissionSet · Server
      ▼
-  Tier 0 · Base       Database · Cache · Lock · Logger · Config · shared enums / value objects
+  Tier 0 · Base       src/Base/       Database · Cache · Lock · Logger · Config · Event · shared enums / value objects
 ```
+
+**Features never use each other**, neither by import, nor by event, nor by reading each other's tables: all three are the same coupling.
+A feature reacts to a change of a core noun through an event the Domain dispatches, and a flow that needs two features lives in Delivery.
+
+**Delivery reads the Domain, but changes it only through a feature.**
+A module may load a contact or a post directly; creating, updating or deleting one goes through a feature such as `Feature\Relationship`.
+So the web form, the API and the protocol adapters run through the same rules.
+A database view belongs to the highest tier of the tables it joins.
+`post-user-view` and the other `post-*-view` views join feature tables such as `post-question` and `post-delivery-data`, so they are read models of Delivery; Domain and feature code that reads them today is debt.
+The same holds for a Read Repository: it sits in the tier of the tables it reads, one that joins several features (a timeline) in Delivery.
 
 The [§2 building blocks](#layers) are what you write *inside* a tier — the tier only decides who may depend on whom:
 
@@ -215,10 +225,16 @@ The [§2 building blocks](#layers) are what you write *inside* a tier — the ti
 | `Service`, `Repository`, `Read Repository`, `Factory`, `Entity`, `Collection` | **Features** — or **Domain** for a core noun (Contact, Item, User) |
 | `Database`, `Cache`, `Logger`, `Config`, shared enums / value objects         | **Base**                                                           |
 
-**A tier is a property of a class, not a folder.**
-Names stay flat — there is no physical `src/Domain/` parent (it would rename every namespace and break every import).
-Folders like `Core/`, `Model/`, `Protocol/` still mix tiers, and one folder can span tiers: `Content/<Feature>/` keeps that feature's Delivery renderers next to its Feature/Domain classes ([§2.4](#presentation-layer-content)).
-Those mixed folders are what we untangle over time.
+**The top-level folder is the tier, the folder below it is the area:** `src/<Tier>/<Area>/` is the namespace `Friendica\<Tier>\<Area>\`.
+An area name exists in one tier only, so `Contact` is always the Domain noun and the contact features are `Feature\Relationship`.
+Only the composition root (`App`, `Console`, `Container`, `DI`, `DiceContainer`) sits directly in `src/`.
+`tests/Unit/Architecture/SourceLayoutTest.php` checks both rules.
+
+**Which tier a new class belongs to:** follow its table.
+A class that writes or reads a table belongs to the tier of that table, a class without a table to the tier of the classes it uses.
+A feature table points at a core noun and is never itself pointed at by one, e.g. `permissionset` is pointed at by `post-user` and goes to `Domain\PermissionSet`, `2fa_recovery_codes` points at `user` and goes to `Feature\Auth\TwoFactor`.
+Data that two features need is Domain, or the two are one feature: `user-contact` (blocked, ignored) is read by timelines, notifications and polls and goes to `Domain\Contact`.
+A Domain table only points at Domain tables.
 
 These tiers are boundaries for **new** code; existing violations are unwound by baseline-backed follow-up work — how much exists today, and the order to get there, is tracked in [issue #15981](https://github.com/friendica/friendica/issues/15981), not here.
 
@@ -226,11 +242,12 @@ These tiers are boundaries for **new** code; existing violations are unwound by 
 Today's violations are frozen in `deptrac-baseline.yaml`, so only new ones fail.
 If you remove one, deptrac reports the stale entry; run `composer run deptrac:generate-baseline` and commit the result.
 Never add a baseline entry by hand.
-A new top-level folder in `src/` needs a layer in `deptrac.yaml`, otherwise the check fails.
-The composition root (`DI`, `App`, `Core\Console`) may use every tier, but nothing may use it, so a new class calling `DI::` fails as well.
+A new area in `src/Feature/` needs its own layer in `deptrac.yaml`, CI fails on a class without a layer.
+The composition root may use every tier, but nothing may use it, so a new class calling `DI::` fails as well.
+A new `DI::` call in a class that already uses `DI` is caught by `tests/Unit/Architecture/ServiceLocatorTest.php`: the number of calls may only go down.
 
-**Frozen folders:** `src/Object/`, `src/Factory/` and `src/Collection/` may shrink, never grow.
-New factories, collections and typed objects go next to their feature (`src/<Feature>/Factory/`, …), enforced by `tests/Unit/Architecture/FrozenNamespaceTest.php`.
+**Old class names:** the classes moved to their tier in 2026.11.
+The old names still work through `static/legacy-class-aliases.php` and are deprecated, `doc/en/developer/upgrade-2026.11.md` explains the move.
 
 **Still called "DDD":** the building blocks keep their [Domain-Driven Design](domain-driven-design) names, because that vocabulary is already in the codebase and in every review.
 Aggregates and bounded contexts are not part of the target, the tiers are.
@@ -274,7 +291,7 @@ class MyService
 Dice resolves concrete class dependencies automatically.
 Interfaces and scalar values need an explicit rule in `static/dependencies.config.php` (see [Your First Change — Step 10](first-change#dice)).
 
-**Legacy exception:** `DI::` calls in `mod/` and in `src/Model/` classes not yet migrated are expected.
+**Legacy exception:** `DI::` calls in `mod/` and in the legacy static classes not yet migrated are expected.
 Do not add new `DI::` calls into otherwise injected classes.
 
 ### 1.2 New classes SHOULD NOT call `new ServiceClass()` inside methods
@@ -346,7 +363,7 @@ Keep the distinction clear:
 
 Do not force complex reads into an entity Repository to satisfy this rule, and do not put SQL into a Service.
 
-**Legacy exception:** `DBA::` calls in `mod/` and in `src/Model/` classes are expected.
+**Legacy exception:** `DBA::` calls in `mod/` and in the legacy static classes are expected.
 Do not add new `DBA::` calls into otherwise clean classes.
 
 **Each table should have one owning Repository — the only class that writes it** (read the owner off the schema: the primary key, the foreign key the row hangs off, or the `uid` for per-user copies).
@@ -376,20 +393,18 @@ if ($id === false) {
 > See [Your First Change — Step 4](first-change#request) for the per-type rules.
 > Validate length, allowed values, and domain constraints separately in the Service or before calling the Repository.
 
-**Legacy exception:** Direct superglobal access in existing `mod/` and `src/Model/` code is expected.
+**Legacy exception:** Direct superglobal access in existing `mod/` and legacy static code is expected.
 Do not add superglobal access to a new class — including one you create by extracting legacy code (see [Extracting legacy into a new file](#extracting-legacy)).
 
 <a name="presentation-layer-content" id="presentation-layer-content"></a>
-### 2.4 Presentation layer (`Content/`)
+### 2.4 Presentation layer (`Delivery/Content/`)
 
 A class that turns domain objects into template data or HTML — a Renderer, Formatter, or Presenter — belongs in the presentation layer, not in a Module or a domain Service.
-In Friendica this layer lives mostly under `src/Content/` (and `src/Object/`).
+In Friendica this layer lives under `src/Delivery/Content/`, the API response objects under `src/Delivery/Api/`.
 Presentation code may call read repositories and orchestrate formatters and template rendering, but it should not make business decisions; if the answer changes domain state or decides whether an action is allowed, that belongs in a Service or Entity.
 
-**`Content/<Feature>/` is a feature package, not a layer bucket.** It holds the feature's domain (`Entity/`, `Repository/`, `Factory/`, `Collection/`) *and* its presentation classes together — this package-by-feature layout is intended.
-In tier terms the renderers are Delivery while the `Entity/`/`Repository/` are the feature's Feature (or Domain) classes — one folder, each class keeping its own tier ([the layered model](#target-architecture)).
-Keep new conversation code under `Content/Conversation/`, new notification code under `Navigation/Notifications/`, and so on.
-Do not split a feature across a top-level `Presentation/` vs `Domain/` tree by default.
+**Renderers and the classes they render live in different tiers.** The renderer goes to `src/Delivery/Content/<Area>/`, the `Entity/`, `Repository/`, `Factory/` and `Collection/` it uses go to `src/Feature/<Area>/` (or `src/Domain/<Noun>/`).
+Keep new conversation code under `Feature/Channel/` and `Delivery/Content/Conversation/`, new notification code under `Feature/Notification/`, and so on.
 If one domain is reused by several unrelated presentation surfaces, introduce a shared domain package deliberately and keep the presentation adapters near their surfaces.
 
 A new presentation class follows every rule in this document, plus three of its own:
@@ -415,7 +430,7 @@ Prefer a typed view-model object over an untyped `array` for structured presenta
 ### 3.1 New code SHOULD NOT introduce static methods
 
 Static calls hide coupling, cannot be injected into a constructor, and are harder to replace with test doubles than instance methods.
-The large static classes in `src/Model/` (Contact, User, Item, Post) are a known problem, not a model to follow.
+The large static classes `Domain\Contact\Contact`, `Domain\User\User`, `Domain\Post\Item` and `Domain\Post\Post` are a known problem, not a model to follow.
 In the [target architecture](#target-architecture) these nouns belong in Tier-1 **Domain**; the static classes are temporary shims that shrink as it is adopted.
 
 **Acceptable static use:**
@@ -490,7 +505,7 @@ declare(strict_types=1);
 namespace Friendica\...;
 ```
 
-> Most existing code — including the reference stacks this guide cites (`src/Navigation/Notifications/`) — predates this rule.
+> Most existing code — including the reference stacks this guide cites (`src/Feature/Notification/`) — predates this rule.
 > It applies to new code going forward, including classes you create by extracting legacy code; it is not applied retroactively to the examples.
 
 ---
