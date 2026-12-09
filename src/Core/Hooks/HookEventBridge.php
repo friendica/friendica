@@ -16,6 +16,23 @@ use Friendica\Event\AccountRegisterFormEvent;
 use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\CacheItemEvent;
+use Friendica\Event\CheckItemNotificationEvent;
+use Friendica\Event\ConversationStartEvent;
+use Friendica\Event\DirectoryItemEvent;
+use Friendica\Event\DisplayItemEvent;
+use Friendica\Event\FetchItemByLinkEvent;
+use Friendica\Event\InsertPostLocalEvent;
+use Friendica\Event\InsertPostLocalStartEvent;
+use Friendica\Event\InsertPostLocalEndEvent;
+use Friendica\Event\InsertPostRemoteEvent;
+use Friendica\Event\InsertPostRemoteEndEvent;
+use Friendica\Event\ItemPhotoMenuEvent;
+use Friendica\Event\ItemTaggedEvent;
+use Friendica\Event\PreparePostEndEvent;
+use Friendica\Event\PreparePostEvent;
+use Friendica\Event\PreparePostFilterContentEvent;
+use Friendica\Event\PreparePostStartEvent;
 use Friendica\Event\CollectRoutesEvent;
 use Friendica\Event\LoggedInEvent;
 use Friendica\Event\LoginFormEvent;
@@ -26,6 +43,7 @@ use Friendica\Event\HtmlFilterEvent;
 use Friendica\Event\HomeInitEvent;
 use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
+use Friendica\Event\NotifierEndEvent;
 use Friendica\Event\ModuleContentEvent;
 use Friendica\Event\ModuleInitEvent;
 use Friendica\Event\ModulePostEvent;
@@ -64,16 +82,16 @@ final class HookEventBridge
 		ArrayFilterEvent::BBCODE_TO_HTML_START            => 'bbcode',
 		ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'bb2diaspora',
 		ArrayFilterEvent::BLOCK_CONTACT                   => 'block',
-		ArrayFilterEvent::CACHE_ITEM                      => 'put_item_in_cache',
-		ArrayFilterEvent::CHECK_ITEM_NOTIFICATION         => 'check_item_notification',
+		CacheItemEvent::NAME                              => 'put_item_in_cache',
+		CheckItemNotificationEvent::NAME                  => 'check_item_notification',
 		ArrayFilterEvent::CONNECTOR_SETTINGS_POST         => 'connector_settings_post',
 		ArrayFilterEvent::CONTACT_PHOTO_MENU              => 'contact_photo_menu',
-		ArrayFilterEvent::CONVERSATION_START              => 'conversation_start',
+		ConversationStartEvent::NAME                      => 'conversation_start',
 		ArrayFilterEvent::DB_STRUCTURE_DEFINITION         => 'dbstructure_definition',
 		ArrayFilterEvent::DB_VIEW_DEFINITION              => 'dbview_definition',
 		ArrayFilterEvent::DETECT_LANGUAGES                => 'detect_languages',
-		ArrayFilterEvent::DIRECTORY_ITEM                  => 'directory_item',
-		ArrayFilterEvent::DISPLAY_ITEM                    => 'display_item',
+		DirectoryItemEvent::NAME                          => 'directory_item',
+		DisplayItemEvent::NAME                            => 'display_item',
 		ArrayFilterEvent::DISPLAY_SETTINGS_POST           => 'display_settings_post',
 		ArrayFilterEvent::EDIT_CONTACT_FORM               => 'contact_edit',
 		ArrayFilterEvent::EDIT_CONTACT_POST               => 'contact_edit_post',
@@ -88,20 +106,20 @@ final class HookEventBridge
 		ArrayFilterEvent::EVENT_UPDATED                   => 'event_updated',
 		ArrayFilterEvent::FEATURE_ENABLED                 => 'isEnabled',
 		ArrayFilterEvent::FEATURE_GET                     => 'get',
-		ArrayFilterEvent::FETCH_ITEM_BY_LINK              => 'item_by_link',
+		FetchItemByLinkEvent::NAME                        => 'item_by_link',
 		ArrayFilterEvent::FOLLOW_CONTACT                  => 'follow',
 		ArrayFilterEvent::GENERATE_MAP                    => 'generate_map',
 		ArrayFilterEvent::GENERATE_NAMED_MAP              => 'generate_named_map',
 		ArrayFilterEvent::GET_SITE_INFO                   => 'getsiteinfo',
 		ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'globaldir_update',
 		ArrayFilterEvent::HTML_TO_BBCODE_END              => 'html2bbcode',
-		ArrayFilterEvent::INSERT_POST_LOCAL               => 'post_local',
-		ArrayFilterEvent::INSERT_POST_LOCAL_END           => 'post_local_end',
-		ArrayFilterEvent::INSERT_POST_LOCAL_START         => 'post_local_start',
-		ArrayFilterEvent::INSERT_POST_REMOTE              => 'post_remote',
-		ArrayFilterEvent::INSERT_POST_REMOTE_END          => 'post_remote_end',
-		ArrayFilterEvent::ITEM_PHOTO_MENU                 => 'item_photo_menu',
-		ArrayFilterEvent::ITEM_TAGGED                     => 'tagged',
+		InsertPostLocalEvent::NAME                        => 'post_local',
+		InsertPostLocalEndEvent::NAME                     => 'post_local_end',
+		InsertPostRemoteEvent::NAME                       => 'post_remote',
+		InsertPostRemoteEndEvent::NAME                    => 'post_remote_end',
+		InsertPostLocalStartEvent::NAME                   => 'post_local_start',
+		ItemPhotoMenuEvent::NAME                          => 'item_photo_menu',
+		ItemTaggedEvent::NAME                             => 'tagged',
 		ArrayFilterEvent::JOT_NETWORKS                    => 'jot_networks',
 		LoggedInEvent::NAME                               => 'logged_in',
 		LoginFormEvent::NAME                              => 'login_hook',
@@ -112,7 +130,7 @@ final class HookEventBridge
 		ArrayFilterEvent::NETWORK_CONTENT_START           => 'network_content_init',
 		ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'network_tabs',
 		ArrayFilterEvent::NETWORK_TO_NAME                 => 'network_to_name',
-		ArrayFilterEvent::NOTIFIER_END                    => 'notifier_end',
+		NotifierEndEvent::NAME                            => 'notifier_end',
 		ArrayFilterEvent::OCR_DETECTION                   => 'ocr-detection',
 		ArrayFilterEvent::OTHER_ENCAPSULATE               => 'other_encapsulate',
 		ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'other_unencapsulate',
@@ -123,10 +141,10 @@ final class HookEventBridge
 		ArrayFilterEvent::PHOTO_UPLOAD_END                => 'photo_post_end',
 		ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'photo_upload_form',
 		ArrayFilterEvent::PHOTO_UPLOAD_START              => 'photo_post_init',
-		ArrayFilterEvent::PREPARE_POST                    => 'prepare_body',
-		ArrayFilterEvent::PREPARE_POST_END                => 'prepare_body_final',
-		ArrayFilterEvent::PREPARE_POST_FILTER_CONTENT     => 'prepare_body_content_filter',
-		ArrayFilterEvent::PREPARE_POST_START              => 'prepare_body_init',
+		PreparePostEvent::NAME                            => 'prepare_body',
+		PreparePostEndEvent::NAME                         => 'prepare_body_final',
+		PreparePostFilterContentEvent::NAME               => 'prepare_body_content_filter',
+		PreparePostStartEvent::NAME                       => 'prepare_body_init',
 		ArrayFilterEvent::PROBE_DETECT                    => 'probe_detect',
 		ArrayFilterEvent::PROFILE_SETTINGS_FORM           => 'profile_edit',
 		ArrayFilterEvent::PROFILE_SETTINGS_POST           => 'profile_post',
@@ -182,16 +200,16 @@ final class HookEventBridge
 			ArrayFilterEvent::BBCODE_TO_HTML_START            => 'onBbcodeToHtmlEvent',
 			ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'onBbcodeToMarkdownEvent',
 			ArrayFilterEvent::BLOCK_CONTACT                   => 'onArrayFilterEvent',
-			ArrayFilterEvent::CACHE_ITEM                      => 'onArrayFilterEvent',
-			ArrayFilterEvent::CHECK_ITEM_NOTIFICATION         => 'onArrayFilterEvent',
+			CacheItemEvent::NAME                              => 'onCacheItemEvent',
+			CheckItemNotificationEvent::NAME                  => 'onCheckItemNotificationEvent',
 			ArrayFilterEvent::CONNECTOR_SETTINGS_POST         => 'onArrayFilterEvent',
 			ArrayFilterEvent::CONTACT_PHOTO_MENU              => 'onArrayFilterEvent',
-			ArrayFilterEvent::CONVERSATION_START              => 'onArrayFilterEvent',
+			ConversationStartEvent::NAME                      => 'onConversationStartEvent',
 			ArrayFilterEvent::DB_STRUCTURE_DEFINITION         => 'onArrayFilterEvent',
 			ArrayFilterEvent::DB_VIEW_DEFINITION              => 'onArrayFilterEvent',
 			ArrayFilterEvent::DETECT_LANGUAGES                => 'onArrayFilterEvent',
-			ArrayFilterEvent::DIRECTORY_ITEM                  => 'onArrayFilterEvent',
-			ArrayFilterEvent::DISPLAY_ITEM                    => 'onArrayFilterEvent',
+			DirectoryItemEvent::NAME                          => 'onDirectoryItemEvent',
+			DisplayItemEvent::NAME                            => 'onDisplayItemEvent',
 			ArrayFilterEvent::DISPLAY_SETTINGS_POST           => 'onArrayFilterEvent',
 			ArrayFilterEvent::EDIT_CONTACT_FORM               => 'onArrayFilterEvent',
 			ArrayFilterEvent::EDIT_CONTACT_POST               => 'onArrayFilterEvent',
@@ -206,20 +224,20 @@ final class HookEventBridge
 			ArrayFilterEvent::EVENT_UPDATED                   => 'onEventUpdatedEvent',
 			ArrayFilterEvent::FEATURE_ENABLED                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::FEATURE_GET                     => 'onArrayFilterEvent',
-			ArrayFilterEvent::FETCH_ITEM_BY_LINK              => 'onArrayFilterEvent',
+			FetchItemByLinkEvent::NAME                        => 'onFetchItemByLinkEvent',
 			ArrayFilterEvent::FOLLOW_CONTACT                  => 'onArrayFilterEvent',
 			ArrayFilterEvent::GENERATE_MAP                    => 'onArrayFilterEvent',
 			ArrayFilterEvent::GENERATE_NAMED_MAP              => 'onArrayFilterEvent',
 			ArrayFilterEvent::GET_SITE_INFO                   => 'onArrayFilterEvent',
 			ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'onArrayFilterEvent',
 			ArrayFilterEvent::HTML_TO_BBCODE_END              => 'onHtmlToBbcodeEvent',
-			ArrayFilterEvent::INSERT_POST_LOCAL               => 'onInsertPostLocalEvent',
-			ArrayFilterEvent::INSERT_POST_LOCAL_END           => 'onInsertPostLocalEndEvent',
-			ArrayFilterEvent::INSERT_POST_LOCAL_START         => 'onArrayFilterEvent',
-			ArrayFilterEvent::INSERT_POST_REMOTE              => 'onArrayFilterEvent',
-			ArrayFilterEvent::INSERT_POST_REMOTE_END          => 'onArrayFilterEvent',
-			ArrayFilterEvent::ITEM_PHOTO_MENU                 => 'onArrayFilterEvent',
-			ArrayFilterEvent::ITEM_TAGGED                     => 'onArrayFilterEvent',
+			InsertPostLocalEvent::NAME                        => 'onInsertPostLocalEvent',
+			InsertPostLocalEndEvent::NAME                     => 'onInsertPostLocalEndEvent',
+			InsertPostRemoteEvent::NAME                       => 'onInsertPostRemoteEvent',
+			InsertPostRemoteEndEvent::NAME                    => 'onInsertPostRemoteEndEvent',
+			InsertPostLocalStartEvent::NAME                   => 'onInsertPostLocalStartEvent',
+			ItemPhotoMenuEvent::NAME                          => 'onItemPhotoMenuEvent',
+			ItemTaggedEvent::NAME                             => 'onItemTaggedEvent',
 			ArrayFilterEvent::JOT_NETWORKS                    => 'onArrayFilterEvent',
 			LoggedInEvent::NAME                               => 'onLoggedInEvent',
 			LoginFormEvent::NAME                              => 'onLoginFormEvent',
@@ -230,7 +248,7 @@ final class HookEventBridge
 			ArrayFilterEvent::NETWORK_CONTENT_START           => 'onArrayFilterEvent',
 			ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'onArrayFilterEvent',
 			ArrayFilterEvent::NETWORK_TO_NAME                 => 'onArrayFilterEvent',
-			ArrayFilterEvent::NOTIFIER_END                    => 'onArrayFilterEvent',
+			NotifierEndEvent::NAME                            => 'onNotifierEndEvent',
 			ArrayFilterEvent::OCR_DETECTION                   => 'onArrayFilterEvent',
 			ArrayFilterEvent::OTHER_ENCAPSULATE               => 'onArrayFilterEvent',
 			ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'onArrayFilterEvent',
@@ -241,10 +259,10 @@ final class HookEventBridge
 			ArrayFilterEvent::PHOTO_UPLOAD_END                => 'onPhotoUploadEndEvent',
 			ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'onArrayFilterEvent',
 			ArrayFilterEvent::PHOTO_UPLOAD_START              => 'onPhotoUploadStartEvent',
-			ArrayFilterEvent::PREPARE_POST                    => 'onArrayFilterEvent',
-			ArrayFilterEvent::PREPARE_POST_END                => 'onArrayFilterEvent',
-			ArrayFilterEvent::PREPARE_POST_FILTER_CONTENT     => 'onArrayFilterEvent',
-			ArrayFilterEvent::PREPARE_POST_START              => 'onPreparePostStartEvent',
+			PreparePostEvent::NAME                            => 'onPreparePostEvent',
+			PreparePostEndEvent::NAME                         => 'onPreparePostEndEvent',
+			PreparePostFilterContentEvent::NAME               => 'onPreparePostFilterContentEvent',
+			PreparePostStartEvent::NAME                       => 'onPreparePostStartEvent',
 			ArrayFilterEvent::PROBE_DETECT                    => 'onArrayFilterEvent',
 			ArrayFilterEvent::PROFILE_SETTINGS_FORM           => 'onArrayFilterEvent',
 			ArrayFilterEvent::PROFILE_SETTINGS_POST           => 'onArrayFilterEvent',
@@ -286,6 +304,139 @@ final class HookEventBridge
 		static::callHook($event->getName(), '');
 	}
 
+	/**
+	 * Map the DisplayItemEvent to `display_item` hook
+	 */
+	public static function onDisplayItemEvent(DisplayItemEvent $event): void
+	{
+		$hook_data = [
+			'item'   => $event->getItemArray(),
+			'output' => $event->getTemplateDataArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setTemplateDataArray(static::arrayOrKeep($hook_data['output'] ?? null, $event->getTemplateDataArray()));
+	}
+
+	/**
+	 * Map the CacheItemEvent to `put_item_in_cache` hook
+	 */
+	public static function onCacheItemEvent(CacheItemEvent $event): void
+	{
+		$hook_data = [
+			'item'          => $event->getItemArray(),
+			'rendered-html' => $event->getRenderedHtml(),
+			'rendered-hash' => $event->getRenderedHash(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setRenderedHtml(static::stringOrKeep($hook_data['rendered-html'] ?? null, $event->getRenderedHtml()));
+		$event->setRenderedHash(static::stringOrKeep($hook_data['rendered-hash'] ?? null, $event->getRenderedHash()));
+	}
+
+	/**
+	 * Map the CheckItemNotificationEvent to `check_item_notification` hook
+	 */
+	public static function onCheckItemNotificationEvent(CheckItemNotificationEvent $event): void
+	{
+		$hook_data = [
+			'uid'      => $event->getUserId(),
+			'profiles' => $event->getProfilesArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setProfilesArray(static::arrayOrKeep($hook_data['profiles'] ?? null, $event->getProfilesArray()));
+	}
+
+	/**
+	 * Map the ConversationStartEvent to `conversation_start` hook
+	 */
+	public static function onConversationStartEvent(ConversationStartEvent $event): void
+	{
+		$hook_data = [
+			'items'   => $event->getItemsArray(),
+			'mode'    => $event->getMode(),
+			'update'  => $event->isUpdate(),
+			'preview' => $event->isPreview(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setItemsArray(static::arrayOrKeep($hook_data['items'] ?? null, $event->getItemsArray()));
+	}
+
+	/**
+	 * Map the FetchItemByLinkEvent to `item_by_link` hook
+	 */
+	public static function onFetchItemByLinkEvent(FetchItemByLinkEvent $event): void
+	{
+		$hook_data = [
+			'uri'     => $event->getUri(),
+			'uid'     => $event->getUserId(),
+			'item_id' => $event->getItemId(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setItemId(isset($hook_data['item_id']) ? (int) $hook_data['item_id'] : null);
+	}
+
+	/**
+	 * Map the ItemTaggedEvent to `tagged` hook
+	 */
+	public static function onItemTaggedEvent(ItemTaggedEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'user' => $event->getUserArray(),
+		];
+
+		static::callHook($event->getName(), $hook_data);
+	}
+
+	/**
+	 * Map the ItemPhotoMenuEvent to `item_photo_menu` hook
+	 */
+	public static function onItemPhotoMenuEvent(ItemPhotoMenuEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'menu' => $event->getMenuArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setMenuArray(static::arrayOrKeep($hook_data['menu'] ?? null, $event->getMenuArray()));
+	}
+
+	/**
+	 * Map the DirectoryItemEvent to `directory_item` hook
+	 */
+	public static function onDirectoryItemEvent(DirectoryItemEvent $event): void
+	{
+		$hook_data = [
+			'contact' => $event->getContactArray(),
+			'entry'   => $event->getEntryArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setEntryArray(static::arrayOrKeep($hook_data['entry'] ?? null, $event->getEntryArray()));
+	}
+
+	/**
+	 * Map the NotifierEndEvent to `notifier_end` hook
+	 *
+	 * The item array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onNotifierEndEvent(NotifierEndEvent $event): void
+	{
+		static::callHook($event->getName(), $event->getItemArray());
+	}
+
 	public static function onConfigLoadedEvent(ConfigLoadedEvent $event): void
 	{
 		static::callHook($event->getName(), $event->getConfig());
@@ -313,45 +464,103 @@ final class HookEventBridge
 	}
 
 	/**
-	 * Map the INSERT_POST_LOCAL event to `post_local` hook
+	 * Map the InsertPostLocalEvent to `post_local` hook
 	 */
-	public static function onInsertPostLocalEvent(ArrayFilterEvent $event): void
+	public static function onInsertPostLocalEvent(InsertPostLocalEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$item = $data['item'] ?? [];
-
-		$data['item'] = static::callHook($event->getName(), (array) $item);
-
-		$event->setArray($data);
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
-	 * Map the INSERT_POST_LOCAL_END event to `post_local_end` hook
+	 * Map the InsertPostLocalStartEvent to `post_local_start` hook
+	 *
+	 * The request array is passed as the whole hook data to stay backward-compatible.
 	 */
-	public static function onInsertPostLocalEndEvent(ArrayFilterEvent $event): void
+	public static function onInsertPostLocalStartEvent(InsertPostLocalStartEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$item = $data['item'] ?? [];
-
-		$data['item'] = static::callHook($event->getName(), (array) $item);
-
-		$event->setArray($data);
+		$event->setRequestArray(
+			static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()),
+		);
 	}
 
 	/**
-	 * Map the PREPARE_POST_START event to `prepare_body_init` hook
+	 * Map the InsertPostLocalEndEvent to `post_local_end` hook
 	 */
-	public static function onPreparePostStartEvent(ArrayFilterEvent $event): void
+	public static function onInsertPostLocalEndEvent(InsertPostLocalEndEvent $event): void
 	{
-		$data = $event->getArray();
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
 
-		$item = $data['item'] ?? [];
+	/**
+	 * Map the InsertPostRemoteEvent to `post_remote` hook
+	 */
+	public static function onInsertPostRemoteEvent(InsertPostRemoteEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
 
-		$data['item'] = static::callHook($event->getName(), (array) $item);
+	/**
+	 * Map the InsertPostRemoteEndEvent to `post_remote_end` hook
+	 */
+	public static function onInsertPostRemoteEndEvent(InsertPostRemoteEndEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
 
-		$event->setArray($data);
+	/**
+	 * Map the PreparePostStartEvent to `prepare_body_init` hook
+	 */
+	public static function onPreparePostStartEvent(PreparePostStartEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the PreparePostFilterContentEvent to `prepare_body_content_filter` hook
+	 */
+	public static function onPreparePostFilterContentEvent(PreparePostFilterContentEvent $event): void
+	{
+		$hook_data = [
+			'item'           => $event->getItemArray(),
+			'uid'            => $event->getUserId(),
+			'filter_reasons' => $event->getFilterReasons(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setFilterReasons(static::arrayOrKeep($hook_data['filter_reasons'] ?? null, $event->getFilterReasons()));
+	}
+
+	/**
+	 * Map the PreparePostEvent to `prepare_body` hook
+	 */
+	public static function onPreparePostEvent(PreparePostEvent $event): void
+	{
+		$hook_data = [
+			'item'           => $event->getItemArray(),
+			'html'           => $event->getHtml(),
+			'preview'        => $event->isPreview(),
+			'filter_reasons' => $event->getFilterReasons(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+	}
+
+	/**
+	 * Map the PreparePostEndEvent to `prepare_body_final` hook
+	 */
+	public static function onPreparePostEndEvent(PreparePostEndEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'html' => $event->getHtml(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
 	}
 
 	/**
@@ -613,6 +822,28 @@ final class HookEventBridge
 		$event->setHtml(
 			static::callHook($event->getModuleName() . '_post_recipient', $event->getHtml()),
 		);
+	}
+
+	/**
+	 * Returns the value from a hook result if it is an array, otherwise the current value.
+	 *
+	 * Addons can return anything via the legacy hooks, but the events are typed.
+	 *
+	 * @param mixed $value
+	 */
+	private static function arrayOrKeep($value, array $current): array
+	{
+		return is_array($value) ? $value : $current;
+	}
+
+	/**
+	 * Returns the value from a hook result if it is a string, otherwise the current value.
+	 *
+	 * @param mixed $value
+	 */
+	private static function stringOrKeep($value, string $current): string
+	{
+		return is_string($value) ? $value : $current;
 	}
 
 	/**

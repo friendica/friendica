@@ -28,36 +28,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const PERMISSION_TOOLTIP_CONTENT = 'friendica.data.permission_tooltip_content';
 
-	public const INSERT_POST_LOCAL_START = 'friendica.data.insert_post_local_start';
-
-	public const INSERT_POST_LOCAL = 'friendica.data.insert_post_local';
-
-	public const INSERT_POST_LOCAL_END = 'friendica.data.insert_post_local_end';
-
-	public const INSERT_POST_REMOTE = 'friendica.data.insert_post_remote';
-
-	public const INSERT_POST_REMOTE_END = 'friendica.data.insert_post_remote_end';
-
-	/**
-	 * item array before any work
-	 */
-	public const PREPARE_POST_START = 'friendica.data.prepare_post_start';
-
-	/**
-	 * before first bbcode to html
-	 */
-	public const PREPARE_POST_FILTER_CONTENT = 'friendica.data.prepare_post_filter_content';
-
-	/**
-	 * after first bbcode to html
-	 */
-	public const PREPARE_POST = 'friendica.data.prepare_post';
-
-	/**
-	 * after attach icons and blockquote special case handling (spoiler, author)
-	 */
-	public const PREPARE_POST_END = 'friendica.data.prepare_post_end';
-
 	public const PHOTO_UPLOAD_FORM = 'friendica.data.photo_upload_form';
 
 	public const PHOTO_UPLOAD_START = 'friendica.data.photo_upload_start';
@@ -74,18 +44,6 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const PARSE_LINK = 'friendica.data.parse_link';
 
-	public const CONVERSATION_START = 'friendica.data.conversation_start';
-
-	public const FETCH_ITEM_BY_LINK = 'friendica.data.fetch_item_by_link';
-
-	public const ITEM_TAGGED = 'friendica.data.item_tagged';
-
-	public const DISPLAY_ITEM = 'friendica.data.display_item';
-
-	public const CACHE_ITEM = 'friendica.data.cache_item';
-
-	public const CHECK_ITEM_NOTIFICATION = 'friendica.data.check_item_notification';
-
 	public const ENOTIFY = 'friendica.data.enotify';
 
 	public const ENOTIFY_STORE = 'friendica.data.enotify_store';
@@ -95,10 +53,6 @@ final class ArrayFilterEvent extends AbstractEvent
 	public const DETECT_LANGUAGES = 'friendica.data.detect_languages';
 
 	public const RENDER_LOCATION = 'friendica.data.render_location';
-
-	public const ITEM_PHOTO_MENU = 'friendica.data.item_photo_menu';
-
-	public const DIRECTORY_ITEM = 'friendica.data.directory_item';
 
 	public const CONTACT_PHOTO_MENU = 'friendica.data.contact_photo_menu';
 
@@ -187,8 +141,6 @@ final class ArrayFilterEvent extends AbstractEvent
 	public const GLOBAL_DIR_UPDATE = 'friendica.data.global_dir_update';
 
 	public const MAP_GET_COORDINATES = 'friendica.data.map_get_coordinates';
-
-	public const NOTIFIER_END = 'friendica.data.notifier_end';
 
 	public const OCR_DETECTION = 'friendica.data.ocr_detection';
 

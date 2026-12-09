@@ -13,6 +13,24 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `init_1` | `\Friendica\Event\InitEvent` |
 | `home_init` | `\Friendica\Event\HomeInitEvent` |
 | `logging_out` | `\Friendica\Event\LoggingOutEvent` |
+| `display_item` | `\Friendica\Event\DisplayItemEvent` |
+| `post_local` | `\Friendica\Event\InsertPostLocalEvent` |
+| `post_local_start` | `\Friendica\Event\InsertPostLocalStartEvent` |
+| `post_local_end` | `\Friendica\Event\InsertPostLocalEndEvent` |
+| `post_remote` | `\Friendica\Event\InsertPostRemoteEvent` |
+| `post_remote_end` | `\Friendica\Event\InsertPostRemoteEndEvent` |
+| `prepare_body_init` | `\Friendica\Event\PreparePostStartEvent` |
+| `prepare_body_content_filter` | `\Friendica\Event\PreparePostFilterContentEvent` |
+| `prepare_body` | `\Friendica\Event\PreparePostEvent` |
+| `prepare_body_final` | `\Friendica\Event\PreparePostEndEvent` |
+| `put_item_in_cache` | `\Friendica\Event\CacheItemEvent` |
+| `check_item_notification` | `\Friendica\Event\CheckItemNotificationEvent` |
+| `conversation_start` | `\Friendica\Event\ConversationStartEvent` |
+| `item_by_link` | `\Friendica\Event\FetchItemByLinkEvent` |
+| `tagged` | `\Friendica\Event\ItemTaggedEvent` |
+| `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
+| `directory_item` | `\Friendica\Event\DirectoryItemEvent` |
+| `notifier_end` | `\Friendica\Event\NotifierEndEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -149,6 +167,201 @@ Fired when a ZRL init is triggered.
 **Contained data:**
 - `getZrlUrl(): string` — the ZRL URL
 - `getUrl(): string` — the command URL
+
+### `\Friendica\Event\InsertPostLocalEvent`
+
+Fired when a local post is being inserted.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\InsertPostLocalStartEvent`
+
+Fired when a local post is being created, before any processing.
+
+**Contained data:**
+- `getRequestArray(): array` — the request data
+
+**Modifiable:**
+- `setRequestArray(array $request): void` — change the request data
+
+### `\Friendica\Event\InsertPostLocalEndEvent`
+
+Fired after a local post has been inserted.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\InsertPostRemoteEvent`
+
+Fired when a remote post is being inserted locally.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\InsertPostRemoteEndEvent`
+
+Fired after a remote post has been inserted locally.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\PreparePostStartEvent`
+
+Fired before a post is being prepared for display.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item record
+
+### `\Friendica\Event\PreparePostFilterContentEvent`
+
+Fired before content filtering is applied to a post.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getUserId(): int` — the user ID (read-only)
+- `getFilterReasons(): array` — the filter reasons array
+
+**Modifiable:**
+- `setFilterReasons(array $filterReasons): void` — change the filter reasons
+
+The legacy hook `prepare_body_content_filter` has the same data. The key `uid` is the ID of the local user, `0` for anonymous visitors. It was previously only set by the Mastodon API status factory and is now set by all callers.
+
+### `\Friendica\Event\PreparePostEvent`
+
+Fired when a post is being prepared for display.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getHtml(): string` — the rendered HTML
+- `isPreview(): bool` — whether this is a preview
+- `getFilterReasons(): array` — the filter reasons array (read-only)
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the rendered HTML
+
+### `\Friendica\Event\PreparePostEndEvent`
+
+Fired after a post has been prepared for display.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getHtml(): string` — the rendered HTML
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the rendered HTML
+
+### `\Friendica\Event\DisplayItemEvent`
+
+Fired when formatting a post for display.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getTemplateDataArray(): array` — the template data array
+
+**Modifiable:**
+- `setTemplateDataArray(array $output): void` — change the template data
+
+### `\Friendica\Event\CacheItemEvent`
+
+Fired when an item's rendered HTML is being stored in the cache.
+
+**Contained data:**
+- `getItemArray(): array` — the item record array (read-only)
+- `getRenderedHtml(): string` — the rendered HTML of the item
+- `getRenderedHash(): string` — the hash of the rendered HTML
+
+**Modifiable:**
+- `setRenderedHtml(string $renderedHtml): void` — change the cached HTML
+- `setRenderedHash(string $renderedHash): void` — change the cached hash
+
+### `\Friendica\Event\CheckItemNotificationEvent`
+
+Fired when checking item notifications for a user.
+
+**Contained data:**
+- `getUserId(): int` — the user ID (read-only)
+- `getProfilesArray(): array` — the list of profiles to check
+
+**Modifiable:**
+- `setProfilesArray(array $profiles): void` — change the list of profiles
+
+### `\Friendica\Event\ConversationStartEvent`
+
+Fired when rendering a conversation timeline starts.
+
+**Contained data:**
+- `getItemsArray(): array` — the items of the conversation timeline
+- `getMode(): string` — the rendering mode (read-only)
+- `isUpdate(): bool` — whether this is an AJAX update (read-only)
+- `isPreview(): bool` — whether to render in preview mode (read-only)
+
+**Modifiable:**
+- `setItemsArray(array $items): void` — change the items of the conversation timeline
+
+### `\Friendica\Event\FetchItemByLinkEvent`
+
+Fired when trying to probe an item from a given URI.
+
+**Contained data:**
+- `getUri(): string` — the item URI (read-only)
+- `getUserId(): int` — the user to return the item data for (read-only)
+- `getItemId(): ?int` — the created item ID if the probe was successful, null otherwise
+
+**Modifiable:**
+- `setItemId(?int $itemId): void` — set the fetched item ID
+
+### `\Friendica\Event\ItemTaggedEvent`
+
+Fired when an item is tagged (e.g. mentioned) by a community owner.
+
+**Contained data:**
+- `getItemArray(): array` — the tagged item record (read-only)
+- `getUserArray(): array` — the tagging user record (read-only)
+
+### `\Friendica\Event\ItemPhotoMenuEvent`
+
+Fired when building the photo menu of an item.
+
+**Contained data:**
+- `getItemArray(): array` — the item record (read-only)
+- `getMenuArray(): array` — the menu entries as `label => link`
+
+**Modifiable:**
+- `setMenuArray(array $menu): void` — change the menu entries
+
+### `\Friendica\Event\DirectoryItemEvent`
+
+Fired when formatting an item for display on the directory page.
+
+**Contained data:**
+- `getContactArray(): array` — the contact record (read-only)
+- `getEntryArray(): array` — the directory entry
+
+**Modifiable:**
+- `setEntryArray(array $entry): void` — change the directory entry
+
+### `\Friendica\Event\NotifierEndEvent`
+
+Fired after the notifier has processed an item.
+
+**Contained data:**
+- `getItemArray(): array` — the processed item record (read-only)
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 
