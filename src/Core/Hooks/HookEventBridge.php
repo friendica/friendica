@@ -568,9 +568,7 @@ final class HookEventBridge
 	 */
 	public static function onEditContactPostEvent(EditContactPostEvent $event): void
 	{
-		$event->setRequestArray(
-			static::callHook($event->getName(), $event->getRequestArray()),
-		);
+		$event->setRequestArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()));
 	}
 
 	public static function onConfigLoadedEvent(ConfigLoadedEvent $event): void
@@ -785,9 +783,7 @@ final class HookEventBridge
 	 */
 	public static function onProfileSettingsPostEvent(ProfileSettingsPostEvent $event): void
 	{
-		$event->setRequestArray(
-			static::callHook($event->getName(), $event->getRequestArray()),
-		);
+		$event->setRequestArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()));
 	}
 
 	/**

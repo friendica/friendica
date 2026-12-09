@@ -1825,4 +1825,39 @@ class HookEventBridgeTest extends TestCase
 
 		$this->assertSame($expected, $event->getProfileArray());
 	}
+
+	public static function getContactHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'EditContactPost'     => [fn (): EditContactPostEvent => new EditContactPostEvent(['a' => 1]), 'onEditContactPostEvent', 'getRequestArray'],
+			'ProfileSettingsPost' => [fn (): ProfileSettingsPostEvent => new ProfileSettingsPostEvent(['a' => 1]), 'onProfileSettingsPostEvent', 'getRequestArray'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getContactHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testContactHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
 }
