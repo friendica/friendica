@@ -464,9 +464,7 @@ final class HookEventBridge
 	 */
 	public static function onEnotifyEvent(EnotifyEvent $event): void
 	{
-		$event->setDataArray(
-			static::callHook($event->getName(), $event->getDataArray()),
-		);
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
 	}
 
 	/**
@@ -476,9 +474,7 @@ final class HookEventBridge
 	 */
 	public static function onEnotifyStoreEvent(EnotifyStoreEvent $event): void
 	{
-		$event->setDataArray(
-			static::callHook($event->getName(), $event->getDataArray()),
-		);
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
 	}
 
 	/**
@@ -488,9 +484,7 @@ final class HookEventBridge
 	 */
 	public static function onEnotifyMailEvent(EnotifyMailEvent $event): void
 	{
-		$event->setDataArray(
-			static::callHook($event->getName(), $event->getDataArray()),
-		);
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
 	}
 
 	public static function onConfigLoadedEvent(ConfigLoadedEvent $event): void
@@ -624,9 +618,7 @@ final class HookEventBridge
 	 */
 	public static function onPhotoUploadStartEvent(PhotoUploadStartEvent $event): void
 	{
-		$event->setRequestArray(
-			static::callHook($event->getName(), $event->getRequestArray()),
-		);
+		$event->setRequestArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()));
 	}
 
 	/**
@@ -656,9 +648,7 @@ final class HookEventBridge
 	 */
 	public static function onPhotoUploadFormEvent(PhotoUploadFormEvent $event): void
 	{
-		$event->setFormArray(
-			static::callHook($event->getName(), $event->getFormArray()),
-		);
+		$event->setFormArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getFormArray()), $event->getFormArray()));
 	}
 
 	/**
@@ -689,9 +679,7 @@ final class HookEventBridge
 	 */
 	public static function onBbcodeToHtmlEvent(BbcodeToHtmlStartEvent $event): void
 	{
-		$event->setBbcode2html(
-			static::callHook($event->getName(), $event->getBbcode2html()),
-		);
+		$event->setBbcode2html(static::stringOrKeep(static::callHook($event->getName(), $event->getBbcode2html()), $event->getBbcode2html()));
 	}
 
 	/**
@@ -699,9 +687,7 @@ final class HookEventBridge
 	 */
 	public static function onHtmlToBbcodeEvent(HtmlToBbcodeEndEvent $event): void
 	{
-		$event->setHtml2bbcode(
-			static::callHook($event->getName(), $event->getHtml2bbcode()),
-		);
+		$event->setHtml2bbcode(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml2bbcode()), $event->getHtml2bbcode()));
 	}
 
 	/**
@@ -709,9 +695,7 @@ final class HookEventBridge
 	 */
 	public static function onBbcodeToMarkdownEndEvent(BbcodeToMarkdownEndEvent $event): void
 	{
-		$event->setBbcode2markdown(
-			static::callHook($event->getName(), $event->getBbcode2markdown()),
-		);
+		$event->setBbcode2markdown(static::stringOrKeep(static::callHook($event->getName(), $event->getBbcode2markdown()), $event->getBbcode2markdown()));
 	}
 
 	/**
@@ -861,9 +845,7 @@ final class HookEventBridge
 
 	public static function onNetworkToNameEvent(NetworkToNameEvent $event): void
 	{
-		$event->setNetworks(
-			static::callHook($event->getName(), $event->getNetworks()),
-		);
+		$event->setNetworks(static::arrayOrKeep(static::callHook($event->getName(), $event->getNetworks()), $event->getNetworks()));
 	}
 
 	public static function onNetworkContentStartEvent(NetworkContentStartEvent $event): void
@@ -908,9 +890,7 @@ final class HookEventBridge
 
 	public static function onPageInfoEvent(PageInfoEvent $event): void
 	{
-		$event->setDataArray(
-			static::callHook($event->getName(), $event->getDataArray()),
-		);
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
 	}
 
 	public static function onSmileyListEvent(SmileyListEvent $event): void
@@ -936,9 +916,7 @@ final class HookEventBridge
 
 	public static function onJotNetworksEvent(JotNetworksEvent $event): void
 	{
-		$event->setJotnetsFields(
-			static::callHook($event->getName(), $event->getJotnetsFields()),
-		);
+		$event->setJotnetsFields(static::arrayOrKeep(static::callHook($event->getName(), $event->getJotnetsFields()), $event->getJotnetsFields()));
 	}
 
 	public static function onOcrDetectionEvent(OcrDetectionEvent $event): void

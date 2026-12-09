@@ -1321,4 +1321,48 @@ class HookEventBridgeTest extends TestCase
 
 		$this->assertSame(['id' => 123], $event->getItemArray());
 	}
+
+	public static function getContentHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'Enotify'             => [fn (): EnotifyEvent => new EnotifyEvent(['params' => [], 'subject' => 's', 'preamble' => 'p', 'epreamble' => 'e', 'body' => 'b', 'sitelink' => 'sl', 'tsitelink' => 'tl', 'hsitelink' => 'hl', 'itemlink' => 'il']), 'onEnotifyEvent', 'getDataArray'],
+			'EnotifyStore'        => [fn (): EnotifyStoreEvent => new EnotifyStoreEvent(['type' => 1, 'name' => 'n', 'url' => 'u', 'photo' => 'p', 'msg' => null, 'uid' => 1, 'link' => 'l', 'iid' => null, 'parent' => null, 'seen' => false, 'verb' => 'v', 'otype' => 'o', 'name_cache' => null, 'msg_cache' => null, 'uri-id' => null, 'parent-uri-id' => null, 'date' => 'd']), 'onEnotifyStoreEvent', 'getDataArray'],
+			'EnotifyMail'         => [fn (): EnotifyMailEvent => new EnotifyMailEvent(['preamble' => 'p', 'type' => 1, 'parent' => 1, 'source_name' => null, 'source_link' => null, 'source_photo' => null, 'uid' => 1, 'hsitelink' => 'hl', 'tsitelink' => 'tl', 'itemlink' => 'il', 'title' => 't', 'body' => 'b', 'subject' => 's', 'headers' => []]), 'onEnotifyMailEvent', 'getDataArray'],
+			'PhotoUploadStart'    => [fn (): PhotoUploadStartEvent => new PhotoUploadStartEvent(['a' => 1]), 'onPhotoUploadStartEvent', 'getRequestArray'],
+			'PhotoUploadForm'     => [fn (): PhotoUploadFormEvent => new PhotoUploadFormEvent(['post_url' => 'u', 'addon_text' => 't', 'default_upload' => true]), 'onPhotoUploadFormEvent', 'getFormArray'],
+			'BbcodeToHtmlStart'   => [fn (): BbcodeToHtmlStartEvent => new BbcodeToHtmlStartEvent('original'), 'onBbcodeToHtmlEvent', 'getBbcode2html'],
+			'HtmlToBbcodeEnd'     => [fn (): HtmlToBbcodeEndEvent => new HtmlToBbcodeEndEvent('original'), 'onHtmlToBbcodeEvent', 'getHtml2bbcode'],
+			'BbcodeToMarkdownEnd' => [fn (): BbcodeToMarkdownEndEvent => new BbcodeToMarkdownEndEvent('original'), 'onBbcodeToMarkdownEndEvent', 'getBbcode2markdown'],
+			'NetworkToName'       => [fn (): NetworkToNameEvent => new NetworkToNameEvent(['a' => 'b']), 'onNetworkToNameEvent', 'getNetworks'],
+			'PageInfo'            => [fn (): PageInfoEvent => new PageInfoEvent(['a' => 1]), 'onPageInfoEvent', 'getDataArray'],
+			'JotNetworks'         => [fn (): JotNetworksEvent => new JotNetworksEvent([['a' => 1]]), 'onJotNetworksEvent', 'getJotnetsFields'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getContentHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testContentHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
 }
