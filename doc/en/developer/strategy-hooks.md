@@ -7,7 +7,7 @@ This type of hook is based on the [Strategy Design Pattern](https://refactoring.
 A strategy class defines a possible implementation of a given interface based on a unique name.
 Every name is possible as long as it's unique and not `null`.
 Using an empty name (`''`) is possible as well and should be used as the "default" implementation.
-To register a strategy, use the [`ICanRegisterInstance`](../src/Core/Hooks/Capability/ICanRegisterInstances.php) interface.
+To register a strategy, use the [`ICanRegisterInstance`](../src/Base/Hooks/Capability/ICanRegisterInstances.php) interface.
 
 After registration, a caller can automatically create this instance with the [`ICanCreateInstances`](../src/Base/Hooks/Capability/ICanCreateInstances.php) interface and the chosen name.
 
@@ -59,7 +59,7 @@ To avoid registering all strategies manually inside the code, Friendica introduc
 
 There, you can register all kind of strategies  in one file.
 
-### [`HookType::STRATEGY`](../src/Core/Hooks/Capability/HookType.php)
+### [`HookType::STRATEGY`](../src/Base/Hooks/Capability/HookType.php)
 
 For each given interface, a list of key-value pairs can be set, where the key is the concrete implementation class and the value is an array of unique names.
 
