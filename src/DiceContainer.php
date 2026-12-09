@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica;
 
 use Dice\Dice;
+use Friendica\Base\Addon\LegacyNameDice;
 
 /**
  * Wrapper for the Dice class to make some basic setups
@@ -22,7 +23,7 @@ final class DiceContainer implements Container
 	{
 		$path = $basePath . '/static/dependencies.config.php';
 
-		$dice = (new Dice())->addRules(require($path));
+		$dice = (new LegacyNameDice())->addRules(require($path));
 
 		return new self($dice);
 	}

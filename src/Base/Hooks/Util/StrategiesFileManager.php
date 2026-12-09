@@ -10,6 +10,7 @@ namespace Friendica\Base\Hooks\Util;
 use Friendica\Base\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Base\Hooks\Capability\ICanRegisterStrategies;
+use Friendica\Base\Addon\LegacyClassNames;
 use Friendica\Base\Hooks\Exceptions\HookConfigException;
 use Friendica\Base\Logger\Factory\LoggerFactory;
 use Friendica\Base\Util\Strings;
@@ -106,6 +107,12 @@ class StrategiesFileManager
 			if (!is_array($config)) {
 				throw new AddonInvalidConfigFileException('Error loading config file ' . $configFile);
 			}
+
+			$current = [];
+			foreach ($config as $classname => $rule) {
+				$current[LegacyClassNames::toCurrent((string) $classname)] = $rule;
+			}
+			$config = $current;
 
 			foreach ($config as $classname => $rule) {
 				if ($classname === LoggerInterface::class) {
