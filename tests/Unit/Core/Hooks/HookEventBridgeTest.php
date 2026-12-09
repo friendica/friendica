@@ -919,4 +919,128 @@ class HookEventBridgeTest extends TestCase
 
 		$this->assertSame($expected, $event->$getter());
 	}
+
+	public static function getWholeItemHookResultData(): array
+	{
+		$cases = [
+			'post_local_start'  => [fn (): InsertPostLocalStartEvent => new InsertPostLocalStartEvent(['a' => 1]), 'onInsertPostLocalStartEvent', 'getRequestArray'],
+			'post_local'        => [fn (): InsertPostLocalEvent => new InsertPostLocalEvent(['a' => 1]), 'onInsertPostLocalEvent', 'getItemArray'],
+			'post_local_end'    => [fn (): InsertPostLocalEndEvent => new InsertPostLocalEndEvent(['a' => 1]), 'onInsertPostLocalEndEvent', 'getItemArray'],
+			'post_remote'       => [fn (): InsertPostRemoteEvent => new InsertPostRemoteEvent(['a' => 1]), 'onInsertPostRemoteEvent', 'getItemArray'],
+			'post_remote_end'   => [fn (): InsertPostRemoteEndEvent => new InsertPostRemoteEndEvent(['a' => 1]), 'onInsertPostRemoteEndEvent', 'getItemArray'],
+			'prepare_body_init' => [fn (): PreparePostStartEvent => new PreparePostStartEvent(['a' => 1]), 'onPreparePostStartEvent', 'getItemArray'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$data[$name . ': array is used']     = [$factory, $handler, $getter, ['b' => 2], ['b' => 2]];
+			$data[$name . ': false is ignored']  = [$factory, $handler, $getter, false, ['a' => 1]];
+			$data[$name . ': null is ignored']   = [$factory, $handler, $getter, null, ['a' => 1]];
+			$data[$name . ': string is ignored'] = [$factory, $handler, $getter, 'changed', ['a' => 1]];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getWholeItemHookResultData')]
+	public function testBridgeHandlersOnlyAcceptAnArrayAsWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, array $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
+
+	public function testOnFetchItemByLinkEventCallsHookWithCorrectValue(): void
+	{
+		$event = new FetchItemByLinkEvent('https://friendica.example/objects/1', 7, null);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('item_by_link', $name);
+			$this->assertSame(['uri' => 'https://friendica.example/objects/1', 'uid' => 7, 'item_id' => null], $data);
+
+			$data['item_id'] = '42';
+
+			return $data;
+		});
+
+		HookEventBridge::onFetchItemByLinkEvent($event);
+
+		$this->assertSame(42, $event->getItemId());
+	}
+
+	public function testOnItemTaggedEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ItemTaggedEvent(['id' => 1], ['uid' => 2]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('tagged', $name);
+			$this->assertSame(['item' => ['id' => 1], 'user' => ['uid' => 2]], $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onItemTaggedEvent($event);
+	}
+
+	public function testOnNotifierEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new NotifierEndEvent(['id' => 1]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('notifier_end', $name);
+			$this->assertSame(['id' => 1], $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onNotifierEndEvent($event);
+	}
+
+	public function testOnInsertPostRemoteEventCallsHookWithCorrectValue(): void
+	{
+		$event = new InsertPostRemoteEvent(['id' => -1]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('post_remote', $name);
+			$this->assertSame(['id' => -1], $data);
+
+			return ['id' => 123];
+		});
+
+		HookEventBridge::onInsertPostRemoteEvent($event);
+
+		$this->assertSame(['id' => 123], $event->getItemArray());
+	}
+
+	public function testOnInsertPostRemoteEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new InsertPostRemoteEndEvent(['id' => -1]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('post_remote_end', $name);
+			$this->assertSame(['id' => -1], $data);
+
+			return ['id' => 123];
+		});
+
+		HookEventBridge::onInsertPostRemoteEndEvent($event);
+
+		$this->assertSame(['id' => 123], $event->getItemArray());
+	}
 }

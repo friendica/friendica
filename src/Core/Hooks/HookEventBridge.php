@@ -468,7 +468,7 @@ final class HookEventBridge
 	 */
 	public static function onInsertPostLocalEvent(InsertPostLocalEvent $event): void
 	{
-		$event->setItemArray((array) static::callHook($event->getName(), $event->getItemArray()));
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
@@ -479,7 +479,7 @@ final class HookEventBridge
 	public static function onInsertPostLocalStartEvent(InsertPostLocalStartEvent $event): void
 	{
 		$event->setRequestArray(
-			static::callHook($event->getName(), $event->getRequestArray()),
+			static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()),
 		);
 	}
 
@@ -488,7 +488,7 @@ final class HookEventBridge
 	 */
 	public static function onInsertPostLocalEndEvent(InsertPostLocalEndEvent $event): void
 	{
-		$event->setItemArray((array) static::callHook($event->getName(), $event->getItemArray()));
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
@@ -496,7 +496,7 @@ final class HookEventBridge
 	 */
 	public static function onInsertPostRemoteEvent(InsertPostRemoteEvent $event): void
 	{
-		$event->setItemArray((array) static::callHook($event->getName(), $event->getItemArray()));
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
@@ -504,7 +504,7 @@ final class HookEventBridge
 	 */
 	public static function onInsertPostRemoteEndEvent(InsertPostRemoteEndEvent $event): void
 	{
-		$event->setItemArray((array) static::callHook($event->getName(), $event->getItemArray()));
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
@@ -512,7 +512,7 @@ final class HookEventBridge
 	 */
 	public static function onPreparePostStartEvent(PreparePostStartEvent $event): void
 	{
-		$event->setItemArray((array) static::callHook($event->getName(), $event->getItemArray()));
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
 	}
 
 	/**
