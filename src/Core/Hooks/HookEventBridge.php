@@ -1633,7 +1633,7 @@ final class HookEventBridge
 	 */
 	public static function onHeadEvent(HeadEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1641,7 +1641,7 @@ final class HookEventBridge
 	 */
 	public static function onFooterEvent(FooterEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1649,7 +1649,7 @@ final class HookEventBridge
 	 */
 	public static function onPageHeaderEvent(PageHeaderEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1657,7 +1657,7 @@ final class HookEventBridge
 	 */
 	public static function onPageContentTopEvent(PageContentTopEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1665,7 +1665,7 @@ final class HookEventBridge
 	 */
 	public static function onPageEndEvent(PageEndEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1673,7 +1673,7 @@ final class HookEventBridge
 	 */
 	public static function onModHomeContentEvent(ModHomeContentEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1681,7 +1681,7 @@ final class HookEventBridge
 	 */
 	public static function onModAboutContentEvent(ModAboutContentEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1689,7 +1689,7 @@ final class HookEventBridge
 	 */
 	public static function onModProfileContentEvent(ModProfileContentEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1697,7 +1697,7 @@ final class HookEventBridge
 	 */
 	public static function onJotToolEvent(JotToolEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	/**
@@ -1705,7 +1705,7 @@ final class HookEventBridge
 	 */
 	public static function onContactBlockEndEvent(ContactBlockEndEvent $event): void
 	{
-		$event->setHtml(static::callHook($event->getName(), $event->getHtml()));
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	public static function onModuleInitEvent(ModuleInitEvent $event): void

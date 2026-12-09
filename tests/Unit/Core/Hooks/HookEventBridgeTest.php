@@ -3320,4 +3320,47 @@ class HookEventBridgeTest extends TestCase
 
 		$this->assertSame($expected, $event->$getter());
 	}
+
+	public static function getMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'Head'              => [fn (): HeadEvent => new HeadEvent('original'), 'onHeadEvent', 'getHtml'],
+			'Footer'            => [fn (): FooterEvent => new FooterEvent('original'), 'onFooterEvent', 'getHtml'],
+			'PageHeader'        => [fn (): PageHeaderEvent => new PageHeaderEvent('original'), 'onPageHeaderEvent', 'getHtml'],
+			'PageContentTop'    => [fn (): PageContentTopEvent => new PageContentTopEvent('original'), 'onPageContentTopEvent', 'getHtml'],
+			'PageEnd'           => [fn (): PageEndEvent => new PageEndEvent('original'), 'onPageEndEvent', 'getHtml'],
+			'ModHomeContent'    => [fn (): ModHomeContentEvent => new ModHomeContentEvent('original'), 'onModHomeContentEvent', 'getHtml'],
+			'ModAboutContent'   => [fn (): ModAboutContentEvent => new ModAboutContentEvent('original'), 'onModAboutContentEvent', 'getHtml'],
+			'ModProfileContent' => [fn (): ModProfileContentEvent => new ModProfileContentEvent('original'), 'onModProfileContentEvent', 'getHtml'],
+			'JotTool'           => [fn (): JotToolEvent => new JotToolEvent('original'), 'onJotToolEvent', 'getHtml'],
+			'ContactBlockEnd'   => [fn (): ContactBlockEndEvent => new ContactBlockEndEvent('original'), 'onContactBlockEndEvent', 'getHtml'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
 }
