@@ -56,6 +56,17 @@ use Friendica\Base\Event\NamedEvent;
  */
 final class HookEventBridge
 {
+	private const MODULE_NAMESPACE = 'Friendica\\Delivery\\Module\\';
+
+	// Old module namespace, its hook names are deprecated since 2026.11.
+	private const LEGACY_MODULE_NAMESPACE = 'Friendica\\Module\\';
+
+	// Module classes that were not below the old module namespace.
+	private const LEGACY_MODULE_CLASSES = [
+		self::MODULE_NAMESPACE . 'BaseModule'   => 'Friendica\\BaseModule',
+		self::MODULE_NAMESPACE . 'LegacyModule' => 'Friendica\\LegacyModule',
+	];
+
 	/** @phpstan-ignore property.unusedType(This allows us to mock the Hook call in tests.) */
 	private static ?\Closure $mockedCallHook = null;
 
@@ -813,6 +824,17 @@ final class HookEventBridge
 	{
 		$arr = ['content' => $event->getContent()];
 		$arr = static::callHook($event->getModuleClass() . '_mod_content', $arr);
+
+		// Hook name of the class before the tier namespaces, remove it with static/legacy-class-aliases.php.
+		$class    = $event->getModuleClass();
+		$oldClass = self::LEGACY_MODULE_CLASSES[$class] ?? null;
+		if ($oldClass === null && str_starts_with($class, self::MODULE_NAMESPACE)) {
+			$oldClass = self::LEGACY_MODULE_NAMESPACE . substr($class, strlen(self::MODULE_NAMESPACE));
+		}
+		if ($oldClass !== null) {
+			$arr = static::callHook($oldClass . '_mod_content', $arr);
+		}
+
 		$event->setContent($arr['content']);
 	}
 

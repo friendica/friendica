@@ -11,7 +11,9 @@ Mandatory (Breaking changes)
 
 This section contains backward compatibility breaks, make sure your code is compatible with these entries before upgrading.
 
-- The legacy hooks `<module class>_mod_content` are named after the new module class, e.g. `Friendica\Module\Home_mod_content` is `Friendica\Delivery\Module\Home_mod_content`.
+- Type checks with an old class name (`instanceof`, `is_a()`, parameter and return types) only match after that old name was used once, e.g. `function f(\Friendica\Model\Item $item)` throws a `TypeError`.
+
+   Use the new class names in type checks, see the deprecation of the old class names below.
 
 - Removed `\Friendica\Security\ExAuth`, `\Friendica\Util\PidFile` and `\Friendica\App::processEjabberd()`.
 
@@ -112,10 +114,13 @@ This section contains deprecation notices. This changes will become mandatory in
 
    Every class moved, except `\Friendica\App` and `\Friendica\DI`, e.g. `\Friendica\Model\Item` is `\Friendica\Domain\Post\Item` and `\Friendica\Core\Hook` is `\Friendica\Base\Hooks\Hook`.
    The full list is in `static/legacy-class-aliases.php`.
-   The old names still work, but `instanceof` and `is_a()` with an old name only match after that old name was used once.
    The scripts in `bin/dev/tier-namespaces/` rename them in an addon:
 
    ```sh
    TIERNS_MAP=/tmp/map.json python3 bin/dev/tier-namespaces/map.py <checkout of the last release>
    php bin/dev/tier-namespaces/rewrite.php . /tmp/map.json addon/<name>
    ```
+
+- Deprecated the legacy hooks `<old module class>_mod_content`, they will be removed together with the old class names.
+
+   `Friendica\Module\Home_mod_content` is called right after `Friendica\Delivery\Module\Home_mod_content`; register the new name.

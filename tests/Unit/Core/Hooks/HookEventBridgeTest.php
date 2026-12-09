@@ -819,30 +819,32 @@ class HookEventBridgeTest extends TestCase
 	public static function getModuleContentEventData(): array
 	{
 		return [
-			'Home'         => ['Friendica\Delivery\Module\Home_mod_content', 'home', \Friendica\Delivery\Module\Home::class],
-			'LegacyModule' => ['Friendica\Delivery\Module\LegacyModule_mod_content', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
+			'Home'         => [['Friendica\Delivery\Module\Home_mod_content', 'Friendica\Module\Home_mod_content'], 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => [['Friendica\Delivery\Module\LegacyModule_mod_content', 'Friendica\LegacyModule_mod_content'], 'photos', \Friendica\Delivery\Module\LegacyModule::class],
+			'Addon'        => [['Friendica\Addon\Foo\Module\Bar_mod_content'], 'bar', 'Friendica\Addon\Foo\Module\Bar'],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('getModuleContentEventData')]
-	public function testOnModuleContentEventCallsHookWithCorrectValue($expected, $moduleName, $moduleClass): void
+	public function testOnModuleContentEventCallsHookWithCorrectValue(array $expected, $moduleName, $moduleClass): void
 	{
 		$event = new ModuleContentEvent($moduleName, $moduleClass, 'original');
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data) use ($expected) {
-			$this->assertSame($expected, $name);
-			$this->assertSame(['content' => 'original'], $data);
-
-			$data['content'] = 'changed';
+		$called = [];
+		$reflectionProperty->setValue(null, function (string $name, array $data) use (&$called) {
+			$called[] = $name;
+			$data['content'] .= '+' . count($called);
 
 			return $data;
 		});
 
 		HookEventBridge::onModuleContentEvent($event);
 
-		$this->assertSame('changed', $event->getContent());
+		$this->assertSame($expected, $called);
+		// Both hooks see the content changed by the previous one.
+		$this->assertSame('original+' . implode('+', range(1, count($expected))), $event->getContent());
 	}
 
 	public static function getModulePostRecipientEventData(): array
