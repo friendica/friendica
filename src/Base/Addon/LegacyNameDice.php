@@ -20,7 +20,10 @@ use Dice\Dice;
  */
 final class LegacyNameDice extends Dice
 {
-	public function create(string $name, array $args = [], array $share = []): object
+	/**
+	 * Not only objects: a rule with `Dice::CHAIN_CALL` returns what the method returns.
+	 */
+	public function create(string $name, array $args = [], array $share = []): mixed
 	{
 		return parent::create(LegacyClassNames::toCurrent($name), $args, $share);
 	}
