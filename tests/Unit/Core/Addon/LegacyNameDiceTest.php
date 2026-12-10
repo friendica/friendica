@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Addon;
 
+use Dice\Dice;
 use Friendica\Base\Addon\LegacyNameDice;
 use Friendica\Base\Lock\Capability\ICanLock;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,13 @@ class LegacyNameDiceTest extends TestCase
 		$dice = $this->dice();
 
 		self::assertSame($dice->create(ICanLock::class), $dice->create(__NAMESPACE__ . '\\OldLockUser')->lock);
+	}
+
+	public function testChainCallMayReturnAScalar(): void
+	{
+		$dice = (new LegacyNameDice())->addRule('$count', ['instanceOf' => \ArrayObject::class, 'call' => [['count', [], Dice::CHAIN_CALL]]]);
+
+		self::assertSame(0, $dice->create('$count'));
 	}
 
 	public function testRuleWithOldNamesApplies(): void
