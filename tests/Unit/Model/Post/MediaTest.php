@@ -51,4 +51,23 @@ class MediaTest extends TestCase
 
 		self::assertSame($expected, Media::removeImagesByUrl($urls, $body));
 	}
+
+	public static function dataHLSPlaylistDuration(): array
+	{
+		return [
+			'segments'    => ["#EXTM3U\n#EXTINF:10.0,\na.ts\n#EXTINF:9.6,\nb.ts\n#EXT-X-ENDLIST\n", 20],
+			'live stream' => ["#EXTM3U\n#EXTINF:10.0,\na.ts\n", null],
+			'no segments' => ["#EXTM3U\n#EXT-X-ENDLIST\n", null],
+			'zero length' => ["#EXTM3U\n#EXTINF:0.2,\na.ts\n#EXT-X-ENDLIST\n", null],
+			'too long'    => ["#EXTM3U\n#EXTINF:99999999999999999999,\na.ts\n#EXT-X-ENDLIST\n", null],
+		];
+	}
+
+	#[DataProvider('dataHLSPlaylistDuration')]
+	public function testGetHLSPlaylistDuration(string $playlist, ?int $expected): void
+	{
+		$method = new \ReflectionMethod(Media::class, 'getHLSPlaylistDuration');
+
+		self::assertSame($expected, $method->invoke(null, $playlist));
+	}
 }

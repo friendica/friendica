@@ -7,11 +7,13 @@
 
 namespace Friendica\Test\src\Core;
 
+use DateTimeImmutable;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Database\Database;
 use Friendica\Test\MockedTestCase;
+use Friendica\Util\Clock\FrozenClock;
 
 class L10nTest extends MockedTestCase
 {
@@ -187,7 +189,171 @@ class L10nTest extends MockedTestCase
 		self::assertSame(2, $l10n->getTranslationCount());
 	}
 
-	private function createL10n(array $server): L10n
+	public static function dataRelativeTime(): array
+	{
+		return [
+			'now' => [
+				'date'     => '2026-12-11 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'jetzt',
+			],
+			'seconds' => [
+				'date'     => '2026-12-11 11:59:30',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 30 Sek.',
+			],
+			'one minute' => [
+				'date'     => '2026-12-11 11:59:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 1 Min.',
+			],
+			'hours' => [
+				'date'     => '2026-12-11 10:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 2 Std.',
+			],
+			'hours long' => [
+				'date'     => '2026-12-11 10:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => false,
+				'assert'   => 'vor 2 Stunden',
+			],
+			'hours on the previous calendar day' => [
+				'date'     => '2026-12-10 22:00:00',
+				'now'      => '2026-12-11 07:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 9 Std.',
+			],
+			'yesterday' => [
+				'date'     => '2026-12-10 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'gestern',
+			],
+			'day before yesterday' => [
+				'date'     => '2026-12-09 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vorgestern',
+			],
+			'day before yesterday within 48 hours' => [
+				'date'     => '2026-12-09 22:00:00',
+				'now'      => '2026-12-11 07:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vorgestern',
+			],
+			'yesterday in the timezone of the user' => [
+				'date'     => '2026-12-09 23:30:00',
+				'now'      => '2026-12-11 07:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'gestern',
+			],
+			'tomorrow' => [
+				'date'     => '2026-12-12 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'morgen',
+			],
+			'days' => [
+				'date'     => '2026-12-08 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 3 Tagen',
+			],
+			'one week' => [
+				'date'     => '2026-12-01 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 1 Woche',
+			],
+			'months' => [
+				'date'     => '2026-06-11 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => "vor 6\u{00A0}Monaten",
+			],
+			'one year' => [
+				'date'     => '2025-12-11 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 1 Jahr',
+			],
+			'years' => [
+				'date'     => '2011-12-11 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'vor 15 Jahren',
+			],
+			'future hours' => [
+				'date'     => '2026-12-11 14:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'de',
+				'short'    => true,
+				'assert'   => 'in 2 Std.',
+			],
+			'english hours' => [
+				'date'     => '2026-12-11 10:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'en-US',
+				'short'    => true,
+				'assert'   => '2 hr. ago',
+			],
+			'english yesterday' => [
+				'date'     => '2026-12-10 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'en-US',
+				'short'    => true,
+				'assert'   => 'yesterday',
+			],
+			'english days without term for the day before yesterday' => [
+				'date'     => '2026-12-09 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'en-US',
+				'short'    => true,
+				'assert'   => '2 days ago',
+			],
+			'russian plural form' => [
+				'date'     => '2011-12-11 12:00:00',
+				'now'      => '2026-12-11 12:00:00',
+				'language' => 'ru',
+				'short'    => false,
+				'assert'   => '15 лет назад',
+			],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataRelativeTime')]
+	public function testRelativeTime(string $date, string $now, string $language, bool $short, string $assert): void
+	{
+		unset($_GET['lang']);
+
+		$l10n = $this->createL10n([], ['language' => $language, 'timezone' => 'Europe/Berlin'], new DateTimeImmutable($now . ' UTC'));
+
+		self::assertSame($assert, $l10n->relativeTime($date . ' UTC', $short));
+		self::assertSame(1, $l10n->getDateFormatCount());
+	}
+
+	private function createL10n(array $server, array $sessionValues = [], ?DateTimeImmutable $now = null): L10n
 	{
 		$config = $this->createMock(IManageConfigValues::class);
 		$config->method('get')
@@ -205,7 +371,11 @@ class L10nTest extends MockedTestCase
 
 		$session = $this->createMock(IHandleSessions::class);
 		$session->method('get')
-			->willReturnCallback(static function (string $name) {
+			->willReturnCallback(static function (string $name) use ($sessionValues) {
+				if (array_key_exists($name, $sessionValues)) {
+					return $sessionValues[$name];
+				}
+
 				if ($name === 'authenticated') {
 					return false;
 				}
@@ -213,6 +383,6 @@ class L10nTest extends MockedTestCase
 				return null;
 			});
 
-		return new L10n($config, $this->createStub(Database::class), $session, $server, []);
+		return new L10n($config, $this->createStub(Database::class), $session, $server, [], new FrozenClock($now ?? new DateTimeImmutable('now', new \DateTimeZone('UTC'))));
 	}
 }

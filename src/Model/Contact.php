@@ -3569,12 +3569,32 @@ class Contact
 
 		$result['success'] = Protocol::follow($uid, $contact, $protocol);
 
-		// Groups are displayed by their threads, so we fetch the latest ones directly
-		if ($result['success'] && ($contact['contact-type'] == self::TYPE_COMMUNITY) && in_array($contact['network'], [Protocol::ACTIVITYPUB, Protocol::DFRN])) {
+		// Groups are displayed by their threads, so we fetch the latest ones directly.
+		// Following a video account subscribes to all of its channels, the outbox of the account contains the videos of these channels.
+		if ($result['success'] && in_array($contact['network'], [Protocol::ACTIVITYPUB, Protocol::DFRN]) && (($contact['contact-type'] == self::TYPE_COMMUNITY) || self::isVideoAccount($contact))) {
 			Worker::add(Worker::PRIORITY_MEDIUM, 'FetchOutbox', $contact_id, 0);
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Checks if the contact is a person on a video platform
+	 *
+	 * @param array $contact Contact with "contact-type" and "gsid"
+	 *
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function isVideoAccount(array $contact): bool
+	{
+		if (($contact['contact-type'] != self::TYPE_PERSON) || empty($contact['gsid'])) {
+			return false;
+		}
+
+		$server = DBA::selectFirst('gserver', ['platform'], ['id' => $contact['gsid']]);
+
+		return in_array($server['platform'] ?? '', GServer::VIDEO_PLATFORMS);
 	}
 
 	/**

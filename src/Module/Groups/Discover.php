@@ -10,16 +10,15 @@ namespace Friendica\Module\Groups;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\Repository\ContactByType;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Plaintext;
 use Friendica\Core\L10n;
-use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Module\Response;
@@ -36,7 +35,7 @@ class Discover extends BaseModule
 	public function __construct(
 		private readonly GroupManager $groupManager,
 		private readonly IHandleUserSessions $session,
-		private readonly Database $database,
+		private readonly ContactByType $contacts,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -68,27 +67,10 @@ class Discover extends BaseModule
 			$this->groupManager->discoverServerGroups($server);
 		}
 
-		$search    = trim($request['search'] ?? '');
-		$condition = $this->getCondition($uid, $gsid, $search);
+		$search = trim($request['search'] ?? '');
+		$pager  = new Pager($this->l10n, $this->args->getQueryString());
 
-		$pager = new Pager($this->l10n, $this->args->getQueryString());
-		$where = $condition;
-		$sql   = DBA::buildCondition($where);
-
-		// The total is determined in the same scan, so that the matching accounts don't have to be loaded
-		$contacts = $this->database->toArray($this->database->p(
-			"SELECT `id`, `url`, `addr`, `name`, `about`, `thumb`, `avatar`, `updated`, `gsid`, `last-item`, `manually-approve`, COUNT(*) OVER () AS `total`
-				FROM `account-view`" . $sql . " ORDER BY `last-item` DESC LIMIT ? OFFSET ?",
-			...$where,
-			...[$pager->getItemsPerPage(), $pager->getStart()],
-		));
-
-		if (!empty($contacts)) {
-			$total = (int) $contacts[0]['total'];
-		} else {
-			// Behind the last page the window function has no row to report the total
-			$total = $this->database->count('account-view', $condition);
-		}
+		[$contacts, $total] = $this->contacts->selectDiscoverable($uid, null, $gsid, $search, array_column($this->groupManager->getList($uid, false, true, true), 'pid'), false, $pager->getStart(), $pager->getItemsPerPage());
 
 		$servers = $gsid ? [] : $this->groupManager->getServers(array_column($contacts, 'gsid'));
 
@@ -105,7 +87,7 @@ class Discover extends BaseModule
 				'server'  => $gsid ? '' : $this->groupManager->getServerDescription($servers[$contact['gsid']] ?? [], $host)['name'],
 				'host'    => $host,
 				'private' => $contact['manually-approve'],
-				'latest'  => $contact['last-item'] > DBA::NULL_DATETIME ? $this->l10n->relativeDateTime($contact['last-item']) : '',
+				'latest'  => $contact['latest'] > DBA::NULL_DATETIME ? $this->l10n->relativeDateTime($contact['latest']) : '',
 				'follow'  => 'contact/follow?binurl=' . bin2hex((string) $contact['url']),
 			];
 		}
@@ -135,46 +117,5 @@ class Discover extends BaseModule
 			'$groups'    => $groups,
 			'$paginate'  => $pager->renderFull($total),
 		]);
-	}
-
-	/**
-	 * Known groups that the user is neither subscribed to nor has blocked or ignored
-	 *
-	 * @param int    $uid    User id
-	 * @param int    $gsid   Server id, 0 for all servers
-	 * @param string $search Search term for name and description
-	 *
-	 * @return array
-	 */
-	private function getCondition(int $uid, int $gsid, string $search): array
-	{
-		$condition = [
-			'contact-type'   => Contact::TYPE_COMMUNITY,
-			'network'        => [Protocol::DFRN, Protocol::ACTIVITYPUB],
-			'blocked'        => false,
-			'deleted'        => false,
-			'archive'        => false,
-			'failed'         => false,
-			'unsearchable'   => false,
-			'server-blocked' => false,
-		];
-
-		if ($gsid) {
-			$condition['gsid'] = $gsid;
-		}
-
-		$condition = DBA::mergeConditions($condition, ["(`platform` IS NULL OR `platform` NOT IN (?, ?))", 'peertube', 'wordpress']);
-
-		if ($search !== '') {
-			$like      = '%' . addcslashes($search, '\\%_') . '%';
-			$condition = DBA::mergeConditions($condition, ["(`name` LIKE ? OR `about` LIKE ?)", $like, $like]);
-		}
-
-		$subscribed = array_column($this->groupManager->getList($uid, false, true, true), 'pid');
-		if (!empty($subscribed)) {
-			$condition = DBA::mergeConditions($condition, ["NOT `id` IN (" . implode(', ', array_fill(0, count($subscribed), '?')) . ")", ...$subscribed]);
-		}
-
-		return DBA::mergeConditions($condition, ["NOT `id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored` OR `pending`))", $uid]);
 	}
 }

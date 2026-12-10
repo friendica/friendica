@@ -30,6 +30,7 @@ class Nav
 		'global'        => null,
 		'community'     => null,
 		'groups'        => null,
+		'videos'        => null,
 		'channel'       => null,
 		'network'       => null,
 		'profiles'      => null,
@@ -182,6 +183,7 @@ class Nav
 			'apps'          => null,
 			'community'     => null,
 			'groups'        => null,
+			'videos'        => null,
 			'channel'       => null,
 			'deck'          => null,
 			'calendar'      => null,
@@ -278,6 +280,7 @@ class Nav
 			// Don't show groups and notifications for public communities
 			if ($this->session->get('page_flags', '') != User::PAGE_FLAGS_COMMUNITY) {
 				$nav['groups']                  = ['groups', $this->l10n->t('Groups'), '', $this->l10n->t('Overview of your groups')];
+				$nav['videos']                  = ['videos', $this->l10n->t('Videos'), '', $this->l10n->t('Videos of your subscribed channels')];
 				$nav['introductions']           = ['notifications/intros', $this->l10n->t('Introductions'), '', $this->l10n->t('Friend Requests')];
 				$nav['notifications']           = ['notifications', $this->l10n->t('Notifications'), '', $this->l10n->t('Notifications')];
 				$nav['notifications']['all']    = ['notifications/stream', $this->l10n->t('View all'), '', ''];

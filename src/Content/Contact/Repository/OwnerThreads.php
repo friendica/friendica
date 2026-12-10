@@ -1,0 +1,336 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Content\Contact\Repository;
+
+use Friendica\Database\Database;
+use Friendica\Model\Item;
+
+/**
+ * Read repository for the threads of owner contacts, like groups or video channels.
+ * The pages of groups and of video channels both read their threads through this class.
+ */
+class OwnerThreads
+{
+	// Like in Post::selectForUser(): hidden, deleted and blocked or ignored threads are skipped
+	private const THREAD_VISIBLE = "`post-user`.`visible` AND NOT `post-user`.`deleted`
+		AND NOT `post-user`.`author-id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored`))";
+
+	/** @var int[][] Blocked or ignored authors per user, so that they are only fetched once per request */
+	private array $ignoredAuthors = [];
+
+	public function __construct(
+		private readonly Database $database,
+	) {}
+
+	/**
+	 * Counts the threads with unread posts per owner
+	 *
+	 * @param int   $uid     User id
+	 * @param int[] $pcids   Public contact ids of the owners
+	 * @param int[] $gravity Gravities of the unread posts that are taken into account
+	 *
+	 * @return int[] Number of threads with unread posts, keyed by the public contact id. Owners without unread threads are missing.
+	 * @throws \Exception
+	 */
+	public function countUnreadThreads(int $uid, array $pcids, array $gravity = [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]): array
+	{
+		if (empty($pcids)) {
+			return [];
+		}
+
+		$counts  = [];
+		$authors = $this->getIgnoredAuthors($uid);
+
+		// The join order is forced: The optimizer otherwise starts with all threads of the owners instead of the few unseen posts
+		$unread = $this->database->p(
+			"SELECT `post-thread-user`.`owner-id`, COUNT(DISTINCT `post-user`.`parent-uri-id`) AS `unread` FROM `post-user`
+				STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uri-id` = `post-user`.`parent-uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`
+				WHERE `post-user`.`uid` = ? AND `post-user`.`unseen` AND NOT `post-user`.`hidden` AND NOT `post-user`.`deleted`
+				AND `post-user`.`gravity` IN (" . implode(', ', array_fill(0, count($gravity), '?')) . ") AND `post-thread-user`.`owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
+				AND NOT `post-thread-user`.`deleted`" . $this->excludeAuthors($authors) . "
+				GROUP BY `post-thread-user`.`owner-id`",
+			$uid,
+			...$gravity,
+			...$pcids,
+			...$authors,
+		);
+		while ($row = $this->database->fetch($unread)) {
+			$counts[$row['owner-id']] = (int) $row['unread'];
+		}
+		$this->database->close($unread);
+
+		return $counts;
+	}
+
+	/**
+	 * Counts the threads and fetches the latest activity of the given owners
+	 *
+	 * The numbers are taken from the index of the thread table alone. Deleted threads and threads from blocked or ignored authors are left out,
+	 * other visibility criteria are only checked when the threads are really displayed.
+	 *
+	 * @param int   $uid   User id
+	 * @param int[] $pcids Public contact ids of the owners
+	 *
+	 * @return array<int, array{threads: int, commented: string}> Keyed by the public contact id
+	 * @throws \Exception
+	 */
+	public function countThreads(int $uid, array $pcids): array
+	{
+		if (empty($pcids)) {
+			return [];
+		}
+
+		$counts = [];
+
+		$authors = $this->getIgnoredAuthors($uid);
+
+		// Public threads are in the global copy, private ones in the copy of the user. Threads that are in both copies are counted once.
+		$threads = $this->database->p(
+			"SELECT `owner-id`, COUNT(DISTINCT `uri-id`) AS `threads`, MAX(`commented`) AS `commented`
+				FROM `post-thread-user` WHERE `uid` IN (0, ?)
+				AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
+				AND NOT `deleted`" . $this->excludeAuthors($authors) . "
+				GROUP BY `owner-id`",
+			$uid,
+			...$pcids,
+			...$authors,
+		);
+		while ($row = $this->database->fetch($threads)) {
+			$counts[$row['owner-id']] = [
+				'threads'   => (int) $row['threads'],
+				'commented' => (string) $row['commented'],
+			];
+		}
+		$this->database->close($threads);
+
+		return $counts;
+	}
+
+	/**
+	 * Fetches the number of posts, the number of unread posts and the date of the latest post per thread in one go
+	 *
+	 * @param int   $uid          User id
+	 * @param int[] $parentUriIds Uri-ids of the threads
+	 * @param int[] $gravity      Gravities of the posts that are counted
+	 *
+	 * @return array<int, array{posts: int, unread: int, received: string}> Keyed by the uri-id of the thread
+	 * @throws \Exception
+	 */
+	public function getThreadStats(int $uid, array $parentUriIds, array $gravity): array
+	{
+		if (empty($parentUriIds)) {
+			return [];
+		}
+
+		$stats = [];
+
+		$gravityPlaceholders = implode(', ', array_fill(0, count($gravity), '?'));
+		$parentPlaceholders  = implode(', ', array_fill(0, count($parentUriIds), '?'));
+
+		$posts = $this->database->p(
+			"SELECT `parent-uri-id`, COUNT(*) AS `posts`, MAX(`received`) AS `received` FROM `post-user`
+				WHERE (`uid` = 0 OR (`uid` = ? AND NOT `global`)) AND `visible` AND NOT `deleted` AND `gravity` IN (" . $gravityPlaceholders . ")
+				AND `parent-uri-id` IN (" . $parentPlaceholders . ")
+				GROUP BY `parent-uri-id`",
+			$uid,
+			...$gravity,
+			...$parentUriIds,
+		);
+		while ($row = $this->database->fetch($posts)) {
+			$stats[$row['parent-uri-id']] = [
+				'posts'    => (int) $row['posts'],
+				'unread'   => 0,
+				'received' => $row['received'],
+			];
+		}
+		$this->database->close($posts);
+
+		$unread = $this->database->p(
+			"SELECT `parent-uri-id`, COUNT(CASE WHEN `unseen` THEN 1 END) AS `unread` FROM `post-user`
+				WHERE `uid` = ? AND `visible` AND NOT `deleted` AND `gravity` IN (" . $gravityPlaceholders . ")
+				AND `parent-uri-id` IN (" . $parentPlaceholders . ")
+				GROUP BY `parent-uri-id`",
+			$uid,
+			...$gravity,
+			...$parentUriIds,
+		);
+		while ($row = $this->database->fetch($unread)) {
+			if (isset($stats[$row['parent-uri-id']])) {
+				$stats[$row['parent-uri-id']]['unread'] = (int) $row['unread'];
+			}
+		}
+		$this->database->close($unread);
+
+		return $stats;
+	}
+
+	/**
+	 * Fetches the posts that the user hasn't seen yet
+	 *
+	 * @param int   $uid    User id
+	 * @param int[] $uriIds Uri-ids of the posts
+	 *
+	 * @return int[] Uri-ids of the unseen posts
+	 * @throws \Exception
+	 */
+	public function getUnseen(int $uid, array $uriIds): array
+	{
+		if (empty($uriIds) || !$uid) {
+			return [];
+		}
+
+		return array_column($this->database->selectToArray('post-user', ['uri-id'], ['uid' => $uid, 'uri-id' => $uriIds, 'unseen' => true]), 'uri-id');
+	}
+
+	/**
+	 * Fetches the threads of an owner, ordered by their latest comment
+	 *
+	 * @param int $uid   User id
+	 * @param int $pcid  Public contact id of the owner
+	 * @param int $start Offset
+	 * @param int $limit Number of threads
+	 *
+	 * @return int[] Uri-ids of the threads
+	 * @throws \Exception
+	 */
+	public function getThreadIdsByComment(int $uid, int $pcid, int $start, int $limit): array
+	{
+		$wanted  = $start + $limit;
+		$size    = $wanted + 5;
+		$offset  = 0;
+		$visible = [];
+
+		do {
+			$candidates = $this->database->toArray($this->database->p(
+				"(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` = ? AND NOT `deleted`
+					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
+				UNION ALL
+				(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ? AND NOT `deleted`
+					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
+				ORDER BY `commented` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
+				$pcid,
+				$offset + $size,
+				$uid,
+				$pcid,
+				$offset + $size,
+				$size,
+				$offset,
+			));
+
+			$complete = count($candidates) < $size;
+			$visible  = array_values(array_unique(array_merge($visible, $this->filterVisibleThreads($uid, $candidates))));
+
+			$offset += $size;
+
+			$size *= 2;
+		} while (!$complete && count($visible) < $wanted);
+
+		return array_slice($visible, $start, $limit);
+	}
+
+	/**
+	 * Removes the threads that the user mustn't see, like the ones from blocked or ignored authors.
+	 * When a thread exists as a public row and as a user row, only the user row is used.
+	 *
+	 * @param int   $uid        User id
+	 * @param array<array{uri-id: int, uid: int, post-user-id: ?int, author-id: int}> $candidates Threads from post-thread-user, in the order of the display
+	 *
+	 * @return int[] Uri-ids of the visible threads, in the order of the candidates
+	 * @throws \Exception
+	 */
+	public function filterVisibleThreads(int $uid, array $candidates): array
+	{
+		$userRows = [];
+		foreach ($candidates as $candidate) {
+			if ((int) $candidate['uid'] !== 0) {
+				$userRows[$candidate['uri-id']] = true;
+			}
+		}
+
+		$authors    = array_flip($this->getIgnoredAuthors($uid));
+		$candidates = array_filter($candidates, fn (array $candidate): bool => !isset($authors[$candidate['author-id']])
+			&& ((int) $candidate['uid'] !== 0 || !isset($userRows[$candidate['uri-id']])));
+
+		$postUserIds = array_filter(array_column($candidates, 'post-user-id'));
+		if (empty($postUserIds)) {
+			return [];
+		}
+
+		$ids = array_column($this->database->toArray($this->database->p(
+			"SELECT `post-user`.`id` FROM `post-user`
+				WHERE `post-user`.`id` IN (" . implode(', ', array_fill(0, count($postUserIds), '?')) . ") AND " . self::THREAD_VISIBLE,
+			...array_merge(array_values($postUserIds), [$uid]),
+		)), 'id', 'id');
+
+		$visible = [];
+		foreach ($candidates as $candidate) {
+			if (isset($ids[$candidate['post-user-id']])) {
+				$visible[] = $candidate['uri-id'];
+			}
+		}
+
+		return $visible;
+	}
+
+	/**
+	 * Fetches address, name and description of the given servers
+	 *
+	 * @param array $gsids Server ids
+	 *
+	 * @return array<int, array{id: int, url: string, site_name: ?string, info: ?string, platform: ?string}> Keyed by their id
+	 * @throws \Exception
+	 */
+	public function getServers(array $gsids): array
+	{
+		$gsids = array_filter(array_unique($gsids));
+		if (empty($gsids)) {
+			return [];
+		}
+
+		return array_column($this->database->selectToArray('gserver', ['id', 'url', 'site_name', 'info', 'platform'], ['id' => array_values($gsids)]), null, 'id');
+	}
+
+	/**
+	 * Fetches the contacts that the user has blocked or ignored
+	 *
+	 * The list is fetched separately and then used as a fixed list, so that the counting queries can be done on the index alone.
+	 *
+	 * @param int $uid User id
+	 *
+	 * @return int[] Public contact ids
+	 * @throws \Exception
+	 */
+	private function getIgnoredAuthors(int $uid): array
+	{
+		if ($uid === 0) {
+			return [];
+		}
+
+		$this->ignoredAuthors[$uid] ??= array_map(intval(...), array_column($this->database->selectToArray('user-contact', ['cid'], ["`uid` = ? AND (`blocked` OR `ignored`)", $uid]), 'cid'));
+
+		return $this->ignoredAuthors[$uid];
+	}
+
+	/**
+	 * Creates the condition that excludes threads from the given authors
+	 *
+	 * @param int[] $authors Public contact ids of the authors
+	 *
+	 * @return string SQL condition with placeholders for the authors, empty when there are no authors
+	 */
+	private function excludeAuthors(array $authors): string
+	{
+		if (empty($authors)) {
+			return '';
+		}
+
+		return " AND NOT `post-thread-user`.`author-id` IN (" . implode(', ', array_fill(0, count($authors), '?')) . ")";
+	}
+}

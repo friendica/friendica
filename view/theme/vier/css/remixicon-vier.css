@@ -145,6 +145,10 @@
 	content: "\eb51";
 }
 
+.icon-play-circle::before {
+	content: "\f009";
+}
+
 .icon-ok::before {
 	content: "\eb7b";
 }

@@ -234,4 +234,28 @@ class ReceiverTest extends TestCase
 		self::assertSame($author, $objectData['author']);
 		self::assertSame($actor, $objectData['actor']);
 	}
+
+	public static function dataDuration(): array
+	{
+		return [
+			'empty'             => ['', null],
+			'invalid'           => ['3361', null],
+			'seconds'           => ['PT3361S', 3361],
+			'fractional'        => ['PT12.6S', 13],
+			'hours and minutes' => ['PT1H2M3S', 3723],
+			'days'              => ['P1DT1S', 86401],
+			'zero'              => ['PT0S', null],
+			'largest value'     => ['PT4294967295S', 4294967295],
+			'too long'          => ['PT4294967296S', null],
+			'overflow'          => ['P99999999999999999999D', null],
+		];
+	}
+
+	#[DataProvider('dataDuration')]
+	public function testParseDuration(string $duration, ?int $expected): void
+	{
+		$method = new \ReflectionMethod(Receiver::class, 'parseDuration');
+
+		self::assertSame($expected, $method->invoke(null, $duration));
+	}
 }
