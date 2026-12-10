@@ -24,11 +24,11 @@ final class EmailerSendEvent extends AbstractEvent
 	 * @internal
 	 */
 	public function __construct(
-		private readonly string $to,
-		private readonly string $subject,
-		private readonly string $body,
-		private readonly string $headers,
-		private readonly ?string $parameters,
+		private string $to,
+		private string $subject,
+		private string $body,
+		private string $headers,
+		private ?string $parameters,
 		private bool $sent = false,
 	) {
 		parent::__construct(self::NAME);
@@ -67,5 +67,30 @@ final class EmailerSendEvent extends AbstractEvent
 	public function setSent(bool $sent): void
 	{
 		$this->sent = $sent;
+	}
+
+	public function setToAddress(string $to): void
+	{
+		$this->to = $to;
+	}
+
+	public function setSubject(string $subject): void
+	{
+		$this->subject = $subject;
+	}
+
+	public function setBody(string $body): void
+	{
+		$this->body = $body;
+	}
+
+	public function setHeaders(string $headers): void
+	{
+		$this->headers = $headers;
+	}
+
+	public function setParameters(?string $parameters): void
+	{
+		$this->parameters = $parameters;
 	}
 }

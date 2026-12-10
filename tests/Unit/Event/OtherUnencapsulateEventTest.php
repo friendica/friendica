@@ -55,19 +55,19 @@ class OtherUnencapsulateEventTest extends TestCase
 		$this->assertSame('aes256cbc', $event->getAlg());
 	}
 
-	public function testGetResultArrayReturnsDataByDefault(): void
+	public function testGetResultReturnsDataByDefault(): void
 	{
 		$event = $this->createEvent();
 
-		$this->assertSame(['key' => 'value'], $event->getResultArray());
+		$this->assertSame(['key' => 'value'], $event->getResult());
 	}
 
-	public function testSetResultArray(): void
+	public function testSetResult(): void
 	{
 		$event = $this->createEvent();
 
-		$event->setResultArray(['data' => 'decrypted']);
+		$event->setResult(['data' => 'decrypted']);
 
-		$this->assertSame(['data' => 'decrypted'], $event->getResultArray());
+		$this->assertSame(['data' => 'decrypted'], $event->getResult());
 	}
 }

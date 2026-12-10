@@ -331,7 +331,7 @@ class Crypto
 		} else {
 			$event = DI::eventDispatcher()->dispatch(new OtherUnencapsulateEvent($data, $prvkey, $alg));
 
-			return $event->getResultArray();
+			return $event->getResult();
 		}
 	}
 

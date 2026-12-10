@@ -198,14 +198,14 @@ class Emailer
 		}
 
 		$res = $this->mail(
-			$email->getToAddress(),
-			$messageSubject,
-			$multipartMessageBody,
-			$messageHeader,
-			$sendmail_params,
+			$event->getToAddress(),
+			$event->getSubject(),
+			$event->getBody(),
+			$event->getHeaders(),
+			$event->getParameters(),
 		);
 
-		$this->logger->debug('Email message header', ['To' => $email->getToAddress(), 'messageHeader' => $messageHeader, 'return' => ($res) ? 'true' : 'false']);
+		$this->logger->debug('Email message header', ['To' => $email->getToAddress(), 'messageHeader' => $event->getHeaders(), 'return' => ($res) ? 'true' : 'false']);
 
 		return $res;
 	}

@@ -1300,6 +1300,16 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
+		$event->setToAddress(static::stringOrKeep($hook_data['to'] ?? null, $event->getToAddress()));
+		$event->setSubject(static::stringOrKeep($hook_data['subject'] ?? null, $event->getSubject()));
+		$event->setBody(static::stringOrKeep($hook_data['body'] ?? null, $event->getBody()));
+		$event->setHeaders(static::stringOrKeep($hook_data['headers'] ?? null, $event->getHeaders()));
+
+		// null is a valid value for the sendmail parameters
+		if (array_key_exists('parameters', $hook_data) && (is_string($hook_data['parameters']) || $hook_data['parameters'] === null)) {
+			$event->setParameters($hook_data['parameters']);
+		}
+
 		$event->setSent((bool) ($hook_data['sent'] ?? $event->isSent()));
 	}
 
@@ -1404,7 +1414,10 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setResult(static::stringOrKeep($hook_data['result'] ?? null, $event->getResult()));
+		$result = $hook_data['result'] ?? null;
+
+		// the legacy hook accepts the encrypted array as well as a string
+		$event->setResult(is_array($result) || is_string($result) ? $result : $event->getResult());
 	}
 
 	/**
@@ -1416,12 +1429,15 @@ final class HookEventBridge
 			'data'   => $event->getDataArray(),
 			'prvkey' => $event->getPrivateKey(),
 			'alg'    => $event->getAlg(),
-			'result' => $event->getResultArray(),
+			'result' => $event->getResult(),
 		];
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setResultArray(is_array($hook_data['result'] ?? null) ? $hook_data['result'] : $event->getResultArray());
+		$result = $hook_data['result'] ?? null;
+
+		// the legacy hook accepts the decrypted string, false or an array
+		$event->setResult(is_array($result) || is_string($result) || $result === false ? $result : $event->getResult());
 	}
 
 	public static function onNetworkToNameEvent(NetworkToNameEvent $event): void

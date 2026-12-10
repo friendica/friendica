@@ -91,4 +91,21 @@ class EmailerSendEventTest extends TestCase
 
 		$this->assertTrue($event->isSent());
 	}
+
+	public function testSettersChangeTheEmailData(): void
+	{
+		$event = $this->createEvent();
+
+		$event->setToAddress('other@example.com');
+		$event->setSubject('Other subject');
+		$event->setBody('Other body');
+		$event->setHeaders('Other header');
+		$event->setParameters(null);
+
+		$this->assertSame('other@example.com', $event->getToAddress());
+		$this->assertSame('Other subject', $event->getSubject());
+		$this->assertSame('Other body', $event->getBody());
+		$this->assertSame('Other header', $event->getHeaders());
+		$this->assertNull($event->getParameters());
+	}
 }

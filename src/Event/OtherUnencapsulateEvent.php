@@ -20,7 +20,8 @@ final class OtherUnencapsulateEvent extends AbstractEvent
 {
 	public const NAME = 'friendica.data.other_unencapsulate';
 
-	private array $result;
+	/** @var array<mixed>|string|false */
+	private array|string|false $result;
 
 	/**
 	 * @internal
@@ -50,12 +51,18 @@ final class OtherUnencapsulateEvent extends AbstractEvent
 		return $this->alg;
 	}
 
-	public function getResultArray(): array
+	/**
+	 * @return array<mixed>|string|false
+	 */
+	public function getResult(): array|string|false
 	{
 		return $this->result;
 	}
 
-	public function setResultArray(array $result): void
+	/**
+	 * @param array<mixed>|string|false $result
+	 */
+	public function setResult(array|string|false $result): void
 	{
 		$this->result = $result;
 	}

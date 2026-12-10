@@ -2169,7 +2169,7 @@ class HookEventBridgeTest extends TestCase
 
 		HookEventBridge::onOtherUnencapsulateEvent($event);
 
-		$this->assertSame(['data' => 'decrypted'], $event->getResultArray());
+		$this->assertSame(['data' => 'decrypted'], $event->getResult());
 	}
 
 	public function testOnOtherUnencapsulateEventCallsHookWithMissingValues(): void
@@ -2186,7 +2186,116 @@ class HookEventBridgeTest extends TestCase
 
 		HookEventBridge::onOtherUnencapsulateEvent($event);
 
-		$this->assertSame(['data' => 'encrypted'], $event->getResultArray());
+		$this->assertSame(['data' => 'encrypted'], $event->getResult());
+	}
+
+	/**
+	 * @return array<string, array{mixed, mixed}>
+	 */
+	public static function getOtherEncapsulateResultData(): array
+	{
+		return [
+			'string' => ['encrypted', 'encrypted'],
+			'array'  => [['encrypted' => true, 'data' => 'x', 'alg' => 'a', 'key' => 'k', 'iv' => 'i'], ['encrypted' => true, 'data' => 'x', 'alg' => 'a', 'key' => 'k', 'iv' => 'i']],
+			'false'  => [false, 'data'],
+			'null'   => [null, 'data'],
+		];
+	}
+
+	/**
+	 * The legacy hook returns the encapsulated array of an addon algorithm as well as a string.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('getOtherEncapsulateResultData')]
+	public function testOnOtherEncapsulateEventAcceptsStringAndArrayResults($result, $expected): void
+	{
+		$event = new OtherEncapsulateEvent('data', 'pubkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => ['result' => $result]);
+
+		HookEventBridge::onOtherEncapsulateEvent($event);
+
+		$this->assertSame($expected, $event->getResult());
+	}
+
+	/**
+	 * @return array<string, array{mixed, mixed}>
+	 */
+	public static function getOtherUnencapsulateResultData(): array
+	{
+		return [
+			'string' => ['decrypted', 'decrypted'],
+			'array'  => [['data' => 'decrypted'], ['data' => 'decrypted']],
+			'false'  => [false, false],
+			'null'   => [null, ['data' => 'encrypted']],
+			'int'    => [5, ['data' => 'encrypted']],
+		];
+	}
+
+	/**
+	 * The legacy hook returns the decrypted string, false or an array.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('getOtherUnencapsulateResultData')]
+	public function testOnOtherUnencapsulateEventAcceptsStringFalseAndArrayResults($result, $expected): void
+	{
+		$event = new OtherUnencapsulateEvent(['data' => 'encrypted'], 'prvkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => ['result' => $result]);
+
+		HookEventBridge::onOtherUnencapsulateEvent($event);
+
+		$this->assertSame($expected, $event->getResult());
+	}
+
+	public function testOnEmailerSendEventTakesOverChangedEmailData(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', '-f sender@example.com');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static function (string $name, array $data): array {
+			$data['to']         = 'other@example.com';
+			$data['subject']    = 'Changed subject';
+			$data['body']       = 'Changed body';
+			$data['headers']    = 'Changed header';
+			$data['parameters'] = null;
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertSame('other@example.com', $event->getToAddress());
+		$this->assertSame('Changed subject', $event->getSubject());
+		$this->assertSame('Changed body', $event->getBody());
+		$this->assertSame('Changed header', $event->getHeaders());
+		$this->assertNull($event->getParameters());
+	}
+
+	public function testOnEmailerSendEventIgnoresChangedEmailDataOfTheWrongType(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', '-f sender@example.com');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => [
+			'to'         => false,
+			'subject'    => ['a'],
+			'body'       => 5,
+			'headers'    => null,
+			'parameters' => ['a'],
+		]);
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertSame('recipient@example.com', $event->getToAddress());
+		$this->assertSame('Subject', $event->getSubject());
+		$this->assertSame('Body', $event->getBody());
+		$this->assertSame('Header', $event->getHeaders());
+		$this->assertSame('-f sender@example.com', $event->getParameters());
 	}
 
 	public function testOnHeadEventCallsHookWithCorrectValue(): void
@@ -2983,7 +3092,6 @@ class HookEventBridgeTest extends TestCase
 			'email_getmessage html'       => [fn (): EmailGetMessageEvent => new EmailGetMessageEvent('text', 'html', []), 'onEmailGetMessageEvent', 'html', 'getHtml', 'html', 'new'],
 			'generate_map'                => [fn (): GenerateMapEvent => new GenerateMapEvent('1', '2', 1, 'html'), 'onGenerateMapEvent', 'html', 'getHtml', 'html', 'new'],
 			'generate_named_map'          => [fn (): GenerateNamedMapEvent => new GenerateNamedMapEvent('location', 1, 'html'), 'onGenerateNamedMapEvent', 'html', 'getHtml', 'html', 'new'],
-			'other_encapsulate'           => [fn (): OtherEncapsulateEvent => new OtherEncapsulateEvent('data', 'pubkey', 'alg'), 'onOtherEncapsulateEvent', 'result', 'getResult', 'data', 'new'],
 		];
 
 		$data = [];

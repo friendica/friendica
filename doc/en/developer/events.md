@@ -347,6 +347,7 @@ Fired before an email is sent, to allow addons to inspect the email data or repo
 - `getParameters(): ?string` — additional (sendmail) parameters
 
 **Modifiable:**
+- `setToAddress(string $to): void`, `setSubject(string $subject): void`, `setBody(string $body): void`, `setHeaders(string $headers): void`, `setParameters(?string $parameters): void` — change the email before it is sent
 - `setSent(bool $sent): void` — mark the email as sent so that it is not sent again
 
 ### `\Friendica\Event\EmailerSendPrepareEvent`
@@ -429,10 +430,10 @@ Fired when a message is encapsulated with an unknown algorithm, to allow addons 
 - `getData(): string` — the data to be encapsulated
 - `getPubkey(): string` — the public key used for encapsulation
 - `getAlg(): string` — the algorithm used for encapsulation
-- `getResult(): string` — the encapsulated result
+- `getResult(): array|string` — the encapsulated result
 
 **Modifiable:**
-- `setResult(string $result): void` — change the encapsulated result
+- `setResult(array|string $result): void` — change the encapsulated result
 
 ### `\Friendica\Event\OtherUnencapsulateEvent`
 
@@ -442,10 +443,10 @@ Fired when a message is unencapsulated with an unknown algorithm, to allow addon
 - `getDataArray(): array` — the data to be unencapsulated
 - `getPrivateKey(): string` — the private key used for unencapsulation
 - `getAlg(): string` — the algorithm used for unencapsulation
-- `getResultArray(): array` — the unencapsulated result
+- `getResult(): array|string|false` — the unencapsulated result
 
 **Modifiable:**
-- `setResultArray(array $result): void` — change the unencapsulated result
+- `setResult(array|string|false $result): void` — change the unencapsulated result
 
 ### `\Friendica\Event\EventCreatedEvent`
 
