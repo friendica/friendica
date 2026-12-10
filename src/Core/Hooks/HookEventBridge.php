@@ -1120,8 +1120,8 @@ final class HookEventBridge
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
 		$event->setTotal(is_numeric($hook_data['tot'] ?? null) ? (int) $hook_data['tot'] : $event->getTotal());
-		$event->setStart(is_numeric($hook_data['start'] ?? null) ? (int) $hook_data['start'] : $event->getStart());
-		$event->setCount(is_numeric($hook_data['count'] ?? null) ? (int) $hook_data['count'] : $event->getCount());
+		$event->setStart(is_int($hook_data['start'] ?? null) || is_string($hook_data['start'] ?? null) ? $hook_data['start'] : $event->getStart());
+		$event->setCount(is_int($hook_data['count'] ?? null) || is_string($hook_data['count'] ?? null) ? $hook_data['count'] : $event->getCount());
 		$event->setItems(static::arrayOrKeep($hook_data['items'] ?? null, $event->getItems()));
 	}
 

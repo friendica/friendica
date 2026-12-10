@@ -24,11 +24,14 @@ final class AclLookupEndEvent extends AbstractEvent
 
 	/**
 	 * @internal
+	 *
+	 * @param int|string $start Raw request value, kept as it was received to not change the JSON response
+	 * @param int|string $count Raw request value, kept as it was received to not change the JSON response
 	 */
 	public function __construct(
 		private int $total,
-		private int $start,
-		private int $count,
+		private int|string $start,
+		private int|string $count,
 		private readonly array $circles,
 		private readonly array $contacts,
 		private array $items,
@@ -43,12 +46,12 @@ final class AclLookupEndEvent extends AbstractEvent
 		return $this->total;
 	}
 
-	public function getStart(): int
+	public function getStart(): int|string
 	{
 		return $this->start;
 	}
 
-	public function getCount(): int
+	public function getCount(): int|string
 	{
 		return $this->count;
 	}
@@ -83,12 +86,12 @@ final class AclLookupEndEvent extends AbstractEvent
 		$this->total = $total;
 	}
 
-	public function setStart(int $start): void
+	public function setStart(int|string $start): void
 	{
 		$this->start = $start;
 	}
 
-	public function setCount(int $count): void
+	public function setCount(int|string $count): void
 	{
 		$this->count = $count;
 	}

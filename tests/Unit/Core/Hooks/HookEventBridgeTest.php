@@ -1623,6 +1623,25 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onAccountRemoveEvent($event);
 	}
 
+	public function testOnAclLookupEndEventKeepsTheRawRequestValuesOfStartAndCount(): void
+	{
+		$event = new AclLookupEndEvent(0, '0', '100', [], [], [], 'contact', 'john');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('0', $data['start']);
+			$this->assertSame('100', $data['count']);
+
+			return $data;
+		});
+
+		HookEventBridge::onAclLookupEndEvent($event);
+
+		$this->assertSame('0', $event->getStart());
+		$this->assertSame('100', $event->getCount());
+	}
+
 	public function testOnAclLookupEndEventCallsHookWithCorrectValue(): void
 	{
 		$event = new AclLookupEndEvent(

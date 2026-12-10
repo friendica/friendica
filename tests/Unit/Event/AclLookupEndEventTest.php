@@ -71,4 +71,12 @@ class AclLookupEndEventTest extends TestCase
 		$this->assertSame(20, $event->getCount());
 		$this->assertSame([['type' => 'contact', 'name' => 'Joe', 'id' => 4]], $event->getItems());
 	}
+
+	public function testStartAndCountKeepRawRequestValues(): void
+	{
+		$event = new AclLookupEndEvent(0, '0', '100', [], [], [], 'contact', 'john');
+
+		$this->assertSame('0', $event->getStart());
+		$this->assertSame('100', $event->getCount());
+	}
 }
