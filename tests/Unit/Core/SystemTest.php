@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core;
 
 use Dice\Dice;
-use Friendica\App\BaseURL;
-use Friendica\Core\System;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\System\System;
 use Friendica\DI;
-use Friendica\Network\HTTPException\FoundException;
-use Friendica\Network\HTTPException\MovedPermanentlyException;
-use Friendica\Network\HTTPException\TemporaryRedirectException;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Network\HTTPException\MovedPermanentlyException;
+use Friendica\Base\Network\HTTPException\TemporaryRedirectException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

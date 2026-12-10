@@ -16,7 +16,7 @@ Salmon notifications arrive via mod/salmon.php.
 
 Push (pubsubhubbub) feeds arrive via mod/pubsub.php
 
-DFRN-poll feed imports arrive via src/Worker/OnePoll.php as a scheduled task, this implements the local side of the DFRN-poll protocol.
+DFRN-poll feed imports arrive via src/Delivery/Worker/OnePoll.php as a scheduled task, this implements the local side of the DFRN-poll protocol.
 
 ## Scenario #1. Bob posts a public status message
 

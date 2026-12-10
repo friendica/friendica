@@ -9,8 +9,8 @@
  */
 
 use Friendica\DI;
-use Friendica\Network\HTTPException\NotModifiedException;
-use Friendica\Util\Strings;
+use Friendica\Base\Network\HTTPException\NotModifiedException;
+use Friendica\Base\Util\Strings;
 
 require_once 'view/theme/frio/theme.php';
 require_once 'view/theme/frio/php/scheme.php';
@@ -36,7 +36,7 @@ $login_bg_image   = '';
 $login_bg_color   = '';
 $modified         = time();
 
-if (DI::mode()->has(\Friendica\App\Mode::MAINTENANCEDISABLED)) {
+if (DI::mode()->has(\Friendica\Base\App\Mode::MAINTENANCEDISABLED)) {
 	DI::config()->reload();
 
 	// Default to hard-coded values for empty settings

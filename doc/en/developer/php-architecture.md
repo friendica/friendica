@@ -682,7 +682,7 @@ and simple DTOs with no logic do not need dedicated tests.
 A class is unit-testable when all its external dependencies and configuration values are explicit and controllable by the test — no `DI::`, no `DBA::`, no superglobals inside the methods.
 Scalar configuration values (a base path, a limit) passed through the constructor are fine.
 
-The `src/Contact/FriendSuggest/Factory/FriendSuggest.php` class and its test in `tests/Unit/Contact/FriendSuggest/Factory/FriendSuggestTest.php` are a clean reference example.
+The `src/Feature/Relationship/FriendSuggest/Factory/FriendSuggest.php` class and its test in `tests/Unit/Contact/FriendSuggest/Factory/FriendSuggestTest.php` are a clean reference example.
 The test uses `NullLogger`, no database, and no DI container.
 
 ### 8.3 Use PHPUnit data providers for multiple input cases
@@ -792,7 +792,7 @@ For a longer read → modify → write sequence that must be all-or-nothing, wra
 | Add or change a table or column                                | `static/dbstructure.config.php`                                                                            |
 | Add or change a database view                                  | `static/dbview.config.php`                                                                                 |
 | Migrate data, **critical** — must finish during the update     | `update_<version>()` in `update.php` (use `pre_update_<version>()` if it must run *before* the structure change) |
-| Migrate data, **heavy but non-critical** — can run afterwards  | `update<version>()` in `src/Database/PostUpdate.php` — the cron worker runs it in the background           |
+| Migrate data, **heavy but non-critical** — can run afterwards  | `update<version>()` in `src/Delivery/Maintenance/PostUpdate.php` — the cron worker runs it in the background           |
 
 The choice between the last two is about timing: `update.php` runs **synchronously** as part of the update (use it only when the data must be correct before the new code serves requests); `PostUpdate` runs **in the background** afterwards (use it for large back-fills that would otherwise block the upgrade).
 

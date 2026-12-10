@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Module\Api\Twitter\Friends;
 
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Friends\Lists;
+use Friendica\Delivery\Module\Api\Twitter\Friends\Lists;
 use Friendica\Test\ApiTestCase;
 
 class ListsTest extends ApiTestCase

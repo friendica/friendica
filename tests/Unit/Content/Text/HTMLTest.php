@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Content\Text;
 
 use DOMDocument;
-use Friendica\Content\Text\HTML;
+use Friendica\Delivery\Content\Text\HTML;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

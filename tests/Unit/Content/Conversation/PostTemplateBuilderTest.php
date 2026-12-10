@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Conversation;
 
-use Friendica\Content\Conversation\PostTemplateBuilder;
+use Friendica\Delivery\Content\Conversation\PostTemplateBuilder;
 use PHPUnit\Framework\TestCase;
 
 /**

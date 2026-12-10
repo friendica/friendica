@@ -8,16 +8,106 @@
 namespace Friendica;
 
 use Dice\Dice;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\Logger\Capability\ICheckLoggerSettings;
-use Friendica\Core\Logger\LoggerManager;
-use Friendica\Core\Logger\Util\LoggerSettingsCheck;
-use Friendica\Core\Session\Capability\IHandleSessions;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Navigation\SystemMessages;
-use Friendica\Protocol\ATProtocol;
-use Friendica\Util\BasePath;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\Logger\Capability\ICheckLoggerSettings;
+use Friendica\Base\Logger\LoggerManager;
+use Friendica\Base\Logger\Util\LoggerSettingsCheck;
+use Friendica\Base\Session\Capability\IHandleSessions;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Delivery\Http\SystemMessages;
+use Friendica\Delivery\Protocol\ATProtocol;
+use Friendica\Base\Util\BasePath;
 use Psr\Log\LoggerInterface;
+use Friendica\Delivery\Api\Factory\Mastodon\Account;
+use Friendica\Domain\PermissionSet\ACLFormatter;
+use Friendica\Base\Activity\Activity;
+use Friendica\Delivery\Protocol\ATProtocol\Actor;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Api\Factory\Mastodon\Application;
+use Friendica\Base\App\Arguments;
+use Friendica\Delivery\Api\Factory\Mastodon\Attachment;
+use Friendica\Feature\Auth\Authentication;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Api\Factory\Mastodon\Card;
+use Friendica\Feature\Channel\Factory\Channel;
+use Friendica\Feature\Channel\Factory\ChannelPost;
+use Friendica\Feature\Channel\Factory\Community;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Delivery\Api\Factory\Mastodon\Conversation;
+use Friendica\Delivery\Content\Conversation\ConversationDataProvider;
+use Friendica\Delivery\Content\Conversation\ConversationRenderer;
+use Friendica\Feature\Auth\Cookie;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Domain\Post\Deletion;
+use Friendica\Feature\Outbox\Factory\DeliveryQueueItem;
+use Friendica\Delivery\Protocol\Diaspora\Repository\DiasporaContact;
+use Friendica\Base\Mailer\Emailer;
+use Friendica\Delivery\Api\Factory\Mastodon\Emoji;
+use Friendica\Delivery\Api\Factory\Mastodon\Error;
+use Friendica\Delivery\Content\Notification\Factory\FormattedNavNotification;
+use Friendica\Feature\Notification\Factory\FormattedNotify;
+use Friendica\Base\Session\FormSecurityToken;
+use Friendica\Feature\Relationship\FriendSuggest\Factory\FriendSuggest;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Storage\Capability\ICanWriteToStorage;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\KeyValueStorage\Capability\IManageKeyValuePairs;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Feature\Notification\Factory\Introduction;
+use Friendica\Base\Util\IPasswordExposedChecker;
+use Friendica\Delivery\Content\Item;
+use Friendica\Base\L10n\L10n;
+use Friendica\Domain\Post\LinkResolver;
+use Friendica\Feature\Listen\Repository\Listen;
+use Friendica\Delivery\Api\Factory\Mastodon\ListEntity;
+use Friendica\Domain\Contact\LocalRelationship\Repository\LocalRelationship;
+use Friendica\Delivery\Content\Post\MediaUsageRenderer;
+use Friendica\Base\App\Mode;
+use Friendica\Feature\Channel\Factory\Network;
+use Friendica\Delivery\Api\Factory\Mastodon\Notification;
+use Friendica\Feature\Notification\Factory\Notify;
+use Friendica\Delivery\Http\Page;
+use Friendica\Base\Logger\Parsed\ParsedLogIterator;
+use Friendica\Domain\PermissionSet\Factory\PermissionSet;
+use Friendica\Delivery\Api\Factory\Mastodon\Poll;
+use Friendica\Feature\Poll\PollEditing;
+use Friendica\Delivery\Content\Post\PollRenderer;
+use Friendica\Domain\Post\Repository\PollVote;
+use Friendica\Feature\Poll\PollVoting;
+use Friendica\Delivery\Protocol\PostFetcher;
+use Friendica\Delivery\Content\Conversation\PostInteractions;
+use Friendica\Domain\Post\Factory\PostMedia;
+use Friendica\Domain\Post\PostPermissions;
+use Friendica\Delivery\Content\Conversation\PostTemplateBuilder;
+use Friendica\Base\Queue\Repository\Process;
+use Friendica\Delivery\Protocol\ATProtocol\Processor;
+use Friendica\Feature\Profile\ProfileField\Factory\ProfileField;
+use Friendica\Base\Util\Profiler;
+use Friendica\Delivery\Api\Factory\Mastodon\Relationship;
+use Friendica\Delivery\Content\Text\RenderedContent;
+use Friendica\Feature\Moderation\Factory\Report;
+use Friendica\Base\Network\RobotsTxt;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Api\Factory\Mastodon\ScheduledStatus;
+use Friendica\Delivery\Api\Factory\Mastodon\Status;
+use Friendica\Delivery\Content\Conversation\StatusEditor;
+use Friendica\Delivery\Api\Factory\Mastodon\StatusSource;
+use Friendica\Base\Storage\Repository\StorageManager;
+use Friendica\Delivery\Api\Factory\Mastodon\Subscription;
+use Friendica\Base\System\System;
+use Friendica\Feature\Channel\Factory\SystemChannelPost;
+use Friendica\Feature\Channel\Factory\Timeline;
+use Friendica\Domain\Post\UriGenerator;
+use Friendica\Delivery\Api\Factory\Twitter\User;
+use Friendica\Feature\Channel\Repository\UserDefinedChannel;
+use Friendica\Domain\Server\Repository\UserGServer;
+use Friendica\Delivery\Content\Text\BBCode\Video;
+use Friendica\Base\Database\Definition\ViewDefinition;
 
 /**
  * This class is capable of getting all dynamic created classes
@@ -76,48 +166,48 @@ abstract class DI
 		return self::$dice->create(AppHelper::class);
 	}
 
-	public static function dba(): Database\Database
+	public static function dba(): Database
 	{
-		return self::$dice->create(Database\Database::class);
+		return self::$dice->create(Database::class);
 	}
 
-	public static function dbaDefinition(): Database\Definition\DbaDefinition
+	public static function dbaDefinition(): DbaDefinition
 	{
-		return self::$dice->create(Database\Definition\DbaDefinition::class);
+		return self::$dice->create(DbaDefinition::class);
 	}
 
-	public static function viewDefinition(): Database\Definition\ViewDefinition
+	public static function viewDefinition(): ViewDefinition
 	{
-		return self::$dice->create(Database\Definition\ViewDefinition::class);
+		return self::$dice->create(ViewDefinition::class);
 	}
 
 	//
 	// "App" namespace instances
 	//
 
-	public static function args(): App\Arguments
+	public static function args(): Arguments
 	{
-		return self::$dice->create(App\Arguments::class);
+		return self::$dice->create(Arguments::class);
 	}
 
-	public static function baseUrl(): App\BaseURL
+	public static function baseUrl(): BaseURL
 	{
-		return self::$dice->create(App\BaseURL::class);
+		return self::$dice->create(BaseURL::class);
 	}
 
-	public static function mode(): App\Mode
+	public static function mode(): Mode
 	{
-		return self::$dice->create(App\Mode::class);
+		return self::$dice->create(Mode::class);
 	}
 
-	public static function page(): App\Page
+	public static function page(): Page
 	{
-		return self::$dice->create(App\Page::class);
+		return self::$dice->create(Page::class);
 	}
 
-	public static function router(): App\Router
+	public static function router(): Router
 	{
-		return self::$dice->create(App\Router::class);
+		return self::$dice->create(Router::class);
 	}
 
 	//
@@ -129,120 +219,120 @@ abstract class DI
 		return self::$dice->create(ATProtocol::class);
 	}
 
-	public static function atpActor(): ATProtocol\Actor
+	public static function atpActor(): Actor
 	{
-		return self::$dice->create(ATProtocol\Actor::class);
+		return self::$dice->create(Actor::class);
 	}
 
-	public static function atpProcessor(): ATProtocol\Processor
+	public static function atpProcessor(): Processor
 	{
-		return self::$dice->create(ATProtocol\Processor::class);
+		return self::$dice->create(Processor::class);
 	}
 
 	//
 	// "Content" namespace instances
 	//
 
-	public static function contentItem(): Content\Item
+	public static function contentItem(): Item
 	{
-		return self::$dice->create(Content\Item::class);
+		return self::$dice->create(Item::class);
 	}
 
-	public static function postTemplateBuilder(): Content\Conversation\PostTemplateBuilder
+	public static function postTemplateBuilder(): PostTemplateBuilder
 	{
-		return self::$dice->create(Content\Conversation\PostTemplateBuilder::class);
+		return self::$dice->create(PostTemplateBuilder::class);
 	}
 
-	public static function conversationDataProvider(): Content\Conversation\ConversationDataProvider
+	public static function conversationDataProvider(): ConversationDataProvider
 	{
-		return self::$dice->create(Content\Conversation\ConversationDataProvider::class);
+		return self::$dice->create(ConversationDataProvider::class);
 	}
 
-	public static function postInteractions(): Content\Conversation\PostInteractions
+	public static function postInteractions(): PostInteractions
 	{
-		return self::$dice->create(Content\Conversation\PostInteractions::class);
+		return self::$dice->create(PostInteractions::class);
 	}
 
-	public static function conversationRenderer(): Content\Conversation\ConversationRenderer
+	public static function conversationRenderer(): ConversationRenderer
 	{
-		return self::$dice->create(Content\Conversation\ConversationRenderer::class);
+		return self::$dice->create(ConversationRenderer::class);
 	}
 
-	public static function statusEditor(): Content\Conversation\StatusEditor
+	public static function statusEditor(): StatusEditor
 	{
-		return self::$dice->create(Content\Conversation\StatusEditor::class);
+		return self::$dice->create(StatusEditor::class);
 	}
 
-	public static function bbCodeVideo(): Content\Text\BBCode\Video
+	public static function bbCodeVideo(): Video
 	{
-		return self::$dice->create(Content\Text\BBCode\Video::class);
+		return self::$dice->create(Video::class);
 	}
 
 	//
 	// "Core" namespace instances
 	//
 
-	public static function cache(): Core\Cache\Capability\ICanCache
+	public static function cache(): ICanCache
 	{
-		return self::$dice->create(Core\Cache\Capability\ICanCache::class);
+		return self::$dice->create(ICanCache::class);
 	}
 
 	/**
 	 * The cache that is shared between all processes, in contrast to cache(), which can be local to a process
 	 */
-	public static function distributedCache(): Core\Cache\Capability\ICanCache
+	public static function distributedCache(): ICanCache
 	{
 		return self::$dice->create('$distributedCache');
 	}
 
-	public static function config(): Core\Config\Capability\IManageConfigValues
+	public static function config(): IManageConfigValues
 	{
-		return self::$dice->create(Core\Config\Capability\IManageConfigValues::class);
+		return self::$dice->create(IManageConfigValues::class);
 	}
 
-	public static function configFileManager(): Core\Config\Util\ConfigFileManager
+	public static function configFileManager(): ConfigFileManager
 	{
-		return self::$dice->create(Core\Config\Util\ConfigFileManager::class);
+		return self::$dice->create(ConfigFileManager::class);
 	}
 
-	public static function keyValue(): Core\KeyValueStorage\Capability\IManageKeyValuePairs
+	public static function keyValue(): IManageKeyValuePairs
 	{
-		return self::$dice->create(Core\KeyValueStorage\Capability\IManageKeyValuePairs::class);
+		return self::$dice->create(IManageKeyValuePairs::class);
 	}
 
-	public static function pConfig(): Core\PConfig\Capability\IManagePersonalConfigValues
+	public static function pConfig(): IManagePersonalConfigValues
 	{
-		return self::$dice->create(Core\PConfig\Capability\IManagePersonalConfigValues::class);
+		return self::$dice->create(IManagePersonalConfigValues::class);
 	}
 
-	public static function lock(): Core\Lock\Capability\ICanLock
+	public static function lock(): ICanLock
 	{
-		return self::$dice->create(Core\Lock\Capability\ICanLock::class);
+		return self::$dice->create(ICanLock::class);
 	}
 
-	public static function l10n(): Core\L10n
+	public static function l10n(): L10n
 	{
-		return self::$dice->create(Core\L10n::class);
+		return self::$dice->create(L10n::class);
 	}
 
-	public static function process(): Core\Worker\Repository\Process
+	public static function process(): Process
 	{
-		return self::$dice->create(Core\Worker\Repository\Process::class);
+		return self::$dice->create(Process::class);
 	}
 
 	public static function session(): IHandleSessions
 	{
-		return self::$dice->create(Core\Session\Capability\IHandleSessions::class);
+		return self::$dice->create(IHandleSessions::class);
 	}
 
 	public static function userSession(): IHandleUserSessions
 	{
-		return self::$dice->create(Core\Session\Capability\IHandleUserSessions::class);
+		return self::$dice->create(IHandleUserSessions::class);
 	}
 
-	public static function storageManager(): Core\Storage\Repository\StorageManager
+	public static function storageManager(): StorageManager
 	{
-		return self::$dice->create(Core\Storage\Repository\StorageManager::class);
+		return self::$dice->create(StorageManager::class);
 	}
 
 	public static function addonHelper(): AddonHelper
@@ -250,9 +340,9 @@ abstract class DI
 		return self::$dice->create(AddonHelper::class);
 	}
 
-	public static function system(): Core\System
+	public static function system(): System
 	{
-		return self::$dice->create(Core\System::class);
+		return self::$dice->create(System::class);
 	}
 
 	public static function sysmsg(): SystemMessages
@@ -287,9 +377,9 @@ abstract class DI
 	}
 
 	/**
-	 * @internal Only for use in Friendica\Core\Worker class
+	 * @internal Only for use in Friendica\Base\Queue\Worker class
 	 *
-	 * @see Friendica\Core\Worker::execFunction()
+	 * @see Friendica\Base\Queue\Worker::execFunction()
 	 */
 	public static function loggerManager(): LoggerManager
 	{
@@ -300,363 +390,363 @@ abstract class DI
 	// "Factory" namespace instances
 	//
 
-	public static function mstdnAccount(): Factory\Api\Mastodon\Account
+	public static function mstdnAccount(): Account
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Account::class);
+		return self::$dice->create(Account::class);
 	}
 
-	public static function mstdnApplication(): Factory\Api\Mastodon\Application
+	public static function mstdnApplication(): Application
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Application::class);
+		return self::$dice->create(Application::class);
 	}
 
-	public static function mstdnAttachment(): Factory\Api\Mastodon\Attachment
+	public static function mstdnAttachment(): Attachment
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Attachment::class);
+		return self::$dice->create(Attachment::class);
 	}
 
-	public static function mstdnCard(): Factory\Api\Mastodon\Card
+	public static function mstdnCard(): Card
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Card::class);
+		return self::$dice->create(Card::class);
 	}
 
-	public static function mstdnConversation(): Factory\Api\Mastodon\Conversation
+	public static function mstdnConversation(): Conversation
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Conversation::class);
+		return self::$dice->create(Conversation::class);
 	}
 
-	public static function mstdnEmoji(): Factory\Api\Mastodon\Emoji
+	public static function mstdnEmoji(): Emoji
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Emoji::class);
+		return self::$dice->create(Emoji::class);
 	}
 
-	public static function mstdnError(): Factory\Api\Mastodon\Error
+	public static function mstdnError(): Error
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Error::class);
+		return self::$dice->create(Error::class);
 	}
 
-	public static function mstdnPoll(): Factory\Api\Mastodon\Poll
+	public static function mstdnPoll(): Poll
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Poll::class);
+		return self::$dice->create(Poll::class);
 	}
 
-	public static function mstdnRelationship(): Factory\Api\Mastodon\Relationship
+	public static function mstdnRelationship(): Relationship
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Relationship::class);
+		return self::$dice->create(Relationship::class);
 	}
 
-	public static function mstdnStatus(): Factory\Api\Mastodon\Status
+	public static function mstdnStatus(): Status
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Status::class);
+		return self::$dice->create(Status::class);
 	}
 
-	public static function mstdnStatusSource(): Factory\Api\Mastodon\StatusSource
+	public static function mstdnStatusSource(): StatusSource
 	{
-		return self::$dice->create(Factory\Api\Mastodon\StatusSource::class);
+		return self::$dice->create(StatusSource::class);
 	}
 
-	public static function mstdnScheduledStatus(): Factory\Api\Mastodon\ScheduledStatus
+	public static function mstdnScheduledStatus(): ScheduledStatus
 	{
-		return self::$dice->create(Factory\Api\Mastodon\ScheduledStatus::class);
+		return self::$dice->create(ScheduledStatus::class);
 	}
 
-	public static function mstdnSubscription(): Factory\Api\Mastodon\Subscription
+	public static function mstdnSubscription(): Subscription
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Subscription::class);
+		return self::$dice->create(Subscription::class);
 	}
 
-	public static function mstdnList(): Factory\Api\Mastodon\ListEntity
+	public static function mstdnList(): ListEntity
 	{
-		return self::$dice->create(Factory\Api\Mastodon\ListEntity::class);
+		return self::$dice->create(ListEntity::class);
 	}
 
-	public static function mstdnNotification(): Factory\Api\Mastodon\Notification
+	public static function mstdnNotification(): Notification
 	{
-		return self::$dice->create(Factory\Api\Mastodon\Notification::class);
+		return self::$dice->create(Notification::class);
 	}
 
-	public static function twitterStatus(): Factory\Api\Twitter\Status
+	public static function twitterStatus(): \Friendica\Delivery\Api\Factory\Twitter\Status
 	{
-		return self::$dice->create(Factory\Api\Twitter\Status::class);
+		return self::$dice->create(\Friendica\Delivery\Api\Factory\Twitter\Status::class);
 	}
 
-	public static function twitterUser(): Factory\Api\Twitter\User
+	public static function twitterUser(): User
 	{
-		return self::$dice->create(Factory\Api\Twitter\User::class);
+		return self::$dice->create(User::class);
 	}
 
-	public static function notificationIntro(): Navigation\Notifications\Factory\Introduction
+	public static function notificationIntro(): Introduction
 	{
-		return self::$dice->create(Navigation\Notifications\Factory\Introduction::class);
+		return self::$dice->create(Introduction::class);
 	}
 
 	//
 	// "Model" namespace instances
 	//
-	public static function modelProcess(): Core\Worker\Repository\Process
+	public static function modelProcess(): Process
 	{
-		return self::$dice->create(Core\Worker\Repository\Process::class);
+		return self::$dice->create(Process::class);
 	}
 
-	public static function cookie(): Model\User\Cookie
+	public static function cookie(): Cookie
 	{
-		return self::$dice->create(Model\User\Cookie::class);
+		return self::$dice->create(Cookie::class);
 	}
 
-	public static function storage(): Core\Storage\Capability\ICanWriteToStorage
+	public static function storage(): ICanWriteToStorage
 	{
-		return self::$dice->create(Core\Storage\Capability\ICanWriteToStorage::class);
+		return self::$dice->create(ICanWriteToStorage::class);
 	}
 
-	public static function parsedLogIterator(): Model\Log\ParsedLogIterator
+	public static function parsedLogIterator(): ParsedLogIterator
 	{
-		return self::$dice->create(Model\Log\ParsedLogIterator::class);
+		return self::$dice->create(ParsedLogIterator::class);
 	}
 
 	//
 	// "Module" namespace
 	//
 
-	public static function apiResponse(): Module\Api\ApiResponse
+	public static function apiResponse(): ApiResponse
 	{
-		return self::$dice->create(Module\Api\ApiResponse::class);
+		return self::$dice->create(ApiResponse::class);
 	}
 
 	//
 	// "Network" namespace
 	//
 
-	public static function httpClient(): Network\HTTPClient\Capability\ICanSendHttpRequests
+	public static function httpClient(): ICanSendHttpRequests
 	{
-		return self::$dice->create(Network\HTTPClient\Capability\ICanSendHttpRequests::class);
+		return self::$dice->create(ICanSendHttpRequests::class);
 	}
 
-	public static function robotsTxt(): Network\RobotsTxt
+	public static function robotsTxt(): RobotsTxt
 	{
-		return self::$dice->create(Network\RobotsTxt::class);
+		return self::$dice->create(RobotsTxt::class);
 	}
 
 	//
 	// "Repository" namespace
 	//
 
-	public static function fsuggest(): Contact\FriendSuggest\Repository\FriendSuggest
+	public static function fsuggest(): \Friendica\Feature\Relationship\FriendSuggest\Repository\FriendSuggest
 	{
-		return self::$dice->create(Contact\FriendSuggest\Repository\FriendSuggest::class);
+		return self::$dice->create(\Friendica\Feature\Relationship\FriendSuggest\Repository\FriendSuggest::class);
 	}
 
-	public static function fsuggestFactory(): Contact\FriendSuggest\Factory\FriendSuggest
+	public static function fsuggestFactory(): FriendSuggest
 	{
-		return self::$dice->create(Contact\FriendSuggest\Factory\FriendSuggest::class);
+		return self::$dice->create(FriendSuggest::class);
 	}
 
-	public static function TimelineFactory(): Content\Conversation\Factory\Timeline
+	public static function TimelineFactory(): Timeline
 	{
-		return self::$dice->create(Content\Conversation\Factory\Timeline::class);
+		return self::$dice->create(Timeline::class);
 	}
 
-	public static function CommunityFactory(): Content\Conversation\Factory\Community
+	public static function CommunityFactory(): Community
 	{
-		return self::$dice->create(Content\Conversation\Factory\Community::class);
+		return self::$dice->create(Community::class);
 	}
 
-	public static function ChannelFactory(): Content\Conversation\Factory\Channel
+	public static function ChannelFactory(): Channel
 	{
-		return self::$dice->create(Content\Conversation\Factory\Channel::class);
+		return self::$dice->create(Channel::class);
 	}
 
-	public static function ChannelPost(): Content\Conversation\Factory\ChannelPost
+	public static function ChannelPost(): ChannelPost
 	{
-		return self::$dice->create(Content\Conversation\Factory\ChannelPost::class);
+		return self::$dice->create(ChannelPost::class);
 	}
 
-	public static function SystemChannelPost(): Content\Conversation\Factory\SystemChannelPost
+	public static function SystemChannelPost(): SystemChannelPost
 	{
-		return self::$dice->create(Content\Conversation\Factory\SystemChannelPost::class);
+		return self::$dice->create(SystemChannelPost::class);
 	}
 
-	public static function userDefinedChannel(): Content\Conversation\Repository\UserDefinedChannel
+	public static function userDefinedChannel(): UserDefinedChannel
 	{
-		return self::$dice->create(Content\Conversation\Repository\UserDefinedChannel::class);
+		return self::$dice->create(UserDefinedChannel::class);
 	}
 
-	public static function NetworkFactory(): Content\Conversation\Factory\Network
+	public static function NetworkFactory(): Network
 	{
-		return self::$dice->create(Content\Conversation\Factory\Network::class);
+		return self::$dice->create(Network::class);
 	}
 
-	public static function ActivityFactory(): Content\Conversation\Factory\Activity
+	public static function ActivityFactory(): \Friendica\Feature\Channel\Factory\Activity
 	{
-		return self::$dice->create(Content\Conversation\Factory\Activity::class);
+		return self::$dice->create(\Friendica\Feature\Channel\Factory\Activity::class);
 	}
 
-	public static function intro(): Contact\Introduction\Repository\Introduction
+	public static function intro(): \Friendica\Feature\Relationship\Introduction\Repository\Introduction
 	{
-		return self::$dice->create(Contact\Introduction\Repository\Introduction::class);
+		return self::$dice->create(\Friendica\Feature\Relationship\Introduction\Repository\Introduction::class);
 	}
 
-	public static function introFactory(): Contact\Introduction\Factory\Introduction
+	public static function introFactory(): \Friendica\Feature\Relationship\Introduction\Factory\Introduction
 	{
-		return self::$dice->create(Contact\Introduction\Factory\Introduction::class);
+		return self::$dice->create(\Friendica\Feature\Relationship\Introduction\Factory\Introduction::class);
 	}
 
-	public static function listenRepository(): Listen\Repository\Listen
+	public static function listenRepository(): Listen
 	{
-		return self::$dice->create(Listen\Repository\Listen::class);
+		return self::$dice->create(Listen::class);
 	}
 
-	public static function report(): Moderation\Repository\Report
+	public static function report(): \Friendica\Feature\Moderation\Repository\Report
 	{
-		return self::$dice->create(Moderation\Repository\Report::class);
+		return self::$dice->create(\Friendica\Feature\Moderation\Repository\Report::class);
 	}
 
-	public static function reportFactory(): Moderation\Factory\Report
+	public static function reportFactory(): Report
 	{
-		return self::$dice->create(Moderation\Factory\Report::class);
+		return self::$dice->create(Report::class);
 	}
 
-	public static function localRelationship(): Contact\LocalRelationship\Repository\LocalRelationship
+	public static function localRelationship(): LocalRelationship
 	{
-		return self::$dice->create(Contact\LocalRelationship\Repository\LocalRelationship::class);
+		return self::$dice->create(LocalRelationship::class);
 	}
 
-	public static function postPermissions(): Security\PostPermissions
+	public static function postPermissions(): PostPermissions
 	{
-		return self::$dice->create(Security\PostPermissions::class);
+		return self::$dice->create(PostPermissions::class);
 	}
 
-	public static function permissionSet(): Security\PermissionSet\Repository\PermissionSet
+	public static function permissionSet(): \Friendica\Domain\PermissionSet\Repository\PermissionSet
 	{
-		return self::$dice->create(Security\PermissionSet\Repository\PermissionSet::class);
+		return self::$dice->create(\Friendica\Domain\PermissionSet\Repository\PermissionSet::class);
 	}
 
-	public static function permissionSetFactory(): Security\PermissionSet\Factory\PermissionSet
+	public static function permissionSetFactory(): PermissionSet
 	{
-		return self::$dice->create(Security\PermissionSet\Factory\PermissionSet::class);
+		return self::$dice->create(PermissionSet::class);
 	}
 
-	public static function profileField(): Profile\ProfileField\Repository\ProfileField
+	public static function profileField(): \Friendica\Feature\Profile\ProfileField\Repository\ProfileField
 	{
-		return self::$dice->create(Profile\ProfileField\Repository\ProfileField::class);
+		return self::$dice->create(\Friendica\Feature\Profile\ProfileField\Repository\ProfileField::class);
 	}
 
-	public static function profileFieldFactory(): Profile\ProfileField\Factory\ProfileField
+	public static function profileFieldFactory(): ProfileField
 	{
-		return self::$dice->create(Profile\ProfileField\Factory\ProfileField::class);
+		return self::$dice->create(ProfileField::class);
 	}
 
-	public static function notification(): Navigation\Notifications\Repository\Notification
+	public static function notification(): \Friendica\Feature\Notification\Repository\Notification
 	{
-		return self::$dice->create(Navigation\Notifications\Repository\Notification::class);
+		return self::$dice->create(\Friendica\Feature\Notification\Repository\Notification::class);
 	}
 
-	public static function notificationFactory(): Navigation\Notifications\Factory\Notification
+	public static function notificationFactory(): \Friendica\Feature\Notification\Factory\Notification
 	{
-		return self::$dice->create(Navigation\Notifications\Factory\Notification::class);
+		return self::$dice->create(\Friendica\Feature\Notification\Factory\Notification::class);
 	}
 
-	public static function notify(): Navigation\Notifications\Repository\Notify
+	public static function notify(): \Friendica\Feature\Notification\Repository\Notify
 	{
-		return self::$dice->create(Navigation\Notifications\Repository\Notify::class);
+		return self::$dice->create(\Friendica\Feature\Notification\Repository\Notify::class);
 	}
 
-	public static function notifyFactory(): Navigation\Notifications\Factory\Notify
+	public static function notifyFactory(): Notify
 	{
-		return self::$dice->create(Navigation\Notifications\Factory\Notify::class);
+		return self::$dice->create(Notify::class);
 	}
 
-	public static function formattedNotificationFactory(): Navigation\Notifications\Factory\FormattedNotify
+	public static function formattedNotificationFactory(): FormattedNotify
 	{
-		return self::$dice->create(Navigation\Notifications\Factory\FormattedNotify::class);
+		return self::$dice->create(FormattedNotify::class);
 	}
 
-	public static function formattedNavNotificationFactory(): Navigation\Notifications\Factory\FormattedNavNotification
+	public static function formattedNavNotificationFactory(): FormattedNavNotification
 	{
-		return self::$dice->create(Navigation\Notifications\Factory\FormattedNavNotification::class);
+		return self::$dice->create(FormattedNavNotification::class);
 	}
 
 	//
 	// "Federation" namespace instances
 	//
 
-	public static function deliveryQueueItemFactory(): Federation\Factory\DeliveryQueueItem
+	public static function deliveryQueueItemFactory(): DeliveryQueueItem
 	{
-		return self::$dice->create(Federation\Factory\DeliveryQueueItem::class);
+		return self::$dice->create(DeliveryQueueItem::class);
 	}
 
-	public static function deliveryQueueItemRepo(): Federation\Repository\DeliveryQueueItem
+	public static function deliveryQueueItemRepo(): \Friendica\Feature\Outbox\Repository\DeliveryQueueItem
 	{
-		return self::$dice->create(Federation\Repository\DeliveryQueueItem::class);
+		return self::$dice->create(\Friendica\Feature\Outbox\Repository\DeliveryQueueItem::class);
 	}
 
 	//
 	// "Post" namespace instances
 	//
 
-	public static function postDeletion(): Post\Deletion
+	public static function postDeletion(): Deletion
 	{
-		return self::$dice->create(Post\Deletion::class);
+		return self::$dice->create(Deletion::class);
 	}
 
-	public static function postLinkResolver(): Post\LinkResolver
+	public static function postLinkResolver(): LinkResolver
 	{
-		return self::$dice->create(Post\LinkResolver::class);
+		return self::$dice->create(LinkResolver::class);
 	}
 
-	public static function postFetcher(): Protocol\PostFetcher
+	public static function postFetcher(): PostFetcher
 	{
-		return self::$dice->create(Protocol\PostFetcher::class);
+		return self::$dice->create(PostFetcher::class);
 	}
 
-	public static function postUriGenerator(): Post\UriGenerator
+	public static function postUriGenerator(): UriGenerator
 	{
-		return self::$dice->create(Post\UriGenerator::class);
+		return self::$dice->create(UriGenerator::class);
 	}
 
 	//
 	// "Protocol" namespace instances
 	//
 
-	public static function activity(): Protocol\Activity
+	public static function activity(): Activity
 	{
-		return self::$dice->create(Protocol\Activity::class);
+		return self::$dice->create(Activity::class);
 	}
 
-	public static function dsprContact(): Protocol\Diaspora\Repository\DiasporaContact
+	public static function dsprContact(): DiasporaContact
 	{
-		return self::$dice->create(Protocol\Diaspora\Repository\DiasporaContact::class);
+		return self::$dice->create(DiasporaContact::class);
 	}
 
 	//
 	// "Security" namespace instances
 	//
 
-	public static function auth(): Security\Authentication
+	public static function auth(): Authentication
 	{
-		return self::$dice->create(Security\Authentication::class);
+		return self::$dice->create(Authentication::class);
 	}
 
-	public static function formSecurityToken(): Security\FormSecurityToken
+	public static function formSecurityToken(): FormSecurityToken
 	{
-		return self::$dice->create(Security\FormSecurityToken::class);
+		return self::$dice->create(FormSecurityToken::class);
 	}
 
 	//
 	// "User" namespace instances
 	//
 
-	public static function userGServer(): User\Settings\Repository\UserGServer
+	public static function userGServer(): UserGServer
 	{
-		return self::$dice->create(User\Settings\Repository\UserGServer::class);
+		return self::$dice->create(UserGServer::class);
 	}
 
 	//
 	// "Util" namespace instances
 	//
 
-	public static function aclFormatter(): Util\ACLFormatter
+	public static function aclFormatter(): ACLFormatter
 	{
-		return self::$dice->create(Util\ACLFormatter::class);
+		return self::$dice->create(ACLFormatter::class);
 	}
 
 	public static function basePath(): string
@@ -667,65 +757,65 @@ abstract class DI
 		return $basePath->getPath();
 	}
 
-	public static function dtFormat(): Util\DateTimeFormat
+	public static function dtFormat(): DateTimeFormat
 	{
-		return self::$dice->create(Util\DateTimeFormat::class);
+		return self::$dice->create(DateTimeFormat::class);
 	}
 
-	public static function profiler(): Util\Profiler
+	public static function profiler(): Profiler
 	{
-		return self::$dice->create(Util\Profiler::class);
+		return self::$dice->create(Profiler::class);
 	}
 
-	public static function emailer(): Util\Emailer
+	public static function emailer(): Emailer
 	{
-		return self::$dice->create(Util\Emailer::class);
+		return self::$dice->create(Emailer::class);
 	}
 
-	public static function renderedContent(): Content\Text\RenderedContent
+	public static function renderedContent(): RenderedContent
 	{
-		return self::$dice->create(Content\Text\RenderedContent::class);
+		return self::$dice->create(RenderedContent::class);
 	}
 
-	public static function postMediaRepository(): Content\Post\Repository\PostMedia
+	public static function postMediaRepository(): \Friendica\Domain\Post\Repository\PostMedia
 	{
-		return self::$dice->create(Content\Post\Repository\PostMedia::class);
+		return self::$dice->create(\Friendica\Domain\Post\Repository\PostMedia::class);
 	}
 
-	public static function pollRenderer(): Content\Post\PollRenderer
+	public static function pollRenderer(): PollRenderer
 	{
-		return self::$dice->create(Content\Post\PollRenderer::class);
+		return self::$dice->create(PollRenderer::class);
 	}
 
-	public static function pollEditing(): Post\PollEditing
+	public static function pollEditing(): PollEditing
 	{
-		return self::$dice->create(Post\PollEditing::class);
+		return self::$dice->create(PollEditing::class);
 	}
 
-	public static function pollVoteRepository(): Post\Repository\PollVote
+	public static function pollVoteRepository(): PollVote
 	{
-		return self::$dice->create(Post\Repository\PollVote::class);
+		return self::$dice->create(PollVote::class);
 	}
 
-	public static function pollVoting(): Post\PollVoting
+	public static function pollVoting(): PollVoting
 	{
-		return self::$dice->create(Post\PollVoting::class);
+		return self::$dice->create(PollVoting::class);
 	}
 
-	public static function postMediaFactory(): Content\Post\Factory\PostMedia
+	public static function postMediaFactory(): PostMedia
 	{
-		return self::$dice->create(Content\Post\Factory\PostMedia::class);
+		return self::$dice->create(PostMedia::class);
 	}
 
 	// @todo Only for the procedural mod/photos.php; remove once photos is migrated to a module with constructor injection.
-	public static function mediaUsageRenderer(): Content\Post\MediaUsageRenderer
+	public static function mediaUsageRenderer(): MediaUsageRenderer
 	{
-		return self::$dice->create(Content\Post\MediaUsageRenderer::class);
+		return self::$dice->create(MediaUsageRenderer::class);
 	}
 
-	public static function passwordExposedChecker(): Util\IPasswordExposedChecker
+	public static function passwordExposedChecker(): IPasswordExposedChecker
 	{
-		return self::$dice->create(Util\IPasswordExposedChecker::class);
+		return self::$dice->create(IPasswordExposedChecker::class);
 	}
 
 	/**

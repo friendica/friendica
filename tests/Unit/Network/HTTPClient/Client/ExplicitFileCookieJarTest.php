@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Network\HTTPClient\Client;
 
-use Friendica\Network\HTTPClient\Client\ExplicitFileCookieJar;
+use Friendica\Base\Network\HTTPClient\Client\ExplicitFileCookieJar;
 use GuzzleHttp\Cookie\SetCookie;
 use PHPUnit\Framework\TestCase;
 

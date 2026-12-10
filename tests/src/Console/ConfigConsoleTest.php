@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Console;
 
-use Friendica\App\Mode;
-use Friendica\Console\Config;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\Config;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Test\ConsoleTestCase;
 use Mockery;
 use Mockery\LegacyMockInterface;
@@ -145,7 +145,7 @@ class ConfigConsoleTest extends ConsoleTestCase
 		$executable = $this->consoleArgv[0];
 		$assertion  = <<<CONF
 Executable: {$executable}
-Class: Friendica\Console\Config
+Class: Friendica\Delivery\Console\Config
 Arguments: array (
   0 => 'test',
   1 => 'it',

@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security\TwoFactor;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Security\Throttle\AttemptLimiter;
-use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\TwoFactor\CodeVerifier;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Feature\Auth\Throttle\AttemptLimiter;
+use Friendica\Feature\Auth\Throttle\Repository\Attempts;
+use Friendica\Feature\Auth\TwoFactor\CodeVerifier;
 use PHPUnit\Framework\TestCase;
 use PragmaRX\Google2FA\Google2FA;
 

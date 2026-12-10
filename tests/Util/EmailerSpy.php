@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Util\Emailer;
+use Friendica\Base\Mailer\Emailer;
 
 class EmailerSpy extends Emailer
 {

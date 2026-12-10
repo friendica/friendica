@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Content\Post\Repository;
 
-use Friendica\Content\Post\Collection\PostMedias;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
+use Friendica\Domain\Post\Collection\PostMedias;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\src\Content\Post\PostMediaRowTrait;
 

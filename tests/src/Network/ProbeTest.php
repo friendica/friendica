@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Network;
 
-use Friendica\Network\Probe;
+use Friendica\Domain\Contact\Probe;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Middleware;

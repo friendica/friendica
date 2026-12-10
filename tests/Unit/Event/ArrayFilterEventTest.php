@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Event\ArrayFilterEvent;
-use Friendica\Core\Event\NamedEvent;
+use Friendica\Base\Event\ArrayFilterEvent;
+use Friendica\Base\Event\NamedEvent;
 use PHPUnit\Framework\TestCase;
 
 class ArrayFilterEventTest extends TestCase

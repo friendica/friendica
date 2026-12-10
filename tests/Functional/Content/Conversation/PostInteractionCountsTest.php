@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Content\Conversation;
 
-use Friendica\Content\Conversation\PostInteractionCounts;
-use Friendica\Content\Conversation\Repository\InteractionCounts;
+use Friendica\Delivery\Content\Conversation\PostInteractionCounts;
+use Friendica\Feature\Channel\Repository\InteractionCounts;
 use Friendica\DI;
-use Friendica\Model\Item;
+use Friendica\Domain\Post\Item;
 use Friendica\Test\FixtureTestCase;
 
 class PostInteractionCountsTest extends FixtureTestCase

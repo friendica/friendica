@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Module\Settings;
 
 use Friendica\DI;
-use Friendica\Module\Settings\UserExport;
+use Friendica\Delivery\Module\Settings\UserExport;
 use Friendica\Test\FixtureTestCase;
 
 final class UserExportTest extends FixtureTestCase

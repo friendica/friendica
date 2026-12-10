@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Core\Storage;
 
-use Friendica\Core\Storage\Exception\StorageException;
-use Friendica\Core\Storage\Type\Filesystem;
-use Friendica\Core\Storage\Type\FilesystemConfig;
+use Friendica\Base\Storage\Exception\StorageException;
+use Friendica\Base\Storage\Type\Filesystem;
+use Friendica\Base\Storage\Type\FilesystemConfig;
 use Friendica\Test\StorageTestCase;
 use Friendica\Test\Util\VFSTrait;
 use org\bovigo\vfs\vfsStream;

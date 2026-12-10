@@ -21,7 +21,7 @@ return [
 	'config' => [
 		'admin_email' => 'admin@overwritten.local',
 		'sitename' => 'Friendica Social Network',
-		'register_policy' => \Friendica\Module\Register::OPEN,
+		'register_policy' => \Friendica\Delivery\Module\Register::OPEN,
 		'register_text' => '',
 	],
 	'system' => [

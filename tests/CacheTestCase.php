@@ -7,7 +7,7 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Capability\ICanCache;
 
 abstract class CacheTestCase extends MockedTestCase
 {
@@ -22,7 +22,7 @@ abstract class CacheTestCase extends MockedTestCase
 	protected $instance;
 
 	/**
-	 * @var \Friendica\Core\Cache\Capability\ICanCache
+	 * @var \Friendica\Base\Cache\Capability\ICanCache
 	 */
 	protected $cache;
 

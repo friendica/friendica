@@ -23,7 +23,7 @@ return [
 	'config' => [
 		'admin_email' => 'admin@${ServerAlias}',
 		'sitename' => 'Friendica Social Network',
-		'register_policy' => \Friendica\Module\Register::OPEN,
+		'register_policy' => \Friendica\Delivery\Module\Register::OPEN,
 		'register_text' => '',
 		'php' => '${FRIENDICA_PHP_PATH}',
 	],

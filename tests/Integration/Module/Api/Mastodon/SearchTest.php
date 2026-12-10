@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon;
 
-use Friendica\Core\EarlyExitException;
-use Friendica\Database\DBA;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Tag;
-use Friendica\Module\Api\Mastodon\Search;
+use Friendica\Domain\Post\Tag;
+use Friendica\Delivery\Module\Api\Mastodon\Search;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use Friendica\Test\Util\Database\StaticDatabaseWithFullTextSearch;

@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Core\Lock;
 
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Cache\Type\APCuCache;
-use Friendica\Core\Lock\Type\CacheLock;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Cache\Type\APCuCache;
+use Friendica\Base\Lock\Type\CacheLock;
 use Friendica\Test\CacheLockTestCase;
 
 #[\PHPUnit\Framework\Attributes\Group('APCU')]

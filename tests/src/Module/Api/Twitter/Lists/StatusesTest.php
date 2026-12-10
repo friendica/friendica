@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Lists;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Lists\Statuses;
-use Friendica\Network\HTTPException\BadRequestException;
+use Friendica\Delivery\Module\Api\Twitter\Lists\Statuses;
+use Friendica\Base\Network\HTTPException\BadRequestException;
 use Friendica\Test\ApiTestCase;
 
 class StatusesTest extends ApiTestCase
@@ -35,7 +35,7 @@ class StatusesTest extends ApiTestCase
 	public function testApiListsStatusesWithListId(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new Statuses(DI::dba(), DI::twitterStatus(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
@@ -59,7 +59,7 @@ class StatusesTest extends ApiTestCase
 	public function testApiListsStatusesWithListIdAndRss(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new Statuses(DI::dba(), DI::twitterStatus(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['extension' => 'rss']))

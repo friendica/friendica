@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Statuses;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\Update;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\Update;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class UpdateTest extends ApiTestCase

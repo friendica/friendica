@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Factory\Api\Mastodon;
 
-use Friendica\Content\Smilies;
+use Friendica\Delivery\Content\Smilies;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

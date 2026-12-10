@@ -8,11 +8,11 @@
 namespace Friendica\Test\src\Model;
 
 use Dice\Dice;
-use Friendica\Database\Database;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
 use Friendica\DI;
-use Friendica\Model\User;
+use Friendica\Domain\User\User;
 use Friendica\Test\MockedTestCase;
 use Mockery\MockInterface;
 

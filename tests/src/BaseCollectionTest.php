@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src;
 
-use Friendica\BaseCollection;
-use Friendica\BaseEntity;
+use Friendica\Base\BaseCollection;
+use Friendica\Base\BaseEntity;
 use PHPUnit\Framework\TestCase;
 
 class BaseCollectionTest extends TestCase

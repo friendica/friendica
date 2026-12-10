@@ -40,7 +40,7 @@
  *
  */
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
@@ -1996,7 +1996,7 @@ return [
 			"cid"             => ["type" => "int unsigned", "not null" => "1", "foreign" => ["contact" => "id"], "comment" => "Reported contact"],
 			"gsid"            => ["type" => "int unsigned", "foreign" => ["gserver" => "id"], "comment" => "Reported contact server"],
 			"comment"         => ["type" => "text", "comment" => "Report"],
-			"category-id"     => ["type" => "int unsigned", "not null" => 1, "default" => \Friendica\Moderation\Entity\Report::CATEGORY_OTHER, "comment" => "Report category, one of Entity Report::CATEGORY_*"],
+			"category-id"     => ["type" => "int unsigned", "not null" => 1, "default" => \Friendica\Feature\Moderation\Entity\Report::CATEGORY_OTHER, "comment" => "Report category, one of Entity Report::CATEGORY_*"],
 			"forward"         => ["type" => "boolean", "comment" => "Forward the report to the remote server"],
 			"public-remarks"  => ["type" => "text", "comment" => "Remarks shared with the reporter"],
 			"private-remarks" => ["type" => "text", "comment" => "Remarks shared with the moderation team"],

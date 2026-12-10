@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Statuses;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\Mentions;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\Mentions;
 use Friendica\Test\ApiTestCase;
 
 class MentionsTest extends ApiTestCase

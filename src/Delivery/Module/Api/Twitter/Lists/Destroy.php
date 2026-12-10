@@ -1,0 +1,62 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+namespace Friendica\Delivery\Module\Api\Twitter\Lists;
+
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\App\AppHelper;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Database\Database;
+use Friendica\Delivery\Api\Factory\Friendica\Circle as FriendicaCirle;
+use Friendica\Delivery\Module\BaseApi;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\PermissionSet\Circle;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Base\Util\Profiler;
+use Psr\Log\LoggerInterface;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+
+/**
+ * Delete a circle.
+ *
+ * @see https://developer.twitter.com/en/docs/accounts-and-users/create-manage-lists/api-reference/post-lists-destroy
+ */
+class Destroy extends BaseApi
+{
+	public function __construct(private readonly Database $dba, private readonly FriendicaCirle $friendicaCircle, \Friendica\Delivery\Api\Factory\Mastodon\Error $errorFactory, AppHelper $appHelper, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, ApiResponse $response, array $server, array $parameters = [])
+	{
+		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
+	}
+
+	protected function post(array $request = [])
+	{
+		$this->checkAllowedScope(BaseApi::SCOPE_WRITE);
+		$uid = BaseApi::getCurrentUserID();
+
+		// params
+		$gid = $this->getRequestValue($request, 'list_id', 0);
+
+		// error if no gid specified
+		if ($gid == 0) {
+			throw new BadRequestException('gid not specified');
+		}
+
+		// get data of the specified circle id
+		$circle = $this->dba->selectFirst('group', [], ['uid' => $uid, 'id' => $gid]);
+		// error message if specified gid is not in database
+		if (!$circle) {
+			throw new BadRequestException('gid not available');
+		}
+
+		$list = $this->friendicaCircle->createFromId($gid);
+
+		if (Circle::remove($gid)) {
+			$this->response->addFormattedContent('statuses', ['lists' => ['lists' => $list]], $this->parameters['extension'] ?? null, Contact::getPublicIdByUserId($uid));
+		}
+	}
+}

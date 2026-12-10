@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Core\Cache;
 
 use Exception;
-use Friendica\Core\Cache\Type\MemcachedCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Cache\Type\MemcachedCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Test\MemoryCacheTestCase;
 use Mockery;
 use Psr\Log\NullLogger;

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\NamedEvent;
-use Friendica\Event\ConversationStartEvent;
+use Friendica\Base\Event\NamedEvent;
+use Friendica\Base\Event\ConversationStartEvent;
 use PHPUnit\Framework\TestCase;
 
 class ConversationStartEventTest extends TestCase

@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Worker;
 
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Worker;
-use Friendica\Database\DBA;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\FetchMissingActivity;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\FetchMissingActivity;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Promise\Create;

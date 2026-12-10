@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Core\Cache;
 
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Core\Cache\Type\DatabaseCache;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\Cache\Type\DatabaseCache;
 use Friendica\Test\CacheTestCase;
 use Friendica\Test\DatabaseTestTrait;
 use Friendica\Test\Util\CreateDatabaseTrait;

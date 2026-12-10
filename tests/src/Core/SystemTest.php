@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Core;
 
 use Dice\Dice;
-use Friendica\App\BaseURL;
-use Friendica\Core\System;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\System\System;
 use Friendica\DI;
 use PHPUnit\Framework\TestCase;
 

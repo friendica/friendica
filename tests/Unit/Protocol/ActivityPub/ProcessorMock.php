@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
 
 /**
  * Class ProcessorMock

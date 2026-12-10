@@ -15,7 +15,7 @@ require __DIR__ . '/vendor/autoload.php';
 
 $request = \GuzzleHttp\Psr7\ServerRequest::fromGlobals();
 
-$container = \Friendica\Core\DiceContainer::fromBasePath(__DIR__);
+$container = \Friendica\DiceContainer::fromBasePath(__DIR__);
 
 $app = \Friendica\App::fromContainer($container);
 

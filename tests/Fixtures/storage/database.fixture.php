@@ -5,8 +5,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use Friendica\Core\Protocol;
-use Friendica\Model\Contact;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Contact\Contact;
 
 return [
 	'user' => [

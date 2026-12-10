@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Util;
 
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPClient\Response\CurlResult;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Base\Network\HTTPClient\Response\CurlResult;
 use Psr\Log\LoggerInterface;
 
 /**

@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Statuses;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\NetworkPublicTimeline;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\NetworkPublicTimeline;
 use Friendica\Test\ApiTestCase;
 
 class NetworkPublicTimelineTest extends ApiTestCase
@@ -23,7 +23,7 @@ class NetworkPublicTimelineTest extends ApiTestCase
 	public function testApiStatusesNetworkpublicTimeline(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new NetworkPublicTimeline(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
@@ -49,7 +49,7 @@ class NetworkPublicTimelineTest extends ApiTestCase
 	public function testApiStatusesNetworkpublicTimelineWithNegativePage(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new NetworkPublicTimeline(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
@@ -75,7 +75,7 @@ class NetworkPublicTimelineTest extends ApiTestCase
 	public function testApiStatusesNetworkpublicTimelineWithRss(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new NetworkPublicTimeline(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], [

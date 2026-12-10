@@ -8,10 +8,10 @@
 namespace Friendica\Test\Functional\Worker;
 
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Base\Event\ArrayFilterEvent;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Worker\UpdateServerDirectory;
+use Friendica\Delivery\Worker\UpdateServerDirectory;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
@@ -31,7 +31,7 @@ class UpdateServerDirectoryTest extends MockedTestCase
 
 		$this->setupHttpMockHandler();
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		// The tasks are only collected, they aren't added to the worker queue

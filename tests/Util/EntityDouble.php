@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\BaseEntity;
+use Friendica\Base\BaseEntity;
 
 /**
  * @property-read string $protString

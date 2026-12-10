@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security;
 
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Security\PermissionSet\Collection\PermissionSets;
-use Friendica\Security\PermissionSet\Repository\PermissionSet;
-use Friendica\Security\PostPermissions;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Domain\PermissionSet\Collection\PermissionSets;
+use Friendica\Domain\PermissionSet\Repository\PermissionSet;
+use Friendica\Domain\Post\PostPermissions;
 use PHPUnit\Framework\TestCase;
 
 class PostPermissionsTest extends TestCase

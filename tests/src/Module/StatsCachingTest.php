@@ -7,17 +7,17 @@
 
 namespace Friendica\Test\src\Module;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Cache\Type\DatabaseCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\Lock\Type\DatabaseLock;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\Lock\Type\DatabaseLock;
 use Friendica\DI;
-use Friendica\Module\Special\HTTPException;
-use Friendica\Module\StatsCaching;
+use Friendica\Delivery\Module\Special\HTTPException;
+use Friendica\Delivery\Module\StatsCaching;
 use Friendica\Test\FixtureTestCase;
 use Mockery\MockInterface;
 use phpmock\mockery\PHPMockery;
@@ -61,7 +61,7 @@ class StatsCachingTest extends FixtureTestCase
 			'key' => '12345',
 		];
 		$this->config->shouldReceive('get')->with('system', 'stats_key')->twice()->andReturn('12345');
-		PHPMockery::mock("Friendica\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
 
 		$response = (new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $this->config, $this->cache, $this->lock, []))
 			->run($this->httpExceptionMock, $request);
@@ -90,7 +90,7 @@ class StatsCachingTest extends FixtureTestCase
 
 		$this->cache = new DatabaseCache('localhost', DI::dba());
 		$this->lock  = new DatabaseLock(DI::dba());
-		PHPMockery::mock("Friendica\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
 
 		$response = (new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $this->config, $this->cache, $this->lock, []))
 			->run($this->httpExceptionMock, $request);
@@ -114,7 +114,7 @@ class StatsCachingTest extends FixtureTestCase
 
 		$this->cache = new DatabaseCache('localhost', DI::dba());
 		$this->lock  = new DatabaseLock(DI::dba());
-		PHPMockery::mock("Friendica\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(false);
 
 		$response = (new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $this->config, $this->cache, $this->lock, []))
 			->run($this->httpExceptionMock, $request);
@@ -138,8 +138,8 @@ class StatsCachingTest extends FixtureTestCase
 
 		$this->cache = new DatabaseCache('localhost', DI::dba());
 		$this->lock  = new DatabaseLock(DI::dba());
-		PHPMockery::mock("Friendica\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(true);
-		PHPMockery::mock("Friendica\\Module", "opcache_get_status")->with(false)->once()->andReturn(false);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(true);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "opcache_get_status")->with(false)->once()->andReturn(false);
 
 		$response = (new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $this->config, $this->cache, $this->lock, []))
 			->run($this->httpExceptionMock, $request);
@@ -169,8 +169,8 @@ class StatsCachingTest extends FixtureTestCase
 
 		$this->cache = new DatabaseCache('localhost', DI::dba());
 		$this->lock  = new DatabaseLock(DI::dba());
-		PHPMockery::mock("Friendica\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(true);
-		PHPMockery::mock("Friendica\\Module", "opcache_get_status")->with(false)->once()->andReturn([
+		PHPMockery::mock("Friendica\\Delivery\\Module", "function_exists")->with('opcache_get_status')->once()->andReturn(true);
+		PHPMockery::mock("Friendica\\Delivery\\Module", "opcache_get_status")->with(false)->once()->andReturn([
 			'opcache_enabled'    => true,
 			'opcache_statistics' => [
 				'opcache_hit_rate'   => 1,

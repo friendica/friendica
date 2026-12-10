@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Account;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Account\UpdateProfile;
+use Friendica\Delivery\Module\Api\Twitter\Account\UpdateProfile;
 use Friendica\Test\ApiTestCase;
 
 class UpdateProfileTest extends ApiTestCase

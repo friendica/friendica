@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\Cache;
 
-use Friendica\Core\Cache\Type\ArrayCache;
+use Friendica\Base\Cache\Type\ArrayCache;
 use Friendica\Test\MemoryCacheTestCase;
 
 class ArrayCacheTest extends MemoryCacheTestCase

@@ -5,10 +5,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use Friendica\Core\Protocol;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\Notification;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Base\NotificationType as Notification;
 
 return [
 	'gserver' => [
@@ -1008,7 +1008,7 @@ return [
 			'link'       => 'https://friendica.local/display/1',
 			'iid'        => 1504,
 			'seen'       => 0,
-			'verb'       => \Friendica\Protocol\Activity::POST,
+			'verb'       => \Friendica\Base\Activity\Activity::POST,
 			'otype'      => Notification\ObjectType::ITEM,
 			'name_cache' => 'Friend contact',
 			'msg_cache'  => 'A test reply from an item',

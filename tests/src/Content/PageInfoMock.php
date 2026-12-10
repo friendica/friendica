@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Content;
 
-use Friendica\Content\PageInfo;
+use Friendica\Delivery\Content\PageInfo;
 
 /**
  * Class PageInfoMock

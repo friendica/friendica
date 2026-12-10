@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\Arrays;
+use Friendica\Base\Util\Arrays;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -8,18 +8,24 @@
 namespace Friendica\Test\src\Mod;
 
 use Dice\Dice;
-use Friendica\App\Arguments;
-use Friendica\App\Router;
-use Friendica\BaseModule;
-use Friendica\Core\Protocol;
-use Friendica\Database\DBA;
+use Friendica\Base\App\Arguments;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Model\Post;
-use Friendica\Network\HTTPException;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Post;
+use Friendica\Base\Network\HTTPException;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use phpmock\phpunit\PHPMock;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Network\HTTPException\OKException;
+use Friendica\Base\Network\HTTPException\UnauthorizedException;
 
 require_once __DIR__ . '/../../../mod/item.php';
 
@@ -47,7 +53,7 @@ class ItemTest extends ApiTestCase
 
 	private function mockRedirectHeader()
 	{
-		return $this->getFunctionMock('Friendica\Core', 'header');
+		return $this->getFunctionMock('Friendica\Base\System', 'header');
 	}
 
 	/**
@@ -85,7 +91,7 @@ class ItemTest extends ApiTestCase
 	{
 		DI::session()->set('authenticated', false);
 		try {
-			$this->expectException(HTTPException\ForbiddenException::class);
+			$this->expectException(ForbiddenException::class);
 
 			item_post();
 		} finally {
@@ -109,7 +115,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_post();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		} finally {
 			$_REQUEST = [];
@@ -129,7 +135,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_post();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		} finally {
 			$_REQUEST = [];
@@ -144,7 +150,7 @@ class ItemTest extends ApiTestCase
 	{
 		$_REQUEST = ['post_id' => 1502, 'body' => 'Edited via item_post() dispatch'];
 
-		self::expectException(HTTPException\NotFoundException::class);
+		self::expectException(NotFoundException::class);
 
 		item_post();
 	}
@@ -159,7 +165,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_post();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		} finally {
 			$_REQUEST = [];
@@ -181,7 +187,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_post();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		} finally {
 			$_REQUEST = [];
@@ -203,7 +209,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_post();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		} finally {
 			$_REQUEST = [];
@@ -243,7 +249,7 @@ class ItemTest extends ApiTestCase
 		foreach ([[], ['language' => 'fr']] as $extra) {
 			try {
 				item_edit(1042, ['post_id' => 1501, 'body' => 'Edited with language', 'return' => 'network'] + $extra, false, 'network');
-			} catch (HTTPException\FoundException) {
+			} catch (FoundException) {
 				// expected
 			}
 
@@ -263,7 +269,7 @@ class ItemTest extends ApiTestCase
 
 		try {
 			item_edit(1042, ['post_id' => 1501, 'body' => $body, 'language' => 'un', 'return' => 'network'], false, 'network');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -285,7 +291,7 @@ class ItemTest extends ApiTestCase
 
 	public function testItemEditPostNotFoundWithoutReturnPathThrowsNotFound(): void
 	{
-		$this->expectException(HTTPException\NotFoundException::class);
+		$this->expectException(NotFoundException::class);
 
 		item_edit(1042, ['post_id' => 999999], false, '');
 	}
@@ -298,7 +304,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_edit(1042, ['post_id' => 999999], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -319,7 +325,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_edit(1042, $request, false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -338,7 +344,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_edit(1042, ['post_id' => 1501, 'body' => 'Edited sensitive post'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -348,14 +354,14 @@ class ItemTest extends ApiTestCase
 
 	public function testItemEditWithoutReturnPathThrowsOkException(): void
 	{
-		$this->expectException(HTTPException\OKException::class);
+		$this->expectException(OKException::class);
 
 		item_edit(1042, ['post_id' => 1501, 'body' => 'Another edit'], false, '');
 	}
 
 	public function testItemInsertCommentOnMissingParentWithoutReturnPathThrowsNotFound(): void
 	{
-		$this->expectException(HTTPException\NotFoundException::class);
+		$this->expectException(NotFoundException::class);
 
 		item_insert(1042, ['parent' => 999999, 'body' => 'a comment'], false, '');
 	}
@@ -368,7 +374,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['parent' => 999999, 'body' => 'a comment'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -383,7 +389,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['body' => 'A brand new top level post', 'return' => 'network'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -408,7 +414,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to post 3'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -433,7 +439,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to a sensitive post'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -452,7 +458,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to a normal post'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -475,7 +481,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, $request, false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -494,7 +500,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_insert(1042, ['parent' => 1507, 'body' => 'A reply to the public copy'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -505,7 +511,7 @@ class ItemTest extends ApiTestCase
 
 	public function testItemProcessEmptyBodyWithoutReturnPathThrowsBadRequest(): void
 	{
-		$this->expectException(HTTPException\BadRequestException::class);
+		$this->expectException(BadRequestException::class);
 
 		item_process(['uid' => 1042, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, '');
 	}
@@ -518,7 +524,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_process(['uid' => 1042, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -540,7 +546,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_process($post, ['body' => 'This should be cancelled'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -570,7 +576,7 @@ class ItemTest extends ApiTestCase
 			drop_item(999999);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -596,7 +602,7 @@ class ItemTest extends ApiTestCase
 			drop_item(1502);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -619,7 +625,7 @@ class ItemTest extends ApiTestCase
 			drop_item(1502);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -657,7 +663,7 @@ class ItemTest extends ApiTestCase
 			drop_item(1501);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -687,7 +693,7 @@ class ItemTest extends ApiTestCase
 			drop_item(1507);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 
@@ -706,7 +712,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_redirect_after_action(['gravity' => Item::GRAVITY_COMMENT, 'parent' => 999999], '');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -719,7 +725,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_redirect_after_action(['gravity' => Item::GRAVITY_PARENT], '');
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -732,7 +738,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_redirect_after_action(['gravity' => Item::GRAVITY_PARENT], bin2hex('profile/selfcontact'));
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -747,7 +753,7 @@ class ItemTest extends ApiTestCase
 			// and, since it contains no "display", it falls through to the network default.
 			item_redirect_after_action(['gravity' => Item::GRAVITY_PARENT], bin2hex('update_network'));
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -756,7 +762,7 @@ class ItemTest extends ApiTestCase
 	{
 		DI::session()->set('authenticated', false);
 		try {
-			$this->expectException(HTTPException\UnauthorizedException::class);
+			$this->expectException(UnauthorizedException::class);
 
 			item_action();
 		} finally {
@@ -769,7 +775,7 @@ class ItemTest extends ApiTestCase
 		unset($_REQUEST['form_security_token']);
 		$this->setArgs('item/block/1501');
 
-		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->expectException(ForbiddenException::class);
 
 		item_action();
 	}
@@ -779,7 +785,7 @@ class ItemTest extends ApiTestCase
 		$_REQUEST['form_security_token'] = 'invalid';
 		$this->setArgs('item/block/1501');
 
-		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->expectException(ForbiddenException::class);
 
 		item_action();
 	}
@@ -789,7 +795,7 @@ class ItemTest extends ApiTestCase
 		$this->setActionToken();
 		$this->setArgs('item');
 
-		$this->expectException(HTTPException\BadRequestException::class);
+		$this->expectException(BadRequestException::class);
 
 		item_action();
 	}
@@ -799,7 +805,7 @@ class ItemTest extends ApiTestCase
 		$this->setActionToken();
 		$this->setArgs('item/block/999999');
 
-		$this->expectException(HTTPException\NotFoundException::class);
+		$this->expectException(NotFoundException::class);
 
 		item_action();
 	}
@@ -815,7 +821,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_action();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -831,7 +837,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_action();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}
@@ -847,7 +853,7 @@ class ItemTest extends ApiTestCase
 		try {
 			item_action();
 			self::fail('Expected a redirect (FoundException)');
-		} catch (HTTPException\FoundException) {
+		} catch (FoundException) {
 			// expected
 		}
 	}

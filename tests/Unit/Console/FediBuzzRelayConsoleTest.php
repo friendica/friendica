@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\Unit\Console;
 
-use Friendica\App\Mode;
-use Friendica\Console\FediBuzzRelay;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
-use Friendica\Protocol\ActivityPub\Firehose;
-use Friendica\System\Daemon as SysDaemon;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\FediBuzzRelay;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\KeyValueStorage\Capability\IManageKeyValuePairs;
+use Friendica\Delivery\Protocol\ActivityPub\Firehose;
+use Friendica\Base\System\Daemon as SysDaemon;
 use Friendica\Test\ConsoleTestCase;
 use Mockery;
 use Mockery\MockInterface;

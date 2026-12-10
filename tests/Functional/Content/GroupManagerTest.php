@@ -7,14 +7,14 @@
 
 namespace Friendica\Test\Functional\Content;
 
-use Friendica\Content\GroupManager;
-use Friendica\Core\Protocol;
-use Friendica\Database\Database;
+use Friendica\Delivery\Content\GroupManager;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\ItemURI;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\ItemURI;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\Strings;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class GroupManagerTest extends FixtureTestCase

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Util;
 
-use Friendica\Util\ZipDownload;
+use Friendica\Base\Util\ZipDownload;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;

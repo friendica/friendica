@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Post\Repository;
 
-use Friendica\Database\DBA;
-use Friendica\Model\Contact;
-use Friendica\Post\Repository\PollVote;
+use Friendica\Base\Database\DBA;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Repository\PollVote;
 use Friendica\Test\FixtureTestCase;
 
 final class PollVoteTest extends FixtureTestCase

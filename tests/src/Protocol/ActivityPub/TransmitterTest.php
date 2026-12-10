@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Protocol\ActivityPub;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
 use Friendica\DI;
-use Friendica\Model\Post;
-use Friendica\Protocol\ActivityPub\Transmitter;
+use Friendica\Domain\Post\Post;
+use Friendica\Delivery\Protocol\ActivityPub\Transmitter;
 use Friendica\Test\FixtureTestCase;
 
 class TransmitterTest extends FixtureTestCase
@@ -22,7 +22,7 @@ class TransmitterTest extends FixtureTestCase
 
 		DI::config()->set('system', 'no_smilies', false);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {

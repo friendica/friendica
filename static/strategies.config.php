@@ -5,11 +5,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use Friendica\Core\Cache;
-use Friendica\Core\Hooks\Util\StrategiesFileManager;
-use Friendica\Core\Logger\Type;
-use Friendica\Core\KeyValueStorage;
-use Friendica\Core\PConfig;
+use Friendica\Base\Cache;
+use Friendica\Base\Hooks\Util\StrategiesFileManager;
+use Friendica\Base\Logger\Type;
+use Friendica\Base\KeyValueStorage;
+use Friendica\Base\PConfig;
 use Psr\Log;
 
 return [

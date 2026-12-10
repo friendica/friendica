@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security\LoginCode\ValueObject;
 
-use Friendica\Security\LoginCode\ValueObject\Ticket;
+use Friendica\Feature\Auth\LoginCode\ValueObject\Ticket;
 use PHPUnit\Framework\TestCase;
 
 final class PendingCodeTest extends TestCase

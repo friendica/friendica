@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Util;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
 

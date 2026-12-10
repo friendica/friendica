@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Event;
 
-use Friendica\Core\Event\EventDispatcher;
-use Friendica\Core\Event\NamedEvent;
-use Friendica\Event\InitEvent;
+use Friendica\Base\Event\EventDispatcher;
+use Friendica\Base\Event\NamedEvent;
+use Friendica\Base\Event\InitEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

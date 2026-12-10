@@ -8,17 +8,17 @@
 namespace Friendica\Test;
 
 use Dice\Dice;
-use Friendica\App\Arguments;
-use Friendica\App\Router;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Session\Capability\IHandleSessions;
-use Friendica\Core\Session\Type\Memory;
-use Friendica\Database\Database;
-use Friendica\Database\DBStructure;
+use Friendica\Base\App\Arguments;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Factory\Config;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Session\Capability\IHandleSessions;
+use Friendica\Base\Session\Type\Memory;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBStructure;
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Test\Util\Database\StaticDatabase;
 use Friendica\Test\Util\OfflineHttpClient;
 use Friendica\Test\Util\VFSTrait;

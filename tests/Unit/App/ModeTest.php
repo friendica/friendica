@@ -8,10 +8,10 @@
 namespace Friendica\Test\Unit\App;
 
 use Detection\MobileDetect;
-use Friendica\App\Arguments;
-use Friendica\App\Mode;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\Mode;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Database;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
 

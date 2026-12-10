@@ -7,11 +7,11 @@
 # Code dependencies point the same way as our foreign keys, never back.
 # The tiers are described in doc/en/developer/php-architecture.md.
 #
-#   Delivery  ->  Features  ->  Domain  ->  Base
+#   Delivery  ->  Feature  ->  Domain  ->  Base
 #
-# Feature packages must not import each other, they talk via the event bus.
-# Today's violations are frozen in deptrac-baseline.yaml, so only new upward or sideways imports fail.
-# A tier is a property of a class, not a folder: Content/ keeps Feature and Domain classes next to its renderers.
+# The top-level folder of src/ is the tier, the folder below Feature/ is the feature area.
+# Feature areas never use each other, neither by import nor by event.
+# Today's violations are frozen in deptrac-baseline.yaml, so only new upward or sideways uses fail.
 
 imports:
     - deptrac-baseline.yaml
@@ -21,155 +21,126 @@ deptrac:
         - ./src
 
     layers:
-        # --- Composition root -------------------------------------------------
-        # Wires every tier together, so it may use all of them.
-        # Nothing may use it: new classes take constructor injection instead of DI::.
+        # Composition root: wires every tier together, nothing may use it.
         - name: Bootstrap
           collectors:
               - type: classLike
-                value: ^Friendica\\(App|DI|Core\\Console)$
+                value: ^Friendica\\(App|Console|Container|DI|DiceContainer)$
 
-        # --- Tier 0: Base -----------------------------------------------------
-        # Plumbing and framework primitives. Uses nothing above.
         - name: Base
           collectors:
               - type: directory
-                value: src/App/.*
-              - type: directory
-                value: src/Capabilities/.*
-              # shared vocabulary of the contact noun, used by Model\Contact and the contact features
-              - type: directory
-                value: src/Contact/Enum/.*
-              - type: bool
-                must:
-                    - type: directory
-                      value: src/Core/.*
-                must_not:
-                    - type: layer
-                      value: Bootstrap
-              - type: directory
-                value: src/Database/.*
-              - type: directory
-                value: src/Event/.*
-              - type: directory
-                value: src/Network/.*
-              - type: directory
-                value: src/Render/.*
-              - type: directory
-                value: src/System/.*
-              - type: directory
-                value: src/Util/.*
-              - type: classLike
-                value: ^Friendica\\(AppHelper|AppLegacy|Base(Collection|DataTransferObject|Entity|Factory|Repository))$
-              # shared vocabulary: constants only, every tier names verbs and object types
-              - type: classLike
-                value: ^Friendica\\Protocol\\(Activity|Activity\\ObjectType|ActivityNamespace)$
+                value: src/Base/.*
 
-        # --- Tier 1: Domain ---------------------------------------------------
-        # The core nouns everything else points at. Uses Base only.
         - name: Domain
           collectors:
               - type: directory
-                value: src/Model/.*
-              - type: directory
-                value: src/Post/.*
-              - type: directory
-                value: src/Federation/.*
-              # post-media and contact reads that live next to their renderers
-              - type: directory
-                value: src/Content/(Contact|Post)/(Collection|Entity|Factory|Repository)/.*
+                value: src/Domain/.*
 
-        # --- Tier 2: Features -------------------------------------------------
-        # One layer per feature package, so cross-feature imports are violations.
+        - name: Feature/Account
+          collectors:
+              - type: directory
+                value: src/Feature/Account/.*
+
+        - name: Feature/Auth
+          collectors:
+              - type: directory
+                value: src/Feature/Auth/.*
+
         - name: Feature/Channel
           collectors:
               - type: directory
-                value: src/Content/Conversation/(Collection|Entity|Factory|Repository)/.*
-        - name: Feature/Contact
-          collectors:
-              - type: bool
-                must:
-                    - type: directory
-                      value: src/Contact/.*
-                must_not:
-                    - type: layer
-                      value: Base
+                value: src/Feature/Channel/.*
+
         - name: Feature/Listen
           collectors:
               - type: directory
-                value: src/Listen/.*
+                value: src/Feature/Listen/.*
+
+        - name: Feature/Mail
+          collectors:
+              - type: directory
+                value: src/Feature/Mail/.*
+
         - name: Feature/Moderation
           collectors:
               - type: directory
-                value: src/Moderation/.*
-        - name: Feature/Navigation
+                value: src/Feature/Moderation/.*
+
+        - name: Feature/Notification
           collectors:
               - type: directory
-                value: src/Navigation/.*
+                value: src/Feature/Notification/.*
+
+        - name: Feature/Outbox
+          collectors:
+              - type: directory
+                value: src/Feature/Outbox/.*
+
+        - name: Feature/Poll
+          collectors:
+              - type: directory
+                value: src/Feature/Poll/.*
+
         - name: Feature/Privacy
           collectors:
               - type: directory
-                value: src/Privacy/.*
+                value: src/Feature/Privacy/.*
+
         - name: Feature/Profile
           collectors:
               - type: directory
-                value: src/Profile/.*
-        - name: Feature/Security
-          collectors:
-              - type: directory
-                value: src/Security/.*
-        - name: Feature/User
-          collectors:
-              - type: directory
-                value: src/User/.*
+                value: src/Feature/Profile/.*
 
-        # --- Tier 3: Delivery -------------------------------------------------
-        # Handles a request or a job. Nothing depends on it.
-        # The frozen top-level buckets (Object/, Factory/, Collection/) are mostly API DTOs.
-        # They live here until they are folded into features.
+        - name: Feature/Reaction
+          collectors:
+              - type: directory
+                value: src/Feature/Reaction/.*
+
+        - name: Feature/Relationship
+          collectors:
+              - type: directory
+                value: src/Feature/Relationship/.*
+
+        - name: Feature/Schedule
+          collectors:
+              - type: directory
+                value: src/Feature/Schedule/.*
+
+        - name: Feature/Search
+          collectors:
+              - type: directory
+                value: src/Feature/Search/.*
+
+        - name: Feature/Tag
+          collectors:
+              - type: directory
+                value: src/Feature/Tag/.*
+
         - name: Delivery
           collectors:
               - type: directory
-                value: src/Collection/.*
-              - type: directory
-                value: src/Console/.*
-              - type: bool
-                must:
-                    - type: directory
-                      value: src/Content/.*
-                must_not:
-                    - type: directory
-                      value: src/Content/(Contact|Conversation|Post)/(Collection|Entity|Factory|Repository)/.*
-              - type: directory
-                value: src/Factory/.*
-              - type: directory
-                value: src/Module/.*
-              - type: directory
-                value: src/Object/.*
-              - type: bool
-                must:
-                    - type: directory
-                      value: src/Protocol/.*
-                must_not:
-                    - type: layer
-                      value: Base
-              - type: directory
-                value: src/Worker/.*
-              - type: classLike
-                value: ^Friendica\\(BaseModule|LegacyModule)$
+                value: src/Delivery/.*
 
     ruleset:
         Bootstrap:
             - Delivery
+            - Feature/Account
+            - Feature/Auth
             - Feature/Channel
-            - Feature/Contact
             - Feature/Listen
+            - Feature/Mail
             - Feature/Moderation
-            - Feature/Navigation
+            - Feature/Notification
+            - Feature/Outbox
+            - Feature/Poll
             - Feature/Privacy
             - Feature/Profile
-            - Feature/Security
-            - Feature/User
+            - Feature/Reaction
+            - Feature/Relationship
+            - Feature/Schedule
+            - Feature/Search
+            - Feature/Tag
             - Domain
             - Base
 
@@ -178,27 +149,41 @@ deptrac:
         Domain:
             - Base
 
-        Feature/Channel: &feature
+        Feature/Account: &feature
             - Domain
             - Base
-        Feature/Contact: *feature
+        Feature/Auth: *feature
+        Feature/Channel: *feature
         Feature/Listen: *feature
+        Feature/Mail: *feature
         Feature/Moderation: *feature
-        Feature/Navigation: *feature
+        Feature/Notification: *feature
+        Feature/Outbox: *feature
+        Feature/Poll: *feature
         Feature/Privacy: *feature
         Feature/Profile: *feature
-        Feature/Security: *feature
-        Feature/User: *feature
+        Feature/Reaction: *feature
+        Feature/Relationship: *feature
+        Feature/Schedule: *feature
+        Feature/Search: *feature
+        Feature/Tag: *feature
 
         Delivery:
+            - Feature/Account
+            - Feature/Auth
             - Feature/Channel
-            - Feature/Contact
             - Feature/Listen
+            - Feature/Mail
             - Feature/Moderation
-            - Feature/Navigation
+            - Feature/Notification
+            - Feature/Outbox
+            - Feature/Poll
             - Feature/Privacy
             - Feature/Profile
-            - Feature/Security
-            - Feature/User
+            - Feature/Reaction
+            - Feature/Relationship
+            - Feature/Schedule
+            - Feature/Search
+            - Feature/Tag
             - Domain
             - Base

@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Security\PermissionSet\Factory;
 
-use Friendica\Security\PermissionSet\Factory\PermissionSet;
+use Friendica\Domain\PermissionSet\Factory\PermissionSet;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\ACLFormatter;
+use Friendica\Domain\PermissionSet\ACLFormatter;
 use Psr\Log\NullLogger;
 
 class PermissionSetTest extends MockedTestCase
@@ -94,7 +94,7 @@ class PermissionSetTest extends MockedTestCase
 		];
 	}
 
-	protected function assertPermissionSet(\Friendica\Security\PermissionSet\Entity\PermissionSet $permissionSet, array $assertion)
+	protected function assertPermissionSet(\Friendica\Domain\PermissionSet\Entity\PermissionSet $permissionSet, array $assertion)
 	{
 		self::assertEquals($assertion['id'] ?? null, $permissionSet->id);
 		self::assertNotNull($permissionSet->uid);

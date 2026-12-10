@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module;
 
-use Friendica\Object\EMail\IEmail;
-use Friendica\Util\Emailer;
+use Friendica\Base\Mailer\IEmail;
+use Friendica\Base\Mailer\Emailer;
 
 /**
  * Records mails instead of sending them.

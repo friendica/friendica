@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Core;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleSessions;
-use Friendica\Database\Database;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Session\Capability\IHandleSessions;
+use Friendica\Base\Database\Database;
 use Friendica\Test\MockedTestCase;
 
 class L10nTest extends MockedTestCase

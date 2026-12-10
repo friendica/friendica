@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Statuses;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\UserTimeline;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\UserTimeline;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -45,7 +45,7 @@ final class UserTimelineTest extends ApiTestCase
 
 	public function testApiStatusesUserTimelineWithNegativePage(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$request = (new ServerRequest('GET', 'https://friendica.local/api/statuses/user_timeline'))
 			->withQueryParams([

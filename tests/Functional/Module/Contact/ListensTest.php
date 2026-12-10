@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Contact;
 
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Listen\Repository\Listen;
-use Friendica\Listen\TrackMetadata;
-use Friendica\Model\Contact as ModelContact;
-use Friendica\Module\Contact;
-use Friendica\Module\Contact\Listens;
-use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Feature\Listen\Repository\Listen;
+use Friendica\Feature\Listen\TrackMetadata;
+use Friendica\Domain\Contact\Contact as ModelContact;
+use Friendica\Delivery\Module\Contact;
+use Friendica\Delivery\Module\Contact\Listens;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use ReflectionMethod;
 

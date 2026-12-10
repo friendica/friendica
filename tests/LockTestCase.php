@@ -7,7 +7,7 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Capability\ICanLock;
 
 abstract class LockTestCase extends MockedTestCase
 {

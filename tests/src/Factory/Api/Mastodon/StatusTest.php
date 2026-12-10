@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Factory\Api\Mastodon;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
 use Friendica\DI;
-use Friendica\Model\Post;
+use Friendica\Domain\Post\Post;
 use Friendica\Test\FixtureTestCase;
 
 class StatusTest extends FixtureTestCase
@@ -25,7 +25,7 @@ class StatusTest extends FixtureTestCase
 
 		$this->status = DI::mstdnStatus();
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {

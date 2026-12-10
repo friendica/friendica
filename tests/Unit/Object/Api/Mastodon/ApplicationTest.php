@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Object\Api\Mastodon;
 
-use Friendica\Object\Api\Mastodon\Application;
+use Friendica\Delivery\Api\Object\Mastodon\Application;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

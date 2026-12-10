@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Model;
 
-use Friendica\Database\DBA;
-use Friendica\Model\GServer;
+use Friendica\Base\Database\DBA;
+use Friendica\Domain\Server\GServer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

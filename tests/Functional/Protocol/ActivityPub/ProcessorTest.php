@@ -9,20 +9,20 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\Protocol;
-use Friendica\Database\DBA;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Model\Post;
-use Friendica\Protocol\ActivityPub\Processor;
-use Friendica\Protocol\ActivityPub\Receiver;
-use Friendica\Protocol\Relay;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
+use Friendica\Delivery\Protocol\Relay;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Friendica\Feature\Reaction\Collection;
 
 class ProcessorTest extends FixtureTestCase
 {
@@ -156,7 +156,7 @@ class ProcessorTest extends FixtureTestCase
 
 		Processor::addToFeaturedCollection(['actor' => $actor, 'object_id' => 'https://friendica.local/objects/3']);
 
-		self::assertSame($expected, DBA::exists('post-collection', ['uri-id' => 20003, 'type' => Post\Collection::FEATURED]));
+		self::assertSame($expected, DBA::exists('post-collection', ['uri-id' => 20003, 'type' => Collection::FEATURED]));
 	}
 
 	public static function dataUndo(): array

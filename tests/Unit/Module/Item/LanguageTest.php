@@ -9,20 +9,21 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Module\Item;
 
-use Friendica\App;
-use Friendica\Content\Item as ContentItem;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\Item\Language;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Content\Item as ContentItem;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\Item\Language;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
 
 /**
  * Runs without a database: the detection of a text that is still being composed.
@@ -42,8 +43,8 @@ class LanguageTest extends TestCase
 			$session,
 			$this->createStub(EventDispatcherInterface::class),
 			$l10n,
-			$this->createStub(App\BaseURL::class),
-			$this->createStub(App\Arguments::class),
+			$this->createStub(BaseURL::class),
+			$this->createStub(Arguments::class),
 			$this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 			(new ReflectionClass(ApiResponse::class))->newInstanceWithoutConstructor(),

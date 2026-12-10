@@ -9,7 +9,7 @@
  */
 
 use Friendica\DI;
-use Friendica\Network\HTTPException\NotModifiedException;
+use Friendica\Base\Network\HTTPException\NotModifiedException;
 
 /*
  * This script can be included when the maintenance mode is on, which requires us to avoid any config call and
@@ -17,7 +17,7 @@ use Friendica\Network\HTTPException\NotModifiedException;
  */
 $style = 'plus';
 
-if (DI::mode()->has(\Friendica\App\Mode::MAINTENANCEDISABLED)) {
+if (DI::mode()->has(\Friendica\Base\App\Mode::MAINTENANCEDISABLED)) {
 	$uid = $_REQUEST['puid'] ?? 0;
 
 	$style = DI::pConfig()->get($uid, 'vier', 'style', DI::config()->get('vier', 'style', $style));
@@ -26,7 +26,7 @@ if (DI::mode()->has(\Friendica\App\Mode::MAINTENANCEDISABLED)) {
 $stylecss = '';
 $modified = '';
 
-$style = \Friendica\Util\Strings::sanitizeFilePathItem($style);
+$style = \Friendica\Base\Util\Strings::sanitizeFilePathItem($style);
 
 foreach (['style', $style] as $file) {
 	$stylecssfile = $THEMEPATH . DIRECTORY_SEPARATOR . $file . '.css';

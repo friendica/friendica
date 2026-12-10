@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Security;
 
 use DateTimeImmutable;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Security\FormSecurityToken;
-use Friendica\Util\Clock\FrozenClock;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Session\FormSecurityToken;
+use Friendica\Base\Util\Clock\FrozenClock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

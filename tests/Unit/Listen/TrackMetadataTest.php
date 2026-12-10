@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Listen;
 
-use Friendica\Listen\TrackMetadata;
+use Friendica\Feature\Listen\TrackMetadata;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

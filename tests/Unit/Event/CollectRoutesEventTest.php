@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Event;
 
 use FastRoute\RouteCollector;
-use Friendica\Event\CollectRoutesEvent;
-use Friendica\Core\Event\NamedEvent;
+use Friendica\Base\Event\CollectRoutesEvent;
+use Friendica\Base\Event\NamedEvent;
 use PHPUnit\Framework\TestCase;
 
 class CollectRoutesEventTest extends TestCase

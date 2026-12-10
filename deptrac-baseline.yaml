@@ -1,1149 +1,1103 @@
 deptrac:
   skip_violations:
-    Friendica\App\Page:
+    Friendica\Base\App\AppLegacy:
+      - Friendica\Delivery\Theme\Theme
+    Friendica\Base\App\Arguments:
+      - Friendica\Delivery\Http\Router
+    Friendica\Base\Capabilities\ICanHandleRequests:
+      - Friendica\Delivery\Module\Special\HTTPException
+    Friendica\Base\Database\DBA:
+      - Friendica\DI
+    Friendica\Base\Database\DBStructure:
+      - Friendica\DI
+      - Friendica\Delivery\Maintenance\PostUpdate
+      - Friendica\Domain\Post\Item
+      - Friendica\Domain\User\User
+    Friendica\Base\Database\Definition\DbaDefinition:
+      - Friendica\DI
+    Friendica\Base\Database\Definition\ViewDefinition:
+      - Friendica\DI
+    Friendica\Base\Database\View:
+      - Friendica\DI
+    Friendica\Base\Event\LegacyEventDispatcher:
+      - Friendica\DI
+    Friendica\Base\Event\ModuleContentEvent:
+      - Friendica\Delivery\Module\BaseModule
+    Friendica\Base\Event\ModuleInitEvent:
+      - Friendica\Delivery\Module\BaseModule
+    Friendica\Base\Event\ModulePostEvent:
+      - Friendica\Delivery\Module\BaseModule
+    Friendica\Base\Event\ModulePostRecipientEvent:
+      - Friendica\Delivery\Module\BaseModule
+    Friendica\Base\Hooks\Hook:
+      - Friendica\DI
+    Friendica\Base\Image\Image:
+      - Friendica\DI
+    Friendica\Base\Mailer\EMailer\MailBuilder:
       - Friendica\App
-      - Friendica\BaseModule
-      - Friendica\Content\Nav
-      - Friendica\Content\Text\HTML
+      - Friendica\Domain\User\User
+    Friendica\Base\Mailer\EMailer\NotifyMailBuilder:
+      - Friendica\App
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Domain\User\User
+    Friendica\Base\Mailer\EMailer\SystemMailBuilder:
+      - Friendica\App
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Domain\User\User
+    Friendica\Base\Mailer\Emailer:
+      - Friendica\Delivery\Protocol\Email
+    Friendica\Base\Mailer\ItemCCEMail:
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Domain\Post\Item
+      - Friendica\Domain\User\User
+    Friendica\Base\Network\HTTPClient\Client\HttpClient:
+      - Friendica\App
+    Friendica\Base\Network\HTTPClient\Response\GuzzleResponse:
       - Friendica\DI
-    Friendica\App\Router:
-      - Friendica\LegacyModule
-      - Friendica\Module\HTTPException\MethodNotAllowed
-      - Friendica\Module\HTTPException\PageNotFound
-      - Friendica\Module\Special\Options
-    Friendica\Capabilities\ICanHandleRequests:
-      - Friendica\Module\Special\HTTPException
-    Friendica\Console\ArchiveContact:
+    Friendica\Base\Queue\Cron:
       - Friendica\DI
-    Friendica\Console\Contact:
+      - Friendica\Delivery\Protocol\ActivityPub\Delivery
+      - Friendica\Domain\Server\GServer
+      - Friendica\Domain\User\User
+      - Friendica\Feature\Outbox\Delivery
+    Friendica\Base\Queue\Daemon:
       - Friendica\DI
-    Friendica\Console\PostUpdate:
+    Friendica\Base\Queue\Worker:
       - Friendica\DI
-    Friendica\Contact\Avatar:
+    Friendica\Base\Render\FriendicaSmartyEngine:
       - Friendica\DI
-      - Friendica\Object\Image
-    Friendica\Content\ContactSelector:
-      - Friendica\DI
-    Friendica\Content\Conversation\Factory\Community:
-      - Friendica\Module\Conversation\Community
-    Friendica\Content\Conversation\Factory\Network:
-      - Friendica\Content\Conversation\ConversationRenderer
-    Friendica\Content\Feature:
-      - Friendica\DI
-    Friendica\Content\PageInfo:
-      - Friendica\DI
-    Friendica\Content\Post\Repository\PostMedia:
-      - Friendica\BaseModule
-      - Friendica\Content\Text\HTML
-    Friendica\Content\Smilies:
-      - Friendica\DI
-    Friendica\Content\Text\BBCode:
-      - Friendica\DI
-    Friendica\Content\Text\HTML:
-      - Friendica\DI
-    Friendica\Content\Text\Markdown:
-      - Friendica\DI
-    Friendica\Content\Text\Plaintext:
-      - Friendica\DI
-    Friendica\Content\Widget:
-      - Friendica\DI
-    Friendica\Content\Widget\CalendarExport:
-      - Friendica\DI
-    Friendica\Content\Widget\ContactBlock:
-      - Friendica\DI
-    Friendica\Content\Widget\SavedSearches:
-      - Friendica\DI
-    Friendica\Content\Widget\TagCloud:
-      - Friendica\DI
-    Friendica\Content\Widget\TrendingTags:
-      - Friendica\DI
-    Friendica\Content\Widget\VCard:
-      - Friendica\DI
-    Friendica\Core\ACL:
-      - Friendica\DI
-      - Friendica\Model\Circle
-      - Friendica\Model\Contact
-      - Friendica\Model\User
-    Friendica\Core\Hook:
-      - Friendica\DI
-    Friendica\Core\Installer:
-      - Friendica\DI
-    Friendica\Core\Protocol:
-      - Friendica\DI
-      - Friendica\Model\User
-      - Friendica\Protocol\ActivityPub\Transmitter
-      - Friendica\Protocol\Diaspora
-    Friendica\Core\Renderer:
+    Friendica\Base\Render\Renderer:
       - Friendica\App
       - Friendica\DI
-    Friendica\Core\Search:
+    Friendica\Base\Session\FormSecurityToken:
+      - Friendica\Domain\User\User
+    Friendica\Base\Session\LegacyFormSecurityToken:
       - Friendica\DI
-      - Friendica\Model\Contact
-      - Friendica\Object\Search\ContactResult
-      - Friendica\Object\Search\ResultList
-    Friendica\Core\Session\Model\UserSession:
-      - Friendica\Model\Contact
-      - Friendica\Model\User
-    Friendica\Core\Session\Type\Native:
-      - Friendica\Model\User\Cookie
-    Friendica\Core\Storage\Repository\StorageManager:
+    Friendica\Base\Storage\Repository\StorageManager:
       - Friendica\DI
-    Friendica\Core\System:
-      - Friendica\Content\Text\BBCode
+    Friendica\Base\System\System:
       - Friendica\DI
-      - Friendica\Module\Response
-    Friendica\Core\Theme:
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Module\Response
+    Friendica\Base\Util\Crypto:
       - Friendica\DI
-      - Friendica\Model\Profile
-    Friendica\Core\Update:
+    Friendica\Base\Util\DateTimeFormat:
+      - Friendica\DI
+    Friendica\Base\Util\HTTPSignature:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\ActivityPub\Receiver
+      - Friendica\Domain\Contact\APContact
+      - Friendica\Domain\Contact\Contact
+      - Friendica\Domain\Contact\Protocol
+      - Friendica\Domain\Post\Item
+      - Friendica\Domain\Post\ItemURI
+      - Friendica\Domain\Server\GServer
+      - Friendica\Domain\User\User
+    Friendica\Base\Util\Images:
+      - Friendica\DI
+      - Friendica\Domain\Media\Photo
+    Friendica\Base\Util\JsonLD:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\ActivityPub
+    Friendica\Base\Util\LDSignature:
+      - Friendica\DI
+      - Friendica\Domain\Contact\APContact
+    Friendica\Base\Util\Map:
+      - Friendica\DI
+    Friendica\Base\Util\Network:
+      - Friendica\DI
+      - Friendica\Domain\Contact\Contact
+    Friendica\Base\Util\ParseUrl:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Protocol\HTTP\MediaType
+      - Friendica\Domain\Post\Media
+    Friendica\Base\Util\Proxy:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\BBCode
+    Friendica\Base\Util\Strings:
+      - Friendica\DI
+      - Friendica\Delivery\Content\ContactSelector
+    Friendica\Base\Util\Temporal:
+      - Friendica\DI
+    Friendica\Base\Util\Writer\DbaDefinitionSqlWriter:
+      - Friendica\App
+    Friendica\Base\Util\XML:
+      - Friendica\DI
+    Friendica\Delivery\Api\Factory\Mastodon\ScheduledStatus:
+      - Friendica\DI
+    Friendica\Delivery\Api\Factory\Mastodon\Status:
+      - Friendica\DI
+    Friendica\Delivery\Api\Object\Mastodon\Instance:
+      - Friendica\App
+    Friendica\Delivery\Api\Object\Mastodon\Stats:
+      - Friendica\DI
+    Friendica\Delivery\Console\ArchiveContact:
+      - Friendica\DI
+    Friendica\Delivery\Console\Contact:
+      - Friendica\DI
+    Friendica\Delivery\Console\PostUpdate:
+      - Friendica\DI
+    Friendica\Delivery\Content\ContactSelector:
+      - Friendica\DI
+    Friendica\Delivery\Content\Feature:
+      - Friendica\DI
+    Friendica\Delivery\Content\PageInfo:
+      - Friendica\DI
+    Friendica\Delivery\Content\Smilies:
+      - Friendica\DI
+    Friendica\Delivery\Content\Text\BBCode:
+      - Friendica\DI
+    Friendica\Delivery\Content\Text\HTML:
+      - Friendica\DI
+    Friendica\Delivery\Content\Text\Markdown:
+      - Friendica\DI
+    Friendica\Delivery\Content\Text\Plaintext:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\CalendarExport:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\ContactBlock:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\SavedSearches:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\TagCloud:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\TrendingTags:
+      - Friendica\DI
+    Friendica\Delivery\Content\Widget\VCard:
+      - Friendica\DI
+    Friendica\Delivery\Http\Page:
       - Friendica\App
       - Friendica\DI
-      - Friendica\Model\User
-    Friendica\Core\Worker:
+    Friendica\Delivery\Maintenance\Installer:
       - Friendica\DI
-    Friendica\Core\Worker\Cron:
+    Friendica\Delivery\Maintenance\PostUpdate:
       - Friendica\DI
-      - Friendica\Model\GServer
-      - Friendica\Model\Post\Delivery
-      - Friendica\Model\User
-      - Friendica\Protocol\ActivityPub\Delivery
-    Friendica\Core\Worker\Daemon:
-      - Friendica\DI
-    Friendica\Database\DBA:
-      - Friendica\DI
-    Friendica\Database\DBStructure:
-      - Friendica\DI
-      - Friendica\Model\Item
-      - Friendica\Model\User
-    Friendica\Database\Definition\DbaDefinition:
-      - Friendica\DI
-    Friendica\Database\Definition\ViewDefinition:
-      - Friendica\DI
-    Friendica\Database\PostUpdate:
-      - Friendica\DI
-      - Friendica\Model\Contact
-      - Friendica\Model\Conversation
-      - Friendica\Model\GServer
-      - Friendica\Model\Item
-      - Friendica\Model\ItemURI
-      - Friendica\Model\Photo
-      - Friendica\Model\Post
-      - Friendica\Model\Post\Category
-      - Friendica\Model\Post\Counts
-      - Friendica\Model\Post\Engagement
-      - Friendica\Model\Post\SearchIndex
-      - Friendica\Model\Post\UserNotification
-      - Friendica\Model\Tag
-      - Friendica\Model\Verb
-      - Friendica\Protocol\ActivityPub\Processor
-      - Friendica\Protocol\ActivityPub\Receiver
-    Friendica\Database\View:
-      - Friendica\DI
-    Friendica\Event\LegacyEventDispatcher:
-      - Friendica\DI
-    Friendica\Event\ModuleContentEvent:
-      - Friendica\BaseModule
-    Friendica\Event\ModuleInitEvent:
-      - Friendica\BaseModule
-    Friendica\Event\ModulePostEvent:
-      - Friendica\BaseModule
-    Friendica\Event\ModulePostRecipientEvent:
-      - Friendica\BaseModule
-    Friendica\Factory\Api\Mastodon\ScheduledStatus:
-      - Friendica\DI
-    Friendica\Factory\Api\Mastodon\Status:
-      - Friendica\DI
-    Friendica\LegacyModule:
-      - Friendica\DI
-    Friendica\Model\APContact:
-      - Friendica\Content\Text\HTML
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub
-      - Friendica\Protocol\ActivityPub\Transmitter
-    Friendica\Model\Attach:
-      - Friendica\DI
-      - Friendica\Object\Image
-      - Friendica\Security\Security
-    Friendica\Model\Circle:
-      - Friendica\BaseModule
-      - Friendica\Content\Widget
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub
-    Friendica\Model\Contact:
-      - Friendica\Contact\Avatar
-      - Friendica\Contact\Header
-      - Friendica\Contact\Introduction\Exception\IntroductionNotFoundException
-      - Friendica\Content\Conversation\ConversationRenderer
-      - Friendica\Content\Pager
-      - Friendica\Content\Text\HTML
-      - Friendica\DI
-      - Friendica\Object\Image
-      - Friendica\Protocol\ActivityPub\Transmitter
-      - Friendica\Worker\AddContact
-      - Friendica\Worker\ContactDiscovery
-      - Friendica\Worker\ContactDiscoveryForUser
-      - Friendica\Worker\UpdateContact
-    Friendica\Model\Contact\Circle:
-      - Friendica\Content\Widget
-      - Friendica\DI
-    Friendica\Model\Contact\Introduction:
-      - Friendica\Contact\Introduction\Entity\Introduction
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub\Transmitter
-      - Friendica\Protocol\Diaspora
-    Friendica\Model\Contact\Relation:
-      - Friendica\Content\Widget
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub
-      - Friendica\Worker\AddContact
-    Friendica\Model\Contact\User:
-      - Friendica\DI
-    Friendica\Model\Event:
-      - Friendica\Content\Feature
-      - Friendica\Content\Text\BBCode
-      - Friendica\DI
-    Friendica\Model\GServer:
-      - Friendica\DI
-      - Friendica\Module\Register
-      - Friendica\Protocol\ActivityPub\Receiver
-      - Friendica\Protocol\Relay
-      - Friendica\Worker\UpdateGServer
-    Friendica\Model\Item:
-      - Friendica\Contact\LocalRelationship\Entity\LocalRelationship
-      - Friendica\Content\ContactSelector
-      - Friendica\Content\Image
-      - Friendica\Content\Text\BBCode
-      - Friendica\Content\Text\HTML
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub\Processor
-      - Friendica\Protocol\ActivityPub\Receiver
-      - Friendica\Protocol\ActivityPub\Transmitter
-      - Friendica\Protocol\Delivery
-      - Friendica\Protocol\Diaspora
-    Friendica\Model\ItemHelper:
-      - Friendica\Content\Item
-    Friendica\Model\ItemURI:
-      - Friendica\DI
-    Friendica\Model\Log\ParsedLogIterator:
-      - Friendica\Object\Log\ParsedLogLine
-    Friendica\Model\Mail:
-      - Friendica\DI
-      - Friendica\Protocol\Delivery
-    Friendica\Model\Nodeinfo:
-      - Friendica\DI
-    Friendica\Model\Photo:
-      - Friendica\DI
-      - Friendica\Object\Image
-      - Friendica\Security\Security
-    Friendica\Model\Post:
-      - Friendica\DI
-    Friendica\Model\Post\Collection:
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub\Transmitter
-    Friendica\Model\Post\Content:
-      - Friendica\DI
-    Friendica\Model\Post\Delayed:
-      - Friendica\DI
-    Friendica\Model\Post\Delivery:
-      - Friendica\DI
-    Friendica\Model\Post\Engagement:
-      - Friendica\Content\Text\BBCode
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub\Receiver
-      - Friendica\Protocol\Relay
-    Friendica\Model\Post\History:
-      - Friendica\DI
-    Friendica\Model\Post\Link:
-      - Friendica\DI
-      - Friendica\Object\Image
-    Friendica\Model\Post\Media:
-      - Friendica\Content\PageInfo
-      - Friendica\Content\Text\BBCode
-      - Friendica\DI
-      - Friendica\Object\Image
-      - Friendica\Protocol\ActivityPub\Receiver
-    Friendica\Model\Post\MediaExif:
-      - Friendica\DI
-    Friendica\Model\Post\Origin:
-      - Friendica\DI
-    Friendica\Model\Post\Question:
-      - Friendica\DI
-    Friendica\Model\Post\QuestionOption:
-      - Friendica\DI
-    Friendica\Model\Post\Quote:
-      - Friendica\DI
-    Friendica\Model\Post\SearchIndex:
-      - Friendica\DI
-    Friendica\Model\Post\Thread:
-      - Friendica\DI
-    Friendica\Model\Post\ThreadUser:
-      - Friendica\DI
-    Friendica\Model\Post\User:
-      - Friendica\DI
-    Friendica\Model\Post\UserNotification:
-      - Friendica\DI
-    Friendica\Model\Profile:
-      - Friendica\Content\Feature
-      - Friendica\Content\Text\BBCode
-      - Friendica\Content\Widget\ContactBlock
-      - Friendica\DI
-      - Friendica\Protocol\Diaspora
-      - Friendica\Security\PermissionSet\Entity\PermissionSet
-    Friendica\Model\Register:
-      - Friendica\Content\Pager
-    Friendica\Model\Search:
-      - Friendica\DI
-    Friendica\Model\Subscription:
-      - Friendica\DI
-      - Friendica\Factory\Api\Mastodon\Notification
-      - Friendica\Navigation\Notifications\Entity\Notification
-    Friendica\Model\Tag:
-      - Friendica\Content\Text\BBCode
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub
-    Friendica\Model\User:
-      - Friendica\App
-      - Friendica\Content\Pager
-      - Friendica\DI
-      - Friendica\Module\Register
-      - Friendica\Object\Image
-      - Friendica\Protocol\Delivery
-      - Friendica\Security\TwoFactor\Model\AppSpecificPassword
-    Friendica\Module\ActivityPub\Inbox:
-      - Friendica\DI
-    Friendica\Module\ActivityPub\Objects:
-      - Friendica\DI
-    Friendica\Module\ActivityPub\Outbox:
-      - Friendica\DI
-    Friendica\Module\ActivityPub\Whoami:
-      - Friendica\DI
-    Friendica\Module\Admin\Addons\Details:
-      - Friendica\DI
-    Friendica\Module\Admin\Addons\Index:
-      - Friendica\DI
-    Friendica\Module\Admin\DBSync:
-      - Friendica\DI
-    Friendica\Module\Admin\Features:
-      - Friendica\DI
-    Friendica\Module\Admin\Federation:
-      - Friendica\DI
-    Friendica\Module\Admin\Logs\Settings:
-      - Friendica\DI
-    Friendica\Module\Admin\Logs\View:
-      - Friendica\DI
-    Friendica\Module\Admin\PhpInfo:
-      - Friendica\DI
-    Friendica\Module\Admin\Queue:
-      - Friendica\DI
-    Friendica\Module\Admin\Roles:
-      - Friendica\DI
-    Friendica\Module\Admin\Site:
-      - Friendica\DI
-    Friendica\Module\Admin\Storage:
-      - Friendica\DI
-    Friendica\Module\Admin\Summary:
+    Friendica\Delivery\Maintenance\Update:
       - Friendica\App
       - Friendica\DI
-    Friendica\Module\Admin\Themes\Details:
+    Friendica\Delivery\Module\ActivityPub\Inbox:
       - Friendica\DI
-    Friendica\Module\Admin\Themes\Embed:
+    Friendica\Delivery\Module\ActivityPub\Objects:
       - Friendica\DI
-    Friendica\Module\Admin\Themes\Index:
+    Friendica\Delivery\Module\ActivityPub\Outbox:
       - Friendica\DI
-    Friendica\Module\Admin\Tos:
+    Friendica\Delivery\Module\ActivityPub\Whoami:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Activity:
+    Friendica\Delivery\Module\Admin\Addons\Details:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Attach\Delete:
+    Friendica\Delivery\Module\Admin\Addons\Index:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Circle\Create:
+    Friendica\Delivery\Module\Admin\DBSync:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Circle\Delete:
+    Friendica\Delivery\Module\Admin\Features:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Circle\Show:
+    Friendica\Delivery\Module\Admin\Federation:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Circle\Update:
+    Friendica\Delivery\Module\Admin\Logs\Settings:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\DirectMessages\Search:
+    Friendica\Delivery\Module\Admin\Logs\View:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\DirectMessages\Setseen:
+    Friendica\Delivery\Module\Admin\PhpInfo:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Events\Create:
+    Friendica\Delivery\Module\Admin\Queue:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Events\Delete:
+    Friendica\Delivery\Module\Admin\Roles:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Events\Index:
+    Friendica\Delivery\Module\Admin\Site:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Notification:
+    Friendica\Delivery\Module\Admin\Storage:
       - Friendica\DI
-    Friendica\Module\Api\Friendica\Notification\Seen:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photo:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photo\Create:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photo\Delete:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photo\Lists:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photo\Update:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photoalbum\Delete:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photoalbum\Index:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photoalbum\Show:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Photoalbum\Update:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Profile\Show:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Statuses\Dislike:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Statuses\DislikedBy:
-      - Friendica\DI
-    Friendica\Module\Api\Friendica\Statuses\Undislike:
-      - Friendica\DI
-    Friendica\Module\Api\GNUSocial\GNUSocial\Config:
+    Friendica\Delivery\Module\Admin\Summary:
       - Friendica\App
       - Friendica\DI
-    Friendica\Module\Api\GNUSocial\GNUSocial\Version:
+    Friendica\Delivery\Module\Admin\Themes\Details:
       - Friendica\DI
-    Friendica\Module\Api\GNUSocial\Help\Test:
+    Friendica\Delivery\Module\Admin\Themes\Embed:
       - Friendica\DI
-    Friendica\Module\Api\GNUSocial\Statusnet\Conversation:
+    Friendica\Delivery\Module\Admin\Themes\Index:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts:
+    Friendica\Delivery\Module\Admin\Tos:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Block:
+    Friendica\Delivery\Module\Api\Friendica\Activity:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\FeaturedTags:
+    Friendica\Delivery\Module\Api\Friendica\Attach\Delete:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Follow:
+    Friendica\Delivery\Module\Api\Friendica\Circle\Create:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Followers:
+    Friendica\Delivery\Module\Api\Friendica\Circle\Delete:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Following:
+    Friendica\Delivery\Module\Api\Friendica\Circle\Show:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\IdentityProofs:
+    Friendica\Delivery\Module\Api\Friendica\Circle\Update:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Lists:
+    Friendica\Delivery\Module\Api\Friendica\DirectMessages\Search:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Lookup:
+    Friendica\Delivery\Module\Api\Friendica\DirectMessages\Setseen:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Mute:
+    Friendica\Delivery\Module\Api\Friendica\Events\Create:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Note:
+    Friendica\Delivery\Module\Api\Friendica\Events\Delete:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Relationships:
+    Friendica\Delivery\Module\Api\Friendica\Events\Index:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Search:
+    Friendica\Delivery\Module\Api\Friendica\Notification:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Statuses:
+    Friendica\Delivery\Module\Api\Friendica\Notification\Seen:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Unblock:
+    Friendica\Delivery\Module\Api\Friendica\Photo:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Unfollow:
+    Friendica\Delivery\Module\Api\Friendica\Photo\Create:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\Unmute:
+    Friendica\Delivery\Module\Api\Friendica\Photo\Delete:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\UpdateCredentials:
+    Friendica\Delivery\Module\Api\Friendica\Photo\Lists:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Accounts\VerifyCredentials:
+    Friendica\Delivery\Module\Api\Friendica\Photo\Update:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Admin\Accounts:
+    Friendica\Delivery\Module\Api\Friendica\Photoalbum\Delete:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Admin\Reports:
+    Friendica\Delivery\Module\Api\Friendica\Photoalbum\Index:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Announcements:
+    Friendica\Delivery\Module\Api\Friendica\Photoalbum\Show:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Apps:
+    Friendica\Delivery\Module\Api\Friendica\Photoalbum\Update:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Apps\VerifyCredentials:
+    Friendica\Delivery\Module\Api\Friendica\Profile\Show:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Blocks:
+    Friendica\Delivery\Module\Api\Friendica\Statuses\Dislike:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Bookmarks:
+    Friendica\Delivery\Module\Api\Friendica\Statuses\DislikedBy:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Conversations:
+    Friendica\Delivery\Module\Api\Friendica\Statuses\Undislike:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Conversations\Read:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\CustomEmojis:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Directory:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Endorsements:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Favourited:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Filters:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\FollowRequests:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\FollowedTags:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Instance:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\InstanceV2:
+    Friendica\Delivery\Module\Api\GNUSocial\GNUSocial\Config:
       - Friendica\App
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Instance\ExtendedDescription:
+    Friendica\Delivery\Module\Api\GNUSocial\GNUSocial\Version:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Instance\Peers:
+    Friendica\Delivery\Module\Api\GNUSocial\Help\Test:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Instance\Rules:
+    Friendica\Delivery\Module\Api\GNUSocial\Statusnet\Conversation:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Lists:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Lists\Accounts:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Block:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Markers:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\FeaturedTags:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Media:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Follow:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Mutes:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Followers:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Notifications:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Following:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Notifications\Clear:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\IdentityProofs:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Notifications\Dismiss:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Lists:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Polls:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Lookup:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Polls\Votes:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Mute:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Preferences:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Note:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Proofs:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Relationships:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\PushSubscription:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Search:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Reports:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Statuses:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\ScheduledStatuses:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Unblock:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Search:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Unfollow:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\Unmute:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Bookmark:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\UpdateCredentials:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Card:
+    Friendica\Delivery\Module\Api\Mastodon\Accounts\VerifyCredentials:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Context:
+    Friendica\Delivery\Module\Api\Mastodon\Admin\Accounts:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Favourite:
+    Friendica\Delivery\Module\Api\Mastodon\Admin\Reports:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\FavouritedBy:
+    Friendica\Delivery\Module\Api\Mastodon\Announcements:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Mute:
+    Friendica\Delivery\Module\Api\Mastodon\Apps:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Pin:
+    Friendica\Delivery\Module\Api\Mastodon\Apps\VerifyCredentials:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Quotes:
+    Friendica\Delivery\Module\Api\Mastodon\Blocks:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Reactions:
+    Friendica\Delivery\Module\Api\Mastodon\Bookmarks:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Reblog:
+    Friendica\Delivery\Module\Api\Mastodon\Conversations:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\RebloggedBy:
+    Friendica\Delivery\Module\Api\Mastodon\Conversations\Read:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Source:
+    Friendica\Delivery\Module\Api\Mastodon\CustomEmojis:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Unbookmark:
+    Friendica\Delivery\Module\Api\Mastodon\Directory:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Unfavourite:
+    Friendica\Delivery\Module\Api\Mastodon\Endorsements:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Unmute:
+    Friendica\Delivery\Module\Api\Mastodon\Favourited:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Unpin:
+    Friendica\Delivery\Module\Api\Mastodon\Filters:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Statuses\Unreblog:
+    Friendica\Delivery\Module\Api\Mastodon\FollowRequests:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Suggestions:
+    Friendica\Delivery\Module\Api\Mastodon\FollowedTags:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Tags:
+    Friendica\Delivery\Module\Api\Mastodon\Instance:
       - Friendica\DI
-    Friendica\Module\Api\Mastodon\Tags\Follow:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Tags\Unfollow:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Timelines\Direct:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Timelines\Home:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Timelines\ListTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Timelines\PublicTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Timelines\Tag:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Trends\Links:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Trends\Statuses:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Trends\Tags:
-      - Friendica\DI
-    Friendica\Module\Api\Mastodon\Unimplemented:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Account\RateLimitStatus:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Account\UpdateProfile:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Account\UpdateProfileImage:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Account\VerifyCredentials:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Blocks\Ids:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Blocks\Lists:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\ContactEndpoint:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessagesEndpoint:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\All:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\Conversation:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\Destroy:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\Inbox:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\NewDM:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\DirectMessages\Sent:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Favorites:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Favorites\Create:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Favorites\Destroy:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Followers\Ids:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Followers\Lists:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Friends\Ids:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Friends\Lists:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Friendships\Destroy:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Friendships\Incoming:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Friendships\Show:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Create:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Destroy:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Lists:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Ownership:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Statuses:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Lists\Update:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Media\Metadata\Create:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Media\Upload:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\SavedSearches:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Search\Tweets:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\Destroy:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\HomeTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\Mentions:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\NetworkPublicTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\PublicTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\Retweet:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\Show:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\Update:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Statuses\UserTimeline:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Users\Lookup:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Users\Search:
-      - Friendica\DI
-    Friendica\Module\Api\Twitter\Users\Show:
-      - Friendica\DI
-    Friendica\Module\Attach:
-      - Friendica\DI
-    Friendica\Module\BaseAdmin:
-      - Friendica\DI
-    Friendica\Module\BaseApi:
-      - Friendica\DI
-    Friendica\Module\BaseProfile:
-      - Friendica\DI
-    Friendica\Module\BaseSearch:
-      - Friendica\DI
-    Friendica\Module\Bookmarklet:
-      - Friendica\DI
-    Friendica\Module\Circle:
-      - Friendica\DI
-    Friendica\Module\Contact:
-      - Friendica\DI
-    Friendica\Module\Contact\Advanced:
-      - Friendica\DI
-    Friendica\Module\Contact\Media:
-      - Friendica\DI
-    Friendica\Module\Contact\Revoke:
-      - Friendica\DI
-    Friendica\Module\Credits:
-      - Friendica\DI
-    Friendica\Module\Debug\ActivityPubConversion:
-      - Friendica\DI
-    Friendica\Module\Debug\Babel:
-      - Friendica\DI
-    Friendica\Module\Debug\Feed:
-      - Friendica\DI
-    Friendica\Module\Debug\ItemBody:
-      - Friendica\DI
-    Friendica\Module\Debug\Localtime:
-      - Friendica\DI
-    Friendica\Module\Debug\Probe:
-      - Friendica\DI
-    Friendica\Module\Debug\WebFinger:
-      - Friendica\DI
-    Friendica\Module\Diaspora\Fetch:
-      - Friendica\DI
-    Friendica\Module\Directory:
-      - Friendica\DI
-    Friendica\Module\Filer\SaveTag:
-      - Friendica\DI
-    Friendica\Module\FollowConfirm:
-      - Friendica\DI
-    Friendica\Module\FriendSuggest:
-      - Friendica\DI
-    Friendica\Module\Friendica:
-      - Friendica\App
-    Friendica\Module\HCard:
-      - Friendica\DI
-    Friendica\Module\Help:
-      - Friendica\DI
-    Friendica\Module\Home:
-      - Friendica\DI
-    Friendica\Module\Install:
-      - Friendica\DI
-    Friendica\Module\Invite:
-      - Friendica\DI
-    Friendica\Module\Item\Activity:
-      - Friendica\DI
-    Friendica\Module\Item\Complete:
-      - Friendica\DI
-    Friendica\Module\Item\Display:
-      - Friendica\DI
-    Friendica\Module\Item\Follow:
-      - Friendica\DI
-    Friendica\Module\Item\Ignore:
-      - Friendica\DI
-    Friendica\Module\Item\Pin:
-      - Friendica\DI
-    Friendica\Module\Item\Star:
-      - Friendica\DI
-    Friendica\Module\Maintenance:
-      - Friendica\DI
-    Friendica\Module\Manifest:
-      - Friendica\DI
-    Friendica\Module\Moderation\Report\Create:
-      - Friendica\DI
-    Friendica\Module\Moderation\Reports:
-      - Friendica\DI
-    Friendica\Module\Moderation\Users\Create:
-      - Friendica\DI
-    Friendica\Module\NoScrape:
-      - Friendica\DI
-    Friendica\Module\NodeInfo110:
-      - Friendica\App
-    Friendica\Module\NodeInfo120:
-      - Friendica\App
-    Friendica\Module\NodeInfo121:
-      - Friendica\App
-    Friendica\Module\NodeInfo122:
-      - Friendica\App
-    Friendica\Module\NodeInfo210:
-      - Friendica\App
-    Friendica\Module\Notifications\Introductions:
-      - Friendica\DI
-    Friendica\Module\Notifications\Notification:
-      - Friendica\DI
-    Friendica\Module\OAuth\Acknowledge:
-      - Friendica\DI
-    Friendica\Module\OAuth\Authorize:
-      - Friendica\DI
-    Friendica\Module\OAuth\Revoke:
-      - Friendica\DI
-    Friendica\Module\OAuth\Token:
-      - Friendica\DI
-    Friendica\Module\Photo:
-      - Friendica\DI
-    Friendica\Module\Ping\Search:
-      - Friendica\DI
-    Friendica\Module\Profile\Common:
-      - Friendica\DI
-    Friendica\Module\Profile\Contacts:
-      - Friendica\DI
-    Friendica\Module\Profile\Conversations:
-      - Friendica\DI
-    Friendica\Module\Profile\Notes:
-      - Friendica\DI
-    Friendica\Module\Profile\Photos:
-      - Friendica\DI
-    Friendica\Module\Profile\Posts:
-      - Friendica\DI
-    Friendica\Module\Profile\Profile:
-      - Friendica\DI
-    Friendica\Module\Profile\Schedule:
-      - Friendica\DI
-    Friendica\Module\RandomProfile:
-      - Friendica\DI
-    Friendica\Module\ReallySimpleDiscovery:
-      - Friendica\DI
-    Friendica\Module\Register:
-      - Friendica\DI
-    Friendica\Module\Search\Directory:
-      - Friendica\DI
-    Friendica\Module\Search\Filed:
-      - Friendica\DI
-    Friendica\Module\Search\Index:
-      - Friendica\DI
-    Friendica\Module\Search\Saved:
-      - Friendica\DI
-    Friendica\Module\Security\Login:
-      - Friendica\DI
-    Friendica\Module\Security\OpenID:
-      - Friendica\DI
-    Friendica\Module\Security\TwoFactor\Recovery:
-      - Friendica\DI
-    Friendica\Module\Security\TwoFactor\Trust:
-      - Friendica\DI
-    Friendica\Module\Settings\Account:
-      - Friendica\DI
-    Friendica\Module\Settings\Attachments:
-      - Friendica\DI
-    Friendica\Module\Settings\Profile\Photo\Crop:
-      - Friendica\DI
-    Friendica\Module\Settings\Profile\Photo\Index:
-      - Friendica\DI
-    Friendica\Module\Settings\RemoveMe:
-      - Friendica\DI
-    Friendica\Module\Settings\UserExport:
-      - Friendica\App
-    Friendica\Module\Smilies:
-      - Friendica\DI
-    Friendica\Module\Statistics:
-      - Friendica\App
-    Friendica\Module\Stats:
-      - Friendica\App
-    Friendica\Module\Update\Community:
-      - Friendica\DI
-    Friendica\Module\Update\Contact:
-      - Friendica\DI
-    Friendica\Module\Update\Display:
-      - Friendica\DI
-    Friendica\Module\Update\Notes:
-      - Friendica\DI
-    Friendica\Module\Update\Profile:
-      - Friendica\DI
-    Friendica\Module\Update\Search:
-      - Friendica\DI
-    Friendica\Module\Welcome:
-      - Friendica\DI
-    Friendica\Module\WellKnown\NodeInfo:
-      - Friendica\DI
-    Friendica\Module\WellKnown\XSocialRelay:
-      - Friendica\DI
-    Friendica\Module\Xrd:
-      - Friendica\DI
-    Friendica\Navigation\Notifications\Entity\Notify:
-      - Friendica\Content\Text\BBCode
-    Friendica\Navigation\Notifications\Factory\FormattedNavNotification:
-      - Friendica\Contact\Introduction\Entity\Introduction
-    Friendica\Navigation\Notifications\Factory\FormattedNotify:
-      - Friendica\Content\Text\BBCode
-      - Friendica\Module\BaseNotifications
-    Friendica\Navigation\Notifications\Factory\Introduction:
-      - Friendica\Content\Text\BBCode
-      - Friendica\Module\BaseNotifications
-    Friendica\Navigation\Notifications\Factory\Notification:
-      - Friendica\Content\Text\BBCode
-      - Friendica\Content\Text\Plaintext
-    Friendica\Navigation\Notifications\Factory\Notify:
-      - Friendica\Content\Text\BBCode
-    Friendica\Navigation\Notifications\Repository\Notify:
-      - Friendica\Content\Text\BBCode
-      - Friendica\Content\Text\Plaintext
-      - Friendica\Factory\Api\Mastodon\Notification
-      - Friendica\Object\Api\Mastodon\Notification
-    Friendica\Network\HTTPClient\Client\HttpClient:
-      - Friendica\App
-    Friendica\Network\HTTPClient\Response\GuzzleResponse:
-      - Friendica\DI
-    Friendica\Network\Probe:
-      - Friendica\Content\Text\HTML
-      - Friendica\DI
-      - Friendica\Model\Contact
-      - Friendica\Model\GServer
-      - Friendica\Model\Profile
-      - Friendica\Model\User
-      - Friendica\Protocol\ActivityPub
-      - Friendica\Protocol\ActivityPub\Transmitter
-      - Friendica\Protocol\Diaspora
-      - Friendica\Protocol\Email
-      - Friendica\Protocol\Feed
-    Friendica\Object\Api\Mastodon\Instance:
-      - Friendica\App
-    Friendica\Object\Api\Mastodon\Stats:
-      - Friendica\DI
-    Friendica\Object\Image:
-      - Friendica\DI
-    Friendica\Profile\ProfileField\Entity\ProfileField:
-      - Friendica\Security\PermissionSet\Entity\PermissionSet
-    Friendica\Profile\ProfileField\Factory\ProfileField:
-      - Friendica\Security\PermissionSet\Entity\PermissionSet
-      - Friendica\Security\PermissionSet\Factory\PermissionSet
-    Friendica\Profile\ProfileField\Repository\ProfileField:
-      - Friendica\Security\PermissionSet\Repository\PermissionSet
-    Friendica\Protocol\ATProtocol\DID:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\ClientToServer:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Delivery:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Fetch:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Processor:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Queue:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Receiver:
-      - Friendica\DI
-    Friendica\Protocol\ActivityPub\Transmitter:
+    Friendica\Delivery\Module\Api\Mastodon\InstanceV2:
       - Friendica\App
       - Friendica\DI
-    Friendica\Protocol\DFRN:
+    Friendica\Delivery\Module\Api\Mastodon\Instance\ExtendedDescription:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Instance\Peers:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Instance\Rules:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Lists:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Lists\Accounts:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Markers:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Media:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Mutes:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Notifications:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Notifications\Clear:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Notifications\Dismiss:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Polls:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Polls\Votes:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Preferences:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Proofs:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\PushSubscription:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Reports:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\ScheduledStatuses:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Search:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Bookmark:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Card:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Context:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Favourite:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\FavouritedBy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Mute:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Pin:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Quotes:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Reactions:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Reblog:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\RebloggedBy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Source:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Unbookmark:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Unfavourite:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Unmute:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Unpin:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Statuses\Unreblog:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Suggestions:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Tags:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Tags\Follow:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Tags\Unfollow:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Timelines\Direct:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Timelines\Home:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Timelines\ListTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Timelines\PublicTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Timelines\Tag:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Trends\Links:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Trends\Statuses:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Trends\Tags:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Mastodon\Unimplemented:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Account\RateLimitStatus:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Account\UpdateProfile:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Account\UpdateProfileImage:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Account\VerifyCredentials:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Blocks\Ids:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Blocks\Lists:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\ContactEndpoint:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessagesEndpoint:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\All:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\Conversation:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\Destroy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\Inbox:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\NewDM:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\DirectMessages\Sent:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Favorites:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Favorites\Create:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Favorites\Destroy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Followers\Ids:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Followers\Lists:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Friends\Ids:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Friends\Lists:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Friendships\Destroy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Friendships\Incoming:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Friendships\Show:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Create:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Destroy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Lists:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Ownership:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Statuses:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Lists\Update:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Media\Metadata\Create:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Media\Upload:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\SavedSearches:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Search\Tweets:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\Destroy:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\HomeTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\Mentions:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\NetworkPublicTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\PublicTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\Retweet:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\Show:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\Update:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Statuses\UserTimeline:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Users\Lookup:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Users\Search:
+      - Friendica\DI
+    Friendica\Delivery\Module\Api\Twitter\Users\Show:
+      - Friendica\DI
+    Friendica\Delivery\Module\Attach:
+      - Friendica\DI
+    Friendica\Delivery\Module\BaseAdmin:
+      - Friendica\DI
+    Friendica\Delivery\Module\BaseApi:
+      - Friendica\DI
+    Friendica\Delivery\Module\BaseProfile:
+      - Friendica\DI
+    Friendica\Delivery\Module\BaseSearch:
+      - Friendica\DI
+    Friendica\Delivery\Module\Bookmarklet:
+      - Friendica\DI
+    Friendica\Delivery\Module\Circle:
+      - Friendica\DI
+    Friendica\Delivery\Module\Contact:
+      - Friendica\DI
+    Friendica\Delivery\Module\Contact\Advanced:
+      - Friendica\DI
+    Friendica\Delivery\Module\Contact\Media:
+      - Friendica\DI
+    Friendica\Delivery\Module\Contact\Revoke:
+      - Friendica\DI
+    Friendica\Delivery\Module\Credits:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\ActivityPubConversion:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\Babel:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\Feed:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\ItemBody:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\Localtime:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\Probe:
+      - Friendica\DI
+    Friendica\Delivery\Module\Debug\WebFinger:
+      - Friendica\DI
+    Friendica\Delivery\Module\Diaspora\Fetch:
+      - Friendica\DI
+    Friendica\Delivery\Module\Directory:
+      - Friendica\DI
+    Friendica\Delivery\Module\Filer\SaveTag:
+      - Friendica\DI
+    Friendica\Delivery\Module\FollowConfirm:
+      - Friendica\DI
+    Friendica\Delivery\Module\FriendSuggest:
+      - Friendica\DI
+    Friendica\Delivery\Module\Friendica:
+      - Friendica\App
+    Friendica\Delivery\Module\HCard:
+      - Friendica\DI
+    Friendica\Delivery\Module\Help:
+      - Friendica\DI
+    Friendica\Delivery\Module\Home:
+      - Friendica\DI
+    Friendica\Delivery\Module\Install:
+      - Friendica\DI
+    Friendica\Delivery\Module\Invite:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Activity:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Complete:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Display:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Follow:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Ignore:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Pin:
+      - Friendica\DI
+    Friendica\Delivery\Module\Item\Star:
+      - Friendica\DI
+    Friendica\Delivery\Module\LegacyModule:
+      - Friendica\DI
+    Friendica\Delivery\Module\Maintenance:
+      - Friendica\DI
+    Friendica\Delivery\Module\Manifest:
+      - Friendica\DI
+    Friendica\Delivery\Module\Moderation\Report\Create:
+      - Friendica\DI
+    Friendica\Delivery\Module\Moderation\Reports:
+      - Friendica\DI
+    Friendica\Delivery\Module\Moderation\Users\Create:
+      - Friendica\DI
+    Friendica\Delivery\Module\NoScrape:
+      - Friendica\DI
+    Friendica\Delivery\Module\NodeInfo110:
+      - Friendica\App
+    Friendica\Delivery\Module\NodeInfo120:
+      - Friendica\App
+    Friendica\Delivery\Module\NodeInfo121:
+      - Friendica\App
+    Friendica\Delivery\Module\NodeInfo122:
+      - Friendica\App
+    Friendica\Delivery\Module\NodeInfo210:
+      - Friendica\App
+    Friendica\Delivery\Module\Notifications\Introductions:
+      - Friendica\DI
+    Friendica\Delivery\Module\Notifications\Notification:
+      - Friendica\DI
+    Friendica\Delivery\Module\OAuth\Acknowledge:
+      - Friendica\DI
+    Friendica\Delivery\Module\OAuth\Authorize:
+      - Friendica\DI
+    Friendica\Delivery\Module\OAuth\Revoke:
+      - Friendica\DI
+    Friendica\Delivery\Module\OAuth\Token:
+      - Friendica\DI
+    Friendica\Delivery\Module\Photo:
+      - Friendica\DI
+    Friendica\Delivery\Module\Ping\Search:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Common:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Contacts:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Conversations:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Notes:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Photos:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Posts:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Profile:
+      - Friendica\DI
+    Friendica\Delivery\Module\Profile\Schedule:
+      - Friendica\DI
+    Friendica\Delivery\Module\RandomProfile:
+      - Friendica\DI
+    Friendica\Delivery\Module\ReallySimpleDiscovery:
+      - Friendica\DI
+    Friendica\Delivery\Module\Register:
+      - Friendica\DI
+    Friendica\Delivery\Module\Search\Directory:
+      - Friendica\DI
+    Friendica\Delivery\Module\Search\Filed:
+      - Friendica\DI
+    Friendica\Delivery\Module\Search\Index:
+      - Friendica\DI
+    Friendica\Delivery\Module\Search\Saved:
+      - Friendica\DI
+    Friendica\Delivery\Module\Security\Login:
+      - Friendica\DI
+    Friendica\Delivery\Module\Security\OpenID:
+      - Friendica\DI
+    Friendica\Delivery\Module\Security\TwoFactor\Recovery:
+      - Friendica\DI
+    Friendica\Delivery\Module\Security\TwoFactor\Trust:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\Account:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\Attachments:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\Profile\Photo\Crop:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\Profile\Photo\Index:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\RemoveMe:
+      - Friendica\DI
+    Friendica\Delivery\Module\Settings\UserExport:
+      - Friendica\App
+    Friendica\Delivery\Module\Smilies:
+      - Friendica\DI
+    Friendica\Delivery\Module\Statistics:
+      - Friendica\App
+    Friendica\Delivery\Module\Stats:
+      - Friendica\App
+    Friendica\Delivery\Module\Update\Community:
+      - Friendica\DI
+    Friendica\Delivery\Module\Update\Contact:
+      - Friendica\DI
+    Friendica\Delivery\Module\Update\Display:
+      - Friendica\DI
+    Friendica\Delivery\Module\Update\Notes:
+      - Friendica\DI
+    Friendica\Delivery\Module\Update\Profile:
+      - Friendica\DI
+    Friendica\Delivery\Module\Update\Search:
+      - Friendica\DI
+    Friendica\Delivery\Module\Welcome:
+      - Friendica\DI
+    Friendica\Delivery\Module\WellKnown\NodeInfo:
+      - Friendica\DI
+    Friendica\Delivery\Module\WellKnown\XSocialRelay:
+      - Friendica\DI
+    Friendica\Delivery\Module\Xrd:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ATProtocol\DID:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\ClientToServer:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Delivery:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Fetch:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Processor:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Queue:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Receiver:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\ActivityPub\Transmitter:
       - Friendica\App
       - Friendica\DI
-    Friendica\Protocol\Delivery:
-      - Friendica\DI
-    Friendica\Protocol\Diaspora:
-      - Friendica\DI
-    Friendica\Protocol\Email:
-      - Friendica\DI
-    Friendica\Protocol\Feed:
+    Friendica\Delivery\Protocol\DFRN:
       - Friendica\App
       - Friendica\DI
-    Friendica\Protocol\Relay:
+    Friendica\Delivery\Protocol\Delivery:
       - Friendica\DI
-    Friendica\Protocol\ZOT:
+    Friendica\Delivery\Protocol\Diaspora:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\Email:
+      - Friendica\DI
+    Friendica\Delivery\Protocol\Feed:
       - Friendica\App
       - Friendica\DI
-    Friendica\Render\FriendicaSmartyEngine:
+    Friendica\Delivery\Protocol\Relay:
       - Friendica\DI
-    Friendica\Security\Authentication:
-      - Friendica\DI
-    Friendica\Security\BasicAuth:
-      - Friendica\DI
-    Friendica\Security\LegacyFormSecurityToken:
-      - Friendica\DI
-    Friendica\Security\OAuth:
-      - Friendica\DI
-      - Friendica\Module\BaseApi
-    Friendica\Security\OpenWebAuth:
-      - Friendica\DI
-      - Friendica\Worker\AddContact
-    Friendica\Security\Security:
-      - Friendica\DI
-    Friendica\User\Settings\Repository\UserGServer:
-      - Friendica\Content\Pager
-    Friendica\Util\ACLFormatter:
-      - Friendica\Model\Circle
-    Friendica\Util\Crypto:
-      - Friendica\DI
-    Friendica\Util\DateTimeFormat:
-      - Friendica\DI
-    Friendica\Util\EMailer\MailBuilder:
+    Friendica\Delivery\Protocol\ZOT:
       - Friendica\App
-      - Friendica\Model\User
-      - Friendica\Object\EMail\IEmail
-      - Friendica\Object\Email
-    Friendica\Util\EMailer\NotifyMailBuilder:
+      - Friendica\DI
+    Friendica\Delivery\Theme\Theme:
+      - Friendica\DI
+    Friendica\Delivery\Worker\APDelivery:
+      - Friendica\DI
+    Friendica\Delivery\Worker\AddContact:
+      - Friendica\DI
+    Friendica\Delivery\Worker\BulkDelivery:
+      - Friendica\DI
+    Friendica\Delivery\Worker\CheckRelMeProfileLink:
+      - Friendica\DI
+    Friendica\Delivery\Worker\CheckVersion:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ClearCache:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ContactDiscovery:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ContactDiscoveryForUser:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Contact\BlockByUrl:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Contact\Remove:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Contact\RemoveContent:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Cron:
+      - Friendica\DI
+    Friendica\Delivery\Worker\DBUpdate:
+      - Friendica\DI
+    Friendica\Delivery\Worker\DelayedPublish:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Directory:
+      - Friendica\DI
+    Friendica\Delivery\Worker\DiscoverGroup:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Expire:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ExpireAndRemoveUsers:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ExpirePosts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ExpireReports:
+      - Friendica\DI
+    Friendica\Delivery\Worker\FetchFeaturedPosts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\FetchMissingActivity:
+      - Friendica\DI
+    Friendica\Delivery\Worker\FetchMissingReplies:
+      - Friendica\DI
+    Friendica\Delivery\Worker\FetchOutbox:
+      - Friendica\DI
+    Friendica\Delivery\Worker\FixContacts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\MergeContact:
+      - Friendica\DI
+    Friendica\Delivery\Worker\MoveStorage:
+      - Friendica\DI
+    Friendica\Delivery\Worker\NodeInfo:
+      - Friendica\DI
+    Friendica\Delivery\Worker\Notifier:
+      - Friendica\DI
+    Friendica\Delivery\Worker\OnePoll:
+      - Friendica\DI
+    Friendica\Delivery\Worker\OptimizeTables:
+      - Friendica\DI
+    Friendica\Delivery\Worker\PollContacts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ProcessQueue:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ProcessReplyByUri:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ProcessUnprocessedEntries:
+      - Friendica\DI
+    Friendica\Delivery\Worker\ProfileUpdate:
+      - Friendica\DI
+    Friendica\Delivery\Worker\PullDirectory:
+      - Friendica\DI
+    Friendica\Delivery\Worker\PushSubscription:
+      - Friendica\DI
+    Friendica\Delivery\Worker\RemoveUnusedAvatars:
+      - Friendica\DI
+    Friendica\Delivery\Worker\RemoveUnusedContacts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\SearchDirectory:
+      - Friendica\DI
+    Friendica\Delivery\Worker\SendPollVote:
+      - Friendica\DI
+    Friendica\Delivery\Worker\SetSeen:
+      - Friendica\DI
+    Friendica\Delivery\Worker\SpoolPost:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateBlockedServers:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateChannelPosts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateContact:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateContacts:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateGServer:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateGServers:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateScores:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateServerDirectories:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateServerDirectory:
+      - Friendica\DI
+    Friendica\Delivery\Worker\UpdateServerPeers:
+      - Friendica\DI
+    Friendica\Domain\Contact\APContact:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Protocol\ActivityPub
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+    Friendica\Domain\Contact\Avatar:
+      - Friendica\DI
+    Friendica\Domain\Contact\Contact:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Conversation\ConversationRenderer
+      - Friendica\Delivery\Content\Pager
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+      - Friendica\Delivery\Worker\AddContact
+      - Friendica\Delivery\Worker\ContactDiscovery
+      - Friendica\Delivery\Worker\ContactDiscoveryForUser
+      - Friendica\Delivery\Worker\UpdateContact
+      - Friendica\Feature\Notification\UserNotification
+      - Friendica\Feature\Reaction\Collection
+      - Friendica\Feature\Relationship\Introduction\Exception\IntroductionNotFoundException
+    Friendica\Domain\Contact\Probe:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Protocol\ActivityPub
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+      - Friendica\Delivery\Protocol\Diaspora
+      - Friendica\Delivery\Protocol\Email
+      - Friendica\Delivery\Protocol\Feed
+    Friendica\Domain\Contact\Protocol:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+      - Friendica\Delivery\Protocol\Diaspora
+    Friendica\Domain\Contact\Relation:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Widget
+      - Friendica\Delivery\Protocol\ActivityPub
+      - Friendica\Delivery\Worker\AddContact
+    Friendica\Domain\Contact\UserContact:
+      - Friendica\DI
+    Friendica\Domain\Media\Attach:
+      - Friendica\DI
+    Friendica\Domain\Media\Photo:
+      - Friendica\DI
+    Friendica\Domain\PermissionSet\ACL:
+      - Friendica\DI
+      - Friendica\Delivery\Http\Page
+    Friendica\Domain\PermissionSet\Circle:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Widget
+      - Friendica\Delivery\Module\BaseModule
+      - Friendica\Delivery\Protocol\ActivityPub
+    Friendica\Domain\PermissionSet\ContactCircle:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Widget
+    Friendica\Domain\PermissionSet\Security:
+      - Friendica\DI
+    Friendica\Domain\Post\Content:
+      - Friendica\DI
+      - Friendica\Feature\Channel\Engagement
+      - Friendica\Feature\Search\SearchIndex
+    Friendica\Domain\Post\Event:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Feature
+      - Friendica\Delivery\Content\Text\BBCode
+    Friendica\Domain\Post\History:
+      - Friendica\DI
+    Friendica\Domain\Post\Item:
+      - Friendica\DI
+      - Friendica\Delivery\Content\ContactSelector
+      - Friendica\Delivery\Content\Image
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Protocol\ActivityPub\Processor
+      - Friendica\Delivery\Protocol\ActivityPub\Receiver
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+      - Friendica\Delivery\Protocol\Delivery
+      - Friendica\Delivery\Protocol\Diaspora
+      - Friendica\Feature\Channel\Engagement
+      - Friendica\Feature\Notification\UserNotification
+      - Friendica\Feature\Outbox\DeliveryData
+      - Friendica\Feature\Reaction\Collection
+      - Friendica\Feature\Search\SearchIndex
+      - Friendica\Feature\Tag\Category
+    Friendica\Domain\Post\ItemHelper:
+      - Friendica\Delivery\Content\Item
+    Friendica\Domain\Post\ItemURI:
+      - Friendica\DI
+    Friendica\Domain\Post\Link:
+      - Friendica\DI
+    Friendica\Domain\Post\Media:
+      - Friendica\DI
+      - Friendica\Delivery\Content\PageInfo
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Protocol\ActivityPub\Receiver
+    Friendica\Domain\Post\MediaExif:
+      - Friendica\DI
+    Friendica\Domain\Post\Origin:
+      - Friendica\DI
+    Friendica\Domain\Post\Post:
+      - Friendica\DI
+      - Friendica\Feature\Outbox\DeliveryData
+    Friendica\Domain\Post\Quote:
+      - Friendica\DI
+    Friendica\Domain\Post\Repository\PostMedia:
+      - Friendica\Delivery\Content\Text\HTML
+      - Friendica\Delivery\Module\BaseModule
+    Friendica\Domain\Post\Tag:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Protocol\ActivityPub
+    Friendica\Domain\Post\Thread:
+      - Friendica\DI
+    Friendica\Domain\Post\ThreadUser:
+      - Friendica\DI
+    Friendica\Domain\Post\User:
+      - Friendica\DI
+    Friendica\Domain\Server\GServer:
+      - Friendica\DI
+      - Friendica\Delivery\Module\Register
+      - Friendica\Delivery\Protocol\ActivityPub\Receiver
+      - Friendica\Delivery\Protocol\Relay
+      - Friendica\Delivery\Worker\UpdateGServer
+      - Friendica\Feature\Outbox\DeliveryData
+    Friendica\Domain\Server\Nodeinfo:
+      - Friendica\DI
+    Friendica\Domain\Server\Repository\UserGServer:
+      - Friendica\Delivery\Content\Pager
+    Friendica\Domain\User\Profile:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Feature
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Content\Widget\ContactBlock
+      - Friendica\Delivery\Protocol\Diaspora
+      - Friendica\Feature\Search\Directory
+    Friendica\Domain\User\Session\Native:
+      - Friendica\Feature\Auth\Cookie
+    Friendica\Domain\User\User:
       - Friendica\App
-      - Friendica\Content\Text\BBCode
-      - Friendica\Model\User
-      - Friendica\Object\EMail\IEmail
-      - Friendica\Object\Email
-    Friendica\Util\EMailer\SystemMailBuilder:
-      - Friendica\App
-      - Friendica\Content\Text\BBCode
-      - Friendica\Model\User
-      - Friendica\Object\EMail\IEmail
-      - Friendica\Object\Email
-    Friendica\Util\Emailer:
-      - Friendica\Object\EMail\IEmail
-      - Friendica\Protocol\Email
-    Friendica\Util\HTTPSignature:
       - Friendica\DI
-      - Friendica\Model\APContact
-      - Friendica\Model\Contact
-      - Friendica\Model\GServer
-      - Friendica\Model\Item
-      - Friendica\Model\ItemURI
-      - Friendica\Model\User
-      - Friendica\Protocol\ActivityPub\Receiver
-    Friendica\Util\Images:
-      - Friendica\DI
-      - Friendica\Model\Photo
-      - Friendica\Object\Image
-    Friendica\Util\JsonLD:
-      - Friendica\DI
-      - Friendica\Protocol\ActivityPub
-    Friendica\Util\LDSignature:
-      - Friendica\DI
-      - Friendica\Model\APContact
-    Friendica\Util\Map:
-      - Friendica\DI
-    Friendica\Util\Network:
-      - Friendica\DI
-      - Friendica\Model\Contact
-    Friendica\Util\ParseUrl:
-      - Friendica\Content\Text\BBCode
-      - Friendica\Content\Text\HTML
-      - Friendica\DI
-      - Friendica\Model\Post\Media
-      - Friendica\Protocol\HTTP\MediaType
-    Friendica\Util\Proxy:
-      - Friendica\Content\Text\BBCode
-      - Friendica\DI
-    Friendica\Util\Strings:
-      - Friendica\Content\ContactSelector
-      - Friendica\DI
-    Friendica\Util\Temporal:
-      - Friendica\DI
-    Friendica\Util\Writer\DbaDefinitionSqlWriter:
-      - Friendica\App
-    Friendica\Util\XML:
-      - Friendica\DI
-    Friendica\Worker\APDelivery:
-      - Friendica\DI
-    Friendica\Worker\AddContact:
-      - Friendica\DI
-    Friendica\Worker\BulkDelivery:
-      - Friendica\DI
-    Friendica\Worker\CheckRelMeProfileLink:
-      - Friendica\DI
-    Friendica\Worker\CheckVersion:
-      - Friendica\DI
-    Friendica\Worker\ClearCache:
-      - Friendica\DI
-    Friendica\Worker\ContactDiscovery:
-      - Friendica\DI
-    Friendica\Worker\ContactDiscoveryForUser:
-      - Friendica\DI
-    Friendica\Worker\Contact\BlockByUrl:
-      - Friendica\DI
-    Friendica\Worker\Contact\Remove:
-      - Friendica\DI
-    Friendica\Worker\Contact\RemoveContent:
-      - Friendica\DI
-    Friendica\Worker\Cron:
-      - Friendica\DI
-    Friendica\Worker\DBUpdate:
-      - Friendica\DI
-    Friendica\Worker\DelayedPublish:
-      - Friendica\DI
-    Friendica\Worker\Directory:
-      - Friendica\DI
-    Friendica\Worker\DiscoverGroup:
-      - Friendica\DI
-    Friendica\Worker\Expire:
-      - Friendica\DI
-    Friendica\Worker\ExpireAndRemoveUsers:
-      - Friendica\DI
-    Friendica\Worker\ExpirePosts:
-      - Friendica\DI
-    Friendica\Worker\ExpireReports:
-      - Friendica\DI
-    Friendica\Worker\FetchFeaturedPosts:
-      - Friendica\DI
-    Friendica\Worker\FetchMissingActivity:
-      - Friendica\DI
-    Friendica\Worker\FetchMissingReplies:
-      - Friendica\DI
-    Friendica\Worker\FetchOutbox:
-      - Friendica\DI
-    Friendica\Worker\FixContacts:
-      - Friendica\DI
-    Friendica\Worker\MergeContact:
-      - Friendica\DI
-    Friendica\Worker\MoveStorage:
-      - Friendica\DI
-    Friendica\Worker\NodeInfo:
-      - Friendica\DI
-    Friendica\Worker\Notifier:
-      - Friendica\DI
-    Friendica\Worker\OnePoll:
-      - Friendica\DI
-    Friendica\Worker\OptimizeTables:
-      - Friendica\DI
-    Friendica\Worker\PollContacts:
-      - Friendica\DI
-    Friendica\Worker\ProcessQueue:
-      - Friendica\DI
-    Friendica\Worker\ProcessReplyByUri:
-      - Friendica\DI
-    Friendica\Worker\ProcessUnprocessedEntries:
-      - Friendica\DI
-    Friendica\Worker\ProfileUpdate:
-      - Friendica\DI
-    Friendica\Worker\PullDirectory:
-      - Friendica\DI
-    Friendica\Worker\PushSubscription:
-      - Friendica\DI
-    Friendica\Worker\RemoveUnusedAvatars:
-      - Friendica\DI
-    Friendica\Worker\RemoveUnusedContacts:
-      - Friendica\DI
-    Friendica\Worker\SearchDirectory:
-      - Friendica\DI
-    Friendica\Worker\SendPollVote:
-      - Friendica\DI
-    Friendica\Worker\SetSeen:
-      - Friendica\DI
-    Friendica\Worker\SpoolPost:
-      - Friendica\DI
-    Friendica\Worker\UpdateBlockedServers:
-      - Friendica\DI
-    Friendica\Worker\UpdateChannelPosts:
-      - Friendica\DI
-    Friendica\Worker\UpdateContact:
-      - Friendica\DI
-    Friendica\Worker\UpdateContacts:
-      - Friendica\DI
-    Friendica\Worker\UpdateGServer:
-      - Friendica\DI
-    Friendica\Worker\UpdateGServers:
-      - Friendica\DI
-    Friendica\Worker\UpdateScores:
-      - Friendica\DI
-    Friendica\Worker\UpdateServerDirectories:
-      - Friendica\DI
-    Friendica\Worker\UpdateServerDirectory:
-      - Friendica\DI
-    Friendica\Worker\UpdateServerPeers:
-      - Friendica\DI
+      - Friendica\Delivery\Content\Pager
+      - Friendica\Delivery\Module\Register
+      - Friendica\Delivery\Protocol\Delivery
+      - Friendica\Feature\Account\Register
+      - Friendica\Feature\Auth\TwoFactor\Model\AppSpecificPassword
+      - Friendica\Feature\Search\Directory
+    Friendica\Feature\Account\Register:
+      - Friendica\Delivery\Content\Pager
+    Friendica\Feature\Auth\Authentication:
+      - Friendica\DI
+    Friendica\Feature\Auth\BasicAuth:
+      - Friendica\DI
+    Friendica\Feature\Auth\OAuth:
+      - Friendica\DI
+      - Friendica\Delivery\Module\BaseApi
+    Friendica\Feature\Auth\OpenWebAuth:
+      - Friendica\DI
+      - Friendica\Delivery\Worker\AddContact
+    Friendica\Feature\Channel\Engagement:
+      - Friendica\DI
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Protocol\ActivityPub\Receiver
+      - Friendica\Delivery\Protocol\Relay
+      - Friendica\Feature\Poll\Question
+    Friendica\Feature\Channel\Factory\Community:
+      - Friendica\Delivery\Module\Conversation\Community
+    Friendica\Feature\Channel\Factory\Network:
+      - Friendica\Delivery\Content\Conversation\ConversationRenderer
+    Friendica\Feature\Mail\Mail:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\Delivery
+    Friendica\Feature\Notification\Entity\Notify:
+      - Friendica\Delivery\Content\Text\BBCode
+    Friendica\Feature\Notification\Factory\FormattedNotify:
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Module\BaseNotifications
+    Friendica\Feature\Notification\Factory\Introduction:
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Module\BaseNotifications
+    Friendica\Feature\Notification\Factory\Notification:
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Content\Text\Plaintext
+    Friendica\Feature\Notification\Factory\Notify:
+      - Friendica\Delivery\Content\Text\BBCode
+    Friendica\Feature\Notification\Repository\Notify:
+      - Friendica\Delivery\Api\Factory\Mastodon\Notification
+      - Friendica\Delivery\Api\Object\Mastodon\Notification
+      - Friendica\Delivery\Content\Text\BBCode
+      - Friendica\Delivery\Content\Text\Plaintext
+    Friendica\Feature\Notification\Subscription:
+      - Friendica\DI
+      - Friendica\Delivery\Api\Factory\Mastodon\Notification
+    Friendica\Feature\Notification\UserNotification:
+      - Friendica\DI
+    Friendica\Feature\Outbox\Delivery:
+      - Friendica\DI
+    Friendica\Feature\Poll\Question:
+      - Friendica\DI
+    Friendica\Feature\Poll\QuestionOption:
+      - Friendica\DI
+    Friendica\Feature\Reaction\Collection:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+    Friendica\Feature\Relationship\ContactIntroduction:
+      - Friendica\DI
+      - Friendica\Delivery\Protocol\ActivityPub\Transmitter
+      - Friendica\Delivery\Protocol\Diaspora
+    Friendica\Feature\Schedule\Delayed:
+      - Friendica\DI
+    Friendica\Feature\Search\Directory:
+      - Friendica\DI
+    Friendica\Feature\Search\Search:
+      - Friendica\DI
+    Friendica\Feature\Search\SearchIndex:
+      - Friendica\DI
+      - Friendica\Feature\Channel\Engagement

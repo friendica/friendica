@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
-use Friendica\Protocol\ActivityPub\FunkwhaleTrackParser;
+use Friendica\Delivery\Protocol\ActivityPub\FunkwhaleTrackParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

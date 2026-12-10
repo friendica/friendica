@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\Cache;
 
-use Friendica\Core\Cache\Type\APCuCache;
+use Friendica\Base\Cache\Type\APCuCache;
 use Friendica\Test\MemoryCacheTestCase;
 
 #[\PHPUnit\Framework\Attributes\Group('APCU')]

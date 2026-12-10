@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Model\User;
 
-use Friendica\App\BaseURL;
-use Friendica\App\Request;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Model\User\Cookie;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\App\Request;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Feature\Auth\Cookie;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\StaticCookie;
 use Mockery\MockInterface;

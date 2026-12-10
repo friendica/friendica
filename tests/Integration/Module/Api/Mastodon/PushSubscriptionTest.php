@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Module\Api\Mastodon\PushSubscription;
-use Friendica\Security\BasicAuth;
-use Friendica\Security\OAuth;
+use Friendica\Delivery\Module\Api\Mastodon\PushSubscription;
+use Friendica\Feature\Auth\BasicAuth;
+use Friendica\Feature\Auth\OAuth;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;

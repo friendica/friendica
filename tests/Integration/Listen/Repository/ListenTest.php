@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Listen\Repository;
 
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Listen\Repository\Listen;
-use Friendica\Listen\TrackMetadata;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Feature\Listen\Repository\Listen;
+use Friendica\Feature\Listen\TrackMetadata;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\Clock\FrozenClock;
+use Friendica\Base\Util\Clock\FrozenClock;
 
 final class ListenTest extends FixtureTestCase
 {

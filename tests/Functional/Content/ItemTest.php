@@ -7,21 +7,21 @@
 
 namespace Friendica\Test\Functional\Content;
 
-use Friendica\Content\Post\Collection\PostMedias;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\Protocol;
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
-use Friendica\Database\PostUpdate;
+use Friendica\Domain\Post\Collection\PostMedias;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
+use Friendica\Delivery\Maintenance\PostUpdate;
 use Friendica\DI;
-use Friendica\Model\Circle;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Domain\PermissionSet\Circle;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\src\Content\Post\PostMediaRowTrait;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\Strings;
 
 class ItemTest extends FixtureTestCase
 {

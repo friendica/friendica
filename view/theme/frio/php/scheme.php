@@ -24,7 +24,7 @@
  */
 
 use Friendica\DI;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\Strings;
 
 require_once 'view/theme/frio/theme.php';
 

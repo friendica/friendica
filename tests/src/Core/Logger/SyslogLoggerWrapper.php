@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Core\Logger;
 
-use Friendica\Core\Logger\Capability\IHaveCallIntrospections;
-use Friendica\Core\Logger\Type\SyslogLogger;
+use Friendica\Base\Logger\Capability\IHaveCallIntrospections;
+use Friendica\Base\Logger\Type\SyslogLogger;
 
 /**
  * Wraps the SyslogLogger for replacing the syslog call with a string field.

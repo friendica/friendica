@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Protocol\HTTP;
 
-use Friendica\Protocol\HTTP\MediaType;
+use Friendica\Delivery\Protocol\HTTP\MediaType;
 
 class MediaTypeTest extends \PHPUnit\Framework\TestCase
 {

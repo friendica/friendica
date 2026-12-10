@@ -113,7 +113,8 @@
 		"classmap": ["addon/"],
 		"exclude-from-classmap": [
 			"addon/*/vendor/"
-		]
+		],
+		"files": ["static/legacy-class-aliases.php"]
 	},
 	"autoload-dev": {
 		"psr-4": {

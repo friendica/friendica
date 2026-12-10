@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Friendica\Events;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Module\Api\Friendica\Events\Delete;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Protocol\Delivery;
+use Friendica\Delivery\Module\Api\Friendica\Events\Delete;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Delivery\Protocol\Delivery;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 
