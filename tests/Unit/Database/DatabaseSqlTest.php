@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Database;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Database\Definition\ViewDefinition;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Base\Database\Definition\ViewDefinition;
 use Friendica\Test\Util\Database\RecordingDatabase;
 use Friendica\Test\Util\Database\RecordingPdo;
 use PHPUnit\Framework\Attributes\DataProvider;

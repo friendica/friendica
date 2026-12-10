@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Session\Handler;
 
-use Friendica\Core\Session\Handler\AbstractSessionHandler;
-use Friendica\Core\Session\Handler\Database as DatabaseSessionHandler;
-use Friendica\Database\Database;
+use Friendica\Base\Session\Handler\AbstractSessionHandler;
+use Friendica\Base\Session\Handler\Database as DatabaseSessionHandler;
+use Friendica\Base\Database\Database;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;

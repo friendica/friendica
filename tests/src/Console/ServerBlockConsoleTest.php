@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Console;
 
-use Friendica\Console\ServerBlock;
-use Friendica\Moderation\DomainPatternBlocklist;
+use Friendica\Delivery\Console\ServerBlock;
+use Friendica\Feature\Moderation\DomainPatternBlocklist;
 use Friendica\Test\ConsoleTestCase;
 use Friendica\Test\FixtureTestTrait;
 use Mockery;

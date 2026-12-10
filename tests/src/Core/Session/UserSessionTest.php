@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Core\Session;
 
-use Friendica\Core\Session\Model\UserSession;
-use Friendica\Core\Session\Type\ArraySession;
+use Friendica\Domain\User\Session\UserSession;
+use Friendica\Base\Session\Type\ArraySession;
 use Friendica\Test\MockedTestCase;
 
 class UserSessionTest extends MockedTestCase

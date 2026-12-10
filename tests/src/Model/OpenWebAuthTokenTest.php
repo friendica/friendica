@@ -8,11 +8,11 @@
 namespace Friendica\Test\src\Model;
 
 use Dice\Dice;
-use Friendica\Database\Database;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
-use Friendica\Model\OpenWebAuthToken;
+use Friendica\Feature\Auth\OpenWebAuthToken;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use Mockery\MockInterface;
 
 class OpenWebAuthTokenTest extends MockedTestCase

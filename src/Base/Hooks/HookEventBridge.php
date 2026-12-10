@@ -1,0 +1,889 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Base\Hooks;
+
+use Friendica\Base\Event\AccountAuthenticateEvent;
+use Friendica\Base\Event\AccountRegisterEvent;
+use Friendica\Base\Event\AccountRegisterFormEvent;
+use Friendica\Base\Event\AccountRegisterPostEvent;
+use Friendica\Base\Event\AccountRemoveEvent;
+use Friendica\Base\Event\ArrayFilterEvent;
+use Friendica\Base\Event\CacheItemEvent;
+use Friendica\Base\Event\CheckItemNotificationEvent;
+use Friendica\Base\Event\ConversationStartEvent;
+use Friendica\Base\Event\DirectoryItemEvent;
+use Friendica\Base\Event\DisplayItemEvent;
+use Friendica\Base\Event\FetchItemByLinkEvent;
+use Friendica\Base\Event\InsertPostLocalEvent;
+use Friendica\Base\Event\InsertPostLocalStartEvent;
+use Friendica\Base\Event\InsertPostLocalEndEvent;
+use Friendica\Base\Event\InsertPostRemoteEvent;
+use Friendica\Base\Event\InsertPostRemoteEndEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\ItemTaggedEvent;
+use Friendica\Base\Event\PreparePostEndEvent;
+use Friendica\Base\Event\PreparePostEvent;
+use Friendica\Base\Event\PreparePostFilterContentEvent;
+use Friendica\Base\Event\PreparePostStartEvent;
+use Friendica\Base\Event\CollectRoutesEvent;
+use Friendica\Base\Event\LoggedInEvent;
+use Friendica\Base\Event\LoginFormEvent;
+use Friendica\Base\Event\MagicAuthSuccessEvent;
+use Friendica\Base\Event\ZrlInitEvent;
+use Friendica\Base\Event\ConfigLoadedEvent;
+use Friendica\Base\Event\HtmlFilterEvent;
+use Friendica\Base\Event\HomeInitEvent;
+use Friendica\Base\Event\InitEvent;
+use Friendica\Base\Event\LoggingOutEvent;
+use Friendica\Base\Event\NotifierEndEvent;
+use Friendica\Base\Event\ModuleContentEvent;
+use Friendica\Base\Event\ModuleInitEvent;
+use Friendica\Base\Event\ModulePostEvent;
+use Friendica\Base\Event\ModulePostRecipientEvent;
+use Friendica\Base\Event\NamedEvent;
+
+/**
+ * Bridge between the EventDispatcher and the Hook class.
+ *
+ * @internal Provides BC
+ */
+final class HookEventBridge
+{
+	private const MODULE_NAMESPACE = 'Friendica\\Delivery\\Module\\';
+
+	// Old module namespace, its hook names are deprecated since 2026.11.
+	private const LEGACY_MODULE_NAMESPACE = 'Friendica\\Module\\';
+
+	// Module classes that were not below the old module namespace.
+	private const LEGACY_MODULE_CLASSES = [
+		self::MODULE_NAMESPACE . 'BaseModule'   => 'Friendica\\BaseModule',
+		self::MODULE_NAMESPACE . 'LegacyModule' => 'Friendica\\LegacyModule',
+	];
+
+	/** @phpstan-ignore property.unusedType(This allows us to mock the Hook call in tests.) */
+	private static ?\Closure $mockedCallHook = null;
+
+	/**
+	 * This maps the new event names to the legacy Hook names.
+	 */
+	private static array $eventMapper = [
+		InitEvent::NAME                                   => 'init_1',
+		HomeInitEvent::NAME                               => 'home_init',
+		LoggingOutEvent::NAME                             => 'logging_out',
+		ConfigLoadedEvent::NAME                           => 'load_config',
+		CollectRoutesEvent::NAME                          => 'route_collection',
+		AccountAuthenticateEvent::NAME                    => 'authenticate',
+		AccountRegisterEvent::NAME                        => 'register_account',
+		AccountRegisterFormEvent::NAME                    => 'register_form',
+		AccountRegisterPostEvent::NAME                    => 'register_post',
+		AccountRemoveEvent::NAME                          => 'remove_user',
+		ArrayFilterEvent::ACL_LOOKUP_END                  => 'acl_lookup_end',
+		ArrayFilterEvent::ADD_WORKER_TASK                 => 'proc_run',
+		ArrayFilterEvent::ADDON_SETTINGS_POST             => 'addon_settings_post',
+		ArrayFilterEvent::APP_MENU                        => 'app_menu',
+		ArrayFilterEvent::AVATAR_LOOKUP                   => 'avatar_lookup',
+		ArrayFilterEvent::BBCODE_TO_HTML_START            => 'bbcode',
+		ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'bb2diaspora',
+		ArrayFilterEvent::BLOCK_CONTACT                   => 'block',
+		CacheItemEvent::NAME                              => 'put_item_in_cache',
+		CheckItemNotificationEvent::NAME                  => 'check_item_notification',
+		ArrayFilterEvent::CONNECTOR_SETTINGS_POST         => 'connector_settings_post',
+		ArrayFilterEvent::CONTACT_PHOTO_MENU              => 'contact_photo_menu',
+		ConversationStartEvent::NAME                      => 'conversation_start',
+		ArrayFilterEvent::DB_STRUCTURE_DEFINITION         => 'dbstructure_definition',
+		ArrayFilterEvent::DB_VIEW_DEFINITION              => 'dbview_definition',
+		ArrayFilterEvent::DETECT_LANGUAGES                => 'detect_languages',
+		DirectoryItemEvent::NAME                          => 'directory_item',
+		DisplayItemEvent::NAME                            => 'display_item',
+		ArrayFilterEvent::DISPLAY_SETTINGS_POST           => 'display_settings_post',
+		ArrayFilterEvent::EDIT_CONTACT_FORM               => 'contact_edit',
+		ArrayFilterEvent::EDIT_CONTACT_POST               => 'contact_edit_post',
+		ArrayFilterEvent::EMAIL_GET_MESSAGE               => 'email_getmessage',
+		ArrayFilterEvent::EMAIL_GET_MESSAGE_END           => 'email_getmessage_end',
+		ArrayFilterEvent::EMAILER_SEND                    => 'emailer_send',
+		ArrayFilterEvent::EMAILER_SEND_PREPARE            => 'emailer_send_prepare',
+		ArrayFilterEvent::ENOTIFY                         => 'enotify',
+		ArrayFilterEvent::ENOTIFY_MAIL                    => 'enotify_mail',
+		ArrayFilterEvent::ENOTIFY_STORE                   => 'enotify_store',
+		ArrayFilterEvent::EVENT_CREATED                   => 'event_created',
+		ArrayFilterEvent::EVENT_UPDATED                   => 'event_updated',
+		ArrayFilterEvent::FEATURE_ENABLED                 => 'isEnabled',
+		ArrayFilterEvent::FEATURE_GET                     => 'get',
+		FetchItemByLinkEvent::NAME                        => 'item_by_link',
+		ArrayFilterEvent::FOLLOW_CONTACT                  => 'follow',
+		ArrayFilterEvent::GENERATE_MAP                    => 'generate_map',
+		ArrayFilterEvent::GENERATE_NAMED_MAP              => 'generate_named_map',
+		ArrayFilterEvent::GET_SITE_INFO                   => 'getsiteinfo',
+		ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'globaldir_update',
+		ArrayFilterEvent::HTML_TO_BBCODE_END              => 'html2bbcode',
+		InsertPostLocalEvent::NAME                        => 'post_local',
+		InsertPostLocalEndEvent::NAME                     => 'post_local_end',
+		InsertPostRemoteEvent::NAME                       => 'post_remote',
+		InsertPostRemoteEndEvent::NAME                    => 'post_remote_end',
+		InsertPostLocalStartEvent::NAME                   => 'post_local_start',
+		ItemPhotoMenuEvent::NAME                          => 'item_photo_menu',
+		ItemTaggedEvent::NAME                             => 'tagged',
+		ArrayFilterEvent::JOT_NETWORKS                    => 'jot_networks',
+		LoggedInEvent::NAME                               => 'logged_in',
+		LoginFormEvent::NAME                              => 'login_hook',
+		MagicAuthSuccessEvent::NAME                       => 'magic_auth_success',
+		ArrayFilterEvent::MAP_GET_COORDINATES             => 'Map::getCoordinates',
+		ArrayFilterEvent::MODERATION_USERS_TABS           => 'moderation_users_tabs',
+		ArrayFilterEvent::NAV_INFO                        => 'nav_info',
+		ArrayFilterEvent::NETWORK_CONTENT_START           => 'network_content_init',
+		ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'network_tabs',
+		ArrayFilterEvent::NETWORK_TO_NAME                 => 'network_to_name',
+		NotifierEndEvent::NAME                            => 'notifier_end',
+		ArrayFilterEvent::OCR_DETECTION                   => 'ocr-detection',
+		ArrayFilterEvent::OTHER_ENCAPSULATE               => 'other_encapsulate',
+		ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'other_unencapsulate',
+		ArrayFilterEvent::PAGE_INFO                       => 'page_info_data',
+		ArrayFilterEvent::PARSE_LINK                      => 'parse_link',
+		ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT      => 'lockview_content',
+		ArrayFilterEvent::PHOTO_UPLOAD                    => 'photo_post_file',
+		ArrayFilterEvent::PHOTO_UPLOAD_END                => 'photo_post_end',
+		ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'photo_upload_form',
+		ArrayFilterEvent::PHOTO_UPLOAD_START              => 'photo_post_init',
+		PreparePostEvent::NAME                            => 'prepare_body',
+		PreparePostEndEvent::NAME                         => 'prepare_body_final',
+		PreparePostFilterContentEvent::NAME               => 'prepare_body_content_filter',
+		PreparePostStartEvent::NAME                       => 'prepare_body_init',
+		ArrayFilterEvent::PROBE_DETECT                    => 'probe_detect',
+		ArrayFilterEvent::PROFILE_SETTINGS_FORM           => 'profile_edit',
+		ArrayFilterEvent::PROFILE_SETTINGS_POST           => 'profile_post',
+		ArrayFilterEvent::PROFILE_SIDEBAR                 => 'profile_sidebar',
+		ArrayFilterEvent::PROFILE_SIDEBAR_ENTRY           => 'profile_sidebar_enter',
+		ArrayFilterEvent::PROFILE_TABS                    => 'profile_tabs',
+		ArrayFilterEvent::PROTOCOL_SUPPORTS_FOLLOW        => 'support_follow',
+		ArrayFilterEvent::PROTOCOL_SUPPORTS_PROBE         => 'support_probe',
+		ArrayFilterEvent::PROTOCOL_SUPPORTS_REVOKE_FOLLOW => 'support_revoke_follow',
+		ArrayFilterEvent::RENDER_LOCATION                 => 'render_location',
+		ArrayFilterEvent::REVOKE_FOLLOW_CONTACT           => 'revoke_follow',
+		ArrayFilterEvent::SMILEY_LIST                     => 'smilie',
+		ArrayFilterEvent::STORAGE_CONFIG                  => 'storage_config',
+		ArrayFilterEvent::STORAGE_INSTANCE                => 'storage_instance',
+		ArrayFilterEvent::TEMPLATE_VARS                   => 'template_vars',
+		ArrayFilterEvent::UNBLOCK_CONTACT                 => 'unblock',
+		ArrayFilterEvent::UNFOLLOW_CONTACT                => 'unfollow',
+		ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'uexport_options',
+		ZrlInitEvent::NAME                                => 'zrl_init',
+		HtmlFilterEvent::HEAD                             => 'head',
+		HtmlFilterEvent::FOOTER                           => 'footer',
+		HtmlFilterEvent::PAGE_HEADER                      => 'page_header',
+		HtmlFilterEvent::PAGE_CONTENT_TOP                 => 'page_content_top',
+		HtmlFilterEvent::PAGE_END                         => 'page_end',
+		HtmlFilterEvent::MOD_HOME_CONTENT                 => 'home_content',
+		HtmlFilterEvent::MOD_ABOUT_CONTENT                => 'about_hook',
+		HtmlFilterEvent::MOD_PROFILE_CONTENT              => 'profile_advanced',
+		HtmlFilterEvent::JOT_TOOL                         => 'jot_tool',
+		HtmlFilterEvent::CONTACT_BLOCK_END                => 'contact_block_end',
+	];
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function getStaticSubscribedEvents(): array
+	{
+		return [
+			InitEvent::NAME                                   => 'onNamedEvent',
+			HomeInitEvent::NAME                               => 'onNamedEvent',
+			LoggingOutEvent::NAME                             => 'onNamedEvent',
+			ConfigLoadedEvent::NAME                           => 'onConfigLoadedEvent',
+			CollectRoutesEvent::NAME                          => 'onCollectRoutesEvent',
+			AccountAuthenticateEvent::NAME                    => 'onAccountAuthenticateEvent',
+			AccountRegisterEvent::NAME                        => 'onAccountRegisterEvent',
+			AccountRegisterFormEvent::NAME                    => 'onAccountRegisterFormEvent',
+			AccountRegisterPostEvent::NAME                    => 'onAccountRegisterPostEvent',
+			AccountRemoveEvent::NAME                          => 'onAccountRemoveEvent',
+			ArrayFilterEvent::ACL_LOOKUP_END                  => 'onArrayFilterEvent',
+			ArrayFilterEvent::ADD_WORKER_TASK                 => 'onArrayFilterEvent',
+			ArrayFilterEvent::ADDON_SETTINGS_POST             => 'onArrayFilterEvent',
+			ArrayFilterEvent::APP_MENU                        => 'onArrayFilterEvent',
+			ArrayFilterEvent::AVATAR_LOOKUP                   => 'onArrayFilterEvent',
+			ArrayFilterEvent::BBCODE_TO_HTML_START            => 'onBbcodeToHtmlEvent',
+			ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'onBbcodeToMarkdownEvent',
+			ArrayFilterEvent::BLOCK_CONTACT                   => 'onArrayFilterEvent',
+			CacheItemEvent::NAME                              => 'onCacheItemEvent',
+			CheckItemNotificationEvent::NAME                  => 'onCheckItemNotificationEvent',
+			ArrayFilterEvent::CONNECTOR_SETTINGS_POST         => 'onArrayFilterEvent',
+			ArrayFilterEvent::CONTACT_PHOTO_MENU              => 'onArrayFilterEvent',
+			ConversationStartEvent::NAME                      => 'onConversationStartEvent',
+			ArrayFilterEvent::DB_STRUCTURE_DEFINITION         => 'onArrayFilterEvent',
+			ArrayFilterEvent::DB_VIEW_DEFINITION              => 'onArrayFilterEvent',
+			ArrayFilterEvent::DETECT_LANGUAGES                => 'onArrayFilterEvent',
+			DirectoryItemEvent::NAME                          => 'onDirectoryItemEvent',
+			DisplayItemEvent::NAME                            => 'onDisplayItemEvent',
+			ArrayFilterEvent::DISPLAY_SETTINGS_POST           => 'onArrayFilterEvent',
+			ArrayFilterEvent::EDIT_CONTACT_FORM               => 'onArrayFilterEvent',
+			ArrayFilterEvent::EDIT_CONTACT_POST               => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAIL_GET_MESSAGE               => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAIL_GET_MESSAGE_END           => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAILER_SEND                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAILER_SEND_PREPARE            => 'onEmailerSendPrepareEvent',
+			ArrayFilterEvent::ENOTIFY                         => 'onArrayFilterEvent',
+			ArrayFilterEvent::ENOTIFY_MAIL                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::ENOTIFY_STORE                   => 'onArrayFilterEvent',
+			ArrayFilterEvent::EVENT_CREATED                   => 'onEventCreatedEvent',
+			ArrayFilterEvent::EVENT_UPDATED                   => 'onEventUpdatedEvent',
+			ArrayFilterEvent::FEATURE_ENABLED                 => 'onArrayFilterEvent',
+			ArrayFilterEvent::FEATURE_GET                     => 'onArrayFilterEvent',
+			FetchItemByLinkEvent::NAME                        => 'onFetchItemByLinkEvent',
+			ArrayFilterEvent::FOLLOW_CONTACT                  => 'onArrayFilterEvent',
+			ArrayFilterEvent::GENERATE_MAP                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::GENERATE_NAMED_MAP              => 'onArrayFilterEvent',
+			ArrayFilterEvent::GET_SITE_INFO                   => 'onArrayFilterEvent',
+			ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'onArrayFilterEvent',
+			ArrayFilterEvent::HTML_TO_BBCODE_END              => 'onHtmlToBbcodeEvent',
+			InsertPostLocalEvent::NAME                        => 'onInsertPostLocalEvent',
+			InsertPostLocalEndEvent::NAME                     => 'onInsertPostLocalEndEvent',
+			InsertPostRemoteEvent::NAME                       => 'onInsertPostRemoteEvent',
+			InsertPostRemoteEndEvent::NAME                    => 'onInsertPostRemoteEndEvent',
+			InsertPostLocalStartEvent::NAME                   => 'onInsertPostLocalStartEvent',
+			ItemPhotoMenuEvent::NAME                          => 'onItemPhotoMenuEvent',
+			ItemTaggedEvent::NAME                             => 'onItemTaggedEvent',
+			ArrayFilterEvent::JOT_NETWORKS                    => 'onArrayFilterEvent',
+			LoggedInEvent::NAME                               => 'onLoggedInEvent',
+			LoginFormEvent::NAME                              => 'onLoginFormEvent',
+			MagicAuthSuccessEvent::NAME                       => 'onMagicAuthSuccessEvent',
+			ArrayFilterEvent::MAP_GET_COORDINATES             => 'onArrayFilterEvent',
+			ArrayFilterEvent::MODERATION_USERS_TABS           => 'onArrayFilterEvent',
+			ArrayFilterEvent::NAV_INFO                        => 'onArrayFilterEvent',
+			ArrayFilterEvent::NETWORK_CONTENT_START           => 'onArrayFilterEvent',
+			ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'onArrayFilterEvent',
+			ArrayFilterEvent::NETWORK_TO_NAME                 => 'onArrayFilterEvent',
+			NotifierEndEvent::NAME                            => 'onNotifierEndEvent',
+			ArrayFilterEvent::OCR_DETECTION                   => 'onArrayFilterEvent',
+			ArrayFilterEvent::OTHER_ENCAPSULATE               => 'onArrayFilterEvent',
+			ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'onArrayFilterEvent',
+			ArrayFilterEvent::PAGE_INFO                       => 'onArrayFilterEvent',
+			ArrayFilterEvent::PARSE_LINK                      => 'onArrayFilterEvent',
+			ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT      => 'onPermissionTooltipContentEvent',
+			ArrayFilterEvent::PHOTO_UPLOAD                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::PHOTO_UPLOAD_END                => 'onPhotoUploadEndEvent',
+			ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'onArrayFilterEvent',
+			ArrayFilterEvent::PHOTO_UPLOAD_START              => 'onPhotoUploadStartEvent',
+			PreparePostEvent::NAME                            => 'onPreparePostEvent',
+			PreparePostEndEvent::NAME                         => 'onPreparePostEndEvent',
+			PreparePostFilterContentEvent::NAME               => 'onPreparePostFilterContentEvent',
+			PreparePostStartEvent::NAME                       => 'onPreparePostStartEvent',
+			ArrayFilterEvent::PROBE_DETECT                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROFILE_SETTINGS_FORM           => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROFILE_SETTINGS_POST           => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROFILE_SIDEBAR                 => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROFILE_SIDEBAR_ENTRY           => 'onProfileSidebarEntryEvent',
+			ArrayFilterEvent::PROFILE_TABS                    => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROTOCOL_SUPPORTS_FOLLOW        => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROTOCOL_SUPPORTS_PROBE         => 'onArrayFilterEvent',
+			ArrayFilterEvent::PROTOCOL_SUPPORTS_REVOKE_FOLLOW => 'onArrayFilterEvent',
+			ArrayFilterEvent::RENDER_LOCATION                 => 'onArrayFilterEvent',
+			ArrayFilterEvent::REVOKE_FOLLOW_CONTACT           => 'onArrayFilterEvent',
+			ArrayFilterEvent::SMILEY_LIST                     => 'onArrayFilterEvent',
+			ArrayFilterEvent::STORAGE_CONFIG                  => 'onArrayFilterEvent',
+			ArrayFilterEvent::STORAGE_INSTANCE                => 'onArrayFilterEvent',
+			ArrayFilterEvent::TEMPLATE_VARS                   => 'onArrayFilterEvent',
+			ArrayFilterEvent::UNBLOCK_CONTACT                 => 'onArrayFilterEvent',
+			ArrayFilterEvent::UNFOLLOW_CONTACT                => 'onArrayFilterEvent',
+			ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'onArrayFilterEvent',
+			ZrlInitEvent::NAME                                => 'onZrlInitEvent',
+			HtmlFilterEvent::CONTACT_BLOCK_END                => 'onHtmlFilterEvent',
+			HtmlFilterEvent::FOOTER                           => 'onHtmlFilterEvent',
+			HtmlFilterEvent::HEAD                             => 'onHtmlFilterEvent',
+			HtmlFilterEvent::JOT_TOOL                         => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_ABOUT_CONTENT                => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_HOME_CONTENT                 => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_PROFILE_CONTENT              => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_CONTENT_TOP                 => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_END                         => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_HEADER                      => 'onHtmlFilterEvent',
+			ModuleContentEvent::NAME                          => 'onModuleContentEvent',
+			ModuleInitEvent::NAME                             => 'onModuleInitEvent',
+			ModulePostEvent::NAME                             => 'onModulePostEvent',
+			ModulePostRecipientEvent::NAME                    => 'onModulePostRecipientEvent',
+		];
+	}
+
+	public static function onNamedEvent(NamedEvent $event): void
+	{
+		static::callHook($event->getName(), '');
+	}
+
+	/**
+	 * Map the DisplayItemEvent to `display_item` hook
+	 */
+	public static function onDisplayItemEvent(DisplayItemEvent $event): void
+	{
+		$hook_data = [
+			'item'   => $event->getItemArray(),
+			'output' => $event->getTemplateDataArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setTemplateDataArray(static::arrayOrKeep($hook_data['output'] ?? null, $event->getTemplateDataArray()));
+	}
+
+	/**
+	 * Map the CacheItemEvent to `put_item_in_cache` hook
+	 */
+	public static function onCacheItemEvent(CacheItemEvent $event): void
+	{
+		$hook_data = [
+			'item'          => $event->getItemArray(),
+			'rendered-html' => $event->getRenderedHtml(),
+			'rendered-hash' => $event->getRenderedHash(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setRenderedHtml(static::stringOrKeep($hook_data['rendered-html'] ?? null, $event->getRenderedHtml()));
+		$event->setRenderedHash(static::stringOrKeep($hook_data['rendered-hash'] ?? null, $event->getRenderedHash()));
+	}
+
+	/**
+	 * Map the CheckItemNotificationEvent to `check_item_notification` hook
+	 */
+	public static function onCheckItemNotificationEvent(CheckItemNotificationEvent $event): void
+	{
+		$hook_data = [
+			'uid'      => $event->getUserId(),
+			'profiles' => $event->getProfilesArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setProfilesArray(static::arrayOrKeep($hook_data['profiles'] ?? null, $event->getProfilesArray()));
+	}
+
+	/**
+	 * Map the ConversationStartEvent to `conversation_start` hook
+	 */
+	public static function onConversationStartEvent(ConversationStartEvent $event): void
+	{
+		$hook_data = [
+			'items'   => $event->getItemsArray(),
+			'mode'    => $event->getMode(),
+			'update'  => $event->isUpdate(),
+			'preview' => $event->isPreview(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setItemsArray(static::arrayOrKeep($hook_data['items'] ?? null, $event->getItemsArray()));
+	}
+
+	/**
+	 * Map the FetchItemByLinkEvent to `item_by_link` hook
+	 */
+	public static function onFetchItemByLinkEvent(FetchItemByLinkEvent $event): void
+	{
+		$hook_data = [
+			'uri'     => $event->getUri(),
+			'uid'     => $event->getUserId(),
+			'item_id' => $event->getItemId(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setItemId(isset($hook_data['item_id']) ? (int) $hook_data['item_id'] : null);
+	}
+
+	/**
+	 * Map the ItemTaggedEvent to `tagged` hook
+	 */
+	public static function onItemTaggedEvent(ItemTaggedEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'user' => $event->getUserArray(),
+		];
+
+		static::callHook($event->getName(), $hook_data);
+	}
+
+	/**
+	 * Map the ItemPhotoMenuEvent to `item_photo_menu` hook
+	 */
+	public static function onItemPhotoMenuEvent(ItemPhotoMenuEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'menu' => $event->getMenuArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setMenuArray(static::arrayOrKeep($hook_data['menu'] ?? null, $event->getMenuArray()));
+	}
+
+	/**
+	 * Map the DirectoryItemEvent to `directory_item` hook
+	 */
+	public static function onDirectoryItemEvent(DirectoryItemEvent $event): void
+	{
+		$hook_data = [
+			'contact' => $event->getContactArray(),
+			'entry'   => $event->getEntryArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setEntryArray(static::arrayOrKeep($hook_data['entry'] ?? null, $event->getEntryArray()));
+	}
+
+	/**
+	 * Map the NotifierEndEvent to `notifier_end` hook
+	 *
+	 * The item array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onNotifierEndEvent(NotifierEndEvent $event): void
+	{
+		static::callHook($event->getName(), $event->getItemArray());
+	}
+
+	public static function onConfigLoadedEvent(ConfigLoadedEvent $event): void
+	{
+		static::callHook($event->getName(), $event->getConfig());
+	}
+
+	public static function onCollectRoutesEvent(CollectRoutesEvent $event): void
+	{
+		$event->setRouteCollector(
+			static::callHook($event->getName(), $event->getRouteCollector()),
+		);
+	}
+
+	/**
+	 * Map the PERMISSION_TOOLTIP_CONTENT event to `lockview_content` hook
+	 */
+	public static function onPermissionTooltipContentEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$model = $data['model'] ?? [];
+
+		$data['model'] = static::callHook($event->getName(), (array) $model);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the InsertPostLocalEvent to `post_local` hook
+	 */
+	public static function onInsertPostLocalEvent(InsertPostLocalEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the InsertPostLocalStartEvent to `post_local_start` hook
+	 *
+	 * The request array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onInsertPostLocalStartEvent(InsertPostLocalStartEvent $event): void
+	{
+		$event->setRequestArray(
+			static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()),
+		);
+	}
+
+	/**
+	 * Map the InsertPostLocalEndEvent to `post_local_end` hook
+	 */
+	public static function onInsertPostLocalEndEvent(InsertPostLocalEndEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the InsertPostRemoteEvent to `post_remote` hook
+	 */
+	public static function onInsertPostRemoteEvent(InsertPostRemoteEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the InsertPostRemoteEndEvent to `post_remote_end` hook
+	 */
+	public static function onInsertPostRemoteEndEvent(InsertPostRemoteEndEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the PreparePostStartEvent to `prepare_body_init` hook
+	 */
+	public static function onPreparePostStartEvent(PreparePostStartEvent $event): void
+	{
+		$event->setItemArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getItemArray()), $event->getItemArray()));
+	}
+
+	/**
+	 * Map the PreparePostFilterContentEvent to `prepare_body_content_filter` hook
+	 */
+	public static function onPreparePostFilterContentEvent(PreparePostFilterContentEvent $event): void
+	{
+		$hook_data = [
+			'item'           => $event->getItemArray(),
+			'uid'            => $event->getUserId(),
+			'filter_reasons' => $event->getFilterReasons(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setFilterReasons(static::arrayOrKeep($hook_data['filter_reasons'] ?? null, $event->getFilterReasons()));
+	}
+
+	/**
+	 * Map the PreparePostEvent to `prepare_body` hook
+	 */
+	public static function onPreparePostEvent(PreparePostEvent $event): void
+	{
+		$hook_data = [
+			'item'           => $event->getItemArray(),
+			'html'           => $event->getHtml(),
+			'preview'        => $event->isPreview(),
+			'filter_reasons' => $event->getFilterReasons(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+	}
+
+	/**
+	 * Map the PreparePostEndEvent to `prepare_body_final` hook
+	 */
+	public static function onPreparePostEndEvent(PreparePostEndEvent $event): void
+	{
+		$hook_data = [
+			'item' => $event->getItemArray(),
+			'html' => $event->getHtml(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+	}
+
+	/**
+	 * Map the PHOTO_UPLOAD_START event to `photo_post_init` hook
+	 */
+	public static function onPhotoUploadStartEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$request = $data['request'] ?? [];
+
+		$data['request'] = static::callHook($event->getName(), (array) $request);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the PHOTO_UPLOAD_END event to `photo_post_end` hook
+	 */
+	public static function onPhotoUploadEndEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$id = $data['id'] ?? 0;
+
+		// one-way-event: we don't care about the returned value
+		static::callHook($event->getName(), (int) $id);
+	}
+
+	/**
+	 * Map the PROFILE_SIDEBAR_ENTRY event to `profile_sidebar_enter` hook
+	 */
+	public static function onProfileSidebarEntryEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$profile = $data['profile'] ?? [];
+
+		$data['profile'] = static::callHook($event->getName(), (array) $profile);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the BBCODE_TO_HTML_START event to `bbcode` hook
+	 */
+	public static function onBbcodeToHtmlEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$bbcode2html = $data['bbcode2html'] ?? '';
+
+		$data['bbcode2html'] = static::callHook($event->getName(), (string) $bbcode2html);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the HTML_TO_BBCODE_END event to `html2bbcode` hook
+	 */
+	public static function onHtmlToBbcodeEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$html2bbcode = $data['html2bbcode'] ?? '';
+
+		$data['html2bbcode'] = static::callHook($event->getName(), (string) $html2bbcode);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the BBCODE_TO_MARKDOWN_END event to `bb2diaspora` hook
+	 */
+	public static function onBbcodeToMarkdownEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$bbcode2markdown = $data['bbcode2markdown'] ?? '';
+
+		$data['bbcode2markdown'] = static::callHook($event->getName(), (string) $bbcode2markdown);
+
+		$event->setArray($data);
+	}
+
+	/**
+	 * Map the ACCOUNT_AUTHENTICATE event to `authenticate` hook
+	 */
+	public static function onAccountAuthenticateEvent(AccountAuthenticateEvent $event): void
+	{
+		$addon_auth = [
+			'username'      => $event->getUsername(),
+			'password'      => $event->getPassword(),
+			'authenticated' => $event->isAuthenticated() ? 1 : 0,
+			'user_record'   => $event->getUserRecordArray(),
+		];
+
+		$addon_auth = static::callHook($event->getName(), $addon_auth);
+
+		$event->setAuthenticated(!empty($addon_auth['authenticated']));
+		$event->setUserRecordArray(is_array($addon_auth['user_record'] ?? null) ? $addon_auth['user_record'] : null);
+	}
+
+	/**
+	 * Map the ACCOUNT_REGISTER_FORM event to `register_form` hook
+	 */
+	public static function onAccountRegisterFormEvent(AccountRegisterFormEvent $event): void
+	{
+		$template = $event->getMarkupTemplate();
+
+		$template = static::callHook($event->getName(), $template);
+
+		$event->setMarkupTemplate((string) $template);
+	}
+
+	/**
+	 * Map the ACCOUNT_REGISTER_POST event to `register_post` hook
+	 */
+	public static function onAccountRegisterPostEvent(AccountRegisterPostEvent $event): void
+	{
+		$data = ['post' => $event->getPostArray()];
+		$data = static::callHook($event->getName(), $data);
+		$event->setPostArray(is_array($data['post'] ?? null) ? $data['post'] : $event->getPostArray());
+	}
+
+	/**
+	 * Map the ACCOUNT_REGISTER event to `register_account` hook
+	 */
+	public static function onAccountRegisterEvent(AccountRegisterEvent $event): void
+	{
+		$event->setUserId((int) static::callHook($event->getName(), $event->getUserId()));
+	}
+
+	/**
+	 * Map the ACCOUNT_REMOVE event to `remove_account` hook
+	 */
+	public static function onAccountRemoveEvent(AccountRemoveEvent $event): void
+	{
+		$event->setUserArray((array) static::callHook($event->getName(), $event->getUserArray()));
+	}
+
+	/**
+	 * Map the LOGGED_IN event to `logged_in` hook
+	 */
+	public static function onLoggedInEvent(LoggedInEvent $event): void
+	{
+		static::callHook($event->getName(), $event->getRecordArray());
+	}
+
+	/**
+	 * Map the MAGIC_AUTH_SUCCESS event to `magic_auth_success` hook
+	 */
+	public static function onMagicAuthSuccessEvent(MagicAuthSuccessEvent $event): void
+	{
+		$data = [
+			'visitor' => $event->getVisitorArray(),
+			'url'     => $event->getUrl(),
+		];
+		$data = static::callHook($event->getName(), $data);
+		if (is_array($data['visitor'] ?? null)) {
+			$event->setVisitorArray($data['visitor']);
+		}
+	}
+
+	/**
+	 * Map the ZRL_INIT event to `zrl_init` hook
+	 */
+	public static function onZrlInitEvent(ZrlInitEvent $event): void
+	{
+		static::callHook($event->getName(), [
+			'zrl' => $event->getZrlUrl(),
+			'url' => $event->getUrl(),
+		]);
+	}
+
+	/**
+	 * Map the EVENT_CREATED event to `event_created` hook
+	 */
+	public static function onEventCreatedEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$id = $data['event']['id'] ?? 0;
+
+		// one-way-event: we don't care about the returned value
+		static::callHook($event->getName(), (int) $id);
+	}
+
+	/**
+	 * Map the EVENT_UPDATED event to `event_updated` hook
+	 */
+	public static function onEventUpdatedEvent(ArrayFilterEvent $event): void
+	{
+		$data = $event->getArray();
+
+		$id = $data['event']['id'] ?? 0;
+
+		// one-way-event: we don't care about the  returned value
+		static::callHook($event->getName(), (int) $id);
+	}
+
+	/**
+	 * Map the LOGIN_FORM event to `login_hook` hook
+	 *
+	 * login_hook receives a string by reference, so we wrap/unwrap it in an array.
+	 */
+	public static function onLoginFormEvent(LoginFormEvent $event): void
+	{
+		$event->setHtml((string) static::callHook($event->getName(), $event->getHtml()));
+	}
+
+	/**
+	 * Map the EMAILER_SEND_PREPARE event to `emailer_send_prepare` hook
+	 *
+	 * emailer_send_prepare receives an IEmail object by reference, so we wrap/unwrap it.
+	 */
+	public static function onEmailerSendPrepareEvent(ArrayFilterEvent $event): void
+	{
+		$data          = $event->getArray();
+		$data['email'] = static::callHook($event->getName(), $data['email'] ?? null);
+		$event->setArray($data);
+	}
+
+	public static function onArrayFilterEvent(ArrayFilterEvent $event): void
+	{
+		$event->setArray(
+			static::callHook($event->getName(), $event->getArray()),
+		);
+	}
+
+	public static function onHtmlFilterEvent(HtmlFilterEvent $event): void
+	{
+		$event->setHtml(
+			static::callHook($event->getName(), $event->getHtml()),
+		);
+	}
+
+	public static function onModuleInitEvent(ModuleInitEvent $event): void
+	{
+		static::callHook($event->getModuleName() . '_mod_init', '');
+	}
+
+	public static function onModulePostEvent(ModulePostEvent $event): void
+	{
+		$event->setPost(
+			static::callHook($event->getModuleName() . '_mod_post', $event->getPost()),
+		);
+	}
+
+	public static function onModuleContentEvent(ModuleContentEvent $event): void
+	{
+		$arr = ['content' => $event->getContent()];
+		$arr = static::callHook($event->getModuleClass() . '_mod_content', $arr);
+
+		// Hook name of the class before the tier namespaces, remove it with static/legacy-class-aliases.php.
+		$class    = $event->getModuleClass();
+		$oldClass = self::LEGACY_MODULE_CLASSES[$class] ?? null;
+		if ($oldClass === null && str_starts_with($class, self::MODULE_NAMESPACE)) {
+			$oldClass = self::LEGACY_MODULE_NAMESPACE . substr($class, strlen(self::MODULE_NAMESPACE));
+		}
+		if ($oldClass !== null) {
+			$arr = static::callHook($oldClass . '_mod_content', $arr);
+		}
+
+		$event->setContent($arr['content']);
+	}
+
+	public static function onModulePostRecipientEvent(ModulePostRecipientEvent $event): void
+	{
+		$event->setHtml(
+			static::callHook($event->getModuleName() . '_post_recipient', $event->getHtml()),
+		);
+	}
+
+	/**
+	 * Returns the value from a hook result if it is an array, otherwise the current value.
+	 *
+	 * Addons can return anything via the legacy hooks, but the events are typed.
+	 *
+	 * @param mixed $value
+	 */
+	private static function arrayOrKeep($value, array $current): array
+	{
+		return is_array($value) ? $value : $current;
+	}
+
+	/**
+	 * Returns the value from a hook result if it is a string, otherwise the current value.
+	 *
+	 * @param mixed $value
+	 */
+	private static function stringOrKeep($value, string $current): string
+	{
+		return is_string($value) ? $value : $current;
+	}
+
+	/**
+	 * @param int|string|array|object $data
+	 *
+	 * @return int|string|array|object
+	 */
+	private static function callHook(string $name, $data)
+	{
+		// If possible, map the event name to the legacy Hook name
+		$name = static::$eventMapper[$name] ?? $name;
+
+		// Little hack to allow mocking the Hook call in tests.
+		if (static::$mockedCallHook instanceof \Closure) {
+			return (static::$mockedCallHook)->__invoke($name, $data);
+		}
+
+		Hook::callAll($name, $data);
+
+		return $data;
+	}
+}

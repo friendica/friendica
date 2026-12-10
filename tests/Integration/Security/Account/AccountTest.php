@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Security\Account;
 
 use Friendica\DI;
-use Friendica\Security\Account\Factory\Account as AccountFactory;
-use Friendica\Security\Account\Repository\Account;
+use Friendica\Feature\Auth\Account\Factory\Account as AccountFactory;
+use Friendica\Feature\Auth\Account\Repository\Account;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;

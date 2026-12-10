@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Core\Lock;
 
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\DatabaseLock;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\DatabaseLock;
 use Friendica\Test\LockTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 

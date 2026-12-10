@@ -44,7 +44,7 @@ The code will be something like:
 // mod/network.php
 <?php
 
-use Friendica\AppHelper;
+use Friendica\Base\App\AppHelper;
 
 function network_content(AppHelper $appHelper) {
 	$itemsmanager = new \Friendica\ItemsManager();
@@ -103,7 +103,7 @@ class Dfrn {
 
 mail_post($a){
 	...
-	Friendica\Protocol\DFRN::mail($item, $owner);
+	Friendica\Delivery\Protocol\DFRN::mail($item, $owner);
 	...
 }
 ```
@@ -116,7 +116,7 @@ If your code is in same namespace as the class you need, you don't need to prepe
 
 namespace Friendica;
 
-use Friendica\Protocol\DFRN;
+use Friendica\Delivery\Protocol\DFRN;
 
 // this is the same content of current include/delivery.php,
 // but has been declared to be in "Friendica" namespace
@@ -173,7 +173,7 @@ You can go deeper if you want to, like:
 ```
 // src/Network/Dfrn.php
 <?php
-namespace Friendica\Network;
+namespace Friendica\Base\Network;
 
 class Dfrn {
 }

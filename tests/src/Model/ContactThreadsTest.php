@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Contact\User;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Contact\UserContact as User;
 use Friendica\Test\FixtureTestCase;
 
 class ContactThreadsTest extends FixtureTestCase

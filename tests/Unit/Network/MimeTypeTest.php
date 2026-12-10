@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\Network;
 
-use Friendica\Network\Entity;
-use Friendica\Network\Factory;
+use Friendica\Base\Network\Entity;
+use Friendica\Base\Network\Factory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

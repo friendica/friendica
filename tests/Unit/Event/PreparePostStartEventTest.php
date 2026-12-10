@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\NamedEvent;
-use Friendica\Event\PreparePostStartEvent;
+use Friendica\Base\Event\NamedEvent;
+use Friendica\Base\Event\PreparePostStartEvent;
 use PHPUnit\Framework\TestCase;
 
 class PreparePostStartEventTest extends TestCase

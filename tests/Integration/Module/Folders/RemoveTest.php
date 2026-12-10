@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Folders;
 
-use Friendica\App\Router;
-use Friendica\BaseModule;
-use Friendica\Content\Post\Repository\PostCategory;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Feature\Tag\Repository\PostCategory;
 use Friendica\DI;
-use Friendica\Model\Post\Category;
-use Friendica\Model\Tag;
-use Friendica\Module\Folders\Remove;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Feature\Tag\Category;
+use Friendica\Domain\Post\Tag;
+use Friendica\Delivery\Module\Folders\Remove;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

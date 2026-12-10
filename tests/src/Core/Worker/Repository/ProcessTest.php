@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Core\Worker\Repository;
 
-use Friendica\Core\Worker\Factory;
-use Friendica\Core\Worker\Repository;
+use Friendica\Base\Queue\Factory;
+use Friendica\Base\Queue\Repository;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 use Psr\Log\NullLogger;

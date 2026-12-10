@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use Friendica\Content\Smilies;
+use Friendica\Delivery\Content\Smilies;
 
 function add_test_unicode_smilies(array &$b): void
 {

@@ -7,8 +7,8 @@
 
 namespace Friendica\Test;
 
-use Friendica\Database\Database;
-use Friendica\Model\Verb;
+use Friendica\Base\Database\Database;
+use Friendica\Domain\Post\Verb;
 use Friendica\Test\Util\Database\StaticDatabase;
 
 /**

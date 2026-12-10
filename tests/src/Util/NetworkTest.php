@@ -8,9 +8,9 @@
 namespace Friendica\Test\src\Util;
 
 use Dice\Dice;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\DI;
-use Friendica\Util\Network;
+use Friendica\Base\Util\Network;
 use PHPUnit\Framework\TestCase;
 
 /**

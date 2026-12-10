@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Util;
 
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 
 class DateTimeFormatTest extends MockedTestCase
 {

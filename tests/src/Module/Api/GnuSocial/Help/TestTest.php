@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Module\Api\GnuSocial\Help;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\GNUSocial\Help\Test;
+use Friendica\Delivery\Module\Api\GNUSocial\Help\Test;
 use Friendica\Test\ApiTestCase;
 
 class TestTest extends ApiTestCase

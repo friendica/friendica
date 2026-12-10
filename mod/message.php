@@ -8,20 +8,20 @@
  *
  */
 
-use Friendica\BaseModule;
-use Friendica\Content\Nav;
-use Friendica\Content\Pager;
-use Friendica\Content\Text\BBCode;
-use Friendica\Core\ACL;
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Delivery\Content\Nav;
+use Friendica\Delivery\Content\Pager;
+use Friendica\Delivery\Content\Text\BBCode;
+use Friendica\Domain\PermissionSet\ACL;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Mail;
-use Friendica\Module\Security\Login;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Strings;
-use Friendica\Util\Temporal;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Feature\Mail\Mail;
+use Friendica\Delivery\Module\Security\Login;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Strings;
+use Friendica\Base\Util\Temporal;
 
 function message_init(): void
 {

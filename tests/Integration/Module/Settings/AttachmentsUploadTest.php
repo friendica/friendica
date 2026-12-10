@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Settings;
 
-use Friendica\App\Router;
-use Friendica\BaseModule;
-use Friendica\Core\Storage\Type\Database;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\Storage\Type\Database;
 use Friendica\DI;
-use Friendica\Model\Attach;
-use Friendica\Module\Response;
-use Friendica\Module\Settings\Attachments;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Domain\Media\Attach;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Module\Settings\Attachments;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;

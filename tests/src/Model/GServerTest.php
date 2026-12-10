@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Model;
 
-use Friendica\Model\GServer;
+use Friendica\Domain\Server\GServer;
 use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\UriInterface;
 

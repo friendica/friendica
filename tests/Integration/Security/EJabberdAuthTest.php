@@ -8,12 +8,12 @@
 namespace Friendica\Test\Integration\Security;
 
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Network\HTTPClient\Client\HttpClientRequest;
-use Friendica\Security\EJabberdAuth;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientOptions;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientRequest;
+use Friendica\Feature\Auth\EJabberdAuth;
 use Friendica\Test\FixtureTestCase;
 use Mockery;
 use Mockery\MockInterface;
@@ -24,7 +24,7 @@ use Psr\Log\NullLogger;
  *
  * Tests the auth business logic (user existence, password verification, remote fallback)
  * against the real fixture database, independently of the binary wire-protocol layer
- * ({@see \Friendica\Console\EJabberdAuthDaemon}). Only the outgoing HTTP client is mocked,
+ * ({@see \Friendica\Delivery\Console\EJabberdAuthDaemon}). Only the outgoing HTTP client is mocked,
  * so the remote /noscrape and verify_credentials fallbacks can be exercised without network.
  *
  * Extends FixtureTestCase so the database transaction is rolled back and Mockery

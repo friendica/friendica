@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Model;
 
 use Friendica\DI;
-use Friendica\Model\Event;
+use Friendica\Domain\Post\Event;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 

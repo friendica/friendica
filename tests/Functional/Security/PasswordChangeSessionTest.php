@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Security;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\User;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Domain\User\User;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 
 final class PasswordChangeSessionTest extends FixtureTestCase

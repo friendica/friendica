@@ -219,7 +219,7 @@ This will be done in 3 steps to give addon maintainers a chance to adjust their 
 **1. Label deprecation**
 
 If we as the Friendica maintainers decide to remove some functions, classes, interface, etc. we start this by adding a `@deprecated` PHPDoc note on the code.
-For instance the class `Friendica\Module\Example` should be removed, so we add the following note with a possible replacement:
+For instance the class `Friendica\Delivery\Module\Example` should be removed, so we add the following note with a possible replacement:
 
 ```php
 /**
@@ -245,7 +245,7 @@ Hard deprecated code COULD remain longer than 5 months, depending on when a rele
 Addon developer SHOULD NOT consider that they have more than 5 months to adjust their code.
 
 Hard deprecation code means that the code triggers a muted `E_USER_DEPRECATION` error if it is called.
-For instance with the deprecated class `Friendica\Module\Example` the call of every method should trigger an error:
+For instance with the deprecated class `Friendica\Delivery\Module\Example` the call of every method should trigger an error:
 
 ```php
 /**

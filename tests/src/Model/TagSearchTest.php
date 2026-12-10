@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
-use Friendica\Model\Tag;
+use Friendica\Domain\Post\Tag;
 use Friendica\Test\FixtureTestCase;
 
 class TagSearchTest extends FixtureTestCase

@@ -9,12 +9,12 @@ namespace Friendica\Test\src\Core\Lock;
 
 use Dice\Dice;
 use Friendica\App;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Config\Model\ReadOnlyFileConfig;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\SemaphoreLock;
-use Friendica\Core\System;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Model\ReadOnlyFileConfig;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\SemaphoreLock;
+use Friendica\Base\System\System;
 use Friendica\DI;
 use Friendica\Test\LockTestCase;
 use Mockery;

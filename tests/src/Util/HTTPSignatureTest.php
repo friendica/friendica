@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Util;
 
-use Friendica\Util\HTTPSignature;
+use Friendica\Base\Util\HTTPSignature;
 use PHPUnit\Framework\TestCase;
 
 /**

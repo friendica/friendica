@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Content\Conversation;
 
-use Friendica\Content\Conversation\LanguageCondition;
+use Friendica\Delivery\Content\Conversation\LanguageCondition;
 use PHPUnit\Framework\TestCase;
 
 class LanguageConditionTest extends TestCase

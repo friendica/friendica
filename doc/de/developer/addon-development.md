@@ -23,7 +23,7 @@ Addons sollten einen Kommentarblock mit den folgenden vier Parametern enthalten:
 
 Registriere deine Addon-Hooks während der Installation.
 
-    \Friendica\Core\Hook::register($hookname, $file, $function);
+    \Friendica\Base\Hooks\Hook::register($hookname, $file, $function);
 
 `$hookname` ist ein String und entspricht einem bekannten Friendica-Hook.
 
@@ -313,11 +313,11 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
 
     Hook::callAll('logged_in', $a->user);
 
-### src/Render/FriendicaSmartyEngine.php
+### src/Base/Render/FriendicaSmartyEngine.php
 
     Hook::callAll("template_vars", $arr);
 
-### src/Model/Item.php
+### src/Domain/Post/Item.php
 
     Hook::callAll('detect_languages', $item);
     Hook::callAll('post_local', $item);
@@ -332,24 +332,24 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
     Hook::callAll('prepare_body', $hook_data);
     Hook::callAll('prepare_body_final', $hook_data);
 
-### src/Model/Contact.php
+### src/Domain/Contact/Contact.php
 
     Hook::callAll('contact_photo_menu', $args);
     Hook::callAll('follow', $arr);
 
-### src/Model/Profile.php
+### src/Domain/User/Profile.php
 
     Hook::callAll('profile_sidebar_enter', $profile);
     Hook::callAll('profile_sidebar', $arr);
     Hook::callAll('profile_tabs', $arr);
     Hook::callAll('zrl_init', $arr);
 
-### src/Model/Event.php
+### src/Domain/Post/Event.php
 
     Hook::callAll('event_updated', $event['id']);
     Hook::callAll("event_created", $event['id']);
 
-### src/Model/User.php
+### src/Domain/User/User.php
 
     Hook::callAll('register_account', $uid);
     Hook::callAll('remove_user', $user);
@@ -358,29 +358,29 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
 
     Hook::callAll('contact_block_end', $text);
 
-### src/Content/Text/BBCode.php
+### src/Delivery/Content/Text/BBCode.php
 
     Hook::callAll('bbcode', $text);
     Hook::callAll('bb2diaspora', $text);
 
-### src/Content/Text/HTML.php
+### src/Delivery/Content/Text/HTML.php
 
     Hook::callAll('html2bbcode', $message);
 
-### src/Content/Smilies.php
+### src/Delivery/Content/Smilies.php
 
     Hook::callAll('smilie', $params);
 
-### src/Content/Feature.php
+### src/Delivery/Content/Feature.php
 
     Hook::callAll('isEnabled', $arr);
     Hook::callAll('get', $arr);
 
-### src/Content/ContactSelector.php
+### src/Delivery/Content/ContactSelector.php
 
     Hook::callAll('network_to_name', $nets);
 
-### src/Content/Nav.php
+### src/Delivery/Content/Nav.php
 
     Hook::callAll('page_header', DI::page()['nav']);
     Hook::callAll('nav_info', $nav);
@@ -389,7 +389,7 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
 
     Hook::callAll('logged_in', $a->user);
 
-### src/Core/Protocol.php
+### src/Domain/Contact/Protocol.php
 
     Hook::callAll('support_follow', $hook_data);
     Hook::callAll('support_revoke_follow', $hook_data);
@@ -412,15 +412,15 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
 
     Hook::callAll('lockview_content', $item);
 
-### src/Module/Post/Edit.php
+### src/Delivery/Module/Post/Edit.php
 
     Hook::callAll('jot_tool', $jotplugins);
 
-### src/Worker/Directory.php
+### src/Delivery/Worker/Directory.php
 
     Hook::callAll('globaldir_update', $arr);
 
-### src/Worker/Notifier.php
+### src/Delivery/Worker/Notifier.php
 
     Hook::callAll('notifier_end', $target_item);
 
@@ -438,7 +438,7 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
     Hook::callAll('render_location', $locate);
     Hook::callAll('display_item', $arr);
 
-### src/Core/ACL.php
+### src/Domain/PermissionSet/ACL.php
 
     Hook::callAll('contact_select_options', $x);
     Hook::callAll($a->module.'_pre_'.$selname, $arr);
@@ -451,39 +451,39 @@ Eine komplette Liste aller Hook-Callbacks mit den zugehörigen Dateien (am 01-Ap
 
     Hook::callAll('logged_in', $a->user);
 
-### src/Core/Hook.php
+### src/Base/Hooks/Hook.php
 
     self::callSingle(self::getApp(), 'hook_fork', $fork_hook, $hookdata);
 
-### src/Core/Worker.php
+### src/Base/Queue/Worker.php
 
     Hook::callAll("proc_run", $arr);
 
-### src/Util/Emailer.php
+### src/Base/Mailer/Emailer.php
 
     Hook::callAll('emailer_send_prepare', $email);
     Hook::callAll("emailer_send", $hookdata);
 
-### src/Util/Map.php
+### src/Base/Util/Map.php
 
     Hook::callAll('generate_map', $arr);
     Hook::callAll('generate_named_map', $arr);
     Hook::callAll('Map::getCoordinates', $arr);
 
-### src/Util/Network.php
+### src/Base/Util/Network.php
 
     Hook::callAll('avatar_lookup', $avatar);
 
-### src/Util/ParseUrl.php
+### src/Base/Util/ParseUrl.php
 
     Hook::callAll("getsiteinfo", $siteinfo);
 
-### src/Protocol/DFRN.php
+### src/Delivery/Protocol/DFRN.php
 
     Hook::callAll('atom_feed_end', $atom);
     Hook::callAll('atom_feed_end', $atom);
 
-### src/Protocol/Email.php
+### src/Delivery/Protocol/Email.php
 
     Hook::callAll('email_getmessage', $message);
     Hook::callAll('email_getmessage_end', $ret);

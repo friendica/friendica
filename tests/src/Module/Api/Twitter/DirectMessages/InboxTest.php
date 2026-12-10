@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Module\Api\Twitter\DirectMessages;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Twitter\DirectMessages\Inbox;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Twitter\DirectMessages\Inbox;
 use Friendica\Test\ApiTestCase;
 
 class InboxTest extends ApiTestCase

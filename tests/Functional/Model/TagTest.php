@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Functional\Model;
 
-use Friendica\Model\Tag;
+use Friendica\Domain\Post\Tag;
 use Friendica\Test\FixtureTestCase;
 
 class TagTest extends FixtureTestCase

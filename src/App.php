@@ -8,52 +8,58 @@
 namespace Friendica;
 
 use Dice\Dice;
-use Friendica\App\Arguments;
-use Friendica\App\BaseURL;
-use Friendica\App\Mode;
-use Friendica\App\Page;
-use Friendica\App\Request;
-use Friendica\App\Router;
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Capabilities\ICanHandleRequests;
-use Friendica\Capabilities\IRequestHandler;
-use Friendica\Content\Nav;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Container;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Logger\LoggerManager;
-use Friendica\Core\Renderer;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\DiceContainer;
-use Friendica\Core\L10n;
-use Friendica\Core\Logger\Capability\LogChannel;
-use Friendica\Core\Logger\Handler\ErrorHandler;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\System;
-use Friendica\Core\Update;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Database\Definition\ViewDefinition;
-use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Event\InitEvent;
-use Friendica\Event\WorkerJobStartEvent;
-use Friendica\Model\Contact\User as ContactUser;
-use Friendica\Module\Maintenance;
-use Friendica\Module\Response;
-use Friendica\Module\Special\HTTPException as ModuleHTTPException;
-use Friendica\Network\HTTPException;
-use Friendica\Protocol\ATProtocol\DID;
-use Friendica\Security\Authentication;
-use Friendica\Security\OpenWebAuth;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\HTTPInputData;
-use Friendica\Util\HTTPSignature;
-use Friendica\Util\Profiler;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Http\Page;
+use Friendica\Base\App\Request;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanHandleRequests;
+use Friendica\Base\Capabilities\IRequestHandler;
+use Friendica\Delivery\Content\Nav;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Config\Factory\Config;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Logger\LoggerManager;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Logger\Capability\LogChannel;
+use Friendica\Base\Logger\Handler\ErrorHandler;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\System\System;
+use Friendica\Delivery\Maintenance\Update;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Base\Database\Definition\ViewDefinition;
+use Friendica\Base\Event\ConfigLoadedEvent;
+use Friendica\Base\Event\InitEvent;
+use Friendica\Base\Event\WorkerJobStartEvent;
+use Friendica\Domain\Contact\UserContact as ContactUser;
+use Friendica\Delivery\Module\Maintenance;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Module\Special\HTTPException as ModuleHTTPException;
+use Friendica\Base\Network\HTTPException;
+use Friendica\Delivery\Protocol\ATProtocol\DID;
+use Friendica\Feature\Auth\Authentication;
+use Friendica\Feature\Auth\OpenWebAuth;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\HTTPInputData;
+use Friendica\Base\Util\HTTPSignature;
+use Friendica\Base\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\Network\HTTPException\MovedPermanentlyException;
+use Friendica\Base\Network\HTTPException\TemporaryRedirectException;
 
 /**
  * Our main application structure for the life of this page.
@@ -138,7 +144,7 @@ class App
 	private $l10n;
 
 	/**
-	 * @var App\Arguments
+	 * @var Arguments
 	 */
 	private $args;
 
@@ -251,7 +257,7 @@ class App
 
 		$this->registerTemplateEngine();
 
-		(\Friendica\Core\Console::create($this->container, $argv))->execute();
+		(\Friendica\Console::create($this->container, $argv))->execute();
 	}
 
 	private function setupContainerForAddons(): void
@@ -312,7 +318,7 @@ class App
 
 	private function registerEventDispatcher(): void
 	{
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {
@@ -324,7 +330,7 @@ class App
 
 	private function registerTemplateEngine(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 	}
 
 	/**
@@ -360,7 +366,7 @@ class App
 		$profiler->reset();
 
 		if ($mode->has(Mode::DBAVAILABLE)) {
-			Core\Hook::loadHooks();
+			Hook::loadHooks();
 			$loader = (new Config())->createConfigFileManager($appHelper->getBasePath(), $addonHelper->getAddonPath(), $serverParams);
 
 			$eventDispatcher->dispatch(new ConfigLoadedEvent($loader));
@@ -405,7 +411,7 @@ class App
 	 * @param ModuleHTTPException         $httpException The possible HTTP Exception container
 	 * @param float                       $start_time The start time of the overall script execution
 	 *
-	 * @throws HTTPException\InternalServerErrorException
+	 * @throws InternalServerErrorException
 	 * @throws \ImagickException
 	 */
 	private function runFrontend(
@@ -448,7 +454,7 @@ class App
 		try {
 			// Missing DB connection: ERROR
 			if ($this->mode->has(Mode::LOCALCONFIGPRESENT) && !$this->mode->has(Mode::DBAVAILABLE)) {
-				throw new HTTPException\InternalServerErrorException($this->l10n->t('Apologies but the website is unavailable at the moment.'));
+				throw new InternalServerErrorException($this->l10n->t('Apologies but the website is unavailable at the moment.'));
 			}
 
 			if (!$this->mode->isInstall()) {
@@ -478,7 +484,7 @@ class App
 					// Someone came with an invalid parameter, maybe as a DDoS attempt
 					// We simply stop processing here
 					$this->logger->debug('Invalid ZRL parameter.', ['zrl' => $queryVars['zrl']]);
-					throw new HTTPException\ForbiddenException();
+					throw new ForbiddenException();
 				}
 			}
 
@@ -507,9 +513,9 @@ class App
 				$this->baseURL->redirect('install');
 			}
 
-			Core\Update::check($this->appHelper->getBasePath(), false);
+			Update::check($this->appHelper->getBasePath(), false);
 			$addonHelper->loadAddons();
-			Core\Hook::loadHooks();
+			Hook::loadHooks();
 
 			// Compatibility with Hubzilla
 			if ($moduleName == 'rpost') {
@@ -583,9 +589,9 @@ class App
 			} catch (HTTPException $e) {
 				// In case of System::externalRedirects(), we don't want to prettyprint the exception
 				// just redirect to the new location
-				if (($e instanceof HTTPException\FoundException)
-					|| ($e instanceof HTTPException\MovedPermanentlyException)
-					|| ($e instanceof HTTPException\TemporaryRedirectException)) {
+				if (($e instanceof FoundException)
+					|| ($e instanceof MovedPermanentlyException)
+					|| ($e instanceof TemporaryRedirectException)) {
 					throw $e;
 				}
 

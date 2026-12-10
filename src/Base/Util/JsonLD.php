@@ -1,0 +1,546 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+namespace Friendica\Base\Util;
+
+use Friendica\Base\Cache\Enum\Duration;
+use Exception;
+use Friendica\Base\System\System;
+use Friendica\DI;
+use Friendica\Delivery\Protocol\ActivityPub;
+use stdClass;
+
+/**
+ * This class contain methods to work with JsonLD data
+ */
+class JsonLD
+{
+	/**
+	 * Loader for LD-JSON validation
+	 *
+	 * @param $url
+	 *
+	 * @return mixed the loaded data
+	 * @throws \JsonLdException
+	 */
+	public static function documentLoader($url)
+	{
+		switch ($url) {
+			case 'https://w3id.org/security/v1':
+				$url = DI::basePath() . '/static/security-v1.jsonld';
+				break;
+			case 'https://w3id.org/security/data-integrity/v1':
+				$url = DI::basePath() . '/static/security-data-integrity-v1.jsonld';
+				break;
+			case 'https://w3id.org/security/multikey/v1':
+				$url = DI::basePath() . '/static/security-multikey-v1.jsonld';
+				break;
+			case 'https://w3id.org/identity/v1':
+				$url = DI::basePath() . '/static/identity-v1.jsonld';
+				break;
+			case 'https://www.w3.org/ns/activitystreams':
+				$url = DI::basePath() . '/static/activitystreams.jsonld';
+				break;
+			case 'https://www.w3.org/ns/did/v1':
+				$url = DI::basePath() . '/static/did-v1.jsonld';
+				break;
+			case 'https://funkwhale.audio/ns':
+				$url = DI::basePath() . '/static/funkwhale.audio.jsonld';
+				break;
+			case 'http://schema.org':
+				$url = DI::basePath() . '/static/schema.jsonld';
+				break;
+			case 'http://joinmastodon.org/ns':
+				$url = DI::basePath() . '/static/joinmastodon.jsonld';
+				break;
+			case 'https://purl.archive.org/socialweb/webfinger':
+				$url = DI::basePath() . '/static/socialweb-webfinger.jsonld';
+				break;
+			case 'https://purl.archive.org/socialweb/mls':
+				$url = DI::basePath() . '/static/socialweb-mls.jsonld';
+				break;
+			case 'https://www.w3.org/ns/cid/v1':
+				$url = DI::basePath() . '/static/cid-v1.jsonld';
+				break;
+			case 'https://w3id.org/security/data-integrity/v2':
+				$url = DI::basePath() . '/static/data-integrity-v2.jsonld';
+				break;
+			default:
+				switch (parse_url((string) $url, PHP_URL_PATH)) {
+					case '/schemas/litepub-0.1.jsonld':
+						$url = DI::basePath() . '/static/litepub-0.1.jsonld';
+						break;
+					case '/apschema/v1.2':
+					case '/apschema/v1.9':
+					case '/apschema/v1.10':
+						$url = DI::basePath() . '/static/apschema.jsonld';
+						break;
+					default:
+						DI::logger()->info('Got url', ['url' => $url]);
+						break;
+				}
+		}
+
+		$recursion = 0;
+
+		$x = debug_backtrace();
+		if ($x) {
+			foreach ($x as $n) {
+				if ($n['function'] === __FUNCTION__) {
+					$recursion++;
+				}
+			}
+		}
+
+		if ($recursion > 5) {
+			DI::logger()->error('jsonld bomb detected at: ' . $url);
+			System::exit();
+		}
+
+		$cachekey = 'documentLoader:' . $url;
+
+		// Changes to our local copies have to be used immediately
+		if (str_starts_with((string) $url, DI::basePath() . '/static/')) {
+			$cachekey .= ':' . filemtime($url);
+		}
+
+		$result = DI::cache()->get($cachekey);
+		if (!is_null($result)) {
+			return $result;
+		}
+
+		$data = jsonld_default_document_loader($url);
+		DI::cache()->set($cachekey, $data, Duration::DAY);
+		return $data;
+	}
+
+	/**
+	 * Checks if the given data contains suspicious commands that could be used in a malicious way, like @graph, @included or @reverse.
+	 * If such commands are found, a warning is logged and false is returned.
+	 *
+	 * @param array $data
+	 * @return boolean
+	 */
+	private static function isValidObject(array $data): bool
+	{
+		$command = self::getSuspiciousCommand($data);
+		if ($command !== '') {
+			DI::logger()->warning('Document with suspicious commands.', ['command' => $command, 'document' => $data]);
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Searches the keys and values of the given data for suspicious commands.
+	 * The keys have to be checked on every level, since array_walk_recursive only reports keys with scalar values.
+	 *
+	 * @param array $data
+	 * @return string The first suspicious command that had been found, empty if there is none
+	 */
+	private static function getSuspiciousCommand(array $data): string
+	{
+		$suspicious = ['@graph', '@included', '@reverse'];
+
+		foreach ($data as $key => $value) {
+			if (in_array((string) $key, $suspicious, true)) {
+				return (string) $key;
+			}
+
+			if (is_array($value)) {
+				$command = self::getSuspiciousCommand($value);
+				if ($command !== '') {
+					return $command;
+				}
+			} elseif (is_string($value) && in_array($value, $suspicious, true)) {
+				return $value;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Normalises a given JSON array
+	 *
+	 * @param array $json
+	 *
+	 * @return mixed|bool normalized JSON string
+	 * @throws Exception
+	 */
+	public static function normalize($json)
+	{
+		if (!is_array($json) || !self::isValidObject($json)) {
+			return [];
+		}
+
+		jsonld_set_document_loader('Friendica\Base\Util\JsonLD::documentLoader');
+
+		$jsonobj = json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+		try {
+			$normalized = jsonld_normalize($jsonobj, ['algorithm' => 'URDNA2015', 'format' => 'application/nquads']);
+		} catch (Exception $e) {
+			$normalized       = false;
+			$messages         = [];
+			$currentException = $e;
+			do {
+				$messages[] = $currentException->getMessage();
+			} while ($currentException = $currentException->getPrevious());
+
+			DI::logger()->notice('JsonLD normalize error', ['messages' => $messages]);
+			DI::logger()->info('JsonLD normalize error', ['trace' => $e->getTraceAsString()]);
+			DI::logger()->debug('JsonLD normalize error', ['jsonobj' => $jsonobj]);
+		}
+
+		return $normalized;
+	}
+
+	/**
+	 * Compacts a given JSON array
+	 *
+	 * @param array $json
+	 * @param bool  $logfailed
+	 *
+	 * @return array Compacted JSON array
+	 * @throws Exception
+	 */
+	public static function compact($json, bool $logfailed = true): array
+	{
+		if (!is_array($json) || !self::isValidObject($json)) {
+			return [];
+		}
+
+		jsonld_set_document_loader('Friendica\Base\Util\JsonLD::documentLoader');
+
+		$context = (object) [
+			'as'        => 'https://www.w3.org/ns/activitystreams#',
+			'w3id'      => 'https://w3id.org/security#',
+			'ldp'       => 'http://www.w3.org/ns/ldp#',
+			'vcard'     => 'http://www.w3.org/2006/vcard/ns#',
+			'dfrn'      => 'http://purl.org/macgirvin/dfrn/1.0/',
+			'diaspora'  => 'https://diasporafoundation.org/ns/',
+			'ostatus'   => 'http://ostatus.org#',
+			'dc'        => 'http://purl.org/dc/terms/',
+			'toot'      => 'http://joinmastodon.org/ns#',
+			'litepub'   => 'http://litepub.social/ns#',
+			'sc'        => 'http://schema.org#',
+			'pt'        => 'https://joinpeertube.org/ns#',
+			'mobilizon' => 'https://joinmobilizon.org/ns#',
+			'fedibird'  => 'http://fedibird.com/ns#',
+			'misskey'   => 'https://misskey-hub.net/ns#',
+			'pixelfed'  => 'http://pixelfed.org/ns#',
+			'lemmy'     => 'https://join-lemmy.org/ns#',
+			'quote'     => 'https://w3id.org/fep/044f#',
+			'gts'       => 'https://gotosocial.org/ns#',
+		];
+
+		$orig_json = $json;
+
+		$jsonobj = self::fixInvalidJsonLD($json);
+
+		try {
+			$compacted = jsonld_compact($jsonobj, $context);
+		} catch (Exception $e) {
+			$compacted = false;
+			DI::logger()->notice('compacting error', ['msg' => $e->getMessage(), 'previous' => $e->getPrevious(), 'line' => $e->getLine()]);
+			if ($logfailed && DI::config()->get('debug', 'ap_log_failure')) {
+				$tempfile = tempnam(System::getTempPath(), 'failed-jsonld');
+				file_put_contents($tempfile, json_encode(['json' => $orig_json, 'msg' => $e->getMessage(), 'previous' => $e->getPrevious()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+				DI::logger()->notice('Failed message stored', ['file' => $tempfile]);
+			}
+		}
+
+		$json = json_decode(json_encode($compacted, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true);
+		if (!is_array($json) || !self::isValidObject($json)) {
+			return [];
+		}
+
+		return $json;
+	}
+
+	/**
+	 * Checks if the given JSON array can be covered completely by a JSON-LD signature.
+	 *
+	 * The signature is calculated on the RDF representation. Statements with relative IRIs, blank node predicates
+	 * and other invalid data are silently skipped there, so the signature wouldn't cover them while they would
+	 * still be processed after compaction. The same applies to data that is changed by fixInvalidJsonLD and
+	 * to nodes that are described differently at several places in the document.
+	 *
+	 * @param array $json
+	 * @return boolean
+	 */
+	public static function isSignable(array $json): bool
+	{
+		if (!self::isValidObject($json)) {
+			return false;
+		}
+
+		jsonld_set_document_loader('Friendica\Base\Util\JsonLD::documentLoader');
+
+		try {
+			$expanded = jsonld_expand(json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+			$fixed    = jsonld_expand(self::fixInvalidJsonLD($json));
+		} catch (Exception $e) {
+			DI::logger()->notice('JsonLD expand error', ['msg' => $e->getMessage()]);
+			return false;
+		}
+
+		$expanded = json_decode(json_encode($expanded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true);
+		$fixed    = json_decode(json_encode($fixed, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true);
+
+		if ($expanded !== $fixed) {
+			DI::logger()->info('The document is changed by the JSON-LD fixes');
+			return false;
+		}
+
+		if (!is_array($expanded) || count($expanded) !== 1) {
+			DI::logger()->info('The document does not consist of a single node');
+			return false;
+		}
+
+		$described = [];
+		$problem   = self::getUnsignableData($expanded, $described);
+		if ($problem !== '') {
+			DI::logger()->info('The document contains data that is not covered by the signature', ['problem' => $problem]);
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Searches an element of an expanded JSON-LD document for data that would be skipped in the RDF representation
+	 *
+	 * @param mixed $element
+	 * @param array $described Descriptions of the nodes that had been found so far, indexed by their IRI
+	 * @return string Description of the first problem that had been found, empty if there is none
+	 */
+	private static function getUnsignableData($element, array &$described): string
+	{
+		if (!is_array($element)) {
+			return '';
+		}
+
+		if (array_is_list($element)) {
+			foreach ($element as $entry) {
+				$problem = self::getUnsignableData($entry, $described);
+				if ($problem !== '') {
+					return $problem;
+				}
+			}
+			return '';
+		}
+
+		if (array_key_exists('@value', $element)) {
+			if (isset($element['@type']) && !self::isAbsoluteIri($element['@type'])) {
+				return 'Invalid value type ' . $element['@type'];
+			}
+			if (isset($element['@language']) && !preg_match('/^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$/', (string) $element['@language'])) {
+				return 'Invalid language ' . $element['@language'];
+			}
+			if (isset($element['@direction']) || isset($element['@index'])) {
+				return 'Unsupported @direction or @index';
+			}
+			return '';
+		}
+
+		if (array_key_exists('@list', $element)) {
+			if (isset($element['@index'])) {
+				return 'Unsupported @index';
+			}
+			return self::getUnsignableData($element['@list'], $described);
+		}
+
+		if (isset($element['@id'])) {
+			if (!self::isAbsoluteIri($element['@id'])) {
+				return 'Invalid id ' . $element['@id'];
+			}
+			if (count($element) > 1) {
+				$description = json_encode($element);
+				if (isset($described[$element['@id']]) && ($described[$element['@id']] !== $description)) {
+					return 'Node is described differently at several places ' . $element['@id'];
+				}
+				$described[$element['@id']] = $description;
+			}
+		}
+
+		foreach ($element['@type'] ?? [] as $type) {
+			if (!self::isAbsoluteIri($type)) {
+				return 'Invalid type ' . $type;
+			}
+		}
+
+		foreach ($element as $property => $value) {
+			if (in_array($property, ['@id', '@type'], true)) {
+				continue;
+			}
+			if (!self::isAbsoluteIri($property)) {
+				return 'Invalid property ' . $property;
+			}
+			$problem = self::getUnsignableData($value, $described);
+			if ($problem !== '') {
+				return $problem;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Checks if the value is a well-formed absolute IRI. Blank node identifiers aren't accepted.
+	 *
+	 * @param mixed $value
+	 * @return boolean
+	 */
+	private static function isAbsoluteIri($value): bool
+	{
+		return is_string($value) && preg_match('~^[A-Za-z][A-Za-z0-9+.\-]*:[^\x00-\x20<>"{}|\\\\^`#]*(#[^\x00-\x20<>"{}|\\\\^`#]*)?$~', $value) === 1;
+	}
+
+	private static function fixInvalidJsonLD(array $json): stdClass
+	{
+		if (empty($json['@context'])) {
+			$json['@context'] = ActivityPub::CONTEXT;
+		}
+
+		// Preparation for adding possibly missing content to the context
+		if (is_string($json['@context'])) {
+			$json['@context'] = [$json['@context']];
+		}
+
+		if (is_array($json['@context'])) {
+			// Remove empty entries from the context (a problem with WriteFreely)
+			$json['@context'] = array_values(array_filter($json['@context']));
+
+			// Workaround for servers with missing context
+			// See issue https://github.com/nextcloud/social/issues/330
+			if (!in_array('https://w3id.org/security/v1', $json['@context'])) {
+				DI::logger()->debug('Missing security context');
+				$json['@context'][] = 'https://w3id.org/security/v1';
+			}
+		}
+
+		// Issue 14448: Peertube transmits an unexpected type and schema URL.
+		$pixelfed = false;
+		array_walk_recursive($json['@context'], function (&$value, $key) use (&$pixelfed): void {
+			if (is_string($value) && str_contains($value, 'pixelfed.org/ns')) {
+				$pixelfed = true;
+			}
+			if ($key == '@type' && $value == '@json') {
+				DI::logger()->debug('"@json" converted to "@id"');
+				$value = '@id';
+			}
+			if ($key == 'sc' && $value == 'http://schema.org/') {
+				DI::logger()->debug('schema.org path fixed');
+				$value = 'http://schema.org#';
+			}
+			// Issue 14630: Wordpress Event Bridge uses a URL that cannot be retrieved
+			if (is_int($key) && $value == 'https://schema.org/') {
+				DI::logger()->debug('https schema.org path fixed');
+				$value = 'https://schema.org/docs/jsonldcontext.json#';
+			}
+		});
+
+		// Pixelfed transmits the country of a place without defining the term
+		if ($pixelfed && is_array($json['@context'])) {
+			$json['@context'][] = ['country' => 'http://schema.org#addressCountry'];
+		}
+
+		// Bookwyrm transmits "id" fields with "null", which isn't allowed.
+		array_walk_recursive($json, function (&$value, $key): void {
+			if ($key == 'id' && is_null($value)) {
+				DI::logger()->debug('Fixed null id');
+				$value = '';
+			}
+		});
+
+		return json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}
+
+	/**
+	 * Fetches an element array from a JSON array
+	 *
+	 * @return array|null fetched element or null
+	 */
+	public static function fetchElementArray($array, $element, $key = null, $type = null, $type_value = null)
+	{
+		if (!isset($array[$element])) {
+			return null;
+		}
+
+		// If it isn't an array yet, make it to one
+		if (!is_array($array[$element]) || !is_int(key($array[$element]))) {
+			$array[$element] = [$array[$element]];
+		}
+
+		$elements = [];
+
+		foreach ($array[$element] as $entry) {
+			if (!is_array($entry) || is_null($key)) {
+				$item = $entry;
+			} elseif (isset($entry[$key])) {
+				$item = $entry[$key];
+			}
+
+			if (isset($item) && (is_null($type) || is_null($type_value) || isset($item[$type]) && $item[$type] == $type_value)) {
+				$elements[] = $item;
+			}
+		}
+
+		return $elements;
+	}
+
+	/**
+	 * Fetches an element from a JSON array
+	 *
+	 * @param $array
+	 * @param $element
+	 * @param $key
+	 * @param $type
+	 * @param $type_value
+	 *
+	 * @return mixed|null fetched element. If the element is not found, null is returned.
+	 */
+	public static function fetchElement($array, $element, $key = '@id', $type = null, $type_value = null)
+	{
+		if (empty($array)) {
+			return null;
+		}
+
+		if (!isset($array[$element])) {
+			return null;
+		}
+
+		if (!is_array($array[$element])) {
+			return $array[$element];
+		}
+
+		if (is_null($type) || is_null($type_value)) {
+			$element_array = self::fetchElementArray($array, $element, $key);
+			if (is_null($element_array)) {
+				return null;
+			}
+
+			return array_shift($element_array);
+		}
+
+		$element_array = self::fetchElementArray($array, $element);
+		if (is_null($element_array)) {
+			return null;
+		}
+
+		foreach ($element_array as $entry) {
+			if (isset($entry[$key]) && isset($entry[$type]) && ($entry[$type] == $type_value)) {
+				return $entry[$key];
+			}
+		}
+
+		return null;
+	}
+}

@@ -43,7 +43,7 @@
 
 namespace Friendica\Test\Unit\Protocol;
 
-use Friendica\Protocol\WebFingerUri;
+use Friendica\Delivery\Protocol\WebFingerUri;
 use PHPUnit\Framework\TestCase;
 
 class WebFingerUriTest extends TestCase

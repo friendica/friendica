@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Post\Repository;
 
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Content\Post\Repository\MediaUsage;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Domain\Post\Repository\MediaUsage;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

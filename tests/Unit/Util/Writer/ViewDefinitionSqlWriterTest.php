@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util\Writer;
 
-use Friendica\Util\Writer\ViewDefinitionSqlWriter;
+use Friendica\Base\Util\Writer\ViewDefinitionSqlWriter;
 use PHPUnit\Framework\TestCase;
 
 class ViewDefinitionSqlWriterTest extends TestCase

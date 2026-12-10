@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security\LoginCode\Repository;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Security\LoginCode\Factory\PendingCode as PendingCodeFactory;
-use Friendica\Security\LoginCode\Repository\PendingCode;
-use Friendica\Security\LoginCode\ValueObject\Ticket;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Feature\Auth\LoginCode\Factory\PendingCode as PendingCodeFactory;
+use Friendica\Feature\Auth\LoginCode\Repository\PendingCode;
+use Friendica\Feature\Auth\LoginCode\ValueObject\Ticket;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

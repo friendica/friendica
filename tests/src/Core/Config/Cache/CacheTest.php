@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\Config\Cache;
 
-use Friendica\Core\Config\ValueObject\Cache;
+use Friendica\Base\Config\ValueObject\Cache;
 use Friendica\Test\MockedTestCase;
 use ParagonIE\HiddenString\HiddenString;
 use stdClass;

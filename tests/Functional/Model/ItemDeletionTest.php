@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Model;
 
-use Friendica\Core\Worker;
-use Friendica\Database\DBA;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Protocol\Delivery;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
 
 /**

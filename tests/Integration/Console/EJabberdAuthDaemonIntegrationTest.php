@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\Integration\Console;
 
-use Friendica\App\Mode;
-use Friendica\Console\EJabberdAuthDaemon;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\EJabberdAuthDaemon;
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Security\EJabberdAuth;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Feature\Auth\EJabberdAuth;
 use Friendica\Test\FixtureTestCase;
 use Mockery;
 use Mockery\MockInterface;

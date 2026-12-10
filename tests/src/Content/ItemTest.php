@@ -7,21 +7,21 @@
 
 namespace Friendica\Test\src\Content;
 
-use Friendica\App\BaseURL;
-use Friendica\Content\Item;
-use Friendica\Core\L10n;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Protocol\Activity;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Content\Post\Factory\PostMedia as PostMediaFactory;
-use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
-use Friendica\Content\Text\BBCode\Video;
-use Friendica\Post\UriGenerator;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Content\Item;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Activity\Activity;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Domain\Post\Factory\PostMedia as PostMediaFactory;
+use Friendica\Domain\Post\Repository\PostMedia as PostMediaRepository;
+use Friendica\Delivery\Content\Text\BBCode\Video;
+use Friendica\Domain\Post\UriGenerator;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\ACLFormatter;
-use Friendica\Util\Emailer;
-use Friendica\Util\Profiler;
+use Friendica\Domain\PermissionSet\ACLFormatter;
+use Friendica\Base\Mailer\Emailer;
+use Friendica\Base\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 

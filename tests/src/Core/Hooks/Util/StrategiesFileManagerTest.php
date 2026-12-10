@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Core\Hooks\Util;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hooks\Capability\ICanRegisterStrategies;
-use Friendica\Core\Hooks\Exceptions\HookConfigException;
-use Friendica\Core\Hooks\Util\StrategiesFileManager;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Hooks\Capability\ICanRegisterStrategies;
+use Friendica\Base\Hooks\Exceptions\HookConfigException;
+use Friendica\Base\Hooks\Util\StrategiesFileManager;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\VFSTrait;
 use org\bovigo\vfs\vfsStream;
@@ -91,6 +91,25 @@ class StrategiesFileManagerTest extends MockedTestCase
 				'assertStrategies' => [
 					[LoggerInterface::class, NullLogger::class, ''],
 					[LoggerInterface::class, NullLogger::class, 'null'],
+				],
+			],
+			'withAddonsUsingOldClassName' => [
+				'content' => <<<EOF
+					<?php
+
+					return [];
+					EOF,
+				'addonContent' => <<<'EOF'
+					<?php
+
+					return [
+						'Friendica\Core\Lock\Capability\ICanLock' => [
+							\Psr\Log\NullLogger::class => ['null'],
+						],
+					];
+					EOF,
+				'assertStrategies' => [
+					[\Friendica\Base\Lock\Capability\ICanLock::class, NullLogger::class, 'null'],
 				],
 			],
 			'withAddonsWithString' => [

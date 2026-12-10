@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Contact\Enum;
 
-use Friendica\Contact\Enum\ContactRelation;
+use Friendica\Domain\Contact\Enum\ContactRelation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

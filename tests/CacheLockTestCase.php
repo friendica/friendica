@@ -7,8 +7,8 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Lock\Type\CacheLock;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Lock\Type\CacheLock;
 
 abstract class CacheLockTestCase extends LockTestCase
 {

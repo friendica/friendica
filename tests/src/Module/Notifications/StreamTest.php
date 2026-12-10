@@ -8,10 +8,10 @@
 namespace Friendica\Test\src\Module\Notifications;
 
 use Friendica\DI;
-use Friendica\Model\Post\UserNotification;
-use Friendica\Model\Verb;
-use Friendica\Module\Notifications\Stream;
-use Friendica\Protocol\Activity;
+use Friendica\Feature\Notification\UserNotification;
+use Friendica\Domain\Post\Verb;
+use Friendica\Delivery\Module\Notifications\Stream;
+use Friendica\Base\Activity\Activity;
 use Friendica\Test\FixtureTestCase;
 
 class StreamTest extends FixtureTestCase

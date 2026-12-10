@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Core\Event\NamedEvent;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Event\ConfigLoadedEvent;
+use Friendica\Base\Event\NamedEvent;
 use PHPUnit\Framework\TestCase;
 
 class ConfigLoadedEventTest extends TestCase

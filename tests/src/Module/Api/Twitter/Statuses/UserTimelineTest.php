@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Statuses;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\UserTimeline;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\UserTimeline;
 use Friendica\Test\ApiTestCase;
 
 class UserTimelineTest extends ApiTestCase
@@ -49,7 +49,7 @@ class UserTimelineTest extends ApiTestCase
 	public function testApiStatusesUserTimelineWithNegativePage(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new UserTimeline(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))

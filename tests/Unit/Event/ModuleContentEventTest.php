@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Event\ModuleContentEvent;
-use Friendica\Core\Event\NamedEvent;
-use Friendica\Module\Smilies;
+use Friendica\Base\Event\ModuleContentEvent;
+use Friendica\Base\Event\NamedEvent;
+use Friendica\Delivery\Module\Smilies;
 use PHPUnit\Framework\TestCase;
 
 class ModuleContentEventTest extends TestCase

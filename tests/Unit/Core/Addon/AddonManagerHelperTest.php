@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core\Addon;
 
 use Exception;
-use Friendica\Core\Addon\AddonInfo;
-use Friendica\Core\Addon\AddonManagerHelper;
-use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
-use Friendica\Core\Addon\Exception\InvalidAddonException;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
-use Friendica\Util\Profiler;
+use Friendica\Base\Addon\AddonInfo;
+use Friendica\Base\Addon\AddonManagerHelper;
+use Friendica\Base\Addon\Exception\AddonInvalidConfigFileException;
+use Friendica\Base\Addon\Exception\InvalidAddonException;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,6 +125,42 @@ class AddonManagerHelperTest extends TestCase
 		);
 
 		$this->assertSame([], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
+	}
+
+	public function testGetAddonDependencyConfigTranslatesOldClassNames(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'static' => [
+					'dependencies.config.php' => <<<'PHP'
+						<?php return [
+							'Friendica\Core\Logger\Factory\LoggerFactory' => [
+								'instanceOf'    => 'Friendica\Core\Logger\Factory\LoggerFactory',
+								'substitutions' => ['Friendica\Core\Config\Capability\IManageConfigValues' => 'Friendica\Core\Config\Model\DatabaseConfig'],
+							],
+							'Unknown\Foo' => ['shared' => true],
+						];
+						PHP,
+				],
+			],
+		]);
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$this->createStub(Database::class),
+			$this->createStub(IManageConfigValues::class),
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$this->assertSame([
+			\Friendica\Base\Logger\Factory\LoggerFactory::class => [
+				'instanceOf'    => \Friendica\Base\Logger\Factory\LoggerFactory::class,
+				'substitutions' => [IManageConfigValues::class => \Friendica\Base\Config\Model\DatabaseConfig::class],
+			],
+			'Unknown\Foo' => ['shared' => true],
+		], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
 	}
 
 	public function testGetAddonDependencyConfigWithoutReturningAnArrayThrowsException(): void

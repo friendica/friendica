@@ -7,13 +7,13 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Event\ArrayFilterEvent;
-use Friendica\Core\Event\EventDispatcher;
-use Friendica\Object\EMail\IEmail;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Event\ArrayFilterEvent;
+use Friendica\Base\Event\EventDispatcher;
+use Friendica\Base\Mailer\IEmail;
 use Friendica\Test\Util\EmailerSpy;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;

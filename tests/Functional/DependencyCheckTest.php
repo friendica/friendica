@@ -7,17 +7,17 @@
 
 namespace Friendica\Test\Functional;
 
-use Friendica\App;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Database\Database;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Database\Database;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\BasePath;
+use Friendica\Base\Util\BasePath;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\Mode;
 
 class DependencyCheckTest extends FixtureTestCase
 {
@@ -82,14 +82,14 @@ class DependencyCheckTest extends FixtureTestCase
 
 	public function testAppMode(): void
 	{
-		/** @var App\Mode $mode */
-		$mode = $this->dice->create(App\Mode::class);
+		/** @var Mode $mode */
+		$mode = $this->dice->create(Mode::class);
 
-		self::assertInstanceOf(App\Mode::class, $mode);
+		self::assertInstanceOf(Mode::class, $mode);
 
-		self::assertTrue($mode->has(App\Mode::LOCALCONFIGPRESENT), 'No local config present');
-		self::assertTrue($mode->has(App\Mode::DBAVAILABLE), 'Database is not available');
-		self::assertTrue($mode->has(App\Mode::MAINTENANCEDISABLED), 'In maintenance mode');
+		self::assertTrue($mode->has(Mode::LOCALCONFIGPRESENT), 'No local config present');
+		self::assertTrue($mode->has(Mode::DBAVAILABLE), 'Database is not available');
+		self::assertTrue($mode->has(Mode::MAINTENANCEDISABLED), 'In maintenance mode');
 
 		self::assertTrue($mode->isNormal(), 'Not in normal mode');
 	}

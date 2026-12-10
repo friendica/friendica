@@ -14,19 +14,19 @@
  * Features: compose_page, advanced_composer
  */
 
-use Friendica\App\Mode;
-use Friendica\App\Page;
-use Friendica\AppHelper;
-use Friendica\Content\Text\Plaintext;
-use Friendica\Core\Hook;
-use Friendica\Core\Protocol;
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Http\Page;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Content\Text\Plaintext;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
 
 const FRIO_SCHEME_ACCENT_BLUE   = '#1e87c2';
 const FRIO_SCHEME_ACCENT_RED    = '#b50404';

@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Core\Config\Model\ReadOnlyFileConfig;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Database\Database;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Database\Definition\ViewDefinition;
+use Friendica\Base\Config\Model\ReadOnlyFileConfig;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Base\Database\Definition\ViewDefinition;
 use Friendica\Test\DatabaseTestTrait;
 use Friendica\Test\Util\Database\StaticDatabase;
 

@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
-use Friendica\Core\L10n;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Storage\Capability\ICanWriteToStorage;
+use Friendica\Base\L10n\L10n;
 
 /**
  * A backend storage example class

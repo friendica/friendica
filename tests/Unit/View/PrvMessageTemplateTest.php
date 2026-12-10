@@ -10,7 +10,7 @@ namespace Friendica\Test\Unit\View;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
-use Friendica\Render\FriendicaSmarty;
+use Friendica\Base\Render\FriendicaSmarty;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

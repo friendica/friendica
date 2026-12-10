@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Favorites;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Model\Verb;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\Api\Twitter\Favorites\Create;
-use Friendica\Module\Api\Twitter\Favorites\Destroy;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Protocol\Activity;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Verb;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\Api\Twitter\Favorites\Create;
+use Friendica\Delivery\Module\Api\Twitter\Favorites\Destroy;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Activity\Activity;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;

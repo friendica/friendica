@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Statuses;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\Mentions;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\Mentions;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;

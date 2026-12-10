@@ -151,7 +151,7 @@ $a->config['register_policy'] = REGISTER_CLOSED;
 </pre></td>
                     <td><pre>
 'config' => [
-    'register_policy' => \Friendica\Module\Register::CLOSED,
+    'register_policy' => \Friendica\Delivery\Module\Register::CLOSED,
 ],
 </pre></td>
         </tr>
@@ -241,7 +241,7 @@ register_policy = REGISTER_CLOSED
 </pre></td>
         			<td><pre>
 'config' => [
-    'register_policy' => \Friendica\Module\Register::CLOSED,
+    'register_policy' => \Friendica\Delivery\Module\Register::CLOSED,
 ],
 </pre></td>
         </tr>

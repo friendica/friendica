@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Object;
 
-use Friendica\Object\Email;
+use Friendica\Base\Mailer\Email;
 use PHPUnit\Framework\TestCase;
 
 class EmailTest extends TestCase

@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Model\User\Cookie;
+use Friendica\Feature\Auth\Cookie;
 
 /**
  * Overrides the Cookie class so all cookie information will be saved to a static public variable

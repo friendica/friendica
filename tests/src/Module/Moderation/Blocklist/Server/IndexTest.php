@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Module\Moderation\Blocklist\Server;
 
-use Friendica\Module\Moderation\Blocklist\Server\Index;
+use Friendica\Delivery\Module\Moderation\Blocklist\Server\Index;
 use Friendica\Test\MockedTestCase;
 
 class IndexTest extends MockedTestCase

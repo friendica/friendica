@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Friendica\Photoalbum;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Module\Api\Friendica\Photoalbum\Delete;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Api\Friendica\Photoalbum\Delete;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

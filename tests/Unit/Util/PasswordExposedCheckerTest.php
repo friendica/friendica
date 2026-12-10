@@ -10,11 +10,11 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Util;
 
 use Exception;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Util\HibpPasswordExposedChecker;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Base\Util\HibpPasswordExposedChecker;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

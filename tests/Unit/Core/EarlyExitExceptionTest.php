@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core;
 
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\App\EarlyExitException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 

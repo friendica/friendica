@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Integration\Module\Api\Twitter;
 
-use Friendica\Module\Api\Twitter\ContactEndpoint;
+use Friendica\Delivery\Module\Api\Twitter\ContactEndpoint;
 
 /**
  * Class ContactEndpointMock

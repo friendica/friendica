@@ -36,29 +36,29 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 	],
 	// Inherited by every module, so BaseModule doesn't need DI:: for modules that don't pass the dispatcher on.
 	// Keep it before rules for module subclasses, Dice merges a rule with its parent rule when the rule is added.
-	\Friendica\BaseModule::class => [
+	\Friendica\Delivery\Module\BaseModule::class => [
 		'call' => [
 			['setEventDispatcher', [[Dice::INSTANCE => \Psr\EventDispatcher\EventDispatcherInterface::class]]],
 		],
 	],
-	\Friendica\Core\Addon\AddonHelper::class => [
-		'instanceOf'      => \Friendica\Core\Addon\AddonManagerHelper::class,
+	\Friendica\Base\Addon\AddonHelper::class => [
+		'instanceOf'      => \Friendica\Base\Addon\AddonManagerHelper::class,
 		'constructParams' => [
 			$basepath . '/addon',
 		],
 	],
-	\Friendica\Util\BasePath::class => [
+	\Friendica\Base\Util\BasePath::class => [
 		'constructParams' => [
 			$basepath,
 			$serverVars,
 		],
 	],
-	\Friendica\Core\Hooks\Model\DiceInstanceManager::class => [
+	\Friendica\Base\Hooks\Model\DiceInstanceManager::class => [
 		'constructParams' => [
 			[Dice::INSTANCE => Dice::SELF],
 		],
 	],
-	\Friendica\Core\Hooks\Util\StrategiesFileManager::class => [
+	\Friendica\Base\Hooks\Util\StrategiesFileManager::class => [
 		'constructParams' => [
 			$basepath,
 		],
@@ -66,23 +66,23 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			['loadConfig'],
 		],
 	],
-	\Friendica\Core\Hooks\Capability\ICanRegisterStrategies::class => [
-		'instanceOf'      => \Friendica\Core\Hooks\Model\DiceInstanceManager::class,
+	\Friendica\Base\Hooks\Capability\ICanRegisterStrategies::class => [
+		'instanceOf'      => \Friendica\Base\Hooks\Model\DiceInstanceManager::class,
 		'constructParams' => [
 			[Dice::INSTANCE => Dice::SELF],
 		],
 	],
-	\Friendica\AppHelper::class => [
-		'instanceOf' => \Friendica\AppLegacy::class,
+	\Friendica\Base\App\AppHelper::class => [
+		'instanceOf' => \Friendica\Base\App\AppLegacy::class,
 	],
-	\Friendica\Core\Hooks\Capability\ICanCreateInstances::class => [
-		'instanceOf'      => \Friendica\Core\Hooks\Model\DiceInstanceManager::class,
+	\Friendica\Base\Hooks\Capability\ICanCreateInstances::class => [
+		'instanceOf'      => \Friendica\Base\Hooks\Model\DiceInstanceManager::class,
 		'constructParams' => [
 			[Dice::INSTANCE => Dice::SELF],
 		],
 	],
-	\Friendica\Core\Config\Util\ConfigFileManager::class => [
-		'instanceOf' => \Friendica\Core\Config\Factory\Config::class,
+	\Friendica\Base\Config\Util\ConfigFileManager::class => [
+		'instanceOf' => \Friendica\Base\Config\Factory\Config::class,
 		'call'       => [
 			['createConfigFileManager', [
 				$basepath,
@@ -91,13 +91,13 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Config\ValueObject\Cache::class => [
-		'instanceOf' => \Friendica\Core\Config\Factory\Config::class,
+	\Friendica\Base\Config\ValueObject\Cache::class => [
+		'instanceOf' => \Friendica\Base\Config\Factory\Config::class,
 		'call'       => [
 			['createCache', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\App\Mode::class => [
+	\Friendica\Base\App\Mode::class => [
 		'call' => [
 			['determineRunMode', [true, $serverVars], Dice::CHAIN_CALL],
 			['determine', [
@@ -105,19 +105,19 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Config\Capability\IManageConfigValues::class => [
-		'instanceOf'      => \Friendica\Core\Config\Model\DatabaseConfig::class,
+	\Friendica\Base\Config\Capability\IManageConfigValues::class => [
+		'instanceOf'      => \Friendica\Base\Config\Model\DatabaseConfig::class,
 		'constructParams' => [
 			$serverVars,
 		],
 	],
-	\Friendica\Core\PConfig\Capability\IManagePersonalConfigValues::class => [
-		'instanceOf' => \Friendica\Core\PConfig\Factory\PConfig::class,
+	\Friendica\Base\PConfig\Capability\IManagePersonalConfigValues::class => [
+		'instanceOf' => \Friendica\Base\PConfig\Factory\PConfig::class,
 		'call'       => [
 			['create', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Database\Definition\DbaDefinition::class => [
+	\Friendica\Base\Database\Definition\DbaDefinition::class => [
 		'constructParams' => [
 			$basepath,
 		],
@@ -125,7 +125,7 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			['load', [false], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Database\Definition\ViewDefinition::class => [
+	\Friendica\Base\Database\Definition\ViewDefinition::class => [
 		'constructParams' => [
 			$basepath,
 		],
@@ -133,18 +133,18 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			['load', [false], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Database\Database::class => [
+	\Friendica\Base\Database\Database::class => [
 		'constructParams' => [
-			[Dice::INSTANCE => \Friendica\Core\Config\Model\ReadOnlyFileConfig::class],
+			[Dice::INSTANCE => \Friendica\Base\Config\Model\ReadOnlyFileConfig::class],
 		],
 	],
-	\Friendica\App\BaseURL::class => [
+	\Friendica\Base\App\BaseURL::class => [
 		'constructParams' => [
 			$serverVars,
 		],
 	],
 	'$hostname' => [
-		'instanceOf'      => \Friendica\App\BaseURL::class,
+		'instanceOf'      => \Friendica\Base\App\BaseURL::class,
 		'constructParams' => [
 			$serverVars,
 		],
@@ -152,164 +152,164 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			['getHost', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Cache\Type\AbstractCache::class => [
+	\Friendica\Base\Cache\Type\AbstractCache::class => [
 		'constructParams' => [
 			[Dice::INSTANCE => '$hostname'],
 		],
 	],
-	\Friendica\App\Page::class => [
+	\Friendica\Delivery\Http\Page::class => [
 		'constructParams' => [
 			$basepath,
 		],
 	],
 	\Psr\Log\LoggerInterface::class => [
 		'shared'     => false, // LoggerManager::getLogger() will return a shared instance
-		'instanceOf' => \Friendica\Core\Logger\LoggerManager::class,
+		'instanceOf' => \Friendica\Base\Logger\LoggerManager::class,
 		'call'       => [
 			['getLogger', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Logger\LoggerManager::class => [
+	\Friendica\Base\Logger\LoggerManager::class => [
 		'substitutions' => [
-			\Friendica\Core\Logger\Factory\LoggerFactory::class => \Friendica\Core\Logger\Factory\DelegatingLoggerFactory::class,
+			\Friendica\Base\Logger\Factory\LoggerFactory::class => \Friendica\Base\Logger\Factory\DelegatingLoggerFactory::class,
 		],
 	],
-	\Friendica\Core\Logger\Factory\LoggerFactory::class => [
-		'instanceOf' => \Friendica\Core\Logger\Factory\DelegatingLoggerFactory::class,
+	\Friendica\Base\Logger\Factory\LoggerFactory::class => [
+		'instanceOf' => \Friendica\Base\Logger\Factory\DelegatingLoggerFactory::class,
 		'call'       => [
 			['registerFactory', ['stream', [Dice::INSTANCE => '$StreamLoggerFactory']]],
 			['registerFactory', ['syslog', [Dice::INSTANCE => '$SyslogLoggerFactory']]],
 		],
 	],
 	'$StreamLoggerFactory' => [
-		'instanceOf'    => \Friendica\Core\Logger\Factory\StreamLoggerFactory::class,
+		'instanceOf'    => \Friendica\Base\Logger\Factory\StreamLoggerFactory::class,
 		'substitutions' => [
-			\Friendica\Core\Logger\Util\FileSystemUtil::class => \Friendica\Core\Logger\Util\FileSystem::class,
+			\Friendica\Base\Logger\Util\FileSystemUtil::class => \Friendica\Base\Logger\Util\FileSystem::class,
 		],
 	],
 	'$SyslogLoggerFactory' => [
-		'instanceOf' => \Friendica\Core\Logger\Factory\SyslogLoggerFactory::class,
+		'instanceOf' => \Friendica\Base\Logger\Factory\SyslogLoggerFactory::class,
 	],
 	\Psr\EventDispatcher\EventDispatcherInterface::class => [
-		'instanceOf' => \Friendica\Core\Event\EventDispatcher::class,
+		'instanceOf' => \Friendica\Base\Event\EventDispatcher::class,
 	],
-	\Friendica\Core\Logger\Capability\IHaveCallIntrospections::class => [
-		'instanceOf'      => \Friendica\Core\Logger\Util\Introspection::class,
+	\Friendica\Base\Logger\Capability\IHaveCallIntrospections::class => [
+		'instanceOf'      => \Friendica\Base\Logger\Util\Introspection::class,
 		'constructParams' => [
-			\Friendica\Core\Logger\Capability\IHaveCallIntrospections::IGNORE_CLASS_LIST,
+			\Friendica\Base\Logger\Capability\IHaveCallIntrospections::IGNORE_CLASS_LIST,
 		],
 	],
-	\Friendica\Core\Cache\Capability\ICanCache::class => [
-		'instanceOf' => \Friendica\Core\Cache\Factory\Cache::class,
+	\Friendica\Base\Cache\Capability\ICanCache::class => [
+		'instanceOf' => \Friendica\Base\Cache\Factory\Cache::class,
 		'call'       => [
 			['createLocal', [], Dice::CHAIN_CALL],
 		],
 	],
 	'$distributedCache' => [
-		'instanceOf' => \Friendica\Core\Cache\Factory\Cache::class,
+		'instanceOf' => \Friendica\Base\Cache\Factory\Cache::class,
 		'call'       => [
 			['createDistributed', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Cache\Capability\ICanCacheInMemory::class => [
-		'instanceOf' => \Friendica\Core\Cache\Factory\Cache::class,
+	\Friendica\Base\Cache\Capability\ICanCacheInMemory::class => [
+		'instanceOf' => \Friendica\Base\Cache\Factory\Cache::class,
 		'call'       => [
 			['createLocal', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Lock\Capability\ICanLock::class => [
-		'instanceOf' => \Friendica\Core\Lock\Factory\Lock::class,
+	\Friendica\Base\Lock\Capability\ICanLock::class => [
+		'instanceOf' => \Friendica\Base\Lock\Factory\Lock::class,
 		'call'       => [
 			['create', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\App\Arguments::class => [
-		'instanceOf' => \Friendica\App\Arguments::class,
+	\Friendica\Base\App\Arguments::class => [
+		'instanceOf' => \Friendica\Base\App\Arguments::class,
 		'call'       => [
 			['determine', [$serverVars, $getVars], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\System::class => [
+	\Friendica\Base\System\System::class => [
 		'constructParams' => [
 			$basepath,
 		],
 	],
-	\Friendica\App\Router::class => [
+	\Friendica\Delivery\Http\Router::class => [
 		'constructParams' => [
 			$serverVars,
 			__DIR__ . '/routes.config.php',
 			null,
 		],
 	],
-	\Friendica\Core\L10n::class => [
+	\Friendica\Base\L10n\L10n::class => [
 		'constructParams' => [
 			$serverVars, $getVars,
 		],
 	],
-	\Friendica\Core\Session\Capability\IHandleSessions::class => [
-		'instanceOf' => \Friendica\Core\Session\Factory\Session::class,
+	\Friendica\Base\Session\Capability\IHandleSessions::class => [
+		'instanceOf' => \Friendica\Domain\User\Session\SessionFactory::class,
 		'call'       => [
 			['create', [$serverVars], Dice::CHAIN_CALL],
 			['start', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\Session\Capability\IHandleUserSessions::class => [
-		'instanceOf' => \Friendica\Core\Session\Model\UserSession::class,
+	\Friendica\Base\Session\Capability\IHandleUserSessions::class => [
+		'instanceOf' => \Friendica\Domain\User\Session\UserSession::class,
 	],
-	\Friendica\Model\User\Cookie::class => [
+	\Friendica\Feature\Auth\Cookie::class => [
 		'constructParams' => [
 			$cookieVars,
 		],
 	],
-	\Friendica\Core\Storage\Capability\ICanWriteToStorage::class => [
-		'instanceOf' => \Friendica\Core\Storage\Repository\StorageManager::class,
+	\Friendica\Base\Storage\Capability\ICanWriteToStorage::class => [
+		'instanceOf' => \Friendica\Base\Storage\Repository\StorageManager::class,
 		'call'       => [
 			['getBackend', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs::class => [
-		'instanceOf' => \Friendica\Core\KeyValueStorage\Factory\KeyValueStorage::class,
+	\Friendica\Base\KeyValueStorage\Capability\IManageKeyValuePairs::class => [
+		'instanceOf' => \Friendica\Base\KeyValueStorage\Factory\KeyValueStorage::class,
 		'call'       => [
 			['create', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests::class => [
-		'instanceOf' => \Friendica\Network\HTTPClient\Factory\HttpClient::class,
+	\Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests::class => [
+		'instanceOf' => \Friendica\Base\Network\HTTPClient\Factory\HttpClient::class,
 		'call'       => [
 			['createClient', [], Dice::CHAIN_CALL],
 		],
 	],
-	\Friendica\Model\Log\ParsedLogIterator::class => [
+	\Friendica\Base\Logger\Parsed\ParsedLogIterator::class => [
 		'constructParams' => [
-			[Dice::INSTANCE => \Friendica\Util\ReversedFileReader::class],
+			[Dice::INSTANCE => \Friendica\Base\Util\ReversedFileReader::class],
 		],
 	],
-	\Friendica\Core\Worker\Repository\Process::class => [
+	\Friendica\Base\Queue\Repository\Process::class => [
 		'constructParams' => [
 			$serverVars,
 		],
 	],
-	\Friendica\App\Request::class => [
+	\Friendica\Base\App\Request::class => [
 		'constructParams' => [
 			$serverVars,
 		],
 	],
 	\Psr\Clock\ClockInterface::class => [
-		'instanceOf' => \Friendica\Util\Clock\SystemClock::class,
+		'instanceOf' => \Friendica\Base\Util\Clock\SystemClock::class,
 	],
-	\Friendica\Module\Special\HTTPException::class => [
+	\Friendica\Delivery\Module\Special\HTTPException::class => [
 		'constructParams' => [
 			$serverVars,
 		],
 	],
-	\Friendica\Module\Api\ApiResponse::class => [
+	\Friendica\Delivery\Module\Api\ApiResponse::class => [
 		'constructParams' => [
 			$serverVars,
 			$getVars['callback'] ?? '',
 		],
 	],
-	\Friendica\Util\IPasswordExposedChecker::class => [
-		'instanceOf' => \Friendica\Util\HibpPasswordExposedChecker::class,
+	\Friendica\Base\Util\IPasswordExposedChecker::class => [
+		'instanceOf' => \Friendica\Base\Util\HibpPasswordExposedChecker::class,
 	],
 ])(
 	dirname(__FILE__, 2),

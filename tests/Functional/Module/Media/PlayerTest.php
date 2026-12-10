@@ -9,18 +9,18 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Media;
 
-use Friendica\App\Arguments;
-use Friendica\App\BaseURL;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Renderer;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\DBA;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Module\Media\Player;
-use Friendica\Module\Response;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Media\Player;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Psr\Log\NullLogger;
 

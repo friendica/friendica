@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Post\Repository;
 
-use Friendica\Content\Post\Repository\SavedSearch;
+use Friendica\Feature\Search\Repository\SavedSearch;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Protocol;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Database\Database;
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Protocol\ATProtocol;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Delivery\Protocol\ATProtocol;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

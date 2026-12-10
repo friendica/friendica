@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Profile;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\User;
-use Friendica\Module\Profile\Posts;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Domain\User\User;
+use Friendica\Delivery\Module\Profile\Posts;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;

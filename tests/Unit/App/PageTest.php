@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\App;
 
-use Friendica\App\Page;
+use Friendica\Delivery\Http\Page;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

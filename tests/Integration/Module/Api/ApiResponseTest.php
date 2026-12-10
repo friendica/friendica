@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Api;
 
 use Friendica\DI;
-use Friendica\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\Api\ApiResponse;
 use Friendica\Test\ApiTestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

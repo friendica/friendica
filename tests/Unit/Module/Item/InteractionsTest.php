@@ -9,22 +9,25 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Module\Item;
 
-use Friendica\App;
-use Friendica\Content\Conversation\ConversationRenderer;
-use Friendica\Content\Conversation\PostInteractions;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Module\Item\Interactions;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Content\Conversation\ConversationRenderer;
+use Friendica\Delivery\Content\Conversation\PostInteractions;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Delivery\Module\Item\Interactions;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Delivery\Http\Page;
+use Friendica\Base\Network\HTTPException\UnauthorizedException;
 
 /**
  * Runs without a database: only requests that are rejected before the post is looked up.
@@ -45,13 +48,13 @@ class InteractionsTest extends TestCase
 		return new Interactions(
 			$config,
 			$session,
-			$this->createStub(App\Page::class),
+			$this->createStub(Page::class),
 			new PostInteractions($l10n, $pConfig),
 			(new ReflectionClass(ConversationRenderer::class))->newInstanceWithoutConstructor(),
 			$this->createStub(EventDispatcherInterface::class),
 			$l10n,
-			$this->createStub(App\BaseURL::class),
-			$this->createStub(App\Arguments::class),
+			$this->createStub(BaseURL::class),
+			$this->createStub(Arguments::class),
 			$this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 			$this->createStub(Response::class),
@@ -74,7 +77,7 @@ class InteractionsTest extends TestCase
 	{
 		$module = $this->createModule($this->createAnonymousSession(), ['guid' => 'abc', 'type' => 'unknown']);
 
-		$this->expectException(HTTPException\NotFoundException::class);
+		$this->expectException(NotFoundException::class);
 
 		(new ReflectionMethod($module, 'content'))->invoke($module);
 	}
@@ -83,7 +86,7 @@ class InteractionsTest extends TestCase
 	{
 		$module = $this->createModule($this->createAnonymousSession(), ['guid' => 'abc', 'type' => PostInteractions::LIKES], true);
 
-		$this->expectException(HTTPException\UnauthorizedException::class);
+		$this->expectException(UnauthorizedException::class);
 
 		(new ReflectionMethod($module, 'content'))->invoke($module);
 	}

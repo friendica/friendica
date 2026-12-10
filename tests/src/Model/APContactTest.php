@@ -7,14 +7,14 @@
 
 namespace Friendica\Test\src\Model;
 
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Database\DBA;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\APContact;
-use Friendica\Model\ItemURI;
+use Friendica\Domain\Contact\APContact;
+use Friendica\Domain\Post\ItemURI;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;

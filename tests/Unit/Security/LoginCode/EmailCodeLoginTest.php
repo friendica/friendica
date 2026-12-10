@@ -9,18 +9,18 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security\LoginCode;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Security\Account\Repository\Account;
-use Friendica\Security\Account\ValueObject\Account as AccountObject;
-use Friendica\Security\LoginCode\CodeMail;
-use Friendica\Security\LoginCode\EmailCodeLogin;
-use Friendica\Security\LoginCode\Factory\PendingCode as PendingCodeFactory;
-use Friendica\Security\LoginCode\Repository\PendingCode as PendingCodeRepository;
-use Friendica\Security\Throttle\AttemptLimiter;
-use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\LoginCode\ValueObject\Ticket;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Feature\Auth\Account\Repository\Account;
+use Friendica\Feature\Auth\Account\ValueObject\Account as AccountObject;
+use Friendica\Feature\Auth\LoginCode\CodeMail;
+use Friendica\Feature\Auth\LoginCode\EmailCodeLogin;
+use Friendica\Feature\Auth\LoginCode\Factory\PendingCode as PendingCodeFactory;
+use Friendica\Feature\Auth\LoginCode\Repository\PendingCode as PendingCodeRepository;
+use Friendica\Feature\Auth\Throttle\AttemptLimiter;
+use Friendica\Feature\Auth\Throttle\Repository\Attempts;
+use Friendica\Feature\Auth\LoginCode\ValueObject\Ticket;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -46,7 +46,7 @@ final class EmailCodeLoginTest extends TestCase
 	private function service(?ICanLock $lock = null): EmailCodeLogin
 	{
 		$accounts = $this->createStub(Account::class);
-		$accounts->method('selectByLogin')->willReturnCallback(fn (string $login): ?\Friendica\Security\Account\ValueObject\Account => $login === self::LOGIN
+		$accounts->method('selectByLogin')->willReturnCallback(fn (string $login): ?\Friendica\Feature\Auth\Account\ValueObject\Account => $login === self::LOGIN
 			? new AccountObject(self::UID, 'Alice', self::LOGIN, 'alice@example.com', 'en')
 			: null);
 

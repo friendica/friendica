@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Logger\Type;
 
-use Friendica\Core\Logger\Type\LevelCapLogger;
+use Friendica\Base\Logger\Type\LevelCapLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

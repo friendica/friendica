@@ -9,18 +9,19 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Module;
 
-use Friendica\App;
-use Friendica\AppHelper;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Factory\Api\Mastodon\Error;
-use Friendica\Factory\Api\Twitter\User as TwitterUser;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\BaseApi;
-use Friendica\Util\Profiler;
+use Friendica\Base\App\AppHelper;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Delivery\Api\Factory\Mastodon\Error;
+use Friendica\Delivery\Api\Factory\Twitter\User as TwitterUser;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\BaseApi;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
 
 final class BaseApiTest extends TestCase
 {
@@ -119,8 +120,8 @@ final class BaseApiTest extends TestCase
 
 	public static function createModuleAndResponseProvider(): array
 	{
-		$baseUrl = new App\BaseURL(self::createConfigStub(), self::createStub(LoggerInterface::class));
-		$args    = new App\Arguments('', self::COMMAND);
+		$baseUrl = new BaseURL(self::createConfigStub(), self::createStub(LoggerInterface::class));
+		$args    = new Arguments('', self::COMMAND);
 
 		$response = new ApiResponse(
 			self::createStub(L10n::class),
@@ -145,8 +146,8 @@ final class BaseApiTest extends TestCase
 				Error $errorFactory,
 				AppHelper $appHelper,
 				L10n $l10n,
-				App\BaseURL $baseUrl,
-				App\Arguments $args,
+				BaseURL $baseUrl,
+				Arguments $args,
 				LoggerInterface $logger,
 				Profiler $profiler,
 				ApiResponse $response,

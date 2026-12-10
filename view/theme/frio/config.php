@@ -8,9 +8,9 @@
  *
  */
 
-use Friendica\AppHelper;
-use Friendica\Content\ContactSelector;
-use Friendica\Core\Renderer;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Content\ContactSelector;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
 
 require_once 'view/theme/frio/php/Image.php';

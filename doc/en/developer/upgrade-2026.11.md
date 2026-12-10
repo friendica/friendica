@@ -11,18 +11,25 @@ Mandatory (Breaking changes)
 
 This section contains backward compatibility breaks, make sure your code is compatible with these entries before upgrading.
 
+- Old class names don't work everywhere, see the deprecation of the old class names below.
+
+   - Type checks (`instanceof`, `is_a()`, parameter and return types) with the old name of a class only match after that old name was used once, e.g. `function f(\Friendica\Model\Item $item)` throws a `TypeError`.
+     Old names of interfaces and exceptions work, also in `catch`.
+   - Comparisons of class name strings never match, e.g. `$event->getModuleClass() === \Friendica\Module\Home::class` or `get_class($object)`.
+   - A rule's `substitutions` don't apply to a constructor parameter typed with an old name, it gets the instance of the new name's rule.
+
 - Removed `\Friendica\Security\ExAuth`, `\Friendica\Util\PidFile` and `\Friendica\App::processEjabberd()`.
 
-   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Console\EJabberdAuthDaemon` with `\Friendica\Security\EJabberdAuth`).
+   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Delivery\Console\EJabberdAuthDaemon` with `\Friendica\Feature\Auth\EJabberdAuth`).
    The config key `jabber.lockpath` is no longer used.
 
 - Removed `\Friendica\Content\Conversation\ActivityFormatter` and `\Friendica\DI::activityFormatter()` without replacement.
 
-   The interactions with a post are shown by the module `\Friendica\Module\Item\Interactions` now.
+   The interactions with a post are shown by the module `\Friendica\Delivery\Module\Item\Interactions` now.
 
 - Removed the module `\Friendica\Module\Profile\Media`.
 
-   The media of a profile are shown by `\Friendica\Module\Profile\Posts` with the filter `media`.
+   The media of a profile are shown by `\Friendica\Delivery\Module\Profile\Posts` with the filter `media`.
 
 - `\Friendica\Content\Post\Repository\PostMedia::getAudioAttachment()` requires the user id as second argument.
 
@@ -60,7 +67,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Database\PostUpdate::VERSION`
    - `\Friendica\App::VERSION` (deprecated, see below)
 
-- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Content\Widget\SidebarMenu`.
+- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Delivery\Content\Widget\SidebarMenu`.
 
    The constructors of the base classes are unchanged. Modules are loaded via DI, don't instantiate them with `new`.
 
@@ -105,3 +112,20 @@ This section contains deprecation notices. This changes will become mandatory in
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
+
+- Deprecated the old class names below `\Friendica\`, they will be removed in a future release. Use the new names in the tier namespaces `Base`, `Domain`, `Feature` and `Delivery`.
+
+   Every class moved, except `\Friendica\App` and `\Friendica\DI`, e.g. `\Friendica\Model\Item` is `\Friendica\Domain\Post\Item` and `\Friendica\Core\Hook` is `\Friendica\Base\Hooks\Hook`.
+   The full list is in `static/legacy-class-map.php`.
+   The dependency injection translates old names, also in an addon's `dependencies.config.php` or `strategies.config.php`; those files trigger a deprecation notice.
+   Old names of interfaces and exceptions don't trigger a deprecation notice, they are aliased on every request.
+   The scripts in `bin/dev/tier-namespaces/` rename them in an addon:
+
+   ```sh
+   TIERNS_MAP=/tmp/map.json python3 bin/dev/tier-namespaces/map.py <checkout of the last release>
+   php bin/dev/tier-namespaces/rewrite.php . /tmp/map.json addon/<name>
+   ```
+
+- Deprecated the legacy hooks `<old module class>_mod_content`, they will be removed together with the old class names.
+
+   `Friendica\Module\Home_mod_content` is called right after `Friendica\Delivery\Module\Home_mod_content`; register the new name.

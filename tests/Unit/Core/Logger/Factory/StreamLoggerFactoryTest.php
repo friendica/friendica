@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Logger\Factory;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Logger\Capability\IHaveCallIntrospections;
-use Friendica\Core\Logger\Capability\LogChannel;
-use Friendica\Core\Logger\Exception\LoggerArgumentException;
-use Friendica\Core\Logger\Exception\LoggerUnusableException;
-use Friendica\Core\Logger\Exception\LogLevelException;
-use Friendica\Core\Logger\Factory\StreamLoggerFactory;
-use Friendica\Core\Logger\Type\StreamLogger;
-use Friendica\Core\Logger\Util\FileSystem;
-use Friendica\Core\Logger\Util\FileSystemUtil;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Logger\Capability\IHaveCallIntrospections;
+use Friendica\Base\Logger\Capability\LogChannel;
+use Friendica\Base\Logger\Exception\LoggerArgumentException;
+use Friendica\Base\Logger\Exception\LoggerUnusableException;
+use Friendica\Base\Logger\Exception\LogLevelException;
+use Friendica\Base\Logger\Factory\StreamLoggerFactory;
+use Friendica\Base\Logger\Type\StreamLogger;
+use Friendica\Base\Logger\Util\FileSystem;
+use Friendica\Base\Logger\Util\FileSystemUtil;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -190,7 +190,7 @@ class StreamLoggerFactoryTest extends TestCase
 		);
 
 		$this->expectException(LogLevelException::class);
-		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "Friendica\Core\Logger\Type\StreamLogger".');
+		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "Friendica\Base\Logger\Type\StreamLogger".');
 
 		$factory->createLogger('unsupported-loglevel', LogChannel::DEFAULT);
 	}

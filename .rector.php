@@ -30,6 +30,8 @@ return \Rector\Config\RectorConfig::configure()
 	// ->withDeadCodeLevel(0)
 	// ->withCodeQualityLevel(0)
 	->withPhpSets()
+	// Generated, see bin/dev/tier-namespaces/aliases.py.
+	->withSkip([__DIR__ . '/static/legacy-class-aliases.php', __DIR__ . '/static/legacy-class-map.php'])
 	->withSets([
 		\Rector\PHPUnit\Set\PHPUnitSetList::COMPOSER_BASED,
 		\Rector\PHPUnit\Set\PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES,

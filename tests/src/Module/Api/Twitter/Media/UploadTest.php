@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Media;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Media\Upload;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Network\HTTPException\InternalServerErrorException;
-use Friendica\Network\HTTPException\UnauthorizedException;
+use Friendica\Delivery\Module\Api\Twitter\Media\Upload;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\Network\HTTPException\UnauthorizedException;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 
@@ -26,7 +26,7 @@ class UploadTest extends ApiTestCase
 	}
 
 	/**
-	 * Test the \Friendica\Module\Api\Twitter\Media\Upload module.
+	 * Test the \Friendica\Delivery\Module\Api\Twitter\Media\Upload module.
 	 */
 	public function testApiMediaUpload(): void
 	{
@@ -37,7 +37,7 @@ class UploadTest extends ApiTestCase
 	}
 
 	/**
-	 * Test the \Friendica\Module\Api\Twitter\Media\Upload module without an authenticated user.
+	 * Test the \Friendica\Delivery\Module\Api\Twitter\Media\Upload module without an authenticated user.
 	 *
 	 * @return void
 	 */
@@ -59,7 +59,7 @@ class UploadTest extends ApiTestCase
 	}
 
 	/**
-	 * Test the \Friendica\Module\Api\Twitter\Media\Upload module with an invalid uploaded media.
+	 * Test the \Friendica\Delivery\Module\Api\Twitter\Media\Upload module with an invalid uploaded media.
 	 *
 	 * @return void
 	 */
@@ -78,7 +78,7 @@ class UploadTest extends ApiTestCase
 	}
 
 	/**
-	 * Test the \Friendica\Module\Api\Twitter\Media\Upload module with an valid uploaded media.
+	 * Test the \Friendica\Delivery\Module\Api\Twitter\Media\Upload module with an valid uploaded media.
 	 *
 	 * @return void
 	 */

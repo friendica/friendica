@@ -32,7 +32,7 @@ class CacheTest extends MockedTestCase
 		];
 	}
 
-	private function assertConfigValues($data, \Friendica\Core\PConfig\ValueObject\Cache $configCache, $uid)
+	private function assertConfigValues($data, \Friendica\Base\PConfig\ValueObject\Cache $configCache, $uid)
 	{
 		foreach ($data as $cat => $values) {
 			foreach ($values as $key => $value) {
@@ -47,7 +47,7 @@ class CacheTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testSetGet($data): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 		$uid         = 345;
 
 		foreach ($data as $cat => $values) {
@@ -65,7 +65,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testGetCat(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 		$uid         = 345;
 
 		$configCache->load($uid, [
@@ -96,7 +96,7 @@ class CacheTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testDelete($data): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 		$uid         = 345;
 
 		foreach ($data as $cat => $values) {
@@ -119,7 +119,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testKeyDiffWithResult(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$diffConfig = [
 			'fakeCat' => [
@@ -136,7 +136,7 @@ class CacheTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testKeyDiffWithoutResult($data): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, $data);
 
@@ -150,7 +150,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testPasswordHide(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, [
 			'database' => [
@@ -169,7 +169,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testPasswordShow(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache(false);
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache(false);
 
 		$configCache->load(1, [
 			'database' => [
@@ -188,7 +188,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testEmptyPassword(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, [
 			'database' => [
@@ -203,7 +203,7 @@ class CacheTest extends MockedTestCase
 
 	public function testWrongTypePassword(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, [
 			'database' => [
@@ -215,7 +215,7 @@ class CacheTest extends MockedTestCase
 		self::assertNotEmpty($configCache->get(1, 'database', 'password'));
 		self::assertEmpty($configCache->get(1, 'database', 'username'));
 
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, [
 			'database' => [
@@ -233,7 +233,7 @@ class CacheTest extends MockedTestCase
 	 */
 	public function testTwoUid(): void
 	{
-		$configCache = new \Friendica\Core\PConfig\ValueObject\Cache();
+		$configCache = new \Friendica\Base\PConfig\ValueObject\Cache();
 
 		$configCache->load(1, [
 			'cat1' => [

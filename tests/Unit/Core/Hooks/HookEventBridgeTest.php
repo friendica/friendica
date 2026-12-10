@@ -10,46 +10,46 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core\Hooks;
 
 use FastRoute\RouteCollector;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Event\AccountAuthenticateEvent;
-use Friendica\Event\AccountRegisterEvent;
-use Friendica\Event\AccountRegisterFormEvent;
-use Friendica\Event\AccountRegisterPostEvent;
-use Friendica\Event\AccountRemoveEvent;
-use Friendica\Event\ArrayFilterEvent;
-use Friendica\Event\CacheItemEvent;
-use Friendica\Event\CheckItemNotificationEvent;
-use Friendica\Event\ConversationStartEvent;
-use Friendica\Event\DirectoryItemEvent;
-use Friendica\Event\DisplayItemEvent;
-use Friendica\Event\FetchItemByLinkEvent;
-use Friendica\Event\InsertPostLocalEvent;
-use Friendica\Event\ItemPhotoMenuEvent;
-use Friendica\Event\ItemTaggedEvent;
-use Friendica\Event\LoggedInEvent;
-use Friendica\Event\LoginFormEvent;
-use Friendica\Event\MagicAuthSuccessEvent;
-use Friendica\Event\CollectRoutesEvent;
-use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Event\HomeInitEvent;
-use Friendica\Event\HtmlFilterEvent;
-use Friendica\Event\InitEvent;
-use Friendica\Event\LoggingOutEvent;
-use Friendica\Event\ModuleContentEvent;
-use Friendica\Event\ModuleInitEvent;
-use Friendica\Event\ModulePostEvent;
-use Friendica\Event\NotifierEndEvent;
-use Friendica\Event\InsertPostLocalEndEvent;
-use Friendica\Event\InsertPostLocalStartEvent;
-use Friendica\Event\InsertPostRemoteEvent;
-use Friendica\Event\InsertPostRemoteEndEvent;
-use Friendica\Event\PreparePostEndEvent;
-use Friendica\Event\PreparePostEvent;
-use Friendica\Event\PreparePostFilterContentEvent;
-use Friendica\Event\PreparePostStartEvent;
-use Friendica\Event\ModulePostRecipientEvent;
-use Friendica\Event\ZrlInitEvent;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Event\AccountAuthenticateEvent;
+use Friendica\Base\Event\AccountRegisterEvent;
+use Friendica\Base\Event\AccountRegisterFormEvent;
+use Friendica\Base\Event\AccountRegisterPostEvent;
+use Friendica\Base\Event\AccountRemoveEvent;
+use Friendica\Base\Event\ArrayFilterEvent;
+use Friendica\Base\Event\CacheItemEvent;
+use Friendica\Base\Event\CheckItemNotificationEvent;
+use Friendica\Base\Event\ConversationStartEvent;
+use Friendica\Base\Event\DirectoryItemEvent;
+use Friendica\Base\Event\DisplayItemEvent;
+use Friendica\Base\Event\FetchItemByLinkEvent;
+use Friendica\Base\Event\InsertPostLocalEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\ItemTaggedEvent;
+use Friendica\Base\Event\LoggedInEvent;
+use Friendica\Base\Event\LoginFormEvent;
+use Friendica\Base\Event\MagicAuthSuccessEvent;
+use Friendica\Base\Event\CollectRoutesEvent;
+use Friendica\Base\Event\ConfigLoadedEvent;
+use Friendica\Base\Event\HomeInitEvent;
+use Friendica\Base\Event\HtmlFilterEvent;
+use Friendica\Base\Event\InitEvent;
+use Friendica\Base\Event\LoggingOutEvent;
+use Friendica\Base\Event\ModuleContentEvent;
+use Friendica\Base\Event\ModuleInitEvent;
+use Friendica\Base\Event\ModulePostEvent;
+use Friendica\Base\Event\NotifierEndEvent;
+use Friendica\Base\Event\InsertPostLocalEndEvent;
+use Friendica\Base\Event\InsertPostLocalStartEvent;
+use Friendica\Base\Event\InsertPostRemoteEvent;
+use Friendica\Base\Event\InsertPostRemoteEndEvent;
+use Friendica\Base\Event\PreparePostEndEvent;
+use Friendica\Base\Event\PreparePostEvent;
+use Friendica\Base\Event\PreparePostFilterContentEvent;
+use Friendica\Base\Event\PreparePostStartEvent;
+use Friendica\Base\Event\ModulePostRecipientEvent;
+use Friendica\Base\Event\ZrlInitEvent;
 use PHPUnit\Framework\TestCase;
 
 class HookEventBridgeTest extends TestCase
@@ -211,7 +211,7 @@ class HookEventBridgeTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('getNamedEventData')]
 	public function testOnNamedEventCallsHook($name, $expected): void
 	{
-		$event = new class ($name) extends \Friendica\Core\Event\AbstractEvent {
+		$event = new class ($name) extends \Friendica\Base\Event\AbstractEvent {
 			public function __construct(string $name)
 			{
 				parent::__construct($name);
@@ -769,8 +769,8 @@ class HookEventBridgeTest extends TestCase
 	public static function getModuleInitEventData(): array
 	{
 		return [
-			'Home'         => ['home_mod_init', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_mod_init', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_mod_init', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_mod_init', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 
@@ -794,8 +794,8 @@ class HookEventBridgeTest extends TestCase
 	public static function getModulePostEventData(): array
 	{
 		return [
-			'Home'         => ['home_mod_post', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_mod_post', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_mod_post', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_mod_post', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 
@@ -819,37 +819,39 @@ class HookEventBridgeTest extends TestCase
 	public static function getModuleContentEventData(): array
 	{
 		return [
-			'Home'         => ['Friendica\Module\Home_mod_content', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['Friendica\LegacyModule_mod_content', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => [['Friendica\Delivery\Module\Home_mod_content', 'Friendica\Module\Home_mod_content'], 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => [['Friendica\Delivery\Module\LegacyModule_mod_content', 'Friendica\LegacyModule_mod_content'], 'photos', \Friendica\Delivery\Module\LegacyModule::class],
+			'Addon'        => [['Friendica\Addon\Foo\Module\Bar_mod_content'], 'bar', 'Friendica\Addon\Foo\Module\Bar'],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('getModuleContentEventData')]
-	public function testOnModuleContentEventCallsHookWithCorrectValue($expected, $moduleName, $moduleClass): void
+	public function testOnModuleContentEventCallsHookWithCorrectValue(array $expected, $moduleName, $moduleClass): void
 	{
 		$event = new ModuleContentEvent($moduleName, $moduleClass, 'original');
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data) use ($expected) {
-			$this->assertSame($expected, $name);
-			$this->assertSame(['content' => 'original'], $data);
-
-			$data['content'] = 'changed';
+		$called = [];
+		$reflectionProperty->setValue(null, function (string $name, array $data) use (&$called) {
+			$called[] = $name;
+			$data['content'] .= '+' . count($called);
 
 			return $data;
 		});
 
 		HookEventBridge::onModuleContentEvent($event);
 
-		$this->assertSame('changed', $event->getContent());
+		$this->assertSame($expected, $called);
+		// Both hooks see the content changed by the previous one.
+		$this->assertSame('original+' . implode('+', range(1, count($expected))), $event->getContent());
 	}
 
 	public static function getModulePostRecipientEventData(): array
 	{
 		return [
-			'Home'         => ['home_post_recipient', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_post_recipient', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_post_recipient', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_post_recipient', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 

@@ -8,25 +8,25 @@
  *
  */
 
-use Friendica\Content\Nav;
-use Friendica\Content\Pager;
-use Friendica\Core\ACL;
-use Friendica\Core\Renderer;
-use Friendica\Core\System;
-use Friendica\Database\DBA;
-use Friendica\Database\DBStructure;
+use Friendica\Delivery\Content\Nav;
+use Friendica\Delivery\Content\Pager;
+use Friendica\Domain\PermissionSet\ACL;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\System\System;
+use Friendica\Base\Database\DBA;
+use Friendica\Base\Database\DBStructure;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
-use Friendica\Model\Contact;
-use Friendica\Model\Photo;
-use Friendica\Model\Profile;
-use Friendica\Model\User;
-use Friendica\Module\BaseProfile;
-use Friendica\Network\HTTPException;
-use Friendica\Security\Security;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Images;
-use Friendica\Util\Strings;
+use Friendica\Base\Event\ArrayFilterEvent;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Media\Photo;
+use Friendica\Domain\User\Profile;
+use Friendica\Domain\User\User;
+use Friendica\Delivery\Module\BaseProfile;
+use Friendica\Domain\PermissionSet\Security;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Images;
+use Friendica\Base\Util\Strings;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 
 function photos_init(): void
 {
@@ -39,7 +39,7 @@ function photos_init(): void
 	if (DI::args()->getArgc() > 1) {
 		$owner = Profile::load(DI::appHelper(), DI::args()->getArgv()[1], false);
 		if (!isset($owner['account_removed']) || $owner['account_removed']) {
-			throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
+			throw new NotFoundException(DI::l10n()->t('User not found.'));
 		}
 
 		$albums = Photo::getAlbums($owner['uid']);
@@ -96,7 +96,7 @@ function photos_post(): void
 {
 	$user = User::getByNickname(DI::args()->getArgv()[1]);
 	if (!DBA::isResult($user)) {
-		throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
+		throw new NotFoundException(DI::l10n()->t('User not found.'));
 	}
 
 	$can_post = false;
@@ -270,16 +270,16 @@ function photos_post(): void
 
 					Photo::update(['height' => $height, 'width' => $width], ['resource-id' => $resource_id, 'uid' => $page_owner_uid, 'scale' => 0], $image);
 
-					if ($width > \Friendica\Util\Proxy::PIXEL_MEDIUM || $height > \Friendica\Util\Proxy::PIXEL_MEDIUM) {
-						$image->scaleDown(\Friendica\Util\Proxy::PIXEL_MEDIUM);
+					if ($width > \Friendica\Base\Util\Proxy::PIXEL_MEDIUM || $height > \Friendica\Base\Util\Proxy::PIXEL_MEDIUM) {
+						$image->scaleDown(\Friendica\Base\Util\Proxy::PIXEL_MEDIUM);
 						$width  = $image->getWidth();
 						$height = $image->getHeight();
 
 						Photo::update(['height' => $height, 'width' => $width], ['resource-id' => $resource_id, 'uid' => $page_owner_uid, 'scale' => 1], $image);
 					}
 
-					if ($width > \Friendica\Util\Proxy::PIXEL_SMALL || $height > \Friendica\Util\Proxy::PIXEL_SMALL) {
-						$image->scaleDown(\Friendica\Util\Proxy::PIXEL_SMALL);
+					if ($width > \Friendica\Base\Util\Proxy::PIXEL_SMALL || $height > \Friendica\Base\Util\Proxy::PIXEL_SMALL) {
+						$image->scaleDown(\Friendica\Base\Util\Proxy::PIXEL_SMALL);
 						$width  = $image->getWidth();
 						$height = $image->getHeight();
 
@@ -326,7 +326,7 @@ function photos_content()
 
 	$user = User::getByNickname(DI::args()->getArgv()[1] ?? '');
 	if (!DBA::isResult($user)) {
-		throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
+		throw new NotFoundException(DI::l10n()->t('User not found.'));
 	}
 
 	if (DI::config()->get('system', 'block_public') && !DI::userSession()->isAuthenticated()) {

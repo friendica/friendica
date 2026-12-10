@@ -8,14 +8,14 @@
 namespace Friendica\Test\src\Worker;
 
 use Dice\Dice;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
+use Friendica\Domain\Contact\Contact;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\ExpirePosts;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\ExpirePosts;
 
 class ExpirePostsTest extends DatabaseTestCase
 {

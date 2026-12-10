@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Model;
 
-use Friendica\Model\FileTag;
+use Friendica\Feature\Tag\FileTag;
 use PHPUnit\Framework\TestCase;
 
 class FileTagTest extends TestCase

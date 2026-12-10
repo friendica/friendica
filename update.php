@@ -29,31 +29,34 @@
  * If you need to run a script before the database update, name the function "pre_update_4712()"
  */
 
-use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Core\Protocol;
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
-use Friendica\Core\Storage\Type\Database as DatabaseStorage;
-use Friendica\Core\Update;
-use Friendica\Core\Worker;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
-use Friendica\Database\DBStructure;
+use Friendica\Domain\Contact\LocalRelationship\Entity\LocalRelationship;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Storage\Capability\ICanReadFromStorage;
+use Friendica\Base\Storage\Type\Database as DatabaseStorage;
+use Friendica\Delivery\Maintenance\Update;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
+use Friendica\Base\Database\DBStructure;
 use Friendica\DI;
-use Friendica\Model\Attach;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Model\Notification;
-use Friendica\Model\Photo;
-use Friendica\Model\Post;
-use Friendica\Model\Profile;
-use Friendica\Model\User;
-use Friendica\Protocol\Activity;
-use Friendica\Protocol\Delivery;
-use Friendica\Security\PermissionSet\Repository\PermissionSet;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\UpdateContact;
+use Friendica\Domain\Media\Attach;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Base\NotificationType as Notification;
+use Friendica\Domain\Media\Photo;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\User\Profile;
+use Friendica\Domain\User\User;
+use Friendica\Base\Activity\Activity;
+use Friendica\Delivery\Protocol\Delivery;
+use Friendica\Domain\PermissionSet\Repository\PermissionSet;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\UpdateContact;
+use Friendica\Feature\Reaction\Collection;
+use Friendica\Feature\Channel\Engagement;
+use Friendica\Domain\Contact\UserContact;
 
 // Post-update script of PR 5751
 function update_1298()
@@ -166,8 +169,8 @@ function update_1327()
 {
 	$contacts = DBA::select('contact', ['uid', 'id', 'blocked', 'readonly'], ["`uid` != ? AND (`blocked` OR `readonly`) AND NOT `pending`", 0]);
 	while ($contact = DBA::fetch($contacts)) {
-		Contact\User::setBlocked($contact['id'], $contact['uid'], $contact['blocked']);
-		Contact\User::setIgnored($contact['id'], $contact['uid'], $contact['readonly']);
+		UserContact::setBlocked($contact['id'], $contact['uid'], $contact['blocked']);
+		UserContact::setIgnored($contact['id'], $contact['uid'], $contact['readonly']);
 	}
 	DBA::close($contacts);
 
@@ -1074,7 +1077,7 @@ function update_1444()
 
 	$contacts = DBA::select('contact', [], ["`uid` != ?", 0]);
 	while ($contact = DBA::fetch($contacts)) {
-		Contact\User::insertForContactArray($contact);
+		UserContact::insertForContactArray($contact);
 	}
 
 	return Update::SUCCESS;
@@ -1107,7 +1110,7 @@ function update_1457()
 {
 	$pinned = DBA::select('post-thread-user', ['uri-id', 'author-id'], ['pinned' => true]);
 	while ($post = DBA::fetch($pinned)) {
-		Post\Collection::add($post['uri-id'], Post\Collection::FEATURED, $post['author-id']);
+		Collection::add($post['uri-id'], Collection::FEATURED, $post['author-id']);
 	}
 	DBA::close($pinned);
 
@@ -1221,7 +1224,7 @@ function update_1510()
 			if (empty($id)) {
 				continue;
 			}
-			Contact\User::setCollapsed($id, $block['uid'], true);
+			UserContact::setCollapsed($id, $block['uid'], true);
 		}
 	}
 	return Update::SUCCESS;
@@ -1342,7 +1345,7 @@ function update_1524(): int
 {
 	$contacts = DBA::select('contact', ['uid', 'uri-id', 'remote_self'], ["`uid` != ?", 0]);
 	while ($contact = DBA::fetch($contacts)) {
-		Contact\User::insertForContactArray($contact);
+		UserContact::insertForContactArray($contact);
 	}
 
 	return Update::SUCCESS;
@@ -1381,7 +1384,7 @@ function update_1531()
 	$threads = Post::selectThread(Item::DELIVER_FIELDLIST, ["`uid` = ? AND `created` > ?", 0, DateTimeFormat::utc('now - ' . DI::config()->get('channel', 'engagement_hours') . ' hour')]);
 	while ($post = Post::fetch($threads)) {
 		$post['gravity'] = Item::GRAVITY_COMMENT;
-		Post\Engagement::storeFromItem($post);
+		Engagement::storeFromItem($post);
 	}
 	DBA::close($threads);
 

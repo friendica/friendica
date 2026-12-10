@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Security\TwoFactor;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Database\DBA;
-use Friendica\Security\Throttle\AttemptLimiter;
-use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\TwoFactor\CodeVerifier;
-use Friendica\Security\TwoFactor\Model\RecoveryCode;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Database\DBA;
+use Friendica\Feature\Auth\Throttle\AttemptLimiter;
+use Friendica\Feature\Auth\Throttle\Repository\Attempts;
+use Friendica\Feature\Auth\TwoFactor\CodeVerifier;
+use Friendica\Feature\Auth\TwoFactor\Model\RecoveryCode;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use PragmaRX\Google2FA\Google2FA;
 
 final class RecoveryCodeVerificationTest extends FixtureTestCase

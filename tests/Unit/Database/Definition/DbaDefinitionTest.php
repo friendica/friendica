@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Database\Definition;
 
 use Dice\Dice;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Definition\DbaDefinition;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Definition\DbaDefinition;
 use Friendica\DI;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

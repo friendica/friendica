@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Friendica\Photoalbum;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Module\Api\Friendica\Photoalbum\Delete;
-use Friendica\Network\HTTPException\BadRequestException;
+use Friendica\Delivery\Module\Api\Friendica\Photoalbum\Delete;
+use Friendica\Base\Network\HTTPException\BadRequestException;
 use Friendica\Test\ApiTestCase;
 
 class DeleteTest extends ApiTestCase

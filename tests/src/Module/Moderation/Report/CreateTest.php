@@ -7,29 +7,29 @@
 
 namespace Friendica\Test\src\Module\Moderation\Report;
 
-use Friendica\App;
-use Friendica\Module\Moderation\Report\Create;
+use Friendica\Delivery\Module\Moderation\Report\Create;
 use Friendica\Test\MockedTestCase;
+use Friendica\Base\App\BaseURL;
 
 class CreateTest extends MockedTestCase
 {
 	public function testGetReturnPathFallsBackForMissingReturn(): void
 	{
-		$module = $this->createModule($this->createStub(App\BaseURL::class));
+		$module = $this->createModule($this->createStub(BaseURL::class));
 
 		self::assertSame('moderation/reports', $this->invokeGetReturnPath($module, []));
 	}
 
 	public function testGetReturnPathKeepsRelativePath(): void
 	{
-		$module = $this->createModule($this->createStub(App\BaseURL::class));
+		$module = $this->createModule($this->createStub(BaseURL::class));
 
 		self::assertSame('network?foo=bar', $this->invokeGetReturnPath($module, ['return' => 'network?foo=bar']));
 	}
 
 	public function testGetReturnPathFallsBackForExternalUrl(): void
 	{
-		$baseUrl = $this->createMock(App\BaseURL::class);
+		$baseUrl = $this->createMock(BaseURL::class);
 		$baseUrl->expects(self::once())
 			->method('isLocalUrl')
 			->with('https://example.net/network?foo=bar')
@@ -42,7 +42,7 @@ class CreateTest extends MockedTestCase
 
 	public function testGetReturnPathConvertsLocalAbsoluteUrlToRelativePath(): void
 	{
-		$baseUrl = $this->createMock(App\BaseURL::class);
+		$baseUrl = $this->createMock(BaseURL::class);
 		$baseUrl->expects(self::once())
 			->method('isLocalUrl')
 			->with('https://friendica.local/network?foo=bar')
@@ -58,7 +58,7 @@ class CreateTest extends MockedTestCase
 
 	public function testGetReturnPathStripsLocalBasePathFromAbsoluteUrl(): void
 	{
-		$baseUrl = $this->createMock(App\BaseURL::class);
+		$baseUrl = $this->createMock(BaseURL::class);
 		$baseUrl->expects(self::once())
 			->method('isLocalUrl')
 			->with('https://friendica.local/friendica/network?foo=bar')
@@ -72,13 +72,13 @@ class CreateTest extends MockedTestCase
 		self::assertSame('network?foo=bar', $this->invokeGetReturnPath($module, ['return' => 'https://friendica.local/friendica/network?foo=bar']));
 	}
 
-	private function createModule(App\BaseURL $baseUrl): Create
+	private function createModule(BaseURL $baseUrl): Create
 	{
 		$reflectionClass = new \ReflectionClass(Create::class);
 		/** @var Create $module */
 		$module = $reflectionClass->newInstanceWithoutConstructor();
 
-		$baseUrlProperty = new \ReflectionProperty(\Friendica\BaseModule::class, 'baseUrl');
+		$baseUrlProperty = new \ReflectionProperty(\Friendica\Delivery\Module\BaseModule::class, 'baseUrl');
 		$baseUrlProperty->setValue($module, $baseUrl);
 
 		return $module;

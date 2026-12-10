@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Module\Moderation\Blocklist;
 
-use Friendica\Module\Moderation\Blocklist\Contact;
+use Friendica\Delivery\Module\Moderation\Blocklist\Contact;
 use Friendica\Test\MockedTestCase;
 
 class ContactTest extends MockedTestCase

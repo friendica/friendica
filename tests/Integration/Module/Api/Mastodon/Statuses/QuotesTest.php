@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon\Statuses;
 
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Model\Post;
-use Friendica\Module\Api\Mastodon\Statuses\Quotes;
+use Friendica\Delivery\Module\Api\Mastodon\Statuses\Quotes;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
+use Friendica\Domain\Post\Quote;
 
 final class QuotesTest extends ApiTestCase
 {
@@ -29,7 +29,7 @@ final class QuotesTest extends ApiTestCase
 		parent::setUp();
 
 		foreach (self::QUOTING_URI_IDS as $uriId) {
-			Post\Quote::insert($uriId, ['quote-uri-id' => self::QUOTED_URI_ID]);
+			Quote::insert($uriId, ['quote-uri-id' => self::QUOTED_URI_ID]);
 		}
 	}
 

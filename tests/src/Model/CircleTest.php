@@ -8,9 +8,9 @@
 namespace Friendica\Test\src\Model;
 
 use Dice\Dice;
-use Friendica\Database\Database;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
-use Friendica\Model\Circle;
+use Friendica\Domain\PermissionSet\Circle;
 use Friendica\Test\MockedTestCase;
 use Mockery\MockInterface;
 

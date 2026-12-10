@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Content;
 
-use Friendica\Content\Smilies;
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Delivery\Content\Smilies;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
 use Friendica\DI;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use Friendica\Test\FixtureTestCase;
 
 class SmiliesTest extends FixtureTestCase
@@ -22,7 +22,7 @@ class SmiliesTest extends FixtureTestCase
 
 		DI::config()->set('system', 'no_smilies', false);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {

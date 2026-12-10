@@ -10,17 +10,18 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit;
 
 use Dice\Dice;
-use Friendica\App;
-use Friendica\BaseModule;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\L10n;
-use Friendica\Module\Calendar\Show;
-use Friendica\Module\Response;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\L10n\L10n;
+use Friendica\Delivery\Module\Calendar\Show;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
 
 final class BaseModuleTest extends TestCase
 {
@@ -162,14 +163,14 @@ final class BaseModuleTest extends TestCase
 
 	private static function createPlainModule(?EventDispatcherInterface $eventDispatcher): BaseModule
 	{
-		$args = self::createStub(App\Arguments::class);
+		$args = self::createStub(Arguments::class);
 		$args->method('getMethod')->willReturn('GET');
 		$args->method('getModuleName')->willReturn('test');
 		$args->method('getQueryString')->willReturn('');
 
 		return new class (
 			self::createStub(L10n::class),
-			self::createStub(App\BaseURL::class),
+			self::createStub(BaseURL::class),
 			$args,
 			self::createStub(LoggerInterface::class),
 			self::createStub(Profiler::class),
@@ -183,7 +184,7 @@ final class BaseModuleTest extends TestCase
 	/** @param \ArrayObject<int, string> $calls */
 	private static function createRecordingModule(string $method, \ArrayObject $calls): BaseModule
 	{
-		$args = self::createStub(App\Arguments::class);
+		$args = self::createStub(Arguments::class);
 		$args->method('getMethod')->willReturn($method);
 		$args->method('getModuleName')->willReturn('test');
 		$args->method('getQueryString')->willReturn('');
@@ -193,7 +194,7 @@ final class BaseModuleTest extends TestCase
 
 		return new class (
 			self::createStub(L10n::class),
-			self::createStub(App\BaseURL::class),
+			self::createStub(BaseURL::class),
 			$args,
 			self::createStub(LoggerInterface::class),
 			self::createStub(Profiler::class),
@@ -206,8 +207,8 @@ final class BaseModuleTest extends TestCase
 			/** @param \ArrayObject<int, string> $calls */
 			public function __construct(
 				L10n $l10n,
-				App\BaseURL $baseUrl,
-				App\Arguments $args,
+				BaseURL $baseUrl,
+				Arguments $args,
 				LoggerInterface $logger,
 				Profiler $profiler,
 				Response $response,
@@ -239,7 +240,7 @@ final class BaseModuleTest extends TestCase
 
 	private static function createModule(?string $exitContent = null, mixed $exitJson = null, ?array $exitError = null, ?array $exitHttpError = null): BaseModule
 	{
-		$args = self::createStub(App\Arguments::class);
+		$args = self::createStub(Arguments::class);
 		$args->method('getMethod')->willReturn('GET');
 		$args->method('getModuleName')->willReturn('test');
 		$args->method('getQueryString')->willReturn('');
@@ -249,7 +250,7 @@ final class BaseModuleTest extends TestCase
 
 		return new class (
 			self::createStub(L10n::class),
-			self::createStub(App\BaseURL::class),
+			self::createStub(BaseURL::class),
 			$args,
 			self::createStub(LoggerInterface::class),
 			self::createStub(Profiler::class),
@@ -264,8 +265,8 @@ final class BaseModuleTest extends TestCase
 		) extends BaseModule {
 			public function __construct(
 				L10n $l10n,
-				App\BaseURL $baseUrl,
-				App\Arguments $args,
+				BaseURL $baseUrl,
+				Arguments $args,
 				LoggerInterface $logger,
 				Profiler $profiler,
 				Response $response,

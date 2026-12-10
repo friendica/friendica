@@ -7,14 +7,14 @@
 
 namespace Friendica\Test\src\Util\Emailer;
 
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
 use Friendica\Test\MockedTestCase;
 use Mockery\MockInterface;
 use Friendica\Test\Util\VFSTrait;
-use Friendica\Util\EMailer\MailBuilder;
-use Friendica\Util\EMailer\SystemMailBuilder;
+use Friendica\Base\Mailer\EMailer\MailBuilder;
+use Friendica\Base\Mailer\EMailer\SystemMailBuilder;
 use Psr\Log\NullLogger;
 
 class SystemMailBuilderTest extends MockedTestCase

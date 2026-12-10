@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Security\PermissionSet\Entity;
 
-use Friendica\Security\PermissionSet\Entity\PermissionSet;
+use Friendica\Domain\PermissionSet\Entity\PermissionSet;
 use Friendica\Test\MockedTestCase;
 
 class PermissionSetTest extends MockedTestCase

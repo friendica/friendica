@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Core\Config\Cache;
 
-use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Config\ValueObject\Cache;
+use Friendica\Base\Config\Factory\Config;
+use Friendica\Base\Config\ValueObject\Cache;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\VFSTrait;
-use Friendica\Core\Config\Util\ConfigFileManager;
+use Friendica\Base\Config\Util\ConfigFileManager;
 use org\bovigo\vfs\vfsStream;
 
 class ConfigFileManagerTest extends MockedTestCase

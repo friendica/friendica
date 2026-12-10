@@ -8,11 +8,11 @@
 namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
-use Friendica\Core\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Capability\ICanCache;
 use Friendica\DI;
-use Friendica\Protocol\ActivityPub;
-use Friendica\Util\BasePath;
-use Friendica\Util\JsonLD;
+use Friendica\Delivery\Protocol\ActivityPub;
+use Friendica\Base\Util\BasePath;
+use Friendica\Base\Util\JsonLD;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

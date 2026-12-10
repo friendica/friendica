@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\View;
 
 use DOMElement;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Network\Entity\MimeType;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\Network\Entity\MimeType;
 use Friendica\Test\TemplateTestCase;
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,7 +31,7 @@ class TemplateRenderTest extends TemplateTestCase
 	private static function browserVars(): array
 	{
 		return [
-			// Mirrors Friendica\Module\Media\Photo\Browser::mapFiles():
+			// Mirrors Friendica\Delivery\Module\Media\Photo\Browser::mapFiles():
 			// [link, filename, thumbnail, description]
 			'$files' => [
 				['https://example.com/photos/alice/image/abc', 'described.jpg', 'https://example.com/photo/abc-2.jpg', 'A cat on a keyboard'],

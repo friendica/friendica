@@ -56,7 +56,7 @@ Future extensions may provide for "setup" and "remove".
 
 Register your addon hooks during installation.
 
-    \Friendica\Core\Hook::register($hookname, $file, $function);
+    \Friendica\Base\Hooks\Hook::register($hookname, $file, $function);
 
 `$hookname` is a string and corresponds to a known Friendica PHP hook.
 
@@ -92,7 +92,7 @@ If your addon requires adding a stylesheet on all pages of Friendica, add the fo
 ```php
 function <addon>_install()
 {
-	\Friendica\Core\Hook::register('head', __FILE__, '<addon>_head');
+	\Friendica\Base\Hooks\Hook::register('head', __FILE__, '<addon>_head');
 	...
 }
 
@@ -115,7 +115,7 @@ If your addon requires adding a script on all pages of Friendica, add the follow
 ```php
 function <addon>_install()
 {
-	\Friendica\Core\Hook::register('footer', __FILE__, '<addon>_footer');
+	\Friendica\Base\Hooks\Hook::register('footer', __FILE__, '<addon>_footer');
 	...
 }
 
@@ -176,7 +176,7 @@ Put your tpl files in the *templates/* subfolder of your addon.
 In your code, like in the function addon_name_content(), load the template file and execute it passing needed values:
 
 ```php
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 
 # load template file. first argument is the template name,
 # second is the addon path relative to friendica top folder
@@ -597,7 +597,7 @@ Hook data:
 Called to assert whether a connector addon provides follow capabilities.
 
 Hook data:
-- **protocol** (input): shorthand for the protocol. List of values is available in `src/Core/Protocol.php`.
+- **protocol** (input): shorthand for the protocol. List of values is available in `src/Domain/Contact/Protocol.php`.
 - **result** (output): should be true if the connector provides follow capabilities, left alone otherwise.
 
 ### support_revoke_follow
@@ -605,7 +605,7 @@ Hook data:
 Called to assert whether a connector addon provides follow revocation capabilities.
 
 Hook data:
-- **protocol** (input): shorthand for the protocol. List of values is available in `src/Core/Protocol.php`.
+- **protocol** (input): shorthand for the protocol. List of values is available in `src/Domain/Contact/Protocol.php`.
 - **result** (output): should be true if the connector provides follow revocation capabilities, left alone otherwise.
 
 ### follow
@@ -658,7 +658,7 @@ Hook data:
 Called to assert whether a connector addon provides probing capabilities.
 
 Hook data:
-- **protocol** (input): shorthand for the protocol. List of values is available in `src/Core/Protocol.php`.
+- **protocol** (input): shorthand for the protocol. List of values is available in `src/Domain/Contact/Protocol.php`.
 - **result** (output): should be true if the connector provides follow capabilities, left alone otherwise.
 
 ### storage_instance
@@ -667,7 +667,7 @@ Called when a custom storage is used (e.g. webdav_storage)
 
 Hook data:
 - **name** (input): the name of the used storage backend
-- **data['storage']** (output): the storage instance to use (**must** implement `\Friendica\Core\Storage\IWritableStorage`)
+- **data['storage']** (output): the storage instance to use (**must** implement `\Friendica\Base\Storage\IWritableStorage`)
 
 ### storage_config
 
@@ -675,7 +675,7 @@ Called when the admin of the node wants to configure a custom storage (e.g. webd
 
 Hook data:
 - **name** (input): the name of the used storage backend
-- **data['storage_config']** (output): the storage configuration instance to use (**must** implement `\Friendica\Core\Storage\Capability\IConfigureStorage`)
+- **data['storage_config']** (output): the storage configuration instance to use (**must** implement `\Friendica\Base\Storage\Capability\IConfigureStorage`)
 
 ## Complete list of hook callbacks
 
@@ -802,7 +802,7 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('post_local', $datarray);
     Hook::callAll('post_local_end', $datarray);
 
-### src/Render/FriendicaSmartyEngine.php
+### src/Base/Render/FriendicaSmartyEngine.php
 
     Hook::callAll("template_vars", $arr);
 
@@ -813,7 +813,7 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('footer');
     Hook::callAll('route_collection');
 
-### src/Model/Item.php
+### src/Domain/Post/Item.php
 
     Hook::callAll('detect_languages', $item);
     Hook::callAll('post_local', $item);
@@ -828,12 +828,12 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('prepare_body', $hook_data);
     Hook::callAll('prepare_body_final', $hook_data);
 
-### src/Model/Contact.php
+### src/Domain/Contact/Contact.php
 
     Hook::callAll('contact_photo_menu', $args);
     Hook::callAll('follow', $arr);
 
-### src/Model/Profile.php
+### src/Domain/User/Profile.php
 
     Hook::callAll('profile_sidebar_enter', $profile);
     Hook::callAll('profile_sidebar', $arr);
@@ -841,16 +841,16 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('zrl_init', $arr);
     Hook::callAll('magic_auth_success', $arr);
 
-### src/Model/Event.php
+### src/Domain/Post/Event.php
 
     Hook::callAll('event_updated', $event['id']);
     Hook::callAll("event_created", $event['id']);
 
-### src/Model/Register.php
+### src/Feature/Account/Register.php
 
     Hook::callAll('authenticate', $addon_auth);
 
-### src/Model/User.php
+### src/Domain/User/User.php
 
     Hook::callAll('authenticate', $addon_auth);
     Hook::callAll('register_account', $uid);
@@ -860,15 +860,15 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
 
     Hook::callAll('lockview_content', $item);
 
-### src/Module/Post/Edit.php
+### src/Delivery/Module/Post/Edit.php
 
     Hook::callAll('jot_tool', $jotplugins);
 
-### src/Module/Settings/Delegation.php
+### src/Delivery/Module/Settings/Delegation.php
 
     Hook::callAll('authenticate', $addon_auth);
 
-### src/Module/Settings/TwoFactor/Index.php
+### src/Delivery/Module/Settings/TwoFactor/Index.php
 
     Hook::callAll('authenticate', $addon_auth);
 
@@ -880,29 +880,29 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
 
     Hook::callAll('contact_block_end', $text);
 
-### src/Content/Text/BBCode.php
+### src/Delivery/Content/Text/BBCode.php
 
     Hook::callAll('bbcode', $text);
     Hook::callAll('bb2diaspora', $text);
 
-### src/Content/Text/HTML.php
+### src/Delivery/Content/Text/HTML.php
 
     Hook::callAll('html2bbcode', $message);
 
-### src/Content/Smilies.php
+### src/Delivery/Content/Smilies.php
 
     Hook::callAll('smilie', $params);
 
-### src/Content/Feature.php
+### src/Delivery/Content/Feature.php
 
     Hook::callAll('isEnabled', $arr);
     Hook::callAll('get', $arr);
 
-### src/Content/ContactSelector.php
+### src/Delivery/Content/ContactSelector.php
 
     Hook::callAll('network_to_name', $nets);
 
-### src/Content/Nav.php
+### src/Delivery/Content/Nav.php
 
     Hook::callAll('page_header', DI::page()['nav']);
     Hook::callAll('nav_info', $nav);
@@ -911,7 +911,7 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
 
     Hook::callAll('logged_in', $a->user);
 
-### src/Core/Protocol.php
+### src/Domain/Contact/Protocol.php
 
     Hook::callAll('support_follow', $hook_data);
     Hook::callAll('support_revoke_follow', $hook_data);
@@ -930,11 +930,11 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('storage_instance', $data);
     Hook::callAll('storage_config', $data);
 
-### src/Worker/Directory.php
+### src/Delivery/Worker/Directory.php
 
     Hook::callAll('globaldir_update', $arr);
 
-### src/Worker/Notifier.php
+### src/Delivery/Worker/Notifier.php
 
     Hook::callAll('notifier_end', $target_item);
 
@@ -951,7 +951,7 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('render_location', $locate);
     Hook::callAll('display_item', $arr);
 
-### src/Core/ACL.php
+### src/Domain/PermissionSet/ACL.php
 
     Hook::callAll('contact_select_options', $x);
     Hook::callAll($a->module.'_pre_'.$selname, $arr);
@@ -965,39 +965,39 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('logged_in', $a->user);
     Hook::callAll('authenticate', $addon_auth);
 
-### src/Core/Hook.php
+### src/Base/Hooks/Hook.php
 
     self::callSingle(self::getApp(), 'hook_fork', $fork_hook, $hookdata);
 
-### src/Core/Worker.php
+### src/Base/Queue/Worker.php
 
     Hook::callAll("proc_run", $arr);
 
-### src/Util/Emailer.php
+### src/Base/Mailer/Emailer.php
 
     Hook::callAll('emailer_send_prepare', $params);
     Hook::callAll("emailer_send", $hookdata);
 
-### src/Util/Map.php
+### src/Base/Util/Map.php
 
     Hook::callAll('generate_map', $arr);
     Hook::callAll('generate_named_map', $arr);
     Hook::callAll('Map::getCoordinates', $arr);
 
-### src/Util/Network.php
+### src/Base/Util/Network.php
 
     Hook::callAll('avatar_lookup', $avatar);
 
-### src/Util/ParseUrl.php
+### src/Base/Util/ParseUrl.php
 
     Hook::callAll("getsiteinfo", $siteinfo);
 
-### src/Protocol/DFRN.php
+### src/Delivery/Protocol/DFRN.php
 
     Hook::callAll('atom_feed_end', $atom);
     Hook::callAll('atom_feed_end', $atom);
 
-### src/Protocol/Email.php
+### src/Delivery/Protocol/Email.php
 
     Hook::callAll('email_getmessage', $message);
     Hook::callAll('email_getmessage_end', $ret);

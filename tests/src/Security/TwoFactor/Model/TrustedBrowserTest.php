@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Security\TwoFactor\Model;
 
-use Friendica\Security\TwoFactor\Model\TrustedBrowser;
+use Friendica\Feature\Auth\TwoFactor\Model\TrustedBrowser;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Strings;
 
 class TrustedBrowserTest extends MockedTestCase
 {
