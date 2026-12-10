@@ -317,11 +317,9 @@ class HTML
 			$message = preg_replace('=\r *\r=i', "\n", $message);
 			$message = str_replace("\r", "\n", $message);
 
-			$message_data = $eventDispatcher->dispatch(
+			$message = $eventDispatcher->dispatch(
 				new HtmlToBbcodeEndEvent($message),
 			)->getHtml2bbcode();
-
-			$message = $message_data;
 
 			$message = strip_tags((string) $message);
 

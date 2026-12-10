@@ -1326,11 +1326,9 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = $eventDispatcher->dispatch(
+		$text = $eventDispatcher->dispatch(
 			new BbcodeToHtmlStartEvent($text),
 		)->getBbcode2html();
-
-		$text = $text_data;
 
 		$ev = Event::fromBBCode($text);
 
@@ -2363,11 +2361,9 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = $eventDispatcher->dispatch(
+		$text = $eventDispatcher->dispatch(
 			new BbcodeToMarkdownEndEvent($text),
 		)->getBbcode2markdown();
-
-		$text = $text_data;
 
 		DI::profiler()->stopRecording();
 
