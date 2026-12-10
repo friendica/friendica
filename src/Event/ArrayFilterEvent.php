@@ -28,31 +28,7 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const PERMISSION_TOOLTIP_CONTENT = 'friendica.data.permission_tooltip_content';
 
-	public const PHOTO_UPLOAD_FORM = 'friendica.data.photo_upload_form';
-
-	public const PHOTO_UPLOAD_START = 'friendica.data.photo_upload_start';
-
-	public const PHOTO_UPLOAD = 'friendica.data.photo_upload';
-
-	public const PHOTO_UPLOAD_END = 'friendica.data.photo_upload_end';
-
-	public const NETWORK_TO_NAME = 'friendica.data.network_to_name';
-
-	public const NETWORK_CONTENT_START = 'friendica.data.network_content_start';
-
-	public const NETWORK_CONTENT_TABS = 'friendica.data.network_content_tabs';
-
-	public const PARSE_LINK = 'friendica.data.parse_link';
-
-	public const ENOTIFY = 'friendica.data.enotify';
-
-	public const ENOTIFY_STORE = 'friendica.data.enotify_store';
-
-	public const ENOTIFY_MAIL = 'friendica.data.enotify_mail';
-
 	public const DETECT_LANGUAGES = 'friendica.data.detect_languages';
-
-	public const RENDER_LOCATION = 'friendica.data.render_location';
 
 	public const CONTACT_PHOTO_MENU = 'friendica.data.contact_photo_menu';
 
@@ -69,18 +45,6 @@ final class ArrayFilterEvent extends AbstractEvent
 	public const MODERATION_USERS_TABS = 'friendica.data.moderation_users_tabs';
 
 	public const ACL_LOOKUP_END = 'friendica.data.acl_lookup_end';
-
-	public const PAGE_INFO = 'friendica.data.page_info';
-
-	public const SMILEY_LIST = 'friendica.data.smiley_list';
-
-	public const BBCODE_TO_HTML_START = 'friendica.data.bbcode_to_html_start';
-
-	public const HTML_TO_BBCODE_END = 'friendica.data.html_to_bbcode_end';
-
-	public const BBCODE_TO_MARKDOWN_END = 'friendica.data.bbcode_to_markdown_end';
-
-	public const JOT_NETWORKS = 'friendica.data.jot_networks';
 
 	public const PROTOCOL_SUPPORTS_FOLLOW = 'friendica.data.protocol_supports_follow';
 
@@ -142,15 +106,11 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const MAP_GET_COORDINATES = 'friendica.data.map_get_coordinates';
 
-	public const OCR_DETECTION = 'friendica.data.ocr_detection';
-
 	public const OTHER_ENCAPSULATE = 'friendica.data.other_encapsulate';
 
 	public const OTHER_UNENCAPSULATE = 'friendica.data.other_unencapsulate';
 
 	public const PROBE_DETECT = 'friendica.data.probe_detect';
-
-	public const TEMPLATE_VARS = 'friendica.data.template_vars';
 
 	public const USER_EXPORT_OPTIONS = 'friendica.data.user_export_options';
 

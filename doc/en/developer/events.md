@@ -31,6 +31,26 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
 | `directory_item` | `\Friendica\Event\DirectoryItemEvent` |
 | `notifier_end` | `\Friendica\Event\NotifierEndEvent` |
+| `ocr-detection` | `\Friendica\Event\OcrDetectionEvent` |
+| `network_to_name` | `\Friendica\Event\NetworkToNameEvent` |
+| `network_content_init` | `\Friendica\Event\NetworkContentStartEvent` |
+| `network_tabs` | `\Friendica\Event\NetworkContentTabsEvent` |
+| `parse_link` | `\Friendica\Event\ParseLinkEvent` |
+| `render_location` | `\Friendica\Event\RenderLocationEvent` |
+| `page_info_data` | `\Friendica\Event\PageInfoEvent` |
+| `smilie` | `\Friendica\Event\SmileyListEvent` |
+| `template_vars` | `\Friendica\Event\TemplateVarsEvent` |
+| `jot_networks` | `\Friendica\Event\JotNetworksEvent` |
+| `bbcode` | `\Friendica\Event\BbcodeToHtmlStartEvent` |
+| `html2bbcode` | `\Friendica\Event\HtmlToBbcodeEndEvent` |
+| `bb2diaspora` | `\Friendica\Event\BbcodeToMarkdownEndEvent` |
+| `enotify` | `\Friendica\Event\EnotifyEvent` |
+| `enotify_mail` | `\Friendica\Event\EnotifyMailEvent` |
+| `enotify_store` | `\Friendica\Event\EnotifyStoreEvent` |
+| `photo_post_init` | `\Friendica\Event\PhotoUploadStartEvent` |
+| `photo_post_file` | `\Friendica\Event\PhotoUploadEvent` |
+| `photo_post_end` | `\Friendica\Event\PhotoUploadEndEvent` |
+| `photo_upload_form` | `\Friendica\Event\PhotoUploadFormEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -362,6 +382,214 @@ Fired after the notifier has processed an item.
 
 **Contained data:**
 - `getItemArray(): array` — the processed item record (read-only)
+
+### `\Friendica\Event\OcrDetectionEvent`
+
+Fired when OCR detection is run on an image.
+
+**Contained data:**
+- `getImgStr(): string` — the binary image data (read-only)
+- `getDescription(): ?string` — the detected image description, `null` if none has been detected yet
+
+**Modifiable:**
+- `setDescription(string $description): void` — set the detected image description
+
+### `\Friendica\Event\NetworkToNameEvent`
+
+Fired when the name of a network is being determined.
+
+**Contained data:**
+- `getNetworks(): array` — the network names keyed by network name
+
+**Modifiable:**
+- `setNetworks(array $networks): void` — change the network names
+
+### `\Friendica\Event\NetworkContentStartEvent`
+
+Fired when the network timeline starts being rendered.
+
+**Contained data:**
+- `getQuery(): string` — the query string of the network timeline URL (read-only)
+
+### `\Friendica\Event\NetworkContentTabsEvent`
+
+Fired when the network timeline tabs are being rendered.
+
+**Contained data:**
+- `getTabs(): array` — the network tabs as a list of tab arrays
+
+**Modifiable:**
+- `setTabs(array $tabs): void` — change the network tabs
+
+### `\Friendica\Event\ParseLinkEvent`
+
+Fired when a link is being parsed.
+
+**Contained data:**
+- `getUrl(): string` — the URL to parse (read-only)
+- `getFormat(): string` — the requested output format (`json` or `html`) (read-only)
+- `getText(): ?string` — the parsed text, `null` if not provided
+
+**Modifiable:**
+- `setText(?string $text): void` — provide the parsed text
+
+### `\Friendica\Event\RenderLocationEvent`
+
+Fired when a location is being rendered.
+
+**Contained data:**
+- `getLocation(): string` — the location name (read-only)
+- `getCoord(): string` — the location coordinates (read-only)
+- `getHtml(): string` — the rendered location HTML, empty if not provided
+
+**Modifiable:**
+- `setHtml(string $html): void` — set the rendered location HTML
+
+### `\Friendica\Event\PageInfoEvent`
+
+Fired when page info data is being processed.
+
+**Contained data:**
+- `getDataArray(): array` — the page info data (e.g. `url`, `type`, `title`, `text`, `images`)
+
+**Modifiable:**
+- `setDataArray(array $data): void` — change the page info data
+
+### `\Friendica\Event\SmileyListEvent`
+
+Fired when the smiley list is being built.
+
+**Contained data:**
+- `getTexts(): array` — the smiley text codes
+- `getIcons(): array` — the smiley HTML icons
+
+**Modifiable:**
+- `setTexts(array $texts): void` — change the smiley text codes
+- `setIcons(array $icons): void` — change the smiley HTML icons
+
+### `\Friendica\Event\TemplateVarsEvent`
+
+Fired when template variables are being set.
+
+**Contained data:**
+- `getTemplate(): string` — the name of the template being rendered (read-only)
+- `getVars(): array` — the template variables
+
+**Modifiable:**
+- `setVars(array $vars): void` — change the template variables
+
+### `\Friendica\Event\JotNetworksEvent`
+
+Fired when the jot networks are being built.
+
+**Contained data:**
+- `getJotnetsFields(): array` — the jot networks fields as a list of field arrays
+
+**Modifiable:**
+- `setJotnetsFields(array $jotnets_fields): void` — change the jot networks fields
+
+### `\Friendica\Event\BbcodeToHtmlStartEvent`
+
+Fired before BBCode is converted to HTML.
+
+**Contained data:**
+- `getBbcode2html(): string` — the BBCode text to be converted
+
+**Modifiable:**
+- `setBbcode2html(string $bbcode2html): void` — change the BBCode text
+
+### `\Friendica\Event\HtmlToBbcodeEndEvent`
+
+Fired after HTML is converted to BBCode.
+
+**Contained data:**
+- `getHtml2bbcode(): string` — the BBCode text that was converted
+
+**Modifiable:**
+- `setHtml2bbcode(string $html2bbcode): void` — change the BBCode text
+
+### `\Friendica\Event\BbcodeToMarkdownEndEvent`
+
+Fired after BBCode is converted to Markdown.
+
+**Contained data:**
+- `getBbcode2markdown(): string` — the Markdown text that was converted
+
+**Modifiable:**
+- `setBbcode2markdown(string $bbcode2markdown): void` — change the Markdown text
+
+### `\Friendica\Event\EnotifyEvent`
+
+Fired when a notification is created and an email is sent.
+
+**Contained data:**
+- `getDataArray(): array` — the notification data with the keys `params` (the notification parameters), `subject`, `preamble`, `epreamble`, `body`, `sitelink`, `tsitelink`, `hsitelink` and `itemlink`
+
+**Modifiable:**
+- `setDataArray(array $data): void` — change the notification data
+
+### `\Friendica\Event\EnotifyStoreEvent`
+
+Fired before a notification entry is stored in the database.
+
+**Contained data:**
+- `getDataArray(): array` — the notification database fields (`type`, `name`, `url`, `photo`, `msg`, `uid`, `link`, `iid`, `parent`, `seen`, `verb`, `otype`, `name_cache`, `msg_cache`, `uri-id`, `parent-uri-id`, `date`)
+
+**Modifiable:**
+- `setDataArray(array $data): void` — change the notification database fields
+
+### `\Friendica\Event\EnotifyMailEvent`
+
+Fired when a notification email is being sent.
+
+**Contained data:**
+- `getDataArray(): array` — the notification email data with the keys `preamble`, `type`, `parent`, `source_name`, `source_link`, `source_photo`, `uid`, `hsitelink`, `tsitelink`, `itemlink`, `title`, `body`, `subject` and `headers`
+
+**Modifiable:**
+- `setDataArray(array $data): void` — change the notification email data
+
+### `\Friendica\Event\PhotoUploadStartEvent`
+
+Fired when a photo is about to be uploaded.
+
+**Contained data:**
+- `getRequestArray(): array` — the photo upload request data
+
+**Modifiable:**
+- `setRequestArray(array $request): void` — change the photo upload request data
+
+### `\Friendica\Event\PhotoUploadEvent`
+
+Fired when a photo upload is being processed.
+
+**Contained data:**
+- `getSrc(): string` — the local source path of the uploaded file
+- `getFilename(): string` — the filename of the uploaded file
+- `getFilesize(): int` — the filesize of the uploaded file in bytes
+- `getType(): string` — the MIME type of the uploaded file
+
+**Modifiable:**
+- `setSrc(string $src): void` — change the source path
+- `setFilename(string $filename): void` — change the filename
+- `setFilesize(int $filesize): void` — change the filesize
+- `setType(string $type): void` — change the MIME type
+
+### `\Friendica\Event\PhotoUploadEndEvent`
+
+Fired after a photo upload has been processed.
+
+**Contained data:**
+- `getId(): string` — the resource ID of the uploaded photo, empty string if the upload failed (read-only)
+
+### `\Friendica\Event\PhotoUploadFormEvent`
+
+Fired when the photo upload form is being built.
+
+**Contained data:**
+- `getFormArray(): array` — the form data with the keys `post_url`, `addon_text` and `default_upload`
+
+**Modifiable:**
+- `setFormArray(array $form): void` — change the form data
 
 ### `\Friendica\Event\ConfigLoadedEvent`
 

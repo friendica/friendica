@@ -17,7 +17,8 @@ use Friendica\Content\Smilies;
 use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\BbcodeToHtmlStartEvent;
+use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Event;
 use Friendica\Model\Post;
@@ -1325,13 +1326,9 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = ['bbcode2html' => $text];
-
-		$text_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::BBCODE_TO_HTML_START, $text_data),
-		)->getArray();
-
-		$text = $text_data['bbcode2html'] ?? $text;
+		$text = $eventDispatcher->dispatch(
+			new BbcodeToHtmlStartEvent($text),
+		)->getBbcode2html();
 
 		$ev = Event::fromBBCode($text);
 
@@ -2364,13 +2361,9 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = ['bbcode2markdown' => $text];
-
-		$text_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::BBCODE_TO_MARKDOWN_END, $text_data),
-		)->getArray();
-
-		$text = $text_data['bbcode2markdown'] ?? $text;
+		$text = $eventDispatcher->dispatch(
+			new BbcodeToMarkdownEndEvent($text),
+		)->getBbcode2markdown();
 
 		DI::profiler()->stopRecording();
 

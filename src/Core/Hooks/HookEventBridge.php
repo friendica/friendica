@@ -16,27 +16,41 @@ use Friendica\Event\AccountRegisterFormEvent;
 use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\BbcodeToHtmlStartEvent;
+use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ConversationStartEvent;
 use Friendica\Event\DirectoryItemEvent;
 use Friendica\Event\DisplayItemEvent;
+use Friendica\Event\EnotifyEvent;
+use Friendica\Event\EnotifyMailEvent;
+use Friendica\Event\EnotifyStoreEvent;
 use Friendica\Event\FetchItemByLinkEvent;
+use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Event\InsertPostLocalStartEvent;
 use Friendica\Event\InsertPostLocalEndEvent;
 use Friendica\Event\InsertPostRemoteEvent;
 use Friendica\Event\InsertPostRemoteEndEvent;
+use Friendica\Event\JotNetworksEvent;
 use Friendica\Event\ItemPhotoMenuEvent;
 use Friendica\Event\ItemTaggedEvent;
 use Friendica\Event\PreparePostEndEvent;
 use Friendica\Event\PreparePostEvent;
 use Friendica\Event\PreparePostFilterContentEvent;
 use Friendica\Event\PreparePostStartEvent;
+use Friendica\Event\PhotoUploadEndEvent;
+use Friendica\Event\PhotoUploadEvent;
+use Friendica\Event\PhotoUploadFormEvent;
+use Friendica\Event\PhotoUploadStartEvent;
 use Friendica\Event\CollectRoutesEvent;
 use Friendica\Event\LoggedInEvent;
 use Friendica\Event\LoginFormEvent;
 use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\NetworkToNameEvent;
+use Friendica\Event\NetworkContentStartEvent;
+use Friendica\Event\NetworkContentTabsEvent;
 use Friendica\Event\ZrlInitEvent;
 use Friendica\Event\ConfigLoadedEvent;
 use Friendica\Event\HtmlFilterEvent;
@@ -44,6 +58,12 @@ use Friendica\Event\HomeInitEvent;
 use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
 use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\OcrDetectionEvent;
+use Friendica\Event\PageInfoEvent;
+use Friendica\Event\ParseLinkEvent;
+use Friendica\Event\RenderLocationEvent;
+use Friendica\Event\SmileyListEvent;
+use Friendica\Event\TemplateVarsEvent;
 use Friendica\Event\ModuleContentEvent;
 use Friendica\Event\ModuleInitEvent;
 use Friendica\Event\ModulePostEvent;
@@ -79,8 +99,8 @@ final class HookEventBridge
 		ArrayFilterEvent::ADDON_SETTINGS_POST             => 'addon_settings_post',
 		ArrayFilterEvent::APP_MENU                        => 'app_menu',
 		ArrayFilterEvent::AVATAR_LOOKUP                   => 'avatar_lookup',
-		ArrayFilterEvent::BBCODE_TO_HTML_START            => 'bbcode',
-		ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'bb2diaspora',
+		BbcodeToHtmlStartEvent::NAME                      => 'bbcode',
+		BbcodeToMarkdownEndEvent::NAME                    => 'bb2diaspora',
 		ArrayFilterEvent::BLOCK_CONTACT                   => 'block',
 		CacheItemEvent::NAME                              => 'put_item_in_cache',
 		CheckItemNotificationEvent::NAME                  => 'check_item_notification',
@@ -99,9 +119,9 @@ final class HookEventBridge
 		ArrayFilterEvent::EMAIL_GET_MESSAGE_END           => 'email_getmessage_end',
 		ArrayFilterEvent::EMAILER_SEND                    => 'emailer_send',
 		ArrayFilterEvent::EMAILER_SEND_PREPARE            => 'emailer_send_prepare',
-		ArrayFilterEvent::ENOTIFY                         => 'enotify',
-		ArrayFilterEvent::ENOTIFY_MAIL                    => 'enotify_mail',
-		ArrayFilterEvent::ENOTIFY_STORE                   => 'enotify_store',
+		EnotifyEvent::NAME                                => 'enotify',
+		EnotifyMailEvent::NAME                            => 'enotify_mail',
+		EnotifyStoreEvent::NAME                           => 'enotify_store',
 		ArrayFilterEvent::EVENT_CREATED                   => 'event_created',
 		ArrayFilterEvent::EVENT_UPDATED                   => 'event_updated',
 		ArrayFilterEvent::FEATURE_ENABLED                 => 'isEnabled',
@@ -112,7 +132,7 @@ final class HookEventBridge
 		ArrayFilterEvent::GENERATE_NAMED_MAP              => 'generate_named_map',
 		ArrayFilterEvent::GET_SITE_INFO                   => 'getsiteinfo',
 		ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'globaldir_update',
-		ArrayFilterEvent::HTML_TO_BBCODE_END              => 'html2bbcode',
+		HtmlToBbcodeEndEvent::NAME                        => 'html2bbcode',
 		InsertPostLocalEvent::NAME                        => 'post_local',
 		InsertPostLocalEndEvent::NAME                     => 'post_local_end',
 		InsertPostRemoteEvent::NAME                       => 'post_remote',
@@ -120,27 +140,27 @@ final class HookEventBridge
 		InsertPostLocalStartEvent::NAME                   => 'post_local_start',
 		ItemPhotoMenuEvent::NAME                          => 'item_photo_menu',
 		ItemTaggedEvent::NAME                             => 'tagged',
-		ArrayFilterEvent::JOT_NETWORKS                    => 'jot_networks',
+		JotNetworksEvent::NAME                            => 'jot_networks',
 		LoggedInEvent::NAME                               => 'logged_in',
 		LoginFormEvent::NAME                              => 'login_hook',
 		MagicAuthSuccessEvent::NAME                       => 'magic_auth_success',
 		ArrayFilterEvent::MAP_GET_COORDINATES             => 'Map::getCoordinates',
 		ArrayFilterEvent::MODERATION_USERS_TABS           => 'moderation_users_tabs',
 		ArrayFilterEvent::NAV_INFO                        => 'nav_info',
-		ArrayFilterEvent::NETWORK_CONTENT_START           => 'network_content_init',
-		ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'network_tabs',
-		ArrayFilterEvent::NETWORK_TO_NAME                 => 'network_to_name',
+		NetworkContentStartEvent::NAME                    => 'network_content_init',
+		NetworkContentTabsEvent::NAME                     => 'network_tabs',
+		NetworkToNameEvent::NAME                          => 'network_to_name',
 		NotifierEndEvent::NAME                            => 'notifier_end',
-		ArrayFilterEvent::OCR_DETECTION                   => 'ocr-detection',
+		OcrDetectionEvent::NAME                           => 'ocr-detection',
 		ArrayFilterEvent::OTHER_ENCAPSULATE               => 'other_encapsulate',
 		ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'other_unencapsulate',
-		ArrayFilterEvent::PAGE_INFO                       => 'page_info_data',
-		ArrayFilterEvent::PARSE_LINK                      => 'parse_link',
+		PageInfoEvent::NAME                               => 'page_info_data',
+		ParseLinkEvent::NAME                              => 'parse_link',
 		ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT      => 'lockview_content',
-		ArrayFilterEvent::PHOTO_UPLOAD                    => 'photo_post_file',
-		ArrayFilterEvent::PHOTO_UPLOAD_END                => 'photo_post_end',
-		ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'photo_upload_form',
-		ArrayFilterEvent::PHOTO_UPLOAD_START              => 'photo_post_init',
+		PhotoUploadEvent::NAME                            => 'photo_post_file',
+		PhotoUploadEndEvent::NAME                         => 'photo_post_end',
+		PhotoUploadFormEvent::NAME                        => 'photo_upload_form',
+		PhotoUploadStartEvent::NAME                       => 'photo_post_init',
 		PreparePostEvent::NAME                            => 'prepare_body',
 		PreparePostEndEvent::NAME                         => 'prepare_body_final',
 		PreparePostFilterContentEvent::NAME               => 'prepare_body_content_filter',
@@ -154,12 +174,12 @@ final class HookEventBridge
 		ArrayFilterEvent::PROTOCOL_SUPPORTS_FOLLOW        => 'support_follow',
 		ArrayFilterEvent::PROTOCOL_SUPPORTS_PROBE         => 'support_probe',
 		ArrayFilterEvent::PROTOCOL_SUPPORTS_REVOKE_FOLLOW => 'support_revoke_follow',
-		ArrayFilterEvent::RENDER_LOCATION                 => 'render_location',
+		RenderLocationEvent::NAME                         => 'render_location',
 		ArrayFilterEvent::REVOKE_FOLLOW_CONTACT           => 'revoke_follow',
-		ArrayFilterEvent::SMILEY_LIST                     => 'smilie',
+		SmileyListEvent::NAME                             => 'smilie',
 		ArrayFilterEvent::STORAGE_CONFIG                  => 'storage_config',
 		ArrayFilterEvent::STORAGE_INSTANCE                => 'storage_instance',
-		ArrayFilterEvent::TEMPLATE_VARS                   => 'template_vars',
+		TemplateVarsEvent::NAME                           => 'template_vars',
 		ArrayFilterEvent::UNBLOCK_CONTACT                 => 'unblock',
 		ArrayFilterEvent::UNFOLLOW_CONTACT                => 'unfollow',
 		ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'uexport_options',
@@ -197,8 +217,8 @@ final class HookEventBridge
 			ArrayFilterEvent::ADDON_SETTINGS_POST             => 'onArrayFilterEvent',
 			ArrayFilterEvent::APP_MENU                        => 'onArrayFilterEvent',
 			ArrayFilterEvent::AVATAR_LOOKUP                   => 'onArrayFilterEvent',
-			ArrayFilterEvent::BBCODE_TO_HTML_START            => 'onBbcodeToHtmlEvent',
-			ArrayFilterEvent::BBCODE_TO_MARKDOWN_END          => 'onBbcodeToMarkdownEvent',
+			BbcodeToHtmlStartEvent::NAME                      => 'onBbcodeToHtmlEvent',
+			BbcodeToMarkdownEndEvent::NAME                    => 'onBbcodeToMarkdownEndEvent',
 			ArrayFilterEvent::BLOCK_CONTACT                   => 'onArrayFilterEvent',
 			CacheItemEvent::NAME                              => 'onCacheItemEvent',
 			CheckItemNotificationEvent::NAME                  => 'onCheckItemNotificationEvent',
@@ -217,9 +237,9 @@ final class HookEventBridge
 			ArrayFilterEvent::EMAIL_GET_MESSAGE_END           => 'onArrayFilterEvent',
 			ArrayFilterEvent::EMAILER_SEND                    => 'onArrayFilterEvent',
 			ArrayFilterEvent::EMAILER_SEND_PREPARE            => 'onEmailerSendPrepareEvent',
-			ArrayFilterEvent::ENOTIFY                         => 'onArrayFilterEvent',
-			ArrayFilterEvent::ENOTIFY_MAIL                    => 'onArrayFilterEvent',
-			ArrayFilterEvent::ENOTIFY_STORE                   => 'onArrayFilterEvent',
+			EnotifyEvent::NAME                                => 'onEnotifyEvent',
+			EnotifyMailEvent::NAME                            => 'onEnotifyMailEvent',
+			EnotifyStoreEvent::NAME                           => 'onEnotifyStoreEvent',
 			ArrayFilterEvent::EVENT_CREATED                   => 'onEventCreatedEvent',
 			ArrayFilterEvent::EVENT_UPDATED                   => 'onEventUpdatedEvent',
 			ArrayFilterEvent::FEATURE_ENABLED                 => 'onArrayFilterEvent',
@@ -230,7 +250,7 @@ final class HookEventBridge
 			ArrayFilterEvent::GENERATE_NAMED_MAP              => 'onArrayFilterEvent',
 			ArrayFilterEvent::GET_SITE_INFO                   => 'onArrayFilterEvent',
 			ArrayFilterEvent::GLOBAL_DIR_UPDATE               => 'onArrayFilterEvent',
-			ArrayFilterEvent::HTML_TO_BBCODE_END              => 'onHtmlToBbcodeEvent',
+			HtmlToBbcodeEndEvent::NAME                        => 'onHtmlToBbcodeEvent',
 			InsertPostLocalEvent::NAME                        => 'onInsertPostLocalEvent',
 			InsertPostLocalEndEvent::NAME                     => 'onInsertPostLocalEndEvent',
 			InsertPostRemoteEvent::NAME                       => 'onInsertPostRemoteEvent',
@@ -238,27 +258,27 @@ final class HookEventBridge
 			InsertPostLocalStartEvent::NAME                   => 'onInsertPostLocalStartEvent',
 			ItemPhotoMenuEvent::NAME                          => 'onItemPhotoMenuEvent',
 			ItemTaggedEvent::NAME                             => 'onItemTaggedEvent',
-			ArrayFilterEvent::JOT_NETWORKS                    => 'onArrayFilterEvent',
+			JotNetworksEvent::NAME                            => 'onJotNetworksEvent',
 			LoggedInEvent::NAME                               => 'onLoggedInEvent',
 			LoginFormEvent::NAME                              => 'onLoginFormEvent',
 			MagicAuthSuccessEvent::NAME                       => 'onMagicAuthSuccessEvent',
 			ArrayFilterEvent::MAP_GET_COORDINATES             => 'onArrayFilterEvent',
 			ArrayFilterEvent::MODERATION_USERS_TABS           => 'onArrayFilterEvent',
 			ArrayFilterEvent::NAV_INFO                        => 'onArrayFilterEvent',
-			ArrayFilterEvent::NETWORK_CONTENT_START           => 'onArrayFilterEvent',
-			ArrayFilterEvent::NETWORK_CONTENT_TABS            => 'onArrayFilterEvent',
-			ArrayFilterEvent::NETWORK_TO_NAME                 => 'onArrayFilterEvent',
+			NetworkContentStartEvent::NAME                    => 'onNetworkContentStartEvent',
+			NetworkContentTabsEvent::NAME                     => 'onNetworkContentTabsEvent',
+			NetworkToNameEvent::NAME                          => 'onNetworkToNameEvent',
 			NotifierEndEvent::NAME                            => 'onNotifierEndEvent',
-			ArrayFilterEvent::OCR_DETECTION                   => 'onArrayFilterEvent',
+			OcrDetectionEvent::NAME                           => 'onOcrDetectionEvent',
 			ArrayFilterEvent::OTHER_ENCAPSULATE               => 'onArrayFilterEvent',
 			ArrayFilterEvent::OTHER_UNENCAPSULATE             => 'onArrayFilterEvent',
-			ArrayFilterEvent::PAGE_INFO                       => 'onArrayFilterEvent',
-			ArrayFilterEvent::PARSE_LINK                      => 'onArrayFilterEvent',
+			PageInfoEvent::NAME                               => 'onPageInfoEvent',
+			ParseLinkEvent::NAME                              => 'onParseLinkEvent',
 			ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT      => 'onPermissionTooltipContentEvent',
-			ArrayFilterEvent::PHOTO_UPLOAD                    => 'onArrayFilterEvent',
-			ArrayFilterEvent::PHOTO_UPLOAD_END                => 'onPhotoUploadEndEvent',
-			ArrayFilterEvent::PHOTO_UPLOAD_FORM               => 'onArrayFilterEvent',
-			ArrayFilterEvent::PHOTO_UPLOAD_START              => 'onPhotoUploadStartEvent',
+			PhotoUploadEvent::NAME                            => 'onPhotoUploadEvent',
+			PhotoUploadEndEvent::NAME                         => 'onPhotoUploadEndEvent',
+			PhotoUploadFormEvent::NAME                        => 'onPhotoUploadFormEvent',
+			PhotoUploadStartEvent::NAME                       => 'onPhotoUploadStartEvent',
 			PreparePostEvent::NAME                            => 'onPreparePostEvent',
 			PreparePostEndEvent::NAME                         => 'onPreparePostEndEvent',
 			PreparePostFilterContentEvent::NAME               => 'onPreparePostFilterContentEvent',
@@ -272,12 +292,12 @@ final class HookEventBridge
 			ArrayFilterEvent::PROTOCOL_SUPPORTS_FOLLOW        => 'onArrayFilterEvent',
 			ArrayFilterEvent::PROTOCOL_SUPPORTS_PROBE         => 'onArrayFilterEvent',
 			ArrayFilterEvent::PROTOCOL_SUPPORTS_REVOKE_FOLLOW => 'onArrayFilterEvent',
-			ArrayFilterEvent::RENDER_LOCATION                 => 'onArrayFilterEvent',
+			RenderLocationEvent::NAME                         => 'onRenderLocationEvent',
 			ArrayFilterEvent::REVOKE_FOLLOW_CONTACT           => 'onArrayFilterEvent',
-			ArrayFilterEvent::SMILEY_LIST                     => 'onArrayFilterEvent',
+			SmileyListEvent::NAME                             => 'onSmileyListEvent',
 			ArrayFilterEvent::STORAGE_CONFIG                  => 'onArrayFilterEvent',
 			ArrayFilterEvent::STORAGE_INSTANCE                => 'onArrayFilterEvent',
-			ArrayFilterEvent::TEMPLATE_VARS                   => 'onArrayFilterEvent',
+			TemplateVarsEvent::NAME                           => 'onTemplateVarsEvent',
 			ArrayFilterEvent::UNBLOCK_CONTACT                 => 'onArrayFilterEvent',
 			ArrayFilterEvent::UNFOLLOW_CONTACT                => 'onArrayFilterEvent',
 			ArrayFilterEvent::USER_EXPORT_OPTIONS             => 'onArrayFilterEvent',
@@ -437,6 +457,36 @@ final class HookEventBridge
 		static::callHook($event->getName(), $event->getItemArray());
 	}
 
+	/**
+	 * Map the EnotifyEvent to `enotify` hook
+	 *
+	 * The data array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onEnotifyEvent(EnotifyEvent $event): void
+	{
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
+	}
+
+	/**
+	 * Map the EnotifyStoreEvent to `enotify_store` hook
+	 *
+	 * The data array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onEnotifyStoreEvent(EnotifyStoreEvent $event): void
+	{
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
+	}
+
+	/**
+	 * Map the EnotifyMailEvent to `enotify_mail` hook
+	 *
+	 * The data array is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onEnotifyMailEvent(EnotifyMailEvent $event): void
+	{
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
+	}
+
 	public static function onConfigLoadedEvent(ConfigLoadedEvent $event): void
 	{
 		static::callHook($event->getName(), $event->getConfig());
@@ -564,30 +614,50 @@ final class HookEventBridge
 	}
 
 	/**
-	 * Map the PHOTO_UPLOAD_START event to `photo_post_init` hook
+	 * Map the PhotoUploadStartEvent to `photo_post_init` hook
 	 */
-	public static function onPhotoUploadStartEvent(ArrayFilterEvent $event): void
+	public static function onPhotoUploadStartEvent(PhotoUploadStartEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$request = $data['request'] ?? [];
-
-		$data['request'] = static::callHook($event->getName(), (array) $request);
-
-		$event->setArray($data);
+		$event->setRequestArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getRequestArray()), $event->getRequestArray()));
 	}
 
 	/**
-	 * Map the PHOTO_UPLOAD_END event to `photo_post_end` hook
+	 * Map the PhotoUploadEvent to `photo_post_file` hook
 	 */
-	public static function onPhotoUploadEndEvent(ArrayFilterEvent $event): void
+	public static function onPhotoUploadEvent(PhotoUploadEvent $event): void
 	{
-		$data = $event->getArray();
+		$data = [
+			'src'      => $event->getSrc(),
+			'filename' => $event->getFilename(),
+			'filesize' => $event->getFilesize(),
+			'type'     => $event->getType(),
+		];
 
-		$id = $data['id'] ?? 0;
+		$data = static::callHook($event->getName(), $data);
 
+		$event->setSrc(static::stringOrKeep($data['src'] ?? null, $event->getSrc()));
+		$event->setFilename(static::stringOrKeep($data['filename'] ?? null, $event->getFilename()));
+		$event->setFilesize(is_numeric($data['filesize'] ?? null) ? (int) $data['filesize'] : $event->getFilesize());
+		$event->setType(static::stringOrKeep($data['type'] ?? null, $event->getType()));
+	}
+
+	/**
+	 * Map the PhotoUploadFormEvent to `photo_upload_form` hook
+	 *
+	 * The form data is passed as the whole hook data to stay backward-compatible.
+	 */
+	public static function onPhotoUploadFormEvent(PhotoUploadFormEvent $event): void
+	{
+		$event->setFormArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getFormArray()), $event->getFormArray()));
+	}
+
+	/**
+	 * Map the PhotoUploadEndEvent to `photo_post_end` hook
+	 */
+	public static function onPhotoUploadEndEvent(PhotoUploadEndEvent $event): void
+	{
 		// one-way-event: we don't care about the returned value
-		static::callHook($event->getName(), (int) $id);
+		static::callHook($event->getName(), (int) $event->getId());
 	}
 
 	/**
@@ -605,45 +675,27 @@ final class HookEventBridge
 	}
 
 	/**
-	 * Map the BBCODE_TO_HTML_START event to `bbcode` hook
+	 * Map the BbcodeToHtmlStartEvent event to `bbcode` hook
 	 */
-	public static function onBbcodeToHtmlEvent(ArrayFilterEvent $event): void
+	public static function onBbcodeToHtmlEvent(BbcodeToHtmlStartEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$bbcode2html = $data['bbcode2html'] ?? '';
-
-		$data['bbcode2html'] = static::callHook($event->getName(), (string) $bbcode2html);
-
-		$event->setArray($data);
+		$event->setBbcode2html(static::stringOrKeep(static::callHook($event->getName(), $event->getBbcode2html()), $event->getBbcode2html()));
 	}
 
 	/**
-	 * Map the HTML_TO_BBCODE_END event to `html2bbcode` hook
+	 * Map the HtmlToBbcodeEndEvent event to `html2bbcode` hook
 	 */
-	public static function onHtmlToBbcodeEvent(ArrayFilterEvent $event): void
+	public static function onHtmlToBbcodeEvent(HtmlToBbcodeEndEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$html2bbcode = $data['html2bbcode'] ?? '';
-
-		$data['html2bbcode'] = static::callHook($event->getName(), (string) $html2bbcode);
-
-		$event->setArray($data);
+		$event->setHtml2bbcode(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml2bbcode()), $event->getHtml2bbcode()));
 	}
 
 	/**
-	 * Map the BBCODE_TO_MARKDOWN_END event to `bb2diaspora` hook
+	 * Map the BbcodeToMarkdownEndEvent event to `bb2diaspora` hook
 	 */
-	public static function onBbcodeToMarkdownEvent(ArrayFilterEvent $event): void
+	public static function onBbcodeToMarkdownEndEvent(BbcodeToMarkdownEndEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$bbcode2markdown = $data['bbcode2markdown'] ?? '';
-
-		$data['bbcode2markdown'] = static::callHook($event->getName(), (string) $bbcode2markdown);
-
-		$event->setArray($data);
+		$event->setBbcode2markdown(static::stringOrKeep(static::callHook($event->getName(), $event->getBbcode2markdown()), $event->getBbcode2markdown()));
 	}
 
 	/**
@@ -789,6 +841,97 @@ final class HookEventBridge
 		$event->setArray(
 			static::callHook($event->getName(), $event->getArray()),
 		);
+	}
+
+	public static function onNetworkToNameEvent(NetworkToNameEvent $event): void
+	{
+		$event->setNetworks(static::arrayOrKeep(static::callHook($event->getName(), $event->getNetworks()), $event->getNetworks()));
+	}
+
+	public static function onNetworkContentStartEvent(NetworkContentStartEvent $event): void
+	{
+		static::callHook($event->getName(), [
+			'query' => $event->getQuery(),
+		]);
+	}
+
+	public static function onNetworkContentTabsEvent(NetworkContentTabsEvent $event): void
+	{
+		$data = static::callHook($event->getName(), [
+			'tabs' => $event->getTabs(),
+		]);
+
+		$event->setTabs(static::arrayOrKeep($data['tabs'] ?? null, $event->getTabs()));
+	}
+
+	public static function onParseLinkEvent(ParseLinkEvent $event): void
+	{
+		$data = static::callHook($event->getName(), [
+			'url'    => $event->getUrl(),
+			'format' => $event->getFormat(),
+			'text'   => $event->getText(),
+		]);
+
+		if (is_string($data['text'] ?? null)) {
+			$event->setText($data['text']);
+		}
+	}
+
+	public static function onRenderLocationEvent(RenderLocationEvent $event): void
+	{
+		$data = static::callHook($event->getName(), [
+			'location' => $event->getLocation(),
+			'coord'    => $event->getCoord(),
+			'html'     => $event->getHtml(),
+		]);
+
+		$event->setHtml(static::stringOrKeep($data['html'] ?? null, $event->getHtml()));
+	}
+
+	public static function onPageInfoEvent(PageInfoEvent $event): void
+	{
+		$event->setDataArray(static::arrayOrKeep(static::callHook($event->getName(), $event->getDataArray()), $event->getDataArray()));
+	}
+
+	public static function onSmileyListEvent(SmileyListEvent $event): void
+	{
+		$data = static::callHook($event->getName(), [
+			'texts' => $event->getTexts(),
+			'icons' => $event->getIcons(),
+		]);
+
+		$event->setTexts(static::arrayOrKeep($data['texts'] ?? null, $event->getTexts()));
+		$event->setIcons(static::arrayOrKeep($data['icons'] ?? null, $event->getIcons()));
+	}
+
+	public static function onTemplateVarsEvent(TemplateVarsEvent $event): void
+	{
+		$data = static::callHook($event->getName(), [
+			'template' => $event->getTemplate(),
+			'vars'     => $event->getVars(),
+		]);
+
+		$event->setVars(static::arrayOrKeep($data['vars'] ?? null, $event->getVars()));
+	}
+
+	public static function onJotNetworksEvent(JotNetworksEvent $event): void
+	{
+		$event->setJotnetsFields(static::arrayOrKeep(static::callHook($event->getName(), $event->getJotnetsFields()), $event->getJotnetsFields()));
+	}
+
+	public static function onOcrDetectionEvent(OcrDetectionEvent $event): void
+	{
+		$hookData = ['img_str' => $event->getImgStr()];
+
+		if ($event->getDescription() !== null) {
+			$hookData['description'] = $event->getDescription();
+		}
+
+		$data = static::callHook($event->getName(), $hookData);
+
+		if (is_string($data['description'] ?? null)) {
+			$event->setDescription($data['description']);
+		}
 	}
 
 	public static function onHtmlFilterEvent(HtmlFilterEvent $event): void
