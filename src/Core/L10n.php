@@ -8,12 +8,16 @@
 namespace Friendica\Core;
 
 use DateTime;
+use DateTimeImmutable;
+use DateTimeZone;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Database\Database;
 use Friendica\Util\Strings;
 use IntlDateFormatter;
 use Locale;
+use MessageFormatter;
+use ResourceBundle;
 
 /**
  * Provide Language, Translation, and Localization functions to the application
@@ -710,6 +714,92 @@ class L10n
 	public function relativeDateTime(string $datestring): string
 	{
 		return $this->formatDateTime($datestring, IntlDateFormatter::RELATIVE_FULL, IntlDateFormatter::SHORT);
+	}
+
+	/**
+	 * Format a date string (date only) using RELATIVE_MEDIUM date format.
+	 *
+	 * This will produce short relative strings where supported by the ICU implementation
+	 * (for example "today", "yesterday") and a medium date otherwise according to the current locale.
+	 *
+	 * @param string $datestring Date/time string (e.g. ISO 8601)
+	 * @return string Formatted relative date string
+	 * @throws \Exception If the date string cannot be parsed into a DateTime
+	 */
+	public function relativeDate(string $datestring): string
+	{
+		return $this->formatDateTime($datestring, IntlDateFormatter::RELATIVE_MEDIUM, IntlDateFormatter::NONE);
+	}
+
+	/**
+	 * Format a date/time string as the time span relative to now (for example "2 hr. ago", "yesterday", "5 years ago").
+	 *
+	 * The texts and plural rules are taken from the ICU locale data of the current locale,
+	 * the largest unit with a non zero value is used. Time spans of days are shown as
+	 * "yesterday", "the day before yesterday" and so on, where the locale provides a term
+	 * for the difference in calendar days in the timezone of the user.
+	 *
+	 * @param string      $datestring Date/time string (e.g. ISO 8601)
+	 * @param bool        $short      Use the abbreviated unit names
+	 * @param string|null $now        Date/time string of the reference time, defaults to the current time
+	 * @return string Formatted relative time string
+	 * @throws \Exception If the date string cannot be parsed into a DateTime
+	 */
+	public function relativeTime(string $datestring, bool $short = true, ?string $now = null): string
+	{
+		$date      = new DateTimeImmutable($datestring);
+		$reference = new DateTimeImmutable($now ?? 'now');
+		$diff      = $reference->diff($date);
+
+		$units = [
+			'year'   => $diff->y,
+			'month'  => $diff->m,
+			'week'   => intdiv($diff->d, 7),
+			'day'    => $diff->d,
+			'hour'   => $diff->h,
+			'minute' => $diff->i,
+			'second' => $diff->s,
+		];
+
+		$unit  = 'second';
+		$value = 0;
+		foreach ($units as $unit => $value) {
+			if ($value > 0) {
+				break;
+			}
+		}
+
+		$locale = $this->normaliseLocale($this->session->get('language'));
+		$fields = ResourceBundle::create($locale, null)?->get('fields');
+		$field  = $fields?->get($unit . ($short ? '-short' : '')) ?? $fields?->get($unit);
+
+		$relative = null;
+		if ($value === 0) {
+			$relative = $fields?->get('second')?->get('relative')?->get('0');
+		} elseif ($unit === 'day') {
+			$timezone = new DateTimeZone($this->session->get('timezone') ?? date_default_timezone_get());
+			$days     = $reference->setTimezone($timezone)->setTime(0, 0)->diff($date->setTimezone($timezone)->setTime(0, 0))->format('%r%a');
+			$relative = $fields?->get('day')?->get('relative')?->get($days);
+		}
+
+		if (is_string($relative)) {
+			$this->dateFormatCount++;
+			return $relative;
+		}
+
+		$forms = $field?->get('relativeTime')?->get($diff->invert ? 'past' : 'future');
+		if (empty($forms)) {
+			return $this->relativeDate($datestring);
+		}
+
+		$pattern = '';
+		foreach ($forms as $keyword => $form) {
+			$pattern .= $keyword . '{' . str_replace('{0}', '#', str_replace("'", "''", $form)) . '}';
+		}
+
+		$this->dateFormatCount++;
+
+		return (string) MessageFormatter::formatMessage($locale, '{0,plural,' . $pattern . '}', [$value]);
 	}
 
 	/**

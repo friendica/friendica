@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1611
+-- DB_UPDATE_VERSION 1612
 -- ------------------------------------------
 
 
@@ -1540,6 +1540,7 @@ CREATE TABLE IF NOT EXISTS `post-media` (
 	`height` smallint unsigned COMMENT 'Height of the media',
 	`width` smallint unsigned COMMENT 'Width of the media',
 	`size` bigint unsigned COMMENT 'Media size',
+	`duration` int unsigned COMMENT 'Duration of the audio or video in seconds',
 	`blurhash` varbinary(255) COMMENT 'BlurHash representation of the image',
 	`preview` varbinary(512) COMMENT 'Preview URL',
 	`preview-height` smallint unsigned COMMENT 'Height of the preview picture',

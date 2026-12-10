@@ -448,8 +448,8 @@ window.onDocumentReady('body', function() {
 			document.title = originalTitle;
 		}
 
-		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups'].forEach(function(type) {
-			var number = (type === 'groups') ? data['groups-unread'] : data[type];
+		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos'].forEach(function(type) {
+			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos') ? data['videos-new'] : data[type]);
 			updateCounter(type, number);
 		});
 

@@ -219,13 +219,14 @@ class GroupManager
 	/**
 	 * Counts the threads with unread posts per group
 	 *
-	 * @param int   $uid   User id
-	 * @param int[] $pcids Public contact ids of the groups
+	 * @param int   $uid     User id
+	 * @param int[] $pcids   Public contact ids of the groups
+	 * @param int[] $gravity Gravities of the unread posts that are taken into account
 	 *
 	 * @return int[] Number of threads with unread posts, keyed by the public contact id. Groups without unread threads are missing.
 	 * @throws \Exception
 	 */
-	private function countUnreadThreadsPerGroup(int $uid, array $pcids): array
+	public function countUnreadThreadsPerGroup(int $uid, array $pcids, array $gravity = [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]): array
 	{
 		$counts  = [];
 		$authors = $this->getIgnoredAuthors($uid);
@@ -235,12 +236,11 @@ class GroupManager
 			"SELECT `post-thread-user`.`owner-id`, COUNT(DISTINCT `post-user`.`parent-uri-id`) AS `unread` FROM `post-user`
 				STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uri-id` = `post-user`.`parent-uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`
 				WHERE `post-user`.`uid` = ? AND `post-user`.`unseen` AND NOT `post-user`.`hidden` AND NOT `post-user`.`deleted`
-				AND `post-user`.`gravity` IN (?, ?) AND `post-thread-user`.`owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
+				AND `post-user`.`gravity` IN (" . implode(', ', array_fill(0, count($gravity), '?')) . ") AND `post-thread-user`.`owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
 				AND NOT `post-thread-user`.`deleted`" . $this->excludeAuthors($authors) . "
 				GROUP BY `post-thread-user`.`owner-id`",
 			$uid,
-			Item::GRAVITY_PARENT,
-			Item::GRAVITY_COMMENT,
+			...$gravity,
 			...$pcids,
 			...$authors,
 		);
@@ -540,14 +540,12 @@ class GroupManager
 		$offset  = 0;
 		$visible = [];
 
-		$authors = array_flip($this->getIgnoredAuthors($uid));
-
 		do {
 			$candidates = $this->database->toArray($this->database->p(
-				"(SELECT `uri-id`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` = ? AND NOT `deleted`
+				"(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` = ? AND NOT `deleted`
 					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
 				UNION ALL
-				(SELECT `uri-id`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ? AND NOT `deleted`
+				(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ? AND NOT `deleted`
 					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
 				ORDER BY `commented` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
 				$pcid,
@@ -559,24 +557,8 @@ class GroupManager
 				$offset,
 			));
 
-			$complete   = count($candidates) < $size;
-			$candidates = array_filter($candidates, fn (array $candidate): bool => !isset($authors[$candidate['author-id']]));
-
-			$postUserIds = array_filter(array_column($candidates, 'post-user-id'));
-			if (!empty($postUserIds)) {
-				$ids = array_column($this->database->toArray($this->database->p(
-					"SELECT `post-user`.`id` FROM `post-user`
-						WHERE `post-user`.`id` IN (" . implode(', ', array_fill(0, count($postUserIds), '?')) . ")
-						AND (`post-user`.`uid` = 0 OR NOT `post-user`.`global`) AND " . self::THREAD_VISIBLE,
-					...array_merge(array_values($postUserIds), [$uid]),
-				)), 'id', 'id');
-
-				foreach ($candidates as $candidate) {
-					if (isset($ids[$candidate['post-user-id']])) {
-						$visible[] = $candidate['uri-id'];
-					}
-				}
-			}
+			$complete = count($candidates) < $size;
+			$visible  = array_values(array_unique(array_merge($visible, $this->filterVisibleThreads($uid, $candidates))));
 
 			$offset += $size;
 
@@ -584,6 +566,50 @@ class GroupManager
 		} while (!$complete && count($visible) < $wanted);
 
 		return array_slice($visible, $start, $limit);
+	}
+
+	/**
+	 * Removes the threads that the user mustn't see, like the ones from blocked or ignored authors.
+	 * When a thread exists as a public row and as a user row, only the user row is used.
+	 *
+	 * @param int   $uid        User id
+	 * @param array $candidates Threads from post-thread-user with uri-id, uid, post-user-id and author-id, in the order of the display
+	 *
+	 * @return int[] Uri-ids of the visible threads, in the order of the candidates
+	 * @throws \Exception
+	 */
+	public function filterVisibleThreads(int $uid, array $candidates): array
+	{
+		$userRows = [];
+		foreach ($candidates as $candidate) {
+			if ((int) $candidate['uid'] !== 0) {
+				$userRows[$candidate['uri-id']] = true;
+			}
+		}
+
+		$authors    = array_flip($this->getIgnoredAuthors($uid));
+		$candidates = array_filter($candidates, fn (array $candidate): bool => !isset($authors[$candidate['author-id']])
+			&& ((int) $candidate['uid'] !== 0 || !isset($userRows[$candidate['uri-id']])));
+
+		$postUserIds = array_filter(array_column($candidates, 'post-user-id'));
+		if (empty($postUserIds)) {
+			return [];
+		}
+
+		$ids = array_column($this->database->toArray($this->database->p(
+			"SELECT `post-user`.`id` FROM `post-user`
+				WHERE `post-user`.`id` IN (" . implode(', ', array_fill(0, count($postUserIds), '?')) . ") AND " . self::THREAD_VISIBLE,
+			...array_merge(array_values($postUserIds), [$uid]),
+		)), 'id', 'id');
+
+		$visible = [];
+		foreach ($candidates as $candidate) {
+			if (isset($ids[$candidate['post-user-id']])) {
+				$visible[] = $candidate['uri-id'];
+			}
+		}
+
+		return $visible;
 	}
 
 	/**
@@ -632,7 +658,7 @@ class GroupManager
 	 * @return array Number of threads and latest activity keyed by the public contact id
 	 * @throws \Exception
 	 */
-	private function countThreads(int $uid, array $pcids): array
+	public function countThreads(int $uid, array $pcids): array
 	{
 		$counts = [];
 
@@ -739,7 +765,7 @@ class GroupManager
 	}
 
 	/**
-	 * Queues the discovery of the groups on a server, at most once a day
+	 * Queues the discovery of the groups or video channels on a server, at most once a day
 	 *
 	 * @param array $server Server from getServers()
 	 *
@@ -748,7 +774,7 @@ class GroupManager
 	public function discoverServerGroups(array $server): void
 	{
 		$key = 'group-discovery:' . $server['id'];
-		if (!in_array($server['platform'], UpdateServerDirectory::GROUP_PLATFORMS) || $this->cache->get($key)) {
+		if (!in_array($server['platform'], array_merge(UpdateServerDirectory::GROUP_PLATFORMS, UpdateServerDirectory::VIDEO_PLATFORMS)) || $this->cache->get($key)) {
 			return;
 		}
 

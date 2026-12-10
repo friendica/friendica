@@ -23,6 +23,7 @@ use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Photo;
 use Friendica\Model\Post;
+use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
@@ -36,6 +37,7 @@ use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
 use getID3;
 use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 
 /**
  * Class Media
@@ -368,7 +370,7 @@ class Media
 		}
 
 		if ($media['type'] === PostMedia::TYPE_HLS) {
-			$media = self::getHLSVideoDimensions($media);
+			$media = self::getHLSVideoInformation($media);
 		}
 
 		if (in_array($media['type'], [PostMedia::TYPE_TEXT, PostMedia::TYPE_ACTIVITY, PostMedia::TYPE_LD, PostMedia::TYPE_JSON, PostMedia::TYPE_HTML, PostMedia::TYPE_XML, PostMedia::TYPE_PLAIN])) {
@@ -743,10 +745,10 @@ class Media
 	}
 
 	/**
-	 * Fetch video information (dimensions and blurhash) using ffmpeg
+	 * Fetch video information (dimensions, blurhash and duration) using ffmpeg
 	 *
 	 * @param array $media Media array
-	 * @return array media with added dimensions and blurhash
+	 * @return array media with added dimensions, blurhash and duration
 	 */
 	private static function getVideoInformationByFFMPEG(array $media): array
 	{
@@ -754,23 +756,29 @@ class Media
 			return $media;
 		}
 
-		if (isset($media['width']) && isset($media['height']) && is_numeric($media['width']) && is_numeric($media['height']) && isset($media['blurhash'])) {
+		$hasDimensions = isset($media['width']) && isset($media['height']) && is_numeric($media['width']) && is_numeric($media['height']) && isset($media['blurhash']);
+		if ($hasDimensions && !empty($media['duration'])) {
 			return $media;
 		}
 
 		DI::logger()->debug('Fetch video information', ['uri-id' => $media['uri-id'], 'url' => $media['url']]);
 
-		$image = new Image('');
-		$image->getFromVideoUrl($media['url']);
-		if ($image->isValid()) {
-			$media['blurhash'] = $image->getBlurHash();
-			$media['width']    = $image->getWidth();
-			$media['height']   = $image->getHeight();
-			DI::logger()->debug('Detected video dimensions via FFMpeg preview', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'width' => $media['width'], 'height' => $media['height']]);
-			return $media;
-		} else {
-			try {
-				$ffmpeg = FFMpeg::create();
+		if (!$hasDimensions) {
+			$image = new Image('');
+			$image->getFromVideoUrl($media['url']);
+			if ($image->isValid()) {
+				$media['blurhash'] = $image->getBlurHash();
+				$media['width']    = $image->getWidth();
+				$media['height']   = $image->getHeight();
+				DI::logger()->debug('Detected video dimensions via FFMpeg preview', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'width' => $media['width'], 'height' => $media['height']]);
+				$hasDimensions = true;
+			}
+		}
+
+		try {
+			$ffmpeg = FFMpeg::create();
+
+			if (!$hasDimensions) {
 				/** @var \FFMpeg\Media\Video $video */
 				$video = $ffmpeg->open($media['url']);
 
@@ -793,19 +801,27 @@ class Media
 					$media['height'] = 0;
 					DI::logger()->debug('Detected audio file via FFMpeg', ['uri-id' => $media['uri-id'], 'url' => $media['url']]);
 				}
-			} catch (\Throwable $th) {
-				DI::logger()->notice('Got exception', ['url' => $media['url'], 'code' => $th->getCode(), 'message' => $th->getMessage()]);
 			}
+
+			// The duration is taken from the container information, the video itself isn't loaded for this
+			if (empty($media['duration'])) {
+				$duration = (float) $ffmpeg->getFFProbe()->format($media['url'])->get('duration');
+				if ($duration > 0) {
+					$media['duration'] = (int) round($duration);
+				}
+			}
+		} catch (\Throwable $th) {
+			DI::logger()->notice('Got exception', ['url' => $media['url'], 'code' => $th->getCode(), 'message' => $th->getMessage()]);
 		}
 
 		return $media;
 	}
 
 	/**
-	 * Fetch video dimensions using getID3
+	 * Fetch video dimensions and duration using getID3
 	 *
 	 * @param array $media     Media array
-	 * @return array media with added dimensions
+	 * @return array media with added dimensions and duration
 	 */
 	private static function getVideoDimensionsByID3(array $media): array
 	{
@@ -838,14 +854,19 @@ class Media
 		unlink($tempfile);
 		$runtime = number_format(microtime(true) - $timestamp, 3);
 
+		// The duration is only found when the metadata is at the beginning of the file
+		if (empty($media['duration']) && !empty($info['playtime_seconds'])) {
+			$media['duration'] = (int) round((float) $info['playtime_seconds']);
+		}
+
 		if (isset($info['video']['resolution_x']) && isset($info['video']['resolution_y'])) {
 			$media['width']  = $info['video']['resolution_x'];
 			$media['height'] = $info['video']['resolution_y'];
-			DI::logger()->debug('Detected video dimensions', ['runtime' => $runtime, 'uri-id' => $media['uri-id'], 'url' => $media['url'], 'width' => $media['width'], 'height' => $media['height']]);
+			DI::logger()->debug('Detected video dimensions', ['runtime' => $runtime, 'uri-id' => $media['uri-id'], 'url' => $media['url'], 'width' => $media['width'], 'height' => $media['height'], 'duration' => $media['duration'] ?? null]);
 		} elseif (isset($info['audio'])) {
 			$media['width']  = 0;
 			$media['height'] = 0;
-			DI::logger()->debug('Detected audio file', ['runtime' => $runtime, 'uri-id' => $media['uri-id'], 'url' => $media['url']]);
+			DI::logger()->debug('Detected audio file', ['runtime' => $runtime, 'uri-id' => $media['uri-id'], 'url' => $media['url'], 'duration' => $media['duration'] ?? null]);
 		} elseif (isset($info['error'])) {
 			DI::logger()->info('Error analyzing video', ['runtime' => $runtime, 'uri-id' => $media['uri-id'], 'url' => $media['url'], 'error' => $info['error']]);
 		} else {
@@ -855,49 +876,106 @@ class Media
 	}
 
 	/**
-	 * Fetch HLS video dimensions from the playlist
+	 * Fetch HLS video dimensions and duration from the playlist
 	 *
 	 * @param array $media Media array
-	 * @return array media with added dimensions
+	 * @return array media with added dimensions and duration
 	 */
-	private static function getHLSVideoDimensions(array $media): array
+	private static function getHLSVideoInformation(array $media): array
 	{
-		if (isset($media['width']) && isset($media['height']) && is_numeric($media['width']) && is_numeric($media['height'])) {
+		$hasDimensions = isset($media['width']) && isset($media['height']) && is_numeric($media['width']) && is_numeric($media['height']);
+		if ($hasDimensions && !empty($media['duration'])) {
 			return $media;
 		}
 
 		$resolutions = [];
+		$variant     = '';
 
-		$curlResult = DI::httpClient()->get($media['url'], HttpClientAccept::HLS, [HttpClientOptions::REQUEST => HttpClientRequest::MEDIAVERIFIER]);
-		if (!$curlResult->isSuccess()) {
-			DI::logger()->notice('Could not fetch video', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'code' => $curlResult->getReturnCode()]);
+		$curlResult = self::fetchHLSPlaylist($media['url'], $media['uri-id']);
+		if (empty($curlResult)) {
 			return $media;
 		}
 
 		$media = self::setModified($media, $curlResult->getHeader('Last-Modified')[0] ?? '');
 
-		foreach (explode("\n", $curlResult->getBodyString() ?? '') as $line) {
-			if (str_starts_with(trim($line), '#EXT-X-STREAM-INF')) {
+		$playlist = $curlResult->getBodyString() ?? '';
+		$isStream = false;
+
+		foreach (explode("\n", $playlist) as $line) {
+			$line = trim($line);
+			if (str_starts_with($line, '#EXT-X-STREAM-INF')) {
+				$isStream = true;
 				if (preg_match('/RESOLUTION=([\d]+)x([\d]+)/', $line, $matches)) {
 					$resolutions[$matches[1]] = [(int) $matches[1], (int) $matches[2]];
 				}
+			} elseif ($isStream && ($line !== '') && !str_starts_with($line, '#')) {
+				$isStream = false;
+				$variant  = $variant ?: $line;
 			}
 		}
 
-		if (!$resolutions) {
-			DI::logger()->debug('No resolutions found', ['uri-id' => $media['uri-id'], 'url' => $media['url']]);
-			return $media;
+		if (empty($media['duration'])) {
+			// A master playlist only lists the variants, the segments are in the playlist of each variant
+			if ($variant !== '') {
+				$playlist = self::fetchHLSPlaylist((string) UriResolver::resolve(new Uri($media['url']), new Uri($variant)), $media['uri-id'])?->getBodyString() ?? '';
+			}
+
+			$media['duration'] = self::getHLSPlaylistDuration($playlist);
 		}
 
-		krsort($resolutions);
-		$resolution = current($resolutions);
+		if (!$hasDimensions) {
+			if (!$resolutions) {
+				DI::logger()->debug('No resolutions found', ['uri-id' => $media['uri-id'], 'url' => $media['url']]);
+			} else {
+				krsort($resolutions);
+				$resolution = current($resolutions);
 
-		$media['width']  = $resolution[0];
-		$media['height'] = $resolution[1];
+				$media['width']  = $resolution[0];
+				$media['height'] = $resolution[1];
+			}
+		}
 
-		DI::logger()->debug('Detected HLS resolutions', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'resolution' => $resolution]);
+		DI::logger()->debug('Detected HLS information', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'width' => $media['width'] ?? null, 'height' => $media['height'] ?? null, 'duration' => $media['duration']]);
 
 		return $media;
+	}
+
+	/**
+	 * Fetch an HLS playlist
+	 *
+	 * @param string $url   Playlist URL
+	 * @param int    $uriId Uri-id of the post, for logging
+	 * @return ICanHandleHttpResponses|null The response, null on failure
+	 */
+	private static function fetchHLSPlaylist(string $url, int $uriId): ?ICanHandleHttpResponses
+	{
+		$curlResult = DI::httpClient()->get($url, HttpClientAccept::HLS, [HttpClientOptions::REQUEST => HttpClientRequest::MEDIAVERIFIER]);
+		if (!$curlResult->isSuccess()) {
+			DI::logger()->notice('Could not fetch video', ['uri-id' => $uriId, 'url' => $url, 'code' => $curlResult->getReturnCode()]);
+			return null;
+		}
+
+		return $curlResult;
+	}
+
+	/**
+	 * Calculate the duration of an HLS media playlist by adding the duration of its segments
+	 *
+	 * @param string $playlist Content of the media playlist
+	 * @return int|null Duration in seconds, null for live streams or playlists without segments
+	 */
+	private static function getHLSPlaylistDuration(string $playlist): ?int
+	{
+		// Without the end tag it is a live stream whose playlist only contains the latest segments
+		if (!str_contains($playlist, '#EXT-X-ENDLIST')) {
+			return null;
+		}
+
+		if (!preg_match_all('/^#EXTINF:\s*([\d.]+)/m', $playlist, $matches)) {
+			return null;
+		}
+
+		return (int) round(array_sum(array_map(floatval(...), $matches[1]))) ?: null;
 	}
 
 	/**
