@@ -905,7 +905,7 @@ final class HookEventBridge
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
 		if (isset($hook_data['result'])) {
-			$event->setResult((bool) $hook_data['result']);
+			$event->setResult($hook_data['result'] === true);
 		}
 	}
 
@@ -922,7 +922,7 @@ final class HookEventBridge
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
 		if (isset($hook_data['result'])) {
-			$event->setResult((bool) $hook_data['result']);
+			$event->setResult($hook_data['result'] === true);
 		}
 	}
 
@@ -939,7 +939,7 @@ final class HookEventBridge
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
 		if (isset($hook_data['result'])) {
-			$event->setResult((bool) $hook_data['result']);
+			$event->setResult($hook_data['result'] === true);
 		}
 	}
 

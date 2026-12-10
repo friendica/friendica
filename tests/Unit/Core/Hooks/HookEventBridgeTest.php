@@ -506,6 +506,44 @@ class HookEventBridgeTest extends TestCase
 		$this->assertTrue($event->getResult());
 	}
 
+	/**
+	 * @return array<string, array{class-string, string, mixed, bool}>
+	 */
+	public static function getSupportsHookResultData(): array
+	{
+		$cases = [];
+
+		foreach ([
+			'follow'        => [ProtocolSupportsFollowEvent::class, 'onProtocolSupportsFollowEvent'],
+			'revoke follow' => [ProtocolSupportsRevokeFollowEvent::class, 'onProtocolSupportsRevokeFollowEvent'],
+			'probe'         => [ProtocolSupportsProbeEvent::class, 'onProtocolSupportsProbeEvent'],
+		] as $name => [$class, $method]) {
+			$cases[$name . ': true']   = [$class, $method, true, true];
+			$cases[$name . ': 1']      = [$class, $method, 1, false];
+			$cases[$name . ': string'] = [$class, $method, 'yes', false];
+			$cases[$name . ': false']  = [$class, $method, false, false];
+		}
+
+		return $cases;
+	}
+
+	/**
+	 * Only a real `true` counts as support, like before the typed events.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('getSupportsHookResultData')]
+	public function testSupportsEventsOnlyAcceptTrueAsResult(string $class, string $method, $result, bool $expected): void
+	{
+		$event = new $class('activitypub');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => ['protocol' => 'activitypub', 'result' => $result]);
+
+		HookEventBridge::$method($event);
+
+		$this->assertSame($expected, $event->getResult());
+	}
+
 	public function testOnProtocolSupportsRevokeFollowEventCallsHookWithCorrectValue(): void
 	{
 		$event = new ProtocolSupportsRevokeFollowEvent('activitypub');
