@@ -657,7 +657,7 @@ final class HookEventBridge
 	public static function onPhotoUploadEndEvent(PhotoUploadEndEvent $event): void
 	{
 		// one-way-event: we don't care about the returned value
-		static::callHook($event->getName(), $event->getId());
+		static::callHook($event->getName(), (int) $event->getId());
 	}
 
 	/**

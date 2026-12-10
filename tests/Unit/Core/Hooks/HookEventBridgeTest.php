@@ -678,13 +678,14 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnPhotoUploadEndEventCallsHookWithCorrectValue(): void
 	{
-		$event = new PhotoUploadEndEvent('abc123');
+		$event = new PhotoUploadEndEvent('123abc');
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, string $data): int {
+		$reflectionProperty->setValue(null, function (string $name, int $data): int {
 			$this->assertSame('photo_post_end', $name);
-			$this->assertSame('abc123', $data);
+			// the legacy hook gets an int, e.g. js_upload_post_end(int &$b)
+			$this->assertSame(123, $data);
 
 			return 123;
 		});

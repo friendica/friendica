@@ -81,7 +81,7 @@ class ParseUrl extends BaseModule
 			if ($format == 'json') {
 				$this->earlyJsonExit($event->getText());
 			} else {
-				$this->earlyJsonExit($event->getText());
+				$this->earlyHttpExit($event->getText());
 			}
 		}
 
