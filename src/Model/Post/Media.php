@@ -28,7 +28,7 @@ use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Object\Image;
 use Friendica\Protocol\ActivityPub;
-use Friendica\Post\MediaUrlSigner;
+use Friendica\Post\MediaUrlHash;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Images;
 use Friendica\Util\Network;
@@ -1566,32 +1566,34 @@ class Media
 	 * Get preview link for given media id
 	 *
 	 * @param integer $id   media id
+	 * @param string  $url  url of the media, see MediaUrlHash
 	 * @param string  $size One of the Proxy::SIZE_* constants
 	 * @return string preview link
 	 */
-	public static function getPreviewUrlForId(int $id, string $size = ''): string
+	public static function getPreviewUrlForId(int $id, string $url, string $size = ''): string
 	{
-		$url = DI::baseUrl() . '/photo/preview/'
+		$photoUrl = DI::baseUrl() . '/photo/preview/'
 			. (Proxy::getPixelsFromSize($size) ? Proxy::getPixelsFromSize($size) . '/' : '')
 			. $id;
 
-		return DI::mediaUrlSigner()->sign($url, MediaUrlSigner::TABLE_MEDIA, $id);
+		return MediaUrlHash::append($photoUrl, $url);
 	}
 
 	/**
 	 * Get media link for given media id
 	 *
 	 * @param integer $id   media id
+	 * @param string  $url  url of the media, see MediaUrlHash
 	 * @param string  $size One of the Proxy::SIZE_* constants
 	 * @return string media link
 	 */
-	public static function getUrlForId(int $id, string $size = ''): string
+	public static function getUrlForId(int $id, string $url, string $size = ''): string
 	{
-		$url = DI::baseUrl() . '/photo/media/'
+		$photoUrl = DI::baseUrl() . '/photo/media/'
 			. (Proxy::getPixelsFromSize($size) ? Proxy::getPixelsFromSize($size) . '/' : '')
 			. $id;
 
-		return DI::mediaUrlSigner()->sign($url, MediaUrlSigner::TABLE_MEDIA, $id);
+		return MediaUrlHash::append($photoUrl, $url);
 	}
 
 	/**

@@ -114,17 +114,4 @@ class User
 	{
 		return DBA::delete('post-user', $conditions);
 	}
-
-	public static function exists(array $condition): bool
-	{
-		return DBA::exists('post-user', $condition);
-	}
-
-	/**
-	 * @return array<array<string, mixed>>
-	 */
-	public static function selectToArray(array $fields, array $condition): array
-	{
-		return DBA::selectToArray('post-user', $fields, $condition);
-	}
 }

@@ -9,6 +9,7 @@ namespace Friendica\Content\Post\Entity;
 
 use Friendica\BaseEntity;
 use Friendica\Network\Entity\MimeType;
+use Friendica\Post\MediaUrlHash;
 use Friendica\Util\Images;
 use Friendica\Util\Proxy;
 use Psr\Http\Message\UriInterface;
@@ -331,9 +332,11 @@ class PostMedia extends BaseEntity
 	 */
 	public function getPhotoPath(string $size = ''): string
 	{
-		return '/photo/media/'
+		$path = '/photo/media/'
 			. (Proxy::getPixelsFromSize($size) ? Proxy::getPixelsFromSize($size) . '/' : '')
 			. $this->id;
+
+		return MediaUrlHash::append($path, (string) $this->url);
 	}
 
 	/**
@@ -352,7 +355,7 @@ class PostMedia extends BaseEntity
 		if ($blur) {
 			$path .= '?' . http_build_query(['blur' => true]);
 		}
-		return $path;
+		return MediaUrlHash::append($path, (string) $this->url);
 	}
 
 	/**

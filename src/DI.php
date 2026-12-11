@@ -525,11 +525,6 @@ abstract class DI
 		return self::$dice->create(Security\PermissionSet\Factory\PermissionSet::class);
 	}
 
-	public static function mediaUrlSigner(): Post\MediaUrlSigner
-	{
-		return self::$dice->create(Post\MediaUrlSigner::class);
-	}
-
 	public static function profileField(): Profile\ProfileField\Repository\ProfileField
 	{
 		return self::$dice->create(Profile\ProfileField\Repository\ProfileField::class);
