@@ -60,4 +60,13 @@ final class MediaUrlHashTest extends TestCase
 
 		self::assertTrue(MediaUrlHash::isValid($stored, $hash));
 	}
+
+	public function testMalformedUrlIsHashedAsItIs(): void
+	{
+		$malformed = 'http:///image.jpg';
+		$hash      = self::hashOf(MediaUrlHash::append(self::PHOTO_URL, $malformed));
+
+		self::assertTrue(MediaUrlHash::isValid($malformed, $hash));
+		self::assertFalse(MediaUrlHash::isValid(self::RESOURCE_URL, $hash));
+	}
 }
