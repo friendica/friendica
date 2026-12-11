@@ -69,7 +69,7 @@ class HTTPSignature
 	/**
 	 * Microseconds between two looks into the cache while waiting for another process
 	 */
-	private const KEY_WAIT_INTERVAL = 100000;
+	private const KEY_WAIT_INTERVAL = 250000;
 
 	/**
 	 * Seconds until the mark of a key fetch in progress expires, in case the fetching process dies
@@ -1572,6 +1572,12 @@ class HTTPSignature
 			}
 		} while (!is_null(DI::cache()->get($pendingkey)) && (DI::clock()->now() < $end));
 
+		// The other process can store the key and remove its mark between the two looks above.
+		$key = DI::cache()->get($cachekey);
+		if (is_array($key)) {
+			return $key;
+		}
+
 		DI::logger()->info('The key is still fetched by another process', ['url' => $url]);
 		return null;
 	}
@@ -1618,6 +1624,12 @@ class HTTPSignature
 			// A failure after a long wait, e.g. a timeout or a gateway error. Requests for the other actors of the host would wait the same way.
 			if ($seconds >= self::SLOW_HOST_SECONDS) {
 				DI::cache()->set(self::getSlowHostCacheKey($url), $curlResult->getReturnCode(), Duration::FIVE_MINUTES);
+				return null;
+			}
+			// Rate limits, server errors and transport failures are temporary, so they aren't cached.
+			$code = (int) $curlResult->getReturnCode();
+			if (($code === 429) || ($code >= 500)) {
+				return null;
 			}
 			return [];
 		}
