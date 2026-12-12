@@ -2136,7 +2136,7 @@ class DFRN
 
 		DI::logger()->info('deleting item ' . $item['id'] . ' uri=' . $uri);
 
-		Item::markForDeletion(['id' => $item['id']]);
+		DI::postDeletion()->markForDeletion(['id' => $item['id']]);
 	}
 
 	/**

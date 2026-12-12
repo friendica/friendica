@@ -638,7 +638,7 @@ class ItemTest extends ApiTestCase
 	}
 
 	/**
-	 * Dropping a top-level post takes the whole thread with it: Item::markForDeletionById() ends in a
+	 * Dropping a top-level post takes the whole thread with it: Deletion::markForDeletionById() ends in a
 	 * markForDeletion() call over the parent's children, so the comments must disappear along with it.
 	 */
 	public function testDropItemDeletesTopLevelPostWithItsCommentsAndRedirectsToNetwork(): void

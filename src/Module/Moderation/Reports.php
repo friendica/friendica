@@ -22,7 +22,6 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
-use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Model\User;
 use Friendica\Module\BaseModeration;
@@ -32,6 +31,7 @@ use Friendica\Moderation\Entity\Report\Post as ReportPostEntity;
 use Friendica\Moderation\Entity\Report as ReportEntity;
 use Friendica\Moderation\Repository\Report as ReportRepository;
 use Friendica\Navigation\SystemMessages;
+use Friendica\Post\Deletion;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
@@ -41,7 +41,7 @@ class Reports extends BaseModeration
 	/** @var ReportUtil */
 	protected $reportUtil;
 
-	public function __construct(private readonly Database $database, Page $page, ReportUtil $reportUtil, private readonly ReportRepository $reportRepository, AppHelper $appHelper, SystemMessages $systemMessages, IHandleUserSessions $session, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	public function __construct(private readonly Database $database, private readonly Deletion $deletion, Page $page, ReportUtil $reportUtil, private readonly ReportRepository $reportRepository, AppHelper $appHelper, SystemMessages $systemMessages, IHandleUserSessions $session, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
 	{
 		parent::__construct($page, $appHelper, $systemMessages, $session, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 		$this->reportUtil = $reportUtil;
@@ -377,7 +377,7 @@ LEFT JOIN `contact` `reporter` ON `reporter`.`id` = `report`.`reporter-id`
 
 		$deletedCount = 0;
 		foreach ($report->posts as $post) {
-			Item::markForDeletion(['uri-id' => $post->uriId, 'deleted' => false]);
+			$this->deletion->markForDeletion(['uri-id' => $post->uriId, 'deleted' => false]);
 			$this->database->update('report-post', ['status' => ReportPostEntity::STATUS_DELETED], ['rid' => $reportId, 'uri-id' => $post->uriId]);
 			$deletedCount++;
 		}
@@ -412,7 +412,7 @@ LEFT JOIN `contact` `reporter` ON `reporter`.`id` = `report`.`reporter-id`
 			return;
 		}
 
-		Item::markForDeletion(['uri-id' => $uriId, 'deleted' => false]);
+		$this->deletion->markForDeletion(['uri-id' => $uriId, 'deleted' => false]);
 		$this->database->update('report-post', ['status' => ReportPostEntity::STATUS_DELETED], ['rid' => $reportId, 'uri-id' => $uriId]);
 		$this->reportRepository->updateModerationState($reportId, ['last-editor-uid' => $uid]);
 		$this->systemMessages->addInfo($this->t('Reported post marked for deletion.'));

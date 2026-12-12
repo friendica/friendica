@@ -978,7 +978,7 @@ class Processor
 		$owner = Contact::getIdForURL($activity['actor']);
 
 		DI::logger()->info('Deleting item', ['object' => $activity['object_id'], 'owner' => $owner]);
-		Item::markForDeletion(['uri' => $activity['object_id'], 'owner-id' => $owner]);
+		DI::postDeletion()->markForDeletion(['uri' => $activity['object_id'], 'owner-id' => $owner]);
 		Queue::remove($activity);
 	}
 
@@ -2951,7 +2951,7 @@ class Processor
 			return;
 		}
 
-		Item::markForDeletion(['uri' => $activity['object_id'], 'author-id' => $author_id, 'gravity' => Item::GRAVITY_ACTIVITY]);
+		DI::postDeletion()->markForDeletion(['uri' => $activity['object_id'], 'author-id' => $author_id, 'gravity' => Item::GRAVITY_ACTIVITY]);
 		Queue::remove($activity);
 	}
 

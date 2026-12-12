@@ -7,12 +7,27 @@
 
 namespace Friendica\Module\Moderation\Item;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
+use Friendica\App\Page;
+use Friendica\AppHelper;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
-use Friendica\Model\Item;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Module\BaseModeration;
+use Friendica\Module\Response;
+use Friendica\Navigation\SystemMessages;
+use Friendica\Post\Deletion;
+use Friendica\Util\Profiler;
+use Psr\Log\LoggerInterface;
 
 class Delete extends BaseModeration
 {
+	public function __construct(private readonly Deletion $deletion, Page $page, AppHelper $appHelper, SystemMessages $systemMessages, IHandleUserSessions $session, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	{
+		parent::__construct($page, $appHelper, $systemMessages, $session, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
+	}
+
 	protected function post(array $request = [])
 	{
 		$this->checkModerationAccess();
@@ -31,7 +46,7 @@ class Delete extends BaseModeration
 		}
 		// Now that we have the GUID, drop those items, which will also delete the
 		// associated threads.
-		Item::markForDeletion(['guid' => $guid]);
+		$this->deletion->markForDeletion(['guid' => $guid]);
 
 		$this->systemMessages->addInfo($this->t('Item marked for deletion.'));
 		$this->baseUrl->redirect('moderation/item/delete');

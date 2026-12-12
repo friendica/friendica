@@ -304,15 +304,12 @@ class Item
 	 * @param array   $condition The condition for finding the item entries
 	 * @param integer $priority  Priority for the notification
 	 * @return void
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @deprecated 2026.11 - Use \Friendica\Post\Deletion::markForDeletion() instead
+	 * @see \Friendica\Post\Deletion::markForDeletion()
 	 */
 	public static function markForDeletion(array $condition, int $priority = Worker::PRIORITY_HIGH)
 	{
-		$items = Post::select(['id'], $condition);
-		while ($item = Post::fetch($items)) {
-			self::markForDeletionById($item['id'], $priority);
-		}
-		DBA::close($items);
+		DI::postDeletion()->markForDeletion($condition, $priority);
 	}
 
 	/**
@@ -335,115 +332,12 @@ class Item
 	 * @param integer $item_id
 	 * @param integer $priority Priority for the notification
 	 * @return boolean success
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @deprecated 2026.11 - Use \Friendica\Post\Deletion::markForDeletionById() instead
+	 * @see \Friendica\Post\Deletion::markForDeletionById()
 	 */
 	public static function markForDeletionById(int $item_id, int $priority = Worker::PRIORITY_HIGH): bool
 	{
-		DI::logger()->info('Mark item for deletion by id', ['id' => $item_id]);
-		// locate item to be deleted
-		$fields = [
-			'id', 'uri', 'uri-id', 'uid', 'parent', 'parent-uri-id', 'origin',
-			'thr-parent-id', 'deleted', 'resource-id', 'event-id', 'vid', 'body',
-			'verb', 'object-type', 'object', 'target', 'contact-id', 'psid', 'gravity',
-		];
-		$item = Post::selectFirst($fields, ['id' => $item_id]);
-		if (!DBA::isResult($item)) {
-			DI::logger()->info('Item not found.', ['id' => $item_id]);
-			return false;
-		}
-
-		if ($item['deleted']) {
-			DI::logger()->info('Item has already been marked for deletion.', ['id' => $item_id]);
-			return false;
-		}
-
-		$parent = Post::selectFirst(['origin'], ['id' => $item['parent']]);
-		if (!DBA::isResult($parent)) {
-			$parent = ['origin' => false];
-		}
-
-		// clean up categories and tags so they don't end up as orphans
-		Post\Category::deleteByURIId($item['uri-id'], $item['uid']);
-
-		/*
-		 * If item is a link to a photo resource, nuke all the associated photos
-		 * (visitors will not have photo resources)
-		 * This only applies to photos uploaded from the photos page. Photos inserted into a post do not
-		 * generate a resource-id and therefore aren't intimately linked to the item.
-		 */
-		/// @TODO: this should first check if photo is used elsewhere
-		if ($item['resource-id']) {
-			Photo::delete(['resource-id' => $item['resource-id'], 'uid' => $item['uid']]);
-		}
-
-		// If item is a link to an event, delete the event.
-		// The posts are unlinked first, the foreign key would delete them before the Notifier can announce the deletion.
-		if (intval($item['event-id'])) {
-			Post::update(['event-id' => null], ['event-id' => $item['event-id']]);
-			Event::delete($item['event-id']);
-		}
-
-		// Set the item to "deleted"
-		$item_fields = ['deleted' => true, 'edited' => DateTimeFormat::utcNow(), 'changed' => DateTimeFormat::utcNow()];
-		Post::update($item_fields, ['id' => $item['id']]);
-
-		Post\Category::storeTextByURIId($item['uri-id'], $item['uid'], '');
-
-		if (!Post::exists(["`uri-id` = ? AND `uid` != 0 AND NOT `deleted`", $item['uri-id']])) {
-			self::markForDeletion(['uri-id' => $item['uri-id'], 'uid' => 0, 'deleted' => false], $priority);
-		}
-
-		if ($item['gravity'] == self::GRAVITY_PARENT && !Post::exists(["`uri-id` = ? AND NOT `deleted`", $item['uri-id']])) {
-			Post\Engagement::delete($item['uri-id']);
-		}
-
-		Post\DeliveryData::delete($item['uri-id']);
-
-		// If it's the parent of a comment thread, kill all the kids
-		if ($item['gravity'] == self::GRAVITY_PARENT && !is_null($item['parent'])) {
-			self::markForDeletion(['parent' => $item['parent'], 'deleted' => false], $priority);
-		}
-
-		if ($item['uid'] == 0 && $item['gravity'] == self::GRAVITY_PARENT) {
-			$posts = DI::keyValue()->get('nodeinfo_total_posts') ?? 0;
-			DI::keyValue()->set('nodeinfo_total_posts', $posts - 1);
-		} elseif ($item['uid'] == 0 && $item['gravity'] == self::GRAVITY_COMMENT) {
-			$comments = DI::keyValue()->get('nodeinfo_total_comments') ?? 0;
-			DI::keyValue()->set('nodeinfo_total_comments', $comments - 1);
-		}
-
-		// Is it our comment and/or our thread?
-		if (($item['origin'] || $parent['origin']) && ($item['uid'] != 0)) {
-			if ($item['origin'] && $item['gravity'] == self::GRAVITY_PARENT) {
-				$posts = DI::keyValue()->get('nodeinfo_local_posts') ?? 0;
-				DI::keyValue()->set('nodeinfo_local_posts', $posts - 1);
-			} elseif ($item['origin'] && $item['gravity'] == self::GRAVITY_COMMENT) {
-				$comments = DI::keyValue()->get('nodeinfo_local_comments') ?? 0;
-				DI::keyValue()->set('nodeinfo_local_comments', $comments - 1);
-			}
-
-			// When we delete the original post we will delete all existing copies on the server as well
-			self::markForDeletion(['uri-id' => $item['uri-id'], 'deleted' => false], $priority);
-
-			// send the notification upstream/downstream
-			if ($priority) {
-				Worker::add(['priority' => $priority, 'dont_fork' => true], 'Notifier', Delivery::DELETION, (int) $item['uri-id'], (int) $item['uid']);
-			}
-		} elseif ($item['uid'] != 0) {
-			Post\User::update($item['uri-id'], $item['uid'], ['hidden' => true]);
-			Post\ThreadUser::update($item['uri-id'], $item['uid'], ['hidden' => true]);
-		}
-
-		DI::notify()->deleteForItem($item['uri-id']);
-		DI::notification()->deleteForItem($item['uri-id']);
-
-		if (in_array($item['gravity'], [self::GRAVITY_ACTIVITY, self::GRAVITY_COMMENT])) {
-			Post\Counts::update($item['thr-parent-id'], $item['parent-uri-id'], $item['vid'], $item['verb'], $item['body']);
-		}
-
-		DI::logger()->info('Item has been marked for deletion.', ['id' => $item_id]);
-
-		return true;
+		return DI::postDeletion()->markForDeletionById($item_id, $priority);
 	}
 
 	/**
@@ -2570,7 +2464,7 @@ class Item
 				continue;
 			}
 
-			self::markForDeletionById($item['id'], $priority);
+			DI::postDeletion()->markForDeletionById($item['id'], $priority);
 
 			++$expired;
 		}
@@ -2778,7 +2672,7 @@ class Item
 			 * ‡ The "mode = delete" is returning early whether an existing activity was found or not.
 			 */
 			if ($mode == 'create' xor $like_item['verb'] == $activity) {
-				self::markForDeletionById($like_item['id']);
+				DI::postDeletion()->markForDeletionById($like_item['id']);
 			}
 
 			if (!$event_verb_flag || $like_item['verb'] == $activity) {

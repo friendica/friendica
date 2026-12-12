@@ -33,6 +33,7 @@ use Friendica\Module\BaseApi;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Deletion;
 use Friendica\Post\Exception\InvalidPollException;
 use Friendica\Post\PollEditing;
 use Friendica\Post\UriGenerator;
@@ -60,6 +61,7 @@ class Statuses extends BaseApi
 		Notify $notify,
 		Notification $notification,
 		private readonly UriGenerator $postUriGenerator,
+		private readonly Deletion $deletion,
 		private readonly PollEditing $pollEditing,
 		\Friendica\Factory\Api\Mastodon\Error $errorFactory,
 		AppHelper $appHelper,
@@ -449,7 +451,7 @@ class Statuses extends BaseApi
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
-		if (!Item::markForDeletionById($item['id'])) {
+		if (!$this->deletion->markForDeletionById($item['id'])) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 

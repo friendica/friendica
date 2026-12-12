@@ -11,6 +11,7 @@ use Friendica\Contact\FriendSuggest\Collection\FriendSuggests;
 use Friendica\Contact\FriendSuggest\Exception\FriendSuggestNotFoundException;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
+use Friendica\Core\Worker\Enum\NotifierCommand;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
@@ -23,13 +24,13 @@ use GuzzleHttp\Psr7\Uri;
 
 class Delivery
 {
-	public const MAIL          = 'mail';
-	public const SUGGESTION    = 'suggest';
-	public const RELOCATION    = 'relocate';
-	public const DELETION      = 'drop';
-	public const POST          = 'wall-new';
-	public const REMOVAL       = 'removeme';
-	public const PROFILEUPDATE = 'profileupdate';
+	public const MAIL          = NotifierCommand::Mail->value;
+	public const SUGGESTION    = NotifierCommand::Suggestion->value;
+	public const RELOCATION    = NotifierCommand::Relocation->value;
+	public const DELETION      = NotifierCommand::Deletion->value;
+	public const POST          = NotifierCommand::Post->value;
+	public const REMOVAL       = NotifierCommand::Removal->value;
+	public const PROFILEUPDATE = NotifierCommand::ProfileUpdate->value;
 
 	/**
 	 * Deliver posts to other systems

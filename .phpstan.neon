@@ -51,7 +51,6 @@ parameters:
             paths:
                 - src/DI.php
                 - src/Model/Contact.php
-                - src/Model/Item.php
                 - src/Model/Mail.php
                 - src/Model/Subscription.php
                 - src/Module/Api/Friendica/Notification.php
@@ -68,6 +67,7 @@ parameters:
                 - src/Navigation/Notifications/Collection/Notifies.php
                 - src/Navigation/Notifications/Factory/FormattedNavNotification.php
                 - src/Object/Api/Friendica/Notification.php
+                - src/Post/Deletion.php
                 - src/Protocol/DFRN.php
 
         # Deprecated run() calls in tests are preserved for BC promise and
@@ -95,6 +95,15 @@ parameters:
                 - tests/src/Module/NodeInfoTest.php
                 - tests/src/Module/Special/OptionsTest.php
                 - tests/src/Module/StatsCachingTest.php
+
+        # Item::markForDeletion*() deprecated since 2026.11. The test pins the shims until the pumpio addon is migrated,
+        # RemoveUser stays on them until workers can get services injected.
+        -
+            message: '#^Call to deprecated method markForDeletion(?:ById)?\(\) of class Friendica\\Model\\Item#'
+            identifier: staticMethod.deprecated
+            paths:
+                - src/Worker/RemoveUser.php
+                - tests/Functional/Model/ItemDeletionTest.php
 
         # Arguments::getModuleName() deprecated since 2022.12.
         # Migration: replace with getModuleClass() (returns FQCN like

@@ -910,6 +910,9 @@ deptrac:
       - Friendica\DI
     Friendica\Object\Image:
       - Friendica\DI
+    Friendica\Post\Deletion:
+      - Friendica\Navigation\Notifications\Repository\Notification
+      - Friendica\Navigation\Notifications\Repository\Notify
     Friendica\Profile\ProfileField\Entity\ProfileField:
       - Friendica\Security\PermissionSet\Entity\PermissionSet
     Friendica\Profile\ProfileField\Factory\ProfileField:
