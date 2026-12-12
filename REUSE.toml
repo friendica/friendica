@@ -15,6 +15,7 @@ path = [
      "doc/**",
      "spec/*",
      "tests/**",
+     "bin/dev/fake-ap/examples/*.json",
      ".devcontainer/**",
      ".docker/**",
      ".vscode/*",
