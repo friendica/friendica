@@ -2076,17 +2076,35 @@ class Receiver
 	}
 
 	/**
+	 * Converts an ISO 8601 duration like "PT3361S" or "PT1H2M3S" into seconds
+	 *
+	 * @param string $duration ISO 8601 duration
+	 * @return int|null Duration in seconds, null if it is missing or invalid
+	 */
+	private static function parseDuration(string $duration): ?int
+	{
+		if (($duration === '') || !preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/', $duration, $matches)) {
+			return null;
+		}
+
+		$seconds = (int) ($matches[1] ?? 0) * 86400 + (int) ($matches[2] ?? 0) * 3600 + (int) ($matches[3] ?? 0) * 60 + (int) round((float) ($matches[4] ?? 0));
+
+		return $seconds ?: null;
+	}
+
+	/**
 	 * Check if the "as:url" element is an array with multiple links
 	 * This is the case with audio and video posts.
 	 * Then the links are added as attachments
 	 *
 	 * @param array       $urls   The object URL list
 	 * @param string|null $icon   The icon URL to use for the attachments
-	 * @param array       $player Embedded player data (url, width, height)
-	 * @param array       $embed  oEmbed data (html, width, height)
+	 * @param array       $player   Embedded player data (url, width, height)
+	 * @param array       $embed    oEmbed data (html, width, height)
+	 * @param int|null    $duration Duration of the audio or video in seconds
 	 * @return array an array of attachments
 	 */
-	private static function processAttachmentUrls(array $urls, ?string $icon, array $player, array $embed): array
+	private static function processAttachmentUrls(array $urls, ?string $icon, array $player, array $embed, ?int $duration): array
 	{
 		$attachments = [];
 		foreach ($urls as $key => $url) {
@@ -2116,7 +2134,7 @@ class Receiver
 			$width  = JsonLD::fetchElement($url, 'as:width', '@value');
 
 			if ($type == PostMedia::TYPE_AUDIO) {
-				$attachments[] = ['type' => $filetype, 'mediaType' => $mediatype, 'url' => $href, 'height' => $height, 'width' => $width, 'size' => null, 'name' => '', 'image' => $icon];
+				$attachments[] = ['type' => $filetype, 'mediaType' => $mediatype, 'url' => $href, 'height' => $height, 'width' => $width, 'size' => null, 'duration' => $duration, 'name' => '', 'image' => $icon];
 			} elseif ($type == PostMedia::TYPE_VIDEO) {
 				// PeerTube audio-only track
 				if (!$height) {
@@ -2125,7 +2143,7 @@ class Receiver
 
 				$size = (int) JsonLD::fetchElement($url, 'pt:size', '@value');
 
-				$attachments[] = ['type' => $filetype, 'mediaType' => $mediatype, 'url' => $href, 'height' => $height, 'width' => $width, 'size' => $size, 'name' => '', 'image' => $icon];
+				$attachments[] = ['type' => $filetype, 'mediaType' => $mediatype, 'url' => $href, 'height' => $height, 'width' => $width, 'size' => $size, 'duration' => $duration, 'name' => '', 'image' => $icon];
 			} elseif ($type == PostMedia::TYPE_TORRENT) {
 				// For Torrent links we always store the highest resolution
 				if (!empty($attachments[$mediatype]['height']) && ($height < $attachments[$mediatype]['height'])) {
@@ -2141,6 +2159,7 @@ class Receiver
 					'height'    => $height,
 					'width'     => $width,
 					'size'      => null,
+					'duration'  => $duration,
 					'name'      => '',
 					'image'     => $icon,
 				];
@@ -2399,7 +2418,9 @@ class Receiver
 				$embed = [];
 			}
 
-			$object_data['attachments'] = array_merge($object_data['attachments'], self::processAttachmentUrls($object['as:url'] ?? [], self::processIcon($object), $player, $embed));
+			$duration = self::parseDuration((string) JsonLD::fetchElement($object, 'as:duration', '@value'));
+
+			$object_data['attachments'] = array_merge($object_data['attachments'], self::processAttachmentUrls($object['as:url'] ?? [], self::processIcon($object), $player, $embed, $duration));
 		}
 
 		if (!empty($object_data['alternate-url']) && !Network::isValidHttpUrl($object_data['alternate-url'])) {

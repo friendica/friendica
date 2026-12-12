@@ -25,10 +25,12 @@ class ContactByType
 	/**
 	 * Selects visible user contacts for the provided contact types.
 	 *
+	 * @param string[]|null $platforms Only contacts on these platforms, null for all platforms except video and blog platforms
+	 *
 	 * @return array<int, array{url: string, alias: string, name: string, id: int, pid: int, micro: string, thumb: string, network: string, about: string, addr: string, gsid: int|null}>
 	 * @throws \Exception
 	 */
-	public function selectForUser(int $uid, array $contactTypes, bool $lastItem, bool $showHidden = true, bool $showPrivate = false): array
+	public function selectForUser(int $uid, array $contactTypes, bool $lastItem, bool $showHidden = true, bool $showPrivate = false, ?array $platforms = null): array
 	{
 		if (empty($contactTypes)) {
 			return [];
@@ -45,7 +47,11 @@ class ContactByType
 			'archive'      => false,
 		];
 
-		$condition = DBA::mergeConditions($condition, ["`platform` NOT IN (?, ?)", 'peertube', 'wordpress']);
+		if ($platforms === null) {
+			$condition = DBA::mergeConditions($condition, ["`platform` NOT IN (?, ?)", 'peertube', 'wordpress']);
+		} else {
+			$condition = DBA::mergeConditions($condition, ['platform' => $platforms]);
+		}
 
 		if (!$showPrivate) {
 			$condition = DBA::mergeConditions($condition, ['manually-approve' => false]);
@@ -64,6 +70,54 @@ class ContactByType
 				'name'    => $contact['name'],
 				'id'      => $contact['id'],
 				'pid'     => $contact['pid'],
+				'micro'   => $contact['micro'],
+				'thumb'   => $contact['thumb'],
+				'network' => $contact['network'],
+				'about'   => $contact['about'] ?? '',
+				'gsid'    => $contact['gsid'],
+			];
+		}
+
+		return $contacts;
+	}
+
+	/**
+	 * Selects public contacts that the user isn't directly connected with, in the format of selectForUser().
+	 * Contacts that the user has blocked or ignored are left out.
+	 *
+	 * @param int      $uid          User id
+	 * @param int[]    $ids          Public contact ids
+	 * @param int[]    $contactTypes Contact types
+	 * @param string[] $platforms    Platforms
+	 *
+	 * @return array<int, array{url: string, alias: string, name: string, id: int, pid: int, micro: string, thumb: string, network: string, about: string, addr: string, gsid: int|null}>
+	 * @throws \Exception
+	 */
+	public function selectPublicForUser(int $uid, array $ids, array $contactTypes, array $platforms): array
+	{
+		if (empty($ids) || empty($contactTypes)) {
+			return [];
+		}
+
+		$condition = DBA::mergeConditions([
+			'id'           => array_values($ids),
+			'contact-type' => $contactTypes,
+			'platform'     => $platforms,
+			'network'      => [Protocol::DFRN, Protocol::ACTIVITYPUB],
+			'blocked'      => false,
+			'deleted'      => false,
+		], ["NOT `id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored`))", $uid]);
+
+		$fields   = ['id', 'url', 'addr', 'alias', 'name', 'micro', 'thumb', 'avatar', 'network', 'about', 'gsid'];
+		$contacts = $this->database->selectToArray('account-view', $fields, $condition, ['order' => ['last-item' => true]]);
+		foreach ($contacts as $key => $contact) {
+			$contacts[$key] = [
+				'url'     => $contact['url'],
+				'addr'    => $contact['addr'],
+				'alias'   => $contact['alias'],
+				'name'    => $contact['name'],
+				'id'      => $contact['id'],
+				'pid'     => $contact['id'],
 				'micro'   => $contact['micro'],
 				'thumb'   => $contact['thumb'],
 				'network' => $contact['network'],

@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1611);
+	define('DB_UPDATE_VERSION', 1612);
 }
 
 return [
@@ -1539,6 +1539,7 @@ return [
 			"height"          => ["type" => "smallint unsigned", "comment" => "Height of the media"],
 			"width"           => ["type" => "smallint unsigned", "comment" => "Width of the media"],
 			"size"            => ["type" => "bigint unsigned", "comment" => "Media size"],
+			"duration"        => ["type" => "int unsigned", "comment" => "Duration of the audio or video in seconds"],
 			"blurhash"        => ["type" => "varbinary(255)", "comment" => "BlurHash representation of the image"],
 			"preview"         => ["type" => "varbinary(512)", "comment" => "Preview URL"],
 			"preview-height"  => ["type" => "smallint unsigned", "comment" => "Height of the preview picture"],

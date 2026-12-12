@@ -43,6 +43,13 @@
 				<span id="groups-update" class="nav-notification"></span>
 			</li>
 		{{/if}}
+		{{if $nav.videos}}
+			<li id="nav-videos-link" class="nav-menu {{$sel.videos}}">
+				<a class="{{$nav.videos.2}} desktop-view" href="{{$nav.videos.0}}" title="{{$nav.videos.3}}">{{$nav.videos.1}}</a>
+				<a class="{{$nav.videos.2}} mobile-view" href="{{$nav.videos.0}}" title="{{$nav.videos.3}}" aria-label="{{$nav.videos.3}}"><i class="icon s22 icon-play-circle" aria-hidden="true"></i></a>
+				<span id="videos-update" class="nav-notification"></span>
+			</li>
+		{{/if}}
 		{{if $nav.calendar}}
 			<li id="nav-calendar-link" class="nav-menu {{$sel.calendar}}">
 				<a accesskey="e" class="{{$nav.calendar.2}} desktop-view" href="{{$nav.calendar.0}}" title="{{$nav.calendar.3}}">{{$nav.calendar.1}}</a>

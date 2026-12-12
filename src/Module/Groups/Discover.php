@@ -75,10 +75,15 @@ class Discover extends BaseModule
 		$where = $condition;
 		$sql   = DBA::buildCondition($where);
 
+		// The contact table is queried directly instead of "account-view" to be able to give the index hint.
+		// The optimizer otherwise intersects the index with the one on "blocked", which covers nearly all public contacts and takes very long.
+		$from = " FROM `contact` FORCE INDEX (`uid_contact-type`) LEFT JOIN `gserver` ON `gserver`.`id` = `contact`.`gsid`";
+
 		// The total is determined in the same scan, so that the matching accounts don't have to be loaded
 		$contacts = $this->database->toArray($this->database->p(
-			"SELECT `id`, `url`, `addr`, `name`, `about`, `thumb`, `avatar`, `updated`, `gsid`, `last-item`, `manually-approve`, COUNT(*) OVER () AS `total`
-				FROM `account-view`" . $sql . " ORDER BY `last-item` DESC LIMIT ? OFFSET ?",
+			"SELECT `contact`.`id`, `contact`.`url`, `contact`.`addr`, `contact`.`name`, `contact`.`about`, `contact`.`thumb`, `contact`.`avatar`,
+				`contact`.`updated`, `contact`.`gsid`, `contact`.`last-item`, `contact`.`manually-approve`, COUNT(*) OVER () AS `total`" . $from . $sql . "
+				ORDER BY `contact`.`last-item` DESC LIMIT ? OFFSET ?",
 			...$where,
 			...[$pager->getItemsPerPage(), $pager->getStart()],
 		));
@@ -87,7 +92,8 @@ class Discover extends BaseModule
 			$total = (int) $contacts[0]['total'];
 		} else {
 			// Behind the last page the window function has no row to report the total
-			$total = $this->database->count('account-view', $condition);
+			$where = $condition;
+			$total = (int) ($this->database->fetchFirst("SELECT COUNT(*) AS `total`" . $from . DBA::buildCondition($where), ...$where)['total'] ?? 0);
 		}
 
 		$servers = $gsid ? [] : $this->groupManager->getServers(array_column($contacts, 'gsid'));
@@ -149,32 +155,30 @@ class Discover extends BaseModule
 	private function getCondition(int $uid, int $gsid, string $search): array
 	{
 		$condition = [
-			'contact-type'   => Contact::TYPE_COMMUNITY,
-			'network'        => [Protocol::DFRN, Protocol::ACTIVITYPUB],
-			'blocked'        => false,
-			'deleted'        => false,
-			'archive'        => false,
-			'failed'         => false,
-			'unsearchable'   => false,
-			'server-blocked' => false,
+			"`contact`.`uid` = ? AND `contact`.`contact-type` = ? AND `contact`.`network` IN (?, ?) AND (`gserver`.`platform` IS NULL OR `gserver`.`platform` NOT IN (?, ?))
+				AND NOT `contact`.`blocked` AND NOT `contact`.`deleted` AND NOT `contact`.`archive` AND NOT `contact`.`failed` AND NOT `contact`.`unsearchable` AND NOT `gserver`.`blocked`",
+			0,
+			Contact::TYPE_COMMUNITY,
+			Protocol::DFRN,
+			Protocol::ACTIVITYPUB,
+			'peertube',
+			'wordpress',
 		];
 
 		if ($gsid) {
-			$condition['gsid'] = $gsid;
+			$condition = DBA::mergeConditions($condition, ["`contact`.`gsid` = ?", $gsid]);
 		}
-
-		$condition = DBA::mergeConditions($condition, ["(`platform` IS NULL OR `platform` NOT IN (?, ?))", 'peertube', 'wordpress']);
 
 		if ($search !== '') {
 			$like      = '%' . addcslashes($search, '\\%_') . '%';
-			$condition = DBA::mergeConditions($condition, ["(`name` LIKE ? OR `about` LIKE ?)", $like, $like]);
+			$condition = DBA::mergeConditions($condition, ["(`contact`.`name` LIKE ? OR `contact`.`about` LIKE ?)", $like, $like]);
 		}
 
 		$subscribed = array_column($this->groupManager->getList($uid, false, true, true), 'pid');
 		if (!empty($subscribed)) {
-			$condition = DBA::mergeConditions($condition, ["NOT `id` IN (" . implode(', ', array_fill(0, count($subscribed), '?')) . ")", ...$subscribed]);
+			$condition = DBA::mergeConditions($condition, ["NOT `contact`.`id` IN (" . implode(', ', array_fill(0, count($subscribed), '?')) . ")", ...$subscribed]);
 		}
 
-		return DBA::mergeConditions($condition, ["NOT `id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored` OR `pending`))", $uid]);
+		return DBA::mergeConditions($condition, ["NOT `contact`.`id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored` OR `pending`))", $uid]);
 	}
 }

@@ -157,6 +157,20 @@ class GroupManagerTest extends FixtureTestCase
 		self::assertSame([$first], $this->getGroupManager()->getThreadIds(self::UID, self::GROUP, 1, 1));
 	}
 
+	public function testGetThreadIdsReturnsPublicAndUserThreadsOnce(): void
+	{
+		$dba = DI::dba();
+		$this->prepareGroup($dba);
+
+		$public = $this->insertThread($dba, 1, self::AUTHOR, false, false);
+		$shared = $this->insertThread($dba, 2, self::AUTHOR, false, false);
+		$this->insertThreadCopy($dba, $shared, 2, self::AUTHOR, false, true, self::UID);
+		$dba->update('post-user', ['global' => true], ['uri-id' => $shared]);
+		$private = $this->insertThread($dba, 3, self::AUTHOR, false, true, self::UID);
+
+		self::assertSame([$private, $shared, $public], $this->getGroupManager()->getThreadIds(self::UID, self::GROUP, 0, 10));
+	}
+
 	public function testGetGroupStatsCountsUnreadThreads(): void
 	{
 		$dba = DI::dba();
