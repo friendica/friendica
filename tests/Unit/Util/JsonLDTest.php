@@ -580,4 +580,72 @@ class JsonLDTest extends TestCase
 
 		self::assertFalse(JsonLD::normalize($input));
 	}
+
+	/**
+	 * Wires DI for documentLoader() tests with a permissive cache.
+	 */
+	private function initDocumentLoaderEnvironment(): void
+	{
+		$cache = \Mockery::mock(ICanCache::class);
+		$cache->shouldReceive('get')->andReturn(null);
+		$cache->shouldReceive('set')->andReturn(true);
+
+		$basePath = \Mockery::mock(BasePath::class);
+		$basePath->shouldReceive('getPath')->andReturn(dirname(__DIR__, 3));
+
+		$dice = \Mockery::mock(Dice::class);
+		$dice->shouldReceive('create')->with(LoggerInterface::class)->andReturn(new NullLogger());
+		$dice->shouldReceive('create')->with(ICanCache::class)->andReturn($cache);
+		$dice->shouldReceive('create')->with(BasePath::class)->andReturn($basePath);
+
+		DI::init($dice, true);
+	}
+
+	/**
+	 * A non-HTTP context (file:// scheme) resolves to an empty context, not a local file.
+	 */
+	public function testDocumentLoaderIgnoresNonHttpScheme(): void
+	{
+		$this->initDocumentLoaderEnvironment();
+
+		$document = JsonLD::documentLoader('file:///etc/passwd');
+
+		self::assertEquals(new \stdClass(), $document->document->{'@context'});
+	}
+
+	/**
+	 * A filesystem path resolves to an empty context; the local path is never taken from the URL.
+	 */
+	public function testDocumentLoaderIgnoresFilesystemPath(): void
+	{
+		$this->initDocumentLoaderEnvironment();
+
+		$document = JsonLD::documentLoader('/var/www/html/static/x/http://a/../../../../composer.json');
+
+		self::assertEquals(new \stdClass(), $document->document->{'@context'});
+	}
+
+	/**
+	 * A known context is served from the bundled local copy.
+	 */
+	public function testDocumentLoaderServesKnownContextLocally(): void
+	{
+		$this->initDocumentLoaderEnvironment();
+
+		$document = JsonLD::documentLoader('https://www.w3.org/ns/activitystreams');
+
+		self::assertStringEndsWith('/static/activitystreams.jsonld', $document->documentUrl);
+	}
+
+	/**
+	 * An unknown context is not dereferenced; an empty context is returned instead.
+	 */
+	public function testDocumentLoaderDoesNotDereferenceUnknownContext(): void
+	{
+		$this->initDocumentLoaderEnvironment();
+
+		$document = JsonLD::documentLoader('http://remote.example/context');
+
+		self::assertEquals(new \stdClass(), $document->document->{'@context'});
+	}
 }

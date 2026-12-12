@@ -20,70 +20,56 @@ use stdClass;
 class JsonLD
 {
 	/**
+	 * Known @context URLs that are shipped as local copies in the static folder.
+	 * Only these URLs may ever be resolved to a local file; a local path is never derived from the requested URL.
+	 */
+	private const CONTEXT_FILES = [
+		'https://w3id.org/security/v1'                 => 'security-v1.jsonld',
+		'https://w3id.org/security/data-integrity/v1'  => 'security-data-integrity-v1.jsonld',
+		'https://w3id.org/security/multikey/v1'        => 'security-multikey-v1.jsonld',
+		'https://w3id.org/identity/v1'                 => 'identity-v1.jsonld',
+		'https://www.w3.org/ns/activitystreams'        => 'activitystreams.jsonld',
+		'https://www.w3.org/ns/did/v1'                 => 'did-v1.jsonld',
+		'https://funkwhale.audio/ns'                   => 'funkwhale.audio.jsonld',
+		'http://schema.org'                            => 'schema.jsonld',
+		'http://joinmastodon.org/ns'                   => 'joinmastodon.jsonld',
+		'https://purl.archive.org/socialweb/webfinger' => 'socialweb-webfinger.jsonld',
+		'https://purl.archive.org/socialweb/mls'       => 'socialweb-mls.jsonld',
+		'https://www.w3.org/ns/cid/v1'                 => 'cid-v1.jsonld',
+		'https://w3id.org/security/data-integrity/v2'  => 'data-integrity-v2.jsonld',
+		'https://join-lemmy.org/context.json'          => 'join-lemmy.jsonld',
+		'https://webmonetization.org/ns.jsonld'        => 'webmonetization.jsonld',
+		'https://schema.org/'                          => 'schemaorg.jsonld',
+		'https://schema.org/docs/jsonldcontext.json#'  => 'schemaorg.jsonld',
+	];
+
+	/**
+	 * Known @context URL paths that are shipped as local copies, matched by their path alone
+	 * because the same schema is served under several hosts.
+	 */
+	private const CONTEXT_PATH_FILES = [
+		'/schemas/litepub-0.1.jsonld' => 'litepub-0.1.jsonld',
+		'/apschema/v1.2'              => 'apschema.jsonld',
+		'/apschema/v1.9'              => 'apschema.jsonld',
+		'/apschema/v1.10'             => 'apschema.jsonld',
+	];
+
+	/**
 	 * Loader for LD-JSON validation
 	 *
-	 * @param $url
+	 * Known contexts are served from the bundled local copies; the local path comes only from the fixed map
+	 * above, never from the requested URL. Any other context is not dereferenced, following the common
+	 * Fediverse practice of bundling known contexts rather than fetching arbitrary ones at request time.
 	 *
 	 * @return mixed the loaded data
 	 * @throws \JsonLdException
 	 */
-	public static function documentLoader($url)
+	public static function documentLoader(string $url)
 	{
-		switch ($url) {
-			case 'https://w3id.org/security/v1':
-				$url = DI::basePath() . '/static/security-v1.jsonld';
-				break;
-			case 'https://w3id.org/security/data-integrity/v1':
-				$url = DI::basePath() . '/static/security-data-integrity-v1.jsonld';
-				break;
-			case 'https://w3id.org/security/multikey/v1':
-				$url = DI::basePath() . '/static/security-multikey-v1.jsonld';
-				break;
-			case 'https://w3id.org/identity/v1':
-				$url = DI::basePath() . '/static/identity-v1.jsonld';
-				break;
-			case 'https://www.w3.org/ns/activitystreams':
-				$url = DI::basePath() . '/static/activitystreams.jsonld';
-				break;
-			case 'https://www.w3.org/ns/did/v1':
-				$url = DI::basePath() . '/static/did-v1.jsonld';
-				break;
-			case 'https://funkwhale.audio/ns':
-				$url = DI::basePath() . '/static/funkwhale.audio.jsonld';
-				break;
-			case 'http://schema.org':
-				$url = DI::basePath() . '/static/schema.jsonld';
-				break;
-			case 'http://joinmastodon.org/ns':
-				$url = DI::basePath() . '/static/joinmastodon.jsonld';
-				break;
-			case 'https://purl.archive.org/socialweb/webfinger':
-				$url = DI::basePath() . '/static/socialweb-webfinger.jsonld';
-				break;
-			case 'https://purl.archive.org/socialweb/mls':
-				$url = DI::basePath() . '/static/socialweb-mls.jsonld';
-				break;
-			case 'https://www.w3.org/ns/cid/v1':
-				$url = DI::basePath() . '/static/cid-v1.jsonld';
-				break;
-			case 'https://w3id.org/security/data-integrity/v2':
-				$url = DI::basePath() . '/static/data-integrity-v2.jsonld';
-				break;
-			default:
-				switch (parse_url((string) $url, PHP_URL_PATH)) {
-					case '/schemas/litepub-0.1.jsonld':
-						$url = DI::basePath() . '/static/litepub-0.1.jsonld';
-						break;
-					case '/apschema/v1.2':
-					case '/apschema/v1.9':
-					case '/apschema/v1.10':
-						$url = DI::basePath() . '/static/apschema.jsonld';
-						break;
-					default:
-						DI::logger()->info('Got url', ['url' => $url]);
-						break;
-				}
-		}
+		$file = self::CONTEXT_FILES[$url] ?? self::CONTEXT_PATH_FILES[parse_url($url, PHP_URL_PATH) ?: ''] ?? null;
+
+		$localPath = $file !== null ? DI::basePath() . '/static/' . $file : null;
+		$cacheKey  = 'documentLoader:' . ($localPath ?? $url);
 
 		$recursion = 0;
 
@@ -101,14 +87,39 @@ class JsonLD
 			System::exit();
 		}
 
-		$result = DI::cache()->get('documentLoader:' . $url);
+		$result = DI::cache()->get($cacheKey);
 		if (!is_null($result)) {
 			return $result;
 		}
 
-		$data = jsonld_default_document_loader($url);
-		DI::cache()->set('documentLoader:' . $url, $data, Duration::DAY);
+		if ($localPath !== null) {
+			$data = jsonld_default_document_loader($localPath);
+		} else {
+			$data = self::fetchDocument($url);
+		}
+
+		DI::cache()->set($cacheKey, $data, Duration::DAY);
 		return $data;
+	}
+
+	/**
+	 * Handles an unknown @context.
+	 *
+	 * Known contexts are bundled, so an unknown one is not dereferenced; it only loses its extra term
+	 * definitions. An empty context is returned so the rest of the document is still processed.
+	 */
+	private static function fetchDocument(string $url): stdClass
+	{
+		DI::logger()->info('Unknown JSON-LD context, not dereferenced', ['url' => $url]);
+		return self::emptyDocument($url);
+	}
+
+	/**
+	 * Builds an empty remote document so that an unresolved @context contributes no term definitions.
+	 */
+	private static function emptyDocument(string $url): stdClass
+	{
+		return (object) ['contextUrl' => null, 'document' => (object) ['@context' => new stdClass()], 'documentUrl' => $url];
 	}
 
 	/**
