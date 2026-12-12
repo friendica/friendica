@@ -37,7 +37,7 @@ use GuzzleHttp\Psr7\Uri;
 class BBCode
 {
 	// Update this value to the current date whenever changes are made to BBCode::convert
-	public const VERSION = '2024-04-07';
+	public const VERSION = '2026-12-11';
 
 	public const INTERNAL     = 0;
 	public const EXTERNAL     = 1;
