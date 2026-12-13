@@ -505,7 +505,8 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setEnabled(isset($hook_data['enabled']) ? (bool) $hook_data['enabled'] : $event->isEnabled());
+		// null from a hook means disabled, like before
+		$event->setEnabled(array_key_exists('enabled', $hook_data) ? (bool) $hook_data['enabled'] : $event->isEnabled());
 	}
 
 	/**
@@ -556,7 +557,10 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setUrl((string) ($hook_data['url'] ?? $event->getUrl()));
+		// null is meant to stop the directory submission, like the empty url did before
+		if (array_key_exists('url', $hook_data) && (is_string($hook_data['url']) || $hook_data['url'] === null)) {
+			$event->setUrl((string) $hook_data['url']);
+		}
 	}
 
 	/**
@@ -1137,7 +1141,8 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setRunCmd((bool) ($hook_data['run_cmd'] ?? $event->isRunCmd()));
+		// null from a hook means that the task is not started, like before
+		$event->setRunCmd(array_key_exists('run_cmd', $hook_data) ? (bool) $hook_data['run_cmd'] : $event->isRunCmd());
 	}
 
 	/**
