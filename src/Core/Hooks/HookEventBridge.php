@@ -1396,8 +1396,12 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setLatitude(is_string($hook_data['lat'] ?? null) ? $hook_data['lat'] : null);
-		$event->setLongitude(is_string($hook_data['lon'] ?? null) ? $hook_data['lon'] : null);
+		// the legacy hook returned the coordinates as they were set, e.g. as float
+		$lat = $hook_data['lat'] ?? null;
+		$lon = $hook_data['lon'] ?? null;
+
+		$event->setLatitude(is_string($lat) || is_int($lat) || is_float($lat) ? $lat : null);
+		$event->setLongitude(is_string($lon) || is_int($lon) || is_float($lon) ? $lon : null);
 	}
 
 	/**

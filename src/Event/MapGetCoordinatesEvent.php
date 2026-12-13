@@ -22,11 +22,14 @@ final class MapGetCoordinatesEvent extends AbstractEvent
 
 	/**
 	 * @internal
+	 *
+	 * @param string|int|float|null $lat Latitude, a geocoder addon can provide a numeric value
+	 * @param string|int|float|null $lon Longitude, a geocoder addon can provide a numeric value
 	 */
 	public function __construct(
 		private readonly string $location,
-		private ?string $lat = null,
-		private ?string $lon = null,
+		private string|int|float|null $lat = null,
+		private string|int|float|null $lon = null,
 	) {
 		parent::__construct(self::NAME);
 	}
@@ -36,22 +39,22 @@ final class MapGetCoordinatesEvent extends AbstractEvent
 		return $this->location;
 	}
 
-	public function getLatitude(): ?string
+	public function getLatitude(): string|int|float|null
 	{
 		return $this->lat;
 	}
 
-	public function setLatitude(?string $lat): void
+	public function setLatitude(string|int|float|null $lat): void
 	{
 		$this->lat = $lat;
 	}
 
-	public function getLongitude(): ?string
+	public function getLongitude(): string|int|float|null
 	{
 		return $this->lon;
 	}
 
-	public function setLongitude(?string $lon): void
+	public function setLongitude(string|int|float|null $lon): void
 	{
 		$this->lon = $lon;
 	}
