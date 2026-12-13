@@ -12,11 +12,18 @@ namespace Friendica\Test\Unit\Core\Hooks;
 use FastRoute\RouteCollector;
 use Friendica\Core\Config\Util\ConfigFileManager;
 use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use Friendica\Core\Storage\Capability\ICanReadFromStorage;
+use Friendica\Core\Worker;
 use Friendica\Event\AccountAuthenticateEvent;
 use Friendica\Event\AccountRegisterEvent;
 use Friendica\Event\AccountRegisterFormEvent;
 use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Event\AccountRemoveEvent;
+use Friendica\Event\AclLookupEndEvent;
+use Friendica\Event\AddonSettingsPostEvent;
+use Friendica\Event\AddWorkerTaskEvent;
+use Friendica\Event\AppMenuEvent;
 use Friendica\Event\ArrayFilterEvent;
 use Friendica\Event\AvatarLookupEvent;
 use Friendica\Event\BbcodeToHtmlStartEvent;
@@ -24,18 +31,26 @@ use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Event\BlockContactEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
+use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
 use Friendica\Event\ConversationStartEvent;
+use Friendica\Event\DbStructureDefinitionEvent;
+use Friendica\Event\DbViewDefinitionEvent;
 use Friendica\Event\DetectLanguagesEvent;
 use Friendica\Event\DirectoryItemEvent;
 use Friendica\Event\DisplayItemEvent;
+use Friendica\Event\DisplaySettingsPostEvent;
 use Friendica\Event\EnotifyEvent;
 use Friendica\Event\EnotifyMailEvent;
 use Friendica\Event\EnotifyStoreEvent;
 use Friendica\Event\EditContactFormEvent;
 use Friendica\Event\EditContactPostEvent;
 use Friendica\Event\FetchItemByLinkEvent;
+use Friendica\Event\FeatureEnabledEvent;
+use Friendica\Event\FeatureGetEvent;
 use Friendica\Event\FollowContactEvent;
+use Friendica\Event\GetSiteInfoEvent;
+use Friendica\Event\GlobalDirUpdateEvent;
 use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Event\ItemPhotoMenuEvent;
@@ -43,6 +58,8 @@ use Friendica\Event\ItemTaggedEvent;
 use Friendica\Event\LoggedInEvent;
 use Friendica\Event\LoginFormEvent;
 use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\ModerationUsersTabsEvent;
+use Friendica\Event\NavInfoEvent;
 use Friendica\Event\NetworkToNameEvent;
 use Friendica\Event\NetworkContentStartEvent;
 use Friendica\Event\NetworkContentTabsEvent;
@@ -59,8 +76,11 @@ use Friendica\Event\NotifierEndEvent;
 use Friendica\Event\OcrDetectionEvent;
 use Friendica\Event\PageInfoEvent;
 use Friendica\Event\ParseLinkEvent;
+use Friendica\Event\PermissionTooltipContentEvent;
 use Friendica\Event\RenderLocationEvent;
 use Friendica\Event\SmileyListEvent;
+use Friendica\Event\StorageConfigEvent;
+use Friendica\Event\StorageInstanceEvent;
 use Friendica\Event\TemplateVarsEvent;
 use Friendica\Event\InsertPostLocalEndEvent;
 use Friendica\Event\InsertPostLocalStartEvent;
@@ -88,6 +108,7 @@ use Friendica\Event\ModulePostRecipientEvent;
 use Friendica\Event\ZrlInitEvent;
 use Friendica\Event\UnblockContactEvent;
 use Friendica\Event\UnfollowContactEvent;
+use Friendica\Event\UserExportOptionsEvent;
 use Friendica\Event\RevokeFollowContactEvent;
 use PHPUnit\Framework\TestCase;
 
@@ -105,120 +126,120 @@ class HookEventBridgeTest extends TestCase
 	public function testGetStaticSubscribedEventsReturnsStaticMethods(): void
 	{
 		$expected = [
-			InitEvent::NAME                              => 'onNamedEvent',
-			HomeInitEvent::NAME                          => 'onNamedEvent',
-			LoggingOutEvent::NAME                        => 'onNamedEvent',
-			ConfigLoadedEvent::NAME                      => 'onConfigLoadedEvent',
-			CollectRoutesEvent::NAME                     => 'onCollectRoutesEvent',
-			AccountAuthenticateEvent::NAME               => 'onAccountAuthenticateEvent',
-			AccountRegisterEvent::NAME                   => 'onAccountRegisterEvent',
-			AccountRegisterFormEvent::NAME               => 'onAccountRegisterFormEvent',
-			AccountRegisterPostEvent::NAME               => 'onAccountRegisterPostEvent',
-			AccountRemoveEvent::NAME                     => 'onAccountRemoveEvent',
-			ArrayFilterEvent::ACL_LOOKUP_END             => 'onArrayFilterEvent',
-			ArrayFilterEvent::ADD_WORKER_TASK            => 'onArrayFilterEvent',
-			ArrayFilterEvent::ADDON_SETTINGS_POST        => 'onArrayFilterEvent',
-			ArrayFilterEvent::APP_MENU                   => 'onArrayFilterEvent',
-			AvatarLookupEvent::NAME                      => 'onAvatarLookupEvent',
-			BbcodeToHtmlStartEvent::NAME                 => 'onBbcodeToHtmlEvent',
-			BbcodeToMarkdownEndEvent::NAME               => 'onBbcodeToMarkdownEndEvent',
-			BlockContactEvent::NAME                      => 'onBlockContactEvent',
-			CacheItemEvent::NAME                         => 'onCacheItemEvent',
-			CheckItemNotificationEvent::NAME             => 'onCheckItemNotificationEvent',
-			ArrayFilterEvent::CONNECTOR_SETTINGS_POST    => 'onArrayFilterEvent',
-			ContactPhotoMenuEvent::NAME                  => 'onContactPhotoMenuEvent',
-			ConversationStartEvent::NAME                 => 'onConversationStartEvent',
-			ArrayFilterEvent::DB_STRUCTURE_DEFINITION    => 'onArrayFilterEvent',
-			ArrayFilterEvent::DB_VIEW_DEFINITION         => 'onArrayFilterEvent',
-			DetectLanguagesEvent::NAME                   => 'onDetectLanguagesEvent',
-			DirectoryItemEvent::NAME                     => 'onDirectoryItemEvent',
-			DisplayItemEvent::NAME                       => 'onDisplayItemEvent',
-			ArrayFilterEvent::DISPLAY_SETTINGS_POST      => 'onArrayFilterEvent',
-			EditContactFormEvent::NAME                   => 'onEditContactFormEvent',
-			EditContactPostEvent::NAME                   => 'onEditContactPostEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE          => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE_END      => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND               => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND_PREPARE       => 'onEmailerSendPrepareEvent',
-			EnotifyEvent::NAME                           => 'onEnotifyEvent',
-			EnotifyMailEvent::NAME                       => 'onEnotifyMailEvent',
-			EnotifyStoreEvent::NAME                      => 'onEnotifyStoreEvent',
-			ArrayFilterEvent::EVENT_CREATED              => 'onEventCreatedEvent',
-			ArrayFilterEvent::EVENT_UPDATED              => 'onEventUpdatedEvent',
-			ArrayFilterEvent::FEATURE_ENABLED            => 'onArrayFilterEvent',
-			ArrayFilterEvent::FEATURE_GET                => 'onArrayFilterEvent',
-			FetchItemByLinkEvent::NAME                   => 'onFetchItemByLinkEvent',
-			FollowContactEvent::NAME                     => 'onFollowContactEvent',
-			ArrayFilterEvent::GENERATE_MAP               => 'onArrayFilterEvent',
-			ArrayFilterEvent::GENERATE_NAMED_MAP         => 'onArrayFilterEvent',
-			ArrayFilterEvent::GET_SITE_INFO              => 'onArrayFilterEvent',
-			ArrayFilterEvent::GLOBAL_DIR_UPDATE          => 'onArrayFilterEvent',
-			HtmlToBbcodeEndEvent::NAME                   => 'onHtmlToBbcodeEvent',
-			InsertPostLocalEvent::NAME                   => 'onInsertPostLocalEvent',
-			InsertPostLocalEndEvent::NAME                => 'onInsertPostLocalEndEvent',
-			InsertPostRemoteEvent::NAME                  => 'onInsertPostRemoteEvent',
-			InsertPostRemoteEndEvent::NAME               => 'onInsertPostRemoteEndEvent',
-			InsertPostLocalStartEvent::NAME              => 'onInsertPostLocalStartEvent',
-			ItemPhotoMenuEvent::NAME                     => 'onItemPhotoMenuEvent',
-			ItemTaggedEvent::NAME                        => 'onItemTaggedEvent',
-			JotNetworksEvent::NAME                       => 'onJotNetworksEvent',
-			LoggedInEvent::NAME                          => 'onLoggedInEvent',
-			LoginFormEvent::NAME                         => 'onLoginFormEvent',
-			MagicAuthSuccessEvent::NAME                  => 'onMagicAuthSuccessEvent',
-			ArrayFilterEvent::MAP_GET_COORDINATES        => 'onArrayFilterEvent',
-			ArrayFilterEvent::MODERATION_USERS_TABS      => 'onArrayFilterEvent',
-			ArrayFilterEvent::NAV_INFO                   => 'onArrayFilterEvent',
-			NetworkContentStartEvent::NAME               => 'onNetworkContentStartEvent',
-			NetworkContentTabsEvent::NAME                => 'onNetworkContentTabsEvent',
-			NetworkToNameEvent::NAME                     => 'onNetworkToNameEvent',
-			NotifierEndEvent::NAME                       => 'onNotifierEndEvent',
-			OcrDetectionEvent::NAME                      => 'onOcrDetectionEvent',
-			ArrayFilterEvent::OTHER_ENCAPSULATE          => 'onArrayFilterEvent',
-			ArrayFilterEvent::OTHER_UNENCAPSULATE        => 'onArrayFilterEvent',
-			PageInfoEvent::NAME                          => 'onPageInfoEvent',
-			ParseLinkEvent::NAME                         => 'onParseLinkEvent',
-			ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT => 'onPermissionTooltipContentEvent',
-			PhotoUploadEvent::NAME                       => 'onPhotoUploadEvent',
-			PhotoUploadEndEvent::NAME                    => 'onPhotoUploadEndEvent',
-			PhotoUploadFormEvent::NAME                   => 'onPhotoUploadFormEvent',
-			PhotoUploadStartEvent::NAME                  => 'onPhotoUploadStartEvent',
-			PreparePostEvent::NAME                       => 'onPreparePostEvent',
-			PreparePostEndEvent::NAME                    => 'onPreparePostEndEvent',
-			PreparePostFilterContentEvent::NAME          => 'onPreparePostFilterContentEvent',
-			PreparePostStartEvent::NAME                  => 'onPreparePostStartEvent',
-			ProbeDetectEvent::NAME                       => 'onProbeDetectEvent',
-			ProfileSettingsFormEvent::NAME               => 'onProfileSettingsFormEvent',
-			ProfileSettingsPostEvent::NAME               => 'onProfileSettingsPostEvent',
-			ProfileSidebarEvent::NAME                    => 'onProfileSidebarEvent',
-			ProfileSidebarStartEvent::NAME               => 'onProfileSidebarStartEvent',
-			ProfileTabsEvent::NAME                       => 'onProfileTabsEvent',
-			ProtocolSupportsFollowEvent::NAME            => 'onProtocolSupportsFollowEvent',
-			ProtocolSupportsProbeEvent::NAME             => 'onProtocolSupportsProbeEvent',
-			ProtocolSupportsRevokeFollowEvent::NAME      => 'onProtocolSupportsRevokeFollowEvent',
-			RenderLocationEvent::NAME                    => 'onRenderLocationEvent',
-			RevokeFollowContactEvent::NAME               => 'onRevokeFollowContactEvent',
-			SmileyListEvent::NAME                        => 'onSmileyListEvent',
-			ArrayFilterEvent::STORAGE_CONFIG             => 'onArrayFilterEvent',
-			ArrayFilterEvent::STORAGE_INSTANCE           => 'onArrayFilterEvent',
-			TemplateVarsEvent::NAME                      => 'onTemplateVarsEvent',
-			UnblockContactEvent::NAME                    => 'onUnblockContactEvent',
-			UnfollowContactEvent::NAME                   => 'onUnfollowContactEvent',
-			ArrayFilterEvent::USER_EXPORT_OPTIONS        => 'onArrayFilterEvent',
-			ZrlInitEvent::NAME                           => 'onZrlInitEvent',
-			HtmlFilterEvent::CONTACT_BLOCK_END           => 'onHtmlFilterEvent',
-			HtmlFilterEvent::FOOTER                      => 'onHtmlFilterEvent',
-			HtmlFilterEvent::HEAD                        => 'onHtmlFilterEvent',
-			HtmlFilterEvent::JOT_TOOL                    => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_ABOUT_CONTENT           => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_HOME_CONTENT            => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_PROFILE_CONTENT         => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_CONTENT_TOP            => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_END                    => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_HEADER                 => 'onHtmlFilterEvent',
-			ModuleContentEvent::NAME                     => 'onModuleContentEvent',
-			ModuleInitEvent::NAME                        => 'onModuleInitEvent',
-			ModulePostEvent::NAME                        => 'onModulePostEvent',
-			ModulePostRecipientEvent::NAME               => 'onModulePostRecipientEvent',
+			InitEvent::NAME                         => 'onNamedEvent',
+			HomeInitEvent::NAME                     => 'onNamedEvent',
+			LoggingOutEvent::NAME                   => 'onNamedEvent',
+			ConfigLoadedEvent::NAME                 => 'onConfigLoadedEvent',
+			CollectRoutesEvent::NAME                => 'onCollectRoutesEvent',
+			AccountAuthenticateEvent::NAME          => 'onAccountAuthenticateEvent',
+			AccountRegisterEvent::NAME              => 'onAccountRegisterEvent',
+			AccountRegisterFormEvent::NAME          => 'onAccountRegisterFormEvent',
+			AccountRegisterPostEvent::NAME          => 'onAccountRegisterPostEvent',
+			AccountRemoveEvent::NAME                => 'onAccountRemoveEvent',
+			AclLookupEndEvent::NAME                 => 'onAclLookupEndEvent',
+			AddWorkerTaskEvent::NAME                => 'onAddWorkerTaskEvent',
+			AddonSettingsPostEvent::NAME            => 'onAddonSettingsPostEvent',
+			AppMenuEvent::NAME                      => 'onAppMenuEvent',
+			AvatarLookupEvent::NAME                 => 'onAvatarLookupEvent',
+			BbcodeToHtmlStartEvent::NAME            => 'onBbcodeToHtmlEvent',
+			BbcodeToMarkdownEndEvent::NAME          => 'onBbcodeToMarkdownEndEvent',
+			BlockContactEvent::NAME                 => 'onBlockContactEvent',
+			CacheItemEvent::NAME                    => 'onCacheItemEvent',
+			CheckItemNotificationEvent::NAME        => 'onCheckItemNotificationEvent',
+			ConnectorSettingsPostEvent::NAME        => 'onConnectorSettingsPostEvent',
+			ContactPhotoMenuEvent::NAME             => 'onContactPhotoMenuEvent',
+			ConversationStartEvent::NAME            => 'onConversationStartEvent',
+			DbStructureDefinitionEvent::NAME        => 'onDbStructureDefinitionEvent',
+			DbViewDefinitionEvent::NAME             => 'onDbViewDefinitionEvent',
+			DetectLanguagesEvent::NAME              => 'onDetectLanguagesEvent',
+			DirectoryItemEvent::NAME                => 'onDirectoryItemEvent',
+			DisplayItemEvent::NAME                  => 'onDisplayItemEvent',
+			DisplaySettingsPostEvent::NAME          => 'onDisplaySettingsPostEvent',
+			EditContactFormEvent::NAME              => 'onEditContactFormEvent',
+			EditContactPostEvent::NAME              => 'onEditContactPostEvent',
+			ArrayFilterEvent::EMAIL_GET_MESSAGE     => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAIL_GET_MESSAGE_END => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAILER_SEND          => 'onArrayFilterEvent',
+			ArrayFilterEvent::EMAILER_SEND_PREPARE  => 'onEmailerSendPrepareEvent',
+			EnotifyEvent::NAME                      => 'onEnotifyEvent',
+			EnotifyMailEvent::NAME                  => 'onEnotifyMailEvent',
+			EnotifyStoreEvent::NAME                 => 'onEnotifyStoreEvent',
+			ArrayFilterEvent::EVENT_CREATED         => 'onEventCreatedEvent',
+			ArrayFilterEvent::EVENT_UPDATED         => 'onEventUpdatedEvent',
+			FeatureEnabledEvent::NAME               => 'onFeatureEnabledEvent',
+			FeatureGetEvent::NAME                   => 'onFeatureGetEvent',
+			FetchItemByLinkEvent::NAME              => 'onFetchItemByLinkEvent',
+			FollowContactEvent::NAME                => 'onFollowContactEvent',
+			ArrayFilterEvent::GENERATE_MAP          => 'onArrayFilterEvent',
+			ArrayFilterEvent::GENERATE_NAMED_MAP    => 'onArrayFilterEvent',
+			GetSiteInfoEvent::NAME                  => 'onGetSiteInfoEvent',
+			GlobalDirUpdateEvent::NAME              => 'onGlobalDirUpdateEvent',
+			HtmlToBbcodeEndEvent::NAME              => 'onHtmlToBbcodeEvent',
+			InsertPostLocalEvent::NAME              => 'onInsertPostLocalEvent',
+			InsertPostLocalEndEvent::NAME           => 'onInsertPostLocalEndEvent',
+			InsertPostRemoteEvent::NAME             => 'onInsertPostRemoteEvent',
+			InsertPostRemoteEndEvent::NAME          => 'onInsertPostRemoteEndEvent',
+			InsertPostLocalStartEvent::NAME         => 'onInsertPostLocalStartEvent',
+			ItemPhotoMenuEvent::NAME                => 'onItemPhotoMenuEvent',
+			ItemTaggedEvent::NAME                   => 'onItemTaggedEvent',
+			JotNetworksEvent::NAME                  => 'onJotNetworksEvent',
+			LoggedInEvent::NAME                     => 'onLoggedInEvent',
+			LoginFormEvent::NAME                    => 'onLoginFormEvent',
+			MagicAuthSuccessEvent::NAME             => 'onMagicAuthSuccessEvent',
+			ArrayFilterEvent::MAP_GET_COORDINATES   => 'onArrayFilterEvent',
+			ModerationUsersTabsEvent::NAME          => 'onModerationUsersTabsEvent',
+			NavInfoEvent::NAME                      => 'onNavInfoEvent',
+			NetworkContentStartEvent::NAME          => 'onNetworkContentStartEvent',
+			NetworkContentTabsEvent::NAME           => 'onNetworkContentTabsEvent',
+			NetworkToNameEvent::NAME                => 'onNetworkToNameEvent',
+			NotifierEndEvent::NAME                  => 'onNotifierEndEvent',
+			OcrDetectionEvent::NAME                 => 'onOcrDetectionEvent',
+			ArrayFilterEvent::OTHER_ENCAPSULATE     => 'onArrayFilterEvent',
+			ArrayFilterEvent::OTHER_UNENCAPSULATE   => 'onArrayFilterEvent',
+			PageInfoEvent::NAME                     => 'onPageInfoEvent',
+			ParseLinkEvent::NAME                    => 'onParseLinkEvent',
+			PermissionTooltipContentEvent::NAME     => 'onPermissionTooltipContentEvent',
+			PhotoUploadEvent::NAME                  => 'onPhotoUploadEvent',
+			PhotoUploadEndEvent::NAME               => 'onPhotoUploadEndEvent',
+			PhotoUploadFormEvent::NAME              => 'onPhotoUploadFormEvent',
+			PhotoUploadStartEvent::NAME             => 'onPhotoUploadStartEvent',
+			PreparePostEvent::NAME                  => 'onPreparePostEvent',
+			PreparePostEndEvent::NAME               => 'onPreparePostEndEvent',
+			PreparePostFilterContentEvent::NAME     => 'onPreparePostFilterContentEvent',
+			PreparePostStartEvent::NAME             => 'onPreparePostStartEvent',
+			ProbeDetectEvent::NAME                  => 'onProbeDetectEvent',
+			ProfileSettingsFormEvent::NAME          => 'onProfileSettingsFormEvent',
+			ProfileSettingsPostEvent::NAME          => 'onProfileSettingsPostEvent',
+			ProfileSidebarEvent::NAME               => 'onProfileSidebarEvent',
+			ProfileSidebarStartEvent::NAME          => 'onProfileSidebarStartEvent',
+			ProfileTabsEvent::NAME                  => 'onProfileTabsEvent',
+			ProtocolSupportsFollowEvent::NAME       => 'onProtocolSupportsFollowEvent',
+			ProtocolSupportsProbeEvent::NAME        => 'onProtocolSupportsProbeEvent',
+			ProtocolSupportsRevokeFollowEvent::NAME => 'onProtocolSupportsRevokeFollowEvent',
+			RenderLocationEvent::NAME               => 'onRenderLocationEvent',
+			RevokeFollowContactEvent::NAME          => 'onRevokeFollowContactEvent',
+			SmileyListEvent::NAME                   => 'onSmileyListEvent',
+			StorageConfigEvent::NAME                => 'onStorageConfigEvent',
+			StorageInstanceEvent::NAME              => 'onStorageInstanceEvent',
+			TemplateVarsEvent::NAME                 => 'onTemplateVarsEvent',
+			UnblockContactEvent::NAME               => 'onUnblockContactEvent',
+			UnfollowContactEvent::NAME              => 'onUnfollowContactEvent',
+			UserExportOptionsEvent::NAME            => 'onUserExportOptionsEvent',
+			ZrlInitEvent::NAME                      => 'onZrlInitEvent',
+			HtmlFilterEvent::CONTACT_BLOCK_END      => 'onHtmlFilterEvent',
+			HtmlFilterEvent::FOOTER                 => 'onHtmlFilterEvent',
+			HtmlFilterEvent::HEAD                   => 'onHtmlFilterEvent',
+			HtmlFilterEvent::JOT_TOOL               => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_ABOUT_CONTENT      => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_HOME_CONTENT       => 'onHtmlFilterEvent',
+			HtmlFilterEvent::MOD_PROFILE_CONTENT    => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_CONTENT_TOP       => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_END               => 'onHtmlFilterEvent',
+			HtmlFilterEvent::PAGE_HEADER            => 'onHtmlFilterEvent',
+			ModuleContentEvent::NAME                => 'onModuleContentEvent',
+			ModuleInitEvent::NAME                   => 'onModuleInitEvent',
+			ModulePostEvent::NAME                   => 'onModulePostEvent',
+			ModulePostRecipientEvent::NAME          => 'onModulePostRecipientEvent',
 		];
 
 		$this->assertSame(
@@ -401,6 +422,106 @@ class HookEventBridgeTest extends TestCase
 		$this->assertSame([], $event->getContactArray());
 	}
 
+	public function testOnGetSiteInfoEventCallsHookWithCorrectValue(): void
+	{
+		$event = new GetSiteInfoEvent([
+			'url'  => 'https://example.org',
+			'type' => 'link',
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('getsiteinfo', $name);
+			$this->assertSame([
+				'url'  => 'https://example.org',
+				'type' => 'link',
+			], $data);
+
+			return [
+				'url'   => 'https://example.org',
+				'type'  => 'photo',
+				'title' => 'Example',
+			];
+		});
+
+		HookEventBridge::onGetSiteInfoEvent($event);
+
+		$this->assertSame([
+			'url'   => 'https://example.org',
+			'type'  => 'photo',
+			'title' => 'Example',
+		], $event->getSiteInfoArray());
+	}
+
+	public function testOnGlobalDirUpdateEventCallsHookWithCorrectValue(): void
+	{
+		$event = new GlobalDirUpdateEvent('https://example.org/profile');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('globaldir_update', $name);
+			$this->assertSame([
+				'url' => 'https://example.org/profile',
+			], $data);
+
+			return [
+				'url' => '',
+			];
+		});
+
+		HookEventBridge::onGlobalDirUpdateEvent($event);
+
+		$this->assertSame('', $event->getUrl());
+	}
+
+	public function testOnUserExportOptionsEventCallsHookWithCorrectValue(): void
+	{
+		$event = new UserExportOptionsEvent([
+			['settings/userexport/account', 'Export account', 'Export your account info and contacts.'],
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('uexport_options', $name);
+			$this->assertSame([
+				['settings/userexport/account', 'Export account', 'Export your account info and contacts.'],
+			], $data);
+
+			return [
+				['settings/userexport/backup', 'Export all', 'Export your account info, contacts and all your items.'],
+			];
+		});
+
+		HookEventBridge::onUserExportOptionsEvent($event);
+
+		$this->assertSame([
+			['settings/userexport/backup', 'Export all', 'Export your account info, contacts and all your items.'],
+		], $event->getOptionsArray());
+	}
+
+	public function testOnAppMenuEventCallsHookWithCorrectValue(): void
+	{
+		$event = new AppMenuEvent([]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('app_menu', $name);
+			$this->assertSame(['app_menu' => []], $data);
+
+			$data['app_menu'][] = '<div class="app-title"><a href="irc">IRC Chatroom</a></div>';
+
+			return $data;
+		});
+
+		HookEventBridge::onAppMenuEvent($event);
+
+		$this->assertSame(['<div class="app-title"><a href="irc">IRC Chatroom</a></div>'], $event->getAppMenuArray());
+	}
+
 	public function testOnAvatarLookupEventCallsHookWithCorrectValue(): void
 	{
 		$event = new AvatarLookupEvent(300, 'contact@example.com');
@@ -568,6 +689,90 @@ class HookEventBridgeTest extends TestCase
 		$this->assertTrue($event->getResult());
 	}
 
+	public function testOnDbStructureDefinitionEventCallsHookWithCorrectValue(): void
+	{
+		$event = new DbStructureDefinitionEvent([
+			'user' => [
+				'fields' => [
+					'uid' => ['type' => 'int unsigned', 'primary' => '1'],
+				],
+			],
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('dbstructure_definition', $name);
+			$this->assertSame([
+				'user' => [
+					'fields' => [
+						'uid' => ['type' => 'int unsigned', 'primary' => '1'],
+					],
+				],
+			], $data);
+
+			return [
+				'rules' => [
+					'fields' => [
+						'id' => ['type' => 'int unsigned', 'primary' => '1'],
+					],
+				],
+			];
+		});
+
+		HookEventBridge::onDbStructureDefinitionEvent($event);
+
+		$this->assertSame([
+			'rules' => [
+				'fields' => [
+					'id' => ['type' => 'int unsigned', 'primary' => '1'],
+				],
+			],
+		], $event->getDefinitionArray());
+	}
+
+	public function testOnDbViewDefinitionEventCallsHookWithCorrectValue(): void
+	{
+		$event = new DbViewDefinitionEvent([
+			'user-view' => [
+				'fields' => [
+					'uid' => ['type' => 'int unsigned'],
+				],
+			],
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('dbview_definition', $name);
+			$this->assertSame([
+				'user-view' => [
+					'fields' => [
+						'uid' => ['type' => 'int unsigned'],
+					],
+				],
+			], $data);
+
+			return [
+				'post-view' => [
+					'fields' => [
+						'id' => ['type' => 'int unsigned'],
+					],
+				],
+			];
+		});
+
+		HookEventBridge::onDbViewDefinitionEvent($event);
+
+		$this->assertSame([
+			'post-view' => [
+				'fields' => [
+					'id' => ['type' => 'int unsigned'],
+				],
+			],
+		], $event->getDefinitionArray());
+	}
+
 	public function testOnDetectLanguagesEventCallsHookWithCorrectValue(): void
 	{
 		$event = new DetectLanguagesEvent('This is some text', ['en' => 0.8], 42, 99);
@@ -594,6 +799,51 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onDetectLanguagesEvent($event);
 
 		$this->assertSame(['de' => 0.9], $event->getDetected());
+	}
+
+	public function testOnFeatureEnabledEventCallsHookWithCorrectValue(): void
+	{
+		$event = new FeatureEnabledEvent(42, 'expanding_events', false);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('isEnabled', $name);
+			$this->assertSame([
+				'uid'     => 42,
+				'feature' => 'expanding_events',
+				'enabled' => false,
+			], $data);
+
+			return [
+				'uid'     => 42,
+				'feature' => 'expanding_events',
+				'enabled' => true,
+			];
+		});
+
+		HookEventBridge::onFeatureEnabledEvent($event);
+
+		$this->assertTrue($event->isEnabled());
+	}
+
+	public function testOnFeatureGetEventCallsHookWithCorrectValue(): void
+	{
+		$features = ['general' => ['General Settings', [['expanding', 'Expanding Events', 'Provide the ability to expand posts', true, false]]]];
+		$event    = new FeatureGetEvent($features);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('get', $name);
+			$this->assertSame(['general' => ['General Settings', [['expanding', 'Expanding Events', 'Provide the ability to expand posts', true, false]]]], $data);
+
+			return ['network' => ['Network Widgets', [['circles', 'Circles', 'Display posts of the selected circle', true, false]]]];
+		});
+
+		HookEventBridge::onFeatureGetEvent($event);
+
+		$this->assertSame(['network' => ['Network Widgets', [['circles', 'Circles', 'Display posts of the selected circle', true, false]]]], $event->getFeatures());
 	}
 
 	public static function getCollectRoutesEventData(): array
@@ -624,7 +874,7 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnPermissionTooltipContentEventCallsHookWithCorrectValue(): void
 	{
-		$event = new ArrayFilterEvent(ArrayFilterEvent::PERMISSION_TOOLTIP_CONTENT, ['model' => ['uid' => -1]]);
+		$event = new PermissionTooltipContentEvent(['uid' => -1]);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
@@ -637,10 +887,7 @@ class HookEventBridgeTest extends TestCase
 
 		HookEventBridge::onPermissionTooltipContentEvent($event);
 
-		$this->assertSame(
-			['model' => ['uid' => 123]],
-			$event->getArray(),
-		);
+		$this->assertSame(['uid' => 123], $event->getModelArray());
 	}
 
 	public function testOnInsertPostLocalEventCallsHookWithCorrectValue(): void
@@ -952,6 +1199,82 @@ class HookEventBridgeTest extends TestCase
 
 		$this->assertSame(['&lt;3', ':-)'], $event->getTexts());
 		$this->assertSame(['<img src="heart.gif" />', '<img src="smile.gif" />'], $event->getIcons());
+	}
+
+	public function testOnStorageConfigEventCallsHookWithCorrectValue(): void
+	{
+		$event     = new StorageConfigEvent('s3_storage');
+		$getConfig = $this->createStub(ICanConfigureStorage::class);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) use ($getConfig): array {
+			$this->assertSame('storage_config', $name);
+			$this->assertSame([
+				'name'           => 's3_storage',
+				'storage_config' => null,
+			], $data);
+
+			return [
+				'name'           => 's3_storage',
+				'storage_config' => $getConfig,
+			];
+		});
+
+		HookEventBridge::onStorageConfigEvent($event);
+
+		$this->assertSame($getConfig, $event->getConfig());
+	}
+
+	public function testOnStorageConfigEventKeepsConfigNullOnEmptyHookData(): void
+	{
+		$event = new StorageConfigEvent('s3_storage');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
+
+		HookEventBridge::onStorageConfigEvent($event);
+
+		$this->assertNull($event->getConfig());
+	}
+
+	public function testOnStorageInstanceEventCallsHookWithCorrectValue(): void
+	{
+		$event   = new StorageInstanceEvent('s3_storage');
+		$storage = $this->createStub(ICanReadFromStorage::class);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) use ($storage): array {
+			$this->assertSame('storage_instance', $name);
+			$this->assertSame([
+				'name'    => 's3_storage',
+				'storage' => null,
+			], $data);
+
+			return [
+				'name'    => 's3_storage',
+				'storage' => $storage,
+			];
+		});
+
+		HookEventBridge::onStorageInstanceEvent($event);
+
+		$this->assertSame($storage, $event->getStorage());
+	}
+
+	public function testOnStorageInstanceEventKeepsStorageNullOnEmptyHookData(): void
+	{
+		$event = new StorageInstanceEvent('s3_storage');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
+
+		HookEventBridge::onStorageInstanceEvent($event);
+
+		$this->assertNull($event->getStorage());
 	}
 
 	public function testOnTemplateVarsEventCallsHookWithCorrectValue(): void
@@ -1300,6 +1623,156 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onAccountRemoveEvent($event);
 	}
 
+	public function testOnAclLookupEndEventKeepsTheRawRequestValuesOfStartAndCount(): void
+	{
+		$event = new AclLookupEndEvent(0, '0', '100', [], [], [], 'contact', 'john');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('0', $data['start']);
+			$this->assertSame('100', $data['count']);
+
+			return $data;
+		});
+
+		HookEventBridge::onAclLookupEndEvent($event);
+
+		$this->assertSame('0', $event->getStart());
+		$this->assertSame('100', $event->getCount());
+	}
+
+	public function testOnAclLookupEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new AclLookupEndEvent(
+			5,
+			0,
+			10,
+			[['type' => 'circle', 'name' => 'Friends', 'id' => 1]],
+			[['type' => 'contact', 'name' => 'John', 'id' => 2]],
+			[['type' => 'contact', 'name' => 'Jane', 'id' => 3]],
+			'contact',
+			'john',
+		);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('acl_lookup_end', $name);
+			$this->assertSame([
+				'tot'      => 5,
+				'start'    => 0,
+				'count'    => 10,
+				'circles'  => [['type' => 'circle', 'name' => 'Friends', 'id' => 1]],
+				'contacts' => [['type' => 'contact', 'name' => 'John', 'id' => 2]],
+				'items'    => [['type' => 'contact', 'name' => 'Jane', 'id' => 3]],
+				'type'     => 'contact',
+				'search'   => 'john',
+			], $data);
+
+			return [
+				'tot'      => 6,
+				'start'    => 1,
+				'count'    => 20,
+				'circles'  => [['type' => 'circle', 'name' => 'Friends', 'id' => 1]],
+				'contacts' => [['type' => 'contact', 'name' => 'John', 'id' => 2]],
+				'items'    => [['type' => 'contact', 'name' => 'Joe', 'id' => 4]],
+				'type'     => 'contact',
+				'search'   => 'john',
+			];
+		});
+
+		HookEventBridge::onAclLookupEndEvent($event);
+
+		$this->assertSame(6, $event->getTotal());
+		$this->assertSame(1, $event->getStart());
+		$this->assertSame(20, $event->getCount());
+		$this->assertSame([['type' => 'contact', 'name' => 'Joe', 'id' => 4]], $event->getItems());
+	}
+
+	public function testOnAddWorkerTaskEventCallsHookWithCorrectValue(): void
+	{
+		$event = new AddWorkerTaskEvent([Worker::PRIORITY_MEDIUM, 'Notifier', 123], true);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('proc_run', $name);
+			$this->assertSame([
+				'args'    => [Worker::PRIORITY_MEDIUM, 'Notifier', 123],
+				'run_cmd' => true,
+			], $data);
+
+			$data['run_cmd'] = false;
+
+			return $data;
+		});
+
+		HookEventBridge::onAddWorkerTaskEvent($event);
+
+		$this->assertFalse($event->isRunCmd());
+	}
+
+	public function testOnAddonSettingsPostEventCallsHookWithCorrectValue(): void
+	{
+		$event = new AddonSettingsPostEvent([
+			'irc-submit' => 'foo',
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('addon_settings_post', $name);
+			$this->assertSame([
+				'irc-submit' => 'foo',
+			], $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onAddonSettingsPostEvent($event);
+	}
+
+	public function testOnConnectorSettingsPostEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ConnectorSettingsPostEvent([
+			'diaspora-submit' => 'foo',
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('connector_settings_post', $name);
+			$this->assertSame([
+				'diaspora-submit' => 'foo',
+			], $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onConnectorSettingsPostEvent($event);
+	}
+
+	public function testOnDisplaySettingsPostEventCallsHookWithCorrectValue(): void
+	{
+		$event = new DisplaySettingsPostEvent([
+			'theme' => 'frio',
+		]);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('display_settings_post', $name);
+			$this->assertSame([
+				'theme' => 'frio',
+			], $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onDisplaySettingsPostEvent($event);
+	}
+
 	public function testOnEventUpdatedEventCallsHookWithCorrectValue(): void
 	{
 		$event = new ArrayFilterEvent(ArrayFilterEvent::EVENT_UPDATED, ['event' => ['id' => 123]]);
@@ -1405,14 +1878,109 @@ class HookEventBridgeTest extends TestCase
 		$this->assertSame(99, $event->getVisitorArray()['id']);
 	}
 
+	public function testOnModerationUsersTabsEventCallsHookWithCorrectValue(): void
+	{
+		$tabs = [
+			[
+				'label'     => 'Users',
+				'url'       => 'moderation/users',
+				'sel'       => 'active',
+				'title'     => 'List of users',
+				'id'        => 'admin-users',
+				'accesskey' => 'u',
+			],
+		];
+		$event = new ModerationUsersTabsEvent($tabs, 'users');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('moderation_users_tabs', $name);
+			$this->assertSame([
+				[
+					'label'     => 'Users',
+					'url'       => 'moderation/users',
+					'sel'       => 'active',
+					'title'     => 'List of users',
+					'id'        => 'admin-users',
+					'accesskey' => 'u',
+				],
+			], $data['tabs']);
+			$this->assertSame('users', $data['selectedTab']);
+
+			$data['tabs'][] = [
+				'label'     => 'Behaviour',
+				'url'       => 'ratioed',
+				'sel'       => '',
+				'title'     => 'Statistics about users behaviour',
+				'id'        => 'admin-users-ratioed',
+				'accesskey' => 'r',
+			];
+
+			return $data;
+		});
+
+		HookEventBridge::onModerationUsersTabsEvent($event);
+
+		$this->assertCount(2, $event->getTabsArray());
+		$this->assertSame('Behaviour', $event->getTabsArray()[1]['label']);
+	}
+
+	public function testOnNavInfoEventCallsHookWithCorrectValue(): void
+	{
+		$event = new NavInfoEvent(
+			'<span id="logo-text"><a href="https://friendi.ca">Friendica</a></span>',
+			['login' => ['login', 'Sign in', 'selected', 'Sign in']],
+			'@friendica@friendi.ca',
+			null,
+		);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('nav_info', $name);
+			$this->assertSame([
+				'banner'       => '<span id="logo-text"><a href="https://friendi.ca">Friendica</a></span>',
+				'nav'          => ['login' => ['login', 'Sign in', 'selected', 'Sign in']],
+				'sitelocation' => '@friendica@friendi.ca',
+				'userinfo'     => null,
+			], $data);
+
+			return [
+				'banner'       => '<a href="https://friendi.ca">Friendica</a>',
+				'nav'          => ['logout' => ['logout', 'Sign out', '', 'End this session']],
+				'sitelocation' => '@friendica@friendi.ca',
+				'userinfo'     => ['icon' => 'images/user.png', 'name' => 'John', 'link' => 'profile/john'],
+			];
+		});
+
+		HookEventBridge::onNavInfoEvent($event);
+
+		$this->assertSame('<a href="https://friendi.ca">Friendica</a>', $event->getBanner());
+		$this->assertSame(['logout' => ['logout', 'Sign out', '', 'End this session']], $event->getNavArray());
+		$this->assertSame('@friendica@friendi.ca', $event->getSitelocation());
+		$this->assertSame(['icon' => 'images/user.png', 'name' => 'John', 'link' => 'profile/john'], $event->getUserinfoArray());
+	}
+
+	public function testOnNavInfoEventKeepsUserinfoNullOnEmptyHookData(): void
+	{
+		$event = new NavInfoEvent('<h1>Banner</h1>', ['network' => null], '@friendica@friendi.ca', null);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => []);
+
+		HookEventBridge::onNavInfoEvent($event);
+
+		$this->assertNull($event->getUserinfoArray());
+	}
+
 	public static function getArrayFilterEventData(): array
 	{
 		return [
 			['test', 'test'],
-			[ArrayFilterEvent::APP_MENU, 'app_menu'],
-			[ArrayFilterEvent::NAV_INFO, 'nav_info'],
-			[ArrayFilterEvent::FEATURE_ENABLED, 'isEnabled'],
-			[ArrayFilterEvent::FEATURE_GET, 'get'],
+			[AppMenuEvent::NAME, 'app_menu'],
+			[NavInfoEvent::NAME, 'nav_info'],
 			[PhotoUploadEvent::NAME, 'photo_post_file'],
 			[NetworkToNameEvent::NAME, 'network_to_name'],
 			[NetworkContentStartEvent::NAME, 'network_content_init'],
@@ -1425,13 +1993,16 @@ class HookEventBridgeTest extends TestCase
 			[ContactPhotoMenuEvent::NAME, 'contact_photo_menu'],
 			[ProfileSettingsFormEvent::NAME, 'profile_edit'],
 			[ProfileSettingsPostEvent::NAME, 'profile_post'],
-			[ArrayFilterEvent::MODERATION_USERS_TABS, 'moderation_users_tabs'],
-			[ArrayFilterEvent::ACL_LOOKUP_END, 'acl_lookup_end'],
+			[ModerationUsersTabsEvent::NAME, 'moderation_users_tabs'],
+			[AclLookupEndEvent::NAME, 'acl_lookup_end'],
 			[PageInfoEvent::NAME, 'page_info_data'],
 			[SmileyListEvent::NAME, 'smilie'],
 			[JotNetworksEvent::NAME, 'jot_networks'],
 			[FollowContactEvent::NAME, 'follow'],
+			[GetSiteInfoEvent::NAME, 'getsiteinfo'],
+			[GlobalDirUpdateEvent::NAME, 'globaldir_update'],
 			[UnfollowContactEvent::NAME, 'unfollow'],
+			[UserExportOptionsEvent::NAME, 'uexport_options'],
 			[RevokeFollowContactEvent::NAME, 'revoke_follow'],
 			[BlockContactEvent::NAME, 'block'],
 			[UnblockContactEvent::NAME, 'unblock'],
@@ -1443,11 +2014,14 @@ class HookEventBridgeTest extends TestCase
 			[AccountRegisterEvent::NAME, 'register_account'],
 			[ArrayFilterEvent::EVENT_CREATED, 'event_created'],
 			[ArrayFilterEvent::EVENT_UPDATED, 'event_updated'],
-			[ArrayFilterEvent::ADD_WORKER_TASK, 'proc_run'],
-			[ArrayFilterEvent::STORAGE_CONFIG, 'storage_config'],
-			[ArrayFilterEvent::STORAGE_INSTANCE, 'storage_instance'],
-			[ArrayFilterEvent::DB_STRUCTURE_DEFINITION, 'dbstructure_definition'],
-			[ArrayFilterEvent::DB_VIEW_DEFINITION, 'dbview_definition'],
+			[AddWorkerTaskEvent::NAME, 'proc_run'],
+			[AddonSettingsPostEvent::NAME, 'addon_settings_post'],
+			[ConnectorSettingsPostEvent::NAME, 'connector_settings_post'],
+			[DisplaySettingsPostEvent::NAME, 'display_settings_post'],
+			[StorageConfigEvent::NAME, 'storage_config'],
+			[StorageInstanceEvent::NAME, 'storage_instance'],
+			[DbStructureDefinitionEvent::NAME, 'dbstructure_definition'],
+			[DbViewDefinitionEvent::NAME, 'dbview_definition'],
 		];
 	}
 
@@ -1635,6 +2209,15 @@ class HookEventBridgeTest extends TestCase
 			'profile_sidebar'             => [fn (): ProfileSidebarEvent => new ProfileSidebarEvent([], 'entry'), 'onProfileSidebarEvent', 'entry', 'getEntry', 'entry', 'new'],
 			'profile_tabs'                => [fn (): ProfileTabsEvent => new ProfileTabsEvent(true, 'nick', 'profile', [['a' => 1]]), 'onProfileTabsEvent', 'tabs', 'getTabsArray', [['a' => 1]], [['b' => 2]]],
 			'contact_photo_menu'          => [fn (): ContactPhotoMenuEvent => new ContactPhotoMenuEvent([], ['a' => ['b']]), 'onContactPhotoMenuEvent', 'menu', 'getMenu', ['a' => ['b']], ['c' => ['d']]],
+			'app_menu'                    => [fn (): AppMenuEvent => new AppMenuEvent(['a']), 'onAppMenuEvent', 'app_menu', 'getAppMenuArray', ['a'], ['b']],
+			'moderation_users_tabs'       => [fn (): ModerationUsersTabsEvent => new ModerationUsersTabsEvent([['a' => 1]], 'tab'), 'onModerationUsersTabsEvent', 'tabs', 'getTabsArray', [['a' => 1]], [['b' => 2]]],
+			'acl_lookup_end tot'          => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'tot', 'getTotal', 1, 5],
+			'acl_lookup_end start'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'start', 'getStart', 2, 5],
+			'acl_lookup_end count'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'count', 'getCount', 3, 5],
+			'acl_lookup_end items'        => [fn (): AclLookupEndEvent => new AclLookupEndEvent(1, 2, 3, [], [], ['a'], 'type', 'search'), 'onAclLookupEndEvent', 'items', 'getItems', ['a'], ['b']],
+			'nav_info banner'             => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'banner', 'getBanner', 'banner', 'new'],
+			'nav_info nav'                => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'nav', 'getNavArray', ['a'], ['b']],
+			'nav_info sitelocation'       => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'sitelocation', 'getSitelocation', 'location', 'new'],
 		];
 
 		$data = [];
@@ -1887,6 +2470,79 @@ class HookEventBridgeTest extends TestCase
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('getContactHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
 	public function testContactHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
+
+	public function testStorageHandlersOnlyAcceptStorageObjectsFromTheHook(): void
+	{
+		$config  = $this->createStub(ICanConfigureStorage::class);
+		$storage = $this->createStub(ICanReadFromStorage::class);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		foreach ([false, 'storage', ['a']] as $wrong) {
+			$configEvent  = new StorageConfigEvent('backend', $config);
+			$storageEvent = new StorageInstanceEvent('backend', $storage);
+
+			$reflectionProperty->setValue(null, fn (string $name, array $data): array => ['storage_config' => $wrong, 'storage' => $wrong]);
+
+			HookEventBridge::onStorageConfigEvent($configEvent);
+			HookEventBridge::onStorageInstanceEvent($storageEvent);
+
+			$this->assertSame($config, $configEvent->getConfig());
+			$this->assertSame($storage, $storageEvent->getStorage());
+		}
+
+		$newConfig    = $this->createStub(ICanConfigureStorage::class);
+		$newStorage   = $this->createStub(ICanReadFromStorage::class);
+		$configEvent  = new StorageConfigEvent('backend', $config);
+		$storageEvent = new StorageInstanceEvent('backend', $storage);
+
+		$reflectionProperty->setValue(null, fn (string $name, array $data): array => ['storage_config' => $newConfig, 'storage' => $newStorage]);
+
+		HookEventBridge::onStorageConfigEvent($configEvent);
+		HookEventBridge::onStorageInstanceEvent($storageEvent);
+
+		$this->assertSame($newConfig, $configEvent->getConfig());
+		$this->assertSame($newStorage, $storageEvent->getStorage());
+	}
+
+	public static function getSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'DbStructureDefinition'    => [fn (): DbStructureDefinitionEvent => new DbStructureDefinitionEvent(['table' => ['comment' => 'c']]), 'onDbStructureDefinitionEvent', 'getDefinitionArray'],
+			'DbViewDefinition'         => [fn (): DbViewDefinitionEvent => new DbViewDefinitionEvent(['view' => ['query' => 'q']]), 'onDbViewDefinitionEvent', 'getDefinitionArray'],
+			'FeatureGet'               => [fn (): FeatureGetEvent => new FeatureGetEvent(['group' => ['title', [['feature', 'label', 'desc', true, false]]]]), 'onFeatureGetEvent', 'getFeatures'],
+			'GetSiteInfo'              => [fn (): GetSiteInfoEvent => new GetSiteInfoEvent(['a' => 1]), 'onGetSiteInfoEvent', 'getSiteInfoArray'],
+			'PermissionTooltipContent' => [fn (): PermissionTooltipContentEvent => new PermissionTooltipContentEvent(['a' => 1]), 'onPermissionTooltipContentEvent', 'getModelArray'],
+			'UserExportOptions'        => [fn (): UserExportOptionsEvent => new UserExportOptionsEvent([['option', 'label', 'desc']]), 'onUserExportOptionsEvent', 'getOptionsArray'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
 	{
 		$event = $factory();
 

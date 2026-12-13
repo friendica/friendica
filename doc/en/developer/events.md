@@ -28,6 +28,8 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `conversation_start` | `\Friendica\Event\ConversationStartEvent` |
 | `avatar_lookup` | `\Friendica\Event\AvatarLookupEvent` |
 | `detect_languages` | `\Friendica\Event\DetectLanguagesEvent` |
+| `isEnabled` | `\Friendica\Event\FeatureEnabledEvent` |
+| `get` | `\Friendica\Event\FeatureGetEvent` |
 | `item_by_link` | `\Friendica\Event\FetchItemByLinkEvent` |
 | `follow` | `\Friendica\Event\FollowContactEvent` |
 | `unfollow` | `\Friendica\Event\UnfollowContactEvent` |
@@ -43,6 +45,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `network_content_init` | `\Friendica\Event\NetworkContentStartEvent` |
 | `network_tabs` | `\Friendica\Event\NetworkContentTabsEvent` |
 | `parse_link` | `\Friendica\Event\ParseLinkEvent` |
+| `lockview_content` | `\Friendica\Event\PermissionTooltipContentEvent` |
 | `probe_detect` | `\Friendica\Event\ProbeDetectEvent` |
 | `support_follow` | `\Friendica\Event\ProtocolSupportsFollowEvent` |
 | `support_probe` | `\Friendica\Event\ProtocolSupportsProbeEvent` |
@@ -70,6 +73,19 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `photo_post_file` | `\Friendica\Event\PhotoUploadEvent` |
 | `photo_post_end` | `\Friendica\Event\PhotoUploadEndEvent` |
 | `photo_upload_form` | `\Friendica\Event\PhotoUploadFormEvent` |
+| `app_menu` | `\Friendica\Event\AppMenuEvent` |
+| `nav_info` | `\Friendica\Event\NavInfoEvent` |
+| `proc_run` | `\Friendica\Event\AddWorkerTaskEvent` |
+| `addon_settings_post` | `\Friendica\Event\AddonSettingsPostEvent` |
+| `connector_settings_post` | `\Friendica\Event\ConnectorSettingsPostEvent` |
+| `display_settings_post` | `\Friendica\Event\DisplaySettingsPostEvent` |
+| `getsiteinfo` | `\Friendica\Event\GetSiteInfoEvent` |
+| `globaldir_update` | `\Friendica\Event\GlobalDirUpdateEvent` |
+| `uexport_options` | `\Friendica\Event\UserExportOptionsEvent` |
+| `storage_config` | `\Friendica\Event\StorageConfigEvent` |
+| `storage_instance` | `\Friendica\Event\StorageInstanceEvent` |
+| `dbstructure_definition` | `\Friendica\Event\DbStructureDefinitionEvent` |
+| `dbview_definition` | `\Friendica\Event\DbViewDefinitionEvent` |
 | `login_hook` | `\Friendica\Event\LoginFormEvent` |
 | `logged_in` | `\Friendica\Event\LoggedInEvent` |
 | `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
@@ -79,6 +95,8 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `remove_user` | `\Friendica\Event\AccountRemoveEvent` |
 | `magic_auth_success` | `\Friendica\Event\MagicAuthSuccessEvent` |
 | `zrl_init` | `\Friendica\Event\ZrlInitEvent` |
+| `acl_lookup_end` | `\Friendica\Event\AclLookupEndEvent` |
+| `moderation_users_tabs` | `\Friendica\Event\ModerationUsersTabsEvent` |
 | `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
 | `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
 | `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
@@ -168,6 +186,26 @@ Fired when a user account is being removed.
 **Modifiable:**
 - `setUserArray(array $user): void` — change the user record
 
+### `\Friendica\Event\AclLookupEndEvent`
+
+Fired after the ACL autocomplete lookup results are collected, to allow addons to add, change or remove the lookup results.
+
+**Contained data:**
+- `getTotal(): int` — the total number of results
+- `getStart(): int` — the first result returned
+- `getCount(): int` — the number of results returned
+- `getCircles(): array` — the circle lookup results (read-only)
+- `getContacts(): array` — the contact lookup results (read-only)
+- `getItems(): array` — the merged lookup results
+- `getType(): string` — the type of lookup performed (read-only)
+- `getSearch(): string` — the search term (read-only)
+
+**Modifiable:**
+- `setTotal(int $total): void` — change the total number of results
+- `setStart(int $start): void` — change the first result returned
+- `setCount(int $count): void` — change the number of results returned
+- `setItems(array $items): void` — change the merged lookup results
+
 ### `\Friendica\Event\LoggedInEvent`
 
 Fired when a user has logged in.
@@ -199,6 +237,17 @@ Fired when a magic-auth (OpenWebAuth) was successful.
 **Modifiable:**
 - `setVisitorArray(array $visitor): void` — change the visitor array
 
+### `\Friendica\Event\ModerationUsersTabsEvent`
+
+Fired when the user tabs of the moderation panel are about to be rendered, to allow addons to add, change or remove tabs.
+
+**Contained data:**
+- `getTabsArray(): array` — the list of user tabs
+- `getSelectedTab(): string` — the id of the currently selected tab (read-only)
+
+**Modifiable:**
+- `setTabsArray(array $tabs): void` — change the list of user tabs
+
 ### `\Friendica\Event\ZrlInitEvent`
 
 Fired when a ZRL init is triggered.
@@ -206,6 +255,136 @@ Fired when a ZRL init is triggered.
 **Contained data:**
 - `getZrlUrl(): string` — the ZRL URL
 - `getUrl(): string` — the command URL
+
+### `\Friendica\Event\AppMenuEvent`
+
+Fired when the app menu entries are about to be rendered, to allow addons to add menu entries.
+
+**Contained data:**
+- `getAppMenuArray(): array` — the list of app menu HTML entries
+
+**Modifiable:**
+- `setAppMenuArray(array $appMenu): void` — change the list of app menu HTML entries
+
+### `\Friendica\Event\NavInfoEvent`
+
+Fired when the navigation information for the template is about to be returned, to allow addons to add, change or remove navigation entries.
+
+**Contained data:**
+- `getBanner(): string` — the banner HTML
+- `getNavArray(): array` — the navigation entries
+- `getSitelocation(): string` — the webbie (username@site.com)
+- `getUserinfoArray(): ?array` — the user information (name, icon), `null` if not authenticated
+
+**Modifiable:**
+- `setBanner(string $banner): void` — change the banner HTML
+- `setNavArray(array $nav): void` — change the navigation entries
+- `setSitelocation(string $sitelocation): void` — change the webbie
+- `setUserinfoArray(?array $userinfo): void` — change the user information
+
+### `\Friendica\Event\AddWorkerTaskEvent`
+
+Fired before a task is added to the worker queue, to allow addons to prevent it from being executed.
+
+**Contained data:**
+- `getArgsArray(): array` — the worker task parameters (read-only)
+- `isRunCmd(): bool` — whether the worker task should be executed
+
+**Modifiable:**
+- `setRunCmd(bool $runCmd): void` — prevent the worker task from being executed
+
+### `\Friendica\Event\AddonSettingsPostEvent`
+
+Fired when addon settings are saved, to notify addons about the submitted request data.
+
+**Contained data:**
+- `getRequestArray(): array` — the submitted request data
+
+### `\Friendica\Event\ConnectorSettingsPostEvent`
+
+Fired when connector settings are saved, to notify addons about the submitted request data.
+
+**Contained data:**
+- `getRequestArray(): array` — the submitted request data
+
+### `\Friendica\Event\DisplaySettingsPostEvent`
+
+Fired when display settings are saved, to notify addons about the submitted request data.
+
+**Contained data:**
+- `getRequestArray(): array` — the submitted request data
+
+### `\Friendica\Event\GetSiteInfoEvent`
+
+Fired after the site information of a URL has been scraped, before it is returned. Addons can add, change or remove parts of the site information.
+
+**Contained data:**
+- `getSiteInfoArray(): array` — the scraped site information (e.g. `url`, `type`, `title`, `text`, `images`)
+
+**Modifiable:**
+- `setSiteInfoArray(array $siteinfo): void` — change the site information
+
+### `\Friendica\Event\GlobalDirUpdateEvent`
+
+Fired before a profile URL is submitted to the global directory. Addons can change the URL or empty it to suppress the submission.
+
+**Contained data:**
+- `getUrl(): string` — the profile URL to submit
+
+**Modifiable:**
+- `setUrl(string $url): void` — change the profile URL
+
+### `\Friendica\Event\UserExportOptionsEvent`
+
+Fired when the export options on the "Export personal data" page are collected, to allow addons to add, change or remove options.
+
+**Contained data:**
+- `getOptionsArray(): array` — the export options, each as `[link URL, link text, help text]`
+
+**Modifiable:**
+- `setOptionsArray(array $options): void` — change the export options
+
+### `\Friendica\Event\StorageConfigEvent`
+
+Fired when the configuration form for a storage backend is requested, to allow addons to provide an `ICanConfigureStorage` instance.
+
+**Contained data:**
+- `getBackendName(): string` — the backend name
+- `getConfig(): ?ICanConfigureStorage` — `null` by default
+
+**Modifiable:**
+- `setConfig(?ICanConfigureStorage $config): void` — provide the backend configuration
+
+### `\Friendica\Event\StorageInstanceEvent`
+
+Fired when a storage backend instance is requested, to allow addons to provide one.
+
+**Contained data:**
+- `getBackendName(): string` — the backend name
+- `getStorage(): ?ICanReadFromStorage` — `null` by default
+
+**Modifiable:**
+- `setStorage(?ICanReadFromStorage $storage): void` — provide the backend instance
+
+### `\Friendica\Event\DbStructureDefinitionEvent`
+
+Fired after the database structure definition has been loaded, to allow addons to add, change or remove tables.
+
+**Contained data:**
+- `getDefinitionArray(): array` — the database structure definition (table name → `{comment, fields, indexes}`)
+
+**Modifiable:**
+- `setDefinitionArray(array $definition): void` — change the database structure definition
+
+### `\Friendica\Event\DbViewDefinitionEvent`
+
+Fired after the database view definition has been loaded, to allow addons to add, change or remove views.
+
+**Contained data:**
+- `getDefinitionArray(): array` — the database view definition (view name → `{fields, query}`)
+
+**Modifiable:**
+- `setDefinitionArray(array $definition): void` — change the database view definition
 
 ### `\Friendica\Event\InsertPostLocalEvent`
 
@@ -378,6 +557,28 @@ Fired when trying to probe an item from a given URI.
 **Modifiable:**
 - `setItemId(?int $itemId): void` — set the fetched item ID
 
+### `\Friendica\Event\FeatureEnabledEvent`
+
+Fired when checking whether a feature is enabled for a user, to allow addons to override the result.
+
+**Contained data:**
+- `getUid(): int` — the user ID the feature is checked for (read-only)
+- `getFeature(): string` — the feature name (read-only)
+- `isEnabled(): bool` — whether the feature is considered enabled
+
+**Modifiable:**
+- `setEnabled(bool $enabled): void` — change whether the feature is considered enabled
+
+### `\Friendica\Event\FeatureGetEvent`
+
+Fired when the list of available features for the feature settings is about to be returned.
+
+**Contained data:**
+- `getFeatures(): array` — the list of available features
+
+**Modifiable:**
+- `setFeatures(array $features): void` — change the list of available features
+
 ### `\Friendica\Event\FollowContactEvent`
 
 Fired before adding a new contact for a user, to handle non-native network remote contact (like the AT Protocol).
@@ -540,6 +741,16 @@ Fired when a link is being parsed.
 
 **Modifiable:**
 - `setText(?string $text): void` — provide the parsed text
+
+### `\Friendica\Event\PermissionTooltipContentEvent`
+
+Fired before the permission tooltip HTML content is rendered.
+
+**Contained data:**
+- `getModelArray(): array` — the item, photo or event model
+
+**Modifiable:**
+- `setModelArray(array $model): void` — change the model
 
 ### `\Friendica\Event\ProbeDetectEvent`
 
