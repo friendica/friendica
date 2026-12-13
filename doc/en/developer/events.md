@@ -79,6 +79,27 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `addon_settings_post` | `\Friendica\Event\AddonSettingsPostEvent` |
 | `connector_settings_post` | `\Friendica\Event\ConnectorSettingsPostEvent` |
 | `display_settings_post` | `\Friendica\Event\DisplaySettingsPostEvent` |
+| `emailer_send` | `\Friendica\Event\EmailerSendEvent` |
+| `emailer_send_prepare` | `\Friendica\Event\EmailerSendPrepareEvent` |
+| `email_getmessage` | `\Friendica\Event\EmailGetMessageEvent` |
+| `email_getmessage_end` | `\Friendica\Event\EmailGetMessageEndEvent` |
+| `generate_map` | `\Friendica\Event\GenerateMapEvent` |
+| `generate_named_map` | `\Friendica\Event\GenerateNamedMapEvent` |
+| `Map::getCoordinates` | `\Friendica\Event\MapGetCoordinatesEvent` |
+| `other_encapsulate` | `\Friendica\Event\OtherEncapsulateEvent` |
+| `other_unencapsulate` | `\Friendica\Event\OtherUnencapsulateEvent` |
+| `event_created` | `\Friendica\Event\EventCreatedEvent` |
+| `event_updated` | `\Friendica\Event\EventUpdatedEvent` |
+| `head` | `\Friendica\Event\HeadEvent` |
+| `footer` | `\Friendica\Event\FooterEvent` |
+| `page_header` | `\Friendica\Event\PageHeaderEvent` |
+| `page_content_top` | `\Friendica\Event\PageContentTopEvent` |
+| `page_end` | `\Friendica\Event\PageEndEvent` |
+| `home_content` | `\Friendica\Event\ModHomeContentEvent` |
+| `about_hook` | `\Friendica\Event\ModAboutContentEvent` |
+| `profile_advanced` | `\Friendica\Event\ModProfileContentEvent` |
+| `jot_tool` | `\Friendica\Event\JotToolEvent` |
+| `contact_block_end` | `\Friendica\Event\ContactBlockEndEvent` |
 | `getsiteinfo` | `\Friendica\Event\GetSiteInfoEvent` |
 | `globaldir_update` | `\Friendica\Event\GlobalDirUpdateEvent` |
 | `uexport_options` | `\Friendica\Event\UserExportOptionsEvent` |
@@ -313,6 +334,237 @@ Fired when display settings are saved, to notify addons about the submitted requ
 
 **Contained data:**
 - `getRequestArray(): array` — the submitted request data
+
+### `\Friendica\Event\EmailerSendEvent`
+
+Fired before an email is sent, to allow addons to inspect the email data or report it as sent.
+
+**Contained data:**
+- `getToAddress(): string` — the email address of the recipient
+- `getSubject(): string` — the subject of the email
+- `getBody(): string` — the body of the email
+- `getHeaders(): string` — the mail headers
+- `getParameters(): ?string` — additional (sendmail) parameters
+
+**Modifiable:**
+- `setToAddress(string $to): void`, `setSubject(string $subject): void`, `setBody(string $body): void`, `setHeaders(string $headers): void`, `setParameters(?string $parameters): void` — change the email before it is sent
+- `setSent(bool $sent): void` — mark the email as sent so that it is not sent again
+
+### `\Friendica\Event\EmailerSendPrepareEvent`
+
+Fired before an email is sent, to allow addons to prepare or replace the email object.
+
+**Contained data:**
+- `getEmail(): ?IEmail` — the email to be sent
+
+**Modifiable:**
+- `setEmail(?IEmail $email): void` — replace the email object or set it to `null` to prevent sending
+
+### `\Friendica\Event\EmailGetMessageEvent`
+
+Fired when an email message is fetched from an IMAP mailbox, to allow addons to modify the message data.
+
+**Contained data:**
+- `getText(): string` — the plain text part of the message
+- `getHtml(): string` — the HTML part of the message
+- `getItemArray(): array` — the item data of the message
+
+**Modifiable:**
+- `setText(string $text): void` — change the plain text part of the message
+- `setHtml(string $html): void` — change the HTML part of the message
+- `setItemArray(array $item): void` — change the item data of the message
+
+### `\Friendica\Event\EmailGetMessageEndEvent`
+
+Fired when an email message has been fully fetched, to allow addons to modify the final message data.
+
+**Contained data:**
+- `getItemArray(): array` — the item data of the message
+
+**Modifiable:**
+- `setItemArray(array $item): void` — change the item data of the message
+
+### `\Friendica\Event\GenerateMapEvent`
+
+Fired when a map is generated from coordinates, to allow addons to provide the map HTML.
+
+**Contained data:**
+- `getLatitude(): string` — the latitude of the location
+- `getLongitude(): string` — the longitude of the location
+- `getMode(): int` — the HTML mode (empty for `0`)
+- `getHtml(): string` — the generated map HTML
+
+**Modifiable:**
+- `setHtml(string $html): void` — the generated map HTML
+
+### `\Friendica\Event\GenerateNamedMapEvent`
+
+Fired when a map is generated from a location name, to allow addons to provide the map HTML.
+
+**Contained data:**
+- `getLocation(): string` — the location name
+- `getMode(): int` — the HTML mode
+- `getHtml(): string` — the generated map HTML
+
+**Modifiable:**
+- `setHtml(string $html): void` — the generated map HTML
+
+### `\Friendica\Event\MapGetCoordinatesEvent`
+
+Fired when the coordinates of a location are looked up, to allow addons to provide the coordinates.
+
+**Contained data:**
+- `getLocation(): string` — the location name
+- `getLatitude(): ?string` — the latitude of the location
+- `getLongitude(): ?string` — the longitude of the location
+
+**Modifiable:**
+- `setLatitude(?string $lat): void` — change the latitude of the location
+- `setLongitude(?string $lon): void` — change the longitude of the location
+
+### `\Friendica\Event\OtherEncapsulateEvent`
+
+Fired when a message is encapsulated with an unknown algorithm, to allow addons to provide the encapsulated result.
+
+**Contained data:**
+- `getData(): string` — the data to be encapsulated
+- `getPubkey(): string` — the public key used for encapsulation
+- `getAlg(): string` — the algorithm used for encapsulation
+- `getResult(): array|string` — the encapsulated result
+
+**Modifiable:**
+- `setResult(array|string $result): void` — change the encapsulated result
+
+### `\Friendica\Event\OtherUnencapsulateEvent`
+
+Fired when a message is unencapsulated with an unknown algorithm, to allow addons to provide the unencapsulated result.
+
+**Contained data:**
+- `getDataArray(): array` — the data to be unencapsulated
+- `getPrivateKey(): string` — the private key used for unencapsulation
+- `getAlg(): string` — the algorithm used for unencapsulation
+- `getResult(): array|string|false` — the unencapsulated result
+
+**Modifiable:**
+- `setResult(array|string|false $result): void` — change the unencapsulated result
+
+### `\Friendica\Event\EventCreatedEvent`
+
+Fired when a new event has been created, to allow addons to react to the new event.
+
+**Contained data:**
+- `getEventArray(): array` — the event data
+
+This is a one-way event, so there is no modifiable data.
+
+### `\Friendica\Event\EventUpdatedEvent`
+
+Fired when an event has been updated, to allow addons to react to the update.
+
+**Contained data:**
+- `getEventArray(): array` — the event data
+
+This is a one-way event, so there is no modifiable data.
+
+### `\Friendica\Event\HeadEvent`
+
+Fired when the head of a page is rendered, to allow addons to add or change the HTML of the head.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the head
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the head
+
+### `\Friendica\Event\FooterEvent`
+
+Fired when the footer of a page is rendered, to allow addons to add or change the HTML of the footer.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the footer
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the footer
+
+### `\Friendica\Event\PageHeaderEvent`
+
+Fired when the page header is rendered, to allow addons to add or change the HTML of the page header.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the page header
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the page header
+
+### `\Friendica\Event\PageContentTopEvent`
+
+Fired when the content of a page is rendered, to allow addons to add or change the HTML at the top of the content.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the top of the content
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the top of the content
+
+### `\Friendica\Event\PageEndEvent`
+
+Fired when a page is finished rendering, to allow addons to add or change the HTML at the end of the page.
+
+**Contained data:**
+- `getHtml(): string` — the HTML at the end of the page
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML at the end of the page
+
+### `\Friendica\Event\ModHomeContentEvent`
+
+Fired when the content of the home page is rendered, to allow addons to add or change the HTML of the home page content.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the home page content
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the home page content
+
+### `\Friendica\Event\ModAboutContentEvent`
+
+Fired when the content of the about page is rendered, to allow addons to add or change the HTML of the about page content.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the about page content
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the about page content
+
+### `\Friendica\Event\ModProfileContentEvent`
+
+Fired when the content of a profile page is rendered, to allow addons to add or change the HTML of the profile page content.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the profile page content
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the profile page content
+
+### `\Friendica\Event\JotToolEvent`
+
+Fired when the composer is rendered, to allow addons to add or change the HTML of the composer tools.
+
+**Contained data:**
+- `getHtml(): string` — the HTML of the composer tools
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML of the composer tools
+
+### `\Friendica\Event\ContactBlockEndEvent`
+
+Fired when a contact block is rendered, to allow addons to add or change the HTML at the end of the contact block.
+
+**Contained data:**
+- `getHtml(): string` — the HTML at the end of the contact block
+
+**Modifiable:**
+- `setHtml(string $html): void` — change the HTML at the end of the contact block
 
 ### `\Friendica\Event\GetSiteInfoEvent`
 

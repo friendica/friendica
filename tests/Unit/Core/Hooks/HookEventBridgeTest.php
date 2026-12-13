@@ -32,6 +32,7 @@ use Friendica\Event\BlockContactEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
+use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
 use Friendica\Event\ConversationStartEvent;
 use Friendica\Event\DbStructureDefinitionEvent;
@@ -40,17 +41,28 @@ use Friendica\Event\DetectLanguagesEvent;
 use Friendica\Event\DirectoryItemEvent;
 use Friendica\Event\DisplayItemEvent;
 use Friendica\Event\DisplaySettingsPostEvent;
+use Friendica\Event\EmailGetMessageEvent;
+use Friendica\Event\EmailGetMessageEndEvent;
+use Friendica\Event\EmailerSendEvent;
+use Friendica\Event\EmailerSendPrepareEvent;
 use Friendica\Event\EnotifyEvent;
 use Friendica\Event\EnotifyMailEvent;
 use Friendica\Event\EnotifyStoreEvent;
 use Friendica\Event\EditContactFormEvent;
 use Friendica\Event\EditContactPostEvent;
+use Friendica\Event\EventCreatedEvent;
+use Friendica\Event\EventUpdatedEvent;
 use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Event\FeatureEnabledEvent;
 use Friendica\Event\FeatureGetEvent;
 use Friendica\Event\FollowContactEvent;
+use Friendica\Event\FooterEvent;
+use Friendica\Event\GenerateMapEvent;
+use Friendica\Event\GenerateNamedMapEvent;
 use Friendica\Event\GetSiteInfoEvent;
+use Friendica\Object\EMail\IEmail;
 use Friendica\Event\GlobalDirUpdateEvent;
+use Friendica\Event\HeadEvent;
 use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Event\ItemPhotoMenuEvent;
@@ -58,7 +70,11 @@ use Friendica\Event\ItemTaggedEvent;
 use Friendica\Event\LoggedInEvent;
 use Friendica\Event\LoginFormEvent;
 use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\MapGetCoordinatesEvent;
+use Friendica\Event\ModAboutContentEvent;
 use Friendica\Event\ModerationUsersTabsEvent;
+use Friendica\Event\ModHomeContentEvent;
+use Friendica\Event\ModProfileContentEvent;
 use Friendica\Event\NavInfoEvent;
 use Friendica\Event\NetworkToNameEvent;
 use Friendica\Event\NetworkContentStartEvent;
@@ -74,6 +90,11 @@ use Friendica\Event\ModuleInitEvent;
 use Friendica\Event\ModulePostEvent;
 use Friendica\Event\NotifierEndEvent;
 use Friendica\Event\OcrDetectionEvent;
+use Friendica\Event\OtherEncapsulateEvent;
+use Friendica\Event\OtherUnencapsulateEvent;
+use Friendica\Event\PageHeaderEvent;
+use Friendica\Event\PageContentTopEvent;
+use Friendica\Event\PageEndEvent;
 use Friendica\Event\PageInfoEvent;
 use Friendica\Event\ParseLinkEvent;
 use Friendica\Event\PermissionTooltipContentEvent;
@@ -87,6 +108,7 @@ use Friendica\Event\InsertPostLocalStartEvent;
 use Friendica\Event\InsertPostRemoteEvent;
 use Friendica\Event\InsertPostRemoteEndEvent;
 use Friendica\Event\JotNetworksEvent;
+use Friendica\Event\JotToolEvent;
 use Friendica\Event\PreparePostEndEvent;
 use Friendica\Event\PreparePostEvent;
 use Friendica\Event\PreparePostFilterContentEvent;
@@ -157,21 +179,21 @@ class HookEventBridgeTest extends TestCase
 			DisplaySettingsPostEvent::NAME          => 'onDisplaySettingsPostEvent',
 			EditContactFormEvent::NAME              => 'onEditContactFormEvent',
 			EditContactPostEvent::NAME              => 'onEditContactPostEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE     => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE_END => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND          => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND_PREPARE  => 'onEmailerSendPrepareEvent',
+			EmailGetMessageEvent::NAME              => 'onEmailGetMessageEvent',
+			EmailGetMessageEndEvent::NAME           => 'onEmailGetMessageEndEvent',
+			EmailerSendEvent::NAME                  => 'onEmailerSendEvent',
+			EmailerSendPrepareEvent::NAME           => 'onEmailerSendPrepareEvent',
 			EnotifyEvent::NAME                      => 'onEnotifyEvent',
 			EnotifyMailEvent::NAME                  => 'onEnotifyMailEvent',
 			EnotifyStoreEvent::NAME                 => 'onEnotifyStoreEvent',
-			ArrayFilterEvent::EVENT_CREATED         => 'onEventCreatedEvent',
-			ArrayFilterEvent::EVENT_UPDATED         => 'onEventUpdatedEvent',
+			EventCreatedEvent::NAME                 => 'onEventCreatedEvent',
+			EventUpdatedEvent::NAME                 => 'onEventUpdatedEvent',
 			FeatureEnabledEvent::NAME               => 'onFeatureEnabledEvent',
 			FeatureGetEvent::NAME                   => 'onFeatureGetEvent',
 			FetchItemByLinkEvent::NAME              => 'onFetchItemByLinkEvent',
 			FollowContactEvent::NAME                => 'onFollowContactEvent',
-			ArrayFilterEvent::GENERATE_MAP          => 'onArrayFilterEvent',
-			ArrayFilterEvent::GENERATE_NAMED_MAP    => 'onArrayFilterEvent',
+			GenerateMapEvent::NAME                  => 'onGenerateMapEvent',
+			GenerateNamedMapEvent::NAME             => 'onGenerateNamedMapEvent',
 			GetSiteInfoEvent::NAME                  => 'onGetSiteInfoEvent',
 			GlobalDirUpdateEvent::NAME              => 'onGlobalDirUpdateEvent',
 			HtmlToBbcodeEndEvent::NAME              => 'onHtmlToBbcodeEvent',
@@ -186,7 +208,7 @@ class HookEventBridgeTest extends TestCase
 			LoggedInEvent::NAME                     => 'onLoggedInEvent',
 			LoginFormEvent::NAME                    => 'onLoginFormEvent',
 			MagicAuthSuccessEvent::NAME             => 'onMagicAuthSuccessEvent',
-			ArrayFilterEvent::MAP_GET_COORDINATES   => 'onArrayFilterEvent',
+			MapGetCoordinatesEvent::NAME            => 'onMapGetCoordinatesEvent',
 			ModerationUsersTabsEvent::NAME          => 'onModerationUsersTabsEvent',
 			NavInfoEvent::NAME                      => 'onNavInfoEvent',
 			NetworkContentStartEvent::NAME          => 'onNetworkContentStartEvent',
@@ -194,8 +216,8 @@ class HookEventBridgeTest extends TestCase
 			NetworkToNameEvent::NAME                => 'onNetworkToNameEvent',
 			NotifierEndEvent::NAME                  => 'onNotifierEndEvent',
 			OcrDetectionEvent::NAME                 => 'onOcrDetectionEvent',
-			ArrayFilterEvent::OTHER_ENCAPSULATE     => 'onArrayFilterEvent',
-			ArrayFilterEvent::OTHER_UNENCAPSULATE   => 'onArrayFilterEvent',
+			OtherEncapsulateEvent::NAME             => 'onOtherEncapsulateEvent',
+			OtherUnencapsulateEvent::NAME           => 'onOtherUnencapsulateEvent',
 			PageInfoEvent::NAME                     => 'onPageInfoEvent',
 			ParseLinkEvent::NAME                    => 'onParseLinkEvent',
 			PermissionTooltipContentEvent::NAME     => 'onPermissionTooltipContentEvent',
@@ -226,16 +248,16 @@ class HookEventBridgeTest extends TestCase
 			UnfollowContactEvent::NAME              => 'onUnfollowContactEvent',
 			UserExportOptionsEvent::NAME            => 'onUserExportOptionsEvent',
 			ZrlInitEvent::NAME                      => 'onZrlInitEvent',
-			HtmlFilterEvent::CONTACT_BLOCK_END      => 'onHtmlFilterEvent',
-			HtmlFilterEvent::FOOTER                 => 'onHtmlFilterEvent',
-			HtmlFilterEvent::HEAD                   => 'onHtmlFilterEvent',
-			HtmlFilterEvent::JOT_TOOL               => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_ABOUT_CONTENT      => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_HOME_CONTENT       => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_PROFILE_CONTENT    => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_CONTENT_TOP       => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_END               => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_HEADER            => 'onHtmlFilterEvent',
+			ContactBlockEndEvent::NAME              => 'onContactBlockEndEvent',
+			FooterEvent::NAME                       => 'onFooterEvent',
+			HeadEvent::NAME                         => 'onHeadEvent',
+			JotToolEvent::NAME                      => 'onJotToolEvent',
+			ModAboutContentEvent::NAME              => 'onModAboutContentEvent',
+			ModHomeContentEvent::NAME               => 'onModHomeContentEvent',
+			ModProfileContentEvent::NAME            => 'onModProfileContentEvent',
+			PageContentTopEvent::NAME               => 'onPageContentTopEvent',
+			PageEndEvent::NAME                      => 'onPageEndEvent',
+			PageHeaderEvent::NAME                   => 'onPageHeaderEvent',
 			ModuleContentEvent::NAME                => 'onModuleContentEvent',
 			ModuleInitEvent::NAME                   => 'onModuleInitEvent',
 			ModulePostEvent::NAME                   => 'onModulePostEvent',
@@ -1577,7 +1599,7 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnEventCreatedEventCallsHookWithCorrectValue(): void
 	{
-		$event = new ArrayFilterEvent(ArrayFilterEvent::EVENT_CREATED, ['event' => ['id' => 123]]);
+		$event = new EventCreatedEvent(['id' => 123]);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
@@ -1773,9 +1795,862 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onDisplaySettingsPostEvent($event);
 	}
 
+	public function testOnEmailerSendEventCallsHookWithCorrectValue(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', '-f sender@example.com');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('emailer_send', $name);
+			$this->assertSame([
+				'to'         => 'recipient@example.com',
+				'subject'    => 'Subject',
+				'body'       => 'Body',
+				'headers'    => 'Header',
+				'parameters' => '-f sender@example.com',
+				'sent'       => false,
+			], $data);
+
+			$data['sent'] = true;
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertTrue($event->isSent());
+	}
+
+	public function testOnEmailerSendEventCallsHookWithNullParameters(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', null);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertNull($data['parameters']);
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertFalse($event->isSent());
+	}
+
+	public function testOnEmailerSendPrepareEventCallsHookWithCorrectValue(): void
+	{
+		$email = \Mockery::mock(IEmail::class);
+		$event = new EmailerSendPrepareEvent($email);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, IEmail $data) use ($email): IEmail {
+			$this->assertSame('emailer_send_prepare', $name);
+			$this->assertSame($email, $data);
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendPrepareEvent($event);
+
+		$this->assertSame($email, $event->getEmail());
+	}
+
+	public function testOnEmailerSendPrepareEventCallsHookWithNullValue(): void
+	{
+		$event = new EmailerSendPrepareEvent();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, ?IEmail $data): ?IEmail {
+			$this->assertSame('emailer_send_prepare', $name);
+			$this->assertNull($data);
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendPrepareEvent($event);
+
+		$this->assertNull($event->getEmail());
+	}
+
+	public function testOnEmailerSendPrepareEventCallsHookWithWrongValue(): void
+	{
+		$event = new EmailerSendPrepareEvent();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, ?IEmail $data) {
+			$this->assertSame('emailer_send_prepare', $name);
+			$this->assertNull($data);
+
+			return 'wrong type';
+		});
+
+		HookEventBridge::onEmailerSendPrepareEvent($event);
+
+		$this->assertNull($event->getEmail());
+	}
+
+	public function testOnEmailGetMessageEventCallsHookWithCorrectValue(): void
+	{
+		$event = new EmailGetMessageEvent('Text', 'Html', ['body' => 'Body']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('email_getmessage', $name);
+			$this->assertSame([
+				'text' => 'Text',
+				'html' => 'Html',
+				'item' => ['body' => 'Body'],
+			], $data);
+
+			$data['text'] = 'New Text';
+			$data['html'] = 'New Html';
+			$data['item'] = ['body' => 'New Body'];
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailGetMessageEvent($event);
+
+		$this->assertSame('New Text', $event->getText());
+		$this->assertSame('New Html', $event->getHtml());
+		$this->assertSame(['body' => 'New Body'], $event->getItemArray());
+	}
+
+	public function testOnEmailGetMessageEventCallsHookWithMissingValues(): void
+	{
+		$event = new EmailGetMessageEvent('Text', 'Html', ['body' => 'Body']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('email_getmessage', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onEmailGetMessageEvent($event);
+
+		$this->assertSame('Text', $event->getText());
+		$this->assertSame('Html', $event->getHtml());
+		$this->assertSame(['body' => 'Body'], $event->getItemArray());
+	}
+
+	public function testOnEmailGetMessageEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new EmailGetMessageEndEvent(['body' => 'Body']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('email_getmessage_end', $name);
+			$this->assertSame(['body' => 'Body'], $data);
+
+			$data['body'] = 'New Body';
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailGetMessageEndEvent($event);
+
+		$this->assertSame(['body' => 'New Body'], $event->getItemArray());
+	}
+
+	public function testOnEmailGetMessageEndEventCallsHookWithMissingValue(): void
+	{
+		$event = new EmailGetMessageEndEvent(['body' => 'Body']);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data) {
+			$this->assertSame('email_getmessage_end', $name);
+
+			return 'wrong type';
+		});
+
+		HookEventBridge::onEmailGetMessageEndEvent($event);
+
+		$this->assertSame(['body' => 'Body'], $event->getItemArray());
+	}
+
+	public function testOnGenerateMapEventCallsHookWithCorrectValue(): void
+	{
+		$event = new GenerateMapEvent('52.1832', '11.6316', 0);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('generate_map', $name);
+			$this->assertSame([
+				'lat'  => '52.1832',
+				'lon'  => '11.6316',
+				'mode' => 0,
+				'html' => '',
+			], $data);
+
+			$data['html'] = '<iframe>';
+
+			return $data;
+		});
+
+		HookEventBridge::onGenerateMapEvent($event);
+
+		$this->assertSame('<iframe>', $event->getHtml());
+	}
+
+	public function testOnGenerateMapEventCallsHookWithMissingValues(): void
+	{
+		$event = new GenerateMapEvent('52.1832', '11.6316', 0);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('generate_map', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onGenerateMapEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnGenerateNamedMapEventCallsHookWithCorrectValue(): void
+	{
+		$event = new GenerateNamedMapEvent('Berlin', 0);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('generate_named_map', $name);
+			$this->assertSame([
+				'location' => 'Berlin',
+				'mode'     => 0,
+				'html'     => '',
+			], $data);
+
+			$data['html'] = '<iframe>';
+
+			return $data;
+		});
+
+		HookEventBridge::onGenerateNamedMapEvent($event);
+
+		$this->assertSame('<iframe>', $event->getHtml());
+	}
+
+	public function testOnGenerateNamedMapEventCallsHookWithMissingValues(): void
+	{
+		$event = new GenerateNamedMapEvent('Berlin', 0);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('generate_named_map', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onGenerateNamedMapEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnMapGetCoordinatesEventCallsHookWithCorrectValue(): void
+	{
+		$event = new MapGetCoordinatesEvent('Berlin');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('Map::getCoordinates', $name);
+			$this->assertSame([
+				'location' => 'Berlin',
+				'lat'      => false,
+				'lon'      => false,
+			], $data);
+
+			$data['lat'] = '52.5200';
+			$data['lon'] = '13.4050';
+
+			return $data;
+		});
+
+		HookEventBridge::onMapGetCoordinatesEvent($event);
+
+		$this->assertSame('52.5200', $event->getLatitude());
+		$this->assertSame('13.4050', $event->getLongitude());
+	}
+
+	public function testOnMapGetCoordinatesEventCallsHookWithMissingValues(): void
+	{
+		$event = new MapGetCoordinatesEvent('Berlin');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('Map::getCoordinates', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onMapGetCoordinatesEvent($event);
+
+		$this->assertNull($event->getLatitude());
+		$this->assertNull($event->getLongitude());
+	}
+
+	public function testOnOtherEncapsulateEventCallsHookWithCorrectValue(): void
+	{
+		$event = new OtherEncapsulateEvent('data', 'pubkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('other_encapsulate', $name);
+			$this->assertSame([
+				'data'   => 'data',
+				'pubkey' => 'pubkey',
+				'alg'    => 'aes256cbc',
+				'result' => 'data',
+			], $data);
+
+			$data['result'] = 'encrypted';
+
+			return $data;
+		});
+
+		HookEventBridge::onOtherEncapsulateEvent($event);
+
+		$this->assertSame('encrypted', $event->getResult());
+	}
+
+	public function testOnOtherEncapsulateEventCallsHookWithMissingValues(): void
+	{
+		$event = new OtherEncapsulateEvent('data', 'pubkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('other_encapsulate', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onOtherEncapsulateEvent($event);
+
+		$this->assertSame('data', $event->getResult());
+	}
+
+	public function testOnOtherUnencapsulateEventCallsHookWithCorrectValue(): void
+	{
+		$event = new OtherUnencapsulateEvent(['data' => 'encrypted'], 'prvkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('other_unencapsulate', $name);
+			$this->assertSame([
+				'data'   => ['data' => 'encrypted'],
+				'prvkey' => 'prvkey',
+				'alg'    => 'aes256cbc',
+				'result' => ['data' => 'encrypted'],
+			], $data);
+
+			$data['result'] = ['data' => 'decrypted'];
+
+			return $data;
+		});
+
+		HookEventBridge::onOtherUnencapsulateEvent($event);
+
+		$this->assertSame(['data' => 'decrypted'], $event->getResult());
+	}
+
+	public function testOnOtherUnencapsulateEventCallsHookWithMissingValues(): void
+	{
+		$event = new OtherUnencapsulateEvent(['data' => 'encrypted'], 'prvkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('other_unencapsulate', $name);
+
+			return [];
+		});
+
+		HookEventBridge::onOtherUnencapsulateEvent($event);
+
+		$this->assertSame(['data' => 'encrypted'], $event->getResult());
+	}
+
+	/**
+	 * @return array<string, array{mixed, mixed}>
+	 */
+	public static function getOtherEncapsulateResultData(): array
+	{
+		return [
+			'string' => ['encrypted', 'encrypted'],
+			'array'  => [['encrypted' => true, 'data' => 'x', 'alg' => 'a', 'key' => 'k', 'iv' => 'i'], ['encrypted' => true, 'data' => 'x', 'alg' => 'a', 'key' => 'k', 'iv' => 'i']],
+			'false'  => [false, 'data'],
+			'null'   => [null, 'data'],
+		];
+	}
+
+	/**
+	 * The legacy hook returns the encapsulated array of an addon algorithm as well as a string.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('getOtherEncapsulateResultData')]
+	public function testOnOtherEncapsulateEventAcceptsStringAndArrayResults($result, $expected): void
+	{
+		$event = new OtherEncapsulateEvent('data', 'pubkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => ['result' => $result]);
+
+		HookEventBridge::onOtherEncapsulateEvent($event);
+
+		$this->assertSame($expected, $event->getResult());
+	}
+
+	/**
+	 * @return array<string, array{mixed, mixed}>
+	 */
+	public static function getOtherUnencapsulateResultData(): array
+	{
+		return [
+			'string' => ['decrypted', 'decrypted'],
+			'array'  => [['data' => 'decrypted'], ['data' => 'decrypted']],
+			'false'  => [false, false],
+			'null'   => [null, ['data' => 'encrypted']],
+			'int'    => [5, ['data' => 'encrypted']],
+		];
+	}
+
+	/**
+	 * The legacy hook returns the decrypted string, false or an array.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('getOtherUnencapsulateResultData')]
+	public function testOnOtherUnencapsulateEventAcceptsStringFalseAndArrayResults($result, $expected): void
+	{
+		$event = new OtherUnencapsulateEvent(['data' => 'encrypted'], 'prvkey', 'aes256cbc');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => ['result' => $result]);
+
+		HookEventBridge::onOtherUnencapsulateEvent($event);
+
+		$this->assertSame($expected, $event->getResult());
+	}
+
+	public function testOnEmailerSendEventTakesOverChangedEmailData(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', '-f sender@example.com');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static function (string $name, array $data): array {
+			$data['to']         = 'other@example.com';
+			$data['subject']    = 'Changed subject';
+			$data['body']       = 'Changed body';
+			$data['headers']    = 'Changed header';
+			$data['parameters'] = null;
+
+			return $data;
+		});
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertSame('other@example.com', $event->getToAddress());
+		$this->assertSame('Changed subject', $event->getSubject());
+		$this->assertSame('Changed body', $event->getBody());
+		$this->assertSame('Changed header', $event->getHeaders());
+		$this->assertNull($event->getParameters());
+	}
+
+	public function testOnEmailerSendEventIgnoresChangedEmailDataOfTheWrongType(): void
+	{
+		$event = new EmailerSendEvent('recipient@example.com', 'Subject', 'Body', 'Header', '-f sender@example.com');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, static fn (string $name, array $data): array => [
+			'to'         => false,
+			'subject'    => ['a'],
+			'body'       => 5,
+			'headers'    => null,
+			'parameters' => ['a'],
+		]);
+
+		HookEventBridge::onEmailerSendEvent($event);
+
+		$this->assertSame('recipient@example.com', $event->getToAddress());
+		$this->assertSame('Subject', $event->getSubject());
+		$this->assertSame('Body', $event->getBody());
+		$this->assertSame('Header', $event->getHeaders());
+		$this->assertSame('-f sender@example.com', $event->getParameters());
+	}
+
+	public function testOnHeadEventCallsHookWithCorrectValue(): void
+	{
+		$event = new HeadEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('head', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onHeadEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnHeadEventCallsHookWithMissingValues(): void
+	{
+		$event = new HeadEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('head', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onHeadEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnFooterEventCallsHookWithCorrectValue(): void
+	{
+		$event = new FooterEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('footer', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onFooterEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnFooterEventCallsHookWithMissingValues(): void
+	{
+		$event = new FooterEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('footer', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onFooterEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnPageHeaderEventCallsHookWithCorrectValue(): void
+	{
+		$event = new PageHeaderEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_header', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onPageHeaderEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnPageHeaderEventCallsHookWithMissingValues(): void
+	{
+		$event = new PageHeaderEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_header', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onPageHeaderEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnPageContentTopEventCallsHookWithCorrectValue(): void
+	{
+		$event = new PageContentTopEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_content_top', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onPageContentTopEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnPageContentTopEventCallsHookWithMissingValues(): void
+	{
+		$event = new PageContentTopEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_content_top', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onPageContentTopEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnPageEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new PageEndEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_end', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onPageEndEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnPageEndEventCallsHookWithMissingValues(): void
+	{
+		$event = new PageEndEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('page_end', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onPageEndEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnModHomeContentEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ModHomeContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('home_content', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onModHomeContentEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnModHomeContentEventCallsHookWithMissingValues(): void
+	{
+		$event = new ModHomeContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('home_content', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onModHomeContentEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnModAboutContentEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ModAboutContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('about_hook', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onModAboutContentEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnModAboutContentEventCallsHookWithMissingValues(): void
+	{
+		$event = new ModAboutContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('about_hook', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onModAboutContentEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnModProfileContentEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ModProfileContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('profile_advanced', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onModProfileContentEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnModProfileContentEventCallsHookWithMissingValues(): void
+	{
+		$event = new ModProfileContentEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('profile_advanced', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onModProfileContentEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnJotToolEventCallsHookWithCorrectValue(): void
+	{
+		$event = new JotToolEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('jot_tool', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onJotToolEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnJotToolEventCallsHookWithMissingValues(): void
+	{
+		$event = new JotToolEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('jot_tool', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onJotToolEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
+	public function testOnContactBlockEndEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ContactBlockEndEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('contact_block_end', $name);
+			$this->assertSame('<html>', $html);
+
+			return '<changed>';
+		});
+
+		HookEventBridge::onContactBlockEndEvent($event);
+
+		$this->assertSame('<changed>', $event->getHtml());
+	}
+
+	public function testOnContactBlockEndEventCallsHookWithMissingValues(): void
+	{
+		$event = new ContactBlockEndEvent('<html>');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, string $html): string {
+			$this->assertSame('contact_block_end', $name);
+
+			return '';
+		});
+
+		HookEventBridge::onContactBlockEndEvent($event);
+
+		$this->assertSame('', $event->getHtml());
+	}
+
 	public function testOnEventUpdatedEventCallsHookWithCorrectValue(): void
 	{
-		$event = new ArrayFilterEvent(ArrayFilterEvent::EVENT_UPDATED, ['event' => ['id' => 123]]);
+		$event = new EventUpdatedEvent(['id' => 123]);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
@@ -2012,8 +2887,8 @@ class HookEventBridgeTest extends TestCase
 			[AccountRegisterFormEvent::NAME, 'register_form'],
 			[AccountRegisterPostEvent::NAME, 'register_post'],
 			[AccountRegisterEvent::NAME, 'register_account'],
-			[ArrayFilterEvent::EVENT_CREATED, 'event_created'],
-			[ArrayFilterEvent::EVENT_UPDATED, 'event_updated'],
+			[EventCreatedEvent::NAME, 'event_created'],
+			[EventUpdatedEvent::NAME, 'event_updated'],
 			[AddWorkerTaskEvent::NAME, 'proc_run'],
 			[AddonSettingsPostEvent::NAME, 'addon_settings_post'],
 			[ConnectorSettingsPostEvent::NAME, 'connector_settings_post'],
@@ -2046,16 +2921,11 @@ class HookEventBridgeTest extends TestCase
 	{
 		return [
 			['test', 'test'],
-			[HtmlFilterEvent::HEAD, 'head'],
-			[HtmlFilterEvent::FOOTER, 'footer'],
-			[HtmlFilterEvent::PAGE_HEADER, 'page_header'],
-			[HtmlFilterEvent::PAGE_CONTENT_TOP, 'page_content_top'],
-			[HtmlFilterEvent::PAGE_END, 'page_end'],
-			[HtmlFilterEvent::MOD_HOME_CONTENT, 'home_content'],
-			[HtmlFilterEvent::MOD_ABOUT_CONTENT, 'about_hook'],
-			[HtmlFilterEvent::MOD_PROFILE_CONTENT, 'profile_advanced'],
-			[HtmlFilterEvent::JOT_TOOL, 'jot_tool'],
-			[HtmlFilterEvent::CONTACT_BLOCK_END, 'contact_block_end'],
+			[ModHomeContentEvent::NAME, 'home_content'],
+			[ModAboutContentEvent::NAME, 'about_hook'],
+			[ModProfileContentEvent::NAME, 'profile_advanced'],
+			[JotToolEvent::NAME, 'jot_tool'],
+			[ContactBlockEndEvent::NAME, 'contact_block_end'],
 		];
 	}
 
@@ -2218,6 +3088,10 @@ class HookEventBridgeTest extends TestCase
 			'nav_info banner'             => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'banner', 'getBanner', 'banner', 'new'],
 			'nav_info nav'                => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'nav', 'getNavArray', ['a'], ['b']],
 			'nav_info sitelocation'       => [fn (): NavInfoEvent => new NavInfoEvent('banner', ['a'], 'location', null), 'onNavInfoEvent', 'sitelocation', 'getSitelocation', 'location', 'new'],
+			'email_getmessage text'       => [fn (): EmailGetMessageEvent => new EmailGetMessageEvent('text', 'html', []), 'onEmailGetMessageEvent', 'text', 'getText', 'text', 'new'],
+			'email_getmessage html'       => [fn (): EmailGetMessageEvent => new EmailGetMessageEvent('text', 'html', []), 'onEmailGetMessageEvent', 'html', 'getHtml', 'html', 'new'],
+			'generate_map'                => [fn (): GenerateMapEvent => new GenerateMapEvent('1', '2', 1, 'html'), 'onGenerateMapEvent', 'html', 'getHtml', 'html', 'new'],
+			'generate_named_map'          => [fn (): GenerateNamedMapEvent => new GenerateNamedMapEvent('location', 1, 'html'), 'onGenerateNamedMapEvent', 'html', 'getHtml', 'html', 'new'],
 		];
 
 		$data = [];
@@ -2543,6 +3417,49 @@ class HookEventBridgeTest extends TestCase
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('getSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
 	public function testSystemHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
+	{
+		$event = $factory();
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, fn (string $name, $data) => $hookResult);
+
+		HookEventBridge::$handler($event);
+
+		$this->assertSame($expected, $event->$getter());
+	}
+
+	public static function getMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResultData(): array
+	{
+		$cases = [
+			'Head'              => [fn (): HeadEvent => new HeadEvent('original'), 'onHeadEvent', 'getHtml'],
+			'Footer'            => [fn (): FooterEvent => new FooterEvent('original'), 'onFooterEvent', 'getHtml'],
+			'PageHeader'        => [fn (): PageHeaderEvent => new PageHeaderEvent('original'), 'onPageHeaderEvent', 'getHtml'],
+			'PageContentTop'    => [fn (): PageContentTopEvent => new PageContentTopEvent('original'), 'onPageContentTopEvent', 'getHtml'],
+			'PageEnd'           => [fn (): PageEndEvent => new PageEndEvent('original'), 'onPageEndEvent', 'getHtml'],
+			'ModHomeContent'    => [fn (): ModHomeContentEvent => new ModHomeContentEvent('original'), 'onModHomeContentEvent', 'getHtml'],
+			'ModAboutContent'   => [fn (): ModAboutContentEvent => new ModAboutContentEvent('original'), 'onModAboutContentEvent', 'getHtml'],
+			'ModProfileContent' => [fn (): ModProfileContentEvent => new ModProfileContentEvent('original'), 'onModProfileContentEvent', 'getHtml'],
+			'JotTool'           => [fn (): JotToolEvent => new JotToolEvent('original'), 'onJotToolEvent', 'getHtml'],
+			'ContactBlockEnd'   => [fn (): ContactBlockEndEvent => new ContactBlockEndEvent('original'), 'onContactBlockEndEvent', 'getHtml'],
+		];
+
+		$data = [];
+		foreach ($cases as $name => [$factory, $handler, $getter]) {
+			$original = $factory()->$getter();
+			$changed  = is_array($original) ? ['b' => 2] : 'changed';
+
+			$data[$name . ': valid value is used']   = [$factory, $handler, $getter, $changed, $changed];
+			$data[$name . ': false is ignored']      = [$factory, $handler, $getter, false, $original];
+			$data[$name . ': null is ignored']       = [$factory, $handler, $getter, null, $original];
+			$data[$name . ': wrong type is ignored'] = [$factory, $handler, $getter, is_array($original) ? 'a string' : ['an array'], $original];
+		}
+
+		return $data;
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('getMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResultData')]
+	public function testMiscHandlersOnlyAcceptTheTypeOfTheWholeHookResult(\Closure $factory, string $handler, string $getter, $hookResult, $expected): void
 	{
 		$event = $factory();
 

@@ -30,6 +30,7 @@ use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
+use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ConversationStartEvent;
 use Friendica\Event\DbStructureDefinitionEvent;
 use Friendica\Event\DbViewDefinitionEvent;
@@ -37,17 +38,27 @@ use Friendica\Event\DetectLanguagesEvent;
 use Friendica\Event\DirectoryItemEvent;
 use Friendica\Event\DisplayItemEvent;
 use Friendica\Event\DisplaySettingsPostEvent;
+use Friendica\Event\EmailGetMessageEvent;
+use Friendica\Event\EmailGetMessageEndEvent;
+use Friendica\Event\EmailerSendEvent;
+use Friendica\Event\EmailerSendPrepareEvent;
 use Friendica\Event\EnotifyEvent;
 use Friendica\Event\EnotifyMailEvent;
 use Friendica\Event\EnotifyStoreEvent;
 use Friendica\Event\EditContactFormEvent;
 use Friendica\Event\EditContactPostEvent;
+use Friendica\Event\EventCreatedEvent;
+use Friendica\Event\EventUpdatedEvent;
 use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Event\FeatureEnabledEvent;
 use Friendica\Event\FeatureGetEvent;
 use Friendica\Event\FollowContactEvent;
+use Friendica\Event\FooterEvent;
+use Friendica\Event\GenerateMapEvent;
+use Friendica\Event\GenerateNamedMapEvent;
 use Friendica\Event\GetSiteInfoEvent;
 use Friendica\Event\GlobalDirUpdateEvent;
+use Friendica\Event\HeadEvent;
 use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Event\InsertPostLocalStartEvent;
@@ -55,6 +66,7 @@ use Friendica\Event\InsertPostLocalEndEvent;
 use Friendica\Event\InsertPostRemoteEvent;
 use Friendica\Event\InsertPostRemoteEndEvent;
 use Friendica\Event\JotNetworksEvent;
+use Friendica\Event\JotToolEvent;
 use Friendica\Event\ItemPhotoMenuEvent;
 use Friendica\Event\ItemTaggedEvent;
 use Friendica\Event\PreparePostEndEvent;
@@ -78,7 +90,11 @@ use Friendica\Event\CollectRoutesEvent;
 use Friendica\Event\LoggedInEvent;
 use Friendica\Event\LoginFormEvent;
 use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\MapGetCoordinatesEvent;
+use Friendica\Event\ModAboutContentEvent;
 use Friendica\Event\ModerationUsersTabsEvent;
+use Friendica\Event\ModHomeContentEvent;
+use Friendica\Event\ModProfileContentEvent;
 use Friendica\Event\NavInfoEvent;
 use Friendica\Event\NetworkToNameEvent;
 use Friendica\Event\NetworkContentStartEvent;
@@ -91,8 +107,14 @@ use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
 use Friendica\Event\NotifierEndEvent;
 use Friendica\Event\OcrDetectionEvent;
+use Friendica\Event\OtherEncapsulateEvent;
+use Friendica\Event\OtherUnencapsulateEvent;
+use Friendica\Event\PageHeaderEvent;
+use Friendica\Event\PageContentTopEvent;
+use Friendica\Event\PageEndEvent;
 use Friendica\Event\PageInfoEvent;
 use Friendica\Event\ParseLinkEvent;
+use Friendica\Object\EMail\IEmail;
 use Friendica\Event\PermissionTooltipContentEvent;
 use Friendica\Event\RenderLocationEvent;
 use Friendica\Event\RevokeFollowContactEvent;
@@ -154,21 +176,21 @@ final class HookEventBridge
 		DisplaySettingsPostEvent::NAME          => 'display_settings_post',
 		EditContactFormEvent::NAME              => 'contact_edit',
 		EditContactPostEvent::NAME              => 'contact_edit_post',
-		ArrayFilterEvent::EMAIL_GET_MESSAGE     => 'email_getmessage',
-		ArrayFilterEvent::EMAIL_GET_MESSAGE_END => 'email_getmessage_end',
-		ArrayFilterEvent::EMAILER_SEND          => 'emailer_send',
-		ArrayFilterEvent::EMAILER_SEND_PREPARE  => 'emailer_send_prepare',
+		EmailGetMessageEvent::NAME              => 'email_getmessage',
+		EmailGetMessageEndEvent::NAME           => 'email_getmessage_end',
+		EmailerSendEvent::NAME                  => 'emailer_send',
+		EmailerSendPrepareEvent::NAME           => 'emailer_send_prepare',
 		EnotifyEvent::NAME                      => 'enotify',
 		EnotifyMailEvent::NAME                  => 'enotify_mail',
 		EnotifyStoreEvent::NAME                 => 'enotify_store',
-		ArrayFilterEvent::EVENT_CREATED         => 'event_created',
-		ArrayFilterEvent::EVENT_UPDATED         => 'event_updated',
+		EventCreatedEvent::NAME                 => 'event_created',
+		EventUpdatedEvent::NAME                 => 'event_updated',
 		FeatureEnabledEvent::NAME               => 'isEnabled',
 		FeatureGetEvent::NAME                   => 'get',
 		FetchItemByLinkEvent::NAME              => 'item_by_link',
 		FollowContactEvent::NAME                => 'follow',
-		ArrayFilterEvent::GENERATE_MAP          => 'generate_map',
-		ArrayFilterEvent::GENERATE_NAMED_MAP    => 'generate_named_map',
+		GenerateMapEvent::NAME                  => 'generate_map',
+		GenerateNamedMapEvent::NAME             => 'generate_named_map',
 		GetSiteInfoEvent::NAME                  => 'getsiteinfo',
 		GlobalDirUpdateEvent::NAME              => 'globaldir_update',
 		HtmlToBbcodeEndEvent::NAME              => 'html2bbcode',
@@ -183,7 +205,7 @@ final class HookEventBridge
 		LoggedInEvent::NAME                     => 'logged_in',
 		LoginFormEvent::NAME                    => 'login_hook',
 		MagicAuthSuccessEvent::NAME             => 'magic_auth_success',
-		ArrayFilterEvent::MAP_GET_COORDINATES   => 'Map::getCoordinates',
+		MapGetCoordinatesEvent::NAME            => 'Map::getCoordinates',
 		ModerationUsersTabsEvent::NAME          => 'moderation_users_tabs',
 		NavInfoEvent::NAME                      => 'nav_info',
 		NetworkContentStartEvent::NAME          => 'network_content_init',
@@ -191,8 +213,8 @@ final class HookEventBridge
 		NetworkToNameEvent::NAME                => 'network_to_name',
 		NotifierEndEvent::NAME                  => 'notifier_end',
 		OcrDetectionEvent::NAME                 => 'ocr-detection',
-		ArrayFilterEvent::OTHER_ENCAPSULATE     => 'other_encapsulate',
-		ArrayFilterEvent::OTHER_UNENCAPSULATE   => 'other_unencapsulate',
+		OtherEncapsulateEvent::NAME             => 'other_encapsulate',
+		OtherUnencapsulateEvent::NAME           => 'other_unencapsulate',
 		PageInfoEvent::NAME                     => 'page_info_data',
 		ParseLinkEvent::NAME                    => 'parse_link',
 		PermissionTooltipContentEvent::NAME     => 'lockview_content',
@@ -223,16 +245,16 @@ final class HookEventBridge
 		UnfollowContactEvent::NAME              => 'unfollow',
 		UserExportOptionsEvent::NAME            => 'uexport_options',
 		ZrlInitEvent::NAME                      => 'zrl_init',
-		HtmlFilterEvent::HEAD                   => 'head',
-		HtmlFilterEvent::FOOTER                 => 'footer',
-		HtmlFilterEvent::PAGE_HEADER            => 'page_header',
-		HtmlFilterEvent::PAGE_CONTENT_TOP       => 'page_content_top',
-		HtmlFilterEvent::PAGE_END               => 'page_end',
-		HtmlFilterEvent::MOD_HOME_CONTENT       => 'home_content',
-		HtmlFilterEvent::MOD_ABOUT_CONTENT      => 'about_hook',
-		HtmlFilterEvent::MOD_PROFILE_CONTENT    => 'profile_advanced',
-		HtmlFilterEvent::JOT_TOOL               => 'jot_tool',
-		HtmlFilterEvent::CONTACT_BLOCK_END      => 'contact_block_end',
+		HeadEvent::NAME                         => 'head',
+		FooterEvent::NAME                       => 'footer',
+		PageHeaderEvent::NAME                   => 'page_header',
+		PageContentTopEvent::NAME               => 'page_content_top',
+		PageEndEvent::NAME                      => 'page_end',
+		ModHomeContentEvent::NAME               => 'home_content',
+		ModAboutContentEvent::NAME              => 'about_hook',
+		ModProfileContentEvent::NAME            => 'profile_advanced',
+		JotToolEvent::NAME                      => 'jot_tool',
+		ContactBlockEndEvent::NAME              => 'contact_block_end',
 	];
 
 	/**
@@ -272,21 +294,21 @@ final class HookEventBridge
 			DisplaySettingsPostEvent::NAME          => 'onDisplaySettingsPostEvent',
 			EditContactFormEvent::NAME              => 'onEditContactFormEvent',
 			EditContactPostEvent::NAME              => 'onEditContactPostEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE     => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAIL_GET_MESSAGE_END => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND          => 'onArrayFilterEvent',
-			ArrayFilterEvent::EMAILER_SEND_PREPARE  => 'onEmailerSendPrepareEvent',
+			EmailGetMessageEvent::NAME              => 'onEmailGetMessageEvent',
+			EmailGetMessageEndEvent::NAME           => 'onEmailGetMessageEndEvent',
+			EmailerSendEvent::NAME                  => 'onEmailerSendEvent',
+			EmailerSendPrepareEvent::NAME           => 'onEmailerSendPrepareEvent',
 			EnotifyEvent::NAME                      => 'onEnotifyEvent',
 			EnotifyMailEvent::NAME                  => 'onEnotifyMailEvent',
 			EnotifyStoreEvent::NAME                 => 'onEnotifyStoreEvent',
-			ArrayFilterEvent::EVENT_CREATED         => 'onEventCreatedEvent',
-			ArrayFilterEvent::EVENT_UPDATED         => 'onEventUpdatedEvent',
+			EventCreatedEvent::NAME                 => 'onEventCreatedEvent',
+			EventUpdatedEvent::NAME                 => 'onEventUpdatedEvent',
 			FeatureEnabledEvent::NAME               => 'onFeatureEnabledEvent',
 			FeatureGetEvent::NAME                   => 'onFeatureGetEvent',
 			FetchItemByLinkEvent::NAME              => 'onFetchItemByLinkEvent',
 			FollowContactEvent::NAME                => 'onFollowContactEvent',
-			ArrayFilterEvent::GENERATE_MAP          => 'onArrayFilterEvent',
-			ArrayFilterEvent::GENERATE_NAMED_MAP    => 'onArrayFilterEvent',
+			GenerateMapEvent::NAME                  => 'onGenerateMapEvent',
+			GenerateNamedMapEvent::NAME             => 'onGenerateNamedMapEvent',
 			GetSiteInfoEvent::NAME                  => 'onGetSiteInfoEvent',
 			GlobalDirUpdateEvent::NAME              => 'onGlobalDirUpdateEvent',
 			HtmlToBbcodeEndEvent::NAME              => 'onHtmlToBbcodeEvent',
@@ -301,7 +323,7 @@ final class HookEventBridge
 			LoggedInEvent::NAME                     => 'onLoggedInEvent',
 			LoginFormEvent::NAME                    => 'onLoginFormEvent',
 			MagicAuthSuccessEvent::NAME             => 'onMagicAuthSuccessEvent',
-			ArrayFilterEvent::MAP_GET_COORDINATES   => 'onArrayFilterEvent',
+			MapGetCoordinatesEvent::NAME            => 'onMapGetCoordinatesEvent',
 			ModerationUsersTabsEvent::NAME          => 'onModerationUsersTabsEvent',
 			NavInfoEvent::NAME                      => 'onNavInfoEvent',
 			NetworkContentStartEvent::NAME          => 'onNetworkContentStartEvent',
@@ -309,8 +331,8 @@ final class HookEventBridge
 			NetworkToNameEvent::NAME                => 'onNetworkToNameEvent',
 			NotifierEndEvent::NAME                  => 'onNotifierEndEvent',
 			OcrDetectionEvent::NAME                 => 'onOcrDetectionEvent',
-			ArrayFilterEvent::OTHER_ENCAPSULATE     => 'onArrayFilterEvent',
-			ArrayFilterEvent::OTHER_UNENCAPSULATE   => 'onArrayFilterEvent',
+			OtherEncapsulateEvent::NAME             => 'onOtherEncapsulateEvent',
+			OtherUnencapsulateEvent::NAME           => 'onOtherUnencapsulateEvent',
 			PageInfoEvent::NAME                     => 'onPageInfoEvent',
 			ParseLinkEvent::NAME                    => 'onParseLinkEvent',
 			PermissionTooltipContentEvent::NAME     => 'onPermissionTooltipContentEvent',
@@ -341,16 +363,16 @@ final class HookEventBridge
 			UnfollowContactEvent::NAME              => 'onUnfollowContactEvent',
 			UserExportOptionsEvent::NAME            => 'onUserExportOptionsEvent',
 			ZrlInitEvent::NAME                      => 'onZrlInitEvent',
-			HtmlFilterEvent::CONTACT_BLOCK_END      => 'onHtmlFilterEvent',
-			HtmlFilterEvent::FOOTER                 => 'onHtmlFilterEvent',
-			HtmlFilterEvent::HEAD                   => 'onHtmlFilterEvent',
-			HtmlFilterEvent::JOT_TOOL               => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_ABOUT_CONTENT      => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_HOME_CONTENT       => 'onHtmlFilterEvent',
-			HtmlFilterEvent::MOD_PROFILE_CONTENT    => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_CONTENT_TOP       => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_END               => 'onHtmlFilterEvent',
-			HtmlFilterEvent::PAGE_HEADER            => 'onHtmlFilterEvent',
+			ContactBlockEndEvent::NAME              => 'onContactBlockEndEvent',
+			FooterEvent::NAME                       => 'onFooterEvent',
+			HeadEvent::NAME                         => 'onHeadEvent',
+			JotToolEvent::NAME                      => 'onJotToolEvent',
+			ModAboutContentEvent::NAME              => 'onModAboutContentEvent',
+			ModHomeContentEvent::NAME               => 'onModHomeContentEvent',
+			ModProfileContentEvent::NAME            => 'onModProfileContentEvent',
+			PageContentTopEvent::NAME               => 'onPageContentTopEvent',
+			PageEndEvent::NAME                      => 'onPageEndEvent',
+			PageHeaderEvent::NAME                   => 'onPageHeaderEvent',
 			ModuleContentEvent::NAME                => 'onModuleContentEvent',
 			ModuleInitEvent::NAME                   => 'onModuleInitEvent',
 			ModulePostEvent::NAME                   => 'onModulePostEvent',
@@ -1223,29 +1245,21 @@ final class HookEventBridge
 	}
 
 	/**
-	 * Map the EVENT_CREATED event to `event_created` hook
+	 * Map the EventCreatedEvent to `event_created` hook
 	 */
-	public static function onEventCreatedEvent(ArrayFilterEvent $event): void
+	public static function onEventCreatedEvent(EventCreatedEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$id = $data['event']['id'] ?? 0;
-
 		// one-way-event: we don't care about the returned value
-		static::callHook($event->getName(), (int) $id);
+		static::callHook($event->getName(), (int) ($event->getEventArray()['id'] ?? 0));
 	}
 
 	/**
-	 * Map the EVENT_UPDATED event to `event_updated` hook
+	 * Map the EventUpdatedEvent to `event_updated` hook
 	 */
-	public static function onEventUpdatedEvent(ArrayFilterEvent $event): void
+	public static function onEventUpdatedEvent(EventUpdatedEvent $event): void
 	{
-		$data = $event->getArray();
-
-		$id = $data['event']['id'] ?? 0;
-
-		// one-way-event: we don't care about the  returned value
-		static::callHook($event->getName(), (int) $id);
+		// one-way-event: we don't care about the returned value
+		static::callHook($event->getName(), (int) ($event->getEventArray()['id'] ?? 0));
 	}
 
 	/**
@@ -1259,15 +1273,74 @@ final class HookEventBridge
 	}
 
 	/**
-	 * Map the EMAILER_SEND_PREPARE event to `emailer_send_prepare` hook
+	 * Map the EmailerSendPrepareEvent to `emailer_send_prepare` hook
 	 *
 	 * emailer_send_prepare receives an IEmail object by reference, so we wrap/unwrap it.
 	 */
-	public static function onEmailerSendPrepareEvent(ArrayFilterEvent $event): void
+	public static function onEmailerSendPrepareEvent(EmailerSendPrepareEvent $event): void
 	{
-		$data          = $event->getArray();
-		$data['email'] = static::callHook($event->getName(), $data['email'] ?? null);
-		$event->setArray($data);
+		$email = static::callHook($event->getName(), $event->getEmail());
+
+		$event->setEmail($email instanceof IEmail ? $email : null);
+	}
+
+	/**
+	 * Map the EmailerSendEvent to `emailer_send` hook
+	 */
+	public static function onEmailerSendEvent(EmailerSendEvent $event): void
+	{
+		$hook_data = [
+			'to'         => $event->getToAddress(),
+			'subject'    => $event->getSubject(),
+			'body'       => $event->getBody(),
+			'headers'    => $event->getHeaders(),
+			'parameters' => $event->getParameters(),
+			'sent'       => $event->isSent(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setToAddress(static::stringOrKeep($hook_data['to'] ?? null, $event->getToAddress()));
+		$event->setSubject(static::stringOrKeep($hook_data['subject'] ?? null, $event->getSubject()));
+		$event->setBody(static::stringOrKeep($hook_data['body'] ?? null, $event->getBody()));
+		$event->setHeaders(static::stringOrKeep($hook_data['headers'] ?? null, $event->getHeaders()));
+
+		// null is a valid value for the sendmail parameters
+		if (array_key_exists('parameters', $hook_data) && (is_string($hook_data['parameters']) || $hook_data['parameters'] === null)) {
+			$event->setParameters($hook_data['parameters']);
+		}
+
+		$event->setSent((bool) ($hook_data['sent'] ?? $event->isSent()));
+	}
+
+	/**
+	 * Map the EmailGetMessageEvent to `email_getmessage` hook
+	 */
+	public static function onEmailGetMessageEvent(EmailGetMessageEvent $event): void
+	{
+		$hook_data = [
+			'text' => $event->getText(),
+			'html' => $event->getHtml(),
+			'item' => $event->getItemArray(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setText(static::stringOrKeep($hook_data['text'] ?? null, $event->getText()));
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+		$event->setItemArray(is_array($hook_data['item'] ?? null) ? $hook_data['item'] : $event->getItemArray());
+	}
+
+	/**
+	 * Map the EmailGetMessageEndEvent to `email_getmessage_end` hook
+	 */
+	public static function onEmailGetMessageEndEvent(EmailGetMessageEndEvent $event): void
+	{
+		$hook_data = $event->getItemArray();
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setItemArray(is_array($hook_data) ? $hook_data : $event->getItemArray());
 	}
 
 	public static function onArrayFilterEvent(ArrayFilterEvent $event): void
@@ -1275,6 +1348,100 @@ final class HookEventBridge
 		$event->setArray(
 			static::callHook($event->getName(), $event->getArray()),
 		);
+	}
+
+	/**
+	 * Map the GenerateMapEvent to `generate_map` hook
+	 */
+	public static function onGenerateMapEvent(GenerateMapEvent $event): void
+	{
+		$hook_data = [
+			'lat'  => $event->getLatitude(),
+			'lon'  => $event->getLongitude(),
+			'mode' => $event->getMode(),
+			'html' => $event->getHtml(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+	}
+
+	/**
+	 * Map the GenerateNamedMapEvent to `generate_named_map` hook
+	 */
+	public static function onGenerateNamedMapEvent(GenerateNamedMapEvent $event): void
+	{
+		$hook_data = [
+			'location' => $event->getLocation(),
+			'mode'     => $event->getMode(),
+			'html'     => $event->getHtml(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setHtml(static::stringOrKeep($hook_data['html'] ?? null, $event->getHtml()));
+	}
+
+	/**
+	 * Map the MapGetCoordinatesEvent to `Map::getCoordinates` hook
+	 */
+	public static function onMapGetCoordinatesEvent(MapGetCoordinatesEvent $event): void
+	{
+		$hook_data = [
+			'location' => $event->getLocation(),
+			'lat'      => $event->getLatitude()  ?? false,
+			'lon'      => $event->getLongitude() ?? false,
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		// the legacy hook returned the coordinates as they were set, e.g. as float
+		$lat = $hook_data['lat'] ?? null;
+		$lon = $hook_data['lon'] ?? null;
+
+		$event->setLatitude(is_string($lat) || is_int($lat) || is_float($lat) ? $lat : null);
+		$event->setLongitude(is_string($lon) || is_int($lon) || is_float($lon) ? $lon : null);
+	}
+
+	/**
+	 * Map the OtherEncapsulateEvent to `other_encapsulate` hook
+	 */
+	public static function onOtherEncapsulateEvent(OtherEncapsulateEvent $event): void
+	{
+		$hook_data = [
+			'data'   => $event->getData(),
+			'pubkey' => $event->getPubkey(),
+			'alg'    => $event->getAlg(),
+			'result' => $event->getResult(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$result = $hook_data['result'] ?? null;
+
+		// the legacy hook accepts the encrypted array as well as a string
+		$event->setResult(is_array($result) || is_string($result) ? $result : $event->getResult());
+	}
+
+	/**
+	 * Map the OtherUnencapsulateEvent to `other_unencapsulate` hook
+	 */
+	public static function onOtherUnencapsulateEvent(OtherUnencapsulateEvent $event): void
+	{
+		$hook_data = [
+			'data'   => $event->getDataArray(),
+			'prvkey' => $event->getPrivateKey(),
+			'alg'    => $event->getAlg(),
+			'result' => $event->getResult(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$result = $hook_data['result'] ?? null;
+
+		// the legacy hook accepts the decrypted string, false or an array
+		$event->setResult(is_array($result) || is_string($result) || $result === false ? $result : $event->getResult());
 	}
 
 	public static function onNetworkToNameEvent(NetworkToNameEvent $event): void
@@ -1479,6 +1646,86 @@ final class HookEventBridge
 		$event->setHtml(
 			static::callHook($event->getName(), $event->getHtml()),
 		);
+	}
+
+	/**
+	 * Map the HeadEvent to `head` hook
+	 */
+	public static function onHeadEvent(HeadEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the FooterEvent to `footer` hook
+	 */
+	public static function onFooterEvent(FooterEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the PageHeaderEvent to `page_header` hook
+	 */
+	public static function onPageHeaderEvent(PageHeaderEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the PageContentTopEvent to `page_content_top` hook
+	 */
+	public static function onPageContentTopEvent(PageContentTopEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the PageEndEvent to `page_end` hook
+	 */
+	public static function onPageEndEvent(PageEndEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the ModHomeContentEvent to `home_content` hook
+	 */
+	public static function onModHomeContentEvent(ModHomeContentEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the ModAboutContentEvent to `about_hook` hook
+	 */
+	public static function onModAboutContentEvent(ModAboutContentEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the ModProfileContentEvent to `profile_advanced` hook
+	 */
+	public static function onModProfileContentEvent(ModProfileContentEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the JotToolEvent to `jot_tool` hook
+	 */
+	public static function onJotToolEvent(JotToolEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
+	}
+
+	/**
+	 * Map the ContactBlockEndEvent to `contact_block_end` hook
+	 */
+	public static function onContactBlockEndEvent(ContactBlockEndEvent $event): void
+	{
+		$event->setHtml(static::stringOrKeep(static::callHook($event->getName(), $event->getHtml()), $event->getHtml()));
 	}
 
 	public static function onModuleInitEvent(ModuleInitEvent $event): void

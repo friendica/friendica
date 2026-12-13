@@ -18,28 +18,6 @@ use Friendica\Core\Event\AbstractEvent;
  */
 final class ArrayFilterEvent extends AbstractEvent
 {
-	public const EVENT_CREATED = 'friendica.data.event_created';
-
-	public const EVENT_UPDATED = 'friendica.data.event_updated';
-
-	public const EMAILER_SEND = 'friendica.data.emailer_send';
-
-	public const EMAILER_SEND_PREPARE = 'friendica.data.emailer_send_prepare';
-
-	public const EMAIL_GET_MESSAGE = 'friendica.data.email_get_message';
-
-	public const EMAIL_GET_MESSAGE_END = 'friendica.data.email_get_message_end';
-
-	public const GENERATE_MAP = 'friendica.data.generate_map';
-
-	public const GENERATE_NAMED_MAP = 'friendica.data.generate_named_map';
-
-	public const MAP_GET_COORDINATES = 'friendica.data.map_get_coordinates';
-
-	public const OTHER_ENCAPSULATE = 'friendica.data.other_encapsulate';
-
-	public const OTHER_UNENCAPSULATE = 'friendica.data.other_unencapsulate';
-
 	public function __construct(string $name, private array $array)
 	{
 		parent::__construct($name);
