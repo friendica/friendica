@@ -809,6 +809,11 @@ return [
 
 	'/user/import' => [Module\User\Import::class,           [R::GET, R::POST]],
 
+	'/videos'                       => [Module\Videos::class,           [R::GET, R::POST]],
+	'/videos/channel/{id}'          => [Module\Videos\Channel::class,  [R::GET, R::POST]],
+	'/videos/discover[/{gsid:\d+}]' => [Module\Videos\Discover::class, [R::GET]],
+	'/videos/{host}'                => [Module\Videos::class,           [R::GET, R::POST]],
+
 	'/view/theme/{theme}/style.pcss' => [Module\Theme::class,                 [R::GET]],
 	'/viewsrc/{item:\d+}'            => [Module\Debug\ItemBody::class,        [R::GET]],
 	'/webfinger'                     => [Module\Debug\WebFinger::class,       [R::GET]],

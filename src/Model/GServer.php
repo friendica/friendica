@@ -39,6 +39,9 @@ use Psr\Http\Message\UriInterface;
  */
 class GServer
 {
+	// Platforms whose channels are shown as video channels
+	public const VIDEO_PLATFORMS = ['peertube'];
+
 	// Directory types
 	public const DT_NONE     = 0;
 	public const DT_POCO     = 1;

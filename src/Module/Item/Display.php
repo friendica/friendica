@@ -16,6 +16,7 @@ use Friendica\Content\GroupManager;
 use Friendica\Content\Item as ContentItem;
 use Friendica\Content\SpaBackButton;
 use Friendica\Content\Text\BBCode;
+use Friendica\Content\VideoManager;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
@@ -67,8 +68,10 @@ class Display extends BaseModule
 	protected $spaBackButton;
 	/** @var GroupManager */
 	protected $groupManager;
+	/** @var VideoManager */
+	protected $videoManager;
 
-	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IManageConfigValues $config, IManagePersonalConfigValues $pConfig, IHandleUserSessions $session, AppHelper $appHelper, App\Page $page, ContentItem $contentItem, StatusEditor $statusEditor, ConversationRenderer $htmlRenderer, Notification $notification, Notify $notify, SpaBackButton $spaBackButton, GroupManager $groupManager, array $server, array $parameters = [])
+	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IManageConfigValues $config, IManagePersonalConfigValues $pConfig, IHandleUserSessions $session, AppHelper $appHelper, App\Page $page, ContentItem $contentItem, StatusEditor $statusEditor, ConversationRenderer $htmlRenderer, Notification $notification, Notify $notify, SpaBackButton $spaBackButton, GroupManager $groupManager, VideoManager $videoManager, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
@@ -84,6 +87,7 @@ class Display extends BaseModule
 		$this->notify        = $notify;
 		$this->spaBackButton = $spaBackButton;
 		$this->groupManager  = $groupManager;
+		$this->videoManager  = $videoManager;
 	}
 
 	protected function content(array $request = []): string
@@ -172,7 +176,7 @@ class Display extends BaseModule
 		// Posts that are opened from a list of groups are shown in the layout of the groups, without the profile of the author
 		$fromGroup = $this->session->getLocalUserId() ? trim((string) ($request['from'] ?? '')) : '';
 		// Only follow links that lead back into the groups feature, the parameter must not become an open redirect
-		if ($fromGroup !== '' && !preg_match('~^(group/[^/?#]+|groups(/[^/?#]+)?)$~', $fromGroup)) {
+		if ($fromGroup !== '' && !preg_match('~^(group/[^/?#]+|groups(/[^/?#]+)?|videos(/channel/[^/?#]+|/[^/?#]+)?)$~', $fromGroup)) {
 			$fromGroup = '';
 		}
 		if ($fromGroup !== '') {
@@ -194,6 +198,7 @@ class Display extends BaseModule
 
 		if ($this->session->getLocalUserId() && $item['owner-contact-type'] == Contact::TYPE_COMMUNITY) {
 			$this->groupManager->invalidateUnreadCache($this->session->getLocalUserId());
+			$this->videoManager->invalidateNewCache($this->session->getLocalUserId());
 		}
 
 		$author              = Contact::getByURLForUser($item['author-link'], $this->session->getLocalUserId());

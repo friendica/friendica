@@ -8,7 +8,10 @@
 namespace Friendica\Content;
 
 use Friendica\App\BaseURL;
+use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Contact\Repository\ContactByType;
+use Friendica\Content\Contact\Repository\OwnerThreads;
+use Friendica\Content\Contact\Service\OwnerThreadSeen;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
 use Friendica\Content\Text\RenderedContent;
@@ -35,15 +38,12 @@ class GroupManager
 {
 	private const CONTACT_TYPES = [Contact::TYPE_COMMUNITY];
 
-	// Like in Post::selectForUser(): hidden, deleted and blocked or ignored threads are skipped
-	private const THREAD_VISIBLE = "`post-user`.`visible` AND NOT `post-user`.`deleted`
-		AND NOT `post-user`.`author-id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored`))";
-
-	/** @var int[][] Blocked or ignored authors per user, so that they are only fetched once per request */
-	private array $ignoredAuthors = [];
 
 	public function __construct(
 		private readonly ContactByType $contacts,
+		private readonly OwnerThreads $threads,
+		private readonly OwnerThreadSeen $seen,
+		private readonly OwnerLink $ownerLink,
 		private readonly AddonHelper $addonHelper,
 		private readonly BaseURL $baseUrl,
 		private readonly L10n $l10n,
@@ -209,47 +209,11 @@ class GroupManager
 		}
 
 		$pcids = array_column($this->getList($uid, false, true, true), 'pid');
-		$count = empty($pcids) ? 0 : array_sum($this->countUnreadThreadsPerGroup($uid, $pcids));
+		$count = empty($pcids) ? 0 : array_sum($this->threads->countUnreadThreads($uid, $pcids));
 
 		$this->cache->set($key, $count, Duration::MINUTE);
 
 		return $count;
-	}
-
-	/**
-	 * Counts the threads with unread posts per group
-	 *
-	 * @param int   $uid   User id
-	 * @param int[] $pcids Public contact ids of the groups
-	 *
-	 * @return int[] Number of threads with unread posts, keyed by the public contact id. Groups without unread threads are missing.
-	 * @throws \Exception
-	 */
-	private function countUnreadThreadsPerGroup(int $uid, array $pcids): array
-	{
-		$counts  = [];
-		$authors = $this->getIgnoredAuthors($uid);
-
-		// The join order is forced: The optimizer otherwise starts with all threads of the groups instead of the few unseen posts
-		$unread = $this->database->p(
-			"SELECT `post-thread-user`.`owner-id`, COUNT(DISTINCT `post-user`.`parent-uri-id`) AS `unread` FROM `post-user`
-				STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uri-id` = `post-user`.`parent-uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`
-				WHERE `post-user`.`uid` = ? AND `post-user`.`unseen` AND NOT `post-user`.`hidden` AND NOT `post-user`.`deleted`
-				AND `post-user`.`gravity` IN (?, ?) AND `post-thread-user`.`owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
-				AND NOT `post-thread-user`.`deleted`" . $this->excludeAuthors($authors) . "
-				GROUP BY `post-thread-user`.`owner-id`",
-			$uid,
-			Item::GRAVITY_PARENT,
-			Item::GRAVITY_COMMENT,
-			...$pcids,
-			...$authors,
-		);
-		while ($row = $this->database->fetch($unread)) {
-			$counts[$row['owner-id']] = (int) $row['unread'];
-		}
-		$this->database->close($unread);
-
-		return $counts;
 	}
 
 	/**
@@ -261,7 +225,7 @@ class GroupManager
 	 */
 	public function markSeen(int $uid, int $pcid): void
 	{
-		Item::update(['unseen' => false], ["`uid` = ? AND `unseen` AND `parent-uri-id` IN (SELECT `uri-id` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ?)", $uid, $uid, $pcid]);
+		$this->seen->markSeen($uid, [$pcid]);
 		$this->invalidateUnreadCache($uid);
 	}
 
@@ -274,12 +238,7 @@ class GroupManager
 	 */
 	public function markAllSeen(int $uid, string $host = ''): void
 	{
-		$pcids = array_column($this->getListByHost($uid, $host), 'pid');
-		if (empty($pcids)) {
-			return;
-		}
-
-		Item::update(['unseen' => false], array_merge(["`uid` = ? AND `unseen` AND `parent-uri-id` IN (SELECT `uri-id` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . '))', $uid, $uid], $pcids));
+		$this->seen->markSeen($uid, array_column($this->getListByHost($uid, $host), 'pid'));
 		$this->invalidateUnreadCache($uid);
 	}
 
@@ -324,50 +283,7 @@ class GroupManager
 	 */
 	public function getThreadStats(int $uid, array $parentUriIds, array $gravity): array
 	{
-		if (empty($parentUriIds)) {
-			return [];
-		}
-
-		$stats = [];
-
-		$gravityPlaceholders = implode(', ', array_fill(0, count($gravity), '?'));
-		$parentPlaceholders  = implode(', ', array_fill(0, count($parentUriIds), '?'));
-
-		$posts = $this->database->p(
-			"SELECT `parent-uri-id`, COUNT(*) AS `posts`, MAX(`received`) AS `received` FROM `post-user`
-				WHERE (`uid` = 0 OR (`uid` = ? AND NOT `global`)) AND `visible` AND NOT `deleted` AND `gravity` IN (" . $gravityPlaceholders . ")
-				AND `parent-uri-id` IN (" . $parentPlaceholders . ")
-				GROUP BY `parent-uri-id`",
-			$uid,
-			...$gravity,
-			...$parentUriIds,
-		);
-		while ($row = $this->database->fetch($posts)) {
-			$stats[$row['parent-uri-id']] = [
-				'posts'    => (int) $row['posts'],
-				'unread'   => 0,
-				'received' => $row['received'],
-			];
-		}
-		$this->database->close($posts);
-
-		$unread = $this->database->p(
-			"SELECT `parent-uri-id`, COUNT(CASE WHEN `unseen` THEN 1 END) AS `unread` FROM `post-user`
-				WHERE `uid` = ? AND `visible` AND NOT `deleted` AND `gravity` IN (" . $gravityPlaceholders . ")
-				AND `parent-uri-id` IN (" . $parentPlaceholders . ")
-				GROUP BY `parent-uri-id`",
-			$uid,
-			...$gravity,
-			...$parentUriIds,
-		);
-		while ($row = $this->database->fetch($unread)) {
-			if (isset($stats[$row['parent-uri-id']])) {
-				$stats[$row['parent-uri-id']]['unread'] = (int) $row['unread'];
-			}
-		}
-		$this->database->close($unread);
-
-		return $stats;
+		return $this->threads->getThreadStats($uid, $parentUriIds, $gravity);
 	}
 
 	/**
@@ -483,12 +399,7 @@ class GroupManager
 	 */
 	public function getGroupId(array $contact): string
 	{
-		$id = (string) $contact['addr'] ?: (string) $contact['id'];
-		if ($this->baseUrl->isLocalUrl($contact['url'])) {
-			$id = strstr($id, '@', true) ?: $id;
-		}
-
-		return $id;
+		return $this->ownerLink->getId($contact);
 	}
 
 	/**
@@ -501,7 +412,7 @@ class GroupManager
 	 */
 	public function getPostLink(string $guid, string $backLink): string
 	{
-		return 'display/' . $guid . '?from=' . rawurlencode($backLink);
+		return $this->ownerLink->getPostLink($guid, $backLink);
 	}
 
 	/**
@@ -515,11 +426,7 @@ class GroupManager
 	 */
 	public function getUnseen(int $uid, array $uriIds): array
 	{
-		if (empty($uriIds) || !$uid) {
-			return [];
-		}
-
-		return array_column($this->database->selectToArray('post-user', ['uri-id'], ['uid' => $uid, 'uri-id' => $uriIds, 'unseen' => true]), 'uri-id');
+		return $this->threads->getUnseen($uid, $uriIds);
 	}
 
 	/**
@@ -535,55 +442,7 @@ class GroupManager
 	 */
 	public function getThreadIds(int $uid, int $pcid, int $start, int $limit): array
 	{
-		$wanted  = $start + $limit;
-		$size    = $wanted + 5;
-		$offset  = 0;
-		$visible = [];
-
-		$authors = array_flip($this->getIgnoredAuthors($uid));
-
-		do {
-			$candidates = $this->database->toArray($this->database->p(
-				"(SELECT `uri-id`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` = ? AND NOT `deleted`
-					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
-				UNION ALL
-				(SELECT `uri-id`, `post-user-id`, `author-id`, `commented` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` = ? AND NOT `deleted`
-					ORDER BY `commented` DESC, `uri-id` DESC LIMIT ?)
-				ORDER BY `commented` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
-				$pcid,
-				$offset + $size,
-				$uid,
-				$pcid,
-				$offset + $size,
-				$size,
-				$offset,
-			));
-
-			$complete   = count($candidates) < $size;
-			$candidates = array_filter($candidates, fn (array $candidate): bool => !isset($authors[$candidate['author-id']]));
-
-			$postUserIds = array_filter(array_column($candidates, 'post-user-id'));
-			if (!empty($postUserIds)) {
-				$ids = array_column($this->database->toArray($this->database->p(
-					"SELECT `post-user`.`id` FROM `post-user`
-						WHERE `post-user`.`id` IN (" . implode(', ', array_fill(0, count($postUserIds), '?')) . ")
-						AND (`post-user`.`uid` = 0 OR NOT `post-user`.`global`) AND " . self::THREAD_VISIBLE,
-					...array_merge(array_values($postUserIds), [$uid]),
-				)), 'id', 'id');
-
-				foreach ($candidates as $candidate) {
-					if (isset($ids[$candidate['post-user-id']])) {
-						$visible[] = $candidate['uri-id'];
-					}
-				}
-			}
-
-			$offset += $size;
-
-			$size *= 2;
-		} while (!$complete && count($visible) < $wanted);
-
-		return array_slice($visible, $start, $limit);
+		return $this->threads->getThreadIdsByComment($uid, $pcid, $start, $limit);
 	}
 
 	/**
@@ -603,7 +462,7 @@ class GroupManager
 
 		$stats = [];
 
-		foreach ($this->countThreads($uid, $pcids) as $pcid => $count) {
+		foreach ($this->threads->countThreads($uid, $pcids) as $pcid => $count) {
 			$stats[$pcid] = [
 				'threads'   => $count['threads'],
 				'unread'    => 0,
@@ -611,90 +470,13 @@ class GroupManager
 			];
 		}
 
-		foreach ($this->countUnreadThreadsPerGroup($uid, $pcids) as $pcid => $unread) {
+		foreach ($this->threads->countUnreadThreads($uid, $pcids) as $pcid => $unread) {
 			if (isset($stats[$pcid])) {
 				$stats[$pcid]['unread'] = $unread;
 			}
 		}
 
 		return $stats;
-	}
-
-	/**
-	 * Counts the threads and fetches the latest activity of the given groups
-	 *
-	 * The numbers are taken from the index of the thread table alone. Deleted threads and threads from blocked or ignored authors are left out,
-	 * other visibility criteria are only checked when the threads are really displayed.
-	 *
-	 * @param int   $uid   User id
-	 * @param int[] $pcids Public contact ids of the groups
-	 *
-	 * @return array Number of threads and latest activity keyed by the public contact id
-	 * @throws \Exception
-	 */
-	private function countThreads(int $uid, array $pcids): array
-	{
-		$counts = [];
-
-		$authors = $this->getIgnoredAuthors($uid);
-
-		// Public threads are in the global copy, private ones in the copy of the user. Threads that are in both copies are counted once.
-		$threads = $this->database->p(
-			"SELECT `owner-id`, COUNT(DISTINCT `uri-id`) AS `threads`, MAX(`commented`) AS `commented`
-				FROM `post-thread-user` WHERE `uid` IN (0, ?)
-				AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")
-				AND NOT `deleted`" . $this->excludeAuthors($authors) . "
-				GROUP BY `owner-id`",
-			$uid,
-			...$pcids,
-			...$authors,
-		);
-		while ($row = $this->database->fetch($threads)) {
-			$counts[$row['owner-id']] = [
-				'threads'   => (int) $row['threads'],
-				'commented' => (string) $row['commented'],
-			];
-		}
-		$this->database->close($threads);
-
-		return $counts;
-	}
-
-	/**
-	 * Fetches the contacts that the user has blocked or ignored
-	 *
-	 * The list is fetched separately and then used as a fixed list, so that the counting queries can be done on the index alone.
-	 *
-	 * @param int $uid User id
-	 *
-	 * @return int[] Public contact ids
-	 * @throws \Exception
-	 */
-	private function getIgnoredAuthors(int $uid): array
-	{
-		if ($uid === 0) {
-			return [];
-		}
-
-		$this->ignoredAuthors[$uid] ??= array_map(intval(...), array_column($this->database->selectToArray('user-contact', ['cid'], ["`uid` = ? AND (`blocked` OR `ignored`)", $uid]), 'cid'));
-
-		return $this->ignoredAuthors[$uid];
-	}
-
-	/**
-	 * Creates the condition that excludes threads from the given authors
-	 *
-	 * @param int[] $authors Public contact ids of the authors
-	 *
-	 * @return string SQL condition with placeholders for the authors, empty when there are no authors
-	 */
-	private function excludeAuthors(array $authors): string
-	{
-		if (empty($authors)) {
-			return '';
-		}
-
-		return " AND NOT `post-thread-user`.`author-id` IN (" . implode(', ', array_fill(0, count($authors), '?')) . ")";
 	}
 
 	/**
@@ -730,16 +512,11 @@ class GroupManager
 	 */
 	public function getServers(array $gsids): array
 	{
-		$gsids = array_filter(array_unique($gsids));
-		if (empty($gsids)) {
-			return [];
-		}
-
-		return array_column($this->database->selectToArray('gserver', ['id', 'url', 'site_name', 'info', 'platform'], ['id' => array_values($gsids)]), null, 'id');
+		return $this->threads->getServers($gsids);
 	}
 
 	/**
-	 * Queues the discovery of the groups on a server, at most once a day
+	 * Queues the discovery of the groups or video channels on a server, at most once a day
 	 *
 	 * @param array $server Server from getServers()
 	 *
@@ -748,7 +525,7 @@ class GroupManager
 	public function discoverServerGroups(array $server): void
 	{
 		$key = 'group-discovery:' . $server['id'];
-		if (!in_array($server['platform'], UpdateServerDirectory::GROUP_PLATFORMS) || $this->cache->get($key)) {
+		if (!in_array($server['platform'], array_merge(UpdateServerDirectory::GROUP_PLATFORMS, UpdateServerDirectory::PEERTUBE_PLATFORMS)) || $this->cache->get($key)) {
 			return;
 		}
 

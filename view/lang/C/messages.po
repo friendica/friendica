@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 22:02+0100\n"
+"POT-Creation-Date: 2026-12-12 12:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,8 +67,8 @@ msgstr ""
 #: src/Module/Photo/AlbumDownload.php:55 src/Module/Post/Edit.php:85
 #: src/Module/Profile/Common.php:52 src/Module/Profile/Contacts.php:52
 #: src/Module/Profile/Photos.php:73 src/Module/Profile/Schedule.php:27
-#: src/Module/Profile/Schedule.php:44 src/Module/Register.php:78
-#: src/Module/Register.php:281 src/Module/Register.php:318
+#: src/Module/Profile/Schedule.php:44 src/Module/Register.php:79
+#: src/Module/Register.php:277 src/Module/Register.php:314
 #: src/Module/Search/Directory.php:23 src/Module/Search/SavedList.php:57
 #: src/Module/Settings/Account.php:36 src/Module/Settings/Account.php:345
 #: src/Module/Settings/Channels.php:54 src/Module/Settings/Channels.php:135
@@ -83,16 +83,19 @@ msgstr ""
 #: src/Module/Settings/UserExport.php:206
 #: src/Module/Settings/UserExport.php:226
 #: src/Module/Settings/UserExport.php:291 src/Module/User/Delegation.php:134
-#: src/Module/User/Import.php:63 src/Module/User/Import.php:70
+#: src/Module/User/Import.php:64 src/Module/User/Import.php:71
+#: src/Module/Videos.php:58 src/Module/Videos.php:75
+#: src/Module/Videos/Channel.php:59 src/Module/Videos/Channel.php:84
+#: src/Module/Videos/Discover.php:61
 msgid "Permission denied."
 msgstr ""
 
-#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:289
+#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:292
 #: src/Module/Deck.php:78 view/theme/frio/theme.php:231
 msgid "Messages"
 msgstr ""
 
-#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:292
+#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:295
 msgid "New Message"
 msgstr ""
 
@@ -243,7 +246,7 @@ msgstr[1] ""
 #: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:230
 #: src/Module/Profile/Photos.php:64 src/Module/Profile/Posts.php:40
 #: src/Module/Profile/Posts.php:57 src/Module/Profile/RemoteFollow.php:47
-#: src/Module/Register.php:339
+#: src/Module/Register.php:335
 msgid "User not found."
 msgstr ""
 
@@ -566,7 +569,7 @@ msgstr ""
 msgid "You can't upload any more files."
 msgstr ""
 
-#: src/App/Page.php:279 src/Content/Nav.php:238 src/Content/Text/HTML.php:885
+#: src/App/Page.php:279 src/Content/Nav.php:240 src/Content/Text/HTML.php:885
 #: src/Module/Deck.php:89 src/Module/Moderation/Blocklist/Contact.php:112
 #: src/Module/Moderation/Blocklist/Server/Index.php:103
 #: src/Module/Search/Index.php:109
@@ -688,7 +691,7 @@ msgstr ""
 msgid "Following"
 msgstr ""
 
-#: src/BaseModule.php:515 src/Content/Widget.php:274 src/Model/User.php:1511
+#: src/BaseModule.php:515 src/Content/Widget.php:274 src/Model/User.php:1506
 #: src/Module/Contact.php:415
 msgid "Friends"
 msgstr ""
@@ -847,7 +850,7 @@ msgstr ""
 msgid "Enter user nickname: "
 msgstr ""
 
-#: src/Console/User.php:144 src/Model/User.php:921
+#: src/Console/User.php:144 src/Model/User.php:916
 #: src/Module/Api/Twitter/ContactEndpoint.php:72
 #: src/Module/Moderation/Users/Active.php:137
 #: src/Module/Moderation/Users/Blocked.php:136
@@ -1214,8 +1217,10 @@ msgstr ""
 msgid "Posts with audio"
 msgstr ""
 
-#: src/Content/Conversation/Factory/Channel.php:38
-#: src/Module/Settings/Channels.php:194 src/Module/Settings/Channels.php:227
+#: src/Content/Conversation/Factory/Channel.php:38 src/Content/Nav.php:283
+#: src/Content/VideoManager.php:605 src/Module/Settings/Channels.php:194
+#: src/Module/Settings/Channels.php:227 src/Module/Videos.php:152
+#: src/Module/Videos.php:177
 msgid "Videos"
 msgstr ""
 
@@ -1744,7 +1749,7 @@ msgid "Post comment"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1082
-#: src/Content/Conversation/StatusEditor.php:155 src/Content/Nav.php:96
+#: src/Content/Conversation/StatusEditor.php:155 src/Content/Nav.php:97
 #: src/Module/Post/Edit.php:147
 msgid "Loading..."
 msgstr ""
@@ -2028,9 +2033,9 @@ msgid "Display posts that have been created by accounts of the selected circle."
 msgstr ""
 
 #: src/Content/Feature.php:129 src/Content/GroupManager.php:117
-#: src/Content/Nav.php:247 src/Content/Nav.php:280
+#: src/Content/Nav.php:249 src/Content/Nav.php:282
 #: src/Content/Text/HTML.php:900 src/Content/Widget.php:574
-#: src/Model/User.php:1525 src/Module/Groups.php:127
+#: src/Model/User.php:1520 src/Module/Groups.php:127
 msgid "Groups"
 msgstr ""
 
@@ -2075,6 +2080,7 @@ msgstr ""
 #: src/Content/Widget/SidebarMenu.php:85 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:519
+#: src/Module/Videos.php:168
 msgid "Channels"
 msgstr ""
 
@@ -2082,7 +2088,7 @@ msgstr ""
 msgid "Display posts in the system channels and user defined channels."
 msgstr ""
 
-#: src/Content/Feature.php:135 src/Content/Nav.php:242
+#: src/Content/Feature.php:135 src/Content/Nav.php:244
 #: src/Content/Text/HTML.php:895 src/Content/Widget/SavedSearches.php:46
 #: src/Content/Widget/SidebarMenu.php:86 src/Content/Widget/TagCloud.php:54
 #: src/Module/Search/SavedList.php:84
@@ -2228,7 +2234,7 @@ msgstr ""
 msgid "Posts"
 msgstr ""
 
-#: src/Content/Item.php:431 src/Content/Nav.php:304 src/Model/Contact.php:1333
+#: src/Content/Item.php:431 src/Content/Nav.php:307 src/Model/Contact.php:1333
 #: src/Model/Contact.php:1344 src/Module/Admin/Addons/Details.php:140
 #: src/Module/Admin/Themes/Details.php:85 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
@@ -2259,7 +2265,7 @@ msgstr ""
 msgid "Unable to fetch user."
 msgstr ""
 
-#: src/Content/Item.php:1455 src/Core/L10n.php:620
+#: src/Content/Item.php:1455 src/Core/L10n.php:624
 msgid "Undetermined"
 msgstr ""
 
@@ -2280,99 +2286,99 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/Content/Nav.php:95
+#: src/Content/Nav.php:96
 msgid "Nothing new here"
 msgstr ""
 
-#: src/Content/Nav.php:99
+#: src/Content/Nav.php:100
 msgid "My Profile"
 msgstr ""
 
-#: src/Content/Nav.php:103 src/Content/Nav.php:276
+#: src/Content/Nav.php:104 src/Content/Nav.php:278
 #: src/Content/Widget/SidebarMenu.php:111 src/Module/Help.php:70
 #: view/theme/frio/theme.php:229
 msgid "Home"
 msgstr ""
 
-#: src/Content/Nav.php:104
+#: src/Content/Nav.php:105
 msgid "Skip to main content"
 msgstr ""
 
-#: src/Content/Nav.php:105
+#: src/Content/Nav.php:106
 msgid "Clear notifications"
 msgstr ""
 
-#: src/Content/Nav.php:106
+#: src/Content/Nav.php:107
 msgid "Search: @name, !group, #tags, content"
 msgstr ""
 
-#: src/Content/Nav.php:203 src/Module/Security/Login.php:161
+#: src/Content/Nav.php:205 src/Module/Security/Login.php:161
 #: src/Module/Security/TwoFactor/SignOut.php:114
 msgid "Sign out"
 msgstr ""
 
-#: src/Content/Nav.php:203
+#: src/Content/Nav.php:205
 msgid "End this session"
 msgstr ""
 
-#: src/Content/Nav.php:205 src/Module/Bookmarklet.php:34
+#: src/Content/Nav.php:207 src/Module/Bookmarklet.php:34
 #: src/Module/LostPass.php:92 src/Module/Security/Login.php:162
 #: src/Module/Security/LoginCode.php:114
 #: src/Module/Security/ResetPassword.php:86
 msgid "Sign in"
 msgstr ""
 
-#: src/Content/Nav.php:210 src/Module/BaseProfile.php:70
+#: src/Content/Nav.php:212 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
 #: view/theme/frio/theme.php:223
 msgid "Photos"
 msgstr ""
 
-#: src/Content/Nav.php:210 view/theme/frio/theme.php:223
+#: src/Content/Nav.php:212 view/theme/frio/theme.php:223
 msgid "My photos"
 msgstr ""
 
-#: src/Content/Nav.php:211 src/Module/BaseSettings.php:155
+#: src/Content/Nav.php:213 src/Module/BaseSettings.php:155
 #: src/Module/Media/Attachment/Browser.php:31
 #: src/Module/Media/BaseBrowser.php:93 src/Module/Settings/Attachments.php:129
 msgid "Files"
 msgstr ""
 
-#: src/Content/Nav.php:211
+#: src/Content/Nav.php:213
 msgid "My uploaded files"
 msgstr ""
 
-#: src/Content/Nav.php:212 src/Module/BaseProfile.php:101
+#: src/Content/Nav.php:214 src/Module/BaseProfile.php:101
 #: src/Module/Profile/Notes.php:88
 msgid "Personal notes"
 msgstr ""
 
-#: src/Content/Nav.php:212 src/Module/BaseProfile.php:104
+#: src/Content/Nav.php:214 src/Module/BaseProfile.php:104
 msgid "Only you can see these"
 msgstr ""
 
-#: src/Content/Nav.php:219 src/Module/BaseProfile.php:41
+#: src/Content/Nav.php:221 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:495
 #: src/Module/Contact/Profile.php:448 src/Module/Profile/Profile.php:255
 #: src/Module/Welcome.php:44 view/theme/frio/theme.php:217
 msgid "Profile"
 msgstr ""
 
-#: src/Content/Nav.php:219 view/theme/frio/theme.php:217
+#: src/Content/Nav.php:221 view/theme/frio/theme.php:217
 msgid "My profile"
 msgstr ""
 
-#: src/Content/Nav.php:224 src/Module/Group.php:200
+#: src/Content/Nav.php:226 src/Module/Group.php:200
 #: src/Module/Security/Login.php:126
 msgid "Register"
 msgstr ""
 
-#: src/Content/Nav.php:224 src/Module/Register.php:220
+#: src/Content/Nav.php:226 src/Module/Register.php:216
 #: src/Module/Security/Login.php:125
 msgid "Create an account"
 msgstr ""
 
-#: src/Content/Nav.php:230 src/Module/Help.php:42
+#: src/Content/Nav.php:232 src/Module/Help.php:42
 #: src/Module/Settings/TwoFactor/AppSpecific.php:130
 #: src/Module/Settings/TwoFactor/Index.php:127
 #: src/Module/Settings/TwoFactor/Recovery.php:96
@@ -2380,46 +2386,46 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: src/Content/Nav.php:230
+#: src/Content/Nav.php:232
 msgid "Help and documentation"
 msgstr ""
 
-#: src/Content/Nav.php:234
+#: src/Content/Nav.php:236
 msgid "Apps"
 msgstr ""
 
-#: src/Content/Nav.php:234
+#: src/Content/Nav.php:236
 msgid "Addon applications, utilities, games"
 msgstr ""
 
-#: src/Content/Nav.php:238
+#: src/Content/Nav.php:240
 msgid "Search site content"
 msgstr ""
 
-#: src/Content/Nav.php:241 src/Content/Text/HTML.php:894
+#: src/Content/Nav.php:243 src/Content/Text/HTML.php:894
 msgid "Full Text"
 msgstr ""
 
-#: src/Content/Nav.php:243 src/Content/Nav.php:307
+#: src/Content/Nav.php:245 src/Content/Nav.php:310
 #: src/Content/Text/HTML.php:896 src/Module/BaseProfile.php:60
 #: src/Module/Contact.php:199 src/Module/Contact.php:417
 #: src/Module/Contact.php:511 view/theme/frio/theme.php:233
 msgid "Contacts"
 msgstr ""
 
-#: src/Content/Nav.php:258
+#: src/Content/Nav.php:260
 msgid "Community"
 msgstr ""
 
-#: src/Content/Nav.php:262
+#: src/Content/Nav.php:264
 msgid "Deck"
 msgstr ""
 
-#: src/Content/Nav.php:262
+#: src/Content/Nav.php:264
 msgid "Show several timelines side by side"
 msgstr ""
 
-#: src/Content/Nav.php:263 src/Content/Post/Entity/FileKind.php:142
+#: src/Content/Nav.php:265 src/Content/Post/Entity/FileKind.php:142
 #: src/Module/BaseProfile.php:81 src/Module/BaseProfile.php:84
 #: src/Module/BaseProfile.php:90 src/Module/BaseProfile.php:93
 #: src/Module/Calendar/Show.php:113 src/Module/Settings/Display.php:520
@@ -2427,120 +2433,124 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
-#: src/Content/Nav.php:266
+#: src/Content/Nav.php:268
 msgid "Directory"
 msgstr ""
 
-#: src/Content/Nav.php:266
+#: src/Content/Nav.php:268
 msgid "People directory"
 msgstr ""
 
-#: src/Content/Nav.php:268 src/Module/BaseAdmin.php:70
+#: src/Content/Nav.php:270 src/Module/BaseAdmin.php:70
 #: src/Module/BaseModeration.php:97
 msgid "Information"
 msgstr ""
 
-#: src/Content/Nav.php:268
+#: src/Content/Nav.php:270
 msgid "Information about this friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:271 src/Module/Admin/Tos.php:64
-#: src/Module/BaseAdmin.php:81 src/Module/Register.php:244
+#: src/Content/Nav.php:273 src/Module/Admin/Tos.php:64
+#: src/Module/BaseAdmin.php:81 src/Module/Register.php:240
 #: src/Module/Tos.php:78
 msgid "Terms of Service"
 msgstr ""
 
-#: src/Content/Nav.php:271
+#: src/Content/Nav.php:273
 msgid "Terms of Service of this Friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:280
+#: src/Content/Nav.php:282
 msgid "Overview of your groups"
 msgstr ""
 
-#: src/Content/Nav.php:281
+#: src/Content/Nav.php:283
+msgid "Videos of your subscribed channels"
+msgstr ""
+
+#: src/Content/Nav.php:284
 msgid "Introductions"
 msgstr ""
 
-#: src/Content/Nav.php:281
+#: src/Content/Nav.php:284
 msgid "Friend Requests"
 msgstr ""
 
-#: src/Content/Nav.php:282 src/Module/BaseNotifications.php:133
+#: src/Content/Nav.php:285 src/Module/BaseNotifications.php:133
 #: src/Module/Deck.php:75 src/Module/Notifications/Introductions.php:63
 #: src/Module/Notifications/Stream.php:113 src/Module/Settings/Account.php:567
 msgid "Notifications"
 msgstr ""
 
-#: src/Content/Nav.php:283
+#: src/Content/Nav.php:286
 msgid "View all"
 msgstr ""
 
-#: src/Content/Nav.php:284 src/Module/Settings/Connectors.php:250
+#: src/Content/Nav.php:287 src/Module/Settings/Connectors.php:250
 msgid "Mark as read"
 msgstr ""
 
-#: src/Content/Nav.php:284
+#: src/Content/Nav.php:287
 msgid "Mark all system notifications as seen"
 msgstr ""
 
-#: src/Content/Nav.php:285
+#: src/Content/Nav.php:288
 msgid "Pause live updates"
 msgstr ""
 
-#: src/Content/Nav.php:285
+#: src/Content/Nav.php:288
 msgid "Pause live updates until you turn this back on"
 msgstr ""
 
-#: src/Content/Nav.php:286
+#: src/Content/Nav.php:289
 msgid "Live updates paused"
 msgstr ""
 
-#: src/Content/Nav.php:286
+#: src/Content/Nav.php:289
 msgid "Click to resume live updates"
 msgstr ""
 
-#: src/Content/Nav.php:289
+#: src/Content/Nav.php:292
 msgid "Private mail"
 msgstr ""
 
-#: src/Content/Nav.php:290
+#: src/Content/Nav.php:293
 msgid "Inbox"
 msgstr ""
 
-#: src/Content/Nav.php:291
+#: src/Content/Nav.php:294
 msgid "Outbox"
 msgstr ""
 
-#: src/Content/Nav.php:294
+#: src/Content/Nav.php:297
 msgid "Manage other accounts, including groups and pages"
 msgstr ""
 
-#: src/Content/Nav.php:296
+#: src/Content/Nav.php:299
 msgid "Switch Accounts"
 msgstr ""
 
-#: src/Content/Nav.php:299
+#: src/Content/Nav.php:302
 msgid "Add Account"
 msgstr ""
 
-#: src/Content/Nav.php:304
+#: src/Content/Nav.php:307
 msgid "Account settings"
 msgstr ""
 
-#: src/Content/Nav.php:307 view/theme/frio/theme.php:233
+#: src/Content/Nav.php:310 view/theme/frio/theme.php:233
 msgid "Manage/edit friends and contacts"
 msgstr ""
 
-#: src/Content/Nav.php:312 src/Module/BaseAdmin.php:115
+#: src/Content/Nav.php:315 src/Module/BaseAdmin.php:115
 msgid "Admin"
 msgstr ""
 
-#: src/Content/Nav.php:312
+#: src/Content/Nav.php:315
 msgid "Site setup and configuration"
 msgstr ""
 
-#: src/Content/Nav.php:316 src/Module/BaseModeration.php:117
+#: src/Content/Nav.php:319 src/Module/BaseModeration.php:117
 #: src/Module/Moderation/Blocklist/Contact.php:99
 #: src/Module/Moderation/Blocklist/Contact/Import.php:101
 #: src/Module/Moderation/Blocklist/Server/Add.php:105
@@ -2558,15 +2568,15 @@ msgstr ""
 msgid "Moderation"
 msgstr ""
 
-#: src/Content/Nav.php:316
+#: src/Content/Nav.php:319
 msgid "Content and user moderation"
 msgstr ""
 
-#: src/Content/Nav.php:319
+#: src/Content/Nav.php:322
 msgid "Navigation"
 msgstr ""
 
-#: src/Content/Nav.php:319
+#: src/Content/Nav.php:322
 msgid "Site map"
 msgstr ""
 
@@ -2730,8 +2740,9 @@ msgid "Always"
 msgstr ""
 
 #: src/Content/SpaBackButton.php:34 src/Module/Group.php:194
-#: src/Module/Groups.php:137 src/Module/Groups/Discover.php:123
-#: src/Module/Item/Display.php:189
+#: src/Module/Groups.php:137 src/Module/Groups/Discover.php:129
+#: src/Module/Item/Display.php:193 src/Module/Videos.php:170
+#: src/Module/Videos/Channel.php:107 src/Module/Videos/Discover.php:134
 msgid "Back"
 msgstr ""
 
@@ -2781,6 +2792,11 @@ msgstr ""
 msgid "@name, !group, #tags, content"
 msgstr ""
 
+#: src/Content/VideoManager.php:607 src/Module/Videos.php:178
+#: src/Module/Videos/Channel.php:127
+msgid "New"
+msgstr ""
+
 #: src/Content/Widget.php:36
 msgid "Add New Contact"
 msgstr ""
@@ -2817,8 +2833,9 @@ msgid "Examples: Robert Morgenstein, Fishing"
 msgstr ""
 
 #: src/Content/Widget.php:73 src/Module/Contact.php:451
-#: src/Module/Directory.php:81 src/Module/Groups/Discover.php:127
-#: view/theme/vier/theme.php:184
+#: src/Module/Directory.php:81 src/Module/Groups/Discover.php:133
+#: src/Module/Videos.php:163 src/Module/Videos/Channel.php:125
+#: src/Module/Videos/Discover.php:139 view/theme/vier/theme.php:184
 msgid "Find"
 msgstr ""
 
@@ -3380,11 +3397,11 @@ msgstr ""
 msgid "Could not connect to database."
 msgstr ""
 
-#: src/Core/L10n.php:145
+#: src/Core/L10n.php:149
 msgid "Auto"
 msgstr ""
 
-#: src/Core/L10n.php:630
+#: src/Core/L10n.php:634
 #, php-format
 msgid "%s (%s)"
 msgstr ""
@@ -3600,7 +3617,7 @@ msgstr ""
 msgid "Organisation"
 msgstr ""
 
-#: src/Model/Contact.php:2059 src/Module/Groups/Discover.php:130
+#: src/Model/Contact.php:2059 src/Module/Groups/Discover.php:136
 msgid "Group"
 msgstr ""
 
@@ -4079,135 +4096,135 @@ msgstr ""
 msgid "Responsible account: %s"
 msgstr ""
 
-#: src/Model/User.php:285 src/Model/User.php:1445
+#: src/Model/User.php:287 src/Model/User.php:1440
 msgid "SERIOUS ERROR: Generation of security keys failed."
 msgstr ""
 
-#: src/Model/User.php:823 src/Model/User.php:860
+#: src/Model/User.php:825 src/Model/User.php:855
 msgid "Login failed"
 msgstr ""
 
-#: src/Model/User.php:893
+#: src/Model/User.php:888
 msgid "Not enough information to authenticate"
 msgstr ""
 
-#: src/Model/User.php:1002
+#: src/Model/User.php:997
 msgid "Password can't be empty"
 msgstr ""
 
-#: src/Model/User.php:1045
+#: src/Model/User.php:1040
 msgid "Empty passwords are not allowed."
 msgstr ""
 
-#: src/Model/User.php:1049
+#: src/Model/User.php:1044
 msgid "The new password has been exposed in a public data dump, please choose another."
 msgstr ""
 
-#: src/Model/User.php:1054
+#: src/Model/User.php:1049
 msgid "The password length is limited to 72 characters."
 msgstr ""
 
-#: src/Model/User.php:1058
+#: src/Model/User.php:1053
 msgid "The password can't contain white spaces nor accentuated letters"
 msgstr ""
 
-#: src/Model/User.php:1325
+#: src/Model/User.php:1320
 msgid "Passwords do not match. Password unchanged."
 msgstr ""
 
-#: src/Model/User.php:1334
+#: src/Model/User.php:1329
 msgid "An invitation is required."
 msgstr ""
 
-#: src/Model/User.php:1338
+#: src/Model/User.php:1333
 msgid "Invitation could not be verified."
 msgstr ""
 
-#: src/Model/User.php:1346
+#: src/Model/User.php:1341
 msgid "Invalid OpenID url"
 msgstr ""
 
-#: src/Model/User.php:1360 src/Security/Authentication.php:214
+#: src/Model/User.php:1355 src/Security/Authentication.php:214
 msgid "We encountered a problem while logging in with the OpenID you provided. Please check the correct spelling of the ID."
 msgstr ""
 
-#: src/Model/User.php:1360 src/Security/Authentication.php:214
+#: src/Model/User.php:1355 src/Security/Authentication.php:214
 msgid "The error message was:"
 msgstr ""
 
-#: src/Model/User.php:1366
+#: src/Model/User.php:1361
 msgid "Please enter the required information."
 msgstr ""
 
-#: src/Model/User.php:1380
+#: src/Model/User.php:1375
 #, php-format
 msgid "system.username_min_length (%s) and system.username_max_length (%s) are excluding each other, swapping values."
 msgstr ""
 
-#: src/Model/User.php:1387
+#: src/Model/User.php:1382
 #, php-format
 msgid "Username should be at least %s character."
 msgid_plural "Username should be at least %s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/User.php:1391
+#: src/Model/User.php:1386
 #, php-format
 msgid "Username should be at most %s character."
 msgid_plural "Username should be at most %s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/User.php:1399
+#: src/Model/User.php:1394
 msgid "That doesn't appear to be your full (First Last) name."
 msgstr ""
 
-#: src/Model/User.php:1404
+#: src/Model/User.php:1399
 msgid "This email address cannot be used for a registration on this site."
 msgstr ""
 
-#: src/Model/User.php:1408
+#: src/Model/User.php:1403
 msgid "Not a valid email address."
 msgstr ""
 
-#: src/Model/User.php:1411
+#: src/Model/User.php:1406
 msgid "The nickname was blocked from registration by the nodes admin."
 msgstr ""
 
-#: src/Model/User.php:1415 src/Model/User.php:1421
-#: src/Module/User/Import.php:221
+#: src/Model/User.php:1410 src/Model/User.php:1416
+#: src/Module/User/Import.php:222
 msgid "Cannot use that email."
 msgstr ""
 
-#: src/Model/User.php:1427
+#: src/Model/User.php:1422
 msgid "Your nickname can only contain a-z, 0-9 and _."
 msgstr ""
 
-#: src/Model/User.php:1435 src/Model/User.php:1485
+#: src/Model/User.php:1430 src/Model/User.php:1480
 msgid "Nickname is already registered. Please choose another."
 msgstr ""
 
-#: src/Model/User.php:1472 src/Model/User.php:1476
+#: src/Model/User.php:1467 src/Model/User.php:1471
 msgid "An error occurred during registration. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1499
+#: src/Model/User.php:1494
 msgid "An error occurred creating your default profile. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1506
+#: src/Model/User.php:1501
 msgid "An error occurred creating your self contact. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1515
+#: src/Model/User.php:1510
 msgid "An error occurred creating your default contact circle. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1563
+#: src/Model/User.php:1558
 msgid "Profile Photos"
 msgstr ""
 
-#: src/Model/User.php:1761
+#: src/Model/User.php:1750
 #, php-format
 msgid ""
 "\n"
@@ -4215,7 +4232,7 @@ msgid ""
 "\t\t\tthe administrator of %2$s has set up an account for you."
 msgstr ""
 
-#: src/Model/User.php:1764
+#: src/Model/User.php:1753
 #, php-format
 msgid ""
 "\n"
@@ -4246,12 +4263,12 @@ msgid ""
 "\t\tThank you and welcome to %4$s."
 msgstr ""
 
-#: src/Model/User.php:1796 src/Model/User.php:1903
+#: src/Model/User.php:1785 src/Model/User.php:1892
 #, php-format
 msgid "Registration details for %s"
 msgstr ""
 
-#: src/Model/User.php:1816
+#: src/Model/User.php:1805
 #, php-format
 msgid ""
 "\n"
@@ -4266,12 +4283,12 @@ msgid ""
 "\t\t"
 msgstr ""
 
-#: src/Model/User.php:1835
+#: src/Model/User.php:1824
 #, php-format
 msgid "Registration at %s"
 msgstr ""
 
-#: src/Model/User.php:1859
+#: src/Model/User.php:1848
 #, php-format
 msgid ""
 "\n"
@@ -4280,7 +4297,7 @@ msgid ""
 "\t\t\t"
 msgstr ""
 
-#: src/Model/User.php:1867
+#: src/Model/User.php:1856
 #, php-format
 msgid ""
 "\n"
@@ -4311,7 +4328,7 @@ msgid ""
 "\t\t\tThank you and welcome to %2$s."
 msgstr ""
 
-#: src/Model/User.php:1930
+#: src/Model/User.php:1919
 msgid "User with delegates can't be removed, please remove delegate users first"
 msgstr ""
 
@@ -4629,7 +4646,7 @@ msgid "Search in logs"
 msgstr ""
 
 #: src/Module/Admin/Logs/View.php:105
-#: src/Module/Notifications/Notifications.php:134
+#: src/Module/Notifications/Notifications.php:134 src/Module/Videos.php:167
 msgid "Show all"
 msgstr ""
 
@@ -6438,6 +6455,7 @@ msgid "Posts quoting other posts"
 msgstr ""
 
 #: src/Module/BaseProfile.php:189 src/Module/Group.php:206
+#: src/Module/Videos.php:181 src/Module/Videos/Channel.php:130
 msgid "Comments"
 msgstr ""
 
@@ -6610,7 +6628,7 @@ msgstr ""
 #: src/Module/Moderation/Blocklist/Server/Index.php:76
 #: src/Module/Moderation/Blocklist/Server/Index.php:109
 #: src/Module/Moderation/Blocklist/Server/Index.php:110
-#: src/Module/Moderation/Item/Delete.php:53 src/Module/Register.php:216
+#: src/Module/Moderation/Item/Delete.php:53 src/Module/Register.php:212
 #: src/Module/Security/LoginCode.php:112 src/Module/Security/LoginCode.php:122
 #: src/Module/Security/ResetPassword.php:102
 #: src/Module/Security/ResetPassword.php:103
@@ -6634,7 +6652,7 @@ msgstr ""
 msgid "Don't specify ending"
 msgstr ""
 
-#: src/Module/Calendar/Event/Form.php:248 src/Module/Contact/Listens.php:82
+#: src/Module/Calendar/Event/Form.php:248 src/Module/Contact/Listens.php:98
 msgid "Title"
 msgstr ""
 
@@ -6694,7 +6712,7 @@ msgstr ""
 msgid "Select and order channels"
 msgstr ""
 
-#: src/Module/Channels.php:82
+#: src/Module/Channels.php:82 src/Module/Videos.php:176
 msgid "Filter channels"
 msgstr ""
 
@@ -6724,13 +6742,14 @@ msgstr ""
 #: src/Module/Contact/BasePosts.php:80 src/Module/Contact/Contacts.php:49
 #: src/Module/Contact/Conversations.php:52
 #: src/Module/Contact/Conversations.php:57
-#: src/Module/Contact/Conversations.php:62 src/Module/Contact/Listens.php:54
-#: src/Module/Contact/Listens.php:59 src/Module/Contact/Media.php:45
+#: src/Module/Contact/Conversations.php:62 src/Module/Contact/Listens.php:69
+#: src/Module/Contact/Listens.php:74 src/Module/Contact/Media.php:45
 #: src/Module/Contact/Profile.php:154 src/Module/Contact/Profile.php:159
 #: src/Module/Contact/Profile.php:178 src/Module/Contact/Redir.php:68
 #: src/Module/Contact/Redir.php:122 src/Module/FriendSuggest.php:61
 #: src/Module/FriendSuggest.php:100 src/Module/FriendSuggest.php:106
 #: src/Module/Group.php:250 src/Module/Group.php:255
+#: src/Module/Videos/Channel.php:170 src/Module/Videos/Channel.php:178
 msgid "Contact not found."
 msgstr ""
 
@@ -6894,6 +6913,7 @@ msgid "Search your contacts"
 msgstr ""
 
 #: src/Module/Contact.php:450 src/Module/Search/Index.php:211
+#: src/Module/Videos.php:148 src/Module/Videos/Channel.php:126
 #, php-format
 msgid "Results for: %s"
 msgstr ""
@@ -6938,7 +6958,7 @@ msgstr ""
 msgid "Music"
 msgstr ""
 
-#: src/Module/Contact.php:525 src/Module/Contact/Listens.php:80
+#: src/Module/Contact.php:525 src/Module/Contact/Listens.php:96
 msgid "Recently played tracks"
 msgstr ""
 
@@ -6983,7 +7003,7 @@ msgstr ""
 #: src/Module/Debug/ActivityPubConversion.php:132
 #: src/Module/Debug/Babel.php:278 src/Module/Debug/Localtime.php:50
 #: src/Module/Debug/Probe.php:40 src/Module/Debug/WebFinger.php:37
-#: src/Module/FriendSuggest.php:142 src/Module/Install.php:216
+#: src/Module/FriendSuggest.php:143 src/Module/Install.php:216
 #: src/Module/Install.php:256 src/Module/Install.php:293
 #: src/Module/Invite.php:163 src/Module/Moderation/Item/Source.php:70
 #: src/Module/Moderation/Report/Create.php:197
@@ -7080,7 +7100,7 @@ msgstr[1] ""
 #: src/Module/Contact/Redir.php:197 src/Module/Conversation/Community.php:156
 #: src/Module/Debug/ItemBody.php:30 src/Module/Diaspora/Receive.php:45
 #: src/Module/Item/Comment.php:44 src/Module/Item/Comments.php:45
-#: src/Module/Item/Complete.php:25 src/Module/Item/Display.php:96
+#: src/Module/Item/Complete.php:25 src/Module/Item/Display.php:100
 #: src/Module/Item/Feed.php:44 src/Module/Item/Follow.php:25
 #: src/Module/Item/Ignore.php:26 src/Module/Item/Interactions.php:60
 #: src/Module/Item/Language.php:37 src/Module/Item/Node.php:44
@@ -7148,23 +7168,23 @@ msgstr ""
 msgid "The contact could not be added."
 msgstr ""
 
-#: src/Module/Contact/Listens.php:81
+#: src/Module/Contact/Listens.php:97
 msgid "Artist"
 msgstr ""
 
-#: src/Module/Contact/Listens.php:83
+#: src/Module/Contact/Listens.php:99
 msgid "Album"
 msgstr ""
 
-#: src/Module/Contact/Listens.php:84
+#: src/Module/Contact/Listens.php:100
 msgid "Length"
 msgstr ""
 
-#: src/Module/Contact/Listens.php:85
+#: src/Module/Contact/Listens.php:101
 msgid "Played"
 msgstr ""
 
-#: src/Module/Contact/Listens.php:87
+#: src/Module/Contact/Listens.php:103
 msgid "No played tracks known."
 msgstr ""
 
@@ -7823,11 +7843,11 @@ msgstr ""
 msgid "Friend suggestion sent."
 msgstr ""
 
-#: src/Module/FriendSuggest.php:134
+#: src/Module/FriendSuggest.php:135
 msgid "Suggest Friends"
 msgstr ""
 
-#: src/Module/FriendSuggest.php:137
+#: src/Module/FriendSuggest.php:138
 #, php-format
 msgid "Suggest a friend for %s"
 msgstr ""
@@ -7885,7 +7905,7 @@ msgstr ""
 msgid "The latest posts of the group will be fetched shortly."
 msgstr ""
 
-#: src/Module/Group.php:198 src/Module/Groups/Discover.php:132
+#: src/Module/Group.php:198 src/Module/Groups/Discover.php:138
 msgid "Join"
 msgstr ""
 
@@ -7902,10 +7922,11 @@ msgid "There are no threads in this group."
 msgstr ""
 
 #: src/Module/Groups.php:76 src/Module/Groups/Discover.php:66
+#: src/Module/Videos.php:83 src/Module/Videos/Discover.php:71
 msgid "Server not found."
 msgstr ""
 
-#: src/Module/Groups.php:130 src/Module/Groups/Discover.php:118
+#: src/Module/Groups.php:130 src/Module/Groups/Discover.php:124
 msgid "Discover groups"
 msgstr ""
 
@@ -7925,28 +7946,28 @@ msgstr ""
 msgid "Filter groups"
 msgstr ""
 
-#: src/Module/Groups/Discover.php:115
+#: src/Module/Groups/Discover.php:121
 #, php-format
 msgid "Discover groups on %s"
 msgstr ""
 
-#: src/Module/Groups/Discover.php:128
+#: src/Module/Groups/Discover.php:134 src/Module/Videos/Discover.php:140
 msgid "Search in name and description"
 msgstr ""
 
-#: src/Module/Groups/Discover.php:131
+#: src/Module/Groups/Discover.php:137
 msgid "Latest activity"
 msgstr ""
 
-#: src/Module/Groups/Discover.php:133
+#: src/Module/Groups/Discover.php:139
 msgid "Membership requires approval"
 msgstr ""
 
-#: src/Module/Groups/Discover.php:134
+#: src/Module/Groups/Discover.php:140
 msgid "No groups found."
 msgstr ""
 
-#: src/Module/Groups/Discover.php:134
+#: src/Module/Groups/Discover.php:140
 msgid "No further groups are known."
 msgstr ""
 
@@ -8503,7 +8524,7 @@ msgstr ""
 msgid "Image description"
 msgstr ""
 
-#: src/Module/Item/Display.php:200
+#: src/Module/Item/Display.php:205
 #, php-format
 msgid "Post by %s"
 msgstr ""
@@ -8660,8 +8681,8 @@ msgstr ""
 msgid "Soapbox Page"
 msgstr ""
 
-#: src/Module/Moderation/BaseUsers.php:136 src/Module/Register.php:149
-#: src/Module/Register.php:160 src/Module/Settings/Account.php:453
+#: src/Module/Moderation/BaseUsers.php:136 src/Module/Register.php:150
+#: src/Module/Register.php:161 src/Module/Settings/Account.php:453
 msgid "Public Group"
 msgstr ""
 
@@ -8673,8 +8694,8 @@ msgstr ""
 msgid "Automatic Friend Page"
 msgstr ""
 
-#: src/Module/Moderation/BaseUsers.php:139 src/Module/Register.php:151
-#: src/Module/Register.php:162
+#: src/Module/Moderation/BaseUsers.php:139 src/Module/Register.php:152
+#: src/Module/Register.php:163
 msgid "Private Group"
 msgstr ""
 
@@ -8689,7 +8710,7 @@ msgid "Organisation Page"
 msgstr ""
 
 #: src/Module/Moderation/BaseUsers.php:144 src/Module/Moderation/Summary.php:39
-#: src/Module/Register.php:148 src/Module/Register.php:169
+#: src/Module/Register.php:149 src/Module/Register.php:170
 #: src/Module/Settings/Account.php:424
 msgid "News Page"
 msgstr ""
@@ -9921,11 +9942,11 @@ msgstr ""
 msgid "Show unread"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:199
+#: src/Module/Notifications/Ping.php:203
 msgid "{0} requested registration"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:208
+#: src/Module/Notifications/Ping.php:212
 #, php-format
 msgid "{0} and %d others requested registration"
 msgstr ""
@@ -10330,239 +10351,239 @@ msgstr ""
 msgid "Remove post"
 msgstr ""
 
-#: src/Module/Register.php:85
+#: src/Module/Register.php:86
 msgid "Only parent users can create additional accounts."
 msgstr ""
 
-#: src/Module/Register.php:93
+#: src/Module/Register.php:94
 msgid "Registration Closed"
 msgstr ""
 
-#: src/Module/Register.php:94
+#: src/Module/Register.php:95
 msgid "Registration is currently closed on this node."
 msgstr ""
 
-#: src/Module/Register.php:95
+#: src/Module/Register.php:96
 msgid "The administrators have decided to limit new registrations. This could be temporary or permanent."
 msgstr ""
 
-#: src/Module/Register.php:96
+#: src/Module/Register.php:97
 #, php-format
 msgid "You can find other open Friendica servers at %s where you can register."
 msgstr ""
 
-#: src/Module/Register.php:105 src/Module/User/Import.php:90
+#: src/Module/Register.php:106 src/Module/User/Import.php:91
 msgid "This site has exceeded the number of allowed daily account registrations. Please try again tomorrow."
 msgstr ""
 
-#: src/Module/Register.php:124
+#: src/Module/Register.php:125
 msgid "You may (optionally) fill in this form via OpenID by supplying your OpenID and clicking \"Register\"."
 msgstr ""
 
-#: src/Module/Register.php:125
+#: src/Module/Register.php:126
 msgid "If you are not familiar with OpenID, please leave that field blank and fill in the rest of the items."
 msgstr ""
 
-#: src/Module/Register.php:126
+#: src/Module/Register.php:127
 msgid "Your OpenID (optional): "
 msgstr ""
 
-#: src/Module/Register.php:135
+#: src/Module/Register.php:136
 msgid "Include your profile in member directory?"
 msgstr ""
 
-#: src/Module/Register.php:140
+#: src/Module/Register.php:141
 msgid "Create Account"
 msgstr ""
 
-#: src/Module/Register.php:144 src/Module/Register.php:175
+#: src/Module/Register.php:145 src/Module/Register.php:176
 msgid "Personal (standard account)"
 msgstr ""
 
-#: src/Module/Register.php:145
+#: src/Module/Register.php:146
 msgid "Soap-Box (auto-approve Follow requests)"
 msgstr ""
 
-#: src/Module/Register.php:146
+#: src/Module/Register.php:147
 msgid "Love-All (auto-approve Friend requests)"
 msgstr ""
 
-#: src/Module/Register.php:147 src/Module/Register.php:168
+#: src/Module/Register.php:148 src/Module/Register.php:169
 msgid "Organization Page"
 msgstr ""
 
-#: src/Module/Register.php:150 src/Module/Register.php:161
+#: src/Module/Register.php:151 src/Module/Register.php:162
 msgid "Restricted Group"
 msgstr ""
 
-#: src/Module/Register.php:164
+#: src/Module/Register.php:165
 msgid "Create Group"
 msgstr ""
 
-#: src/Module/Register.php:171
+#: src/Module/Register.php:172
 msgid "Create Page"
 msgstr ""
 
-#: src/Module/Register.php:176
+#: src/Module/Register.php:177
 msgid "Personal Soap-Box (auto-approve Follow requests)"
 msgstr ""
 
-#: src/Module/Register.php:177
+#: src/Module/Register.php:178
 msgid "Personal Love-All (auto-approve Friend requests)"
 msgstr ""
 
-#: src/Module/Register.php:186
+#: src/Module/Register.php:187
 msgid "Account type:"
 msgstr ""
 
-#: src/Module/Register.php:188
+#: src/Module/Register.php:189
 msgid "You can change the account type later."
 msgstr ""
 
-#: src/Module/Register.php:188
+#: src/Module/Register.php:189
 msgid "(Account type help)"
 msgstr ""
 
-#: src/Module/Register.php:194 src/Module/Settings/Account.php:536
+#: src/Module/Register.php:195 src/Module/Settings/Account.php:536
 msgid "Your Timezone:"
 msgstr ""
 
-#: src/Module/Register.php:195 src/Module/Settings/Account.php:537
+#: src/Module/Register.php:196 src/Module/Settings/Account.php:537
 msgid "Your Language:"
 msgstr ""
 
-#: src/Module/Register.php:195 src/Module/Settings/Account.php:537
+#: src/Module/Register.php:196 src/Module/Settings/Account.php:537
 msgid "Set the language we use to show you friendica interface and to send you emails"
 msgstr ""
 
-#: src/Module/Register.php:216
+#: src/Module/Register.php:212
 msgid "Note for the admin"
 msgstr ""
 
-#: src/Module/Register.php:216
+#: src/Module/Register.php:212
 msgid "Leave a message for the admin, why you want to join this node"
 msgstr ""
 
-#: src/Module/Register.php:217
+#: src/Module/Register.php:213
 msgid "Membership on this site is by invitation only."
 msgstr ""
 
-#: src/Module/Register.php:218
+#: src/Module/Register.php:214
 msgid "Your invitation code: "
 msgstr ""
 
-#: src/Module/Register.php:226
+#: src/Module/Register.php:222
 msgid "Your Display Name (as you would like it to be displayed on this system):"
 msgstr ""
 
-#: src/Module/Register.php:227
+#: src/Module/Register.php:223
 msgid "Your Email Address (initial information will be sent there, so this must be a valid address):"
 msgstr ""
 
-#: src/Module/Register.php:228
+#: src/Module/Register.php:224
 msgid "Please repeat your e-mail address:"
 msgstr ""
 
-#: src/Module/Register.php:230 src/Module/Security/PasswordTooLong.php:79
+#: src/Module/Register.php:226 src/Module/Security/PasswordTooLong.php:79
 #: src/Module/Security/ResetPassword.php:102
 #: src/Module/Settings/Account.php:525
 msgid "New Password:"
 msgstr ""
 
-#: src/Module/Register.php:230
+#: src/Module/Register.php:226
 msgid "Leave empty for an auto generated password."
 msgstr ""
 
-#: src/Module/Register.php:231 src/Module/Security/PasswordTooLong.php:80
+#: src/Module/Register.php:227 src/Module/Security/PasswordTooLong.php:80
 #: src/Module/Security/ResetPassword.php:103
 #: src/Module/Settings/Account.php:526
 msgid "Confirm:"
 msgstr ""
 
-#: src/Module/Register.php:232
+#: src/Module/Register.php:228
 #, php-format
 msgid "Usernames must begin with a text character. Your handle on this site will then be \"<strong>username@%s</strong>\"."
 msgstr ""
 
-#: src/Module/Register.php:233
+#: src/Module/Register.php:229
 msgid "Choose a username: "
 msgstr ""
 
-#: src/Module/Register.php:241 src/Module/User/Import.php:96
+#: src/Module/Register.php:237 src/Module/User/Import.php:97
 msgid "Import"
 msgstr ""
 
-#: src/Module/Register.php:242
+#: src/Module/Register.php:238
 msgid "Import your profile to this friendica instance"
 msgstr ""
 
-#: src/Module/Register.php:249
+#: src/Module/Register.php:245
 msgid "Note: This node explicitly contains adult content"
 msgstr ""
 
-#: src/Module/Register.php:251 src/Module/Settings/Delegation.php:159
+#: src/Module/Register.php:247 src/Module/Settings/Delegation.php:159
 msgid "Parent Password:"
 msgstr ""
 
-#: src/Module/Register.php:251 src/Module/Settings/Delegation.php:159
+#: src/Module/Register.php:247 src/Module/Settings/Delegation.php:159
 msgid "Please enter the password of the parent account to legitimize your request."
 msgstr ""
 
-#: src/Module/Register.php:287
+#: src/Module/Register.php:283
 msgid "Password doesn't match."
 msgstr ""
 
-#: src/Module/Register.php:292
+#: src/Module/Register.php:288
 msgid "Please enter your password."
 msgstr ""
 
-#: src/Module/Register.php:331
+#: src/Module/Register.php:327
 msgid "You have entered too much information."
 msgstr ""
 
-#: src/Module/Register.php:356
+#: src/Module/Register.php:352
 msgid "Please enter the identical mail address in the second field."
 msgstr ""
 
-#: src/Module/Register.php:364
+#: src/Module/Register.php:360
 msgid "Username cannot start with a digit."
 msgstr ""
 
-#: src/Module/Register.php:366
+#: src/Module/Register.php:362
 msgid "Usernames can only contain US-ASCII characters."
 msgstr ""
 
-#: src/Module/Register.php:375 src/Module/Register.php:382
-#: src/Module/Register.php:510
+#: src/Module/Register.php:371 src/Module/Register.php:378
+#: src/Module/Register.php:506
 msgid "Your registration can not be processed."
 msgstr ""
 
-#: src/Module/Register.php:381
+#: src/Module/Register.php:377
 msgid "You have to leave a request note for the admin."
 msgstr ""
 
-#: src/Module/Register.php:458
+#: src/Module/Register.php:454
 msgid "The additional account was created."
 msgstr ""
 
-#: src/Module/Register.php:483
+#: src/Module/Register.php:479
 msgid "Registration successful. Please check your email for further instructions."
 msgstr ""
 
-#: src/Module/Register.php:491
+#: src/Module/Register.php:487
 #, php-format
 msgid "Failed to send email message. Here your accout details:<br> login: %s<br> password: %s<br><br>You can change your password after login."
 msgstr ""
 
-#: src/Module/Register.php:498
+#: src/Module/Register.php:494
 msgid "Registration successful."
 msgstr ""
 
-#: src/Module/Register.php:509
+#: src/Module/Register.php:505
 msgid "An internal error occured."
 msgstr ""
 
-#: src/Module/Register.php:531
+#: src/Module/Register.php:527
 msgid "Your registration is pending approval by the site owner."
 msgstr ""
 
@@ -12848,68 +12869,171 @@ msgstr ""
 msgid "Select an identity to manage: "
 msgstr ""
 
-#: src/Module/User/Import.php:82
+#: src/Module/User/Import.php:83
 msgid "User imports on closed servers can only be done by an administrator."
 msgstr ""
 
-#: src/Module/User/Import.php:98
+#: src/Module/User/Import.php:99
 msgid "Move account"
 msgstr ""
 
-#: src/Module/User/Import.php:99
+#: src/Module/User/Import.php:100
 msgid "You can import an account from another Friendica server."
 msgstr ""
 
-#: src/Module/User/Import.php:100
+#: src/Module/User/Import.php:101
 msgid "You need to export your account from the old server and upload it here. We will recreate your old account here with all your contacts. We will try also to inform your friends that you moved here."
 msgstr ""
 
-#: src/Module/User/Import.php:101
+#: src/Module/User/Import.php:102
 msgid "This feature is experimental. We can't import contacts from the OStatus network (GNU Social/Statusnet) or from Diaspora"
 msgstr ""
 
-#: src/Module/User/Import.php:102
+#: src/Module/User/Import.php:103
 msgid "Account file"
 msgstr ""
 
-#: src/Module/User/Import.php:102
+#: src/Module/User/Import.php:103
 msgid "To export your account, go to \"Settings->Export your personal data\" and select \"Export account\""
 msgstr ""
 
-#: src/Module/User/Import.php:197
+#: src/Module/User/Import.php:198
 msgid "Account file size is too high"
 msgstr ""
 
-#: src/Module/User/Import.php:203
+#: src/Module/User/Import.php:204
 msgid "Error decoding account file"
 msgstr ""
 
-#: src/Module/User/Import.php:208
+#: src/Module/User/Import.php:209
 msgid "Error! No version data in file! This is not a Friendica account file?"
 msgstr ""
 
-#: src/Module/User/Import.php:216
+#: src/Module/User/Import.php:217
 #, php-format
 msgid "User '%s' already exists on this server!"
 msgstr ""
 
-#: src/Module/User/Import.php:258
+#: src/Module/User/Import.php:259
 msgid "User creation error"
 msgstr ""
 
-#: src/Module/User/Import.php:307
+#: src/Module/User/Import.php:308
 #, php-format
 msgid "%d contact not imported"
 msgid_plural "%d contacts not imported"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/User/Import.php:356
+#: src/Module/User/Import.php:357
 msgid "User profile creation error"
 msgstr ""
 
-#: src/Module/User/Import.php:415
+#: src/Module/User/Import.php:416
 msgid "Done. You can now login with your username and password"
+msgstr ""
+
+#: src/Module/Videos.php:150
+#, php-format
+msgid "Newest videos on %s"
+msgstr ""
+
+#: src/Module/Videos.php:152 src/Module/Videos.php:166
+msgid "Newest videos"
+msgstr ""
+
+#: src/Module/Videos.php:162
+#, php-format
+msgid "Search videos on %s"
+msgstr ""
+
+#: src/Module/Videos.php:162
+msgid "Search videos"
+msgstr ""
+
+#: src/Module/Videos.php:169 src/Module/Videos/Discover.php:129
+msgid "Discover channels"
+msgstr ""
+
+#: src/Module/Videos.php:171 src/Module/Videos/Channel.php:119
+msgid "Mark all as seen"
+msgstr ""
+
+#: src/Module/Videos.php:173
+msgid "You are not subscribed to any video channels."
+msgstr ""
+
+#: src/Module/Videos.php:174 src/Module/Videos/Channel.php:122
+msgid "No videos found."
+msgstr ""
+
+#: src/Module/Videos.php:174
+msgid "There are no videos yet."
+msgstr ""
+
+#: src/Module/Videos.php:175
+msgid "No videos yet"
+msgstr ""
+
+#: src/Module/Videos.php:179 src/Module/Videos/Channel.php:128
+msgid "Duration"
+msgstr ""
+
+#: src/Module/Videos.php:180 src/Module/Videos/Channel.php:129
+msgid "Views"
+msgstr ""
+
+#: src/Module/Videos.php:182 src/Module/Videos/Channel.php:131
+msgid "Likes"
+msgstr ""
+
+#: src/Module/Videos/Channel.php:71
+msgid "The latest videos of the channel will be fetched shortly."
+msgstr ""
+
+#: src/Module/Videos/Channel.php:111 src/Module/Videos/Discover.php:144
+msgid "Subscribe"
+msgstr ""
+
+#: src/Module/Videos/Channel.php:113
+msgid "Fetch latest videos"
+msgstr ""
+
+#: src/Module/Videos/Channel.php:115
+msgid "Fetching of the latest videos is requested"
+msgstr ""
+
+#: src/Module/Videos/Channel.php:116
+msgid "The latest videos are being fetched"
+msgstr ""
+
+#: src/Module/Videos/Channel.php:122
+msgid "There are no videos in this channel."
+msgstr ""
+
+#: src/Module/Videos/Channel.php:124
+msgid "Search videos in this channel"
+msgstr ""
+
+#: src/Module/Videos/Discover.php:126
+#, php-format
+msgid "Discover channels on %s"
+msgstr ""
+
+#: src/Module/Videos/Discover.php:142
+msgid "Channel"
+msgstr ""
+
+#: src/Module/Videos/Discover.php:143
+msgid "Latest video"
+msgstr ""
+
+#: src/Module/Videos/Discover.php:145
+msgid "No channels found."
+msgstr ""
+
+#: src/Module/Videos/Discover.php:145
+msgid "No further channels are known."
 msgstr ""
 
 #: src/Module/Welcome.php:22 src/Module/Welcome.php:31
@@ -13562,23 +13686,23 @@ msgstr ""
 msgid "The poll duration must be between %d and %d seconds."
 msgstr ""
 
-#: src/Post/PollVoting.php:59
+#: src/Post/PollVoting.php:62
 msgid "The poll has already ended."
 msgstr ""
 
-#: src/Post/PollVoting.php:64
+#: src/Post/PollVoting.php:67
 msgid "You can't vote on your own poll."
 msgstr ""
 
-#: src/Post/PollVoting.php:68 src/Post/PollVoting.php:77
+#: src/Post/PollVoting.php:71 src/Post/PollVoting.php:80
 msgid "Invalid choice."
 msgstr ""
 
-#: src/Post/PollVoting.php:73
+#: src/Post/PollVoting.php:76
 msgid "Invalid number of choices."
 msgstr ""
 
-#: src/Post/PollVoting.php:81
+#: src/Post/PollVoting.php:84
 msgid "You have already voted on this poll."
 msgstr ""
 
@@ -13648,7 +13772,7 @@ msgstr ""
 msgid "Your sign in code for %s"
 msgstr ""
 
-#: src/Security/OpenWebAuth.php:153
+#: src/Security/OpenWebAuth.php:149
 #, php-format
 msgid "OpenWebAuth: %1$s welcomes %2$s"
 msgstr ""
