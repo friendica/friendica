@@ -26,7 +26,14 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `put_item_in_cache` | `\Friendica\Event\CacheItemEvent` |
 | `check_item_notification` | `\Friendica\Event\CheckItemNotificationEvent` |
 | `conversation_start` | `\Friendica\Event\ConversationStartEvent` |
+| `avatar_lookup` | `\Friendica\Event\AvatarLookupEvent` |
+| `detect_languages` | `\Friendica\Event\DetectLanguagesEvent` |
 | `item_by_link` | `\Friendica\Event\FetchItemByLinkEvent` |
+| `follow` | `\Friendica\Event\FollowContactEvent` |
+| `unfollow` | `\Friendica\Event\UnfollowContactEvent` |
+| `revoke_follow` | `\Friendica\Event\RevokeFollowContactEvent` |
+| `block` | `\Friendica\Event\BlockContactEvent` |
+| `unblock` | `\Friendica\Event\UnblockContactEvent` |
 | `tagged` | `\Friendica\Event\ItemTaggedEvent` |
 | `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
 | `directory_item` | `\Friendica\Event\DirectoryItemEvent` |
@@ -36,6 +43,10 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `network_content_init` | `\Friendica\Event\NetworkContentStartEvent` |
 | `network_tabs` | `\Friendica\Event\NetworkContentTabsEvent` |
 | `parse_link` | `\Friendica\Event\ParseLinkEvent` |
+| `probe_detect` | `\Friendica\Event\ProbeDetectEvent` |
+| `support_follow` | `\Friendica\Event\ProtocolSupportsFollowEvent` |
+| `support_probe` | `\Friendica\Event\ProtocolSupportsProbeEvent` |
+| `support_revoke_follow` | `\Friendica\Event\ProtocolSupportsRevokeFollowEvent` |
 | `render_location` | `\Friendica\Event\RenderLocationEvent` |
 | `page_info_data` | `\Friendica\Event\PageInfoEvent` |
 | `smilie` | `\Friendica\Event\SmileyListEvent` |
@@ -44,6 +55,14 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `bbcode` | `\Friendica\Event\BbcodeToHtmlStartEvent` |
 | `html2bbcode` | `\Friendica\Event\HtmlToBbcodeEndEvent` |
 | `bb2diaspora` | `\Friendica\Event\BbcodeToMarkdownEndEvent` |
+| `contact_photo_menu` | `\Friendica\Event\ContactPhotoMenuEvent` |
+| `contact_edit` | `\Friendica\Event\EditContactFormEvent` |
+| `contact_edit_post` | `\Friendica\Event\EditContactPostEvent` |
+| `profile_sidebar` | `\Friendica\Event\ProfileSidebarEvent` |
+| `profile_sidebar_enter` | `\Friendica\Event\ProfileSidebarStartEvent` |
+| `profile_edit` | `\Friendica\Event\ProfileSettingsFormEvent` |
+| `profile_post` | `\Friendica\Event\ProfileSettingsPostEvent` |
+| `profile_tabs` | `\Friendica\Event\ProfileTabsEvent` |
 | `enotify` | `\Friendica\Event\EnotifyEvent` |
 | `enotify_mail` | `\Friendica\Event\EnotifyMailEvent` |
 | `enotify_store` | `\Friendica\Event\EnotifyStoreEvent` |
@@ -334,6 +353,19 @@ Fired when rendering a conversation timeline starts.
 **Modifiable:**
 - `setItemsArray(array $items): void` — change the items of the conversation timeline
 
+### `\Friendica\Event\DetectLanguagesEvent`
+
+Fired after the language detection, to allow alternative language detection methods to modify the result.
+
+**Contained data:**
+- `getText(): string` — the text that is analyzed (read-only)
+- `getDetected(): array` — the detected language codes, the array key is the language code, the array value the probability
+- `getUriId(): int` — the Uri-Id of the item (read-only)
+- `getAuthorId(): int` — the id of the author contact (read-only)
+
+**Modifiable:**
+- `setDetected(array $detected): void` — change the detected language codes
+
 ### `\Friendica\Event\FetchItemByLinkEvent`
 
 Fired when trying to probe an item from a given URI.
@@ -345,6 +377,82 @@ Fired when trying to probe an item from a given URI.
 
 **Modifiable:**
 - `setItemId(?int $itemId): void` — set the fetched item ID
+
+### `\Friendica\Event\FollowContactEvent`
+
+Fired before adding a new contact for a user, to handle non-native network remote contact (like the AT Protocol).
+
+**Contained data:**
+- `getUrl(): string` — the URL of the remote contact (read-only)
+- `getUid(): int` — the ID of the local user adding the contact (read-only)
+- `getContactArray(): array` — the contact record, filled if the follow was successful
+- `isAborted(): bool` — whether an addon aborted the follow process
+
+**Modifiable:**
+- `setContactArray(array $contact): void` — set the contact record
+- `setAborted(): void` — abort the follow process
+
+### `\Friendica\Event\UnfollowContactEvent`
+
+Fired before unfollowing a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
+
+**Contained data:**
+- `getContactArray(): array` — the target public contact record (uid = 0) (read-only)
+- `getUid(): int` — the ID of the source local user (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the unfollow was successful, `false` if not
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the unfollow was successful
+
+### `\Friendica\Event\RevokeFollowContactEvent`
+
+Fired before revoking an incoming follow for a user, to handle non-native network remote contact (like the AT Protocol).
+
+**Contained data:**
+- `getContactArray(): array` — the target public contact record (uid = 0) (read-only)
+- `getUid(): int` — the ID of the source local user (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the revocation was successful, `false` if not
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the revocation was successful
+
+### `\Friendica\Event\BlockContactEvent`
+
+Fired before blocking a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
+
+**Contained data:**
+- `getContactArray(): array` — the remote contact record (uid = 0) (read-only)
+- `getUid(): int` — the ID of the user issuing the block (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the block was successful, `false` if not
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the block was successful
+
+### `\Friendica\Event\UnblockContactEvent`
+
+Fired before unblocking a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
+
+**Contained data:**
+- `getContactArray(): array` — the remote contact record (uid = 0) (read-only)
+- `getUid(): int` — the ID of the user revoking the block (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the unblock was successful, `false` if not
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the unblock was successful
+
+### `\Friendica\Event\AvatarLookupEvent`
+
+Fired when looking up the avatar for a contact. Can be used by addons to provide an avatar URL (e.g. from a remote service).
+
+**Contained data:**
+- `getSize(): int` — the size of the avatar that will be looked up (read-only)
+- `getEmail(): string` — the email to look up the avatar for (read-only)
+- `getUrl(): string` — the generated URL of the avatar
+- `isSuccess(): bool` — whether the lookup succeeded
+
+**Modifiable:**
+- `setUrl(string $url): void` — set the generated URL of the avatar
+- `setSuccess(bool $success): void` — report whether the lookup succeeded
 
 ### `\Friendica\Event\ItemTaggedEvent`
 
@@ -433,6 +541,52 @@ Fired when a link is being parsed.
 **Modifiable:**
 - `setText(?string $text): void` — provide the parsed text
 
+### `\Friendica\Event\ProbeDetectEvent`
+
+Fired before trying to detect the target network of a URI. If the `result` is set, it is returned immediately.
+
+**Contained data:**
+- `getUri(): string` — the profile URI (read-only)
+- `getNetwork(): string` — the target network, can be empty for auto-detection (read-only)
+- `getUid(): int` — the user to return the contact data for, can be empty for public contacts (read-only)
+- `getResult(): array|false|null` — `null` by default, set to a contact array if the probe was successful, `false` if not
+
+**Modifiable:**
+- `setResult(array|false|null $result): void` — report the probe result
+
+### `\Friendica\Event\ProtocolSupportsFollowEvent`
+
+Fired to assert whether a connector addon provides follow capabilities.
+
+**Contained data:**
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the connector provides follow capabilities
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the connector provides follow capabilities
+
+### `\Friendica\Event\ProtocolSupportsProbeEvent`
+
+Fired to assert whether a connector addon provides probing for contacts.
+
+**Contained data:**
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the connector provides probing capabilities
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the connector provides probing capabilities
+
+### `\Friendica\Event\ProtocolSupportsRevokeFollowEvent`
+
+Fired to assert whether a connector addon provides revoking of inbound follows.
+
+**Contained data:**
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getResult(): ?bool` — `null` by default, `true` if the connector provides revoke capabilities
+
+**Modifiable:**
+- `setResult(?bool $result): void` — report whether the connector provides revoke capabilities
+
 ### `\Friendica\Event\RenderLocationEvent`
 
 Fired when a location is being rendered.
@@ -517,6 +671,93 @@ Fired after BBCode is converted to Markdown.
 
 **Modifiable:**
 - `setBbcode2markdown(string $bbcode2markdown): void` — change the Markdown text
+
+### `\Friendica\Event\ContactPhotoMenuEvent`
+
+Fired when the contact photo menu is being built.
+
+**Contained data:**
+- `getContact(): array` — the contact record (read-only)
+- `getMenu(): array` — the menu entries keyed by menu name
+
+**Modifiable:**
+- `setMenu(array $menu): void` — change the menu entries
+
+### `\Friendica\Event\EditContactFormEvent`
+
+Fired when the contact edit page is being built.
+
+**Contained data:**
+- `getContactArray(): array` — the contact record of the target contact (read-only)
+- `getOutput(): string` — the generated HTML of the contact edit page
+
+**Modifiable:**
+- `setOutput(string $output): void` — change the generated HTML
+
+### `\Friendica\Event\EditContactPostEvent`
+
+Fired when the contact edit page is being posted.
+
+**Contained data:**
+- `getRequestArray(): array` — the contact edit post data
+
+**Modifiable:**
+- `setRequestArray(array $request): void` — change the contact edit post data
+
+### `\Friendica\Event\ProfileSidebarEvent`
+
+Fired when generating the sidebar "short" profile for a page.
+
+**Contained data:**
+- `getProfileArray(): array` — the profile record (read-only)
+- `getEntry(): string` — the generated entry HTML
+
+**Modifiable:**
+- `setEntry(string $entry): void` — change the generated entry HTML
+
+### `\Friendica\Event\ProfileSidebarStartEvent`
+
+Fired before the profile sidebar entry is being built.
+
+**Contained data:**
+- `getProfileArray(): array` — the profile record
+
+**Modifiable:**
+- `setProfileArray(array $profile): void` — change the profile record
+
+### `\Friendica\Event\ProfileTabsEvent`
+
+Fired when the profile page tabs are being built.
+
+**Contained data:**
+- `isOwner(): bool` — whether the current visitor is the profile owner (read-only)
+- `getNickname(): string` — the profile owner's nickname (read-only)
+- `getTab(): string` — the currently active tab (read-only)
+- `getTabsArray(): array` — the list of tabs, each an array with the keys `label`, `url`, `sel`, `title`, `id` and `accesskey`
+
+**Modifiable:**
+- `setTabsArray(array $tabs): void` — change the list of tabs
+
+### `\Friendica\Event\ProfileSettingsFormEvent`
+
+Fired when the profile settings form is being built.
+
+**Contained data:**
+- `getProfileArray(): array` — the profile record from the database (read-only)
+- `getEntry(): string` — the generated entry HTML
+
+**Modifiable:**
+- `setEntry(string $entry): void` — change the generated entry HTML
+
+### `\Friendica\Event\ProfileSettingsPostEvent`
+
+Fired when the profile settings are being posted.
+
+**Contained data:**
+- `getRequestArray(): array` — the profile settings post data
+
+**Modifiable:**
+- `setRequestArray(array $request): void` — change the profile settings post data
 
 ### `\Friendica\Event\EnotifyEvent`
 

@@ -28,45 +28,9 @@ final class ArrayFilterEvent extends AbstractEvent
 
 	public const PERMISSION_TOOLTIP_CONTENT = 'friendica.data.permission_tooltip_content';
 
-	public const DETECT_LANGUAGES = 'friendica.data.detect_languages';
-
-	public const CONTACT_PHOTO_MENU = 'friendica.data.contact_photo_menu';
-
-	public const PROFILE_SIDEBAR_ENTRY = 'friendica.data.profile_sidebar_entry';
-
-	public const PROFILE_SIDEBAR = 'friendica.data.profile_sidebar';
-
-	public const PROFILE_TABS = 'friendica.data.profile_tabs';
-
-	public const PROFILE_SETTINGS_FORM = 'friendica.data.profile_settings_form';
-
-	public const PROFILE_SETTINGS_POST = 'friendica.data.profile_settings_post';
-
 	public const MODERATION_USERS_TABS = 'friendica.data.moderation_users_tabs';
 
 	public const ACL_LOOKUP_END = 'friendica.data.acl_lookup_end';
-
-	public const PROTOCOL_SUPPORTS_FOLLOW = 'friendica.data.protocol_supports_follow';
-
-	public const PROTOCOL_SUPPORTS_REVOKE_FOLLOW = 'friendica.data.protocol_supports_revoke_follow';
-
-	public const PROTOCOL_SUPPORTS_PROBE = 'friendica.data.protocol_supports_probe';
-
-	public const FOLLOW_CONTACT = 'friendica.data.follow_contact';
-
-	public const UNFOLLOW_CONTACT = 'friendica.data.unfollow_contact';
-
-	public const REVOKE_FOLLOW_CONTACT = 'friendica.data.revoke_follow_contact';
-
-	public const BLOCK_CONTACT = 'friendica.data.block_contact';
-
-	public const UNBLOCK_CONTACT = 'friendica.data.unblock_contact';
-
-	public const EDIT_CONTACT_FORM = 'friendica.data.edit_contact_form';
-
-	public const EDIT_CONTACT_POST = 'friendica.data.edit_contact_post';
-
-	public const AVATAR_LOOKUP = 'friendica.data.avatar_lookup';
 
 	public const EVENT_CREATED = 'friendica.data.event_created';
 
@@ -109,8 +73,6 @@ final class ArrayFilterEvent extends AbstractEvent
 	public const OTHER_ENCAPSULATE = 'friendica.data.other_encapsulate';
 
 	public const OTHER_UNENCAPSULATE = 'friendica.data.other_unencapsulate';
-
-	public const PROBE_DETECT = 'friendica.data.probe_detect';
 
 	public const USER_EXPORT_OPTIONS = 'friendica.data.user_export_options';
 
