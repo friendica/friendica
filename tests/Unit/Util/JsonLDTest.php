@@ -9,7 +9,12 @@ namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
 use Friendica\Core\Cache\Capability\ICanCache;
+use Friendica\Core\Cache\Enum\Duration;
+use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
+use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Util\BasePath;
 use Friendica\Util\JsonLD;
@@ -582,13 +587,21 @@ class JsonLDTest extends TestCase
 	}
 
 	/**
-	 * Wires DI for documentLoader() tests with a permissive cache.
+	 * Wires DI for documentLoader() tests with an empty cache.
+	 *
+	 * @param array<string, int> $cached Receives the cache durations by cache key
 	 */
-	private function initDocumentLoaderEnvironment(): void
+	private function initDocumentLoaderEnvironment(ICanSendHttpRequests $httpClient, array $blocklist = [], array &$cached = []): void
 	{
 		$cache = \Mockery::mock(ICanCache::class);
 		$cache->shouldReceive('get')->andReturn(null);
-		$cache->shouldReceive('set')->andReturn(true);
+		$cache->shouldReceive('set')->andReturnUsing(function (string $key, $value, int $duration) use (&$cached) {
+			$cached[$key] = $duration;
+			return true;
+		});
+
+		$config = \Mockery::mock(IManageConfigValues::class);
+		$config->shouldReceive('get')->with('system', 'blocklist', [])->andReturn($blocklist);
 
 		$basePath = \Mockery::mock(BasePath::class);
 		$basePath->shouldReceive('getPath')->andReturn(dirname(__DIR__, 3));
@@ -597,8 +610,29 @@ class JsonLDTest extends TestCase
 		$dice->shouldReceive('create')->with(LoggerInterface::class)->andReturn(new NullLogger());
 		$dice->shouldReceive('create')->with(ICanCache::class)->andReturn($cache);
 		$dice->shouldReceive('create')->with(BasePath::class)->andReturn($basePath);
+		$dice->shouldReceive('create')->with(IManageConfigValues::class)->andReturn($config);
+		$dice->shouldReceive('create')->with(ICanSendHttpRequests::class)->andReturn($httpClient);
 
 		DI::init($dice, true);
+	}
+
+	private function mockHttpClientNotCalled(): ICanSendHttpRequests
+	{
+		$httpClient = \Mockery::mock(ICanSendHttpRequests::class);
+		$httpClient->shouldNotReceive('get');
+		return $httpClient;
+	}
+
+	private function mockHttpClientResponse(string $url, bool $success, string $body): ICanSendHttpRequests
+	{
+		$response = \Mockery::mock(ICanHandleHttpResponses::class);
+		$response->shouldReceive('isSuccess')->andReturn($success);
+		$response->shouldReceive('getReturnCode')->andReturn($success ? '200' : '404');
+		$response->shouldReceive('getBodyString')->andReturn($body);
+
+		$httpClient = \Mockery::mock(ICanSendHttpRequests::class);
+		$httpClient->shouldReceive('get')->once()->with($url, \Mockery::any(), \Mockery::on(fn (array $opts): bool => !empty($opts[HttpClientOptions::TIMEOUT]) && !empty($opts[HttpClientOptions::CONTENT_LENGTH])))->andReturn($response);
+		return $httpClient;
 	}
 
 	/**
@@ -606,7 +640,7 @@ class JsonLDTest extends TestCase
 	 */
 	public function testDocumentLoaderIgnoresNonHttpScheme(): void
 	{
-		$this->initDocumentLoaderEnvironment();
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientNotCalled());
 
 		$document = JsonLD::documentLoader('file:///etc/passwd');
 
@@ -618,33 +652,88 @@ class JsonLDTest extends TestCase
 	 */
 	public function testDocumentLoaderIgnoresFilesystemPath(): void
 	{
-		$this->initDocumentLoaderEnvironment();
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientNotCalled());
 
 		$document = JsonLD::documentLoader('/var/www/html/static/x/http://a/../../../../composer.json');
 
 		self::assertEquals(new \stdClass(), $document->document->{'@context'});
 	}
 
-	/**
-	 * A known context is served from the bundled local copy.
-	 */
-	public function testDocumentLoaderServesKnownContextLocally(): void
+	public static function dataBundledContexts(): array
 	{
-		$this->initDocumentLoaderEnvironment();
-
-		$document = JsonLD::documentLoader('https://www.w3.org/ns/activitystreams');
-
-		self::assertStringEndsWith('/static/activitystreams.jsonld', $document->documentUrl);
+		return [
+			'activitystreams' => ['https://www.w3.org/ns/activitystreams', 'activitystreams.jsonld'],
+			'gotosocial'      => ['https://gotosocial.org/ns', 'gotosocial.jsonld'],
+			'miscellany'      => ['https://purl.archive.org/miscellany', 'miscellany.jsonld'],
+		];
 	}
 
 	/**
-	 * An unknown context is not dereferenced; an empty context is returned instead.
+	 * A known context is served from the bundled local copy.
 	 */
-	public function testDocumentLoaderDoesNotDereferenceUnknownContext(): void
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataBundledContexts')]
+	public function testDocumentLoaderServesKnownContextLocally(string $url, string $file): void
 	{
-		$this->initDocumentLoaderEnvironment();
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientNotCalled());
 
-		$document = JsonLD::documentLoader('http://remote.example/context');
+		$document = JsonLD::documentLoader($url);
+
+		self::assertStringEndsWith('/static/' . $file, $document->documentUrl);
+		self::assertObjectHasProperty('@context', json_decode($document->document));
+	}
+
+	/**
+	 * An unknown context is fetched through the HTTP client and cached for a week.
+	 */
+	public function testDocumentLoaderFetchesUnknownContext(): void
+	{
+		$url    = 'https://remote.example/context';
+		$cached = [];
+
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientResponse($url, true, '{"@context":{"foo":"https://remote.example/ns#foo"}}'), [], $cached);
+
+		$document = JsonLD::documentLoader($url);
+
+		self::assertSame('https://remote.example/ns#foo', $document->document->{'@context'}->foo);
+		self::assertSame($url, $document->documentUrl);
+		self::assertSame(Duration::WEEK, $cached['documentLoader:' . $url]);
+	}
+
+	public static function dataInvalidRemoteContexts(): array
+	{
+		return [
+			'not found'      => [false, '{"@context":{}}'],
+			'no json'        => [true, '<html></html>'],
+			'no @context'    => [true, '{"foo":"bar"}'],
+			'no json object' => [true, '["@context"]'],
+		];
+	}
+
+	/**
+	 * A failed or invalid fetch yields an empty context that is cached only shortly.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataInvalidRemoteContexts')]
+	public function testDocumentLoaderFallsBackOnInvalidRemoteContext(bool $success, string $body): void
+	{
+		$url    = 'https://remote.example/context';
+		$cached = [];
+
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientResponse($url, $success, $body), [], $cached);
+
+		$document = JsonLD::documentLoader($url);
+
+		self::assertEquals(new \stdClass(), $document->document->{'@context'});
+		self::assertSame(Duration::HOUR, $cached['documentLoader:' . $url]);
+	}
+
+	/**
+	 * A context on a blocked domain isn't fetched.
+	 */
+	public function testDocumentLoaderSkipsBlockedDomain(): void
+	{
+		$this->initDocumentLoaderEnvironment($this->mockHttpClientNotCalled(), [['domain' => '*.blocked.example', 'reason' => 'test']]);
+
+		$document = JsonLD::documentLoader('https://context.blocked.example/ns');
 
 		self::assertEquals(new \stdClass(), $document->document->{'@context'});
 	}

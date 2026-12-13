@@ -11,7 +11,11 @@ use Friendica\Core\Cache\Enum\Duration;
 use Exception;
 use Friendica\Core\System;
 use Friendica\DI;
+use Friendica\Network\HTTPClient\Client\HttpClientOptions;
+use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Protocol\ActivityPub;
+use GuzzleHttp\Psr7\Uri;
+use InvalidArgumentException;
 use stdClass;
 
 /**
@@ -41,7 +45,18 @@ class JsonLD
 		'https://webmonetization.org/ns.jsonld'        => 'webmonetization.jsonld',
 		'https://schema.org/'                          => 'schemaorg.jsonld',
 		'https://schema.org/docs/jsonldcontext.json#'  => 'schemaorg.jsonld',
+		'https://gotosocial.org/ns'                    => 'gotosocial.jsonld',
+		'https://purl.archive.org/miscellany'          => 'miscellany.jsonld',
 	];
+
+	/** Accept header for remote @context documents. */
+	private const CONTEXT_ACCEPT = 'application/ld+json,application/json;q=0.9';
+
+	/** Timeout in seconds for fetching a remote @context. */
+	private const CONTEXT_TIMEOUT = 5;
+
+	/** Maximum size in bytes of a remote @context, the bundled schema.org context has about 210 KB. */
+	private const CONTEXT_MAX_SIZE = 1048576;
 
 	/**
 	 * Known @context URL paths that are shipped as local copies, matched by their path alone
@@ -57,9 +72,8 @@ class JsonLD
 	/**
 	 * Loader for LD-JSON validation
 	 *
-	 * Known contexts are served from the bundled local copies; the local path comes only from the fixed map
-	 * above, never from the requested URL. Any other context is not dereferenced, following the common
-	 * Fediverse practice of bundling known contexts rather than fetching arbitrary ones at request time.
+	 * Known contexts are served from the bundled local copies, the local path comes only from the fixed map above.
+	 * Other http(s) contexts are fetched through the HTTP client, which refuses private targets on every redirect hop.
 	 *
 	 * @return mixed the loaded data
 	 * @throws \JsonLdException
@@ -94,24 +108,53 @@ class JsonLD
 
 		if ($localPath !== null) {
 			$data = jsonld_default_document_loader($localPath);
-		} else {
-			$data = self::fetchDocument($url);
+			DI::cache()->set($cacheKey, $data, Duration::DAY);
+			return $data;
 		}
 
-		DI::cache()->set($cacheKey, $data, Duration::DAY);
+		// Failures are cached shorter, so a context that is temporarily unavailable is retried soon
+		$data     = self::fetchDocument($url);
+		$duration = $data !== null ? Duration::WEEK : Duration::HOUR;
+		$data ??= self::emptyDocument($url);
+
+		DI::cache()->set($cacheKey, $data, $duration);
 		return $data;
 	}
 
 	/**
-	 * Handles an unknown @context.
+	 * Fetches an unknown @context, so its term definitions aren't lost.
 	 *
-	 * Known contexts are bundled, so an unknown one is not dereferenced; it only loses its extra term
-	 * definitions. An empty context is returned so the rest of the document is still processed.
+	 * @return stdClass|null The remote document, null when the context can't or mustn't be fetched
 	 */
-	private static function fetchDocument(string $url): stdClass
+	private static function fetchDocument(string $url): ?stdClass
 	{
-		DI::logger()->info('Unknown JSON-LD context, not dereferenced', ['url' => $url]);
-		return self::emptyDocument($url);
+		try {
+			if (!Network::isValidHttpUrl($url) || Network::isUriBlocked(new Uri($url))) {
+				DI::logger()->info('Unsupported JSON-LD context URL', ['url' => $url]);
+				return null;
+			}
+		} catch (InvalidArgumentException) {
+			DI::logger()->info('Invalid JSON-LD context URL', ['url' => $url]);
+			return null;
+		}
+
+		$response = DI::httpClient()->get($url, self::CONTEXT_ACCEPT, [
+			HttpClientOptions::TIMEOUT        => self::CONTEXT_TIMEOUT,
+			HttpClientOptions::CONTENT_LENGTH => self::CONTEXT_MAX_SIZE,
+			HttpClientOptions::REQUEST        => HttpClientRequest::ACTIVITYPUB,
+		]);
+		if (!$response->isSuccess()) {
+			DI::logger()->info('JSON-LD context could not be fetched', ['url' => $url, 'code' => $response->getReturnCode()]);
+			return null;
+		}
+
+		$document = json_decode($response->getBodyString());
+		if (!$document instanceof stdClass || !isset($document->{'@context'})) {
+			DI::logger()->info('Fetched JSON-LD context is invalid', ['url' => $url]);
+			return null;
+		}
+
+		return (object) ['contextUrl' => null, 'document' => $document, 'documentUrl' => $url];
 	}
 
 	/**
