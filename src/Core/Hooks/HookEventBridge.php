@@ -556,9 +556,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		if (isset($hook_data['output']) && is_string($hook_data['output'])) {
-			$event->setOutput($hook_data['output']);
-		}
+		$event->setOutput(static::stringOrKeep($hook_data['output'] ?? null, $event->getOutput()));
 	}
 
 	/**
@@ -771,9 +769,7 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		if (isset($hook_data['entry']) && is_string($hook_data['entry'])) {
-			$event->setEntry($hook_data['entry']);
-		}
+		$event->setEntry(static::stringOrKeep($hook_data['entry'] ?? null, $event->getEntry()));
 	}
 
 	/**
@@ -869,8 +865,8 @@ final class HookEventBridge
 
 		$hook_data = static::callHook($event->getName(), $hook_data);
 
-		$event->setUrl((string) $hook_data['url']);
-		$event->setSuccess((bool) $hook_data['success']);
+		$event->setUrl(static::stringOrKeep($hook_data['url'] ?? null, $event->getUrl()));
+		$event->setSuccess(!empty($hook_data['success']));
 	}
 
 	/**

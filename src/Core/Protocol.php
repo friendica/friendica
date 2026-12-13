@@ -312,6 +312,6 @@ class Protocol
 			new ProtocolSupportsProbeEvent((string) $protocol),
 		);
 
-		return (bool) $event->getResult();
+		return $event->getResult() === true;
 	}
 }
