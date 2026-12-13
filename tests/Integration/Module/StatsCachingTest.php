@@ -106,7 +106,13 @@ final class StatsCachingTest extends ApiTestCase
 		$cache = new DatabaseCache('localhost', DI::dba());
 		$lock  = new DatabaseLock(DI::dba());
 
-		$module = new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock, []);
+		// The status of the real OPcache depends on the environment, so it is replaced by `false`
+		$module = new class (DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock) extends StatsCaching {
+			protected function getOpcacheStatus(): array|false
+			{
+				return false;
+			}
+		};
 
 		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/stats/caching'))->withQueryParams(['key' => 'my-secret-key']));
 
