@@ -495,7 +495,8 @@ class Jetstream
 			case 'create':
 			case 'update':
 				$this->actor->updateContactByDID($data->did, 0);
-				$this->processor->updatePinnedPost($data->did, $data->commit->record->pinnedPost ?? null);
+				$pinned = $data->commit->record->pinnedPost ?? null;
+				$this->processor->updatePinnedPost($data->did, $pinned instanceof stdClass ? $pinned : null);
 				break;
 
 			default:

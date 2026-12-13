@@ -137,12 +137,12 @@ class Processor
 		$old_featured = array_column(Post\Collection::selectToArrayForContact($contact['id'], Post\Collection::FEATURED, ['uri-id']), 'uri-id');
 		$featured     = 0;
 
-		if (!empty($pinned->uri) && !empty($pinned->cid)) {
+		if (is_string($pinned->uri ?? null) && is_string($pinned->cid ?? null)) {
 			$parts = $this->atprotocol->getUriObject($pinned->uri);
 			if (empty($parts) || ($parts->repo !== $did)) {
 				$this->logger->notice('Pinned post is not a post of the profile owner', ['did' => $did, 'uri' => $pinned->uri]);
 			} else {
-				$uri = $this->fetchMissingPost($this->getUri($pinned), 0, Item::PR_FETCHED, $contact['id'], 0);
+				$uri  = $this->fetchMissingPost($this->getUri($pinned), 0, Item::PR_FETCHED, $contact['id'], 0);
 				$post = Post::selectFirst(['uri-id', 'author-id'], ['uri' => $uri, 'uid' => 0]);
 				if (!empty($post['uri-id']) && ($post['author-id'] == $contact['id'])) {
 					$featured = $post['uri-id'];
