@@ -79,10 +79,13 @@ final class ConnectorSettingsPostEventTest extends FixtureTestCase
 
 	public function testTheEventGetsTheRequestAfterTheSettingsAreSaved(): void
 	{
-		$request = null;
+		$request  = null;
+		$interval = null;
 
-		$this->listenTo(ConnectorSettingsPostEvent::NAME, function (ConnectorSettingsPostEvent $event) use (&$request): void {
+		$this->listenTo(ConnectorSettingsPostEvent::NAME, function (ConnectorSettingsPostEvent $event) use (&$request, &$interval): void {
 			$request = $event->getRequestArray();
+			// Read in the listener: the value is only saved if the event is dispatched after the settings are saved
+			$interval = (int) DI::pConfig()->get(1042, 'system', 'minimum_posting_interval');
 		});
 
 		$post = [
@@ -108,6 +111,27 @@ final class ConnectorSettingsPostEventTest extends FixtureTestCase
 		}
 
 		$this->assertSame($post, $request);
-		$this->assertSame(5, (int) DI::pConfig()->get(1042, 'system', 'minimum_posting_interval'));
+		$this->assertSame(5, $interval);
+	}
+
+	public function testTheEventIsNotDispatchedWithAnInvalidToken(): void
+	{
+		$_REQUEST['form_security_token'] = 'invalid';
+
+		$dispatched = false;
+
+		$this->listenTo(ConnectorSettingsPostEvent::NAME, function () use (&$dispatched): void {
+			$dispatched = true;
+		});
+
+		$module = $this->module();
+
+		try {
+			(new \ReflectionMethod($module, 'post'))->invoke($module, ['general-submit' => '1']);
+			$this->fail('The post is expected to redirect');
+		} catch (FoundException) {
+		}
+
+		$this->assertFalse($dispatched);
 	}
 }

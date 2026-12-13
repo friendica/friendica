@@ -104,7 +104,8 @@ final class AddonSettingsPostEventTest extends FixtureTestCase
 
 		try {
 			(new \ReflectionMethod($module, 'post'))->invoke($module, ['addon_option' => 'value']);
-		} catch (\Throwable) {
+			$this->fail('The post is expected to redirect');
+		} catch (FoundException) {
 		}
 
 		$this->assertFalse($dispatched);

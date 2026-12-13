@@ -131,13 +131,16 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 
 	public function testTheEventGetsTheRequestAfterTheSettingsAreSaved(): void
 	{
-		$request = null;
+		$request   = null;
+		$noSmilies = null;
 
-		$this->listenTo(DisplaySettingsPostEvent::NAME, function (DisplaySettingsPostEvent $event) use (&$request): void {
+		$this->listenTo(DisplaySettingsPostEvent::NAME, function (DisplaySettingsPostEvent $event) use (&$request, &$noSmilies): void {
 			$request = $event->getRequestArray();
+			// Read in the listener: the value is only changed if the event is dispatched after the settings are saved
+			$noSmilies = (bool) DI::pConfig()->get(1042, 'system', 'no_smilies');
 		});
 
-		$post   = $this->request();
+		$post   = array_replace($this->request(), ['enable_smile' => '0']);
 		$module = $this->module();
 
 		try {
@@ -147,8 +150,28 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 		}
 
 		$this->assertSame($post, $request);
-		// The event is dispatched after the settings of the module are saved
-		$this->assertFalse((bool) DI::pConfig()->get(1042, 'system', 'no_smilies'));
+		$this->assertTrue($noSmilies);
+	}
+
+	public function testTheEventIsNotDispatchedWithAnInvalidToken(): void
+	{
+		$_REQUEST['form_security_token'] = 'invalid';
+
+		$dispatched = false;
+
+		$this->listenTo(DisplaySettingsPostEvent::NAME, function () use (&$dispatched): void {
+			$dispatched = true;
+		});
+
+		$module = $this->module();
+
+		try {
+			(new \ReflectionMethod($module, 'post'))->invoke($module, $this->request());
+			$this->fail('The post is expected to redirect');
+		} catch (FoundException) {
+		}
+
+		$this->assertFalse($dispatched);
 	}
 
 	public function testTheEventIsNotDispatchedWithoutALocalUser(): void
