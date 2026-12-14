@@ -85,7 +85,7 @@
 								<form action="{{$basefurl}}/profile/{{$nickname}}/schedule" method="post" style="width:100%;">
 									<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 									<button type="submit" name="delete" value="{{$row.id}}" title="{{$delete}}" class="btn-link navicon ri ri-delete-bin-line" style="float:right;border:none!important;background:transparent!important;box-shadow:none;"></button>
-									{{if $row.edit}}<a href="{{$row.edit}}" title="{{$edit}}" aria-label="{{$edit}}" class="btn-link navicon ri ri-pencil-line" style="float:right;"></a>{{/if}}
+									{{if $row.edit}}<a href="{{$row.edit}}" title="{{$edit}}" aria-label="{{$edit}}" class="btn-link navicon ri ri-pencil-line pull-right"></a>{{/if}}
 								</form>
 							</span>
 						</div>

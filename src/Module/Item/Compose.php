@@ -289,12 +289,26 @@ class Compose extends BaseModule
 			'category'      => implode(',', FileTag::fileToArray($item['file'] ?? '', 'category')),
 			'body'          => $item['body']     ?? '',
 			'location'      => $item['location'] ?? '',
-			'wall'          => $item['wall']     ?? true,
+			'language'      => $this->getLanguageFromDelayedItem($item),
+			'wall'          => $item['wall'] ?? true,
 			'contact_allow' => implode(',', $this->ACLFormatter->expand($item['allow_cid'] ?? '')),
 			'circle_allow'  => implode(',', $this->ACLFormatter->expand($item['allow_gid'] ?? '')),
 			'contact_deny'  => implode(',', $this->ACLFormatter->expand($item['deny_cid'] ?? '')),
 			'circle_deny'   => implode(',', $this->ACLFormatter->expand($item['deny_gid'] ?? '')),
 		];
+	}
+
+	/**
+	 * The stored language is only set when it was picked by hand, otherwise it's detected again.
+	 */
+	private function getLanguageFromDelayedItem(array $item): string
+	{
+		$language = array_key_first(json_decode((string) ($item['language'] ?? ''), true) ?: []);
+		if (!array_key_exists((string) $language, $this->l10n->getLanguageSelection())) {
+			return L10n::UNDETERMINED_LANGUAGE;
+		}
+
+		return (string) $language;
 	}
 
 	/**
