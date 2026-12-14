@@ -29,8 +29,8 @@ final class DatabaseErrorTest extends TestCase
 	{
 		// $_SERVER like StaticDatabase: other tests unset the environment variables
 		$settings = [
-			'hostname'    => $_SERVER['MYSQL_HOST'] ?? '',
-			'port'        => $_SERVER['MYSQL_PORT'] ?? '',
+			'hostname'    => $_SERVER['MYSQL_HOST']     ?? '',
+			'port'        => $_SERVER['MYSQL_PORT']     ?? '',
 			'username'    => $_SERVER['MYSQL_USERNAME'] ?? ($_SERVER['MYSQL_USER'] ?? ''),
 			'password'    => $_SERVER['MYSQL_PASSWORD'] ?? '',
 			'database'    => $_SERVER['MYSQL_DATABASE'] ?? '',
