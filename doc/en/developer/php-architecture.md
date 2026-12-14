@@ -783,6 +783,14 @@ DBA::insert('contact', $fields, Database::INSERT_UPDATE);
 DBA::insert('contact', $fields, Database::INSERT_IGNORE);
 ```
 
+A table with a unique key next to its primary key needs the fields of the key that decides about the update, PostgreSQL can't guess it:
+
+```php
+DBA::insert('config', $fields, Database::INSERT_UPDATE, ['cat', 'k']);
+```
+
+`tests/Unit/Database/UpsertConflictFieldsTest.php` checks every call.
+
 For a longer read → modify → write sequence that must be all-or-nothing, wrap it in an explicit transaction (`DBA::transaction()` / `DBA::commit()`).
 
 ### 10.5 Schema changes and data migrations — what goes where

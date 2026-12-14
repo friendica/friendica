@@ -127,7 +127,7 @@ class DiasporaContact extends BaseRepository
 		// Limit the length on incoming fields
 		$fields = $this->definition->truncateFieldsForTable('diaspora-contact', $fields);
 
-		$this->db->insert('diaspora-contact', $fields, Database::INSERT_UPDATE);
+		$this->db->insert('diaspora-contact', $fields, Database::INSERT_UPDATE, ['uri-id']);
 
 		return $this->selectOneByUriId($uriId);
 	}

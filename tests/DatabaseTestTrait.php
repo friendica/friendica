@@ -8,6 +8,7 @@
 namespace Friendica\Test;
 
 use Friendica\Database\Database;
+use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Model\Verb;
 use Friendica\Test\Util\Database\StaticDatabase;
 
@@ -61,12 +62,43 @@ trait DatabaseTestTrait
 
 			foreach ($rows as $row) {
 				if (is_array($row)) {
-					$dba->insert($tableName, $row, Database::INSERT_UPDATE);
+					$dba->insert($tableName, $row, Database::INSERT_UPDATE, $this->fixtureConflictFields($tableName, $row));
 				} else {
 					throw new \Exception('row isn\'t an array');
 				}
 			}
 		}
+	}
+
+	/**
+	 * Picks the primary or unique key that the fixture row contains completely
+	 *
+	 * @param array<string, mixed> $row
+	 *
+	 * @return string[] Fields of that key, empty if the row contains none
+	 */
+	private function fixtureConflictFields(string $tableName, array $row): array
+	{
+		static $indexes = null;
+		$indexes ??= array_map(fn (array $table): array => $table['indexes'] ?? [], (new DbaDefinition(dirname(__DIR__)))->load()->getAll());
+
+		$keys = [];
+		foreach ($indexes[$tableName] ?? [] as $name => $columns) {
+			if ($name === 'PRIMARY') {
+				array_unshift($keys, $columns);
+			} elseif (($columns[0] ?? '') === 'UNIQUE') {
+				$keys[] = array_slice($columns, 1);
+			}
+		}
+
+		foreach ($keys as $key) {
+			$fields = array_map(fn (string $column): string => preg_replace('/\(\d+\)$/', '', $column), $key);
+			if (!array_diff($fields, array_keys($row))) {
+				return $fields;
+			}
+		}
+
+		return [];
 	}
 
 	/**

@@ -354,7 +354,7 @@ class PermissionSetTest extends FixtureTestCase
 		$db = $this->dice->create(Database::class);
 
 		foreach ($group_member as $gmember) {
-			$db->insert('group_member', $gmember, Database::INSERT_UPDATE);
+			$db->insert('group_member', $gmember, Database::INSERT_UPDATE, ['id']);
 		}
 
 		foreach ($permissionSets as $inputPermissionSet) {

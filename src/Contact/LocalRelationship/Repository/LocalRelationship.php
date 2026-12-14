@@ -101,7 +101,7 @@ class LocalRelationship extends BaseRepository
 		try {
 			$fields = $this->convertToTableRow($localRelationship);
 
-			$this->db->insert(self::$table_name, $fields, Database::INSERT_UPDATE);
+			$this->db->insert(self::$table_name, $fields, Database::INSERT_UPDATE, ['uid', 'cid']);
 
 			return $localRelationship;
 		} catch (Exception $exception) {
