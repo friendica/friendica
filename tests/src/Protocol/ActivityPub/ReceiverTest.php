@@ -240,7 +240,7 @@ class ReceiverTest extends FixtureTestCase
 		$objectData  = Receiver::prepareObjectData($activity, 0, true, $trustSource);
 
 		self::assertSame('https://funkwhale.example/federation/music/tracks/1', $objectData['object_id']);
-		self::assertSame('https://funkwhale.audio/ns#Track', $objectData['object_type']);
+		self::assertSame('fw:Track', $objectData['object_type']);
 		self::assertSame(['artist' => null, 'title' => null, 'album' => null, 'length' => null], $objectData['listen']);
 	}
 }

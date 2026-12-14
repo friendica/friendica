@@ -65,7 +65,7 @@ class ProcessorListenTest extends FixtureTestCase
 		return [
 			'id'          => $id,
 			'object_id'   => $track['id'],
-			'object_type' => 'https://funkwhale.audio/ns#Track',
+			'object_type' => 'fw:Track',
 			'actor'       => $actor,
 			'receiver'    => [0 => 0],
 			'listen'      => ['artist' => null, 'title' => null, 'album' => null, 'length' => null],

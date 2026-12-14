@@ -16,38 +16,40 @@ use PHPUnit\Framework\TestCase;
 final class FunkwhaleTrackParserTest extends TestCase
 {
 	/**
+	 * Track as it is returned by JsonLD::compact
+	 *
 	 * @see TrackSerializer::to_representation() in funkwhale_api/federation/serializers.py
 	 */
 	private function track(array $fields = []): array
 	{
 		return array_merge([
-			'type'          => 'Track',
-			'id'            => 'https://funkwhale.example/federation/music/tracks/5355f8b7-bbcc-4285-9c13-d21748084cc1',
-			'name'          => 'Blink Twice',
-			'position'      => 3,
-			'published'     => '2026-12-05T10:06:17.247158Z',
-			'musicbrainzId' => '0f9fa2d8-1c5f-4a3e-9d55-6a1b9c3f6d2e',
-			'artist_credit' => [
-				[
-					'artist'     => ['type' => 'Artist', 'name' => 'Rose Gray', 'musicbrainzId' => null],
-					'credit'     => 'Rose Gray',
-					'joinphrase' => ' feat. ',
-					'index'      => 0,
-				],
-				[
-					'artist'     => ['type' => 'Artist', 'name' => 'Jamie T', 'musicbrainzId' => null],
-					'credit'     => 'Jamie T',
-					'joinphrase' => '',
-					'index'      => 1,
-				],
-			],
-			'album' => [
-				'type'          => 'Album',
-				'id'            => 'https://funkwhale.example/federation/music/albums/aebd2be4-49a1-4ef5-aadf-27bff1001d4d',
-				'name'          => 'Louder, Please',
-				'musicbrainzId' => null,
+			'@id'              => 'https://funkwhale.example/federation/music/tracks/5355f8b7-bbcc-4285-9c13-d21748084cc1',
+			'@type'            => 'fw:Track',
+			'as:name'          => 'Blink Twice',
+			'fw:position'      => ['@type' => 'http://www.w3.org/2001/XMLSchema#nonNegativeInteger', '@value' => 3],
+			'as:published'     => ['@type' => 'http://www.w3.org/2001/XMLSchema#dateTime', '@value' => '2026-12-05T10:06:17.247158Z'],
+			'fw:musicbrainzId' => '0f9fa2d8-1c5f-4a3e-9d55-6a1b9c3f6d2e',
+			'fw:artist_credit' => ['@list' => [
+				$this->credit('Rose Gray', ' feat. ', 0),
+				$this->credit('Jamie T', '', 1),
+			]],
+			'fw:album' => [
+				'@id'     => 'https://funkwhale.example/federation/music/albums/aebd2be4-49a1-4ef5-aadf-27bff1001d4d',
+				'@type'   => 'fw:Album',
+				'as:name' => 'Louder, Please',
 			],
 		], $fields);
+	}
+
+	private function credit(string $credit, string $joinphrase, int $index): array
+	{
+		return [
+			'@type'         => 'fw:ArtistCredit',
+			'fw:artist'     => ['@type' => 'fw:Artist', 'as:name' => $credit],
+			'fw:credit'     => ['@type' => 'http://www.w3.org/2001/XMLSchema#string', '@value' => $credit],
+			'fw:joinphrase' => ['@type' => 'http://www.w3.org/2001/XMLSchema#string', '@value' => $joinphrase],
+			'fw:index'      => ['@type' => 'http://www.w3.org/2001/XMLSchema#nonNegativeInteger', '@value' => $index],
+		];
 	}
 
 	public function testTrackIsParsed(): void
@@ -64,29 +66,40 @@ final class FunkwhaleTrackParserTest extends TestCase
 	{
 		$track = $this->track();
 
-		$track['artist_credit'] = array_reverse($track['artist_credit']);
+		$track['fw:artist_credit']['@list'] = array_reverse($track['fw:artist_credit']['@list']);
 
 		self::assertSame('Rose Gray feat. Jamie T', (new FunkwhaleTrackParser())->parse($track)['artist']);
 	}
 
+	public function testSingleArtistCreditWithoutListIsParsed(): void
+	{
+		$track = $this->track(['fw:artist_credit' => $this->credit('Rose Gray', '', 0)]);
+
+		self::assertSame('Rose Gray', (new FunkwhaleTrackParser())->parse($track)['artist']);
+	}
+
 	public function testArtistNameIsUsedWithoutCredit(): void
 	{
-		$track = $this->track(['artist_credit' => [['artist' => ['name' => 'Rose Gray'], 'credit' => '', 'joinphrase' => '']]]);
+		$credit = $this->credit('Rose Gray', '', 0);
+		unset($credit['fw:credit']);
+
+		$track = $this->track(['fw:artist_credit' => ['@list' => [$credit]]]);
 
 		self::assertSame('Rose Gray', (new FunkwhaleTrackParser())->parse($track)['artist']);
 	}
 
 	public function testArtistsOfOlderVersionsAreParsed(): void
 	{
-		$track = $this->track(['artists' => [['type' => 'Artist', 'name' => 'Rose Gray'], ['type' => 'Artist', 'name' => 'Jamie T']]]);
-		unset($track['artist_credit']);
+		$track = $this->track(['fw:artists' => ['@list' => [['@type' => 'fw:Artist', 'as:name' => 'Rose Gray'], ['@type' => 'fw:Artist', 'as:name' => 'Jamie T']]]]);
+		unset($track['fw:artist_credit']);
 
 		self::assertSame('Rose Gray, Jamie T', (new FunkwhaleTrackParser())->parse($track)['artist']);
 	}
 
 	public function testReferencedAlbumAndMissingMusicBrainzIdAreNull(): void
 	{
-		$track = $this->track(['album' => 'https://funkwhale.example/federation/music/albums/aebd2be4-49a1-4ef5-aadf-27bff1001d4d', 'musicbrainzId' => null]);
+		$track = $this->track(['fw:album' => ['@id' => 'https://funkwhale.example/federation/music/albums/aebd2be4-49a1-4ef5-aadf-27bff1001d4d']]);
+		unset($track['fw:musicbrainzId']);
 
 		$listen = (new FunkwhaleTrackParser())->parse($track);
 		self::assertNull($listen['album']);
@@ -96,18 +109,18 @@ final class FunkwhaleTrackParserTest extends TestCase
 	public static function dataUnusableTrack(): array
 	{
 		return [
-			'reference only' => [['type' => 'Track', 'id' => 'https://funkwhale.example/federation/music/tracks/1']],
-			'other type'     => [['type' => 'Audio']],
-			'no title'       => [['name' => ' ']],
-			'no artist'      => [['artist_credit' => []]],
-			'invalid credit' => [['artist_credit' => ['Rose Gray']]],
+			'reference only' => [['@type' => 'fw:Track', '@id' => 'https://funkwhale.example/federation/music/tracks/1']],
+			'other type'     => [['@type' => 'as:Audio']],
+			'no title'       => [['as:name' => ' ']],
+			'no artist'      => [['fw:artist_credit' => ['@list' => []]]],
+			'invalid credit' => [['fw:artist_credit' => ['@list' => ['Rose Gray']]]],
 		];
 	}
 
 	#[DataProvider('dataUnusableTrack')]
 	public function testUnusableTrackReturnsEmptyArray(array $fields): void
 	{
-		$track = array_key_exists('id', $fields) ? $fields : $this->track($fields);
+		$track = array_key_exists('@id', $fields) ? $fields : $this->track($fields);
 
 		self::assertSame([], (new FunkwhaleTrackParser())->parse($track));
 	}
