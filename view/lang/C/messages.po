@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 15:04+0100\n"
+"POT-Creation-Date: 2026-12-14 15:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,34 +18,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-#: mod/item.php:113 mod/item.php:116 mod/item.php:199 mod/item.php:202
+#: mod/item.php:88 mod/item.php:91
+msgid "The scheduled post has already been published or removed."
+msgstr ""
+
+#: mod/item.php:122 mod/item.php:125 mod/item.php:208 mod/item.php:211
 msgid "Unable to locate original post."
 msgstr ""
 
-#: mod/item.php:167
+#: mod/item.php:176
 msgid "Post updated."
 msgstr ""
 
-#: mod/item.php:232 mod/item.php:236
+#: mod/item.php:241 mod/item.php:245
 msgid "Item wasn't stored."
 msgstr ""
 
-#: mod/item.php:248
+#: mod/item.php:257
 msgid "Item couldn't be fetched."
 msgstr ""
 
-#: mod/item.php:307 mod/item.php:311
+#: mod/item.php:316 mod/item.php:320
 msgid "Empty post discarded."
 msgstr ""
 
-#: mod/item.php:524 src/Module/Admin/Themes/Details.php:31
+#: mod/item.php:533 src/Module/Admin/Themes/Details.php:31
 #: src/Module/Admin/Themes/Index.php:51 src/Module/Debug/ItemBody.php:34
 #: src/Module/Debug/ItemBody.php:42 src/Module/Item/Feed.php:65
 #: src/Module/Item/Interactions.php:72
 msgid "Item not found."
 msgstr ""
 
-#: mod/item.php:548 mod/message.php:57 mod/message.php:141 mod/photos.php:117
+#: mod/item.php:557 mod/message.php:57 mod/message.php:141 mod/photos.php:117
 #: mod/photos.php:420 src/Model/Event.php:524 src/Module/Attach.php:40
 #: src/Module/BaseApi.php:97 src/Module/BaseNotifications.php:82
 #: src/Module/BaseSettings.php:38 src/Module/Calendar/Event/API.php:76
@@ -170,7 +174,7 @@ msgstr ""
 #: mod/message.php:195 mod/message.php:351 src/App/Page.php:308
 #: src/Content/Conversation/PostTemplateBuilder.php:397
 #: src/Content/Conversation/StatusEditor.php:189
-#: src/Module/Item/Compose.php:215 src/Module/Media/BaseBrowser.php:91
+#: src/Module/Item/Compose.php:219 src/Module/Media/BaseBrowser.php:91
 #: src/Module/Post/Edit.php:160
 msgid "Please wait"
 msgstr ""
@@ -327,7 +331,7 @@ msgstr ""
 
 #: mod/photos.php:489 mod/photos.php:818
 #: src/Content/Conversation/StatusEditor.php:191
-#: src/Module/Calendar/Event/Form.php:266 src/Module/Item/Compose.php:192
+#: src/Module/Calendar/Event/Form.php:266 src/Module/Item/Compose.php:196
 #: src/Module/Post/Edit.php:200
 msgid "Permissions"
 msgstr ""
@@ -649,8 +653,8 @@ msgid "toggle mobile"
 msgstr ""
 
 #: src/App/Page.php:405 src/Module/Admin/Logs/View.php:124
-#: src/Module/Deck.php:104 src/Module/Item/Compose.php:191
-#: src/Module/Item/Compose.php:396 src/Module/Media/BaseBrowser.php:94
+#: src/Module/Deck.php:104 src/Module/Item/Compose.php:195
+#: src/Module/Item/Compose.php:414 src/Module/Media/BaseBrowser.php:94
 #: view/theme/frio/php/minimal.php:39
 msgid "Close"
 msgstr ""
@@ -1748,7 +1752,7 @@ msgid "Quote shared by: %s"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1099
-#: src/Module/Contact.php:624 src/Module/Item/Compose.php:194
+#: src/Module/Contact.php:624 src/Module/Item/Compose.php:198
 msgid "This is you"
 msgstr ""
 
@@ -1764,55 +1768,55 @@ msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1104
 #: src/Content/Conversation/StatusEditor.php:156
-#: src/Module/Item/Compose.php:197 src/Module/Post/Edit.php:188
+#: src/Module/Item/Compose.php:201 src/Module/Post/Edit.php:188
 #: src/Module/Settings/Profile/Index.php:248
 msgid "Bold"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1105
 #: src/Content/Conversation/StatusEditor.php:157
-#: src/Module/Item/Compose.php:198 src/Module/Post/Edit.php:189
+#: src/Module/Item/Compose.php:202 src/Module/Post/Edit.php:189
 #: src/Module/Settings/Profile/Index.php:249
 msgid "Italic"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1106
 #: src/Content/Conversation/StatusEditor.php:158
-#: src/Module/Item/Compose.php:199 src/Module/Post/Edit.php:190
+#: src/Module/Item/Compose.php:203 src/Module/Post/Edit.php:190
 #: src/Module/Settings/Profile/Index.php:250
 msgid "Underline"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1107
 #: src/Content/Conversation/StatusEditor.php:161
-#: src/Module/Item/Compose.php:202
+#: src/Module/Item/Compose.php:206
 msgid "Content Warning"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1108
 #: src/Content/Conversation/StatusEditor.php:159
-#: src/Module/Item/Compose.php:200 src/Module/Post/Edit.php:191
+#: src/Module/Item/Compose.php:204 src/Module/Post/Edit.php:191
 #: src/Module/Settings/Profile/Index.php:251
 msgid "Quote"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1109
 #: src/Content/Conversation/StatusEditor.php:160
-#: src/Module/Item/Compose.php:201 src/Module/Post/Edit.php:192
+#: src/Module/Item/Compose.php:205 src/Module/Post/Edit.php:192
 #: src/Module/Settings/Profile/Index.php:252
 msgid "Add emojis"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1110
 #: src/Content/Conversation/StatusEditor.php:162
-#: src/Content/Post/Entity/FileKind.php:144 src/Module/Item/Compose.php:203
+#: src/Content/Post/Entity/FileKind.php:144 src/Module/Item/Compose.php:207
 #: src/Module/Post/Edit.php:193 src/Module/Security/LoginCode.php:112
 #: src/Module/Settings/Profile/Index.php:253
 msgid "Code"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1111
-#: src/Content/Post/Entity/FileKind.php:139 src/Module/Item/Compose.php:204
+#: src/Content/Post/Entity/FileKind.php:139 src/Module/Item/Compose.php:208
 #: src/Module/Settings/Profile/Index.php:254
 #: src/Module/Settings/Profile/Index.php:255
 msgid "Image"
@@ -1821,34 +1825,34 @@ msgstr ""
 #: src/Content/Conversation/PostTemplateBuilder.php:1112
 #: src/Content/Conversation/StatusEditor.php:163
 #: src/Content/Conversation/StatusEditor.php:170
-#: src/Module/Item/Compose.php:205 src/Module/Post/Edit.php:194
+#: src/Module/Item/Compose.php:209 src/Module/Post/Edit.php:194
 #: src/Module/Settings/Profile/Index.php:256
 msgid "Web link"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1113
 #: src/Content/Conversation/StatusEditor.php:164
-#: src/Module/Item/Compose.php:206 src/Module/Post/Edit.php:195
+#: src/Module/Item/Compose.php:210 src/Module/Post/Edit.php:195
 #: src/Module/Settings/Profile/Index.php:257
 msgid "Link or Media"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1114
 #: src/Content/Conversation/StatusEditor.php:109
-#: src/Module/Item/Compose.php:207
+#: src/Module/Item/Compose.php:211
 msgid "Please enter a image/video/audio/webpage URL:"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1115
 #: src/Content/Conversation/StatusEditor.php:201
-#: src/Module/Calendar/Event/Form.php:261 src/Module/Item/Compose.php:208
-#: src/Module/Item/Compose.php:367 src/Module/Post/Edit.php:182
+#: src/Module/Calendar/Event/Form.php:261 src/Module/Item/Compose.php:212
+#: src/Module/Item/Compose.php:385 src/Module/Post/Edit.php:182
 msgid "Preview"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1117
 #: src/Content/Conversation/StatusEditor.php:167
-#: src/Module/Item/Compose.php:214 src/Module/Post/Edit.php:202
+#: src/Module/Item/Compose.php:218 src/Module/Post/Edit.php:202
 msgid "Language"
 msgstr ""
 
@@ -1889,7 +1893,7 @@ msgid "Go to post"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:133
-#: src/Module/Item/Compose.php:164
+#: src/Module/Item/Compose.php:168
 msgid "Created at"
 msgstr ""
 
@@ -1904,7 +1908,7 @@ msgid "New Post"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:152
-#: src/Module/Item/Compose.php:195
+#: src/Module/Item/Compose.php:199
 msgid "Post"
 msgstr ""
 
@@ -1913,7 +1917,7 @@ msgid "Attach file"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:165
-#: src/Module/Item/Compose.php:210 src/Module/Post/Edit.php:156
+#: src/Module/Item/Compose.php:214 src/Module/Post/Edit.php:156
 msgid "Set your location"
 msgstr ""
 
@@ -1927,27 +1931,27 @@ msgid "Video"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:175
-#: src/Module/Item/Compose.php:220 src/Module/Post/Edit.php:172
+#: src/Module/Item/Compose.php:224 src/Module/Post/Edit.php:172
 msgid "Set title"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:177
-#: src/Module/Item/Compose.php:221 src/Module/Post/Edit.php:174
+#: src/Module/Item/Compose.php:225 src/Module/Post/Edit.php:174
 msgid "Set summary, abstract or spoiler text"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:179
-#: src/Module/Item/Compose.php:222 src/Module/Post/Edit.php:176
+#: src/Module/Item/Compose.php:226 src/Module/Post/Edit.php:176
 msgid "Categories (comma-separated list)"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:180
-#: src/Module/Item/Compose.php:240
+#: src/Module/Item/Compose.php:244
 msgid "Sensitive post"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:185
-#: src/Module/Item/Compose.php:245
+#: src/Module/Item/Compose.php:249
 msgid "Scheduled at"
 msgstr ""
 
@@ -2015,7 +2019,7 @@ msgid "Add categories to your posts"
 msgstr ""
 
 #: src/Content/Feature.php:121 src/Model/Profile.php:815
-#: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:189
+#: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:193
 #: src/Module/Moderation/Report/Create.php:320
 #: src/Module/Moderation/Summary.php:60
 msgid "Summary"
@@ -8216,327 +8220,327 @@ msgstr ""
 msgid "Parameter id is missing."
 msgstr ""
 
-#: src/Module/Item/Compose.php:58
+#: src/Module/Item/Compose.php:62
 msgid "Please enter a post body."
 msgstr ""
 
-#: src/Module/Item/Compose.php:72
+#: src/Module/Item/Compose.php:76
 msgid "This feature is not available with the current theme."
 msgstr ""
 
-#: src/Module/Item/Compose.php:80
+#: src/Module/Item/Compose.php:84
 msgid "Scheduled post not found."
 msgstr ""
 
-#: src/Module/Item/Compose.php:103
+#: src/Module/Item/Compose.php:107
 msgid "Compose new personal note"
 msgstr ""
 
-#: src/Module/Item/Compose.php:112
+#: src/Module/Item/Compose.php:116
 msgid "Compose new post"
 msgstr ""
 
-#: src/Module/Item/Compose.php:137
+#: src/Module/Item/Compose.php:141
 msgid "Edit scheduled post"
 msgstr ""
 
-#: src/Module/Item/Compose.php:190
+#: src/Module/Item/Compose.php:194
 msgid "Visibility"
 msgstr ""
 
-#: src/Module/Item/Compose.php:193
+#: src/Module/Item/Compose.php:197
 msgid "Visibility and post options"
 msgstr ""
 
-#: src/Module/Item/Compose.php:196
+#: src/Module/Item/Compose.php:200
 msgid "Done"
 msgstr ""
 
-#: src/Module/Item/Compose.php:209
+#: src/Module/Item/Compose.php:213
 msgid "Close preview"
 msgstr ""
 
-#: src/Module/Item/Compose.php:211
+#: src/Module/Item/Compose.php:215
 msgid "Clear the location"
 msgstr ""
 
-#: src/Module/Item/Compose.php:212
+#: src/Module/Item/Compose.php:216
 msgid "Location services are unavailable on your device"
 msgstr ""
 
-#: src/Module/Item/Compose.php:213
+#: src/Module/Item/Compose.php:217
 msgid "Location services are disabled. Please check the website's permissions on your device"
 msgstr ""
 
-#: src/Module/Item/Compose.php:216 src/Module/Item/Compose.php:364
+#: src/Module/Item/Compose.php:220 src/Module/Item/Compose.php:382
 msgid "Writing Assistant"
 msgstr ""
 
-#: src/Module/Item/Compose.php:217 src/Module/Item/Compose.php:365
+#: src/Module/Item/Compose.php:221 src/Module/Item/Compose.php:383
 msgid "Distraction-Free"
 msgstr ""
 
-#: src/Module/Item/Compose.php:218 src/Module/Item/Compose.php:366
+#: src/Module/Item/Compose.php:222 src/Module/Item/Compose.php:384
 msgid "Image Descriptions"
 msgstr ""
 
-#: src/Module/Item/Compose.php:219 src/Module/Item/Compose.php:370
+#: src/Module/Item/Compose.php:223 src/Module/Item/Compose.php:388
 msgid "Focus Preview"
 msgstr ""
 
-#: src/Module/Item/Compose.php:229
+#: src/Module/Item/Compose.php:233
 msgid "If you want to always use this editor for posting, you can configure the New Post button to always open it in your <a href=\"/settings/display\">Theme settings</a>."
 msgstr ""
 
-#: src/Module/Item/Compose.php:322
+#: src/Module/Item/Compose.php:340
 msgid "Advanced Composer"
 msgstr ""
 
-#: src/Module/Item/Compose.php:323
+#: src/Module/Item/Compose.php:341
 msgid "Writing & Accessibility Assistant"
 msgstr ""
 
-#: src/Module/Item/Compose.php:324
+#: src/Module/Item/Compose.php:342
 msgid "Structure & Balance"
 msgstr ""
 
-#: src/Module/Item/Compose.php:325
+#: src/Module/Item/Compose.php:343
 msgid "Accessibility Checklist"
 msgstr ""
 
-#: src/Module/Item/Compose.php:326
+#: src/Module/Item/Compose.php:344
 msgid "Readability & Style"
 msgstr ""
 
-#: src/Module/Item/Compose.php:327 src/Module/Item/Compose.php:382
+#: src/Module/Item/Compose.php:345 src/Module/Item/Compose.php:400
 msgid "Paragraph Structure"
 msgstr ""
 
-#: src/Module/Item/Compose.php:328 src/Module/Item/Compose.php:384
+#: src/Module/Item/Compose.php:346 src/Module/Item/Compose.php:402
 msgid "Text Balance"
 msgstr ""
 
-#: src/Module/Item/Compose.php:329 src/Module/Item/Compose.php:386
+#: src/Module/Item/Compose.php:347 src/Module/Item/Compose.php:404
 msgid "Link Density"
 msgstr ""
 
-#: src/Module/Item/Compose.php:330 src/Module/Item/Compose.php:388
+#: src/Module/Item/Compose.php:348 src/Module/Item/Compose.php:406
 msgid "Hashtag Density"
 msgstr ""
 
-#: src/Module/Item/Compose.php:331
+#: src/Module/Item/Compose.php:349
 msgid "Balanced"
 msgstr ""
 
-#: src/Module/Item/Compose.php:332
+#: src/Module/Item/Compose.php:350
 msgid "One block"
 msgstr ""
 
-#: src/Module/Item/Compose.php:333
+#: src/Module/Item/Compose.php:351
 msgid "Very compact"
 msgstr ""
 
-#: src/Module/Item/Compose.php:334
+#: src/Module/Item/Compose.php:352
 msgid "Well structured"
 msgstr ""
 
-#: src/Module/Item/Compose.php:335
+#: src/Module/Item/Compose.php:353
 msgid "Short post"
 msgstr ""
 
-#: src/Module/Item/Compose.php:336
+#: src/Module/Item/Compose.php:354
 msgid "Easy to read"
 msgstr ""
 
-#: src/Module/Item/Compose.php:337
+#: src/Module/Item/Compose.php:355
 msgid "Complex"
 msgstr ""
 
-#: src/Module/Item/Compose.php:338
+#: src/Module/Item/Compose.php:356
 msgid "Medium"
 msgstr ""
 
-#: src/Module/Item/Compose.php:339 src/Module/Item/Compose.php:342
+#: src/Module/Item/Compose.php:357 src/Module/Item/Compose.php:360
 msgid "Subtle"
 msgstr ""
 
-#: src/Module/Item/Compose.php:340 src/Module/Item/Compose.php:343
+#: src/Module/Item/Compose.php:358 src/Module/Item/Compose.php:361
 msgid "Very dense"
 msgstr ""
 
-#: src/Module/Item/Compose.php:341
+#: src/Module/Item/Compose.php:359
 msgid "Many links"
 msgstr ""
 
-#: src/Module/Item/Compose.php:344
+#: src/Module/Item/Compose.php:362
 msgid "Many tags"
 msgstr ""
 
-#: src/Module/Item/Compose.php:345
+#: src/Module/Item/Compose.php:363
 msgid "All images have descriptions (Alt-Text)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:346
+#: src/Module/Item/Compose.php:364
 msgid "Images missing descriptions (Alt-Text) detected!"
 msgstr ""
 
-#: src/Module/Item/Compose.php:347
+#: src/Module/Item/Compose.php:365
 msgid "No emoji overload (max 4 consecutive)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:348
+#: src/Module/Item/Compose.php:366
 msgid "Emoji overload detected (hurts screen readers)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:349
+#: src/Module/Item/Compose.php:367
 msgid "Good text structuring (paragraphs used)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:350
+#: src/Module/Item/Compose.php:368
 msgid "No paragraphs found (hard to read)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:351
+#: src/Module/Item/Compose.php:369
 msgid "No paragraphs required for short texts"
 msgstr ""
 
-#: src/Module/Item/Compose.php:352
+#: src/Module/Item/Compose.php:370
 msgid "Your post is beautifully readable and accessible!"
 msgstr ""
 
-#: src/Module/Item/Compose.php:353
+#: src/Module/Item/Compose.php:371
 msgid "Tip: Adding double line breaks to create paragraphs makes long texts much easier to scan."
 msgstr ""
 
-#: src/Module/Item/Compose.php:354
+#: src/Module/Item/Compose.php:372
 msgid "Tip: Some sentences are very long (> 25 words). Shortening them increases reading flow!"
 msgstr ""
 
-#: src/Module/Item/Compose.php:355
+#: src/Module/Item/Compose.php:373
 msgid "Tip: Typing in ALL CAPS feels like shouting. Consider using standard capitalization."
 msgstr ""
 
-#: src/Module/Item/Compose.php:356
+#: src/Module/Item/Compose.php:374
 msgid "Tip: Too many hashtags make the text feel restless. Try to focus on the key ones."
 msgstr ""
 
-#: src/Module/Item/Compose.php:357
+#: src/Module/Item/Compose.php:375
 msgid "Tip: Emoji clusters can be disruptive for visitors using assistive technology."
 msgstr ""
 
-#: src/Module/Item/Compose.php:358
+#: src/Module/Item/Compose.php:376
 msgid "Tip: An image is missing a description (Alt-Text). Adding a brief text ensures everyone can participate!"
 msgstr ""
 
-#: src/Module/Item/Compose.php:359
+#: src/Module/Item/Compose.php:377
 msgid "Tip: Text is extremely long. Real-time analysis paused for performance."
 msgstr ""
 
-#: src/Module/Item/Compose.php:360
+#: src/Module/Item/Compose.php:378
 msgid "Preview Paused"
 msgstr ""
 
-#: src/Module/Item/Compose.php:361
+#: src/Module/Item/Compose.php:379
 msgid "The post is extremely long. The live preview has been paused to keep your browser tab responsive."
 msgstr ""
 
-#: src/Module/Item/Compose.php:362
+#: src/Module/Item/Compose.php:380
 msgid "characters"
 msgstr ""
 
-#: src/Module/Item/Compose.php:363
+#: src/Module/Item/Compose.php:381
 msgid "Distraction-free mode"
 msgstr ""
 
-#: src/Module/Item/Compose.php:368
+#: src/Module/Item/Compose.php:386
 msgid "Refresh Preview"
 msgstr ""
 
-#: src/Module/Item/Compose.php:369 src/Module/Settings/Channels.php:176
+#: src/Module/Item/Compose.php:387 src/Module/Settings/Channels.php:176
 msgid "Publish"
 msgstr ""
 
-#: src/Module/Item/Compose.php:371
+#: src/Module/Item/Compose.php:389
 msgid "Desktop"
 msgstr ""
 
-#: src/Module/Item/Compose.php:372
+#: src/Module/Item/Compose.php:390
 msgid "Mobile"
 msgstr ""
 
-#: src/Module/Item/Compose.php:373
+#: src/Module/Item/Compose.php:391
 msgid "Back to Editor"
 msgstr ""
 
-#: src/Module/Item/Compose.php:374
+#: src/Module/Item/Compose.php:392
 msgid "Loading Preview..."
 msgstr ""
 
-#: src/Module/Item/Compose.php:375
+#: src/Module/Item/Compose.php:393
 msgid "Just now · Preview"
 msgstr ""
 
-#: src/Module/Item/Compose.php:376
+#: src/Module/Item/Compose.php:394
 msgid "You"
 msgstr ""
 
-#: src/Module/Item/Compose.php:377
+#: src/Module/Item/Compose.php:395
 msgid "Advanced Composer (deactivatable in settings)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:379
+#: src/Module/Item/Compose.php:397
 msgid "How does the analysis work?"
 msgstr ""
 
-#: src/Module/Item/Compose.php:380
+#: src/Module/Item/Compose.php:398
 msgid "No external services · All processing on your own instance"
 msgstr ""
 
-#: src/Module/Item/Compose.php:381
+#: src/Module/Item/Compose.php:399
 msgid "Text analysis runs entirely in your browser - no data is sent anywhere for analysis. No third-party APIs, no cookies, no tracking. The optional post preview works exactly like Friendica's built-in preview button: your draft is sent to your own Friendica instance for rendering. The only server-side storage is your personal enable/disable preference in the standard Friendica settings."
 msgstr ""
 
-#: src/Module/Item/Compose.php:383
+#: src/Module/Item/Compose.php:401
 msgid "Counts how many paragraphs your post contains (separated by blank lines). A single unbroken block of text scores low (30 %) because readers find it hard to scan. Two or more paragraphs score 100 %. Posts under 600 characters are always rated \"Short post\" regardless of structure."
 msgstr ""
 
-#: src/Module/Item/Compose.php:385
+#: src/Module/Item/Compose.php:403
 msgid "Measures average sentence length and flags sentences longer than 25 words. An average above 24 words scores 40 % (\"Complex\"), above 16 words scores 75 % (\"Medium\"), everything else scores 100 % (\"Easy to read\"). Shorter sentences improve readability for all audiences."
 msgstr ""
 
-#: src/Module/Item/Compose.php:387
+#: src/Module/Item/Compose.php:405
 msgid "Counts all http/https URLs in your post. More than 5 links scores 30 % (\"Very dense\") - posts that are mostly links feel like spam to readers and federation filters. Up to 3 links scores 100 % (\"Subtle\")."
 msgstr ""
 
-#: src/Module/Item/Compose.php:389
+#: src/Module/Item/Compose.php:407
 msgid "Counts #hashtags. More than 6 scores 30 % (\"Very dense\"). Posts with fewer, focused hashtags reach more people than hashtag-stuffed ones. Up to 3 hashtags scores 100 % (\"Subtle\")."
 msgstr ""
 
-#: src/Module/Item/Compose.php:390
+#: src/Module/Item/Compose.php:408
 msgid "Alt-Text Check"
 msgstr ""
 
-#: src/Module/Item/Compose.php:391
+#: src/Module/Item/Compose.php:409
 msgid "Checks every [img] BBCode tag in your post for an alt text description. Alt text is essential for screen readers and users with visual impairments - it ensures everyone can participate in the conversation."
 msgstr ""
 
-#: src/Module/Item/Compose.php:392
+#: src/Module/Item/Compose.php:410
 msgid "Emoji Check"
 msgstr ""
 
-#: src/Module/Item/Compose.php:393
+#: src/Module/Item/Compose.php:411
 msgid "Detects sequences of 5 or more consecutive emoji. Screen readers read every emoji aloud by name (\"grinning face\", \"thumbs up\" ...), so a long cluster becomes an exhausting wall of words for blind users. Up to 4 consecutive emoji is fine."
 msgstr ""
 
-#: src/Module/Item/Compose.php:394
+#: src/Module/Item/Compose.php:412
 msgid "Paragraph Check (Accessibility)"
 msgstr ""
 
-#: src/Module/Item/Compose.php:395
+#: src/Module/Item/Compose.php:413
 msgid "For posts longer than 300 characters, checks whether at least one paragraph break exists. Screen readers and cognitive-accessibility tools benefit greatly from structured text. Short posts are always rated neutral."
 msgstr ""
 
-#: src/Module/Item/Compose.php:398
+#: src/Module/Item/Compose.php:416
 msgid "Image description"
 msgstr ""
 
