@@ -139,8 +139,7 @@ class Connectors extends BaseSettings
 		$article_mode             = intval($this->pconfig->get($this->session->getLocalUserId(), 'system', 'article_mode'));
 		$minimum_posting_interval = max(0, intval($this->pconfig->get($this->session->getLocalUserId(), 'system', 'minimum_posting_interval', 0, true)));
 
-		$event = new ConnectorSettingsEvent();
-		$this->eventDispatcher->dispatch($event);
+		$event = $this->eventDispatcher->dispatch(new ConnectorSettingsEvent());
 
 		$connector_settings_forms = [];
 		foreach ($event->getSections() as $section) {
