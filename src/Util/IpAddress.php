@@ -42,9 +42,11 @@ final class IpAddress
 
 	/** @var array<string, int> IPv6 CIDR ranges mapped to their embedded IPv4 byte offset. */
 	private const EMBEDDED_IPV4_RANGES = [
-		'::ffff:0:0/96' => 12, // IPv4 mapped (RFC 4291)
-		'64:ff9b::/96'  => 12, // NAT64 (RFC 6052)
-		'2002::/16'     => 2,  // 6to4 (RFC 3056)
+		'::ffff:0:0/96'   => 12, // IPv4 mapped (RFC 4291)
+		'::ffff:0:0:0/96' => 12, // IPv4 translated (RFC 6145)
+		'::/96'           => 12, // IPv4 compatible, deprecated (RFC 4291)
+		'64:ff9b::/96'    => 12, // NAT64 (RFC 6052)
+		'2002::/16'       => 2,  // 6to4 (RFC 3056)
 	];
 
 	/** Checks whether an address is invalid or non-public. */
