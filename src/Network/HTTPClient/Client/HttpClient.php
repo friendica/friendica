@@ -17,6 +17,7 @@ use Friendica\Util\Network;
 use Friendica\Util\Profiler;
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Psr7\Stream;
@@ -206,7 +207,7 @@ class HttpClient implements ICanSendHttpRequests
 				$this->logger->info('HTTP request failed.', ['url' => $url, 'method' => $method, 'exception' => $exception]);
 			}
 
-			return new CurlResult($this->logger, $url, '', ['http_code' => 500], $exception->getCode(), $exception->getMessage());
+			return new CurlResult($this->logger, $url, '', ['http_code' => 500], self::getErrorNumber($exception), $exception->getMessage());
 		} catch (InvalidArgumentException|\InvalidArgumentException $argumentException) {
 			$this->logger->info('Invalid Argument for HTTP call.', ['url' => $url, 'method' => $method, 'exception' => $argumentException]);
 			return new CurlResult($this->logger, $url, '', ['http_code' => 500], $argumentException->getCode(), $argumentException->getMessage());
@@ -272,6 +273,23 @@ class HttpClient implements ICanSendHttpRequests
 	private function createMemorySink()
 	{
 		return fopen('php://temp', 'w+') ?: null;
+	}
+
+	/**
+	 * Returns the curl error number of a failed transfer
+	 *
+	 * Guzzle keeps it in the handler context, the code of the exception is 0 or the HTTP status.
+	 */
+	private static function getErrorNumber(TransferException $exception): int
+	{
+		if (($exception instanceof ConnectException) || ($exception instanceof RequestException)) {
+			$errno = $exception->getHandlerContext()['errno'] ?? null;
+			if (is_int($errno)) {
+				return $errno;
+			}
+		}
+
+		return $exception->getCode();
 	}
 
 	/**

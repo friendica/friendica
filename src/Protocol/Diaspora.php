@@ -3032,7 +3032,7 @@ class Diaspora
 			return 200;
 		}
 
-		if (!empty($contact['gsid']) && (empty($return_code) || $postResult->isTimeout())) {
+		if (!empty($contact['gsid']) && empty($return_code)) {
 			GServer::setFailureById($contact['gsid']);
 		} elseif (!empty($contact['gsid']) && ($return_code >= 200) && ($return_code <= 299)) {
 			Item::incrementOutbound(Protocol::DIASPORA);

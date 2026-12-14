@@ -220,6 +220,11 @@ abstract class DI
 		return self::$dice->create(Core\Lock\Capability\ICanLock::class);
 	}
 
+	public static function clock(): \Psr\Clock\ClockInterface
+	{
+		return self::$dice->create(\Psr\Clock\ClockInterface::class);
+	}
+
 	public static function l10n(): Core\L10n
 	{
 		return self::$dice->create(Core\L10n::class);

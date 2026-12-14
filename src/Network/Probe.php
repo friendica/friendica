@@ -432,6 +432,9 @@ class Probe
 
 			$host = $addr_parts[1];
 
+			// The flag can still be set from an earlier probe in this process
+			self::$isTimeout = false;
+
 			$webfinger = self::getWebfinger('https://' . $host . self::WEBFINGER, HttpClientAccept::JRD_JSON, '', $uri);
 			if (self::$isTimeout) {
 				return [];
@@ -468,7 +471,8 @@ class Probe
 	 * @param string $uri
 	 * @param string $addr
 	 *
-	 * @return array webfinger results
+	 * @return array|null webfinger results, null when the request failed
+	 * @phpstan-impure Sets self::$isTimeout
 	 */
 	private static function getWebfinger(string $template, string $type, string $uri, string $addr): ?array
 	{
