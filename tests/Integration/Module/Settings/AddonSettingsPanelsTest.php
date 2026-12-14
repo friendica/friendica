@@ -84,8 +84,18 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 		self::assertStringContainsString('name="paneladdon-submit"', $html);
 		self::assertStringContainsString('name="first-submit"', $html);
 		self::assertStringContainsString('name="second-submit"', $html);
+		self::assertStringNotContainsString('name="hidden-submit"', $html, 'A button without a label is hidden');
 		self::assertStringContainsString('href="settings/linkaddon"', $html);
 		self::assertSame(3, substr_count($html, '<form action="settings/addons/'), 'A hook without data adds nothing');
+	}
+
+	public function testAddonSettingsButtonWithOwnLabel(): void
+	{
+		$this->registerHooks('addon_settings', 'settingstest_addon_label');
+
+		$html = $this->render(Addons::class, 'settings/addons');
+
+		self::assertStringContainsString('name="labeladdon-submit" class="btn btn-primary settings-submit" value="Own label"', $html);
 	}
 
 	public function testAddonSettingsWithoutHooksShowsNoForm(): void
@@ -102,6 +112,18 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 		self::assertStringContainsString('<p>connector body</p>', $html);
 		self::assertStringContainsString('class="connector-disabled" src="images/testconnector.png"', $html);
 		self::assertStringContainsString('name="testconnector-submit"', $html);
+	}
+
+	public function testConnectorHookWithoutDataAddsNoSection(): void
+	{
+		$this->registerHooks('connector_settings', 'settingstest_connector_silent');
+		$silent = $this->render(Connectors::class, 'settings/connectors');
+
+		$this->registerHooks('connector_settings', 'settingstest_connector');
+		$both = $this->render(Connectors::class, 'settings/connectors');
+
+		self::assertStringNotContainsString('<form action="settings/connectors/', $silent);
+		self::assertSame(1, substr_count($both, '<form action="settings/connectors/'));
 	}
 
 	public function testListenersAddTheirSections(): void

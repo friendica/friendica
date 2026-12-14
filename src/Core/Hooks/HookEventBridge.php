@@ -1821,7 +1821,7 @@ final class HookEventBridge
 	/**
 	 * @param mixed $submit null if the hook didn't set it
 	 *
-	 * @return string|array<string, string>|null
+	 * @return string|array<string, ?string>|null
 	 */
 	private static function toSubmit($submit): string|array|null
 	{

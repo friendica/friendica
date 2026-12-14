@@ -20,7 +20,7 @@ final class AddonSettingsEvent extends AbstractEvent
 {
 	public const NAME = 'friendica.data.addon_settings';
 
-	/** @var list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, string>|null}> */
+	/** @var list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, ?string>|null}> */
 	private array $sections = [];
 
 	/**
@@ -35,7 +35,7 @@ final class AddonSettingsEvent extends AbstractEvent
 	 * Adds a section with a form. Saving it dispatches the AddonSettingsPostEvent.
 	 *
 	 * @param string                                    $addon  ID of the addon
-	 * @param string|array<string, string>|null         $submit Label of the button or button name => label.
+	 * @param string|array<string, ?string>|null         $submit Label of the button or button name => label. A button with the label null is hidden.
 	 *                                                          null for the default button, '' for none
 	 */
 	public function addPanel(string $addon, string $title, string $html = '', string|array|null $submit = null): void
@@ -52,7 +52,7 @@ final class AddonSettingsEvent extends AbstractEvent
 	}
 
 	/**
-	 * @return list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, string>|null}>
+	 * @return list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, ?string>|null}>
 	 */
 	public function getSections(): array
 	{

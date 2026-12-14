@@ -20,7 +20,7 @@ final class ConnectorSettingsEvent extends AbstractEvent
 {
 	public const NAME = 'friendica.data.connector_settings';
 
-	/** @var list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, string>|null}> */
+	/** @var list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, ?string>|null}> */
 	private array $sections = [];
 
 	/**
@@ -37,7 +37,7 @@ final class ConnectorSettingsEvent extends AbstractEvent
 	 * @param string                            $connector ID of the connector
 	 * @param string                            $image     Path of the icon
 	 * @param bool                              $enabled   Whether the user has enabled the connector
-	 * @param string|array<string, string>|null $submit    Label of the button or button name => label.
+	 * @param string|array<string, ?string>|null $submit    Label of the button or button name => label. A button with the label null is hidden.
 	 *                                                     null for the default button, '' for none
 	 */
 	public function addPanel(string $connector, string $title, string $html = '', string $image = '', bool $enabled = true, string|array|null $submit = null): void
@@ -46,7 +46,7 @@ final class ConnectorSettingsEvent extends AbstractEvent
 	}
 
 	/**
-	 * @return list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, string>|null}>
+	 * @return list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, ?string>|null}>
 	 */
 	public function getSections(): array
 	{

@@ -25,7 +25,16 @@ function settingstest_addon_buttons(array &$data): void
 	$data = [
 		'addon'  => 'buttonaddon',
 		'title'  => 'Button title',
-		'submit' => ['first-submit' => 'First', 'second-submit' => 'Second'],
+		'submit' => ['first-submit' => 'First', 'second-submit' => 'Second', 'hidden-submit' => null],
+	];
+}
+
+function settingstest_addon_label(array &$data): void
+{
+	$data = [
+		'addon'  => 'labeladdon',
+		'title'  => 'Label title',
+		'submit' => 'Own label',
 	];
 }
 
@@ -50,3 +59,5 @@ function settingstest_connector(array &$data): void
 		'html'      => '<p>connector body</p>',
 	];
 }
+
+function settingstest_connector_silent(array &$data): void {}
