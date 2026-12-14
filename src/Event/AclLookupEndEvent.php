@@ -25,8 +25,8 @@ final class AclLookupEndEvent extends AbstractEvent
 	/**
 	 * @internal
 	 *
-	 * @param int|string $start Raw request value, kept as it was received to not change the JSON response
-	 * @param int|string $count Raw request value, kept as it was received to not change the JSON response
+	 * @param int|string $start Paging value of the request, string for addons that set the raw value
+	 * @param int|string $count Paging value of the request, string for addons that set the raw value
 	 */
 	public function __construct(
 		private int $total,

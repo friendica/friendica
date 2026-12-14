@@ -47,7 +47,7 @@ final class AclLookupEndEventTest extends FixtureTestCase
 		$this->fail('Expected EarlyExitException');
 	}
 
-	public function testTheEventGetsTheRawRequestValues(): void
+	public function testTheEventGetsThePagingValuesAsInt(): void
 	{
 		$dispatched = null;
 
@@ -57,17 +57,16 @@ final class AclLookupEndEventTest extends FixtureTestCase
 
 		$result = $this->lookup(['start' => '0', 'count' => '100', 'search' => 'john', 'type' => 'c']);
 
-		$this->assertSame(['0', '100', 'john', 'c'], $dispatched);
-		// The JSON response keeps the values as they were requested
-		$this->assertSame('0', $result['start']);
-		$this->assertSame('100', $result['count']);
+		$this->assertSame([0, 100, 'john', 'c'], $dispatched);
+		$this->assertSame(0, $result['start']);
+		$this->assertSame(100, $result['count']);
 	}
 
-	public function testANonNumericStartDoesNotBreakTheLookup(): void
+	public function testANonNumericStartFallsBackToZero(): void
 	{
 		$result = $this->lookup(['start' => 'abc', 'count' => '100', 'type' => 'c']);
 
-		$this->assertSame('abc', $result['start']);
+		$this->assertSame(0, $result['start']);
 	}
 
 	public function testAnAddonCanChangeTheItems(): void
