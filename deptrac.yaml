@@ -33,6 +33,11 @@ deptrac:
         # Plumbing and framework primitives. Uses nothing above.
         - name: Base
           collectors:
+              # what addons implement, and the addon lifecycle
+              - type: directory
+                value: src/Addon/.*
+              - type: directory
+                value: src/Service/Addon/.*
               - type: directory
                 value: src/App/.*
               - type: directory

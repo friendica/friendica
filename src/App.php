@@ -47,6 +47,7 @@ use Friendica\Network\HTTPException;
 use Friendica\Protocol\ATProtocol\DID;
 use Friendica\Security\Authentication;
 use Friendica\Security\OpenWebAuth;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\HTTPInputData;
 use Friendica\Util\HTTPSignature;
@@ -322,6 +323,14 @@ class App
 		$eventDispatcher->addListener(WorkerJobStartEvent::NAME, ContactUser::resetIsBlockedCache(...));
 	}
 
+	private function bootAddons(): void
+	{
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
+
+		$this->container->create(AddonManager::class)->bootAddons($this->container, $eventDispatcher);
+	}
+
 	private function registerTemplateEngine(): void
 	{
 		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
@@ -361,6 +370,8 @@ class App
 
 		if ($mode->has(Mode::DBAVAILABLE)) {
 			Core\Hook::loadHooks();
+			// Before ConfigLoadedEvent, so addons can listen to it
+			$this->bootAddons();
 			$loader = (new Config())->createConfigFileManager($appHelper->getBasePath(), $addonHelper->getAddonPath(), $serverParams);
 
 			$eventDispatcher->dispatch(new ConfigLoadedEvent($loader));

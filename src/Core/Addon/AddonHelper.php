@@ -24,6 +24,11 @@ interface AddonHelper
 	public function getAddonPath(): string;
 
 	/**
+	 * Checks if the files of the addon are present
+	 */
+	public function addonExists(string $addonId): bool;
+
+	/**
 	 * Returns the list of available addons.
 	 *
 	 * This list is made from scanning the addon/ folder.

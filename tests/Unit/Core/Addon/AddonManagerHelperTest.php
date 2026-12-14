@@ -18,6 +18,7 @@ use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
@@ -500,13 +501,13 @@ class AddonManagerHelperTest extends TestCase
 		?ICanCache $cache = null,
 		?LoggerInterface $logger = null,
 	): AddonHelper {
-		return new AddonManagerHelper(
+		return new AddonManagerHelper(new AddonManager(
 			$addonPath,
 			$database ?? $this->createStub(Database::class),
 			$config   ?? $this->createStub(IManageConfigValues::class),
 			$cache    ?? $this->createStub(ICanCache::class),
 			$logger   ?? $this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
-		);
+		));
 	}
 }

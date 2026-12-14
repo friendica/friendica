@@ -14,8 +14,6 @@ use Friendica\Core\Event\AbstractEvent;
 /**
  * Fired after the language detection, to allow alternative language detection
  * methods to modify the result.
- *
- * @internal
  */
 final class DetectLanguagesEvent extends AbstractEvent
 {

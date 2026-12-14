@@ -42,7 +42,9 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 		],
 	],
 	\Friendica\Core\Addon\AddonHelper::class => [
-		'instanceOf'      => \Friendica\Core\Addon\AddonManagerHelper::class,
+		'instanceOf' => \Friendica\Core\Addon\AddonManagerHelper::class,
+	],
+	\Friendica\Service\Addon\AddonManager::class => [
 		'constructParams' => [
 			$basepath . '/addon',
 		],

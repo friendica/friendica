@@ -48,7 +48,7 @@ class Details extends BaseAdmin
 
 		$addon = Strings::sanitizeFilePathItem($this->parameters['addon']);
 
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!$addonHelper->addonExists($addon)) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Addon not found.'));
 			$addonHelper->uninstallAddon($addon);
 			DI::baseUrl()->redirect('admin/addons');
