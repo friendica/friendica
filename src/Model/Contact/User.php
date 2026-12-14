@@ -64,7 +64,7 @@ class User
 		$fields['uid']    = $contact['uid'];
 		$fields['uri-id'] = $contact['uri-id'];
 
-		$ret = DBA::insert('user-contact', $fields, Database::INSERT_UPDATE);
+		$ret = DBA::insert('user-contact', $fields, Database::INSERT_UPDATE, ['uid', 'cid']);
 
 		DI::logger()->info('Inserted user contact', ['uid' => $contact['uid'], 'cid' => $pcid, 'uri-id' => $contact['uri-id'], 'ret' => $ret]);
 

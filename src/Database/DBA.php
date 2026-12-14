@@ -273,15 +273,16 @@ class DBA
 	/**
 	 * Insert a row into a table
 	 *
-	 * @param string $table          Table name in format schema.table (where schema is optional)
-	 * @param array  $param          parameter array
-	 * @param int    $duplicate_mode What to do on a duplicated entry
+	 * @param string   $table          Table name in format schema.table (where schema is optional)
+	 * @param array    $param          parameter array
+	 * @param int      $duplicate_mode What to do on a duplicated entry
+	 * @param string[] $conflictFields See Database::insert()
 	 * @return boolean was the insert successful?
 	 * @throws \Exception
 	 */
-	public static function insert(string $table, array $param, int $duplicate_mode = Database::INSERT_DEFAULT): bool
+	public static function insert(string $table, array $param, int $duplicate_mode = Database::INSERT_DEFAULT, array $conflictFields = []): bool
 	{
-		return DI::dba()->insert($table, $param, $duplicate_mode);
+		return DI::dba()->insert($table, $param, $duplicate_mode, $conflictFields);
 	}
 
 	/**

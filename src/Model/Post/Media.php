@@ -125,7 +125,7 @@ class Media
 
 		// We are storing as fast as possible to avoid duplicated network requests
 		// when fetching additional information for pictures and other content.
-		$result = DBA::insert('post-media', $media, Database::INSERT_UPDATE);
+		$result = DBA::insert('post-media', $media, Database::INSERT_UPDATE, ['uri-id', 'url']);
 		DI::logger()->info('Stored media', ['result' => $result, 'media' => $media]);
 		$stored = $media;
 
@@ -135,7 +135,7 @@ class Media
 		$media = DI::dbaDefinition()->truncateFieldsForTable('post-media', $media);
 
 		if (array_diff_assoc($media, $stored)) {
-			$result = DBA::insert('post-media', $media, Database::INSERT_UPDATE);
+			$result = DBA::insert('post-media', $media, Database::INSERT_UPDATE, ['uri-id', 'url']);
 			$id     = $media['id'] ?? DBA::lastInsertId();
 			if (empty($id)) {
 				// When the entry had already existed, the insert turned into an update
