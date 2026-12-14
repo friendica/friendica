@@ -976,6 +976,8 @@ deptrac:
       - Friendica\Worker\AddContact
     Friendica\Security\Security:
       - Friendica\DI
+    Friendica\Service\Addon\AddonManager:
+      - Friendica\Content\Item
     Friendica\User\Settings\Repository\UserGServer:
       - Friendica\Content\Pager
     Friendica\Util\ACLFormatter:

@@ -11,6 +11,7 @@ namespace Friendica\Service\Addon;
 
 use Friendica\Addon\BackgroundJobs;
 use Friendica\App\BaseURL;
+use Friendica\Content\Item as ContentItem;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
@@ -44,6 +45,7 @@ final class AddonManager
 		BackgroundJobs::class,
 		IHandleUserSessions::class,
 		ICanSendHttpRequests::class,
+		ContentItem::class,
 	];
 
 	/** @var string[] */
