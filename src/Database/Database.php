@@ -183,6 +183,9 @@ class Database
 		if (!$this->connected && class_exists('\mysqli')) {
 			$this->driver = self::MYSQLI;
 
+			// Errors are read from errno like with PDO, PHP 8.1 made mysqli throw by default
+			mysqli_report(MYSQLI_REPORT_OFF);
+
 			if ($socket) {
 				$this->connection = @new mysqli(null, $user, $pass, $database, null, $socket);
 			} elseif ($port > 0) {
