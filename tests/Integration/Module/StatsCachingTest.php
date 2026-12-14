@@ -132,6 +132,29 @@ final class StatsCachingTest extends ApiTestCase
 		self::assertEquals('database', $json['lock']['type']);
 	}
 
+	public function testStatsCachingWithoutOpcacheExtension(): void
+	{
+		$config = DI::config();
+		$config->set('system', 'stats_key', 'my-secret-key');
+
+		$cache = new ArrayCache('localhost');
+		$lock  = new CacheLock($cache);
+
+		// `null` stands for a PHP installation without `opcache_get_status()`
+		$module = new class (DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock) extends StatsCaching {
+			protected function getOpcacheStatus(): null
+			{
+				return null;
+			}
+		};
+
+		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/stats/caching'))->withQueryParams(['key' => 'my-secret-key']));
+
+		$json = json_decode((string) $response->getBody(), true);
+
+		self::assertEquals(['enabled' => false], $json['opcache']);
+	}
+
 	public function testStatsCachingWithOpcacheReturnsData(): void
 	{
 		$config = DI::config();

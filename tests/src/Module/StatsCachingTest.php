@@ -35,26 +35,9 @@ class StatsCachingTest extends FixtureTestCase
 		$this->config            = \Mockery::mock(IManageConfigValues::class);
 	}
 
-	protected function getOpcacheDisabled(): StatsCaching
-	{
-		$config = $this->config;
-		$cache  = new ArrayCache('localhost');
-		$lock   = new CacheLock($cache);
-
-		return new class (DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock) extends StatsCaching {
-			protected function getOpcacheStatus(): array|false
-			{
-				return false;
-			}
-		};
-	}
-
 	public function testStatsCachingNotAllowed(): void
 	{
 		$this->httpExceptionMock->shouldReceive('content')->andReturn('failed')->once();
-
-		$config = DI::config();
-		$config->set('system', 'stats_key', 'my-secret-key');
 
 		$cache = new ArrayCache('localhost');
 		$lock  = new CacheLock($cache);
