@@ -157,7 +157,10 @@
 		title = title || "";
 		const $modal = $("#modal").modal();
 		$modal.find("#modal-header h4").html(title);
-		$modal.find("#modal-body").load(url, function (responseText, textStatus) {
+		$modal.find("#modal-body").load(url, function (responseText, textStatus, jqXHR) {
+			if (followFullPageLocation(jqXHR)) {
+				return;
+			}
 			if (textStatus === "success" || textStatus === "notmodified") {
 				$modal.show();
 				if (typeof window.Dialog._load === "function") {
@@ -244,6 +247,29 @@
 	}
 
 	/**
+	 * Load the page as a full page when the server asks for it via the X-Friendica-Location header.
+	 * Used when a fragment can't be served, e.g. a login that needs a top-level redirect to an identity provider.
+	 * Only same-origin targets are followed.
+	 *
+	 * @param {jqXHR} jqXHR - The finished request
+	 * @returns {boolean} True if the browser navigates away
+	 */
+	function followFullPageLocation(jqXHR) {
+		const location = jqXHR ? jqXHR.getResponseHeader("X-Friendica-Location") : null;
+		if (!location) {
+			return false;
+		}
+
+		const target = new URL(location, window.location.href);
+		if (target.origin !== window.location.origin) {
+			return false;
+		}
+
+		window.location.assign(target.href);
+		return true;
+	}
+
+	/**
 	 * Load HTML content from a Friendica page into a modal.
 	 *
 	 * @param {string} url - The URL with HTML content
@@ -258,7 +284,10 @@
 		}
 
 		const $modal = $("#modal").modal();
-		$modal.find("#modal-body").load(url, function (responseText, textStatus) {
+		$modal.find("#modal-body").load(url, function (responseText, textStatus, jqXHR) {
+			if (followFullPageLocation(jqXHR)) {
+				return;
+			}
 			if (textStatus === "success" || textStatus === "notmodified") {
 				$modal.show();
 				loadModalTitle();

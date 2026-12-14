@@ -620,6 +620,13 @@ document.querySelectorAll('.my-action').forEach(function (btn) {
 });
 ```
 
+### 6.9 Modal content that needs a full page
+
+Frio loads modal content via XHR (`addToModal()`, `Dialog.show()`, usually with `mode=none`).
+An XHR cannot follow a redirect to another origin, e.g. a login that has to go to an identity provider.
+In that case answer the request with `200`, a fallback HTML fragment and the header `X-Friendica-Location: <same-origin URL>`.
+Frio then loads that URL as a full page instead of showing the modal; targets on other origins are ignored.
+
 ---
 
 <a name="accessibility" id="accessibility"></a>
