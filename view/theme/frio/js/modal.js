@@ -260,7 +260,12 @@
 			return false;
 		}
 
-		const target = new URL(location, window.location.href);
+		let target;
+		try {
+			target = new URL(location, window.location.href);
+		} catch {
+			return false;
+		}
 		if (target.origin !== window.location.origin) {
 			return false;
 		}
