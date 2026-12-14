@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-function settingstest_addon_panel(array &$data)
+function settingstest_addon_panel(array &$data): void
 {
 	$data = [
 		'addon' => 'paneladdon',
@@ -20,7 +20,7 @@ function settingstest_addon_panel(array &$data)
 	];
 }
 
-function settingstest_addon_buttons(array &$data)
+function settingstest_addon_buttons(array &$data): void
 {
 	$data = [
 		'addon'  => 'buttonaddon',
@@ -29,7 +29,7 @@ function settingstest_addon_buttons(array &$data)
 	];
 }
 
-function settingstest_addon_link(array &$data)
+function settingstest_addon_link(array &$data): void
 {
 	$data = [
 		'addon' => 'linkaddon',
@@ -38,9 +38,9 @@ function settingstest_addon_link(array &$data)
 	];
 }
 
-function settingstest_addon_silent(array &$data) {}
+function settingstest_addon_silent(array &$data): void {}
 
-function settingstest_connector(array &$data)
+function settingstest_connector(array &$data): void
 {
 	$data = [
 		'connector' => 'testconnector',

@@ -12,7 +12,6 @@ namespace Friendica\Test\Functional\Module\Settings;
 use Friendica\App;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\Database;
 use Friendica\DI;
 use Friendica\Event\AddonSettingsPostEvent;
 use Friendica\Module\BaseSettings;
@@ -54,7 +53,6 @@ final class AddonSettingsPostEventTest extends FixtureTestCase
 		$args->method('getQueryString')->willReturn('settings/addon');
 
 		return new Addons(
-			$this->dice->create(Database::class),
 			$this->dice->create(EventDispatcherInterface::class),
 			$this->dice->create(IHandleUserSessions::class),
 			$this->dice->create(App\Page::class),

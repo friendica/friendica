@@ -21,6 +21,7 @@ use Friendica\Event\AccountRegisterFormEvent;
 use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\AclLookupEndEvent;
+use Friendica\Event\AddonSettingsEvent;
 use Friendica\Event\AddonSettingsPostEvent;
 use Friendica\Event\AddWorkerTaskEvent;
 use Friendica\Event\AppMenuEvent;
@@ -30,6 +31,7 @@ use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Event\BlockContactEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
+use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
@@ -158,6 +160,7 @@ class HookEventBridgeTest extends TestCase
 			AccountRemoveEvent::NAME                => 'onAccountRemoveEvent',
 			AclLookupEndEvent::NAME                 => 'onAclLookupEndEvent',
 			AddWorkerTaskEvent::NAME                => 'onAddWorkerTaskEvent',
+			AddonSettingsEvent::NAME                => 'onAddonSettingsEvent',
 			AddonSettingsPostEvent::NAME            => 'onAddonSettingsPostEvent',
 			AppMenuEvent::NAME                      => 'onAppMenuEvent',
 			AvatarLookupEvent::NAME                 => 'onAvatarLookupEvent',
@@ -166,6 +169,7 @@ class HookEventBridgeTest extends TestCase
 			BlockContactEvent::NAME                 => 'onBlockContactEvent',
 			CacheItemEvent::NAME                    => 'onCacheItemEvent',
 			CheckItemNotificationEvent::NAME        => 'onCheckItemNotificationEvent',
+			ConnectorSettingsEvent::NAME            => 'onConnectorSettingsEvent',
 			ConnectorSettingsPostEvent::NAME        => 'onConnectorSettingsPostEvent',
 			ContactPhotoMenuEvent::NAME             => 'onContactPhotoMenuEvent',
 			ConversationStartEvent::NAME            => 'onConversationStartEvent',
