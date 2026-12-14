@@ -21,6 +21,7 @@ class ShowTest extends ApiTestCase
 	 */
 	public function testApiUsersShow(): void
 	{
+		// @phpstan-ignore method.deprecated
 		$response = (new Show(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))
 			->run($this->httpExceptionMock);
 
@@ -41,6 +42,7 @@ class ShowTest extends ApiTestCase
 	 */
 	public function testApiUsersShowWithXml(): void
 	{
+		// @phpstan-ignore method.deprecated
 		$response = (new Show(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], [
 			'extension' => ICanCreateResponses::TYPE_XML,
 		]))->run($this->httpExceptionMock);

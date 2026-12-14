@@ -70,32 +70,6 @@ parameters:
                 - src/Post/Deletion.php
                 - src/Protocol/DFRN.php
 
-        # Deprecated run() calls in tests are preserved for BC promise and
-        # will be replaced by handleRequest() tests in the future
-        -
-            message: '#^Call to deprecated method run\(\) of class#'
-            identifier: method.deprecated
-            paths:
-                - tests/src/Module/Api/Friendica/DirectMessages/SearchTest.php
-                - tests/src/Module/Api/Friendica/Photoalbum/DeleteTest.php
-                - tests/src/Module/Api/GnuSocial/GnuSocial/ConfigTest.php
-                - tests/src/Module/Api/GnuSocial/GnuSocial/VersionTest.php
-                - tests/src/Module/Api/GnuSocial/Help/TestTest.php
-                - tests/src/Module/Api/Twitter/Account/RateLimitStatusTest.php
-                - tests/src/Module/Api/Twitter/Account/UpdateProfileTest.php
-                - tests/src/Module/Api/Twitter/DirectMessages/AllTest.php
-                - tests/src/Module/Api/Twitter/DirectMessages/ConversationTest.php
-                - tests/src/Module/Api/Twitter/DirectMessages/InboxTest.php
-                - tests/src/Module/Api/Twitter/Media/UploadTest.php
-                - tests/src/Module/Api/Twitter/SavedSearchesTest.php
-                - tests/src/Module/Api/Twitter/Users/LookupTest.php
-                - tests/src/Module/Api/Twitter/Users/SearchTest.php
-                - tests/src/Module/Api/Twitter/Users/ShowTest.php
-                - tests/src/Module/HTTPException/PageNotFoundTest.php
-                - tests/src/Module/NodeInfoTest.php
-                - tests/src/Module/Special/OptionsTest.php
-                - tests/src/Module/StatsCachingTest.php
-
         # Item::markForDeletion*() deprecated since 2026.11. The test pins the shims until the pumpio addon is migrated,
         # RemoveUser stays on them until workers can get services injected.
         -
