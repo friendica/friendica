@@ -252,7 +252,6 @@ class Compose extends BaseModule
 			'$created_at' => $created_at,
 			'$title'      => $title,
 			'$summary'    => $summary,
-			'sensitive'   => $sensitive,
 			'$category'   => $category,
 			'$body'       => $body,
 			'$location'   => $location,
