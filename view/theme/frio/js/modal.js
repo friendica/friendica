@@ -157,15 +157,10 @@
 		title = title || "";
 		const $modal = $("#modal").modal();
 		$modal.find("#modal-header h4").html(title);
-		$modal.find("#modal-body").load(url, function (responseText, textStatus, jqXHR) {
-			if (followFullPageLocation(jqXHR)) {
-				return;
-			}
-			if (textStatus === "success" || textStatus === "notmodified") {
-				$modal.show();
-				if (typeof window.Dialog._load === "function") {
-					window.Dialog._load(url);
-				}
+		loadModalBody($modal.find("#modal-body"), url, null, function () {
+			$modal.show();
+			if (typeof window.Dialog._load === "function") {
+				window.Dialog._load(url);
 			}
 		});
 	};
@@ -275,6 +270,25 @@
 	}
 
 	/**
+	 * Load a page into the modal body, like jQuery's .load().
+	 * The X-Friendica-Location header is checked before anything is inserted, so the fallback content never shows.
+	 *
+	 * @param {jQuery} $body - The modal body element
+	 * @param {string} url - The URL to load
+	 * @param {?string} selector - Optional selector of the part of the response to show
+	 * @param {Function} onLoaded - Called after the content was inserted
+	 */
+	function loadModalBody($body, url, selector, onLoaded) {
+		$.ajax({ url: url, type: "GET", dataType: "html" }).done(function (responseText, textStatus, jqXHR) {
+			if (followFullPageLocation(jqXHR)) {
+				return;
+			}
+			$body.html(selector ? $("<div>").append($.parseHTML(responseText)).find(selector) : responseText);
+			onLoaded();
+		});
+	}
+
+	/**
 	 * Load HTML content from a Friendica page into a modal.
 	 *
 	 * @param {string} url - The URL with HTML content
@@ -284,22 +298,15 @@
 		const char = window.qOrAmp ? window.qOrAmp(url) : (url.indexOf("?") < 0 ? "?" : "&");
 		url = url + char + "mode=none";
 
-		if (typeof id !== "undefined") {
-			url = url + " div#" + id;
-		}
+		const selector = typeof id !== "undefined" ? "div#" + id : null;
 
 		const $modal = $("#modal").modal();
-		$modal.find("#modal-body").load(url, function (responseText, textStatus, jqXHR) {
-			if (followFullPageLocation(jqXHR)) {
-				return;
-			}
-			if (textStatus === "success" || textStatus === "notmodified") {
-				$modal.show();
-				loadModalTitle();
-				// Re-initialize autosize for new modal content
-				if (typeof window.autosize === "function") {
-					window.autosize($(".modal .text-autosize"));
-				}
+		loadModalBody($modal.find("#modal-body"), url, selector, function () {
+			$modal.show();
+			loadModalTitle();
+			// Re-initialize autosize for new modal content
+			if (typeof window.autosize === "function") {
+				window.autosize($(".modal .text-autosize"));
 			}
 		});
 	}
