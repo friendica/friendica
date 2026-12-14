@@ -21,9 +21,10 @@ use Psr\Container\NotFoundExceptionInterface;
 final readonly class AddonContainer implements ContainerInterface
 {
 	/**
-	 * @param class-string[] $services
+	 * @param class-string[]              $services
+	 * @param array<class-string, object> $instances Services that exist once per addon
 	 */
-	public function __construct(private Container $container, private array $services) {}
+	public function __construct(private Container $container, private array $services, private array $instances = []) {}
 
 	public function get(string $id): object
 	{
@@ -31,7 +32,7 @@ final readonly class AddonContainer implements ContainerInterface
 			throw new class (sprintf('No entry was found for "%s"', $id)) extends \RuntimeException implements NotFoundExceptionInterface {};
 		}
 
-		return $this->container->create($id);
+		return $this->instances[$id] ?? $this->container->create($id);
 	}
 
 	public function has(string $id): bool

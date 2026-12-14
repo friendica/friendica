@@ -12,10 +12,11 @@ namespace FriendicaAddons\HelloAddon;
 use Friendica\Addon\AddonBootstrap;
 use Friendica\Addon\Event\AddonStartEvent;
 use Friendica\Addon\InstallableAddon;
+use Friendica\Addon\JobProvider;
 use Friendica\Event\PageEndEvent;
 use Psr\Log\LoggerInterface;
 
-class HelloAddon implements AddonBootstrap, InstallableAddon
+class HelloAddon implements AddonBootstrap, InstallableAddon, JobProvider
 {
 	private LoggerInterface $logger;
 
@@ -32,6 +33,16 @@ class HelloAddon implements AddonBootstrap, InstallableAddon
 	public function initAddon(AddonStartEvent $event): void
 	{
 		$this->logger = $event->getContainer()->get(LoggerInterface::class);
+	}
+
+	public function getJobs(): array
+	{
+		return ['greet' => 'greet'];
+	}
+
+	public function greet(string $name): void
+	{
+		$this->logger->info('Hello, ' . $name);
 	}
 
 	public function install(): void

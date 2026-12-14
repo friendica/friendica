@@ -119,6 +119,41 @@ class AddonManagerTest extends TestCase
 		$this->assertSame(['first'], $manager->getEnabledAddons());
 	}
 
+	public function testRunJobCallsTheJobOfTheAddon(): void
+	{
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Hello, World');
+
+		$manager = $this->createManager(dirname(__DIR__, 3) . '/Util', ['helloaddon']);
+		$manager->bootAddons($this->createContainer($logger), new EventDispatcher());
+
+		$manager->runJob('helloaddon', 'greet', ['World']);
+	}
+
+	public static function dataDroppedJobs(): array
+	{
+		return [
+			'addon is not enabled' => [[], 'greet', 'notice'],
+			'job is not declared'  => [['helloaddon'], 'missing', 'warning'],
+		];
+	}
+
+	/**
+	 * @param string[] $enabled
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataDroppedJobs')]
+	public function testRunJobDropsTheJobAndLogsIt(array $enabled, string $job, string $level): void
+	{
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method($level);
+		$logger->expects($this->never())->method('info');
+
+		$manager = $this->createManager(dirname(__DIR__, 3) . '/Util', $enabled, logger: $logger);
+		$manager->bootAddons($this->createContainer($logger), new EventDispatcher());
+
+		$manager->runJob('helloaddon', $job, ['World']);
+	}
+
 	/**
 	 * @param string[] $enabled
 	 */

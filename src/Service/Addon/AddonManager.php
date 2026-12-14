@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Addon;
 
+use Friendica\Addon\BackgroundJobs;
 use Friendica\App\BaseURL;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
@@ -18,7 +19,9 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Container;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
+use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
@@ -38,6 +41,9 @@ final class AddonManager
 		IManagePersonalConfigValues::class,
 		L10n::class,
 		BaseURL::class,
+		BackgroundJobs::class,
+		IHandleUserSessions::class,
+		ICanSendHttpRequests::class,
 	];
 
 	/** @var string[] */
@@ -85,7 +91,7 @@ final class AddonManager
 				$addon = $this->factory->create($addonId);
 
 				if ($addon instanceof AddonProxy) {
-					$this->boot($addon);
+					$this->boot($addonId, $addon);
 				}
 			} catch (\Throwable $th) {
 				$this->logger->error('Addon {addon} could not be started', ['addon' => $addonId, 'exception' => $th]);
@@ -94,9 +100,41 @@ final class AddonManager
 	}
 
 	/**
+	 * Runs a queued job of an addon. The job of a disabled addon or an unknown job is dropped.
+	 *
+	 * @param list<mixed> $args
+	 *
+	 * @throws \Throwable if the addon can't be started or the job fails
+	 */
+	public function runJob(string $addonId, string $job, array $args): void
+	{
+		if (!$this->isAddonEnabled($addonId)) {
+			$this->logger->notice('Dropping job {job} of addon {addon}, which is not enabled', ['addon' => $addonId, 'job' => $job]);
+
+			return;
+		}
+
+		$addon = $this->factory->create($addonId);
+		$jobs  = [];
+
+		if ($addon instanceof AddonProxy) {
+			$this->boot($addonId, $addon);
+			$jobs = $addon->getJobs();
+		}
+
+		if (!isset($jobs[$job])) {
+			$this->logger->warning('Dropping unknown job {job} of addon {addon}', ['addon' => $addonId, 'job' => $job]);
+
+			return;
+		}
+
+		$jobs[$job](...$args);
+	}
+
+	/**
 	 * @throws \Throwable if the addon can't be started
 	 */
-	private function boot(AddonProxy $addon): void
+	private function boot(string $addonId, AddonProxy $addon): void
 	{
 		if ($addon->isInitialized()) {
 			return;
@@ -115,8 +153,9 @@ final class AddonManager
 
 		// Check all listeners before the addon is started, so a broken one is skipped as a whole
 		$listeners = $addon->getListeners();
+		$addon->getJobs();
 
-		$addon->init(new AddonContainer($this->container, $services));
+		$addon->init(new AddonContainer($this->container, $services, [BackgroundJobs::class => new AddonJobQueue($addonId)]));
 
 		foreach ($listeners as $eventName => $listener) {
 			$this->eventDispatcher->addListener($eventName, $listener);
@@ -202,7 +241,7 @@ final class AddonManager
 			$addon = $this->factory->create($addonId);
 
 			if ($addon instanceof AddonProxy) {
-				$this->boot($addon);
+				$this->boot($addonId, $addon);
 			}
 		} catch (\Throwable $th) {
 			$this->logger->error('Addon {addon} could not be started', ['addon' => $addonId, 'exception' => $th]);
@@ -242,7 +281,7 @@ final class AddonManager
 			$addon = $this->factory->create($addonId);
 
 			if ($addon instanceof AddonProxy) {
-				$this->boot($addon);
+				$this->boot($addonId, $addon);
 			}
 		} catch (\Throwable $th) {
 			$this->logger->error('Addon {addon} could not be started', ['addon' => $addonId, 'exception' => $th]);

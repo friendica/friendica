@@ -12,6 +12,7 @@ namespace Friendica\Service\Addon;
 use Friendica\Addon\AddonBootstrap;
 use Friendica\Addon\Event\AddonStartEvent;
 use Friendica\Addon\InstallableAddon;
+use Friendica\Addon\JobProvider;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -78,6 +79,32 @@ final class AddonProxy implements Addon
 		}
 
 		return $listeners;
+	}
+
+	/**
+	 * @return array<string, callable>
+	 *
+	 * @throws \UnexpectedValueException if a job method can't be called
+	 */
+	public function getJobs(): array
+	{
+		if (!$this->bootstrap instanceof JobProvider) {
+			return [];
+		}
+
+		$jobs = [];
+
+		foreach ($this->bootstrap->getJobs() as $name => $method) {
+			$job = [$this->bootstrap, $method];
+
+			if (!is_callable($job)) {
+				throw new \UnexpectedValueException(sprintf('Job method "%s" for job "%s" is not callable.', $method, $name));
+			}
+
+			$jobs[$name] = $job;
+		}
+
+		return $jobs;
 	}
 
 	public function install(): void
