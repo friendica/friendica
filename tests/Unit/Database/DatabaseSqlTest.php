@@ -356,6 +356,14 @@ class DatabaseSqlTest extends TestCase
 				],
 				5,
 			],
+			'max user connections from a grant without limit' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[
+					['rows' => [['Variable_name' => 'max_user_connections', 'Value' => '20']]],
+					['rows' => [['Grants for friendica@%' => 'GRANT USAGE ON *.* TO `friendica`@`%`']]],
+				],
+				20,
+			],
 			'max user connections without limit' => [
 				fn (Database $db): int => $db->maxUserConnections(),
 				[],
