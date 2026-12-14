@@ -12,6 +12,7 @@ namespace Friendica\Core\Hooks;
 use Friendica\Core\Hook;
 use Friendica\Core\Storage\Capability\ICanConfigureStorage;
 use Friendica\Core\Storage\Capability\ICanReadFromStorage;
+use Friendica\Core\Worker;
 use Friendica\Event\AccountAuthenticateEvent;
 use Friendica\Event\AccountRegisterEvent;
 use Friendica\Event\AccountRegisterFormEvent;
@@ -33,6 +34,7 @@ use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ConversationStartEvent;
+use Friendica\Event\CronEvent;
 use Friendica\Event\DbStructureDefinitionEvent;
 use Friendica\Event\DbViewDefinitionEvent;
 use Friendica\Event\DetectLanguagesEvent;
@@ -50,6 +52,7 @@ use Friendica\Event\EditContactFormEvent;
 use Friendica\Event\EditContactPostEvent;
 use Friendica\Event\EventCreatedEvent;
 use Friendica\Event\EventUpdatedEvent;
+use Friendica\Event\ExpireEvent;
 use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Event\FeatureEnabledEvent;
 use Friendica\Event\FeatureGetEvent;
@@ -106,6 +109,7 @@ use Friendica\Event\HomeInitEvent;
 use Friendica\Event\InitEvent;
 use Friendica\Event\LoggingOutEvent;
 use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\NotifierNormalEvent;
 use Friendica\Event\OcrDetectionEvent;
 use Friendica\Event\OtherEncapsulateEvent;
 use Friendica\Event\OtherUnencapsulateEvent;
@@ -170,6 +174,9 @@ final class HookEventBridge
 		ConnectorSettingsPostEvent::NAME        => 'connector_settings_post',
 		ContactPhotoMenuEvent::NAME             => 'contact_photo_menu',
 		ConversationStartEvent::NAME            => 'conversation_start',
+		CronEvent::NAME                         => 'cron',
+		ExpireEvent::NAME                       => 'expire',
+		NotifierNormalEvent::NAME               => 'notifier_normal',
 		DbStructureDefinitionEvent::NAME        => 'dbstructure_definition',
 		DbViewDefinitionEvent::NAME             => 'dbview_definition',
 		DetectLanguagesEvent::NAME              => 'detect_languages',
@@ -290,6 +297,9 @@ final class HookEventBridge
 			ConnectorSettingsPostEvent::NAME        => 'onConnectorSettingsPostEvent',
 			ContactPhotoMenuEvent::NAME             => 'onContactPhotoMenuEvent',
 			ConversationStartEvent::NAME            => 'onConversationStartEvent',
+			CronEvent::NAME                         => 'onCronEvent',
+			ExpireEvent::NAME                       => 'onExpireEvent',
+			NotifierNormalEvent::NAME               => 'onNotifierNormalEvent',
 			DbStructureDefinitionEvent::NAME        => 'onDbStructureDefinitionEvent',
 			DbViewDefinitionEvent::NAME             => 'onDbViewDefinitionEvent',
 			DetectLanguagesEvent::NAME              => 'onDetectLanguagesEvent',
@@ -1201,6 +1211,37 @@ final class HookEventBridge
 					static::toSubmit($data['submit'] ?? null),
 				);
 			}
+		}
+	}
+
+	/**
+	 * Map the CronEvent to the `cron` hook, one worker job per hook
+	 */
+	public static function onCronEvent(CronEvent $event): void
+	{
+		Hook::fork(Worker::PRIORITY_MEDIUM, 'cron');
+	}
+
+	/**
+	 * Map the NotifierNormalEvent to the `notifier_normal` hook, one worker job per hook unless `hook_fork` declines it
+	 */
+	public static function onNotifierNormalEvent(NotifierNormalEvent $event): void
+	{
+		Hook::fork($event->getPriority(), 'notifier_normal', $event->getItemArray());
+	}
+
+	/**
+	 * Map the ExpireEvent to the `expire` hook, one worker job per hook
+	 */
+	public static function onExpireEvent(ExpireEvent $event): void
+	{
+		foreach (Hook::getByName('expire') as $hook) {
+			Worker::add(
+				['priority' => $event->getPriority(), 'created' => $event->getCreated(), 'dont_fork' => true],
+				'Expire',
+				'hook',
+				$hook[1],
+			);
 		}
 	}
 

@@ -7,10 +7,10 @@
 
 namespace Friendica\Worker;
 
-use Friendica\Core\Hook;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\CronEvent;
 use Friendica\Model\Post;
 use Friendica\Model\Tag;
 use Friendica\Protocol\Relay;
@@ -47,7 +47,7 @@ class Cron
 		}
 
 		// Fork the cron jobs in separate parts to avoid problems when one of them is crashing
-		Hook::fork(Worker::PRIORITY_MEDIUM, 'cron');
+		DI::eventDispatcher()->dispatch(new CronEvent());
 
 		// Poll contacts
 		Worker::add(Worker::PRIORITY_MEDIUM, 'PollContacts');
