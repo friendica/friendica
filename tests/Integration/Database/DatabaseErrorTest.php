@@ -27,12 +27,13 @@ final class DatabaseErrorTest extends TestCase
 
 	private function database(bool $mysqli): Database
 	{
+		// $_SERVER like StaticDatabase: other tests unset the environment variables
 		$settings = [
-			'hostname'    => getenv('MYSQL_HOST') ?: '',
-			'port'        => getenv('MYSQL_PORT') ?: '',
-			'username'    => getenv('MYSQL_USERNAME') ?: (getenv('MYSQL_USER') ?: ''),
-			'password'    => getenv('MYSQL_PASSWORD') ?: '',
-			'database'    => getenv('MYSQL_TEST_DATABASE') ?: (getenv('MYSQL_DATABASE') ?: ''),
+			'hostname'    => $_SERVER['MYSQL_HOST'] ?? '',
+			'port'        => $_SERVER['MYSQL_PORT'] ?? '',
+			'username'    => $_SERVER['MYSQL_USERNAME'] ?? ($_SERVER['MYSQL_USER'] ?? ''),
+			'password'    => $_SERVER['MYSQL_PASSWORD'] ?? '',
+			'database'    => $_SERVER['MYSQL_DATABASE'] ?? '',
 			'charset'     => 'utf8mb4',
 			'disable_pdo' => $mysqli,
 		];
