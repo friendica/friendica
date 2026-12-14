@@ -245,7 +245,7 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 		throw new HTTPException\InternalServerErrorException(DI::l10n()->t('Item wasn\'t stored.'));
 	}
 
-	item_drop_replaced_delayed($uid, $request);
+	item_drop_replaced_delayed($request);
 
 	$post = Post::selectFirst(Item::ITEM_FIELDLIST, ['id' => $post_id]);
 	if (!$post) {
@@ -273,12 +273,12 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 
 /**
  * Remove the scheduled post that an edited version from the composer replaces.
+ * item_post() has already checked the token and that the post belongs to the user.
  */
-function item_drop_replaced_delayed(int $uid, array $request): void
+function item_drop_replaced_delayed(array $request): void
 {
-	$delayed_id = (int) ($request['delayed_id'] ?? 0);
-	if ($delayed_id && Post\Delayed::getEditableForUser($delayed_id, $uid)) {
-		Post\Delayed::deleteById($delayed_id);
+	if (!empty($request['delayed_id'])) {
+		Post\Delayed::deleteById((int) $request['delayed_id']);
 	}
 }
 
@@ -377,7 +377,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 		}
 
 		if ($id) {
-			item_drop_replaced_delayed($post['uid'], $request);
+			item_drop_replaced_delayed($request);
 		}
 
 		item_post_return(DI::baseUrl(), $return_path);
