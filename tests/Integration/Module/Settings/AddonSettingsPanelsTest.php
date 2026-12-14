@@ -30,7 +30,7 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 {
 	use ListensToEventsTrait;
 
-	private const USER_ID = 42; // Local user from api.fixture.php.
+	private const USER_ID = 1042; // Local user from api.fixture.php.
 
 	private const HOOK_FILE = __DIR__ . '/../../../Util/hooks/settings_panels.php';
 
