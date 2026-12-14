@@ -102,9 +102,16 @@ class InsertConflictTargetTest extends TestCase
 		$this->database(true)->insert($table, ['v' => 'x'], Database::INSERT_UPDATE, $fields);
 	}
 
-	public function testInsertUpdateStillInsertsWithAmbiguousFieldsOutsideTestMode(): void
+	public function testInsertUpdateStillInsertsWithMissingFieldsOutsideTestMode(): void
 	{
 		self::assertTrue($this->database(false)->insert('config', ['v' => 'x'], Database::INSERT_UPDATE));
+		self::assertSame([[]], $this->platform->targets);
+	}
+
+	public function testInsertUpdateStillInsertsWithWrongFieldsOutsideTestMode(): void
+	{
+		self::assertTrue($this->database(false)->insert('config', ['v' => 'x'], Database::INSERT_UPDATE, ['cat']));
+		self::assertSame([['cat']], $this->platform->targets);
 	}
 
 	public function testOtherModesPassNoTarget(): void
