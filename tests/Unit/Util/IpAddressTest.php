@@ -49,6 +49,7 @@ class IpAddressTest extends TestCase
 			'v4 mapped private'  => ['::ffff:192.168.0.1'],
 			'v4 mapped metadata' => ['::ffff:169.254.169.254'],
 			'nat64 loopback'     => ['64:ff9b::127.0.0.1'],
+			'nat64 local use'    => ['64:ff9b:1:a9fe:a9:fe00::'],
 			'6to4 private'       => ['2002:c0a8:0001::1'],
 			// Not an address at all
 			'empty'            => [''],
@@ -89,6 +90,7 @@ class IpAddressTest extends TestCase
 			'public v6 dns'          => ['2606:4700:4700::1111'],
 			'v4 mapped public'       => ['::ffff:8.8.8.8'],
 			'nat64 public'           => ['64:ff9b::8.8.8.8'],
+			'above nat64 local use'  => ['64:ff9b:2::1'],
 			'6to4 public'            => ['2002:0808:0808::1'],
 			'above documentation v6' => ['2001:db9::1'],
 		];

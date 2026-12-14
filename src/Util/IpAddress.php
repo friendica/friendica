@@ -31,6 +31,7 @@ final class IpAddress
 		'v6' => [
 			'::/128',             // Unspecified (RFC 4291)
 			'::1/128',            // Loopback (RFC 4291)
+			'64:ff9b:1::/48',     // Local-use NAT64, the embedded IPv4 has no fixed offset (RFC 8215)
 			'100::/64',           // Discard only (RFC 6666)
 			'2001:db8::/32',      // Documentation (RFC 3849)
 			'fc00::/7',           // Unique local (RFC 4193)
