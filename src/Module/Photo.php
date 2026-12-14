@@ -31,6 +31,7 @@ use Friendica\Util\ParseUrl;
 use Friendica\Util\Proxy;
 use Friendica\Worker\UpdateContact;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Post\MediaUrlHash;
 
 /**
  * Photo Module
@@ -108,7 +109,7 @@ class Photo extends BaseApi
 				throw new HTTPException\NotFoundException(DI::l10n()->t('The Photo is not available.'));
 			}
 
-			$photo = $this->getPhotoById($id, $this->parameters['type'], $customsize ?: Proxy::PIXEL_SMALL);
+			$photo = $this->getPhotoById($id, $this->parameters['type'], $customsize ?: Proxy::PIXEL_SMALL, (string) ($request[MediaUrlHash::QUERY_PARAMETER] ?? ''));
 		} else {
 			$photoid = pathinfo((string) $this->parameters['name'], PATHINFO_FILENAME);
 			$scale   = 0;
@@ -252,14 +253,15 @@ class Photo extends BaseApi
 	 * @param int $id Photo id
 	 * @param string $type Photo type
 	 * @param int $customsize Custom size (?)
+	 * @param string $hash Hash of the resource URL, see MediaUrlHash
 	 * @return array|bool Array on success, false on error
 	 */
-	private function getPhotoById(int $id, string $type, int $customsize)
+	private function getPhotoById(int $id, string $type, int $customsize, string $hash)
 	{
 		switch ($type) {
 			case 'preview':
 				$media = DBA::selectFirst('post-media', ['preview', 'url', 'preview-height', 'preview-width', 'height', 'width', 'mimetype', 'type', 'uri-id', 'blurhash'], ['id' => $id]);
-				if (empty($media)) {
+				if (empty($media) || !MediaUrlHash::isValid($media['url'], $hash)) {
 					return false;
 				}
 				$url    = $media['preview'];
@@ -297,7 +299,7 @@ class Photo extends BaseApi
 				return MPhoto::createPhotoForExternalResource($url, (int) DI::userSession()->getLocalUserId(), $media['mimetype'] ?? '', $media['blurhash'], $width, $height);
 			case 'media':
 				$media = DBA::selectFirst('post-media', ['url', 'height', 'width', 'mimetype', 'uri-id', 'blurhash'], ['id' => $id, 'type' => PostMedia::TYPE_IMAGE]);
-				if (empty($media)) {
+				if (empty($media) || !MediaUrlHash::isValid($media['url'], $hash)) {
 					return false;
 				}
 
@@ -308,7 +310,7 @@ class Photo extends BaseApi
 				return MPhoto::createPhotoForExternalResource($media['url'], (int) DI::userSession()->getLocalUserId(), $media['mimetype'] ?? '', $media['blurhash'], $media['width'], $media['height']);
 			case 'link':
 				$link = DBA::selectFirst('post-link', ['url', 'mimetype', 'blurhash', 'width', 'height'], ['id' => $id]);
-				if (empty($link)) {
+				if (empty($link) || !MediaUrlHash::isValid($link['url'], $hash)) {
 					return false;
 				}
 

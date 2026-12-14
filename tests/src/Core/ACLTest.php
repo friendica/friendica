@@ -33,4 +33,21 @@ class ACLTest extends FixtureTestCase
 		$result = ACL::isValidContact('', 1042);
 		self::assertTrue($result);
 	}
+
+	public function testContactIdWithTrailingCharactersIsInvalid(): void
+	{
+		self::assertTrue(ACL::isValidContact('<3042>', 1042));
+		self::assertFalse(ACL::isValidContact('<3042abc>', 1042));
+	}
+
+	public function testOwnCircleIsValid(): void
+	{
+		self::assertTrue(ACL::isValidCircle('<701><702>', 1042));
+	}
+
+	public function testForeignOrMalformedCircleIsInvalid(): void
+	{
+		self::assertFalse(ACL::isValidCircle('<701>', 1043));
+		self::assertFalse(ACL::isValidCircle('<701abc>', 1042));
+	}
 }

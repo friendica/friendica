@@ -108,8 +108,8 @@ class Acl extends BaseModule
 
 	private function regularContactSearch(array $request, string $type): array
 	{
-		$start   = $request['start']        ?? 0;
-		$count   = $request['count']        ?? 100;
+		$start   = max(0, (int) ($request['start'] ?? 0));
+		$count   = max(0, (int) ($request['count'] ?? 100));
 		$search  = $request['search']       ?? '';
 		$conv_id = $request['conversation'] ?? null;
 

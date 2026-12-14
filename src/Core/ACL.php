@@ -355,7 +355,7 @@ class ACL
 		$cid_array = $array[0];
 		foreach ($cid_array as $cid) {
 			$cid = str_replace(['<', '>'], ['', ''], $cid);
-			if (!DBA::exists('contact', ['id' => $cid, 'uid' => $uid])) {
+			if (!ctype_digit($cid) || !DBA::exists('contact', ['id' => $cid, 'uid' => $uid])) {
 				return false;
 			}
 		}
@@ -384,7 +384,7 @@ class ACL
 		$gid_array = $array[0];
 		foreach ($gid_array as $gid) {
 			$gid = str_replace(['<', '>'], ['', ''], $gid);
-			if (!DBA::exists('circle', ['id' => $gid, 'uid' => $uid, 'deleted' => false])) {
+			if (!ctype_digit($gid) || !DBA::exists('group', ['id' => $gid, 'uid' => $uid, 'deleted' => false])) {
 				return false;
 			}
 		}

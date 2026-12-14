@@ -992,7 +992,7 @@ class DFRN
 		$xml = $postResult->getBodyString();
 
 		$curl_stat = $postResult->getReturnCode();
-		if (!empty($contact['gsid']) && ($postResult->isTimeout() || empty($curl_stat))) {
+		if (!empty($contact['gsid']) && empty($curl_stat)) {
 			GServer::setFailureById($contact['gsid']);
 		}
 
