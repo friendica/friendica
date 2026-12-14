@@ -10,6 +10,7 @@ namespace Friendica\Module\Profile;
 use Friendica\BaseModule;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Renderer;
+use Friendica\Core\Theme;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Post;
@@ -46,6 +47,9 @@ class Schedule extends BaseProfile
 
 		$o = self::getTabsHTML('schedule', true, DI::userSession()->getLocalUserNickname(), false);
 
+		$theme_info = Theme::getInfo(DI::appHelper()->getCurrentTheme());
+		$can_edit   = in_array('compose_page', $theme_info['features']);
+
 		$schedule = [];
 		$delayed  = DBA::select('delayed-post', [], ['uid' => DI::userSession()->getLocalUserId()], ['order' => ['delayed']]);
 		while ($row = DBA::fetch($delayed)) {
@@ -53,6 +57,8 @@ class Schedule extends BaseProfile
 			if (empty($parameter)) {
 				continue;
 			}
+			$edit = $can_edit && Post\Delayed::isEditable($parameter) ? 'compose?delayed=' . $row['id'] : '';
+
 			$parameter['item']['uri-id'] = $parameter['parameters']['wid'];
 			// scheduling strips [url] BBcode from hashtags so we need to add them back:
 			$parameter['item']['body'] = Item::setHashtags($parameter['item']['body']);
@@ -98,6 +104,7 @@ class Schedule extends BaseProfile
 				'scheduled_at' => DateTimeFormat::local($row['delayed'], "D, d M Y H:i:s e"),
 				'content'      => BBCode::toPlaintext($parameter['item']['body'], false),
 				'item'         => $parameter['item'],
+				'edit'         => $edit,
 				'via'          => DI::l10n()->t('via'),
 			];
 		}
@@ -111,6 +118,7 @@ class Schedule extends BaseProfile
 			'$scheduled_at'        => DI::l10n()->t('Scheduled'),
 			'$content'             => DI::l10n()->t('Content'),
 			'$delete'              => DI::l10n()->t('Remove post'),
+			'$edit'                => DI::l10n()->t('Edit post'),
 			'$schedule'            => $schedule,
 		]);
 

@@ -78,6 +78,11 @@ function item_post(): void
 		}
 	}
 
+	// Editing a scheduled post replaces the old one, so the deletion needs CSRF protection.
+	if (!empty($_REQUEST['delayed_id'])) {
+		BaseModule::checkFormSecurityTokenForbiddenOnError('compose_delayed');
+	}
+
 	if (empty($_REQUEST['post_id'])) {
 		item_insert($uid, $_REQUEST, $preview, $return_path);
 	} else {
@@ -231,6 +236,8 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 		throw new HTTPException\InternalServerErrorException(DI::l10n()->t('Item wasn\'t stored.'));
 	}
 
+	item_drop_replaced_delayed($uid, $request);
+
 	$post = Post::selectFirst(Item::ITEM_FIELDLIST, ['id' => $post_id]);
 	if (!$post) {
 		DI::logger()->error('Item couldn\'t be fetched.', ['post_id' => $post_id]);
@@ -253,6 +260,17 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 
 	item_post_return(DI::baseUrl(), $return_path, $post);
 	// NOTREACHED
+}
+
+/**
+ * Remove the scheduled post that an edited version from the composer replaces.
+ */
+function item_drop_replaced_delayed(int $uid, array $request): void
+{
+	$delayed_id = (int) ($request['delayed_id'] ?? 0);
+	if ($delayed_id && Post\Delayed::getEditableForUser($delayed_id, $uid)) {
+		Post\Delayed::deleteById($delayed_id);
+	}
 }
 
 function item_process(array $post, array $request, bool $preview, string $return_path): array
@@ -347,6 +365,10 @@ function item_process(array $post, array $request, bool $preview, string $return
 		$id = Post\Delayed::add($post['uri'], $post, Worker::PRIORITY_HIGH, Post\Delayed::PREPARED_NO_HOOK, $scheduled_at);
 		if ($id && empty($request['scheduled_at'])) {
 			DI::contentItem()->setAutomaticScheduledAt($post['uid'], $scheduled_at);
+		}
+
+		if ($id) {
+			item_drop_replaced_delayed($post['uid'], $request);
 		}
 
 		item_post_return(DI::baseUrl(), $return_path);
