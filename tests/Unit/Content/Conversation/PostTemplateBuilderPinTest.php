@@ -35,11 +35,10 @@ class PostTemplateBuilderPinTest extends TestCase
 	{
 		$l10n = $this->createMock(L10n::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$config = $this->createMock(IManageConfigValues::class);
 
 		return new PostTemplateBuilder(
 			$l10n,
-			$config,
+			$this->createStub(IManageConfigValues::class),
 			$this->createStub(App\Arguments::class),
 			$this->createStub(BaseURL::class),
 			$this->createStub(IManagePersonalConfigValues::class),
