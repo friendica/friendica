@@ -58,6 +58,12 @@ function configureUnpoly() {
   up.layer.config.root.mainTargets = MAIN_TARGETS;
   up.fragment.config.navigateOptions.target = NAVIGATE_TARGET;
 
+  // Back/forward restores ['body'] by default, which replaces <body> itself.
+  // Listeners bound once to document.body (emoji picker, frio's modal.js)
+  // then sit on a detached element and stop working.
+  // Restore the same containers as a normal navigation, 'body' stays the fallback.
+  up.history.config.restoreTargets = [NAVIGATE_TARGET, 'body'];
+
   up.fragment.config.navigateOptions.cache = false;
   up.fragment.config.navigateOptions.scroll = 'top';
 
