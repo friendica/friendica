@@ -81,6 +81,15 @@ function item_post(): void
 	// Editing a scheduled post replaces the old one, so the deletion needs CSRF protection.
 	if (!empty($_REQUEST['delayed_id'])) {
 		BaseModule::checkFormSecurityTokenForbiddenOnError('compose_delayed');
+
+		// Saving after the old version went out would publish the post twice.
+		if (!Post\Delayed::getEditableForUser((int) $_REQUEST['delayed_id'], $uid)) {
+			if ($return_path) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('The scheduled post has already been published or removed.'));
+				DI::baseUrl()->redirect($return_path);
+			}
+			throw new HTTPException\NotFoundException(DI::l10n()->t('The scheduled post has already been published or removed.'));
+		}
 	}
 
 	if (empty($_REQUEST['post_id'])) {
