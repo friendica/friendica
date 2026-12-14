@@ -18,7 +18,7 @@ class Active extends BaseUsers
 	{
 		$this->checkModerationAccess();
 
-		self::checkFormSecurityTokenRedirectOnError($this->baseUrl, 'moderation_users_active');
+		self::checkFormSecurityTokenRedirectOnError('moderation/users/active', 'moderation_users_active');
 
 		$users = (array) ($request['user'] ?? []);
 
