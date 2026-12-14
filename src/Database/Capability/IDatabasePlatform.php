@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Database\Capability;
 
 use Friendica\Database\InsertMode;
+use Friendica\Database\ServerProcess;
 
 /**
  * SQL dialect and error codes of a database server
@@ -78,4 +79,58 @@ interface IDatabasePlatform
 	 * Whether the statement failed because the server connection was lost
 	 */
 	public function isConnectionLost(string $sqlState, int $errorCode): bool;
+
+	/**
+	 * Builds the statement that lists the connections visible to the current user
+	 *
+	 * Each row goes through toServerProcess().
+	 */
+	public function buildProcessList(): string;
+
+	/**
+	 * Turns a row of the process list into a process
+	 *
+	 * @param array<string, mixed> $row
+	 */
+	public function toServerProcess(array $row): ServerProcess;
+
+	/**
+	 * Builds the statement that ends a connection, with one placeholder for its id
+	 */
+	public function buildKillProcess(): string;
+
+	/**
+	 * Builds the statement that reads a global server setting, with one placeholder for its name
+	 *
+	 * The result has at most one row, with the value in the column `Value`.
+	 */
+	public function buildSelectVariable(): string;
+
+	/**
+	 * Builds the statement that reads a server setting of the current session, with one placeholder for its name
+	 *
+	 * The result has at most one row, with the value in the column `Value`.
+	 */
+	public function buildSelectSessionVariable(): string;
+
+	/**
+	 * Builds the statement that reads a global status counter, with one placeholder for its name
+	 *
+	 * The result has at most one row, with the value in the column `Value`.
+	 */
+	public function buildSelectStatus(): string;
+
+	/**
+	 * Builds the statement that lists the privileges of the current user
+	 *
+	 * The first column of each row goes through connectionLimitFromGrant().
+	 */
+	public function buildListGrants(): string;
+
+	/**
+	 * Reads the connection limit of the current user from one privilege
+	 *
+	 * @return ?int The limit, or null if the privilege doesn't set one
+	 */
+	public function connectionLimitFromGrant(string $grant): ?int;
 }

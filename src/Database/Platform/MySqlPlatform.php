@@ -12,6 +12,7 @@ namespace Friendica\Database\Platform;
 use Friendica\Database\Capability\IDatabasePlatform;
 use Friendica\Database\DBA;
 use Friendica\Database\InsertMode;
+use Friendica\Database\ServerProcess;
 
 /**
  * SQL dialect of MySQL and MariaDB
@@ -97,6 +98,61 @@ class MySqlPlatform implements IDatabasePlatform
 	public function isConnectionLost(string $sqlState, int $errorCode): bool
 	{
 		return $errorCode === self::ERROR_SERVER_GONE;
+	}
+
+	public function buildProcessList(): string
+	{
+		return 'SHOW PROCESSLIST';
+	}
+
+	public function toServerProcess(array $row): ServerProcess
+	{
+		return new ServerProcess(
+			(int) $row['Id'],
+			isset($row['db']) ? (string) $row['db'] : null,
+			$row['Command'] === 'Sleep',
+			(int) $row['Time'],
+			trim((string) $row['State']),
+			(string) $row['Info'],
+		);
+	}
+
+	public function buildKillProcess(): string
+	{
+		return 'KILL ?';
+	}
+
+	public function buildSelectVariable(): string
+	{
+		return 'SHOW GLOBAL VARIABLES WHERE `Variable_name` = ?';
+	}
+
+	public function buildSelectSessionVariable(): string
+	{
+		return 'SHOW VARIABLES WHERE `Variable_name` = ?';
+	}
+
+	public function buildSelectStatus(): string
+	{
+		return 'SHOW GLOBAL STATUS WHERE `Variable_name` = ?';
+	}
+
+	public function buildListGrants(): string
+	{
+		return 'SHOW GRANTS';
+	}
+
+	public function connectionLimitFromGrant(string $grant): ?int
+	{
+		if (stripos($grant, 'GRANT USAGE ON') === false) {
+			return null;
+		}
+
+		if (!preg_match('/WITH MAX_USER_CONNECTIONS (\d+)/', $grant, $match)) {
+			return null;
+		}
+
+		return (int) $match[1];
 	}
 
 	/**
