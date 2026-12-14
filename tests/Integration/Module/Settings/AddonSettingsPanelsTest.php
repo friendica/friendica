@@ -14,18 +14,22 @@ use Friendica\Core\Hook;
 use Friendica\Core\Hooks\HookEventBridge;
 use Friendica\Core\Renderer;
 use Friendica\DI;
+use Friendica\Event\AddonSettingsEvent;
+use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Module\Settings\Addons;
 use Friendica\Module\Settings\Connectors;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Test\Util\ListensToEventsTrait;
 use GuzzleHttp\Psr7\ServerRequest;
-use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * The settings pages of the addons show what the legacy hooks deliver.
  */
 class AddonSettingsPanelsTest extends FixtureTestCase
 {
+	use ListensToEventsTrait;
+
 	private const USER_ID = 42; // Local user from api.fixture.php.
 
 	private const HOOK_FILE = __DIR__ . '/../../../Util/hooks/settings_panels.php';
@@ -39,7 +43,8 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 		DI::userSession()->set('uid', self::USER_ID);
 		$this->useHttpMethod(Router::GET);
 
-		$eventDispatcher = DI::getDice()->create(EventDispatcherInterface::class);
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);
 		}
@@ -97,5 +102,25 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 		self::assertStringContainsString('<p>connector body</p>', $html);
 		self::assertStringContainsString('class="connector-disabled" src="images/testconnector.png"', $html);
 		self::assertStringContainsString('name="testconnector-submit"', $html);
+	}
+
+	public function testListenersAddTheirSections(): void
+	{
+		$this->listenTo(AddonSettingsEvent::NAME, static function (AddonSettingsEvent $event): void {
+			$event->addPanel('listeneraddon', 'Listener title', '<p>listener body</p>', '');
+		});
+		$this->listenTo(ConnectorSettingsEvent::NAME, static function (ConnectorSettingsEvent $event): void {
+			$event->addPanel('listenerconnector', 'Listener connector', '<p>listener connector body</p>');
+		});
+
+		$html = $this->render(Addons::class, 'settings/addons');
+
+		self::assertStringContainsString('<p>listener body</p>', $html);
+		self::assertStringNotContainsString('name="listeneraddon-submit"', $html);
+
+		$html = $this->render(Connectors::class, 'settings/connectors');
+
+		self::assertStringContainsString('<p>listener connector body</p>', $html);
+		self::assertStringContainsString('name="listenerconnector-submit"', $html);
 	}
 }
