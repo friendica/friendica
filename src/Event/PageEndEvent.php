@@ -13,8 +13,6 @@ use Friendica\Core\Event\AbstractEvent;
 
 /**
  * Fired when a page is finished rendering, to allow addons to add or change the HTML at the end of the page.
- *
- * @internal
  */
 final class PageEndEvent extends AbstractEvent
 {

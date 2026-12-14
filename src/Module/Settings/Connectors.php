@@ -9,13 +9,13 @@ namespace Friendica\Module\Settings;
 
 use Friendica\App;
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hook;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
+use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Model\Item;
 use Friendica\Model\User;
@@ -139,20 +139,20 @@ class Connectors extends BaseSettings
 		$article_mode             = intval($this->pconfig->get($this->session->getLocalUserId(), 'system', 'article_mode'));
 		$minimum_posting_interval = max(0, intval($this->pconfig->get($this->session->getLocalUserId(), 'system', 'minimum_posting_interval', 0, true)));
 
-		$connector_settings_forms = [];
-		foreach ($this->database->selectToArray('hook', ['file', 'function'], ['hook' => 'connector_settings']) as $hook) {
-			$data = [];
-			Hook::callSingle('connector_settings', [$hook['file'], $hook['function']], $data);
+		$event = new ConnectorSettingsEvent();
+		$this->eventDispatcher->dispatch($event);
 
-			$tpl                                          = Renderer::getMarkupTemplate('settings/addons/connector.tpl');
-			$connector_settings_forms[$data['connector']] = Renderer::replaceMacros($tpl, [
-				'$connector' => $data['connector'],
-				'$title'     => $data['title'],
-				'$image'     => $data['image']   ?? '',
-				'$enabled'   => $data['enabled'] ?? true,
-				'$open'      => ($this->parameters['connector'] ?? '') === $data['connector'],
-				'$html'      => $data['html']   ?? '',
-				'$submit'    => $data['submit'] ?? $this->t('Save Settings'),
+		$connector_settings_forms = [];
+		foreach ($event->getSections() as $section) {
+			$tpl                                             = Renderer::getMarkupTemplate('settings/addons/connector.tpl');
+			$connector_settings_forms[$section['connector']] = Renderer::replaceMacros($tpl, [
+				'$connector' => $section['connector'],
+				'$title'     => $section['title'],
+				'$image'     => $section['image'],
+				'$enabled'   => $section['enabled'],
+				'$open'      => ($this->parameters['connector'] ?? '') === $section['connector'],
+				'$html'      => $section['html'],
+				'$submit'    => $section['submit'] ?? $this->t('Save Settings'),
 			]);
 		}
 

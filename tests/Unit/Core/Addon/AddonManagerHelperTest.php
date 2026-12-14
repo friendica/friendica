@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core\Addon;
 
 use Exception;
+use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\AddonManagerHelper;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
@@ -17,6 +18,7 @@ use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
@@ -40,14 +42,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$info = $addonManagerHelper->getAddonInfo('helloaddon');
 
@@ -67,14 +62,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->expectException(InvalidAddonException::class);
 		$this->expectExceptionMessage('Could not find valid comment block in addon file:');
@@ -97,14 +85,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->assertSame(['foo' => 'bar'], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
 	}
@@ -115,14 +96,7 @@ class AddonManagerHelperTest extends TestCase
 			'helloaddon' => [],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->assertSame([], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
 	}
@@ -137,14 +111,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->expectException(AddonInvalidConfigFileException::class);
 		$this->expectExceptionMessageMatches('#Error loading config file .+/helloaddon/static/dependencies\.config\.php#');
@@ -164,14 +131,7 @@ class AddonManagerHelperTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
 		$this->assertFalse($addonManagerHelper->isAddonEnabled('helloaddon'));
@@ -194,14 +154,7 @@ class AddonManagerHelperTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$this->assertSame(['helloaddon'], $addonManagerHelper->getVisibleEnabledAddons());
 	}
@@ -222,14 +175,7 @@ class AddonManagerHelperTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$this->assertSame(['addonwithadminsettings'], $addonManagerHelper->getEnabledAddonsWithAdminSettings());
 	}
@@ -256,14 +202,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->assertSame(['helloaddon'], $addonManagerHelper->getAvailableAddons());
 	}
@@ -283,14 +222,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$addonManagerHelper->installAddon($addonName);
 
@@ -315,14 +247,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Addon installed');
@@ -347,14 +272,7 @@ class AddonManagerHelperTest extends TestCase
 			['last_update' => 1234567890, 'admin' => false],
 		);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$addonManagerHelper->installAddon('helloaddon');
 	}
@@ -367,14 +285,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
 
@@ -397,14 +308,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$addonManagerHelper->uninstallAddon($addonName);
 
@@ -429,14 +333,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Addon uninstalled');
@@ -460,14 +357,7 @@ class AddonManagerHelperTest extends TestCase
 				['`file` LIKE ?', '%/helloaddon/helloaddon.php'],
 			);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$database,
-			$this->createStub(IManageConfigValues::class),
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), database: $database);
 
 		$addonManagerHelper->uninstallAddon('helloaddon');
 	}
@@ -488,14 +378,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$addonManagerHelper->loadAddons();
 
@@ -534,14 +417,7 @@ class AddonManagerHelperTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = new AddonManagerHelper(
-			$root->url(),
-			$this->createStub(Database::class),
-			$config,
-			$this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(Profiler::class),
-		);
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
 
 		$addonManagerHelper->loadAddons();
 
@@ -551,5 +427,87 @@ class AddonManagerHelperTest extends TestCase
 		$this->expectExceptionMessage('Addon reinstalled');
 
 		$addonManagerHelper->reloadAddons();
+	}
+
+	public function testInstallAddonWithoutAddonFileReturnsFalse(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, ['helloaddon' => []]);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->never())->method('set');
+
+		$this->assertFalse($this->createHelper($root->url(), config: $config)->installAddon('helloaddon'));
+	}
+
+	public function testInstallAddonWithBrokenAddonFileReturnsFalse(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'brokenaddon' => ['brokenaddon.php' => '<?php this is not php'],
+		]);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->never())->method('set');
+
+		$this->assertFalse($this->createHelper($root->url(), config: $config)->installAddon('brokenaddon'));
+	}
+
+	public function testInstallAddonStoresAdminSettingsFlag(): void
+	{
+		$addonName = __FUNCTION__;
+
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			$addonName => [$addonName . '.php' => "<?php function {$addonName}_addon_admin() {}"],
+		]);
+		$root->getChild($addonName . '/' . $addonName . '.php')->lastModified(1234567890);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->once())->method('set')->with('addons', $addonName, ['last_update' => 1234567890, 'admin' => true]);
+
+		$this->createHelper($root->url(), config: $config)->installAddon($addonName);
+	}
+
+	public function testLoadAddonsSkipsDisabledEntries(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(['enabled' => ['admin' => false], 'disabled' => null]);
+
+		$helper = $this->createHelper($root->url(), config: $config);
+		$helper->loadAddons();
+
+		$this->assertSame(['enabled'], $helper->getEnabledAddons());
+	}
+
+	public function testReloadAddonsSkipsUnmodifiedAddon(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => ['helloaddon.php' => '<?php'],
+		]);
+		$root->getChild('helloaddon/helloaddon.php')->lastModified(1234567890);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->method('get')->willReturn(['helloaddon' => ['last_update' => 1234567890, 'admin' => false]]);
+		$config->expects($this->never())->method('delete');
+		$config->expects($this->never())->method('set');
+
+		$this->createHelper($root->url(), config: $config)->reloadAddons();
+	}
+
+	private function createHelper(
+		string $addonPath,
+		?Database $database = null,
+		?IManageConfigValues $config = null,
+		?ICanCache $cache = null,
+		?LoggerInterface $logger = null,
+	): AddonHelper {
+		return new AddonManagerHelper(new AddonManager(
+			$addonPath,
+			$database ?? $this->createStub(Database::class),
+			$config   ?? $this->createStub(IManageConfigValues::class),
+			$cache    ?? $this->createStub(ICanCache::class),
+			$logger   ?? $this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		));
 	}
 }
