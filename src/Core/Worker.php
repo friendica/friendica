@@ -638,39 +638,22 @@ class Worker
 		// Fetch the percentage level where the worker will get active
 		$maxlevel = DI::config()->get('system', 'max_connections_level', 75);
 
-		if ($max == 0) {
-			// the maximum number of possible user connections can be a system variable
-			$r = DBA::fetchFirst("SHOW VARIABLES WHERE `variable_name` = 'max_user_connections'");
-			if (DBA::isResult($r)) {
-				$max = $r['Value'];
-			}
-			// Or it can be granted. This overrides the system variable
-			$stamp = (float) microtime(true);
-			$r     = DBA::p('SHOW GRANTS');
-			self::$db_duration += (microtime(true) - $stamp);
-			while ($grants = DBA::fetch($r)) {
-				$grant = array_pop($grants);
-				if (stristr((string) $grant, "GRANT USAGE ON")) {
-					if (preg_match("/WITH MAX_USER_CONNECTIONS (\d*)/", (string) $grant, $match)) {
-						$max = $match[1];
-					}
-				}
-			}
-			DBA::close($r);
-		}
+		$database = DI::dba();
 
 		$stamp = (float) microtime(true);
+		if ($max == 0) {
+			$max = $database->maxUserConnections();
+		}
+
 		$used  = 0;
 		$sleep = 0;
-		$data  = DBA::p("SHOW PROCESSLIST");
-		while ($row = DBA::fetch($data)) {
-			if ($row['Command'] != 'Sleep') {
+		foreach ($database->processes() as $process) {
+			if (!$process->sleeping) {
 				++$used;
 			} else {
 				++$sleep;
 			}
 		}
-		DBA::close($data);
 		self::$db_duration += (microtime(true) - $stamp);
 
 		// If $max is set we will use the processlist to determine the current number of connections
@@ -688,19 +671,15 @@ class Worker
 
 		// We will now check for the system values.
 		// This limit could be reached although the user limits are fine.
-		$r = DBA::fetchFirst("SHOW VARIABLES WHERE `variable_name` = 'max_connections'");
-		if (!DBA::isResult($r)) {
-			return false;
-		}
-		$max = intval($r['Value']);
+		$max = (int) $database->getVariable('max_connections');
 		if ($max == 0) {
 			return false;
 		}
-		$r = DBA::fetchFirst("SHOW STATUS WHERE `variable_name` = 'Threads_connected'");
-		if (!DBA::isResult($r)) {
+		$connected = $database->getStatus('Threads_connected');
+		if ($connected === null) {
 			return false;
 		}
-		$used = max($used, intval($r['Value'])) - $sleep;
+		$used = max($used, (int) $connected) - $sleep;
 		if ($used == 0) {
 			return false;
 		}

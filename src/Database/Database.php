@@ -1667,6 +1667,17 @@ class Database
 	}
 
 	/**
+	 * Returns the connections visible to the current database user
+	 *
+	 * @return ServerProcess[]
+	 * @throws \Exception
+	 */
+	public function processes(): array
+	{
+		return array_map($this->platform->toServerProcess(...), $this->toArray($this->p($this->platform->buildProcessList())));
+	}
+
+	/**
 	 * Return a list of database processes
 	 *
 	 * @return array
@@ -1678,30 +1689,26 @@ class Database
 	{
 		$database = trim((string) $this->config->get('database', 'database'));
 
-		$ret  = $this->p('SHOW PROCESSLIST');
-		$data = $this->toArray($ret);
-
 		$processes = 0;
 		$max_time  = 0;
 		$max_query = '';
 		$states    = [];
-		foreach ($data as $process) {
-			if ($process['db'] != $database) {
+		foreach ($this->processes() as $process) {
+			if (($process->database ?? '') !== $database) {
 				continue;
 			}
 
 			// Filter out all non blocking processes
-			$state = trim((string) $process['State']);
-			if (in_array($state, ['', 'init', 'statistics', 'updating'])) {
+			if (in_array($process->state, ['', 'init', 'statistics', 'updating'])) {
 				continue;
 			}
 
-			if ($process['Time'] > $max_time) {
-				$max_time  = $process['Time'];
-				$max_query = $process['Info'];
+			if ($process->seconds > $max_time) {
+				$max_time  = $process->seconds;
+				$max_query = $process->query;
 			}
-			$states[$state] ??= 0;
-			++$states[$state];
+			$states[$process->state] ??= 0;
+			++$states[$process->state];
 			++$processes;
 		}
 
@@ -1784,15 +1791,14 @@ class Database
 	 */
 	public function deleteSleepingProcesses()
 	{
-		$processes = $this->p("SHOW FULL PROCESSLIST");
-		while ($process = $this->fetch($processes)) {
-			if (($process['Command'] != 'Sleep') || ($process['Time'] < 300) || ($process['db'] != $this->databaseName())) {
+		$database = $this->databaseName();
+		foreach ($this->processes() as $process) {
+			if (!$process->sleeping || ($process->seconds < 300) || ($process->database !== $database)) {
 				continue;
 			}
 
-			$this->e("KILL ?", $process['Id']);
+			$this->e($this->platform->buildKillProcess(), $process->id);
 		}
-		$this->close($processes);
 	}
 
 	/**
@@ -1804,8 +1810,41 @@ class Database
 	 */
 	public function getVariable(string $name)
 	{
-		$result = $this->fetchFirst("SHOW GLOBAL VARIABLES WHERE `Variable_name` = ?", $name);
+		$result = $this->fetchFirst($this->platform->buildSelectVariable(), $name);
 		return $result['Value'] ?? null;
+	}
+
+	/**
+	 * Fetches a global status counter of the database server
+	 *
+	 * @return ?string The value, or null if the server has no such counter
+	 * @throws \Exception
+	 */
+	public function getStatus(string $name): ?string
+	{
+		$result = $this->fetchFirst($this->platform->buildSelectStatus(), $name);
+		return isset($result['Value']) ? (string) $result['Value'] : null;
+	}
+
+	/**
+	 * Returns how many connections the current database user may open
+	 *
+	 * @return int The limit, 0 if there is none
+	 * @throws \Exception
+	 */
+	public function maxUserConnections(): int
+	{
+		$result = $this->fetchFirst($this->platform->buildSelectSessionVariable(), 'max_user_connections');
+		$limit  = (int) ($result['Value'] ?? 0);
+
+		// A limit granted to the user overrides the server setting
+		$grants = $this->p($this->platform->buildListGrants());
+		while ($row = $this->fetch($grants)) {
+			$limit = $this->platform->connectionLimitFromGrant((string) array_shift($row)) ?? $limit;
+		}
+		$this->close($grants);
+
+		return $limit;
 	}
 
 	/**
