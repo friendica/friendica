@@ -18,6 +18,7 @@ use Friendica\Event\AccountRegisterFormEvent;
 use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Event\AccountRemoveEvent;
 use Friendica\Event\AclLookupEndEvent;
+use Friendica\Event\AddonSettingsEvent;
 use Friendica\Event\AddonSettingsPostEvent;
 use Friendica\Event\AddWorkerTaskEvent;
 use Friendica\Event\AppMenuEvent;
@@ -28,6 +29,7 @@ use Friendica\Event\BlockContactEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
+use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ConversationStartEvent;
@@ -155,6 +157,7 @@ final class HookEventBridge
 		AccountRemoveEvent::NAME                => 'remove_user',
 		AclLookupEndEvent::NAME                 => 'acl_lookup_end',
 		AddWorkerTaskEvent::NAME                => 'proc_run',
+		AddonSettingsEvent::NAME                => 'addon_settings',
 		AddonSettingsPostEvent::NAME            => 'addon_settings_post',
 		AppMenuEvent::NAME                      => 'app_menu',
 		AvatarLookupEvent::NAME                 => 'avatar_lookup',
@@ -163,6 +166,7 @@ final class HookEventBridge
 		BlockContactEvent::NAME                 => 'block',
 		CacheItemEvent::NAME                    => 'put_item_in_cache',
 		CheckItemNotificationEvent::NAME        => 'check_item_notification',
+		ConnectorSettingsEvent::NAME            => 'connector_settings',
 		ConnectorSettingsPostEvent::NAME        => 'connector_settings_post',
 		ContactPhotoMenuEvent::NAME             => 'contact_photo_menu',
 		ConversationStartEvent::NAME            => 'conversation_start',
@@ -273,6 +277,7 @@ final class HookEventBridge
 			AccountRemoveEvent::NAME                => 'onAccountRemoveEvent',
 			AclLookupEndEvent::NAME                 => 'onAclLookupEndEvent',
 			AddWorkerTaskEvent::NAME                => 'onAddWorkerTaskEvent',
+			AddonSettingsEvent::NAME                => 'onAddonSettingsEvent',
 			AddonSettingsPostEvent::NAME            => 'onAddonSettingsPostEvent',
 			AppMenuEvent::NAME                      => 'onAppMenuEvent',
 			AvatarLookupEvent::NAME                 => 'onAvatarLookupEvent',
@@ -281,6 +286,7 @@ final class HookEventBridge
 			BlockContactEvent::NAME                 => 'onBlockContactEvent',
 			CacheItemEvent::NAME                    => 'onCacheItemEvent',
 			CheckItemNotificationEvent::NAME        => 'onCheckItemNotificationEvent',
+			ConnectorSettingsEvent::NAME            => 'onConnectorSettingsEvent',
 			ConnectorSettingsPostEvent::NAME        => 'onConnectorSettingsPostEvent',
 			ContactPhotoMenuEvent::NAME             => 'onContactPhotoMenuEvent',
 			ConversationStartEvent::NAME            => 'onConversationStartEvent',
@@ -1166,6 +1172,39 @@ final class HookEventBridge
 	}
 
 	/**
+	 * Collect the sections of the `addon_settings` hooks for the AddonSettingsEvent
+	 */
+	public static function onAddonSettingsEvent(AddonSettingsEvent $event): void
+	{
+		foreach (static::collectHookData($event->getName()) as $data) {
+			if (!empty($data['href'])) {
+				$event->addLink((string) ($data['addon'] ?? ''), (string) ($data['title'] ?? ''), (string) $data['href']);
+			} elseif (!empty($data['addon'])) {
+				$event->addPanel((string) $data['addon'], (string) ($data['title'] ?? ''), (string) ($data['html'] ?? ''), static::toSubmit($data['submit'] ?? null));
+			}
+		}
+	}
+
+	/**
+	 * Collect the sections of the `connector_settings` hooks for the ConnectorSettingsEvent
+	 */
+	public static function onConnectorSettingsEvent(ConnectorSettingsEvent $event): void
+	{
+		foreach (static::collectHookData($event->getName()) as $data) {
+			if (!empty($data['connector'])) {
+				$event->addPanel(
+					(string) $data['connector'],
+					(string) ($data['title'] ?? ''),
+					(string) ($data['html'] ?? ''),
+					(string) ($data['image'] ?? ''),
+					(bool) ($data['enabled'] ?? true),
+					static::toSubmit($data['submit'] ?? null),
+				);
+			}
+		}
+	}
+
+	/**
 	 * Map the AddonSettingsPostEvent to `addon_settings_post` hook
 	 */
 	public static function onAddonSettingsPostEvent(AddonSettingsPostEvent $event): void
@@ -1758,6 +1797,39 @@ final class HookEventBridge
 	private static function stringOrKeep($value, string $current): string
 	{
 		return is_string($value) ? $value : $current;
+	}
+
+	/**
+	 * Calls the hooks one by one, each with an empty array, and returns what each of them filled in
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function collectHookData(string $eventName): array
+	{
+		$name    = static::$eventMapper[$eventName] ?? $eventName;
+		$results = [];
+
+		foreach (Hook::getByName($name) as $hook) {
+			$data = [];
+			Hook::callSingle($name, $hook, $data);
+			$results[] = $data;
+		}
+
+		return $results;
+	}
+
+	/**
+	 * @param mixed $submit null if the hook didn't set it
+	 *
+	 * @return string|array<string, ?string>|null
+	 */
+	private static function toSubmit($submit): string|array|null
+	{
+		if ($submit === null || is_array($submit)) {
+			return $submit;
+		}
+
+		return (string) $submit;
 	}
 
 	/**
