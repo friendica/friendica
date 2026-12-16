@@ -894,11 +894,12 @@ summary.wall-item-summary {
 }
 
 /* Add alt tag indicators to the relevant images */
-	/* Jot Preview does not use src/content/image templates so force similar layout: */
-[id^="comment-edit-preview-"] figure:has(img),
-[id^="comment-edit-preview-"] a:has(img),
-#jot-preview-content figure:has(img),
-#jot-preview-content a:has(img){
+	/* Jot Preview does not use src/content/image templates so force similar layout on the figures the preview script adds. */
+	/* Server rendered images, e.g. of a quoted post, keep their own layout. */
+[id^="comment-edit-preview-"] figure.preview-figure,
+[id^="comment-edit-preview-"] figure.preview-figure a:has(img),
+#jot-preview-content figure.preview-figure,
+#jot-preview-content figure.preview-figure a:has(img){
 	position: relative;
 	display: table;
 }
