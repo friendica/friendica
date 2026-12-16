@@ -32,8 +32,14 @@ class Acknowledge extends BaseApi
 			$this->appHelper->redirect(DI::session()->get('return_path') . '&oauth_denied=1');
 		}
 
-		DI::session()->set('oauth_acknowledge', true);
-		$this->appHelper->redirect(DI::session()->get('return_path'));
+		// The consent is bound to the application it was given for
+		$return_path = (string) DI::session()->get('return_path');
+		parse_str((string) parse_url($return_path, PHP_URL_QUERY), $authorize);
+		if (!empty($authorize['client_id']) && is_string($authorize['client_id'])) {
+			DI::session()->set('oauth_acknowledge', $authorize['client_id']);
+		}
+
+		$this->appHelper->redirect($return_path);
 	}
 
 	protected function content(array $request = []): string
