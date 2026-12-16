@@ -12,6 +12,8 @@
 	<h3>{{$app.name}}</h3>
 </div>
 <p>{{$authorize}}</p>
+<p>{{$redirect}}</p>
 <form method="POST">
+<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 <div class="settings-submit-wrapper"><input class="settings-submit" type="submit" name="oauth_yes" value="{{$yes}}" /></div>
 </form>
