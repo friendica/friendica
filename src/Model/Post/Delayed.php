@@ -8,6 +8,7 @@
 namespace Friendica\Model\Post;
 
 use Friendica\Database\DBA;
+use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\DI;
@@ -176,6 +177,19 @@ class Delayed
 	 */
 	public static function publish(array $item, int $notify = 0, array $taglist = [], array $attachments = [], int $preparation_mode = self::PREPARED, string $uri = ''): int
 	{
+		if (empty($uri) && !empty($item['uri'])) {
+			$uri = $item['uri'];
+		}
+
+		// Some feeds change the guid of an entry (e.g. the BBC adds a changing counter), so the link of the entry is checked as well
+		if ((($item['network'] ?? '') === Protocol::FEED) && !empty($item['plink']) && Post::exists(['uid' => $item['uid'], 'contact-id' => $item['contact-id'], 'plink' => $item['plink']])) {
+			DI::logger()->info('Feed post with the same link already exists', ['uid' => $item['uid'], 'uri' => $item['uri'], 'plink' => $item['plink']]);
+			if (!empty($uri) && self::exists($uri, $item['uid'])) {
+				self::delete($uri, $item['uid']);
+			}
+			return 0;
+		}
+
 		if (!empty($attachments)) {
 			$item['attachments'] = $attachments;
 		}
@@ -183,10 +197,6 @@ class Delayed
 		$id = Item::insert($item, $notify, $preparation_mode == self::PREPARED);
 
 		DI::logger()->notice('Post stored', ['id' => $id, 'uid' => $item['uid'], 'cid' => $item['contact-id'] ?? 'N/A']);
-
-		if (empty($uri) && !empty($item['uri'])) {
-			$uri = $item['uri'];
-		}
 
 		if (!empty($uri) && self::exists($uri, $item['uid'])) {
 			self::delete($uri, $item['uid']);

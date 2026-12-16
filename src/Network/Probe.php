@@ -99,10 +99,10 @@ class Probe
 			'account-type', 'community', 'keywords', 'location', 'about', 'xmpp', 'matrix',
 			'hide', 'batch', 'notify', 'poll', 'request', 'confirm', 'subscribe', 'poco',
 			'openwebauth', 'following', 'followers', 'inbox', 'outbox', 'sharedinbox',
-			'priority', 'network', 'pubkey', 'manually-approve', 'baseurl', 'gsid',
+			'priority', 'network', 'pubkey', 'manually-approve', 'baseurl', 'gsid', 'media-type',
 		];
 
-		$numeric_fields = ['gsid', 'account-type'];
+		$numeric_fields = ['gsid', 'account-type', 'media-type'];
 		$boolean_fields = ['hide', 'manually-approve'];
 
 		if (!empty($data['photo'])) {
@@ -270,8 +270,18 @@ class Probe
 			$data['baseurl'] = $baseurl;
 		}
 
+		// Feeds on servers without Webfinger are assigned to the host of the feed, so that the server name and description can be displayed
+		if (empty($data['baseurl']) && ($data['network'] == Protocol::FEED)) {
+			$data['baseurl'] = $baseurl;
+		}
+
 		if (!empty($data['baseurl']) && empty($data['gsid'])) {
 			$data['gsid'] = GServer::getRealID($data['baseurl']);
+		}
+
+		// Accounts on video platforms publish videos. The media type of feeds is detected from their content.
+		if (!isset($data['media-type']) && !empty($data['gsid']) && ($data['network'] === Protocol::ACTIVITYPUB)) {
+			$data['media-type'] = GServer::getMediaType($data['gsid']);
 		}
 
 		// Ensure that local connections always are DFRN
@@ -1088,8 +1098,10 @@ class Probe
 
 		$xpath = new DOMXPath($doc);
 
-		$feedUrl = $xpath->evaluate('string(/html/head/link[@type="application/rss+xml" and @rel="alternate"]/@href)');
-		$feedUrl = $feedUrl ?: $xpath->evaluate('string(/html/head/link[@type="application/atom+xml" and @rel="alternate"]/@href)');
+		// The links are searched in the whole document, since the HTML parser moves them to the body
+		// when the head contains elements that don't belong there (e.g. on YouTube).
+		$feedUrl = $xpath->evaluate('string(//link[@type="application/rss+xml" and @rel="alternate"]/@href)');
+		$feedUrl = $feedUrl ?: $xpath->evaluate('string(//link[@type="application/atom+xml" and @rel="alternate"]/@href)');
 
 		$feedUrl = $feedUrl ? self::ensureAbsoluteLinkFromHTMLDoc($feedUrl, $url, $xpath) : '';
 
@@ -1292,12 +1304,18 @@ class Probe
 			$data['photo'] = $feed_data['header']['author-avatar'];
 		}
 
+		// The description of the feed is used as the name when there is no title, it is then of no use as the description
+		if (!empty($feed_data['header']['author-about']) && ($feed_data['header']['author-about'] !== ($data['name'] ?? ''))) {
+			$data['about'] = $feed_data['header']['author-about'];
+		}
+
 		if (!empty($feed_data['header']['author-id'])) {
 			$data['alias'] = $feed_data['header']['author-id'];
 		}
 
-		$data['url']  = $url;
-		$data['poll'] = $url;
+		$data['url']        = $url;
+		$data['poll']       = $url;
+		$data['media-type'] = $feed_data['media-type'] ?? null;
 
 		$data['network'] = Protocol::FEED;
 

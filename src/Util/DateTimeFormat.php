@@ -248,4 +248,21 @@ class DateTimeFormat
 
 		return true;
 	}
+
+	/**
+	 * Converts an ISO 8601 duration like "PT3361S" or "PT1H2M3S" into seconds
+	 *
+	 * @param string $duration ISO 8601 duration
+	 * @return int|null Duration in seconds, null if it is missing or invalid
+	 */
+	public static function parseDuration(string $duration): ?int
+	{
+		if (($duration === '') || !preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/', $duration, $matches)) {
+			return null;
+		}
+
+		$seconds = round((float) ($matches[1] ?? 0) * 86400 + (float) ($matches[2] ?? 0) * 3600 + (float) ($matches[3] ?? 0) * 60 + (float) ($matches[4] ?? 0));
+
+		return ($seconds >= 1 && $seconds <= 4294967295) ? (int) $seconds : null;
+	}
 }

@@ -189,8 +189,8 @@ class Profile extends BaseModule
 			self::checkFormSecurityTokenRedirectOnError('contact/' . $contact['id'], 'contact_action', 't');
 
 			$cmd = $this->parameters['action'];
-			if ($cmd === 'update' && $localRelationship->rel !== ContactModel::NOTHING) {
-				ContactModule::updateContactFromPoll($contact['id']);
+			if ($cmd === 'update' && $localRelationship->rel !== ContactModel::NOTHING && !empty($data['user'])) {
+				ContactModule::updateContactFromPoll($data['user']);
 			}
 
 			if ($cmd === 'updateprofile') {

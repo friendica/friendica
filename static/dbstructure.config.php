@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1612);
+	define('DB_UPDATE_VERSION', 1613);
 }
 
 return [
@@ -216,6 +216,7 @@ return [
 			"block_reason"     => ["type" => "text", "comment" => "Node-wide block reason"],
 			"readonly"         => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "posts of the contact are readonly"],
 			"contact-type"     => ["type" => "tinyint", "not null" => "1", "default" => "0", "comment" => "Person, organisation, news, community, relay"],
+			"media-type"       => ["type" => "tinyint unsigned", "not null" => "1", "default" => "0", "comment" => "Post type of the content that the contact mainly publishes, like article, audio or video"],
 			"manually-approve" => ["type" => "boolean", "comment" => "Contact requests have to be approved manually"],
 			"archive"          => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => ""],
 			"unsearchable"     => ["type" => "boolean", "not null" => "1", "default" => "0", "comment" => "Contact prefers to not be searchable"],

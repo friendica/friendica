@@ -123,6 +123,26 @@ class ProbeTest extends MockedTestCase
 		}
 	}
 
+	/**
+	 * The HTML parser moves the link to the body when the head contains an element that doesn't belong there
+	 */
+	public function testGetFeedLinkMovedToBody(): void
+	{
+		$body = '<!DOCTYPE html>
+<html lang="en-us">
+<head>
+	<title>Example Channel</title>
+	<div>Not allowed in the head</div>
+	<link href="https://example.org/feeds/videos.xml" rel="alternate" type="application/rss+xml" title="RSS" />
+</head>
+<body>
+	<p>Hello World!</p>
+</body>
+</html>';
+
+		self::assertEquals('https://example.org/feeds/videos.xml', Probe::getFeedLink('https://example.org/channel', $body));
+	}
+
 	public static function dataCleanUri(): array
 	{
 		return [

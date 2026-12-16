@@ -140,6 +140,23 @@ class GServer
 
 
 	/**
+	 * Get the media type of the accounts on the given server
+	 *
+	 * @param int $gsid gserver id
+	 *
+	 * @return int|null Item::PT_VIDEO for video platforms, NULL when the media type can't be detected from the server
+	 */
+	public static function getMediaType(int $gsid): ?int
+	{
+		$gserver = DBA::selectFirst('gserver', ['platform'], ['id' => $gsid]);
+		if (in_array($gserver['platform'] ?? '', self::VIDEO_PLATFORMS, true)) {
+			return Item::PT_VIDEO;
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get the real ID for the given server URL, follows redirects.
 	 *
 	 * @param string $url

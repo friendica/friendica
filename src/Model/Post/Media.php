@@ -596,6 +596,7 @@ class Media
 		$media['published']       = $data['published']        ?? null;
 		$media['modified']        = $data['modified']         ?? null;
 		$media['schematypes']     = isset($data['schematypes']) ? json_encode($data['schematypes']) : null;
+		$media['duration']        = $data['duration'] ?? $media['duration'] ?? null;
 
 		if (!isset($media['player-url']) && !isset($media['embed-html']) && DI::config()->get('system', 'add_page_media')) {
 			if (isset($data['audio']) && sizeof($data['audio']) == 1) {

@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1612
+-- DB_UPDATE_VERSION 1613
 -- ------------------------------------------
 
 
@@ -172,6 +172,7 @@ CREATE TABLE IF NOT EXISTS `contact` (
 	`block_reason` text COMMENT 'Node-wide block reason',
 	`readonly` boolean NOT NULL DEFAULT '0' COMMENT 'posts of the contact are readonly',
 	`contact-type` tinyint NOT NULL DEFAULT 0 COMMENT 'Person, organisation, news, community, relay',
+	`media-type` tinyint unsigned NOT NULL DEFAULT 0 COMMENT 'Post type of the content that the contact mainly publishes, like article, audio or video',
 	`manually-approve` boolean COMMENT 'Contact requests have to be approved manually',
 	`archive` boolean NOT NULL DEFAULT '0' COMMENT '',
 	`unsearchable` boolean NOT NULL DEFAULT '0' COMMENT 'Contact prefers to not be searchable',
@@ -3968,6 +3969,7 @@ CREATE VIEW `account-view` AS SELECT
 	`contact`.`last-item` AS `last-item`,
 	`contact`.`last-discovery` AS `last-discovery`,
 	`contact`.`contact-type` AS `contact-type`,
+	`contact`.`media-type` AS `media-type`,
 	`contact`.`manually-approve` AS `manually-approve`,
 	`contact`.`unsearchable` AS `unsearchable`,
 	`contact`.`sensitive` AS `sensitive`,
@@ -4062,6 +4064,7 @@ CREATE VIEW `account-user-view` AS SELECT
 	`contact`.`last-item` AS `last-item`,
 	`contact`.`last-discovery` AS `last-discovery`,
 	`contact`.`contact-type` AS `contact-type`,
+	`contact`.`media-type` AS `media-type`,
 	`contact`.`manually-approve` AS `manually-approve`,
 	`contact`.`unsearchable` AS `unsearchable`,
 	`contact`.`sensitive` AS `sensitive`,
