@@ -1967,6 +1967,13 @@ function fix_preview_img_wrap(index){
 }
 
 
+// Images rendered by the server, e.g. those of a quoted post, already sit in a <figure> and keep their layout.
+function preview_raw_images($scope){
+	return $scope.find('img.empty-description, img.has-alt-description').filter(function(){
+		return $(this).closest('figure').length === 0;
+	});
+}
+
 function masonry_or_not(parentElement){
 	/* This convoluted function grabs the preview contents as rendered by Friendica
 	   and then tries to determine if it is one of the scenarios in which masonry
@@ -1984,7 +1991,7 @@ function masonry_or_not(parentElement){
 	*/
 
 	var gallery = true;
-	$(parentElement+" .wall-item-body").find('img.empty-description, img.has-alt-description').each(function(index, element){
+	preview_raw_images($(parentElement+" .wall-item-body")).each(function(index, element){
 			if ( $(element).parent('a').length > 0 ){
 				// check if img has other stuff in with it
 				$(element).parent().parent().contents().filter(function(){
@@ -2056,7 +2063,7 @@ function preview_post_img(index){
 	} else {
 		parentElement = '#comment-edit-preview-'+index;
 	}
-	var $images = $(parentElement+" img.empty-description, "+parentElement+" img.has-alt-description");
+	var $images = preview_raw_images($(parentElement));
 	if ($images.length === 0){
 		// no images to process
 		return;
@@ -2069,9 +2076,9 @@ function preview_post_img(index){
 			gallery = false;
 		}
 		// wrap attached images like they would be in feed
-		$images.parent().wrap('<div></div>').wrap('<figure></figure>');
+		$images.parent().wrap('<div></div>').wrap('<figure class="preview-figure"></figure>');
 		// get images with alt text
-		$(parentElement+" img.has-alt-description").each(function(index, element){
+		$images.filter(".has-alt-description").each(function(index, element){
 			var $alt_text = $(element).attr("alt");
 			$(element).parent().parent().append('<button class="alt-text-button" type="button" aria-hidden="true">ALT<span class="alt-text-block" dir="auto">'+$alt_text+'</span></button>');
 		});
@@ -2092,7 +2099,7 @@ function preview_post_img(index){
 			   tags to the original IMAGE count. If they match, it's done.
 			*/
 			var condition = setInterval(function(){
-				if( $(parentElement+" figure").length === $images.length ){
+				if( $(parentElement+" figure.preview-figure").length === $images.length ){
 					clearInterval(condition);
 					preview_masonry_rows(index);
 				}
@@ -2112,7 +2119,7 @@ function preview_masonry_rows(index) {
 	} else {
 		parentElement = "#comment-edit-preview-"+index;
 	}
-	var $images = $(parentElement+" .wall-item-content").find("figure");
+	var $images = $(parentElement+" .wall-item-content").find("figure.preview-figure");
 	// if called by preview_post_image we should never have zero or one image but catch them anyway...
 	if ($images.length === 0){
 		$(parentElement+" .wall-item-decor img").hide();
@@ -2196,11 +2203,11 @@ function preview_masonry_rows(index) {
 				$newRow.addClass('masonry-row');
 				$newRow.css('height', rows[r][4]+'%');
 				rows[r][5][0].setAttribute('style','width: '+rows[r][5][1]+'%; padding-bottom: calc('+(rows[r][5][1] * rows[r][5][2] / 100)+'% - 5px / 2)');
-				rows[r][5][0].className = "img-allocated-height";
+				rows[r][5][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][5][0]);
 			if (rows[r][6].length > 0){ // do not assume a matching image
 				rows[r][6][0].setAttribute('style','width: '+rows[r][6][1]+'%; padding-bottom: calc('+(rows[r][6][1] * rows[r][6][2] / 100)+'% - 5px / 2)');
-				rows[r][6][0].className = "img-allocated-height";
+				rows[r][6][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][6][0]);
 			}
 			$attachbox.append($newRow);
