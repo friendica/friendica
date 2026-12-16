@@ -419,7 +419,7 @@ class Processor
 	private static function getFunkwhaleListen(array $activity): array
 	{
 		// Type and id come from the trusted activity, the raw body could be forged
-		if ((($activity['object_type'] ?? '') !== 'https://funkwhale.audio/ns#Track') || !is_string($activity['object_id'] ?? null)) {
+		if ((($activity['object_type'] ?? '') !== 'fw:Track') || !is_string($activity['object_id'] ?? null)) {
 			return [];
 		}
 
@@ -429,7 +429,7 @@ class Processor
 			return [];
 		}
 
-		return (new FunkwhaleTrackParser())->parse($track);
+		return (new FunkwhaleTrackParser())->parse(JsonLD::compact($track));
 	}
 
 	/**

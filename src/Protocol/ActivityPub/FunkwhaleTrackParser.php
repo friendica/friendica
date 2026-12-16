@@ -9,11 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Protocol\ActivityPub;
 
+use Friendica\Util\JsonLD;
+
 /**
  * Reads the track data out of a Funkwhale "Track" object
  *
- * The object has to be the unprocessed JSON. The artist credits aren't defined in the Funkwhale
- * JSON-LD context, so they wouldn't survive the JSON-LD compaction.
+ * The object has to be compacted with JsonLD::compact.
  *
  * @see https://docs.funkwhale.audio/developer/federation/index.html
  * @see TrackSerializer::to_representation() in funkwhale_api/federation/serializers.py
@@ -21,26 +22,29 @@ namespace Friendica\Protocol\ActivityPub;
 final class FunkwhaleTrackParser
 {
 	/**
-	 * @param array $track Decoded Funkwhale "Track" object
+	 * @param array $track Compacted Funkwhale "Track" object
 	 * @return array{artist?: string, title?: string, album?: ?string, musicbrainz-id?: ?string} Empty when the object isn't a usable track
 	 */
 	public function parse(array $track): array
 	{
-		if (($track['type'] ?? '') !== 'Track') {
+		if (JsonLD::fetchElement($track, '@type') !== 'fw:Track') {
 			return [];
 		}
 
-		$title  = is_string($track['name'] ?? null) ? $track['name'] : '';
+		$title  = $this->fetchString($track, 'as:name');
 		$artist = $this->getArtist($track);
 		if ((trim($title) === '') || (trim($artist) === '')) {
 			return [];
 		}
 
+		$album = is_array($track['fw:album'] ?? null) ? $this->fetchString($track['fw:album'], 'as:name') : '';
+		$mbid  = $this->fetchString($track, 'fw:musicbrainzId');
+
 		return [
 			'artist'         => $artist,
 			'title'          => $title,
-			'album'          => is_string($track['album']['name'] ?? null) ? $track['album']['name'] : null,
-			'musicbrainz-id' => is_string($track['musicbrainzId'] ?? null) ? $track['musicbrainzId'] : null,
+			'album'          => $album !== '' ? $album : null,
+			'musicbrainz-id' => $mbid !== '' ? $mbid : null,
 		];
 	}
 
@@ -52,31 +56,53 @@ final class FunkwhaleTrackParser
 	{
 		$artist = '';
 
-		if (is_array($track['artist_credit'] ?? null)) {
-			$credits = array_filter($track['artist_credit'], is_array(...));
-			usort($credits, fn (array $a, array $b): int => (int) ($a['index'] ?? 0) <=> (int) ($b['index'] ?? 0));
+		if (isset($track['fw:artist_credit'])) {
+			$credits = $this->fetchList($track, 'fw:artist_credit');
+			usort($credits, fn (array $a, array $b): int => (int) JsonLD::fetchElement($a, 'fw:index', '@value') <=> (int) JsonLD::fetchElement($b, 'fw:index', '@value'));
 
 			foreach ($credits as $credit) {
-				$name = is_string($credit['credit'] ?? null) && (trim($credit['credit']) !== '') ? $credit['credit'] : ($credit['artist']['name'] ?? '');
-				if (!is_string($name) || (trim($name) === '')) {
+				$name = $this->fetchString($credit, 'fw:credit');
+				if ((trim($name) === '') && is_array($credit['fw:artist'] ?? null)) {
+					$name = $this->fetchString($credit['fw:artist'], 'as:name');
+				}
+				if (trim($name) === '') {
 					continue;
 				}
 
-				$artist .= $name . (is_string($credit['joinphrase'] ?? null) ? $credit['joinphrase'] : '');
+				$artist .= $name . $this->fetchString($credit, 'fw:joinphrase');
 			}
 			return $artist;
 		}
 
-		if (is_array($track['artists'] ?? null)) {
-			$names = [];
-			foreach ($track['artists'] as $entry) {
-				if (is_array($entry) && is_string($entry['name'] ?? null) && (trim($entry['name']) !== '')) {
-					$names[] = $entry['name'];
-				}
+		$names = [];
+		foreach ($this->fetchList($track, 'fw:artists') as $entry) {
+			$name = $this->fetchString($entry, 'as:name');
+			if (trim($name) !== '') {
+				$names[] = $name;
 			}
-			$artist = implode(', ', $names);
 		}
 
-		return $artist;
+		return implode(', ', $names);
+	}
+
+	/**
+	 * Fetches the nodes of an ordered list, the "@list" container is only present when the term is defined as one in the context
+	 *
+	 * @return array[]
+	 */
+	private function fetchList(array $data, string $element): array
+	{
+		$list = $data[$element]['@list'] ?? $data[$element] ?? [];
+		if (!is_array($list)) {
+			return [];
+		}
+
+		return array_values(array_filter(array_is_list($list) ? $list : [$list], is_array(...)));
+	}
+
+	private function fetchString(array $data, string $element): string
+	{
+		$value = JsonLD::fetchElement($data, $element, '@value');
+		return is_string($value) ? $value : '';
 	}
 }

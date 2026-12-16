@@ -290,6 +290,7 @@ class JsonLD
 			'lemmy'     => 'https://join-lemmy.org/ns#',
 			'quote'     => 'https://w3id.org/fep/044f#',
 			'gts'       => 'https://gotosocial.org/ns#',
+			'fw'        => 'https://funkwhale.audio/ns#',
 		];
 
 		$orig_json = $json;

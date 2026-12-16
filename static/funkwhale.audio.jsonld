@@ -3,13 +3,17 @@
     "id": "@id",
     "type": "@type",
     "as": "https://www.w3.org/ns/activitystreams#",
-    "schema": "http://schema.org#",
     "fw": "https://funkwhale.audio/ns#",
+    "schema": "http://schema.org#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
     "Album": "fw:Album",
     "Track": "fw:Track",
     "Artist": "fw:Artist",
+    "ArtistCredit": "fw:ArtistCredit",
     "Library": "fw:Library",
+    "Playlist": "fw:Playlist",
+    "PlaylistTrack": "fw:PlaylistTrack",
+    "AudioCollection": "fw:AudioCollection",
     "bitrate": {
       "@id": "fw:bitrate",
       "@type": "xsd:nonNegativeInteger"
@@ -38,14 +42,39 @@
       "@id": "fw:cover",
       "@type": "as:Link"
     },
+    "banner": {
+      "@id": "fw:banner",
+      "@type": "as:Link"
+    },
     "album": {
       "@id": "fw:album",
+      "@type": "@id"
+    },
+    "artist": {
+      "@id": "fw:artist",
       "@type": "@id"
     },
     "artists": {
       "@id": "fw:artists",
       "@type": "@id",
       "@container": "@list"
+    },
+    "artist_credit": {
+      "@id": "fw:artist_credit",
+      "@type": "@id",
+      "@container": "@list"
+    },
+    "joinphrase": {
+      "@id": "fw:joinphrase",
+      "@type": "xsd:string"
+    },
+    "credit": {
+      "@id": "fw:credit",
+      "@type": "xsd:string"
+    },
+    "index": {
+      "@id": "fw:index",
+      "@type": "xsd:nonNegativeInteger"
     },
     "released": {
       "@id": "fw:released",
@@ -57,7 +86,15 @@
       "@type": "@id"
     },
     "copyright": "fw:copyright",
-    "category": "sc:category",
-    "language": "sc:inLanguage"
+    "category": "schema:category",
+    "language": "schema:inLanguage",
+    "playlist": {
+      "@id": "fw:playlist",
+      "@type": "@id"
+    },
+    "contentCategory": {
+      "@id": "fw:contentCategory",
+      "@type": "xsd:string"
+    }
   }
 }

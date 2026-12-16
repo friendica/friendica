@@ -86,7 +86,7 @@ class Listens extends BaseModule
 				'title'  => $listen['title'],
 				'album'  => $listen['album'] ?? '',
 				'length' => isset($listen['length']) ? sprintf('%d:%02d', intdiv($listen['length'], self::MILLISECONDS_PER_MINUTE), intdiv($listen['length'] % self::MILLISECONDS_PER_MINUTE, self::MILLISECONDS_PER_SECOND)) : '',
-				'ago'    => $this->l10n->relativeDateTime($listen['created']),
+				'ago'    => $this->l10n->relativeTime($listen['created']),
 				'date'   => $this->l10n->fullDateTime($listen['created']),
 				'utc'    => DateTimeFormat::utc($listen['created']),
 			];
