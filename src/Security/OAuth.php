@@ -197,9 +197,11 @@ class OAuth
 			'created_at'     => DateTimeFormat::utcNow(),
 		];
 
+		// The token must not grant more than the scopes that had been registered for the application
 		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $scope) {
 			if ($fields[$scope] && !$application[$scope]) {
 				DI::logger()->warning('Requested token scope is not allowed for the application', ['token' => $fields, 'application' => $application]);
+				return [];
 			}
 		}
 

@@ -35,7 +35,7 @@ class Acknowledge extends BaseApi
 			DI::session()->set('oauth_acknowledge', $authorize['client_id']);
 		}
 
-		DI::appHelper()->redirect($return_path);
+		$this->appHelper->redirect($return_path);
 	}
 
 	protected function content(array $request = []): string
