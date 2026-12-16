@@ -245,6 +245,30 @@ class ProcessorListenTest extends FixtureTestCase
 		self::assertSame('0f9fa2d8-1c5f-4a3e-9d55-6a1b9c3f6d2e', $listen['musicbrainz-id']);
 	}
 
+	public function testFunkwhaleArtistCreditsAreOrderedByIndex(): void
+	{
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack(['artist_credit' => [
+			['type' => 'ArtistCredit', 'artist' => ['type' => 'Artist', 'name' => 'Jamie T'], 'joinphrase' => '', 'credit' => 'Jamie T', 'index' => 1],
+			['type' => 'ArtistCredit', 'artist' => ['type' => 'Artist', 'name' => 'Rose Gray'], 'joinphrase' => ' feat. ', 'credit' => 'Rose Gray', 'index' => 0],
+		]]));
+
+		Processor::processListen($activity);
+
+		self::assertSame('Rose Gray feat. Jamie T', $this->getListen($activity['id'])['artist']);
+	}
+
+	public function testFunkwhaleListenWithArtistListIsStored(): void
+	{
+		// Funkwhale before 1.4
+		$track = $this->funkwhaleTrack(['artists' => [['type' => 'Artist', 'name' => 'Rose Gray'], ['type' => 'Artist', 'name' => 'Jamie T']]]);
+		unset($track['artist_credit']);
+		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $track);
+
+		Processor::processListen($activity);
+
+		self::assertSame('Rose Gray, Jamie T', $this->getListen($activity['id'])['artist']);
+	}
+
 	public function testInvalidMusicBrainzIdIsIgnored(): void
 	{
 		$activity = $this->funkwhaleListen($this->createContact('funkwhale.example'), $this->funkwhaleTrack(['musicbrainzId' => 'not-an-id']));
