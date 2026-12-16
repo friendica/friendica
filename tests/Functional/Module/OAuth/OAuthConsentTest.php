@@ -305,4 +305,38 @@ final class OAuthConsentTest extends FixtureTestCase
 
 		self::assertFalse(DI::dba()->exists('application-token', ['application-id' => $this->applicationId, 'uid' => self::UID]));
 	}
+
+	public function testGranularScopeIsCoveredByTheRegisteredScope(): void
+	{
+		$this->login();
+		$this->acceptConsent($this->authorizeQuery());
+
+		$url = $this->authorize($this->authorizeQuery(['scope' => 'read:follows write:follows']));
+
+		self::assertStringStartsWith(self::REDIRECT_URI . '?', $url);
+		$token = DI::dba()->selectFirst('application-token', ['read', 'write', 'follow', 'push'], ['application-id' => $this->applicationId, 'uid' => self::UID]);
+		self::assertEquals(['read' => 1, 'write' => 1, 'follow' => 0, 'push' => 0], $token);
+	}
+
+	public function testGranularScopeIsCoveredByTheExistingToken(): void
+	{
+		$this->login();
+		$this->createToken('read write');
+
+		$url = $this->authorize($this->authorizeQuery(['scope' => 'write:follows']));
+
+		self::assertStringStartsWith(self::REDIRECT_URI . '?', $url);
+	}
+
+	public function testCodeIsDisplayedForOobWithSeveralRegisteredUris(): void
+	{
+		$this->login();
+		$this->createToken('read');
+		$this->useHttpMethod(Router::GET);
+
+		$module   = new Authorize(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
+		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/authorize'))->withQueryParams($this->authorizeQuery(['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob'])));
+
+		self::assertStringContainsString('existingcode', (string) $response->getBody());
+	}
 }

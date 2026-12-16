@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:23+0100\n"
+"POT-Creation-Date: 2026-12-16 22:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5970,7 +5970,7 @@ msgstr ""
 msgid "no valid user list submitted"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Apps.php:56
+#: src/Module/Api/Mastodon/Apps.php:57
 msgid "Missing parameters"
 msgstr ""
 
@@ -9434,7 +9434,7 @@ msgstr ""
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:99
+#: src/Module/OAuth/Authorize.php:101
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""

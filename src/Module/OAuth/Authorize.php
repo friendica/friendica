@@ -75,14 +75,7 @@ class Authorize extends BaseApi
 
 		// The user is asked again when the application requests more than the existing token grants
 		$existing = OAuth::getTokenForUser($application, $uid);
-		$granted  = !empty($existing);
-		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $scope) {
-			if ($granted && stripos($request['scope'], $scope) !== false && !$existing[$scope]) {
-				$granted = false;
-			}
-		}
-
-		if ($acknowledged !== $application['client_id'] && !$granted) {
+		if ((empty($existing) || !OAuth::isScopeGranted($existing, $request['scope'])) && $acknowledged !== $application['client_id']) {
 			$this->logger->info('Redirect to acknowledge');
 			$this->appHelper->redirect('oauth/acknowledge?' . http_build_query(['return_authorize' => $redirect]));
 		}
@@ -92,7 +85,7 @@ class Authorize extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 
-		if ($application['redirect_uri'] != 'urn:ietf:wg:oauth:2.0:oob') {
+		if ($request['redirect_uri'] !== 'urn:ietf:wg:oauth:2.0:oob') {
 			$this->appHelper->redirect($request['redirect_uri'] . (strpos((string) $request['redirect_uri'], '?') ? '&' : '?') . http_build_query(['code' => $token['code'], 'state' => $request['state']]));
 		}
 
