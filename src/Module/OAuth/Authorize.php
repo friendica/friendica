@@ -24,6 +24,10 @@ class Authorize extends BaseApi
 	 */
 	protected function rawContent(array $request = [])
 	{
+		// The consent is only valid for the application it was given for and only for this single request
+		$acknowledged = DI::session()->get('oauth_acknowledge');
+		DI::session()->remove('oauth_acknowledge');
+
 		$request = $this->getRequest([
 			'force_login'   => '', // Forces the user to re-login, which is necessary for authorizing with multiple accounts from the same instance.
 			'response_type' => '', // Should be set equal to "code".
@@ -98,12 +102,10 @@ class Authorize extends BaseApi
 
 		// The user is asked again when the application requests more than the existing token grants
 		$existing = OAuth::getTokenForUser($application, $uid);
-		if ((empty($existing) || !OAuth::isScopeGranted($existing, $request['scope'])) && !DI::session()->get('oauth_acknowledge')) {
+		if ((empty($existing) || !OAuth::isScopeGranted($existing, $request['scope'])) && $acknowledged !== $application['client_id']) {
 			$this->logger->info('Redirect to acknowledge');
 			$this->appHelper->redirect('oauth/acknowledge?' . http_build_query(['return_authorize' => $redirect]));
 		}
-
-		DI::session()->remove('oauth_acknowledge');
 
 		$token = OAuth::createTokenForUser($application, $uid, $request['scope']);
 		if (!$token) {

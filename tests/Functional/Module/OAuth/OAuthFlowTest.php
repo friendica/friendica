@@ -272,7 +272,7 @@ final class OAuthFlowTest extends FixtureTestCase
 	public function testCodeIsIssuedAfterAcknowledge(): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', true);
+		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
 
 		$url = $this->authorize($this->authorizeQuery());
 
@@ -357,7 +357,7 @@ final class OAuthFlowTest extends FixtureTestCase
 	public function testStateIsOnlyReturnedWhenSent(): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', true);
+		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
 
 		$query = $this->queryOf($this->authorize($this->authorizeQuery(['state' => ''])));
 		self::assertNotEmpty($query['code']);
@@ -384,7 +384,7 @@ final class OAuthFlowTest extends FixtureTestCase
 	public function testOnlySupportedScopesAreGranted(string $requested, string $granted, array $flags): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', true);
+		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
 
 		$query = $this->queryOf($this->authorize($this->authorizeQuery(['scope' => $requested])));
 
@@ -601,7 +601,28 @@ final class OAuthFlowTest extends FixtureTestCase
 		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('oauth_acknowledge');
 
 		self::assertSame($return_path, $this->submitConsent(['action' => 'authorize', 'form_security_token' => $_REQUEST['form_security_token']]));
-		self::assertTrue(DI::session()->get('oauth_acknowledge'));
+		self::assertSame(self::CLIENT_ID, DI::session()->get('oauth_acknowledge'));
+	}
+
+	public function testConsentForAnotherApplicationIsNotUsed(): void
+	{
+		$this->login();
+		DI::session()->set('oauth_acknowledge', 'otherclientid');
+
+		$url = $this->authorize($this->authorizeQuery());
+
+		self::assertStringStartsWith('oauth/acknowledge?', $url);
+		self::assertNull(DI::session()->get('oauth_acknowledge'));
+	}
+
+	public function testConsentIsClearedByFailedAuthorizeRequest(): void
+	{
+		$this->login();
+		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
+
+		$this->authorize($this->authorizeQuery(['response_type' => 'token']));
+
+		self::assertNull(DI::session()->get('oauth_acknowledge'));
 	}
 
 	public function testDeniedConsentIsReportedToTheClient(): void
@@ -636,7 +657,7 @@ final class OAuthFlowTest extends FixtureTestCase
 	public function testEmptyScopeDefaultsToRead(): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', true);
+		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
 
 		$this->authorize($this->authorizeQuery(['scope' => '']));
 
