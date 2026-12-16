@@ -3122,12 +3122,14 @@ body.mod-login .navbar #nav-login {
 @media (min-width: 992px) {
 	.mod-groups main aside,
 	.mod-group main aside,
-	.mod-videos main aside {
+	.mod-videos main aside,
+	.mod-feeds main aside {
 		display: none;
 	}
 	.mod-groups #content,
 	.mod-group #content,
-	.mod-videos #content {
+	.mod-videos #content,
+	.mod-feeds #content {
 		width: 100%;
 		max-width: 1350px;
 		float: none;

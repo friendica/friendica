@@ -57,10 +57,12 @@ msgstr ""
 #: src/Module/Contact/MatchInterests.php:73
 #: src/Module/Contact/Suggestions.php:32 src/Module/Contact/Unfollow.php:47
 #: src/Module/Contact/Unfollow.php:61 src/Module/Contact/Unfollow.php:93
+#: src/Module/Feeds.php:61 src/Module/Feeds.php:78 src/Module/Feeds/Feed.php:56
+#: src/Module/Feeds/Feed.php:73 src/Module/Feeds/Seen.php:47
 #: src/Module/Folders.php:53 src/Module/Folders/Remove.php:51
 #: src/Module/Folders/Rename.php:57 src/Module/Folders/Rename.php:82
 #: src/Module/FollowConfirm.php:24 src/Module/FriendSuggest.php:44
-#: src/Module/Group.php:73 src/Module/Groups.php:51 src/Module/Groups.php:68
+#: src/Module/Group.php:75 src/Module/Groups.php:51 src/Module/Groups.php:68
 #: src/Module/Groups/Discover.php:55 src/Module/Invite.php:28
 #: src/Module/Invite.php:117 src/Module/Notifications/Notification.php:59
 #: src/Module/Notifications/Notification.php:104
@@ -84,8 +86,8 @@ msgstr ""
 #: src/Module/Settings/UserExport.php:226
 #: src/Module/Settings/UserExport.php:291 src/Module/User/Delegation.php:134
 #: src/Module/User/Import.php:64 src/Module/User/Import.php:71
-#: src/Module/Videos.php:58 src/Module/Videos.php:75
-#: src/Module/Videos/Channel.php:60 src/Module/Videos/Channel.php:85
+#: src/Module/Videos.php:59 src/Module/Videos.php:76
+#: src/Module/Videos/Channel.php:61 src/Module/Videos/Channel.php:86
 #: src/Module/Videos/Discover.php:60
 msgid "Permission denied."
 msgstr ""
@@ -674,11 +676,11 @@ msgstr ""
 msgid "No system theme config value set."
 msgstr ""
 
-#: src/BaseModule.php:500
+#: src/BaseModule.php:543
 msgid "All contacts"
 msgstr ""
 
-#: src/BaseModule.php:505 src/Content/Conversation/Factory/Channel.php:33
+#: src/BaseModule.php:548 src/Content/Conversation/Factory/Channel.php:33
 #: src/Content/Widget.php:272 src/Core/ACL.php:183 src/Module/Contact.php:419
 #: src/Module/Privacy/PermissionTooltip.php:163
 #: src/Module/Privacy/PermissionTooltip.php:185
@@ -686,17 +688,17 @@ msgstr ""
 msgid "Followers"
 msgstr ""
 
-#: src/BaseModule.php:510 src/Content/Widget.php:273 src/Module/Contact.php:420
+#: src/BaseModule.php:553 src/Content/Widget.php:273 src/Module/Contact.php:420
 #: src/Module/Settings/Channels.php:153
 msgid "Following"
 msgstr ""
 
-#: src/BaseModule.php:515 src/Content/Widget.php:274 src/Model/User.php:1506
+#: src/BaseModule.php:558 src/Content/Widget.php:274 src/Model/User.php:1506
 #: src/Module/Contact.php:421
 msgid "Friends"
 msgstr ""
 
-#: src/BaseModule.php:523
+#: src/BaseModule.php:566
 msgid "Common"
 msgstr ""
 
@@ -928,6 +930,12 @@ msgstr ""
 
 #: src/Content/BoundariesPager.php:117 src/Content/Pager.php:162
 msgid "older"
+msgstr ""
+
+#: src/Content/Contact/OwnerLink.php:76 src/Content/Widget/VCard.php:132
+#: src/Model/Contact.php:1361 src/Model/Contact.php:1373
+#: src/Model/Profile.php:478
+msgid "Unfollow"
 msgstr ""
 
 #: src/Content/ContactSelector.php:42
@@ -1894,7 +1902,7 @@ msgid "Created at"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:143
-#: src/Content/Widget/VCard.php:100 src/Model/Contact.php:1305
+#: src/Content/Widget/VCard.php:100 src/Model/Contact.php:1329
 #: src/Model/Profile.php:440
 msgid "Post to group"
 msgstr ""
@@ -1956,7 +1964,7 @@ msgid "Permission settings"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:211 src/Content/Item.php:434
-#: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1347
+#: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1371
 #: src/Model/Profile.php:482 src/Module/Admin/Logs/View.php:109
 #: src/Module/Post/Edit.php:198
 msgid "Message"
@@ -2016,7 +2024,7 @@ msgstr ""
 
 #: src/Content/Feature.php:122 src/Model/Profile.php:815
 #: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:168
-#: src/Module/Moderation/Report/Create.php:320
+#: src/Module/Moderation/Report/Create.php:286
 #: src/Module/Moderation/Summary.php:60
 msgid "Summary"
 msgstr ""
@@ -2088,7 +2096,7 @@ msgstr ""
 #: src/Content/Widget/SidebarMenu.php:90 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:519
-#: src/Module/Videos.php:168
+#: src/Module/Videos.php:173
 msgid "Channels"
 msgstr ""
 
@@ -2173,6 +2181,23 @@ msgstr ""
 msgid "Allows anonymous visitors to consult your calendar and your public events. Contact birthday events are private to you."
 msgstr ""
 
+#: src/Content/FeedManager.php:442
+msgid "Play"
+msgstr ""
+
+#: src/Content/FeedManager.php:506 src/Content/Item.php:432
+#: src/Model/Contact.php:1335 src/Model/Profile.php:447
+#: src/Module/BaseProfile.php:49 src/Module/Contact.php:509
+#: src/Module/Feeds.php:139
+msgid "Posts"
+msgstr ""
+
+#: src/Content/FeedManager.php:508 src/Content/VideoManager.php:437
+#: src/Module/Feeds.php:140 src/Module/Videos.php:184
+#: src/Module/Videos/Channel.php:136
+msgid "New"
+msgstr ""
+
 #: src/Content/GroupManager.php:119
 msgid "External link to group"
 msgstr ""
@@ -2199,7 +2224,7 @@ msgstr ""
 msgid "Threads"
 msgstr ""
 
-#: src/Content/GroupManager.php:376 src/Module/Group.php:207
+#: src/Content/GroupManager.php:376 src/Module/Group.php:216
 #: src/Module/Groups.php:135
 msgid "Unread"
 msgstr ""
@@ -2231,17 +2256,17 @@ msgstr ""
 msgid "Fetch more replies"
 msgstr ""
 
-#: src/Content/Item.php:429 src/Model/Contact.php:1342
+#: src/Content/Item.php:429 src/Model/Contact.php:1366
 msgid "View Status"
 msgstr ""
 
-#: src/Content/Item.php:430 src/Content/Item.php:453 src/Model/Contact.php:1277
-#: src/Model/Contact.php:1333 src/Model/Contact.php:1343
+#: src/Content/Item.php:430 src/Content/Item.php:453 src/Model/Contact.php:1301
+#: src/Model/Contact.php:1357 src/Model/Contact.php:1367
 #: src/Module/Directory.php:143 src/Module/Settings/Profile/Index.php:272
 msgid "View Profile"
 msgstr ""
 
-#: src/Content/Item.php:431 src/Model/Contact.php:1344
+#: src/Content/Item.php:431 src/Model/Contact.php:1368
 msgid "View Photos"
 msgstr ""
 
@@ -2731,57 +2756,58 @@ msgstr ""
 msgid "Results are shown when the poll ends."
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:912
+#: src/Content/Post/Repository/PostMedia.php:978
 msgid "Show external content?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:912
+#: src/Content/Post/Repository/PostMedia.php:978
 #, php-format
 msgid "Show external content from %s?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:913
+#: src/Content/Post/Repository/PostMedia.php:979
 msgid "Once"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:914
+#: src/Content/Post/Repository/PostMedia.php:980
 msgid "Always"
 msgstr ""
 
-#: src/Content/SpaBackButton.php:34 src/Module/Group.php:194
+#: src/Content/SpaBackButton.php:34 src/Module/Feeds.php:131
+#: src/Module/Feeds/Feed.php:91 src/Module/Group.php:202
 #: src/Module/Groups.php:137 src/Module/Groups/Discover.php:105
-#: src/Module/Item/Display.php:193 src/Module/Videos.php:170
-#: src/Module/Videos/Channel.php:108 src/Module/Videos/Discover.php:109
+#: src/Module/Item/Display.php:198 src/Module/Videos.php:175
+#: src/Module/Videos/Channel.php:115 src/Module/Videos/Discover.php:109
 msgid "Back"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:917
+#: src/Content/Text/BBCode.php:913
 #, php-format
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:945 src/Model/Item.php:3677
-#: src/Model/Item.php:3683 src/Model/Item.php:3684
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3687
+#: src/Model/Item.php:3693 src/Model/Item.php:3694
 msgid "Link to source"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:1746 src/Content/Text/HTML.php:920
+#: src/Content/Text/BBCode.php:1742 src/Content/Text/HTML.php:920
 msgid "Click to open/close"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:1800
+#: src/Content/Text/BBCode.php:1796
 msgid "$1 wrote:"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:1868 src/Content/Text/BBCode.php:1869
+#: src/Content/Text/BBCode.php:1864 src/Content/Text/BBCode.php:1865
 msgid "Encrypted content"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:2182
+#: src/Content/Text/BBCode.php:2178
 msgid "Invalid source protocol"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:2206
+#: src/Content/Text/BBCode.php:2202
 msgid "Invalid link protocol"
 msgstr ""
 
@@ -2799,11 +2825,6 @@ msgstr ""
 
 #: src/Content/Text/HTML.php:883
 msgid "@name, !group, #tags, content"
-msgstr ""
-
-#: src/Content/VideoManager.php:412 src/Module/Videos.php:178
-#: src/Module/Videos/Channel.php:128
-msgid "New"
 msgstr ""
 
 #: src/Content/Widget.php:36
@@ -2843,7 +2864,7 @@ msgstr ""
 
 #: src/Content/Widget.php:73 src/Module/Contact.php:457
 #: src/Module/Directory.php:81 src/Module/Groups/Discover.php:109
-#: src/Module/Videos.php:163 src/Module/Videos/Channel.php:126
+#: src/Module/Videos.php:168 src/Module/Videos/Channel.php:134
 #: src/Module/Videos/Discover.php:114 view/theme/vier/theme.php:184
 msgid "Find"
 msgstr ""
@@ -2923,7 +2944,7 @@ msgstr ""
 msgid "Organisations"
 msgstr ""
 
-#: src/Content/Widget.php:573 src/Model/Contact.php:2056
+#: src/Content/Widget.php:573 src/Model/Contact.php:2080
 msgid "News"
 msgstr ""
 
@@ -3004,7 +3025,7 @@ msgstr ""
 msgid "Show Less"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:105 src/Model/Contact.php:1309
+#: src/Content/Widget/VCard.php:105 src/Model/Contact.php:1333
 #: src/Model/Profile.php:445 src/Module/Moderation/Item/Source.php:76
 msgid "Mention"
 msgstr ""
@@ -3033,12 +3054,7 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:132 src/Model/Contact.php:1337
-#: src/Model/Contact.php:1349 src/Model/Profile.php:478
-msgid "Unfollow"
-msgstr ""
-
-#: src/Content/Widget/VCard.php:139 src/Model/Contact.php:1307
+#: src/Content/Widget/VCard.php:139 src/Model/Contact.php:1331
 #: src/Model/Profile.php:442
 msgid "Group posts"
 msgstr ""
@@ -3611,83 +3627,83 @@ msgstr ""
 msgid "Edit circles"
 msgstr ""
 
-#: src/Model/Contact.php:1356 src/Module/Moderation/Users/Pending.php:87
+#: src/Model/Contact.php:1380 src/Module/Moderation/Users/Pending.php:87
 #: src/Module/Notifications/Introductions.php:128
 msgid "Approve"
 msgstr ""
 
-#: src/Model/Contact.php:1691 src/Model/Contact.php:1832
-#: src/Model/Contact.php:2010 src/Module/Contact/Profile.php:374
+#: src/Model/Contact.php:1715 src/Model/Contact.php:1856
+#: src/Model/Contact.php:2034 src/Module/Contact/Profile.php:374
 #, php-format
 msgid "%s has blocked you"
 msgstr ""
 
-#: src/Model/Contact.php:2055
+#: src/Model/Contact.php:2079
 msgid "Organisation"
 msgstr ""
 
-#: src/Model/Contact.php:2057 src/Module/Groups/Discover.php:112
+#: src/Model/Contact.php:2081 src/Module/Groups/Discover.php:112
 msgid "Group"
 msgstr ""
 
-#: src/Model/Contact.php:2058 src/Module/Moderation/BaseUsers.php:141
+#: src/Model/Contact.php:2082 src/Module/Moderation/BaseUsers.php:141
 msgid "Relay"
 msgstr ""
 
-#: src/Model/Contact.php:3418
+#: src/Model/Contact.php:3442
 msgid "Disallowed profile URL."
 msgstr ""
 
-#: src/Model/Contact.php:3423 src/Module/Friendica.php:91
+#: src/Model/Contact.php:3447 src/Module/Friendica.php:91
 msgid "Blocked domain"
 msgstr ""
 
-#: src/Model/Contact.php:3428
+#: src/Model/Contact.php:3452
 msgid "Connect URL missing."
 msgstr ""
 
-#: src/Model/Contact.php:3437
+#: src/Model/Contact.php:3461
 msgid "The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page."
 msgstr ""
 
-#: src/Model/Contact.php:3457
+#: src/Model/Contact.php:3481
 #, php-format
 msgid "Expected network %s does not match actual network %s"
 msgstr ""
 
-#: src/Model/Contact.php:3474
+#: src/Model/Contact.php:3498
 msgid "This seems to be a relay account. They can't be followed by users."
 msgstr ""
 
-#: src/Model/Contact.php:3481
+#: src/Model/Contact.php:3505
 msgid "The handle specified does not provide adequate information."
 msgstr ""
 
-#: src/Model/Contact.php:3483
+#: src/Model/Contact.php:3507
 msgid "No compatible communication protocols or feeds were discovered."
 msgstr ""
 
-#: src/Model/Contact.php:3486
+#: src/Model/Contact.php:3510
 msgid "An author or name was not found."
 msgstr ""
 
-#: src/Model/Contact.php:3489
+#: src/Model/Contact.php:3513
 msgid "No browser URL could be matched to this address."
 msgstr ""
 
-#: src/Model/Contact.php:3492
+#: src/Model/Contact.php:3516
 msgid "Unable to match @-style Identity Address with a known protocol or email contact."
 msgstr ""
 
-#: src/Model/Contact.php:3493
+#: src/Model/Contact.php:3517
 msgid "Use mailto: in front of address to force email check."
 msgstr ""
 
-#: src/Model/Contact.php:3499
+#: src/Model/Contact.php:3523
 msgid "Limited profile. This person will be unable to receive direct/personal notifications from you."
 msgstr ""
 
-#: src/Model/Contact.php:3558
+#: src/Model/Contact.php:3582
 msgid "Unable to retrieve contact information."
 msgstr ""
 
@@ -3947,23 +3963,23 @@ msgstr ""
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3585
+#: src/Model/Item.php:3595
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3612
+#: src/Model/Item.php:3622
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3614
+#: src/Model/Item.php:3624
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3660 src/Model/Item.php:3661
+#: src/Model/Item.php:3670 src/Model/Item.php:3671
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -4511,7 +4527,7 @@ msgid "Manage Additional Features"
 msgstr ""
 
 #: src/Module/Admin/Federation.php:70
-#: src/Module/Moderation/Report/Create.php:220
+#: src/Module/Moderation/Report/Create.php:186
 #: src/Module/Moderation/Reports.php:590 src/Module/Moderation/Reports.php:601
 #: src/Module/Moderation/Utils/ReportUtil.php:25
 msgid "Other"
@@ -4654,8 +4670,8 @@ msgstr ""
 msgid "Search in logs"
 msgstr ""
 
-#: src/Module/Admin/Logs/View.php:105
-#: src/Module/Notifications/Notifications.php:134 src/Module/Videos.php:167
+#: src/Module/Admin/Logs/View.php:105 src/Module/Feeds.php:129
+#: src/Module/Notifications/Notifications.php:134 src/Module/Videos.php:172
 msgid "Show all"
 msgstr ""
 
@@ -6463,8 +6479,8 @@ msgstr ""
 msgid "Posts quoting other posts"
 msgstr ""
 
-#: src/Module/BaseProfile.php:187 src/Module/Group.php:206
-#: src/Module/Videos.php:181 src/Module/Videos/Channel.php:131
+#: src/Module/BaseProfile.php:187 src/Module/Group.php:215
+#: src/Module/Videos.php:187 src/Module/Videos/Channel.php:139
 msgid "Comments"
 msgstr ""
 
@@ -6721,7 +6737,7 @@ msgstr ""
 msgid "Select and order channels"
 msgstr ""
 
-#: src/Module/Channels.php:82 src/Module/Videos.php:176
+#: src/Module/Channels.php:82 src/Module/Videos.php:182
 msgid "Filter channels"
 msgstr ""
 
@@ -6749,16 +6765,17 @@ msgstr ""
 #: src/Module/Contact/Advanced.php:56 src/Module/Contact/Advanced.php:95
 #: src/Module/Contact/BasePosts.php:70 src/Module/Contact/BasePosts.php:75
 #: src/Module/Contact/BasePosts.php:80 src/Module/Contact/Contacts.php:49
-#: src/Module/Contact/Conversations.php:52
-#: src/Module/Contact/Conversations.php:57
-#: src/Module/Contact/Conversations.php:62 src/Module/Contact/Listens.php:69
+#: src/Module/Contact/Conversations.php:53
+#: src/Module/Contact/Conversations.php:58
+#: src/Module/Contact/Conversations.php:63 src/Module/Contact/Listens.php:69
 #: src/Module/Contact/Listens.php:74 src/Module/Contact/Media.php:45
 #: src/Module/Contact/Profile.php:155 src/Module/Contact/Profile.php:160
 #: src/Module/Contact/Profile.php:179 src/Module/Contact/Redir.php:68
-#: src/Module/Contact/Redir.php:122 src/Module/FriendSuggest.php:61
-#: src/Module/FriendSuggest.php:100 src/Module/FriendSuggest.php:106
-#: src/Module/Group.php:250 src/Module/Group.php:255
-#: src/Module/Videos/Channel.php:171 src/Module/Videos/Channel.php:179
+#: src/Module/Contact/Redir.php:122 src/Module/Feeds/Feed.php:113
+#: src/Module/FriendSuggest.php:61 src/Module/FriendSuggest.php:100
+#: src/Module/FriendSuggest.php:106 src/Module/Group.php:259
+#: src/Module/Group.php:264 src/Module/Videos/Channel.php:179
+#: src/Module/Videos/Channel.php:184
 msgid "Contact not found."
 msgstr ""
 
@@ -6823,7 +6840,7 @@ msgstr ""
 msgid "Edit Circle Name"
 msgstr ""
 
-#: src/Module/Circle.php:316 src/Module/Group.php:202 src/Module/Groups.php:138
+#: src/Module/Circle.php:316 src/Module/Group.php:211 src/Module/Groups.php:138
 msgid "Mark all as read"
 msgstr ""
 
@@ -6922,7 +6939,7 @@ msgid "Search your contacts"
 msgstr ""
 
 #: src/Module/Contact.php:456 src/Module/Search/Index.php:211
-#: src/Module/Videos.php:148 src/Module/Videos/Channel.php:127
+#: src/Module/Videos.php:153 src/Module/Videos/Channel.php:135
 #, php-format
 msgid "Results for: %s"
 msgstr ""
@@ -7015,10 +7032,10 @@ msgstr ""
 #: src/Module/FriendSuggest.php:143 src/Module/Install.php:216
 #: src/Module/Install.php:256 src/Module/Install.php:293
 #: src/Module/Invite.php:163 src/Module/Moderation/Item/Source.php:70
-#: src/Module/Moderation/Report/Create.php:197
-#: src/Module/Moderation/Report/Create.php:212
-#: src/Module/Moderation/Report/Create.php:240
-#: src/Module/Moderation/Report/Create.php:298
+#: src/Module/Moderation/Report/Create.php:163
+#: src/Module/Moderation/Report/Create.php:178
+#: src/Module/Moderation/Report/Create.php:206
+#: src/Module/Moderation/Report/Create.php:264
 #: src/Module/Settings/Server/Action.php:54 src/Module/User/Delegation.php:169
 #: view/theme/vier/config.php:145
 msgid "Submit"
@@ -7109,7 +7126,7 @@ msgstr[1] ""
 #: src/Module/Contact/Redir.php:197 src/Module/Conversation/Community.php:156
 #: src/Module/Debug/ItemBody.php:30 src/Module/Diaspora/Receive.php:45
 #: src/Module/Item/Comment.php:44 src/Module/Item/Comments.php:45
-#: src/Module/Item/Complete.php:25 src/Module/Item/Display.php:100
+#: src/Module/Item/Complete.php:25 src/Module/Item/Display.php:105
 #: src/Module/Item/Feed.php:44 src/Module/Item/Follow.php:25
 #: src/Module/Item/Ignore.php:26 src/Module/Item/Interactions.php:60
 #: src/Module/Item/Language.php:37 src/Module/Item/Node.php:44
@@ -7342,7 +7359,7 @@ msgid "Block/Unblock contact"
 msgstr ""
 
 #: src/Module/Contact/Profile.php:400
-#: src/Module/Moderation/Report/Create.php:334
+#: src/Module/Moderation/Report/Create.php:300
 msgid "Ignore contact"
 msgstr ""
 
@@ -7492,7 +7509,7 @@ msgstr ""
 msgid "Refetch contact data"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:525 src/Module/Group.php:201
+#: src/Module/Contact/Profile.php:525 src/Module/Group.php:210
 msgid "Fetch latest posts"
 msgstr ""
 
@@ -7536,7 +7553,7 @@ msgstr ""
 msgid "No suggestions available. If this is a new site, please try again in 24 hours."
 msgstr ""
 
-#: src/Module/Contact/Unfollow.php:79 src/Module/Contact/Unfollow.php:148
+#: src/Module/Contact/Unfollow.php:79 src/Module/Contact/Unfollow.php:152
 msgid "You aren't following this contact."
 msgstr ""
 
@@ -7548,11 +7565,11 @@ msgstr ""
 msgid "Disconnect/Unfollow"
 msgstr ""
 
-#: src/Module/Contact/Unfollow.php:156
+#: src/Module/Contact/Unfollow.php:160
 msgid "Contact was successfully unfollowed"
 msgstr ""
 
-#: src/Module/Contact/Unfollow.php:159
+#: src/Module/Contact/Unfollow.php:163
 msgid "Unable to unfollow this contact, please contact your administrator"
 msgstr ""
 
@@ -7804,6 +7821,50 @@ msgstr ""
 msgid "Accounts listed: %s"
 msgstr ""
 
+#: src/Module/Feeds.php:86 src/Module/Groups.php:76
+#: src/Module/Groups/Discover.php:65 src/Module/Videos.php:84
+#: src/Module/Videos/Discover.php:70
+msgid "Server not found."
+msgstr ""
+
+#: src/Module/Feeds.php:117
+#, php-format
+msgid "Newest posts on %s"
+msgstr ""
+
+#: src/Module/Feeds.php:119 src/Module/Feeds.php:128
+msgid "Newest posts"
+msgstr ""
+
+#: src/Module/Feeds.php:132 src/Module/Feeds/Feed.php:93
+#: src/Module/Videos.php:176 src/Module/Videos/Channel.php:128
+msgid "Mark all as seen"
+msgstr ""
+
+#: src/Module/Feeds.php:134
+msgid "You are not subscribed to any feeds."
+msgstr ""
+
+#: src/Module/Feeds.php:135 src/Module/Feeds/Feed.php:95
+msgid "There are no posts yet."
+msgstr ""
+
+#: src/Module/Feeds.php:136
+msgid "There are no new posts."
+msgstr ""
+
+#: src/Module/Feeds.php:137 src/Module/Groups.php:136
+msgid "No posts yet"
+msgstr ""
+
+#: src/Module/Feeds.php:138
+msgid "Filter feeds"
+msgstr ""
+
+#: src/Module/Feeds.php:207
+msgid "Other feeds"
+msgstr ""
+
 #: src/Module/Filer/RemoveTag.php:95
 msgid "Item was not deleted"
 msgstr ""
@@ -7918,29 +7979,24 @@ msgstr ""
 msgid "Suggestions, praise, etc. - please email \"info\" at \"friendi - dot - ca"
 msgstr ""
 
-#: src/Module/Group.php:85
+#: src/Module/Group.php:87
 msgid "The latest posts of the group will be fetched shortly."
 msgstr ""
 
-#: src/Module/Group.php:198 src/Module/Groups/Discover.php:114
+#: src/Module/Group.php:206 src/Module/Groups/Discover.php:114
 msgid "Join"
 msgstr ""
 
-#: src/Module/Group.php:208
+#: src/Module/Group.php:217
 msgid "Unseen"
 msgstr ""
 
-#: src/Module/Group.php:209
+#: src/Module/Group.php:218
 msgid "No comments yet"
 msgstr ""
 
-#: src/Module/Group.php:210
+#: src/Module/Group.php:219
 msgid "There are no threads in this group."
-msgstr ""
-
-#: src/Module/Groups.php:76 src/Module/Groups/Discover.php:65
-#: src/Module/Videos.php:83 src/Module/Videos/Discover.php:70
-msgid "Server not found."
 msgstr ""
 
 #: src/Module/Groups.php:130 src/Module/Groups/Discover.php:100
@@ -7949,10 +8005,6 @@ msgstr ""
 
 #: src/Module/Groups.php:132
 msgid "Create group"
-msgstr ""
-
-#: src/Module/Groups.php:136
-msgid "No posts yet"
 msgstr ""
 
 #: src/Module/Groups.php:140
@@ -8541,7 +8593,7 @@ msgstr ""
 msgid "Image description"
 msgstr ""
 
-#: src/Module/Item/Display.php:205
+#: src/Module/Item/Display.php:212
 #, php-format
 msgid "Post by %s"
 msgstr ""
@@ -9221,179 +9273,179 @@ msgstr ""
 msgid "The moderation report has been submitted."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:165
+#: src/Module/Moderation/Report/Create.php:131
 msgid "Please login to access this page."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:194
-#: src/Module/Moderation/Report/Create.php:209
-#: src/Module/Moderation/Report/Create.php:237
-#: src/Module/Moderation/Report/Create.php:295
-#: src/Module/Moderation/Report/Create.php:319
+#: src/Module/Moderation/Report/Create.php:160
+#: src/Module/Moderation/Report/Create.php:175
+#: src/Module/Moderation/Report/Create.php:203
+#: src/Module/Moderation/Report/Create.php:261
+#: src/Module/Moderation/Report/Create.php:285
 msgid "Create Moderation Report"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:195
+#: src/Module/Moderation/Report/Create.php:161
 msgid "Pick Contact"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:196
+#: src/Module/Moderation/Report/Create.php:162
 msgid "Please enter below the contact address or profile URL you would like to create a moderation report about."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:200
+#: src/Module/Moderation/Report/Create.php:166
 msgid "Contact address/URL"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:210
+#: src/Module/Moderation/Report/Create.php:176
 msgid "Pick Category"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:211
+#: src/Module/Moderation/Report/Create.php:177
 msgid "Please pick below the category of your report."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:215
+#: src/Module/Moderation/Report/Create.php:181
 #: src/Module/Moderation/Reports.php:587 src/Module/Moderation/Reports.php:598
 #: src/Module/Moderation/Utils/ReportUtil.php:20
 msgid "Spam"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:215
+#: src/Module/Moderation/Report/Create.php:181
 msgid "This contact is publishing many repeated/overly long posts/replies or advertising their product/websites in otherwise irrelevant conversations."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:216
+#: src/Module/Moderation/Report/Create.php:182
 #: src/Module/Moderation/Reports.php:588 src/Module/Moderation/Reports.php:599
 #: src/Module/Moderation/Utils/ReportUtil.php:21
 msgid "Illegal Content"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:216
+#: src/Module/Moderation/Report/Create.php:182
 msgid "This contact is publishing content that is considered illegal in this node's hosting juridiction."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:217
+#: src/Module/Moderation/Report/Create.php:183
 #: src/Module/Moderation/Utils/ReportUtil.php:22
 msgid "Community Safety"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:217
+#: src/Module/Moderation/Report/Create.php:183
 msgid "This contact aggravated you or other people, by being provocative or insensitive, intentionally or not. This includes disclosing people's private information (doxxing), posting threats or offensive pictures in posts or replies."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:218
+#: src/Module/Moderation/Report/Create.php:184
 #: src/Module/Moderation/Utils/ReportUtil.php:23
 msgid "Unwanted Content/Behavior"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:218
+#: src/Module/Moderation/Report/Create.php:184
 msgid "This contact has repeatedly published content irrelevant to the node's theme or is openly criticizing the node's administration/moderation without directly engaging with the relevant people for example or repeatedly nitpicking on a sensitive topic."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:219
+#: src/Module/Moderation/Report/Create.php:185
 #: src/Module/Moderation/Reports.php:589 src/Module/Moderation/Reports.php:600
 #: src/Module/Moderation/Utils/ReportUtil.php:24
 msgid "Rules Violation"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:219
+#: src/Module/Moderation/Report/Create.php:185
 msgid "This contact violated one or more rules of this node. You will be able to pick which one(s) in the next step."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:220
+#: src/Module/Moderation/Report/Create.php:186
 msgid "Please elaborate below why you submitted this report. The more details you provide, the better your report can be handled."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:222
+#: src/Module/Moderation/Report/Create.php:188
 msgid "Additional Information"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:222
+#: src/Module/Moderation/Report/Create.php:188
 msgid "Please provide any additional information relevant to this particular report. You will be able to attach posts by this contact in the next step, but any context is welcome."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:238
+#: src/Module/Moderation/Report/Create.php:204
 msgid "Pick Rules"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:239
+#: src/Module/Moderation/Report/Create.php:205
 msgid "Please pick below the node rules you believe this contact violated."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:296
+#: src/Module/Moderation/Report/Create.php:262
 msgid "Pick Posts"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:297
+#: src/Module/Moderation/Report/Create.php:263
 msgid "Please optionally pick posts to attach to your report."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:313
+#: src/Module/Moderation/Report/Create.php:279
 msgid "Would you like to forward this report to the remote server?"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:315
+#: src/Module/Moderation/Report/Create.php:281
 msgid "Would you ike to forward this report to the remote server?"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:321
+#: src/Module/Moderation/Report/Create.php:287
 msgid "Submit Report"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:322
+#: src/Module/Moderation/Report/Create.php:288
 msgid "Further Action"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:323
+#: src/Module/Moderation/Report/Create.php:289
 msgid "You can also perform one of the following action on the contact you reported:"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:332
+#: src/Module/Moderation/Report/Create.php:298
 msgid "Nothing"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:333
+#: src/Module/Moderation/Report/Create.php:299
 msgid "Collapse contact"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:333
+#: src/Module/Moderation/Report/Create.php:299
 msgid "Their posts and replies will keep appearing in your Network page but their content will be collapsed by default."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:334
+#: src/Module/Moderation/Report/Create.php:300
 msgid "Their posts won't appear in your Network page anymore, but their replies can appear in forum threads. They still can follow you."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:335
+#: src/Module/Moderation/Report/Create.php:301
 msgid "Block contact"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:335
+#: src/Module/Moderation/Report/Create.php:301
 msgid "Their posts won't appear in your Network page anymore, but their replies can appear in forum threads, with their content collapsed by default. They cannot follow you but still can have access to your public posts by other means."
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:338
+#: src/Module/Moderation/Report/Create.php:304
 msgid "Forward report"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:362
+#: src/Module/Moderation/Report/Create.php:328
 msgid "1. Pick a contact"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:363
+#: src/Module/Moderation/Report/Create.php:329
 msgid "2. Pick a category"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:364
+#: src/Module/Moderation/Report/Create.php:330
 msgid "2a. Pick rules"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:365
+#: src/Module/Moderation/Report/Create.php:331
 msgid "2b. Add comment"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:366
+#: src/Module/Moderation/Report/Create.php:332
 msgid "3. Pick posts"
 msgstr ""
 
@@ -9959,11 +10011,11 @@ msgstr ""
 msgid "Show unread"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:203
+#: src/Module/Notifications/Ping.php:207
 msgid "{0} requested registration"
 msgstr ""
 
-#: src/Module/Notifications/Ping.php:212
+#: src/Module/Notifications/Ping.php:216
 #, php-format
 msgid "{0} and %d others requested registration"
 msgstr ""
@@ -12950,85 +13002,85 @@ msgstr ""
 msgid "Done. You can now login with your username and password"
 msgstr ""
 
-#: src/Module/Videos.php:150
+#: src/Module/Videos.php:155
 #, php-format
 msgid "Newest videos on %s"
 msgstr ""
 
-#: src/Module/Videos.php:152 src/Module/Videos.php:166
+#: src/Module/Videos.php:157 src/Module/Videos.php:171
 msgid "Newest videos"
 msgstr ""
 
-#: src/Module/Videos.php:162
+#: src/Module/Videos.php:167
 #, php-format
 msgid "Search videos on %s"
 msgstr ""
 
-#: src/Module/Videos.php:162
+#: src/Module/Videos.php:167
 msgid "Search videos"
 msgstr ""
 
-#: src/Module/Videos.php:169 src/Module/Videos/Discover.php:104
+#: src/Module/Videos.php:174 src/Module/Videos/Discover.php:104
 msgid "Discover channels"
 msgstr ""
 
-#: src/Module/Videos.php:171 src/Module/Videos/Channel.php:120
-msgid "Mark all as seen"
-msgstr ""
-
-#: src/Module/Videos.php:173
+#: src/Module/Videos.php:178
 msgid "You are not subscribed to any video channels."
 msgstr ""
 
-#: src/Module/Videos.php:174 src/Module/Videos/Channel.php:123
+#: src/Module/Videos.php:179 src/Module/Videos/Channel.php:131
 msgid "No videos found."
 msgstr ""
 
-#: src/Module/Videos.php:174
+#: src/Module/Videos.php:179
 msgid "There are no videos yet."
 msgstr ""
 
-#: src/Module/Videos.php:175
+#: src/Module/Videos.php:180
+msgid "There are no new videos."
+msgstr ""
+
+#: src/Module/Videos.php:181
 msgid "No videos yet"
 msgstr ""
 
-#: src/Module/Videos.php:179 src/Module/Videos/Channel.php:129
+#: src/Module/Videos.php:185 src/Module/Videos/Channel.php:137
 msgid "Duration"
 msgstr ""
 
-#: src/Module/Videos.php:180 src/Module/Videos/Channel.php:130
+#: src/Module/Videos.php:186 src/Module/Videos/Channel.php:138
 msgid "Views"
 msgstr ""
 
-#: src/Module/Videos.php:182 src/Module/Videos/Channel.php:132
+#: src/Module/Videos.php:188 src/Module/Videos/Channel.php:140
 msgid "Likes"
 msgstr ""
 
-#: src/Module/Videos/Channel.php:72
+#: src/Module/Videos/Channel.php:73
 msgid "The latest videos of the channel will be fetched shortly."
 msgstr ""
 
-#: src/Module/Videos/Channel.php:112 src/Module/Videos/Discover.php:119
+#: src/Module/Videos/Channel.php:119 src/Module/Videos/Discover.php:119
 msgid "Subscribe"
 msgstr ""
 
-#: src/Module/Videos/Channel.php:114
+#: src/Module/Videos/Channel.php:122
 msgid "Fetch latest videos"
 msgstr ""
 
-#: src/Module/Videos/Channel.php:116
+#: src/Module/Videos/Channel.php:124
 msgid "Fetching of the latest videos is requested"
 msgstr ""
 
-#: src/Module/Videos/Channel.php:117
+#: src/Module/Videos/Channel.php:125
 msgid "The latest videos are being fetched"
 msgstr ""
 
-#: src/Module/Videos/Channel.php:123
+#: src/Module/Videos/Channel.php:131
 msgid "There are no videos in this channel."
 msgstr ""
 
-#: src/Module/Videos/Channel.php:125
+#: src/Module/Videos/Channel.php:133
 msgid "Search videos in this channel"
 msgstr ""
 

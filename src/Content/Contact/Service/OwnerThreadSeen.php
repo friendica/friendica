@@ -32,4 +32,21 @@ class OwnerThreadSeen
 
 		Item::update(['unseen' => false], array_merge(["`uid` = ? AND `unseen` AND `parent-uri-id` IN (SELECT `uri-id` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . '))', $uid, $uid], array_values($pcids)));
 	}
+
+	/**
+	 * Marks all posts in a single thread as seen, when the thread belongs to one of the given owners
+	 *
+	 * @param int   $uid   User id
+	 * @param int[] $pcids Public contact ids of the owners
+	 * @param int   $uriId Uri-id of the thread
+	 * @throws \Exception
+	 */
+	public function markThreadSeen(int $uid, array $pcids, int $uriId): void
+	{
+		if (empty($pcids)) {
+			return;
+		}
+
+		Item::update(['unseen' => false], array_merge(["`uid` = ? AND `unseen` AND `parent-uri-id` IN (SELECT `uri-id` FROM `post-thread-user` WHERE `uid` = ? AND `uri-id` = ? AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . '))', $uid, $uid, $uriId], array_values($pcids)));
+	}
 }

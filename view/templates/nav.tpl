@@ -50,6 +50,13 @@
 				<span id="videos-update" class="nav-notification"></span>
 			</li>
 		{{/if}}
+		{{if $nav.feeds}}
+			<li id="nav-feeds-link" class="nav-menu {{$sel.feeds}}">
+				<a class="{{$nav.feeds.2}} desktop-view" href="{{$nav.feeds.0}}" title="{{$nav.feeds.3}}">{{$nav.feeds.1}}</a>
+				<a class="{{$nav.feeds.2}} mobile-view" href="{{$nav.feeds.0}}" title="{{$nav.feeds.3}}" aria-label="{{$nav.feeds.3}}"><i class="icon s22 icon-rss" aria-hidden="true"></i></a>
+				<span id="feeds-update" class="nav-notification"></span>
+			</li>
+		{{/if}}
 		{{if $nav.calendar}}
 			<li id="nav-calendar-link" class="nav-menu {{$sel.calendar}}">
 				<a accesskey="e" class="{{$nav.calendar.2}} desktop-view" href="{{$nav.calendar.0}}" title="{{$nav.calendar.3}}">{{$nav.calendar.1}}</a>

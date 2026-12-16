@@ -11,6 +11,7 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Mode;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
@@ -54,6 +55,7 @@ class Group extends BaseModule
 		private readonly StatusEditor $statusEditor,
 		private readonly GroupManager $groupManager,
 		private readonly SystemMessages $systemMessages,
+		private readonly OwnerLink $ownerLink,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -122,6 +124,12 @@ class Group extends BaseModule
 
 		// Without a subscription the public posts of the group are shown read-only
 		$readonly = !Contact::isSharing($pcid, $uid, true);
+
+		// Pending subscriptions are followed already, they can be cancelled, but not requested again
+		$following = $uid && Contact::isSharing($pcid, $uid);
+
+		// After following or unfollowing, the user stays on the page of the group
+		$returnPath = 'group/' . rawurlencode((string) $this->parameters['id']);
 
 		$editor = '';
 		if (!$readonly && !$contact['ap-posting-restricted']) {
@@ -196,7 +204,8 @@ class Group extends BaseModule
 			'$readonly'    => $readonly,
 			'$header'      => $this->groupManager->getHeader($contact, $uid),
 			'$join'        => $this->t('Join'),
-			'$follow'      => $uid ? 'contact/follow?binurl=' . bin2hex((string) $contact['url']) : 'profile/' . $owner['nickname'] . '/remote_follow',
+			'$follow'      => $uid ? ($following ? '' : Contact::getFollowLink((string) $contact['url'], $returnPath)) : 'profile/' . $owner['nickname'] . '/remote_follow',
+			'$unfollow'    => $uid ? $this->ownerLink->getUnfollowButton((string) $contact['url'], $following, $returnPath) : [],
 			'$register'    => !$uid && Register::getPolicy() === Register::OPEN ? $this->t('Register') : '',
 			'$fetch'       => $uid && $this->canFetch($contact, $uid) ? $this->t('Fetch latest posts') : '',
 			'$mark_seen'   => $this->t('Mark all as read'),

@@ -304,6 +304,16 @@ class PostMedia extends BaseEntity
 	}
 
 	/**
+	 * Checks if the media provides an external player or embed code that can be embedded as an iframe
+	 *
+	 * @return boolean
+	 */
+	public function isEmbeddable(): bool
+	{
+		return ($this->hasPlayerUrl() && $this->hasPlayerHeight()) || ($this->hasEmbedHtml() && !$this->isPhoto());
+	}
+
+	/**
 	 * Checks if the media is an article
 	 *
 	 * @return boolean

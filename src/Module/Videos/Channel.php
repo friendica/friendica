@@ -12,6 +12,7 @@ namespace Friendica\Module\Videos;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
 use Friendica\Content\Video\FetchState;
@@ -21,7 +22,6 @@ use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Contact;
-use Friendica\Model\GServer;
 use Friendica\Module\Response;
 use Friendica\Navigation\SystemMessages;
 use Friendica\Network\HTTPException\ForbiddenException;
@@ -41,6 +41,7 @@ class Channel extends BaseModule
 		private readonly VideoManager $videoManager,
 		private readonly IHandleUserSessions $session,
 		private readonly SystemMessages $systemMessages,
+		private readonly OwnerLink $ownerLink,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -93,6 +94,12 @@ class Channel extends BaseModule
 		// Without a subscription the public videos of the channel are shown
 		$readonly = !$this->videoManager->isSubscribed($uid, $pcid);
 
+		// Channels of followed accounts are subscribed without following the channel itself, so they can't be unfollowed here
+		$following = Contact::isSharing($pcid, $uid);
+
+		// After following or unfollowing, the user stays on the page of the channel
+		$returnPath = 'videos/channel/' . rawurlencode((string) $this->parameters['id']);
+
 		$stats = $this->videoManager->getChannelStats($uid, [$pcid])[$pcid] ?? ['videos' => 0, 'new' => 0];
 
 		$canFetch   = $this->canFetch($contact, $uid);
@@ -110,7 +117,8 @@ class Channel extends BaseModule
 			'$readonly'    => $readonly,
 			'$header'      => $this->videoManager->getHeader($contact, $uid),
 			'$subscribe'   => $this->t('Subscribe'),
-			'$follow'      => 'contact/follow?binurl=' . bin2hex((string) $contact['url']),
+			'$follow'      => $following ? '' : Contact::getFollowLink((string) $contact['url'], $returnPath),
+			'$unfollow'    => $this->ownerLink->getUnfollowButton((string) $contact['url'], $following, $returnPath),
 			'$fetch'       => $canFetch ? $this->t('Fetch latest videos') : '',
 			'$fetch_state' => match ($fetchState) {
 				FetchState::Queued  => $this->t('Fetching of the latest videos is requested'),
@@ -172,10 +180,7 @@ class Channel extends BaseModule
 		}
 
 		$contact = Contact::getAccountById($pcid);
-		if (
-			empty($contact) || $contact['deleted'] || ((int) $contact['contact-type'] !== Contact::TYPE_COMMUNITY)
-			|| !in_array($contact['platform'] ?? '', GServer::VIDEO_PLATFORMS, true)
-		) {
+		if (empty($contact) || $contact['deleted'] || !$this->videoManager->isChannel($contact)) {
 			throw new NotFoundException($this->t('Contact not found.'));
 		}
 

@@ -32,6 +32,7 @@ class Nav
 		'community'     => null,
 		'groups'        => null,
 		'videos'        => null,
+		'feeds'         => null,
 		'channel'       => null,
 		'network'       => null,
 		'profiles'      => null,
@@ -180,6 +181,7 @@ class Nav
 			'community'     => null,
 			'groups'        => null,
 			'videos'        => null,
+			'feeds'         => null,
 			'channel'       => null,
 			'calendar'      => null,
 			'login'         => null,
@@ -275,6 +277,7 @@ class Nav
 			if ($this->session->get('page_flags', '') != User::PAGE_FLAGS_COMMUNITY) {
 				$nav['groups']                  = ['groups', $this->l10n->t('Groups'), '', $this->l10n->t('Overview of your groups')];
 				$nav['videos']                  = ['videos', $this->l10n->t('Videos'), '', $this->l10n->t('Videos of your subscribed channels')];
+				$nav['feeds']                   = ['feeds', $this->l10n->t('Feeds'), '', $this->l10n->t('Posts of your subscribed feeds')];
 				$nav['introductions']           = ['notifications/intros', $this->l10n->t('Introductions'), '', $this->l10n->t('Friend Requests')];
 				$nav['notifications']           = ['notifications', $this->l10n->t('Notifications'), '', $this->l10n->t('Notifications')];
 				$nav['notifications']['all']    = ['notifications/stream', $this->l10n->t('View all'), '', ''];

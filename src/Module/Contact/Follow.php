@@ -143,7 +143,7 @@ class Follow extends BaseModule
 		}
 
 		if (!empty($request['auto'])) {
-			$this->process($contact['url']);
+			$this->process($contact['url'], 0, $this->getReturnPath($request));
 		}
 
 		$requestUrl = $this->baseUrl . '/contact/follow';
@@ -195,9 +195,14 @@ class Follow extends BaseModule
 		return $output;
 	}
 
-	protected function process(string $url, int $introId = 0)
+	/**
+	 * @param string $url        Profile URL of the contact
+	 * @param int    $introId    Id of the suggestion that is removed after following
+	 * @param string $returnPath Page the user is sent to after following, the page of the contact when it is empty
+	 */
+	protected function process(string $url, int $introId = 0, string $returnPath = '')
 	{
-		$returnPath = 'contact/follow?binurl=' . bin2hex($url);
+		$formPath = 'contact/follow?binurl=' . bin2hex($url);
 
 		$result = Contact::createFromProbeForUser($this->session->getLocalUserId(), $url);
 
@@ -209,14 +214,20 @@ class Follow extends BaseModule
 				$this->sysMessages->addNotice($result['message']);
 			}
 
-			$this->baseUrl->redirect($returnPath);
+			$this->baseUrl->redirect($formPath);
 		} elseif (!empty($result['cid'])) {
 			$this->removeSuggestion($introId);
+
+			if ($returnPath !== '') {
+				$this->sysMessages->addInfo($this->t('The contact has been added.'));
+				$this->baseUrl->redirect($returnPath);
+			}
+
 			$this->baseUrl->redirect('contact/' . Contact::getPublicContactId($result['cid'], $this->session->getLocalUserId()));
 		}
 
 		$this->sysMessages->addNotice($this->t('The contact could not be added.'));
-		$this->baseUrl->redirect($returnPath);
+		$this->baseUrl->redirect($formPath);
 	}
 
 	protected function followRemoteItem(string $url)

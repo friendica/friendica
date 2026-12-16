@@ -665,14 +665,14 @@ class Post
 
 	/**
 	 * Condition for unseen posts that can be set to seen when a timeline is displayed.
-	 * Group posts and videos are excluded, they stay unseen until the group, the video channel or the post itself is opened.
+	 * Group posts, feed posts and videos are excluded, they stay unseen until the group, the feed, the video channel or the post itself is opened.
 	 *
 	 * @param int $uid User ID
 	 * @return array
 	 */
 	public static function getUnseenCondition(int $uid): array
 	{
-		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], ['uid' => $uid, 'contact-type' => Contact::TYPE_COMMUNITY]), 'pid');
+		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], ["`uid` = ? AND (`contact-type` = ? OR `network` = ?)", $uid, Contact::TYPE_COMMUNITY, Protocol::FEED]), 'pid');
 
 		// Following an account on a video platform subscribes to all of its channels. The videos in these channels are authored by the account.
 		// Feeds of these platforms (e.g. the RSS feed of a PeerTube channel) are no such accounts.
