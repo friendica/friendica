@@ -70,7 +70,26 @@ class MarkdownTest extends FixtureTestCase
 		self::assertEquals($expectedBBCode, $actual);
 	}
 
-	public function testConvertFallsBackToPlainTextOnRegexFailure(): void
+	public static function dataRegexFailure(): array
+	{
+		return [
+			'plain text' => [
+				'expectedStart' => "*a* &amp; b<br>\n&lt;p word",
+				'markdown'      => "*a* & b\n<p ",
+			],
+			'mentions stay links' => [
+				'expectedStart' => 'Hi @<a href="https://friendica.local/profile/othercontact">Other</a> and @<a href="https://friendica.local/profile/friendcontact">Friend</a> &lt;p word',
+				'markdown'      => 'Hi @{Other; https://friendica.local/profile/othercontact} and @{Friend; https://friendica.local/profile/friendcontact} <p ',
+			],
+			'other HTML is escaped' => [
+				'expectedStart' => '@&lt;a href=&quot;https://example.com&quot; onclick=&quot;x()&quot;&gt;a&lt;/a&gt; @&lt;a href=&quot;javascript:x()&quot;&gt;b&lt;/a&gt; &lt;p word',
+				'markdown'      => '@<a href="https://example.com" onclick="x()">a</a> @<a href="javascript:x()">b</a> <p ',
+			],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataRegexFailure')]
+	public function testConvertFallsBackToPlainTextOnRegexFailure(string $expectedStart, string $markdown): void
 	{
 		$jit            = ini_get('pcre.jit');
 		$backtrackLimit = ini_get('pcre.backtrack_limit');
@@ -78,12 +97,12 @@ class MarkdownTest extends FixtureTestCase
 		ini_set('pcre.backtrack_limit', '1000');
 
 		try {
-			$output = @Markdown::convert("*a* & b\n<p " . str_repeat('word ', 1000));
+			$output = @Markdown::convert($markdown . str_repeat('word ', 1000));
 		} finally {
 			ini_set('pcre.jit', (string) $jit);
 			ini_set('pcre.backtrack_limit', (string) $backtrackLimit);
 		}
 
-		self::assertStringStartsWith("*a* &amp; b<br>\n&lt;p word", $output);
+		self::assertStringStartsWith($expectedStart, $output);
 	}
 }

@@ -45,12 +45,30 @@ class Markdown
 			$html = $MarkdownParser->transform($text);
 		} catch (\UnexpectedValueException $e) {
 			DI::logger()->warning('Markdown parsing failed, using plain text instead', ['message' => $e->getMessage(), 'length' => strlen($text)]);
-			$html = nl2br(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE), false);
+			$html = self::convertPlainTextToHtml($text);
 		}
 
 		DI::profiler()->stopRecording();
 
 		return $html;
+	}
+
+	/**
+	 * Escapes the text, because an unclosed tag would swallow the rest of it.
+	 * The links created by convertDiasporaMentionsToHtml() are kept.
+	 */
+	private static function convertPlainTextToHtml(string $text): string
+	{
+		$parts = preg_split('~([@!]<a href="https?://[^"<>]++">[^<>]++</a>)~', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+
+		// The captured mention links have the odd indexes
+		foreach ($parts as $index => $part) {
+			if ($index % 2 === 0) {
+				$parts[$index] = nl2br(htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE), false);
+			}
+		}
+
+		return implode('', $parts);
 	}
 
 	/**
