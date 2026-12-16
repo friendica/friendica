@@ -69,4 +69,21 @@ class MarkdownTest extends FixtureTestCase
 
 		self::assertEquals($expectedBBCode, $actual);
 	}
+
+	public function testConvertFallsBackToPlainTextOnRegexFailure(): void
+	{
+		$jit            = ini_get('pcre.jit');
+		$backtrackLimit = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.jit', '0');
+		ini_set('pcre.backtrack_limit', '1000');
+
+		try {
+			$output = @Markdown::convert("*a* & b\n<p " . str_repeat('word ', 1000));
+		} finally {
+			ini_set('pcre.jit', (string) $jit);
+			ini_set('pcre.backtrack_limit', (string) $backtrackLimit);
+		}
+
+		self::assertStringStartsWith("*a* &amp; b<br>\n&lt;p word", $output);
+	}
 }

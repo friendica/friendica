@@ -41,7 +41,12 @@ class Markdown
 
 		$text = self::convertDiasporaMentionsToHtml($text);
 
-		$html = $MarkdownParser->transform($text);
+		try {
+			$html = $MarkdownParser->transform($text);
+		} catch (\UnexpectedValueException $e) {
+			DI::logger()->warning('Markdown parsing failed, using plain text instead', ['message' => $e->getMessage(), 'length' => strlen($text)]);
+			$html = nl2br(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE), false);
+		}
 
 		DI::profiler()->stopRecording();
 
