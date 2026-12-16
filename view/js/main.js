@@ -1835,11 +1835,11 @@ function preview_masonry_rows(index) {
 				$newRow.addClass('masonry-row');
 				$newRow.css('height', rows[r][4]+'%');
 				rows[r][5][0].setAttribute('style','width: '+rows[r][5][1]+'%; padding-bottom: calc('+(rows[r][5][1] * rows[r][5][2] / 100)+'% - 5px / 2)');
-				rows[r][5][0].className = "img-allocated-height";
+				rows[r][5][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][5][0]);
 			if (rows[r][6].length > 0){ // do not assume a matching image
 				rows[r][6][0].setAttribute('style','width: '+rows[r][6][1]+'%; padding-bottom: calc('+(rows[r][6][1] * rows[r][6][2] / 100)+'% - 5px / 2)');
-				rows[r][6][0].className = "img-allocated-height";
+				rows[r][6][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][6][0]);
 			}
 			$attachbox.append($newRow);
