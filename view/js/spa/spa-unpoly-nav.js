@@ -58,6 +58,12 @@ function configureUnpoly() {
   up.layer.config.root.mainTargets = MAIN_TARGETS;
   up.fragment.config.navigateOptions.target = NAVIGATE_TARGET;
 
+  // Back/forward restores ['body'] by default, which replaces <body> itself.
+  // Listeners bound once to document.body (emoji picker, frio's modal.js)
+  // then sit on a detached element and stop working.
+  // Restore the same containers as a normal navigation, 'body' stays the fallback.
+  up.history.config.restoreTargets = [NAVIGATE_TARGET, 'body'];
+
   up.fragment.config.navigateOptions.cache = false;
   up.fragment.config.navigateOptions.scroll = 'top';
 
@@ -456,12 +462,21 @@ function bindNavigationCompleted() {
  * main content but never fires the modal's hidden.bs.modal cleanup, so it
  * stays open over the new page. Close it first, same as a full page load
  * would.
+ * Browser back/forward keeps <body> (see restoreTargets), so an open modal
+ * would survive it as well.
  */
 function bindModalCleanup() {
   up.on('up:link:follow', function (event) {
     const modal = event.target.closest('.modal');
     if (modal && typeof jQuery === 'function') {
       jQuery(modal).modal('hide');
+    }
+  });
+
+  // vier loads no Bootstrap, so jQuery has no modal() there
+  up.on('up:location:restore', function () {
+    if (typeof jQuery === 'function' && typeof jQuery.fn.modal === 'function') {
+      jQuery('.modal.in').modal('hide');
     }
   });
 }
