@@ -38,7 +38,11 @@
 		initTextarea();
 		initLocation();
 		initLanguageSelector();
-		initFormReset();
+
+		// Editing a scheduled post must neither restore nor overwrite the draft of a new post.
+		if ($('form.comment-edit-form input[name="delayed_id"]').length === 0) {
+			initFormReset();
+		}
 	}
 
 	/**

@@ -15,6 +15,10 @@
 			<input type="hidden" name="post_id_random" value="{{$rand_num}}" />
 			<input type="hidden" name="post_type" value="{{$posttype}}" />
 			<input type="hidden" name="wall" value="{{$wall}}" />
+			{{if $delayed_id}}
+			<input type="hidden" name="delayed_id" value="{{$delayed_id}}" />
+			<input type="hidden" name="form_security_token" value="{{$delayed_token}}" />
+			{{/if}}
 
 			<div id="jot-title-wrap">
 				<input type="text" name="title" id="jot-title" class="jothidden jotforms form-control" placeholder="{{$l10n.placeholdertitle}}" title="{{$l10n.placeholdertitle}}" value="{{$title}}" tabindex="1" dir="auto" />
@@ -23,11 +27,15 @@
 			<div id="jot-summary-wrap">
 				<textarea name="summary" id="jot-summary" class="jothidden jotforms form-control expandable-textarea" placeholder="{{$l10n.placeholdersummary}}" title="{{$l10n.placeholdersummary}}" rows="1" tabindex="2" dir="auto" style="min-height: 34px; height: 34px;">{{$summary}}</textarea>
 			</div>
+			{{elseif $summary}}
+			<input type="hidden" name="summary" value="{{$summary}}" />
 			{{/if}}
 			{{if $l10n.placeholdercategory}}
 			<div id="jot-category-wrap">
 				<input name="category" id="jot-category" class="jothidden jotforms form-control" type="text" placeholder="{{$l10n.placeholdercategory}}" title="{{$l10n.placeholdercategory}}" value="{{$category}}" tabindex="3" dir="auto" />
 			</div>
+			{{elseif $category}}
+			<input type="hidden" name="category" value="{{$category}}" />
 			{{/if}}
 
 			<div class="comment-edit-bb-{{$id}} btn-toolbar clearfix" role="toolbar">
