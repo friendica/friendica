@@ -447,7 +447,7 @@ class Item
 			if ((($cid == 0) || ($rel == Contact::FOLLOWER))
 				&& in_array($item['network'], Protocol::FEDERATED)
 			) {
-				$menu[$this->l10n->t('Connect/Follow')] = 'contact/follow?url=' . urlencode((string) $item['author-link']) . '&auto=1';
+				$menu[$this->l10n->t('Connect/Follow')] = Contact::getFollowLink((string) $item['author-link']);
 			}
 		} else {
 			$menu = [$this->l10n->t('View Profile') => $item['author-link']];

@@ -13,13 +13,14 @@
 		<span class="group-toolbar-start">
 			<a href="{{$back_link}}" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>
 			{{if $readonly}}
-				<a href="{{$follow}}" class="btn btn-primary"><i class="ri ri-user-add-line" aria-hidden="true"></i> {{$subscribe}}</a>
+				{{if $follow}}<a href="{{$follow}}" class="btn btn-primary"><i class="ri ri-user-add-line" aria-hidden="true"></i> {{$subscribe}}</a>{{/if}}
 				{{if $fetch_state}}
 					<button type="button" class="btn btn-default" disabled><i class="ri ri-loader-4-line" aria-hidden="true"></i> {{$fetch_state}}</button>
 				{{elseif $fetch}}
 					<button type="submit" name="fetch" value="1" class="btn btn-default"><i class="ri ri-download-line" aria-hidden="true"></i> {{$fetch}}</button>
 				{{/if}}
 			{{/if}}
+			{{include file="group/unfollow.tpl" unfollow=$unfollow}}
 		</span>
 		{{if !$readonly}}<button type="submit" class="btn btn-default"><i class="ri ri-check-double-line" aria-hidden="true"></i> {{$mark_seen}}</button>{{/if}}
 	</form>

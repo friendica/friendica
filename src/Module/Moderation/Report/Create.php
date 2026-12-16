@@ -119,44 +119,10 @@ class Create extends BaseModule
 			}
 
 			$this->systemMessages->addInfo($this->t('The moderation report has been submitted.'));
-			$this->baseUrl->redirect($this->getReturnPath($request));
+			$this->baseUrl->redirect($this->getReturnPath($request, 'moderation/reports'));
 		}
 
 		$this->baseUrl->redirect($this->args->getCommand() . '?' . http_build_query($report));
-	}
-
-	private function getReturnPath(array $request): string
-	{
-		$return = trim((string) ($request['return'] ?? ''));
-		if ($return === '') {
-			return 'moderation/reports';
-		}
-
-		if (!empty(parse_url($return, PHP_URL_SCHEME))) {
-			if (!$this->baseUrl->isLocalUrl($return)) {
-				return 'moderation/reports';
-			}
-
-			$path     = parse_url($return, PHP_URL_PATH);
-			$query    = parse_url($return, PHP_URL_QUERY);
-			$basePath = rtrim((string) $this->baseUrl->getPath(), '/');
-
-			$path = (string) $path;
-			if ($basePath !== '' && $basePath !== '/') {
-				if ($path === $basePath) {
-					$path = '';
-				} elseif (str_starts_with($path, $basePath . '/')) {
-					$path = substr($path, strlen($basePath) + 1);
-				}
-			}
-
-			$return = $path;
-			if (!empty($query)) {
-				$return .= '?' . $query;
-			}
-		}
-
-		return ltrim($return, '/');
 	}
 
 	protected function content(array $request = []): string

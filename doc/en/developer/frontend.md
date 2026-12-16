@@ -446,7 +446,8 @@ The helpers take care of both the normal page lifecycle and the corresponding SP
 
 Links are followed via SPA automatically.
 Forms with `method="get"` (search, filters) are submitted via SPA the same way, since a GET submission is pure navigation.
-Forms with `method="post"` are never auto-submitted via Unpoly — none has an `up-submit` attribute (see the `submitSelectors` comment in `configureUnpoly()` in `spa-unpoly-nav.js` for why).
+Forms with `method="post"` are not auto-submitted via Unpoly: `configureUnpoly()` in `spa-unpoly-nav.js` only adds GET forms to `submitSelectors`.
+A POST form opts in with the `up-submit` attribute when its handler answers with a redirect to an HTML page, like the "Mark all as seen" toolbar forms in `groups.tpl`, `videos.tpl` and `feeds.tpl`.
 That does not mean every POST form causes a full page load, though: some (the jot form in `jot-header.tpl`, comment forms handled in `theme.js`, the compose form in `compose.js`) have their own pre-existing `submit` handler that does a plain `$.post()`/`$.ajax()` call and calls `e.preventDefault()` — unrelated to Unpoly, and older than the SPA work.
 A POST form with no such handler and no `up-submit` does cause a full page load.
 

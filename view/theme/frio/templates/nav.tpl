@@ -107,6 +107,19 @@
 							</li>
 						{{/if}}
 
+						{{if $nav.feeds}}
+							<li class="nav-segment">
+								<a class="nav-menu {{$sel.feeds}}" href="{{$nav.feeds.0}}"
+									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.feeds.3}}" title="{{$nav.feeds.3}}">
+									<span class="icon-badge-container">
+										<i class="ri ri-xl ri-rss-{{if $sel.feeds}}fill{{else}}line{{/if}} ri-fw" aria-hidden="true"></i>
+										<span id="feeds-update" class="badge nav-notification"></span>
+									</span>
+									<span class="nav-label">{{$nav.feeds.1}}</span>
+								</a>
+							</li>
+						{{/if}}
+
 						{{if $nav.community}}
 							<li class="nav-segment hidden-xs">
 								<a accesskey="c" class="nav-menu {{$sel.community}}" href="{{$nav.community.0}}"

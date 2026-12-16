@@ -459,11 +459,7 @@ class BBCode
 
 		$embed_media = null;
 		if ($embed) {
-			if ($media->hasPlayerUrl() && $media->hasPlayerHeight()) {
-				$embed_media = DI::postMediaRepository()->getPlayerIframe($media);
-			} elseif ($media->hasEmbedHtml() && !$media->isPhoto()) {
-				$embed_media = DI::postMediaRepository()->getEmbedIframe($media);
-			}
+			$embed_media = DI::postMediaRepository()->getEmbedPlayer($media) ?: null;
 
 			if ($embed_media) {
 				$return .= $embed_media;

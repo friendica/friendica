@@ -10,32 +10,33 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Content;
 
 use Friendica\Content\VideoManager;
+use Friendica\Core\Protocol;
+use Friendica\Model\Contact;
+use Friendica\Model\Item;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use ReflectionMethod;
 
 class VideoManagerTest extends TestCase
 {
-	public static function dataFormatDuration(): array
+	public static function dataIsChannel(): array
 	{
 		return [
-			'zero'           => [0, '0:00'],
-			'seconds'        => [9, '0:09'],
-			'minutes'        => [2349, '39:09'],
-			'below one hour' => [3599, '59:59'],
-			'one hour'       => [3600, '1:00:00'],
-			'hours'          => [3723, '1:02:03'],
-			'many hours'     => [360000, '100:00:00'],
+			'video channel' => [Protocol::ACTIVITYPUB, Contact::TYPE_COMMUNITY, Item::PT_VIDEO, true],
+			'video account' => [Protocol::ACTIVITYPUB, Contact::TYPE_PERSON, Item::PT_VIDEO, false],
+			'group'         => [Protocol::ACTIVITYPUB, Contact::TYPE_COMMUNITY, Item::PT_ARTICLE, false],
+			'video feed'    => [Protocol::FEED, Contact::TYPE_NEWS, Item::PT_VIDEO, true],
+			'YouTube feed'  => [Protocol::FEED, Contact::TYPE_NEWS, Item::PT_DOCUMENT, true],
+			'audio podcast' => [Protocol::FEED, Contact::TYPE_NEWS, Item::PT_AUDIO, false],
+			'news feed'     => [Protocol::FEED, Contact::TYPE_NEWS, Item::PT_ARTICLE, false],
 		];
 	}
 
-	#[DataProvider('dataFormatDuration')]
-	public function testFormatDuration(int $seconds, string $expected): void
+	#[DataProvider('dataIsChannel')]
+	public function testIsChannel(string $network, int $contactType, int $mediaType, bool $expected): void
 	{
 		$manager = (new ReflectionClass(VideoManager::class))->newInstanceWithoutConstructor();
-		$method  = new ReflectionMethod(VideoManager::class, 'formatDuration');
 
-		self::assertSame($expected, $method->invoke($manager, $seconds));
+		self::assertSame($expected, $manager->isChannel(['network' => $network, 'contact-type' => $contactType, 'media-type' => $mediaType]));
 	}
 }

@@ -3489,6 +3489,16 @@ class Item
 		DI::profiler()->stopRecording();
 
 		if (isset($attachment) && !in_array(strtolower((string) $attachment->url), $ignore_links)) {
+			$postMediaRepository = DI::postMediaRepository();
+
+			// Videos of video platforms (e.g. YouTube) are shown like video posts: the player is placed between the title and the body
+			if ((($item['post-type'] ?? null) == Item::PT_DOCUMENT) && ($uid != 0) && $attachment->isVideo() && $attachment->isEmbeddable()
+				&& !self::containsEmbed($body, $attachment->url) && $postMediaRepository->mayEmbedMedia($uid, $attachment)) {
+				$player = '<div class="body-attach">' . $postMediaRepository->getEmbedPlayer($attachment) . '</div>';
+
+				return $shared ? str_replace(BBCode::TOP_ANCHOR, $player . BBCode::TOP_ANCHOR, $content) : $player . $content;
+			}
+
 			if (isset($attachment->description) || isset($attachment->preview) || (isset($attachment->name) && !Strings::compareLink($attachment->name, $attachment->url))) {
 				// @todo Use a template
 				$preview_mode = DI::pConfig()->get($uid, 'system', 'preview_mode', BBCode::PREVIEW_AUTO);
@@ -3497,7 +3507,7 @@ class Item
 				} elseif ($preview_mode == BBCode::PREVIEW_AUTO) {
 					$preview_mode = $attachment->isArticle() ? BBCode::PREVIEW_SMALL : BBCode::PREVIEW_LARGE;
 				}
-				$may_embed = DI::postMediaRepository()->mayEmbedMedia($uid, $attachment);
+				$may_embed = $postMediaRepository->mayEmbedMedia($uid, $attachment);
 				if (!$has_media && $preview_mode != BBCode::PREVIEW_NONE && (!$may_embed || !self::containsEmbed($body, $attachment->url))) {
 					$rendered = BBCode::convertAttachmentFromPostMedia($attachment, BBCode::INTERNAL, $uriid, $preview_mode, $uid != 0 && $may_embed, self::hideDescription($attachment, $content));
 				} elseif (!self::containsLink($content, $attachment->url, PostMedia::TYPE_HTML)) {

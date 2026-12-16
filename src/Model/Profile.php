@@ -325,9 +325,9 @@ class Profile
 				}
 			} else {
 				if ($visitor_is_following) {
-					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1';
+					$unfollow_link = $visitor_base_path . '/' . Contact::getUnfollowLink((string) $profile_url);
 				} else {
-					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1';
+					$follow_link = $visitor_base_path . '/' . Contact::getFollowLink((string) $profile_url);
 				}
 			}
 
