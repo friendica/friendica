@@ -462,12 +462,21 @@ function bindNavigationCompleted() {
  * main content but never fires the modal's hidden.bs.modal cleanup, so it
  * stays open over the new page. Close it first, same as a full page load
  * would.
+ * Browser back/forward keeps <body> (see restoreTargets), so an open modal
+ * would survive it as well.
  */
 function bindModalCleanup() {
   up.on('up:link:follow', function (event) {
     const modal = event.target.closest('.modal');
     if (modal && typeof jQuery === 'function') {
       jQuery(modal).modal('hide');
+    }
+  });
+
+  // vier loads no Bootstrap, so jQuery has no modal() there
+  up.on('up:location:restore', function () {
+    if (typeof jQuery === 'function' && typeof jQuery.fn.modal === 'function') {
+      jQuery('.modal.in').modal('hide');
     }
   });
 }
