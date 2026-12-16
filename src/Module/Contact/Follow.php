@@ -86,7 +86,6 @@ class Follow extends BaseModule
 
 		$uid = $this->session->getLocalUserId();
 
-		// uri is used by the /authorize_interaction Mastodon route
 		$url = $this->getUrl($request);
 
 		// Issue 6874: Allow remote following from Peertube
@@ -269,7 +268,8 @@ class Follow extends BaseModule
 		if (!empty($request['binurl']) && Strings::isHex($request['binurl'])) {
 			$url = hex2bin((string) $request['binurl']);
 		} else {
-			$url = $request['url'] ?? '';
+			// uri is used by the /authorize_interaction Mastodon route
+			$url = $request['uri'] ?? $request['url'] ?? '';
 		}
 		return Probe::cleanURI($url);
 	}
