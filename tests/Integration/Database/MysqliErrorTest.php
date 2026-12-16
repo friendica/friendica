@@ -13,6 +13,7 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
+use Friendica\Database\Platform\MySqlPlatform;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,7 +40,7 @@ final class MysqliErrorTest extends TestCase
 		$config = $this->createStub(IManageConfigValues::class);
 		$config->method('get')->willReturnCallback(fn (string $cat, string $key): string|bool|null => ($cat === 'database') ? ($settings[$key] ?? null) : null);
 
-		$database = new Database($config, $this->createStub(DbaDefinition::class), $this->createStub(ViewDefinition::class));
+		$database = new Database($config, $this->createStub(DbaDefinition::class), $this->createStub(ViewDefinition::class), new MySqlPlatform());
 		self::assertTrue($database->isConnected(), 'No connection with the MYSQL_* settings');
 		self::assertSame(Database::MYSQLI, $database->getDriver());
 
