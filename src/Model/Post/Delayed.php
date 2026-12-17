@@ -181,9 +181,7 @@ class Delayed
 			$uri = $item['uri'];
 		}
 
-		// Some feeds change the guid of an entry (e.g. the BBC adds a changing counter), so the link of the entry is checked as well
-		if ((($item['network'] ?? '') === Protocol::FEED) && !empty($item['plink']) && Post::exists(['uid' => $item['uid'], 'contact-id' => $item['contact-id'], 'plink' => $item['plink']])) {
-			DI::logger()->info('Feed post with the same link already exists', ['uid' => $item['uid'], 'uri' => $item['uri'], 'plink' => $item['plink']]);
+		if (self::isFeedDuplicate($item)) {
 			if (!empty($uri) && self::exists($uri, $item['uid'])) {
 				self::delete($uri, $item['uid']);
 			}
@@ -211,5 +209,36 @@ class Delayed
 		}
 
 		return $id;
+	}
+
+	/**
+	 * Some feeds change the guid of an entry (e.g. the BBC adds a changing counter), so the entry is checked by its content.
+	 * The link alone isn't enough, since different entries can end up with the same link (e.g. via "og:url").
+	 * So the title is checked as well, or the body when the entry has got no title.
+	 *
+	 * @param array $item
+	 * @return boolean
+	 */
+	private static function isFeedDuplicate(array $item): bool
+	{
+		if ((($item['network'] ?? '') !== Protocol::FEED) || empty($item['plink'])) {
+			return false;
+		}
+
+		$condition = ['uid' => $item['uid'], 'contact-id' => $item['contact-id'], 'plink' => $item['plink']];
+		if (!empty($item['title'])) {
+			$condition['title'] = $item['title'];
+		} elseif (!empty($item['body'])) {
+			$condition['body'] = $item['body'];
+		} else {
+			return false;
+		}
+
+		if (!Post::exists($condition)) {
+			return false;
+		}
+
+		DI::logger()->info('Feed post with the same link and content already exists', ['uid' => $item['uid'], 'uri' => $item['uri'], 'plink' => $item['plink'], 'title' => $item['title'] ?? '']);
+		return true;
 	}
 }
