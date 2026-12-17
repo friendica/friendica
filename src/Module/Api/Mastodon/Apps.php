@@ -10,6 +10,7 @@ namespace Friendica\Module\Api\Mastodon;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Module\BaseApi;
+use Friendica\Security\OAuth;
 use Friendica\Util\Network;
 
 /**
@@ -72,10 +73,7 @@ class Apps extends BaseApi
 			$this->earlyJsonExit(DI::mstdnApplication()->createFromApplicationId($application['id'])->toArray());
 		}
 
-		$fields['read']          = (stripos((string) $request['scopes'], self::SCOPE_READ) !== false);
-		$fields['write']         = (stripos((string) $request['scopes'], self::SCOPE_WRITE) !== false);
-		$fields['follow']        = (stripos((string) $request['scopes'], self::SCOPE_FOLLOW) !== false);
-		$fields['push']          = (stripos((string) $request['scopes'], self::SCOPE_PUSH) !== false);
+		$fields                  = array_merge($fields, OAuth::getScopeFlags((string) $request['scopes']));
 		$fields['client_id']     = bin2hex(random_bytes(32));
 		$fields['client_secret'] = bin2hex(random_bytes(32));
 

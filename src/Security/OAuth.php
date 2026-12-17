@@ -140,6 +140,59 @@ class OAuth
 	}
 
 	/**
+	 * Returns the supported scopes from the given list of scopes.
+	 * Granular scopes like "write:follows" are kept, they are supported via the part before the colon.
+	 * Unknown scopes like "profile" or "admin:read" are dropped.
+	 *
+	 * @param string $scope List of scopes, separated by whitespace
+	 * @return string[]
+	 */
+	public static function parseScopes(string $scope): array
+	{
+		$supported = [BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH];
+
+		$scopes = [];
+		foreach (preg_split('/\s+/', trim($scope), -1, PREG_SPLIT_NO_EMPTY) as $entry) {
+			if (in_array(strtolower(explode(':', $entry, 2)[0]), $supported, true)) {
+				$scopes[] = $entry;
+			}
+		}
+		return array_values(array_unique($scopes));
+	}
+
+	/**
+	 * Returns the scope flags that are contained in the given list of scopes
+	 *
+	 * @param string $scope List of scopes, separated by whitespace
+	 * @return array<string, bool> Flag per scope, indexed by the scope name
+	 */
+	public static function getScopeFlags(string $scope): array
+	{
+		$flags = [BaseApi::SCOPE_READ => false, BaseApi::SCOPE_WRITE => false, BaseApi::SCOPE_FOLLOW => false, BaseApi::SCOPE_PUSH => false];
+		foreach (self::parseScopes($scope) as $entry) {
+			$flags[strtolower(explode(':', $entry, 2)[0])] = true;
+		}
+		return $flags;
+	}
+
+	/**
+	 * Checks if the given token or application grants all of the requested scopes
+	 *
+	 * @param array  $record Token or application record
+	 * @param string $scope  Requested scopes, separated by spaces
+	 * @return bool
+	 */
+	public static function isScopeGranted(array $record, string $scope): bool
+	{
+		foreach (self::getScopeFlags($scope) as $name => $requested) {
+			if ($requested && empty($record[$name])) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Check if an token for the application and user exists
 	 *
 	 * @param array $application
@@ -173,6 +226,12 @@ class OAuth
 	 */
 	public static function createTokenForUser(array $application, int $uid, string $scope)
 	{
+		// The token must not grant more than the scopes that had been registered for the application
+		if (!self::isScopeGranted($application, $scope)) {
+			DI::logger()->warning('Requested token scope is not allowed for the application', ['scope' => $scope, 'application' => $application['id'], 'uid' => $uid]);
+			return [];
+		}
+
 		$token = DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
 		if ($token) {
 			DI::logger()->info('Found existing user token.', ['application' => $application, 'uid' => $uid]);
@@ -184,24 +243,14 @@ class OAuth
 			$access_token = bin2hex(random_bytes(32));
 		}
 
-		$fields = [
+		$fields = array_merge([
 			'application-id' => $application['id'],
 			'uid'            => $uid,
 			'code'           => $code,
 			'access_token'   => $access_token,
 			'scopes'         => $scope,
-			'read'           => (stripos($scope, BaseApi::SCOPE_READ) !== false),
-			'write'          => (stripos($scope, BaseApi::SCOPE_WRITE) !== false),
-			'follow'         => (stripos($scope, BaseApi::SCOPE_FOLLOW) !== false),
-			'push'           => (stripos($scope, BaseApi::SCOPE_PUSH) !== false),
 			'created_at'     => DateTimeFormat::utcNow(),
-		];
-
-		foreach ([BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH] as $scope) {
-			if ($fields[$scope] && !$application[$scope]) {
-				DI::logger()->warning('Requested token scope is not allowed for the application', ['token' => $fields, 'application' => $application]);
-			}
-		}
+		], self::getScopeFlags($scope));
 
 		if (!DBA::insert('application-token', $fields, Database::INSERT_UPDATE)) {
 			return [];
