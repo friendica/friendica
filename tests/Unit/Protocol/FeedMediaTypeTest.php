@@ -10,17 +10,20 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Protocol;
 
 use Dice\Dice;
-use DOMDocument;
-use DOMXPath;
+use Friendica\App\BaseURL;
+use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Model\Item;
-use Friendica\Protocol\ActivityNamespace;
+use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Post\UriGenerator;
 use Friendica\Protocol\Feed;
+use Friendica\Util\Profiler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use ReflectionMethod;
 
 class FeedMediaTypeTest extends TestCase
 {
@@ -28,11 +31,26 @@ class FeedMediaTypeTest extends TestCase
 	{
 		parent::setUp();
 
-		// Unknown mimetypes are logged
+		$baseURL = $this->createStub(BaseURL::class);
+		$baseURL->method('getHost')->willReturn('friendica.local');
+
+		// Events are passed unchanged
+		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
+		$eventDispatcher->method('dispatch')->willReturnArgument(0);
+
+		// Media data isn't fetched, the requests fail
+		$httpClient = $this->createStub(ICanSendHttpRequests::class);
+
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
-			LoggerInterface::class => new NullLogger(),
-			default                => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
+			LoggerInterface::class          => new NullLogger(),
+			IManageConfigValues::class      => $this->createStub(IManageConfigValues::class),
+			BaseURL::class                  => $baseURL,
+			UriGenerator::class             => new UriGenerator($baseURL, new NullLogger()),
+			Profiler::class                 => $this->createStub(Profiler::class),
+			EventDispatcherInterface::class => $eventDispatcher,
+			ICanSendHttpRequests::class     => $httpClient,
+			default                         => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
 		});
 
 		DI::init($dice, true);
@@ -52,14 +70,15 @@ class FeedMediaTypeTest extends TestCase
 
 	public static function dataMediaType(): array
 	{
-		$itunes  = 'xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"';
-		$podcast = 'xmlns:podcast="https://podcastindex.org/namespace/1.0"';
+		$itunes    = 'xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"';
+		$oldItunes = 'xmlns:itunes="http://www.itunes.com/DTDs/Podcast-1.0.dtd"';
+		$podcast   = 'xmlns:podcast="https://podcastindex.org/namespace/1.0"';
 
 		$alternate = '<podcast:alternateEnclosure type="video/mp4" length="2000"><podcast:source uri="https://feed.example/video.mp4"/></podcast:alternateEnclosure>';
 
 		return [
 			'news feed' => [
-				self::rss('', '<description>Text</description>', '<description>Text</description>'),
+				self::rss('', '<link>https://feed.example/1</link>', '<link>https://feed.example/2</link>'),
 				Item::PT_ARTICLE,
 			],
 			'news feed with video enclosures' => [
@@ -68,6 +87,10 @@ class FeedMediaTypeTest extends TestCase
 			],
 			'audio podcast' => [
 				self::rss($itunes, self::enclosure('audio/mpeg'), self::enclosure('audio/mpeg')),
+				Item::PT_AUDIO,
+			],
+			'audio podcast with the old iTunes namespace' => [
+				self::rss($oldItunes, self::enclosure('audio/mpeg'), self::enclosure('audio/mpeg')),
 				Item::PT_AUDIO,
 			],
 			'video podcast' => [
@@ -83,7 +106,7 @@ class FeedMediaTypeTest extends TestCase
 				Item::PT_VIDEO,
 			],
 			'podcast feed with few episodes' => [
-				self::rss($itunes, self::enclosure('audio/mpeg'), '<description>Text</description>', '<description>Text</description>'),
+				self::rss($itunes, self::enclosure('audio/mpeg'), '<link>https://feed.example/1</link>', '<link>https://feed.example/2</link>'),
 				Item::PT_ARTICLE,
 			],
 			'podcast with mostly audio episodes' => [
@@ -105,22 +128,48 @@ class FeedMediaTypeTest extends TestCase
 	#[DataProvider('dataMediaType')]
 	public function testMediaType(string $xml, int $expected): void
 	{
-		$doc = new DOMDocument();
-		$doc->loadXML($xml);
+		self::assertSame($expected, Feed::import($xml)['media-type']);
+	}
 
-		$xpath = new DOMXPath($doc);
-		$xpath->registerNamespace('atom', ActivityNamespace::ATOM1);
-		$xpath->registerNamespace('itunes', 'http://www.itunes.com/dtds/podcast-1.0.dtd');
-		$xpath->registerNamespace('podcast', (new ReflectionMethod(Feed::class, 'getPodcastNamespace'))->invoke(null, $doc) ?? 'https://podcastindex.org/namespace/1.0');
+	public static function dataDuration(): array
+	{
+		return [
+			'seconds'       => ['3600', 3600],
+			'minutes'       => ['01:30', 90],
+			'hours'         => ['01:02:03', 3723],
+			'fractions'     => ['90.5', 90],
+			'empty'         => ['', null],
+			'zero'          => ['0', null],
+			'negative'      => ['-10', null],
+			'invalid'       => ['1h', null],
+			'too large'     => ['9999999999999999999:99', null],
+			'above maximum' => ['4294967296', null],
+		];
+	}
 
-		$entries = $xpath->query('/rss/channel/item');
-		if ($entries->length === 0) {
-			$entries = $xpath->query('/atom:feed/atom:entry');
-		}
+	#[DataProvider('dataDuration')]
+	public function testDuration(string $duration, ?int $expected): void
+	{
+		$xml = self::rss(
+			'xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"',
+			'<guid>https://feed.example/episode</guid>' . self::enclosure('audio/mpeg') . '<itunes:duration>' . $duration . '</itunes:duration>',
+		);
 
-		$podcast = (new ReflectionMethod(Feed::class, 'getPodcastChannel'))->invoke(null, $doc, $xpath);
-		$youtube = $doc->documentElement->lookupPrefix('http://www.youtube.com/xml/schemas/2015') !== null;
+		self::assertSame($expected, Feed::import($xml)['items'][0]['attachments'][0]['duration'] ?? null);
+	}
 
-		self::assertSame($expected, (new ReflectionMethod(Feed::class, 'getMediaType'))->invoke(null, $xpath, $entries, 'atom', $podcast, $youtube));
+	public function testYouTubeVideo(): void
+	{
+		$xml = '<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">'
+			. '<title>Channel</title><entry><id>yt:video:abc</id><yt:videoId>abc</yt:videoId><title>Video</title><link rel="alternate" href="https://www.youtube.com/watch?v=abc"/>'
+			. '<media:group><media:title>Video title</media:title><media:thumbnail url="https://i.ytimg.com/vi/abc/hqdefault.jpg" width="480" height="360"/></media:group></entry></feed>';
+
+		$attachments = Feed::import($xml)['items'][0]['attachments'];
+
+		self::assertCount(1, $attachments);
+		self::assertSame(PostMedia::TYPE_HTML, $attachments[0]['type']);
+		self::assertSame('https://www.youtube.com/watch?v=abc', $attachments[0]['url']);
+		self::assertSame('Video title', $attachments[0]['name']);
+		self::assertSame('https://i.ytimg.com/vi/abc/hqdefault.jpg', $attachments[0]['preview']);
 	}
 }

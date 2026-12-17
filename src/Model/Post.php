@@ -8,6 +8,7 @@
 namespace Friendica\Model;
 
 use BadMethodCallException;
+use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -674,7 +675,8 @@ class Post
 		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], ['uid' => $uid, 'contact-type' => Contact::TYPE_COMMUNITY]), 'pid');
 
 		// Following an account on a video platform subscribes to all of its channels. The videos in these channels are authored by the account.
-		$authors = array_column(DBA::selectToArray('account-user-view', ['pid'], ['uid' => $uid, 'contact-type' => Contact::TYPE_PERSON, 'platform' => GServer::VIDEO_PLATFORMS]), 'pid');
+		// Feeds of these platforms (e.g. the RSS feed of a PeerTube channel) are no such accounts.
+		$authors = array_column(DBA::selectToArray('account-user-view', ['pid'], ['uid' => $uid, 'contact-type' => Contact::TYPE_PERSON, 'platform' => GServer::VIDEO_PLATFORMS, 'network' => Protocol::ACTIVITYPUB]), 'pid');
 
 		$threads = [];
 		if (!empty($pcids)) {

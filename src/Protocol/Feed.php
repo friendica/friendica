@@ -44,9 +44,10 @@ use Friendica\Content\Post\Entity\PostMedia;
 class Feed
 {
 	/**
-	 * Namespace of the iTunes podcast extension, its presence marks a feed as a podcast
+	 * Namespaces of the iTunes podcast extension, its presence marks a feed as a podcast.
+	 * The second one is the spelling that is used by some older feeds.
 	 */
-	private const ITUNES = 'http://www.itunes.com/dtds/podcast-1.0.dtd';
+	private const ITUNES = ['http://www.itunes.com/dtds/podcast-1.0.dtd', 'http://www.itunes.com/DTDs/Podcast-1.0.dtd'];
 
 	/**
 	 * Namespaces of the Podcasting 2.0 extension, the second one is the outdated one that is still used by some feeds
@@ -105,8 +106,8 @@ class Feed
 		$xpath->registerNamespace('rss', 'http://purl.org/rss/1.0/');
 		$xpath->registerNamespace('media', 'http://search.yahoo.com/mrss/');
 		$xpath->registerNamespace('poco', ActivityNamespace::POCO);
-		$xpath->registerNamespace('itunes', self::ITUNES);
-		$xpath->registerNamespace('podcast', self::getPodcastNamespace($doc) ?? self::PODCAST[0]);
+		$xpath->registerNamespace('itunes', self::getNamespace($doc, self::ITUNES) ?? self::ITUNES[0]);
+		$xpath->registerNamespace('podcast', self::getNamespace($doc, self::PODCAST) ?? self::PODCAST[0]);
 		$xpath->registerNamespace('yt', self::YOUTUBE);
 
 		$author   = [];
@@ -329,8 +330,6 @@ class Feed
 			DI::logger()->info('Media type of the feed changed', ['id' => $contact['id'], 'uri-id' => $contact['uri-id'], 'url' => $contact['url'], 'old' => $contact['media-type'] ?? null, 'new' => $mediaType]);
 		}
 
-		$items = [];
-
 		// Limit the number of items that are about to be fetched
 		$total_items = ($entries->length - 1);
 		$max_items   = DI::config()->get('system', 'max_feed_items');
@@ -340,6 +339,7 @@ class Feed
 
 		$processed = self::processEntries($entries, $total_items, $header, $author, $contact, $importer, $xpath, $atomns, $basepath, $podcast, $youtube, $dryRun);
 
+		$items          = $processed['items'];
 		$postings       = $processed['postings'];
 		$creation_dates = $processed['creation_dates'];
 
@@ -416,6 +416,7 @@ class Feed
 	{
 		$postings       = [];
 		$creation_dates = [];
+		$items          = [];
 
 		$feedLink = self::getFeedLink($xpath, $atomns, $basepath);
 
@@ -515,7 +516,8 @@ class Feed
 
 			if (!$dryRun && !empty($item['plink'])) {
 				try {
-					$item['plink'] = DI::httpClient()->finalUrl($item['plink']);
+					// In comment feeds or live blogs the fragment is the only difference between the entries
+					$item['plink'] = Network::keepFragment($item['plink'], DI::httpClient()->finalUrl($item['plink']));
 				} catch (TransferException $exception) {
 					DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
 				}
@@ -797,7 +799,7 @@ class Feed
 			}
 		}
 
-		return ['postings' => $postings, 'creation_dates' => $creation_dates];
+		return ['items' => $items, 'postings' => $postings, 'creation_dates' => $creation_dates];
 	}
 
 	/**
@@ -811,7 +813,7 @@ class Feed
 	 */
 	private static function getPodcastChannel(DOMDocument $doc, DOMXPath $xpath): array
 	{
-		if (($doc->documentElement?->lookupPrefix(self::ITUNES) === null) && (self::getPodcastNamespace($doc) === null)) {
+		if ((self::getNamespace($doc, self::ITUNES) === null) && (self::getNamespace($doc, self::PODCAST) === null)) {
 			return [];
 		}
 
@@ -831,14 +833,15 @@ class Feed
 	}
 
 	/**
-	 * Fetch the namespace of the Podcasting 2.0 extension that is used in the feed
+	 * Fetch the variant of a namespace that is used in the feed
 	 *
 	 * @param DOMDocument $doc
-	 * @return string|null Namespace or null when the feed doesn't use the extension
+	 * @param array       $namespaces Variants of the namespace
+	 * @return string|null Namespace or null when the feed doesn't use it
 	 */
-	private static function getPodcastNamespace(DOMDocument $doc): ?string
+	private static function getNamespace(DOMDocument $doc, array $namespaces): ?string
 	{
-		foreach (self::PODCAST as $namespace) {
+		foreach ($namespaces as $namespace) {
 			if ($doc->documentElement?->lookupPrefix($namespace) !== null) {
 				return $namespace;
 			}
@@ -1044,13 +1047,13 @@ class Feed
 	{
 		$seconds = 0;
 		foreach (explode(':', trim($duration)) as $part) {
-			if (!is_numeric($part)) {
+			if (!preg_match('/^\d+(\.\d+)?$/', $part)) {
 				return null;
 			}
-			$seconds = $seconds * 60 + (int) $part;
+			$seconds = $seconds * 60 + (float) $part;
 		}
 
-		return $seconds ?: null;
+		return ($seconds >= 1 && $seconds <= 4294967295) ? (int) $seconds : null;
 	}
 
 	/**

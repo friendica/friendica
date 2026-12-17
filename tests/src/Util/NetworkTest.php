@@ -11,6 +11,7 @@ use Dice\Dice;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Util\Network;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -223,5 +224,39 @@ class NetworkTest extends TestCase
 
 		self::assertFalse(Network::isEmailAddressAllowed('user@example.org'));
 		self::assertTrue(Network::isEmailAddressAllowed('other@example.org'));
+	}
+
+	public static function dataAddBasePath(): array
+	{
+		return [
+			'absolute url'        => ['https://other.example/entry', 'https://feed.example/feed', 'https://other.example/entry'],
+			'relative path'       => ['/entry/1', 'https://feed.example/feed', 'https://feed.example/entry/1'],
+			'path without slash'  => ['entry/1', 'https://feed.example/feed', 'https://feed.example/entry/1'],
+			'empty url'           => ['', 'https://feed.example/feed', ''],
+			'base without scheme' => ['/entry/1', 'feed.example/feed', '/entry/1'],
+			'host with port'      => ['www.example.com:8080/', 'https://feed.example/feed', 'www.example.com:8080/'],
+		];
+	}
+
+	#[DataProvider('dataAddBasePath')]
+	public function testAddBasePath(string $url, string $basepath, string $expected): void
+	{
+		self::assertSame($expected, Network::addBasePath($url, $basepath));
+	}
+
+	public static function dataKeepFragment(): array
+	{
+		return [
+			'fragment removed by canonical link' => ['https://blog.example/post/#comment-42', 'https://blog.example/post/', 'https://blog.example/post/#comment-42'],
+			'fragment changed by redirect'       => ['https://blog.example/post/#comment-42', 'https://blog.example/new/#top', 'https://blog.example/new/#top'],
+			'no fragment'                        => ['https://blog.example/post/', 'https://blog.example/new/', 'https://blog.example/new/'],
+			'empty fragment'                     => ['https://blog.example/post/#', 'https://blog.example/post/', 'https://blog.example/post/'],
+		];
+	}
+
+	#[DataProvider('dataKeepFragment')]
+	public function testKeepFragment(string $url, string $finalUrl, string $expected): void
+	{
+		self::assertSame($expected, Network::keepFragment($url, $finalUrl));
 	}
 }

@@ -1625,7 +1625,7 @@ class PostUpdate
 		DI::logger()->info('Start', ['contact' => $id]);
 
 		$condition = ["`id` > ? AND `network` = ? AND `gsid` IS NULL AND (`baseurl` = '' OR `baseurl` IS NULL)", $id, Protocol::FEED];
-		$contacts  = DBA::selectToArray('contact', ['id', 'url'], $condition, ['order' => ['id'], 'limit' => 1000]);
+		$contacts  = DBA::selectToArray('contact', ['id', 'url'], $condition, ['order' => ['id'], 'limit' => 100]);
 		if (DBA::errorNo() != 0) {
 			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
 			return false;
@@ -1642,8 +1642,12 @@ class PostUpdate
 			$baseurl = $parts['scheme'] . '://' . $parts['host'];
 			$gsid    = GServer::getRealID($baseurl, true);
 			if (empty($gsid)) {
+				// The server is detected directly, so it is known afterwards
 				GServer::add($baseurl);
-				continue;
+				$gsid = GServer::getRealID($baseurl, true);
+				if (empty($gsid)) {
+					continue;
+				}
 			}
 
 			DBA::update('contact', ['gsid' => $gsid, 'baseurl' => (string) GServer::cleanUri(new Uri($baseurl))], ['id' => $contact['id']]);
@@ -1654,7 +1658,7 @@ class PostUpdate
 
 		DI::logger()->info('Processed', ['contacts' => count($contacts), 'rows' => $rows, 'last' => $id]);
 
-		if (count($contacts) < 1000) {
+		if (count($contacts) < 100) {
 			DI::keyValue()->set('post_update_version', 1613);
 			DI::logger()->info('Done');
 			return true;

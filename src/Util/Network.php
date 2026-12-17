@@ -499,6 +499,26 @@ class Network
 	}
 
 	/**
+	 * Add the fragment of the original url to the final url when it got lost
+	 *
+	 * The final url is taken from "og:url" or the canonical link, they don't contain the fragment.
+	 *
+	 * @param string $url      Original url
+	 * @param string $finalUrl Final url after following redirects, "og:url" and canonical links
+	 *
+	 * @return string final url with the fragment
+	 */
+	public static function keepFragment(string $url, string $finalUrl): string
+	{
+		$fragment = parse_url($url, PHP_URL_FRAGMENT);
+		if (empty($fragment) || !empty(parse_url($finalUrl, PHP_URL_FRAGMENT))) {
+			return $finalUrl;
+		}
+
+		return $finalUrl . '#' . $fragment;
+	}
+
+	/**
 	 * Add a missing base path (scheme and host) to a given url
 	 *
 	 * @param string $url
@@ -513,12 +533,17 @@ class Network
 			return $url;
 		}
 
+		$path = parse_url('/' . ltrim($url, '/'));
+		if ($path === false) {
+			return $url;
+		}
+
 		$base = [
 			'scheme' => parse_url($basepath, PHP_URL_SCHEME),
 			'host'   => parse_url($basepath, PHP_URL_HOST),
 		];
 
-		$parts = array_merge($base, parse_url('/' . ltrim($url, '/')));
+		$parts = array_merge($base, $path);
 		return (string) Uri::fromParts((array) $parts);
 	}
 
