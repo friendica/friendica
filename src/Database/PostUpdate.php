@@ -38,7 +38,7 @@ class PostUpdate
 	// Needed for the helper function to read from the legacy term table
 	public const OBJECT_TYPE_POST = 1;
 
-	public const VERSION = 1607;
+	public const VERSION = 1613;
 
 	/**
 	 * Calls the post update functions
@@ -121,6 +121,12 @@ class PostUpdate
 			return false;
 		}
 		if (!self::update1607()) {
+			return false;
+		}
+		if (!self::update1612()) {
+			return false;
+		}
+		if (!self::update1613()) {
 			return false;
 		}
 		return true;
@@ -1551,6 +1557,109 @@ class PostUpdate
 
 		if ($rows < 10000) {
 			DI::keyValue()->set('post_update_version', 1607);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Set the media type of the accounts on video platforms. The media type of feeds is set when they are polled.
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1612()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1612) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1612_id') ?? 0);
+
+		DI::logger()->info('Start', ['gsid' => $id]);
+
+		$condition = ["`id` > ? AND `platform` IN (" . implode(', ', array_fill(0, count(GServer::VIDEO_PLATFORMS), '?')) . ")", $id, ...GServer::VIDEO_PLATFORMS];
+		$servers   = DBA::selectToArray('gserver', ['id'], $condition, ['order' => ['id'], 'limit' => 100]);
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		foreach ($servers as $server) {
+			if (!Contact::update(['media-type' => Item::PT_VIDEO], ['gsid' => $server['id'], 'network' => Protocol::ACTIVITYPUB, 'media-type' => Item::PT_ARTICLE])) {
+				DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+				return false;
+			}
+			$id = $server['id'];
+		}
+
+		DI::keyValue()->set('post_update_version_1612_id', $id);
+
+		DI::logger()->info('Processed', ['servers' => count($servers), 'last' => $id]);
+
+		if (count($servers) < 100) {
+			DI::keyValue()->set('post_update_version', 1612);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Assign feeds on servers without Webfinger to the server of the feed host
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1613()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1613) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1613_id') ?? 0);
+
+		DI::logger()->info('Start', ['contact' => $id]);
+
+		$condition = ["`id` > ? AND `network` = ? AND `gsid` IS NULL AND (`baseurl` = '' OR `baseurl` IS NULL)", $id, Protocol::FEED];
+		$contacts  = DBA::selectToArray('contact', ['id', 'url'], $condition, ['order' => ['id'], 'limit' => 100]);
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		$rows = 0;
+		foreach ($contacts as $contact) {
+			$id    = $contact['id'];
+			$parts = parse_url($contact['url']);
+			if (empty($parts['scheme']) || empty($parts['host'])) {
+				continue;
+			}
+
+			$baseurl = $parts['scheme'] . '://' . $parts['host'];
+			$gsid    = GServer::getRealID($baseurl, true);
+			if (empty($gsid)) {
+				// The server is detected directly, so it is known afterwards
+				GServer::add($baseurl);
+				$gsid = GServer::getRealID($baseurl, true);
+				if (empty($gsid)) {
+					continue;
+				}
+			}
+
+			DBA::update('contact', ['gsid' => $gsid, 'baseurl' => (string) GServer::cleanUri(new Uri($baseurl))], ['id' => $contact['id']]);
+			++$rows;
+		}
+
+		DI::keyValue()->set('post_update_version_1613_id', $id);
+
+		DI::logger()->info('Processed', ['contacts' => count($contacts), 'rows' => $rows, 'last' => $id]);
+
+		if (count($contacts) < 100) {
+			DI::keyValue()->set('post_update_version', 1613);
 			DI::logger()->info('Done');
 			return true;
 		}

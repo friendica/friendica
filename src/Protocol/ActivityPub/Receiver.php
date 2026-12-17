@@ -2077,23 +2077,6 @@ class Receiver
 	}
 
 	/**
-	 * Converts an ISO 8601 duration like "PT3361S" or "PT1H2M3S" into seconds
-	 *
-	 * @param string $duration ISO 8601 duration
-	 * @return int|null Duration in seconds, null if it is missing or invalid
-	 */
-	private static function parseDuration(string $duration): ?int
-	{
-		if (($duration === '') || !preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/', $duration, $matches)) {
-			return null;
-		}
-
-		$seconds = round((float) ($matches[1] ?? 0) * 86400 + (float) ($matches[2] ?? 0) * 3600 + (float) ($matches[3] ?? 0) * 60 + (float) ($matches[4] ?? 0));
-
-		return ($seconds >= 1 && $seconds <= 4294967295) ? (int) $seconds : null;
-	}
-
-	/**
 	 * Check if the "as:url" element is an array with multiple links
 	 * This is the case with audio and video posts.
 	 * Then the links are added as attachments
@@ -2419,7 +2402,7 @@ class Receiver
 				$embed = [];
 			}
 
-			$duration = self::parseDuration((string) JsonLD::fetchElement($object, 'as:duration', '@value'));
+			$duration = DateTimeFormat::parseDuration((string) JsonLD::fetchElement($object, 'as:duration', '@value'));
 
 			$object_data['attachments'] = array_merge($object_data['attachments'], self::processAttachmentUrls($object['as:url'] ?? [], self::processIcon($object), $player, $embed, $duration));
 		}

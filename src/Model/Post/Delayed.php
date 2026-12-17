@@ -8,6 +8,7 @@
 namespace Friendica\Model\Post;
 
 use Friendica\Database\DBA;
+use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\DI;
@@ -176,6 +177,17 @@ class Delayed
 	 */
 	public static function publish(array $item, int $notify = 0, array $taglist = [], array $attachments = [], int $preparation_mode = self::PREPARED, string $uri = ''): int
 	{
+		if (empty($uri) && !empty($item['uri'])) {
+			$uri = $item['uri'];
+		}
+
+		if (self::isFeedDuplicate($item)) {
+			if (!empty($uri) && self::exists($uri, $item['uid'])) {
+				self::delete($uri, $item['uid']);
+			}
+			return 0;
+		}
+
 		if (!empty($attachments)) {
 			$item['attachments'] = $attachments;
 		}
@@ -183,10 +195,6 @@ class Delayed
 		$id = Item::insert($item, $notify, $preparation_mode == self::PREPARED);
 
 		DI::logger()->notice('Post stored', ['id' => $id, 'uid' => $item['uid'], 'cid' => $item['contact-id'] ?? 'N/A']);
-
-		if (empty($uri) && !empty($item['uri'])) {
-			$uri = $item['uri'];
-		}
 
 		if (!empty($uri) && self::exists($uri, $item['uid'])) {
 			self::delete($uri, $item['uid']);
@@ -201,5 +209,36 @@ class Delayed
 		}
 
 		return $id;
+	}
+
+	/**
+	 * Some feeds change the guid of an entry (e.g. the BBC adds a changing counter), so the entry is checked by its content.
+	 * The link alone isn't enough, since different entries can end up with the same link (e.g. via "og:url").
+	 * So the title is checked as well, or the body when the entry has got no title.
+	 *
+	 * @param array $item
+	 * @return boolean
+	 */
+	private static function isFeedDuplicate(array $item): bool
+	{
+		if ((($item['network'] ?? '') !== Protocol::FEED) || empty($item['plink'])) {
+			return false;
+		}
+
+		$condition = ['uid' => $item['uid'], 'contact-id' => $item['contact-id'], 'plink' => $item['plink']];
+		if (!empty($item['title'])) {
+			$condition['title'] = $item['title'];
+		} elseif (!empty($item['body'])) {
+			$condition['body'] = $item['body'];
+		} else {
+			return false;
+		}
+
+		if (!Post::exists($condition)) {
+			return false;
+		}
+
+		DI::logger()->info('Feed post with the same link and content already exists', ['uid' => $item['uid'], 'uri' => $item['uri'], 'plink' => $item['plink'], 'title' => $item['title'] ?? '']);
+		return true;
 	}
 }

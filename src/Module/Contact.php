@@ -135,6 +135,12 @@ class Contact extends BaseModule
 			return;
 		}
 
+		// Feeds are polled as well, the forced poll also updates the contact data
+		if ($contact['network'] === Protocol::FEED) {
+			Worker::add(Worker::PRIORITY_HIGH, 'OnePoll', $contact_id, 'force');
+			return;
+		}
+
 		try {
 			UpdateContact::add(Worker::PRIORITY_HIGH, $contact_id);
 		} catch (\InvalidArgumentException $e) {

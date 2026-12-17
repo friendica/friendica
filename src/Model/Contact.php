@@ -3088,7 +3088,7 @@ class Contact
 		$fields = [
 			'uid', 'uri-id', 'avatar', 'header', 'name', 'nick', 'location', 'keywords', 'about', 'subscribe',
 			'manually-approve', 'unsearchable', 'url', 'addr', 'batch', 'notify', 'poll', 'request', 'confirm', 'poco',
-			'network', 'alias', 'baseurl', 'gsid', 'forum', 'prv', 'contact-type', 'pubkey', 'last-item', 'xmpp', 'matrix',
+			'network', 'alias', 'baseurl', 'gsid', 'forum', 'prv', 'contact-type', 'media-type', 'pubkey', 'last-item', 'xmpp', 'matrix',
 			'created', 'last-update',
 		];
 
@@ -3097,6 +3097,9 @@ class Contact
 		if (!DBA::isResult($contact)) {
 			return false;
 		}
+
+		// The probed data is modified below, the public contact has to be updated with the original data
+		$probed = $ret;
 
 		if (self::isLocal($ret['url'])) {
 			if ($contact['uid'] == 0) {
@@ -3194,6 +3197,11 @@ class Contact
 			$ret['unsearchable'] = $ret['hide'];
 		}
 
+		// The media type is only detected for some networks, it is kept when it couldn't be detected
+		if (!isset($ret['media-type'])) {
+			unset($ret['media-type']);
+		}
+
 		if (isset($ret['account-type']) && is_int($ret['account-type'])) {
 			$ret['forum']        = false;
 			$ret['prv']          = false;
@@ -3243,7 +3251,8 @@ class Contact
 			$update = true;
 		}
 
-		if (!empty($ret['photo']) && ($ret['network'] != Protocol::FEED)) {
+		// The avatar of a feed can be set manually, it is only kept when the feed doesn't provide a picture
+		if (!empty($ret['photo']) && (($ret['network'] != Protocol::FEED) || !str_contains($ret['photo'], self::DEFAULT_AVATAR_PHOTO))) {
 			self::updateAvatar($id, $ret['photo'], $update);
 		}
 
@@ -3254,14 +3263,7 @@ class Contact
 				ContactDiscovery::add(Worker::PRIORITY_LOW, $ret['url']);
 			}
 
-			// Update the public contact
-			if ($uid != 0) {
-				$contact = self::getByURL($ret['url'], false, ['id']);
-				if (!empty($contact['id'])) {
-					self::updateFromProbeArray($contact['id'], $ret);
-				}
-			}
-
+			self::updatePublicFromProbeArray($uid, $probed);
 			return true;
 		}
 
@@ -3298,7 +3300,27 @@ class Contact
 			ContactDiscovery::add(Worker::PRIORITY_LOW, $ret['url']);
 		}
 
+		self::updatePublicFromProbeArray($uid, $probed);
 		return true;
+	}
+
+	/**
+	 * The probed data of a user contact is also used for the public contact
+	 *
+	 * @param int|null $uid User id of the updated contact
+	 * @param array    $ret Probed data
+	 * @return void
+	 */
+	private static function updatePublicFromProbeArray(?int $uid, array $ret)
+	{
+		if (empty($uid)) {
+			return;
+		}
+
+		$contact = self::getByURL($ret['url'], false, ['id']);
+		if (!empty($contact['id'])) {
+			self::updateFromProbeArray($contact['id'], $ret);
+		}
 	}
 
 	private static function updateFromPublicContact(int $id, array $contact)
