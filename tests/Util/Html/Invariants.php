@@ -78,6 +78,36 @@ final class Invariants
 				. 'The CSS usually keeps working - add `display: block` to the class if needed.',
 			'reference' => 'https://developer.mozilla.org/docs/Web/HTML/Element/button',
 		],
+		// The two ARIA rules run on the source only: the baseline holds the existing findings,
+		// rendered-markup tests would fail on them (content/image/single.tpl ALT button).
+		'prefer-native-element' => [
+			'scope' => self::SOURCE,
+			'xpath' => '//*[@role="button" and not(self::button)]'
+				. ' | //*[@role="link" and not(self::a)]'
+				. ' | //*[@role="checkbox" and not(self::input)]',
+			'problem' => "An element imitates a button, link or checkbox with an ARIA role.\n"
+				. "The role only changes what screen readers announce. The element gets no\n"
+				. 'keyboard focus, no Enter/Space handling and no form behaviour from it.',
+			'fix' => "Use the native element, it brings focus and keyboard handling for free:\n\n"
+				. "    <span role=\"button\" onclick=\"…\">     ✗\n"
+				. "    <button type=\"button\" class=\"…\">   ✓   (actions)\n"
+				. "    <a href=\"…\">                       ✓   (navigation)\n"
+				. "    <input type=\"checkbox\">            ✓   (on/off)\n\n"
+				. 'Reset the button look with CSS (`btn-link` in frio) if it should look like text.',
+			'reference' => 'https://www.w3.org/TR/using-aria/#rule1',
+		],
+		'no-hidden-focusable' => [
+			'scope' => self::SOURCE,
+			'xpath' => '//*[@aria-hidden="true" or @role="presentation" or @role="none"]'
+				. '[self::a[@href] or self::button or self::input or self::select or self::textarea'
+				. ' or (@tabindex and @tabindex != "-1")]',
+			'problem' => "A focusable element is hidden from assistive technology.\n"
+				. "Keyboard users land on it, but screen readers announce nothing.",
+			'fix' => "Hide the element completely (`hidden`, `display: none`), or keep it\n"
+				. "visible to screen readers and remove aria-hidden / role=\"presentation\".\n"
+				. 'For a decorative icon inside a link, put aria-hidden="true" on the <i>, not the <a>.',
+			'reference' => 'https://www.w3.org/TR/using-aria/#fourth',
+		],
 		'no-empty-attribute' => [
 			// SOURCE would flag every `title="{{$var}}"`, so this only makes sense once rendered.
 			'scope'   => self::RENDERED,

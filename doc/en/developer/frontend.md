@@ -17,7 +17,7 @@ Find your area, check the rule, and read the linked section for the background a
 - [ ] **Forms** — CSRF token present and verified; input validated and authorised → [§4](#forms), [First Change Steps 4–6](first-change#request)
 - [ ] **CSS / themes** — data in PHP, structure in templates, appearance in CSS → [§5](#css)
 - [ ] **JavaScript** — JSON→JS via `json_encode()` + `JSON_HEX_*`; DOM updates via `textContent` → [§6](#javascript)
-- [ ] **Accessibility** — native elements, `alt` text, visible focus → [§7](#accessibility)
+- [ ] **Accessibility** — native elements instead of ARIA roles, `alt` text, visible focus → [§7](#accessibility)
 - [ ] **Backend / `Content/` renderer (PHP)** — presentation logic belongs here, not in the Module → [PHP Architecture §2.4](php-architecture#presentation-layer-content)
 
 Before pushing, run the per-change testing matrix → [§8](#checklist).
@@ -635,6 +635,20 @@ The rules below come up most in Friendica frontend work; the §8 checklist enfor
 | Keep a visible focus ring                    | a custom focus style if you override the default            | `outline: none` with no replacement                                 |
 | Don't rely on colour alone to convey meaning | pair colour with an icon or text                            | colour as the only signal                                           |
 
+**ARIA** — no ARIA is better than bad ARIA ([APG: Read Me First](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/)).
+The [rules of ARIA use](https://www.w3.org/TR/using-aria/#rule1):
+
+1. If a native HTML element or attribute does the job, use it.
+   `<button type="button">` instead of `<span role="button">`, `<a href="…">` instead of `role="link"`, `<input type="checkbox">` instead of `role="checkbox"`.
+2. Don't change native semantics (`<h2 role="tab">`).
+3. Every interactive ARIA control must work with the keyboard.
+   A role is a promise: it changes what screen readers announce, it adds no focus and no Enter/Space handling.
+4. No `role="presentation"` or `aria-hidden="true"` on a focusable element.
+   Put `aria-hidden="true"` on the icon inside a link or button, not on the link or button itself.
+
+Rules 1 and 4 are checked by `composer run test:templates`.
+State attributes (`aria-expanded`, `aria-pressed`, `aria-selected`) are updated by the same JavaScript that changes the state.
+
 **Dynamic updates** — announce changes with an ARIA live region:
 
 ```smarty
@@ -656,7 +670,7 @@ The rule checklist lives at the top ([At a glance](#at-a-glance)); this section 
 composer run lint
 composer run phpstan
 
-# Template markup: missing alt texts, nested interactive elements, flow content in buttons, duplicate ids (no database needed)
+# Template markup: missing alt texts, nested interactive elements, flow content in buttons, ARIA roles on non-native elements, hidden focusable elements, duplicate ids (no database needed)
 composer run test:templates
 
 # JavaScript and CSS
