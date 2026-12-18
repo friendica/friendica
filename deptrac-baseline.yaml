@@ -53,8 +53,6 @@ deptrac:
       - Friendica\DI
     Friendica\Content\Widget\SavedSearches:
       - Friendica\DI
-    Friendica\Content\Widget\TagCloud:
-      - Friendica\DI
     Friendica\Content\Widget\TrendingTags:
       - Friendica\DI
     Friendica\Content\Widget\VCard:
