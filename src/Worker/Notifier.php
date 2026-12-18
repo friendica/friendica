@@ -8,9 +8,9 @@
 namespace Friendica\Worker;
 
 use Exception;
-use Friendica\Core\Hook;
 use Friendica\Core\Protocol;
 use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\NotifierNormalEvent;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -393,7 +393,7 @@ class Notifier
 		if ($target_item) {
 			DI::logger()->info('Calling hooks for ' . $cmd . ' ' . $target_id);
 
-			Hook::fork($appHelper->getQueueValue('priority'), 'notifier_normal', $target_item);
+			DI::eventDispatcher()->dispatch(new NotifierNormalEvent($target_item, (int) $appHelper->getQueueValue('priority')));
 
 			DI::eventDispatcher()->dispatch(new NotifierEndEvent($target_item));
 
