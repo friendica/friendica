@@ -157,12 +157,10 @@
 		title = title || "";
 		const $modal = $("#modal").modal();
 		$modal.find("#modal-header h4").html(title);
-		$modal.find("#modal-body").load(url, function (responseText, textStatus) {
-			if (textStatus === "success" || textStatus === "notmodified") {
-				$modal.show();
-				if (typeof window.Dialog._load === "function") {
-					window.Dialog._load(url);
-				}
+		loadModalBody($modal.find("#modal-body"), url, null, function () {
+			$modal.show();
+			if (typeof window.Dialog._load === "function") {
+				window.Dialog._load(url);
 			}
 		});
 	};
@@ -244,6 +242,53 @@
 	}
 
 	/**
+	 * Load the page as a full page when the server asks for it via the X-Friendica-Location header.
+	 * Used when a fragment can't be served, e.g. a login that needs a top-level redirect to an identity provider.
+	 * Only same-origin targets are followed.
+	 *
+	 * @param {jqXHR} jqXHR - The finished request
+	 * @returns {boolean} True if the browser navigates away
+	 */
+	function followFullPageLocation(jqXHR) {
+		const location = jqXHR ? jqXHR.getResponseHeader("X-Friendica-Location") : null;
+		if (!location) {
+			return false;
+		}
+
+		let target;
+		try {
+			target = new URL(location, window.location.href);
+		} catch {
+			return false;
+		}
+		if (target.origin !== window.location.origin) {
+			return false;
+		}
+
+		window.location.assign(target.href);
+		return true;
+	}
+
+	/**
+	 * Load a page into the modal body, like jQuery's .load().
+	 * The X-Friendica-Location header is checked before anything is inserted, so the fallback content never shows.
+	 *
+	 * @param {jQuery} $body - The modal body element
+	 * @param {string} url - The URL to load
+	 * @param {?string} selector - Optional selector of the part of the response to show
+	 * @param {Function} onLoaded - Called after the content was inserted
+	 */
+	function loadModalBody($body, url, selector, onLoaded) {
+		$.ajax({ url: url, type: "GET", dataType: "html" }).done(function (responseText, textStatus, jqXHR) {
+			if (followFullPageLocation(jqXHR)) {
+				return;
+			}
+			$body.html(selector ? $("<div>").append($.parseHTML(responseText)).find(selector) : responseText);
+			onLoaded();
+		});
+	}
+
+	/**
 	 * Load HTML content from a Friendica page into a modal.
 	 *
 	 * @param {string} url - The URL with HTML content
@@ -253,19 +298,15 @@
 		const char = window.qOrAmp ? window.qOrAmp(url) : (url.indexOf("?") < 0 ? "?" : "&");
 		url = url + char + "mode=none";
 
-		if (typeof id !== "undefined") {
-			url = url + " div#" + id;
-		}
+		const selector = typeof id !== "undefined" ? "div#" + id : null;
 
 		const $modal = $("#modal").modal();
-		$modal.find("#modal-body").load(url, function (responseText, textStatus) {
-			if (textStatus === "success" || textStatus === "notmodified") {
-				$modal.show();
-				loadModalTitle();
-				// Re-initialize autosize for new modal content
-				if (typeof window.autosize === "function") {
-					window.autosize($(".modal .text-autosize"));
-				}
+		loadModalBody($modal.find("#modal-body"), url, selector, function () {
+			$modal.show();
+			loadModalTitle();
+			// Re-initialize autosize for new modal content
+			if (typeof window.autosize === "function") {
+				window.autosize($(".modal .text-autosize"));
 			}
 		});
 	}
