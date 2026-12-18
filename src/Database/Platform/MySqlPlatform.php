@@ -32,7 +32,10 @@ class MySqlPlatform implements IDatabasePlatform
 		return 'RAND()';
 	}
 
-	public function buildInsert(string $table, array $fields, InsertMode $mode): array
+	/**
+	 * MySQL updates on a duplicate of any unique key, so the conflict target is not needed
+	 */
+	public function buildInsert(string $table, array $fields, InsertMode $mode, array $conflictTarget = []): array
 	{
 		$sql = 'INSERT ';
 

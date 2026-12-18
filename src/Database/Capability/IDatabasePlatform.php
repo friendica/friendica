@@ -32,11 +32,12 @@ interface IDatabasePlatform
 	/**
 	 * Builds a single row insert
 	 *
-	 * @param array<string, mixed> $fields Values keyed by field name
+	 * @param array<string, mixed> $fields         Values keyed by field name
+	 * @param string[]             $conflictTarget With InsertMode::Update: columns of the unique key that turns the insert into an update, as in the table definition including prefix lengths
 	 *
 	 * @return array{0: string, 1: list<mixed>} Statement and its parameters
 	 */
-	public function buildInsert(string $table, array $fields, InsertMode $mode): array;
+	public function buildInsert(string $table, array $fields, InsertMode $mode, array $conflictTarget = []): array;
 
 	/**
 	 * Builds a multi row insert with one placeholder per field and row
