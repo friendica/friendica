@@ -18,6 +18,9 @@ use Friendica\Database\InsertMode;
  */
 class MySqlPlatform implements IDatabasePlatform
 {
+	private const ERROR_DEADLOCK    = 1213;
+	private const ERROR_SERVER_GONE = 2006;
+
 	public function buildLimit(int $count, ?int $offset = null): string
 	{
 		if ($offset === null) {
@@ -84,6 +87,16 @@ class MySqlPlatform implements IDatabasePlatform
 	public function buildUnlockTables(): string
 	{
 		return 'UNLOCK TABLES';
+	}
+
+	public function isDeadlock(string $sqlState, int $errorCode): bool
+	{
+		return $errorCode === self::ERROR_DEADLOCK;
+	}
+
+	public function isConnectionLost(string $sqlState, int $errorCode): bool
+	{
+		return $errorCode === self::ERROR_SERVER_GONE;
 	}
 
 	/**

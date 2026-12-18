@@ -12,7 +12,7 @@ namespace Friendica\Database\Capability;
 use Friendica\Database\InsertMode;
 
 /**
- * SQL dialect of a database server
+ * SQL dialect and error codes of a database server
  *
  * Builds the statement parts that a runtime translation of backtick identifiers cannot cover.
  * Identifiers stay quoted with backticks, see DBA::quoteIdentifier().
@@ -68,4 +68,14 @@ interface IDatabasePlatform
 	 * Builds the statement that releases all table locks
 	 */
 	public function buildUnlockTables(): string;
+
+	/**
+	 * Whether the statement failed because of a deadlock and can be repeated
+	 */
+	public function isDeadlock(string $sqlState, int $errorCode): bool;
+
+	/**
+	 * Whether the statement failed because the server connection was lost
+	 */
+	public function isConnectionLost(string $sqlState, int $errorCode): bool;
 }

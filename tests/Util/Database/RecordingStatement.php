@@ -25,6 +25,9 @@ class RecordingStatement extends PDOStatement
 
 	private int $rowCount = 0;
 
+	/** @var array{0: string, 1: ?int, 2: ?string} */
+	private array $errorInfo = ['00000', null, null];
+
 	public function __construct(private readonly RecordingPdo $pdo, private readonly string $sql) {}
 
 	public function bindParam(int|string $param, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = 0, mixed $driverOptions = null): bool
@@ -38,10 +41,20 @@ class RecordingStatement extends PDOStatement
 	{
 		$result = $this->pdo->record($this->sql, array_values($this->bound));
 
+		if (isset($result['error'])) {
+			$this->errorInfo = $result['error'];
+			return false;
+		}
+
 		$this->rows     = $result['rows']     ?? [];
 		$this->rowCount = $result['rowCount'] ?? count($this->rows);
 
 		return true;
+	}
+
+	public function errorInfo(): array
+	{
+		return $this->errorInfo;
 	}
 
 	public function rowCount(): int
