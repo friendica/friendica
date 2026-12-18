@@ -5,113 +5,133 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+declare(strict_types=1);
+
 namespace Friendica\Content\Widget;
 
+use Friendica\App\BaseURL;
+use Friendica\Content\Feature;
+use Friendica\Core\Cache\Capability\ICanCache;
+use Friendica\Core\Cache\Enum\Duration;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
-use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Model\Tag;
+use Friendica\Database\Database;
+use Friendica\Model\Contact;
+use Friendica\Security\PostPermissions;
 
 /**
- * TagCloud widget
+ * Tag cloud of the wall posts of a user
  *
  * @author Rabuzarus
  */
-class TagCloud
+final readonly class TagCloud
 {
+	private const CACHE_KEY = 'TagCloud:';
+
+	public function __construct(
+		private Database $database,
+		private ICanCache $cache,
+		private PostPermissions $postPermissions,
+		private BaseURL $baseUrl,
+		private L10n $l10n,
+	) {}
+
 	/**
-	 * Construct a tag/term cloud block for an user.
+	 * Construct a tag cloud block for the profile of a user
 	 *
-	 * @param int    $uid      The user ID.
-	 * @param int    $count    Max number of displayed tags/terms.
-	 * @param int    $owner_id The contact ID of the owner of the tagged items.
-	 * @param string $flags    Special item flags.
-	 * @param int    $type     The tag/term type.
+	 * @param int $uid   The user ID.
+	 * @param int $limit Max number of displayed tags.
 	 *
-	 * @return string       HTML formatted output.
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @return string HTML formatted output.
+	 * @throws \Exception
 	 */
-	public static function getHTML(int $uid, int $count = 0, int $owner_id = 0, string $flags = '', int $type = Tag::HASHTAG): string
+	public function getHTML(int $uid, int $limit = 50): string
 	{
-		$o = '';
-		$r = self::tagadelic($uid, $count, $owner_id, $flags, $type);
-		if (count($r)) {
-			$contact = DBA::selectFirst('contact', ['url'], ['uid' => $uid, 'self' => true]);
-			$url     = DI::baseUrl()->remove($contact['url']);
-
-			$tags = [];
-			foreach ($r as $rr) {
-				$tags[] = [
-					'level' => $rr[2],
-					'url'   => $url . '/conversations?tag=' . urlencode((string) $rr[0]),
-					'name'  => $rr[0],
-				];
-			}
-
-			$tpl = Renderer::getMarkupTemplate('widget/tagcloud.tpl');
-			$o   = Renderer::replaceMacros($tpl, [
-				'$title' => DI::l10n()->t('Tags'),
-				'$tags'  => $tags,
-			]);
+		if (empty($uid) || !Feature::isEnabled($uid, Feature::TAGCLOUD)) {
+			return '';
 		}
-		return $o;
+
+		$owner_id = Contact::getPublicIdByUserId($uid);
+		if (!$owner_id) {
+			return '';
+		}
+
+		$r = $this->getTags($uid, $limit, $owner_id);
+		if (!count($r)) {
+			return '';
+		}
+
+		$contact = $this->database->selectFirst('contact', ['url'], ['uid' => $uid, 'self' => true]);
+		$url     = $this->baseUrl->remove($contact['url']);
+
+		$tags = [];
+		foreach ($r as $rr) {
+			$tags[] = [
+				'level' => $rr[2],
+				'url'   => $url . '/conversations?tag=' . urlencode((string) $rr[0]),
+				'name'  => $rr[0],
+			];
+		}
+
+		$tpl = Renderer::getMarkupTemplate('widget/tagcloud.tpl');
+		return Renderer::replaceMacros($tpl, [
+			'$title' => $this->l10n->t('Tags'),
+			'$tags'  => $tags,
+		]);
 	}
 
 	/**
-	 * Get alphabetical sorted array of used tags/terms of an user including
+	 * Get alphabetical sorted array of used tags of an user including
 	 * a weighting by frequency of use.
 	 *
-	 * @param int    $uid      The user ID.
-	 * @param int    $count    Max number of displayed tags/terms.
-	 * @param int    $owner_id The contact id of the owner of the tagged items.
-	 * @param string $flags    Special item flags.
-	 * @param int    $type     The tag/term type.
+	 * The result depends on the permissions of the visitor. It is cached until
+	 * the user gets a new wall post or the cache expires.
+	 *
+	 * @param int $uid      The user ID.
+	 * @param int $limit    Max number of displayed tags.
+	 * @param int $owner_id The contact id of the owner of the tagged items.
 	 *
 	 * @return array        Alphabetical sorted array of used tags of an user.
 	 * @throws \Exception
 	 */
-	private static function tagadelic($uid, $count = 0, $owner_id = 0, $flags = '', $type = Tag::HASHTAG)
+	private function getTags(int $uid, int $limit, int $owner_id): array
 	{
-		$sql_options = Item::getPermissionsSQLByUserId($uid, 'post-user-view');
-		$limit       = $count ? sprintf('LIMIT %d', intval($count)) : '';
+		$sql_options = $this->postPermissions->getSQL($uid, 'post-user-view')
+			. ' AND `post-user-view`.`wall` AND `post-user-view`.`owner-id` = ' . $owner_id . ' ';
 
-		if ($flags) {
-			if ($flags === 'wall') {
-				$sql_options .= ' AND `post-user-view`.`wall` ';
-			}
+		$last_post = $this->database->selectFirst('post-user', ['received'], ['uid' => $uid, 'wall' => true], ['order' => ['received' => true]]);
+		$cachekey  = self::CACHE_KEY . $uid . ':' . hash('md5', $limit . ':' . $sql_options . ':' . ($last_post['received'] ?? ''));
+
+		$tags = $this->cache->get($cachekey);
+		if (is_array($tags)) {
+			return $tags;
 		}
 
-		if ($owner_id) {
-			$sql_options .= ' AND `post-user-view`.`owner-id` = ' . intval($owner_id) . ' ';
-		}
-
-		// Fetch tags
-		$tag_stmt = DBA::p(
+		$tag_stmt = $this->database->p(
 			"SELECT `name`, COUNT(`name`) AS `total` FROM `tag-search-view`
 			LEFT JOIN `post-user-view` ON `tag-search-view`.`uri-id` = `post-user-view`.`uri-id` AND `tag-search-view`.`uid` = `post-user-view`.`uid`
 			WHERE `tag-search-view`.`uid` = ?
 			AND `post-user-view`.`visible` AND NOT `post-user-view`.`deleted`
 			$sql_options
-			GROUP BY `name` ORDER BY `total` DESC $limit",
+			GROUP BY `name` ORDER BY `total` DESC LIMIT ?",
 			$uid,
+			$limit,
 		);
-		if (!DBA::isResult($tag_stmt)) {
-			return [];
-		}
 
-		$r = DBA::toArray($tag_stmt);
+		$tags = $this->tagCalc($this->database->toArray($tag_stmt));
 
-		return self::tagCalc($r);
+		$this->cache->set($cachekey, $tags, Duration::WEEK);
+
+		return $tags;
 	}
 
 	/**
 	 * Calculate weighting of tags according to the frequency of use.
 	 *
-	 * @param array $arr Array of tags/terms with tag/term name and total count of use.
-	 * @return array     Alphabetical sorted array of used tags/terms of an user.
+	 * @param array $arr Array of tags with tag name and total count of use.
+	 * @return array     Alphabetical sorted array of used tags of an user.
 	 */
-	private static function tagCalc(array $arr)
+	private function tagCalc(array $arr): array
 	{
 		$tags = [];
 		$min  = 1000000000.0;
@@ -124,14 +144,14 @@ class TagCloud
 
 		foreach ($arr as $rr) {
 			$tags[$x][0] = $rr['name'];
-			$tags[$x][1] = log($rr['total']);
+			$tags[$x][1] = log((float) $rr['total']);
 			$tags[$x][2] = 0;
 			$min         = min($min, $tags[$x][1]);
 			$max         = max($max, $tags[$x][1]);
 			$x++;
 		}
 
-		usort($tags, self::tagsSort(...));
+		usort($tags, fn (array $a, array $b): int => strtolower((string) $a[0]) <=> strtolower((string) $b[0]));
 		$range = max(0.01, $max - $min) * 1.0001;
 
 		for ($x = 0; $x < count($tags); $x++) {
@@ -139,18 +159,5 @@ class TagCloud
 		}
 
 		return $tags;
-	}
-
-	/**
-	 * Compare function to sort tags/terms alphabetically.
-	 *
-	 * @param array $a
-	 * @param array $b
-	 *
-	 * @return int
-	 */
-	private static function tagsSort($a, $b): int
-	{
-		return strtolower((string) $a[0]) <=> strtolower((string) $b[0]);
 	}
 }
