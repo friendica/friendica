@@ -54,8 +54,14 @@ class Nodeinfo
 		DI::keyValue()->set('nodeinfo_local_posts', $posts);
 		DI::keyValue()->set('nodeinfo_local_comments', $comments);
 
-		$posts    = DBA::count('post', ['deleted' => false, 'gravity' => Item::GRAVITY_COMMENT]);
-		$comments = DBA::count('post', ['deleted' => false, 'gravity' => Item::GRAVITY_COMMENT]);
+		$totals = DBA::toArray(DBA::p(
+			"SELECT `gravity`, COUNT(*) AS `total` FROM `post` WHERE NOT `deleted` AND `gravity` IN (?, ?) GROUP BY `gravity`",
+			Item::GRAVITY_PARENT,
+			Item::GRAVITY_COMMENT,
+		));
+		$totals   = array_column($totals, 'total', 'gravity');
+		$posts    = (int) ($totals[Item::GRAVITY_PARENT] ?? 0);
+		$comments = (int) ($totals[Item::GRAVITY_COMMENT] ?? 0);
 		DI::keyValue()->set('nodeinfo_total_posts', $posts);
 		DI::keyValue()->set('nodeinfo_total_comments', $comments);
 
