@@ -123,6 +123,29 @@ class DBKeyValueStorageTest extends MockedTestCase
 		self::assertEquals('another_value', $instance[$k]);
 	}
 
+	public function testIncrementMissingKey(): void
+	{
+		$instance = $this->getInstance();
+
+		$instance->increment('counter');
+
+		self::assertEquals(1, $instance->get('counter'));
+
+		$entry = $this->database->selectFirst(DBKeyValueStorage::DB_KEY_VALUE_TABLE, ['updated_at'], ['k' => 'counter']);
+		self::assertNotEmpty($entry['updated_at']);
+	}
+
+	public function testIncrementExistingValue(): void
+	{
+		$instance = $this->getInstance();
+
+		$instance->set('counter', 41);
+		$instance->increment('counter');
+		$instance->increment('counter');
+
+		self::assertEquals(43, $instance->get('counter'));
+	}
+
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testOffsetSetDelete($k, $v): void
 	{

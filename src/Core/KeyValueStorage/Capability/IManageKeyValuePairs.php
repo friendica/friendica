@@ -47,4 +47,15 @@ interface IManageKeyValuePairs extends \ArrayAccess
 	 *
 	 */
 	public function delete(string $key): void;
+
+	/**
+	 * Increments the numeric value of the given key by one in a single step.
+	 * A missing key starts with 1.
+	 *
+	 * @param string $key    The key to increment
+	 *
+	 * @throws KeyValueStoragePersistenceException In case the persistence layer throws errors
+	 *
+	 */
+	public function increment(string $key): void;
 }
