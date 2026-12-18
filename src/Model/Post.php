@@ -691,7 +691,7 @@ class Post
 		}
 
 		return array_merge(
-			["`uid` = ? AND `unseen` AND NOT `parent-uri-id` IN (SELECT `uri-id` FROM `post-thread-user` WHERE `uid` = ? AND (" . implode(' OR ', $threads) . "))", $uid, $uid],
+			["`uid` = ? AND `unseen` AND NOT EXISTS (SELECT `uri-id` FROM `post-thread-user` WHERE `post-thread-user`.`uid` = ? AND `post-thread-user`.`uri-id` = `parent-uri-id` AND (" . implode(' OR ', $threads) . "))", $uid, $uid],
 			$pcids,
 			$authors,
 		);
