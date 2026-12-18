@@ -48,5 +48,19 @@
         "view/theme/frio/templates/contact/entry.tpl": 2,
         "view/theme/frio/templates/nav.tpl": 2,
         "view/theme/frio/templates/widget/saved_searches.tpl": 1
+    },
+    "no-hidden-focusable": {
+        "view/templates/content/image/single.tpl": 1,
+        "view/templates/content/image/single_with_height_allocation.tpl": 1,
+        "view/templates/shared_content.tpl": 1,
+        "view/theme/frio/templates/photo_edit.tpl": 1,
+        "view/theme/frio/templates/photos_upload.tpl": 1
+    },
+    "prefer-native-element": {
+        "view/templates/admin/logs/view.tpl": 1,
+        "view/templates/wall_thread.tpl": 21,
+        "view/templates/widget/trending_tags.tpl": 1,
+        "view/theme/frio/templates/admin/logs/view.tpl": 1,
+        "view/theme/frio/templates/photo_item.tpl": 1
     }
 }

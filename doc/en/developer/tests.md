@@ -41,7 +41,7 @@ composer run test:templates
 
 Part of the `unit` suite, so no database is needed. The rules live in `tests/Util/Html/Invariants.php` and are applied by two tests:
 
-`TemplateInvariantTest` scans every `.tpl` under `view/` for missing `alt` texts, nested interactive elements and flow content in buttons.
+`TemplateInvariantTest` scans every `.tpl` under `view/` for missing `alt` texts, nested interactive elements, flow content in buttons, ARIA roles on non-native elements and hidden focusable elements.
 Existing violations are grandfathered per file and rule in `template-invariants-baseline.json`.
 Once you fixed one, lock it in:
 
