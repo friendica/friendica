@@ -165,7 +165,7 @@ As developers our work on Friendica should not break things in the addons withou
 Our goal is to build trust for the addon maintainers but also allow Friendica developers to move on.
 This is called the Backward Compatibility Promise.
 
-Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributing/code/bc.html) we promise BC for every class, interface, trait, enum, function, constant, etc., but with the exception of:
+Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributing/code/bc.html) we promise BC for every class, interface, trait, enum, function, constant, etc. in the [covered classes](#covered-classes), but with the exception of:
 
 - Classes, interfaces, traits, enums, functions, methods, properties and constants marked as `@internal` or `@private`
 - Extending or modifying any non-abstract class or method in any way
@@ -177,6 +177,25 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - New properties on overridden `protected` methods
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
+
+### Covered classes
+
+The promise covers the classes and namespaces below, because addons use them or extend them.
+All other code is internal, even if it is `public`: modules, entities, factories, repositories, workers, the logger implementations and the rendering classes.
+It can change without notice.
+
+If an addon needs a class that is not listed, open a pull request that adds it to this list and to the permanent rule in `.roave-backward-compatibility-check.xml`.
+
+A name ending with `\` stands for the whole namespace.
+
+- Hooks, DI and application: `\Friendica\Core\Hook`, `\Friendica\DI`, `\Friendica\App`, `\Friendica\App\BaseURL`, `\Friendica\App\Request`, `\Friendica\Core\Renderer`, `\Friendica\Core\System`, `\Friendica\Core\Worker`, `\Friendica\Core\L10n`, `\Friendica\Core\Protocol`, `\Friendica\Core\Search`
+- Configuration, cache, storage and logging: `\Friendica\Core\Cache\Enum\`, `\Friendica\Core\Config\Capability\`, `\Friendica\Core\Config\Util\ConfigFileManager`, `\Friendica\Core\Config\ValueObject\Cache`, `\Friendica\Core\PConfig\Capability\`, `\Friendica\Core\Storage\Capability\`, `\Friendica\Core\Storage\Exception\`, `\Friendica\Core\Logger\Capability\`, `\Friendica\Core\Logger\Factory\LoggerFactory`, `\Friendica\Core\Logger\Util\Introspection`
+- Database, models and helpers: `\Friendica\Database\DBA`, `\Friendica\Database\DBStructure`, `\Friendica\Model\`, `\Friendica\Util\`
+- Content: `\Friendica\Content\Nav`, `\Friendica\Content\PageInfo`, `\Friendica\Content\Pager`, `\Friendica\Content\Smilies`, `\Friendica\Content\Widget`, `\Friendica\Content\Text\`, `\Friendica\Content\Post\Entity\PostMedia`
+- Network and protocols: `\Friendica\Network\HTTPClient\Capability\`, `\Friendica\Network\HTTPClient\Client\HttpClientAccept`, `\Friendica\Network\HTTPClient\Client\HttpClientOptions`, `\Friendica\Network\HTTPException`, `\Friendica\Network\HTTPException\`, `\Friendica\Protocol\ATProtocol`, `\Friendica\Protocol\Activity`, `\Friendica\Protocol\ActivityNamespace`, `\Friendica\Protocol\Relay`, `\Friendica\Security\OpenWebAuth`, `\Friendica\Security\OAuth1\`
+- Extension points: `\Friendica\BaseModule`, `\Friendica\Object\Email`, `\Friendica\Object\EMail\`, `\Friendica\Object\Image`
+
+The values of `\Friendica\App::VERSION` and of constants of third party libraries change with every release.
 
 ### Deprecation and removing features
 
