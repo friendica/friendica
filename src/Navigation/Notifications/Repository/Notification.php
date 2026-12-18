@@ -128,45 +128,41 @@ class Notification extends BaseRepository
 	 */
 	public function selectDigestForUser(int $uid): NotificationsCollection
 	{
-		$values = [$uid];
+		$filter        = '';
+		$filter_values = [];
 
-		$type_condition = '';
-		$notify_type    = $this->pconfig->get($uid, 'system', 'notify_type');
+		$notify_type = $this->pconfig->get($uid, 'system', 'notify_type');
 		if (!is_null($notify_type)) {
-			$type_condition = 'AND `type` & ? != 0';
-			$values[]       = $notify_type | UserNotification::TYPE_SHARED | UserNotification::TYPE_FOLLOW;
+			$filter .= ' AND `%1$s`.`type` & ? != 0';
+			$filter_values[] = $notify_type | UserNotification::TYPE_SHARED | UserNotification::TYPE_FOLLOW;
 		}
 
-		$like_condition = '';
 		if (!$this->pconfig->get($uid, 'system', 'notify_like')) {
-			$like_condition = 'AND NOT `vid` IN (?, ?)';
-			$values[]       = Verb::getID(Activity::LIKE);
-			$values[]       = Verb::getID(Activity::DISLIKE);
+			$filter .= ' AND NOT `%1$s`.`vid` IN (?, ?)';
+			$filter_values[] = Verb::getID(Activity::LIKE);
+			$filter_values[] = Verb::getID(Activity::DISLIKE);
 		}
 
-		$announce_condition = '';
 		if (!$this->pconfig->get($uid, 'system', 'notify_announce')) {
-			$announce_condition = 'AND vid != ?';
-			$values[]           = Verb::getID(Activity::ANNOUNCE);
+			$filter .= ' AND `%1$s`.`vid` != ?';
+			$filter_values[] = Verb::getID(Activity::ANNOUNCE);
 		}
 
-		$rows = $this->db->p("
-		SELECT notification.*
-		FROM notification
-		LEFT JOIN `user-contact` ON `user-contact`.`cid` = `notification`.`actor-id` AND `user-contact`.`uid` = `notification`.`uid` AND (`blocked` OR `is-blocked`)
-		WHERE `id` IN (
-		    SELECT MAX(`id`)
-		    FROM `notification`
-		    WHERE `uid` = ?
-			$type_condition
-		    $like_condition
-		    $announce_condition
-		    GROUP BY COALESCE(`parent-uri-id`, `actor-id`)
-		)
-		AND `user-contact`.`cid` IS NULL
-		ORDER BY `seen`, `id` DESC
-		LIMIT 50
-		", ...$values);
+		$part = "(SELECT `notification`.* FROM `notification` FORCE INDEX (`seen_uid`)
+			LEFT JOIN `user-contact` ON `user-contact`.`cid` = `notification`.`actor-id` AND `user-contact`.`uid` = `notification`.`uid`
+				AND (`user-contact`.`blocked` OR `user-contact`.`is-blocked`)
+			WHERE `notification`.`seen` = ? AND `notification`.`uid` = ?" . sprintf($filter, 'notification') . "
+				AND `user-contact`.`cid` IS NULL
+				AND NOT EXISTS (SELECT `id` FROM `notification` AS `newer` WHERE `newer`.`parent-uri-id` = `notification`.`parent-uri-id`
+					AND `newer`.`uid` = `notification`.`uid` AND `newer`.`id` > `notification`.`id`" . sprintf($filter, 'newer') . ")
+				AND NOT EXISTS (SELECT `id` FROM `notification` AS `newer` WHERE `notification`.`parent-uri-id` IS NULL AND `newer`.`parent-uri-id` IS NULL
+					AND `newer`.`actor-id` = `notification`.`actor-id` AND `newer`.`uid` = `notification`.`uid` AND `newer`.`id` > `notification`.`id`" . sprintf($filter, 'newer') . ")
+			ORDER BY `notification`.`id` DESC LIMIT 50)";
+
+		$part_values = array_merge([$uid], $filter_values, $filter_values, $filter_values);
+		$values      = array_merge([false], $part_values, [true], $part_values);
+
+		$rows = $this->db->p("SELECT * FROM ($part UNION ALL $part) AS `latest` ORDER BY `seen`, `id` DESC LIMIT 50", ...$values);
 
 		$entities = new NotificationsCollection();
 
