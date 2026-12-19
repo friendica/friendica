@@ -174,7 +174,7 @@ class Delayed
 	public static function getEditableForUser(int $id, int $uid): array
 	{
 		$parameters = self::getParametersForid($id);
-		if (empty($parameters) || $parameters['parameters']['uid'] != $uid) {
+		if (empty($parameters) || (int) $parameters['parameters']['uid'] !== $uid) {
 			return [];
 		}
 
@@ -190,9 +190,9 @@ class Delayed
 	 */
 	public static function isEditable(array $parameters): bool
 	{
-		return $parameters['unprepared'] == self::PREPARED_NO_HOOK
+		return (int) $parameters['unprepared'] === self::PREPARED_NO_HOOK
 			&& isset($parameters['item']['gravity'])
-			&& $parameters['item']['gravity'] == Item::GRAVITY_PARENT
+			&& (int) $parameters['item']['gravity'] === Item::GRAVITY_PARENT
 			&& empty($parameters['attachments'])
 			&& empty($parameters['taglist']);
 	}
