@@ -7,21 +7,34 @@
 
 namespace Friendica\Module\Profile;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
+use Friendica\AppHelper;
 use Friendica\BaseModule;
 use Friendica\Content\Text\BBCode;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Theme;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Post;
 use Friendica\Module\BaseProfile;
+use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Model\Item;
 use Friendica\Model\Tag;
+use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 class Schedule extends BaseProfile
 {
+	public function __construct(private readonly AppHelper $appHelper, EventDispatcherInterface $eventDispatcher, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	{
+		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
+	}
+
 	protected function post(array $request = [])
 	{
 		if (!DI::userSession()->getLocalUserId()) {
@@ -47,7 +60,7 @@ class Schedule extends BaseProfile
 
 		$o = self::getTabsHTML('schedule', true, DI::userSession()->getLocalUserNickname(), false);
 
-		$theme_info = Theme::getInfo(DI::appHelper()->getCurrentTheme());
+		$theme_info = Theme::getInfo($this->appHelper->getCurrentTheme());
 		$can_edit   = in_array('compose_page', $theme_info['features']);
 
 		$schedule = [];
