@@ -240,7 +240,7 @@ class Videos
 	 *
 	 * @param int[] $uriIds Uri-ids of the videos
 	 *
-	 * @return int[] Id of the post-media entry keyed by the uri-id of the video
+	 * @return array<int, array{id: int, url: string}> Id and url of the post-media entry keyed by the uri-id of the video
 	 * @throws \Exception
 	 */
 	public function getPreviews(array $uriIds): array
@@ -249,9 +249,9 @@ class Videos
 
 		$condition = DBA::mergeConditions(['uri-id' => $uriIds, 'type' => [PostMedia::TYPE_VIDEO, PostMedia::TYPE_HLS, PostMedia::TYPE_HTML]], ["`preview` IS NOT NULL AND `preview` != ''"]);
 
-		foreach ($this->database->selectToArray('post-media', ['id', 'uri-id', 'type'], $condition) as $media) {
+		foreach ($this->database->selectToArray('post-media', ['id', 'uri-id', 'type', 'url'], $condition) as $media) {
 			if (!isset($previews[$media['uri-id']]) || ((int) $media['type'] !== PostMedia::TYPE_HTML)) {
-				$previews[$media['uri-id']] = (int) $media['id'];
+				$previews[$media['uri-id']] = ['id' => (int) $media['id'], 'url' => (string) $media['url']];
 			}
 		}
 

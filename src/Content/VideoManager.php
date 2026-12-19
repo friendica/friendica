@@ -299,7 +299,7 @@ class VideoManager
 			$videos[] = [
 				'id'           => $uriId,
 				'display'      => $this->ownerLink->getPostLink($post['guid'], $backLink),
-				'thumb'        => isset($previews[$uriId]) ? Post\Media::getPreviewUrlForId($previews[$uriId], Proxy::SIZE_MEDIUM) : '',
+				'thumb'        => isset($previews[$uriId]) ? Post\Media::getPreviewUrlForId($previews[$uriId]['id'], $previews[$uriId]['url'], Proxy::SIZE_MEDIUM) : '',
 				'duration'     => isset($durations[$uriId]) ? $this->formatDuration($durations[$uriId]) : '',
 				'title'        => $post['title'] ?: Plaintext::shorten(BBCode::toPlaintext($post['body'], false), 100),
 				'channel'      => $post['owner-name'],
