@@ -20,6 +20,67 @@ if (!Element.prototype.matches) {
 		};
 }
 
+// Feed posts without a loadable preview picture are shown without the picture.
+// The play button of podcasts and videos stays, only its picture is replaced by a placeholder.
+// The error event doesn't bubble, so it is caught in the capture phase, which also covers content loaded later.
+document.addEventListener('error', function (event) {
+	if (event.target instanceof HTMLImageElement) {
+		var preview = event.target.closest('.feed-post-image');
+		if (!preview) {
+			return;
+		}
+
+		if (preview.classList.contains('feed-post-play')) {
+			event.target.remove();
+			preview.classList.add('feed-post-no-image');
+		} else {
+			preview.remove();
+		}
+	}
+}, true);
+
+// With "keepalive" the request is still sent when the followed link leaves the page.
+function markFeedPostSeen(post) {
+	if (!post) {
+		return;
+	}
+
+	if (post.classList.contains('unseen')) {
+		var data = new FormData();
+		data.append('form_security_token', getActionToken());
+		fetch('feeds/seen/' + post.dataset.feedPost, {method: 'POST', body: data, keepalive: true})
+			.then(function (response) {
+				if (!response.ok) {
+					console.error('Feed post could not be marked as seen', post.dataset.feedPost, response.status);
+				}
+			})
+			.catch(function (error) {
+				console.error('Feed post could not be marked as seen', post.dataset.feedPost, error);
+			});
+	}
+
+	post.classList.remove('unseen');
+}
+
+function followFeedPostLink(event) {
+	if (event.type === 'auxclick' && event.button !== 1) {
+		return;
+	}
+
+	var link = event.target.closest('a[href]');
+	markFeedPostSeen(link ? link.closest('[data-feed-post]') : null);
+}
+
+document.addEventListener('click', followFeedPostLink);
+document.addEventListener('auxclick', followFeedPostLink);
+
+// The play event doesn't bubble, so it is caught in the capture phase
+document.addEventListener('play', function (event) {
+	if (event.target instanceof HTMLMediaElement) {
+		markFeedPostSeen(event.target.closest('[data-feed-post]'));
+	}
+}, true);
+
 // Announce jGrowl toasts to screen readers instead of only showing them visually.
 // Screen readers only announce changes inside a live region that already exists,
 // so the shared container is created up front with aria-live, jGrowl reuses it.
@@ -448,8 +509,8 @@ window.onDocumentReady('body', function() {
 			document.title = originalTitle;
 		}
 
-		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos'].forEach(function(type) {
-			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos') ? data['videos-new'] : data[type]);
+		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos', 'feeds'].forEach(function(type) {
+			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos' || type === 'feeds') ? data[type + '-new'] : data[type]);
 			updateCounter(type, number);
 		});
 

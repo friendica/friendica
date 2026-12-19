@@ -88,7 +88,7 @@ class Discover extends BaseModule
 				'host'    => $host,
 				'private' => $contact['manually-approve'],
 				'latest'  => $contact['latest'] > DBA::NULL_DATETIME ? $this->l10n->relativeDateTime($contact['latest']) : '',
-				'follow'  => 'contact/follow?binurl=' . bin2hex((string) $contact['url']),
+				'follow'  => Contact::getFollowLink((string) $contact['url'], $this->args->getQueryString()),
 			];
 		}
 

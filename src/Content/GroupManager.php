@@ -367,7 +367,7 @@ class GroupManager
 
 		return [
 			'title'         => $contact['name'],
-			'profile'       => Contact::magicLinkByContact($contact),
+			'profile'       => $uid ? $this->ownerLink->getContactPageLink($contact['id']) : Contact::magicLinkByContact($contact),
 			'thumb'         => Contact::getThumb($contact),
 			'about'         => $this->renderedContent->convert($contact['uri-id'], $contact['about'], BBCode::EXTERNAL),
 			'readonly'      => !Contact::isSharing($contact['id'], $uid, true),
@@ -442,7 +442,7 @@ class GroupManager
 	 */
 	public function getThreadIds(int $uid, int $pcid, int $start, int $limit): array
 	{
-		return $this->threads->getThreadIdsByComment($uid, $pcid, $start, $limit);
+		return $this->threads->getThreadIdsByComment($uid, [$pcid], $start, $limit);
 	}
 
 	/**

@@ -536,6 +536,30 @@ class Contact
 	}
 
 	/**
+	 * Creates the link that lets the local user follow the contact with the given URL right away
+	 *
+	 * @param string $url        Profile URL of the contact
+	 * @param string $returnPath Relative path of the page the user is sent back to, the page of the contact when it is empty
+	 * @return string Relative link
+	 */
+	public static function getFollowLink(string $url, string $returnPath = ''): string
+	{
+		return 'contact/follow?binurl=' . bin2hex($url) . '&auto=1' . ($returnPath !== '' ? '&return=' . rawurlencode($returnPath) : '');
+	}
+
+	/**
+	 * Creates the link that lets the local user unfollow the contact with the given URL right away
+	 *
+	 * @param string $url        Profile URL of the contact
+	 * @param string $returnPath Relative path of the page the user is sent back to, the page of the contact when it is empty
+	 * @return string Relative link
+	 */
+	public static function getUnfollowLink(string $url, string $returnPath = ''): string
+	{
+		return 'contact/unfollow?url=' . urlencode($url) . '&auto=1' . ($returnPath !== '' ? '&return=' . rawurlencode($returnPath) : '');
+	}
+
+	/**
 	 * Tests if the given user shares with the given contact
 	 *
 	 * @param int  $cid    Either public contact id or user's contact id
@@ -1316,9 +1340,9 @@ class Contact
 		$unfollow_link = '';
 		if (!$contact['self'] && Protocol::supportsFollow($contact['network'])) {
 			if ($contact['uid'] && in_array($contact['rel'], [self::SHARING, self::FRIEND])) {
-				$unfollow_link = 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1';
+				$unfollow_link = self::getUnfollowLink((string) $contact['url']);
 			} elseif (!$contact['pending']) {
-				$follow_link = 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1';
+				$follow_link = self::getFollowLink((string) $contact['url']);
 			}
 		}
 

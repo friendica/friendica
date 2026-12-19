@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Content\Contact;
 
 use Friendica\App\BaseURL;
+use Friendica\Core\L10n;
+use Friendica\Model\Contact;
 
 /**
  * Creates the addresses of pages that show an owner contact, like a group or a video channel, and its posts
@@ -18,6 +20,7 @@ class OwnerLink
 {
 	public function __construct(
 		private readonly BaseURL $baseUrl,
+		private readonly L10n $l10n,
 	) {}
 
 	/**
@@ -45,5 +48,32 @@ class OwnerLink
 	public function getPostLink(string $guid, string $backLink): string
 	{
 		return 'display/' . $guid . '?from=' . rawurlencode($backLink);
+	}
+
+	/**
+	 * Creates the link to the contact page of an owner, where the user can change the settings of the contact
+	 *
+	 * @param int $pcid Public contact id of the owner
+	 */
+	public function getContactPageLink(int $pcid): string
+	{
+		return 'contact/' . $pcid;
+	}
+
+	/**
+	 * Creates the button to unfollow an owner, like in the hovercard
+	 *
+	 * @param string $url        Profile URL of the owner
+	 * @param bool   $following  The user follows the owner, so that it can be unfollowed
+	 * @param string $returnPath Relative path of the page the user is sent back to after unfollowing
+	 *
+	 * @return array{link: string, label: string} The link is empty when the user doesn't follow the owner
+	 */
+	public function getUnfollowButton(string $url, bool $following, string $returnPath): array
+	{
+		return [
+			'link'  => $following ? Contact::getUnfollowLink($url, $returnPath) : '',
+			'label' => $this->l10n->t('Unfollow'),
+		];
 	}
 }

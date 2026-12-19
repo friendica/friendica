@@ -49,7 +49,24 @@ class Player extends BaseModule
 		}
 
 		$visible = Post::exists(["`uri-id` = ? AND NOT `deleted` AND (`uid` = ? OR (`uid` = ? AND `private` != ?))", $media->uriId, $uid, 0, Item::PRIVATE]);
-		if (!$visible || !$media->isPlayable()) {
+		if (!$visible) {
+			$this->earlyHttpError(404);
+		}
+
+		// Links to pages with an external player (e.g. YouTube) are played in the embedded player of the page
+		if (($media->type === PostMedia::TYPE_HTML) && $media->isEmbeddable() && $this->postMediaRepository->mayEmbedMedia($uid, $media)) {
+			$player = $media->hasPlayerUrl() && $media->hasPlayerHeight();
+			$width  = $player ? $media->playerWidth : $media->embedWidth;
+			$height = $player ? $media->playerHeight : $media->embedHeight;
+
+			$this->earlyHttpExit(Renderer::replaceMacros(Renderer::getMarkupTemplate('content/player.tpl'), [
+				'$type'   => 'video',
+				'$ratio'  => $width && $height ? $width . '/' . $height : '16/9',
+				'$player' => $this->postMediaRepository->getEmbedPlayer($media),
+			]));
+		}
+
+		if (!$media->isPlayable()) {
 			$this->earlyHttpError(404);
 		}
 
