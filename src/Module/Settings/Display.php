@@ -10,7 +10,6 @@ namespace Friendica\Module\Settings;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Page;
-use Friendica\AppHelper;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Conversation\Collection\Timelines;
 use Friendica\Content\Conversation\ConversationRenderer;
@@ -64,7 +63,6 @@ class Display extends BaseSettings
 		ChannelFactory $channel,
 		TimelineFactory $timeline,
 		private readonly SystemMessages $systemMessages,
-		private readonly AppHelper $appHelper,
 		private readonly IManagePersonalConfigValues $pConfig,
 		private readonly IManageConfigValues $config,
 		private readonly EventDispatcherInterface $eventDispatcher,
@@ -241,10 +239,7 @@ class Display extends BaseSettings
 		if (in_array($theme, Theme::getAllowedList())) {
 			if ($theme == $user['theme']) {
 				// call theme_post only if theme has not been changed
-				if ($themeconfigfile = Theme::getConfigFile($theme)) {
-					require_once $themeconfigfile;
-					theme_post($this->appHelper);
-				}
+				Theme::saveSettings($theme);
 			} else {
 				User::update(['theme' => $theme], $uid);
 			}
@@ -500,11 +495,7 @@ class Display extends BaseSettings
 		$calendar_default_view = $this->pConfig->get($uid, 'calendar', 'default_view', 'month');
 		$calendarViews         = Event::getCalendarViews();
 
-		$theme_config = '';
-		if ($themeconfigfile = Theme::getConfigFile($theme_selected)) {
-			require_once $themeconfigfile;
-			$theme_config = theme_content($this->appHelper);
-		}
+		$theme_config = Theme::getSettingsContent($theme_selected) ?? '';
 
 		$tpl = Renderer::getMarkupTemplate('settings/display.tpl');
 		return Renderer::replaceMacros($tpl, [
