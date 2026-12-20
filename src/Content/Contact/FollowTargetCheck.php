@@ -43,7 +43,20 @@ class FollowTargetCheck
 			return '';
 		}
 
-		$probed = Probe::uri($url, '', $uid);
+		return $this->checkProbed(Probe::uri($url, '', $uid), $target);
+	}
+
+	/**
+	 * Checks the probed data of an address
+	 *
+	 * @param array        $probed Result of Probe::uri()
+	 * @param FollowTarget $target Kind of contact that is expected
+	 *
+	 * @return string Error message, empty when the address belongs to the expected kind of contact
+	 * @throws \Exception
+	 */
+	public function checkProbed(array $probed, FollowTarget $target): string
+	{
 		if ($target->matches($probed)) {
 			return '';
 		}
@@ -68,7 +81,7 @@ class FollowTargetCheck
 	 *
 	 * @param FollowTarget $target
 	 */
-	private function getNotFoundMessage(FollowTarget $target): string
+	public function getNotFoundMessage(FollowTarget $target): string
 	{
 		return match ($target) {
 			FollowTarget::Feed  => $this->l10n->t('No feed was found at this address. Please check the address.'),

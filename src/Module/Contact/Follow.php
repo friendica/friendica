@@ -31,6 +31,7 @@ use Friendica\Network\Probe;
 use Friendica\Security\OpenWebAuth;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\Psr7\Uri;
 use Psr\Log\LoggerInterface;
 
@@ -68,7 +69,7 @@ class Follow extends BaseModule
 			// Dialogs on other pages, like the feed overview, follow right away and show the result themselves
 			if (($request['format'] ?? '') === 'json') {
 				self::checkFormSecurityTokenForbiddenOnError('contact_follow');
-				$this->earlyJsonExit($this->follow(Probe::cleanURI((string) $request['follow-url']), FollowTarget::tryFrom((string) ($request['target'] ?? ''))));
+				$this->earlyJsonExit($this->follow((string) $request['follow-url'], FollowTarget::tryFrom((string) ($request['target'] ?? ''))));
 			}
 
 			// Without JavaScript these forms are sent directly, the user is sent back to their page
@@ -248,13 +249,19 @@ class Follow extends BaseModule
 	/**
 	 * Follows the contact without redirecting, the message of a success is shown on the next page
 	 *
-	 * @param string            $url    Profile URL of the contact
+	 * @param string            $url    Address that the user entered
 	 * @param FollowTarget|null $target Kind of contact that the page lets the user follow, any contact when it is null
 	 *
 	 * @return array{success: bool, message: string} The message describes the error
 	 */
 	private function follow(string $url, ?FollowTarget $target): array
 	{
+		try {
+			$url = Probe::cleanURI($url);
+		} catch (MalformedUriException) {
+			return ['success' => false, 'message' => $target !== null ? $this->targetCheck->getNotFoundMessage($target) : $this->t('The contact could not be added.')];
+		}
+
 		if ($target !== null) {
 			$error = $this->targetCheck->check($url, $this->session->getLocalUserId(), $target);
 			if ($error !== '') {

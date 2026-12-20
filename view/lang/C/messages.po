@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:01+0000\n"
+"POT-Creation-Date: 2026-12-21 06:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,7 +53,7 @@ msgstr ""
 #: src/Module/Calendar/Show.php:71 src/Module/Calendar/View.php:46
 #: src/Module/Channels.php:54 src/Module/Circle.php:49 src/Module/Circle.php:98
 #: src/Module/Circles.php:53 src/Module/Contact/Advanced.php:46
-#: src/Module/Contact/Follow.php:98 src/Module/Contact/Follow.php:169
+#: src/Module/Contact/Follow.php:99 src/Module/Contact/Follow.php:170
 #: src/Module/Contact/MatchInterests.php:73
 #: src/Module/Contact/Suggestions.php:32 src/Module/Contact/Unfollow.php:47
 #: src/Module/Contact/Unfollow.php:61 src/Module/Contact/Unfollow.php:93
@@ -92,12 +92,12 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:286
+#: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:289
 #: src/Module/Deck.php:87 view/theme/frio/theme.php:231
 msgid "Messages"
 msgstr ""
 
-#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:289
+#: mod/message.php:36 mod/message.php:156 src/Content/Nav.php:292
 msgid "New Message"
 msgstr ""
 
@@ -342,7 +342,7 @@ msgstr ""
 msgid "Delete Album"
 msgstr ""
 
-#: mod/photos.php:558 mod/photos.php:662 src/Module/Contact/Follow.php:182
+#: mod/photos.php:558 mod/photos.php:662 src/Module/Contact/Follow.php:183
 #: src/Module/Contact/Revoke.php:92 src/Module/Contact/Unfollow.php:107
 #: src/Module/Folders/Rename.php:96 src/Module/Media/BaseBrowser.php:86
 #: src/Module/Post/Edit.php:184 src/Module/Post/Tag/Remove.php:105
@@ -575,7 +575,7 @@ msgstr ""
 msgid "You can't upload any more files."
 msgstr ""
 
-#: src/App/Page.php:280 src/Content/Nav.php:235 src/Content/Text/HTML.php:881
+#: src/App/Page.php:281 src/Content/Nav.php:237 src/Content/Text/HTML.php:881
 #: src/Module/Deck.php:98 src/Module/Moderation/Blocklist/Contact.php:112
 #: src/Module/Moderation/Blocklist/Server/Index.php:103
 #: src/Module/Search/Index.php:109
@@ -654,7 +654,7 @@ msgstr ""
 msgid "toggle mobile"
 msgstr ""
 
-#: src/App/Page.php:405 src/Module/Admin/Logs/View.php:124
+#: src/App/Page.php:406 src/Module/Admin/Logs/View.php:124
 #: src/Module/Deck.php:114 src/Module/Item/Compose.php:170
 #: src/Module/Item/Compose.php:351 src/Module/Media/BaseBrowser.php:94
 #: view/theme/frio/php/minimal.php:39
@@ -936,8 +936,8 @@ msgstr ""
 msgid "older"
 msgstr ""
 
-#: src/Content/Contact/FollowDialog.php:50 src/Module/Contact/Follow.php:244
-#: src/Module/Contact/Follow.php:269
+#: src/Content/Contact/FollowDialog.php:50 src/Module/Contact/Follow.php:245
+#: src/Module/Contact/Follow.php:262 src/Module/Contact/Follow.php:276
 msgid "The contact could not be added."
 msgstr ""
 
@@ -988,41 +988,41 @@ msgstr ""
 msgid "Address or handle of the channel, or of a video feed"
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:74
+#: src/Content/Contact/FollowTargetCheck.php:87
 msgid "No feed was found at this address. Please check the address."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:75
+#: src/Content/Contact/FollowTargetCheck.php:88
 msgid "No group was found at this address. Please check the address."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:76
+#: src/Content/Contact/FollowTargetCheck.php:89
 msgid "No video channel was found at this address. Please check the address."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:88
+#: src/Content/Contact/FollowTargetCheck.php:101
 msgid "This address belongs to a feed. Feeds can be subscribed to on the feeds page."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:89
+#: src/Content/Contact/FollowTargetCheck.php:102
 msgid "This address belongs to a group. Groups can be joined on the groups page."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:90
+#: src/Content/Contact/FollowTargetCheck.php:103
 msgid "This address belongs to a video channel or a video feed. They can be subscribed to on the videos page."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:103
+#: src/Content/Contact/FollowTargetCheck.php:116
 #, php-format
 msgid "This address doesn't belong to a feed, but to an account on %s. Only RSS and Atom feeds can be subscribed to here."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:104
+#: src/Content/Contact/FollowTargetCheck.php:117
 #, php-format
 msgid "This address doesn't belong to a group, but to an account on %s. Only groups can be joined here."
 msgstr ""
 
-#: src/Content/Contact/FollowTargetCheck.php:105
+#: src/Content/Contact/FollowTargetCheck.php:118
 #, php-format
 msgid "This address doesn't belong to a video channel, but to an account on %s. Only video channels can be subscribed to here."
 msgstr ""
@@ -1320,10 +1320,10 @@ msgstr ""
 msgid "Posts with audio"
 msgstr ""
 
-#: src/Content/Conversation/Factory/Channel.php:38 src/Content/Nav.php:277
-#: src/Content/VideoManager.php:410 src/Module/Settings/Channels.php:194
-#: src/Module/Settings/Channels.php:227 src/Module/Videos.php:152
-#: src/Module/Videos.php:177
+#: src/Content/Conversation/Factory/Channel.php:38 src/Content/Nav.php:279
+#: src/Content/VideoManager.php:418 src/Module/Settings/Channels.php:194
+#: src/Module/Settings/Channels.php:227 src/Module/Videos.php:161
+#: src/Module/Videos.php:187
 msgid "Videos"
 msgstr ""
 
@@ -1559,7 +1559,7 @@ msgstr ""
 #: src/Module/BaseProfile.php:136 src/Module/Contact.php:416
 #: src/Module/Contact.php:549 src/Module/Conversation/Channel.php:102
 #: src/Module/Conversation/Community.php:91
-#: src/Module/Conversation/Network.php:409
+#: src/Module/Conversation/Network.php:393
 #: src/Module/Moderation/BaseUsers.php:122
 msgid "More"
 msgstr ""
@@ -1860,7 +1860,7 @@ msgid "Post comment"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1103
-#: src/Content/Conversation/StatusEditor.php:153 src/Content/Nav.php:97
+#: src/Content/Conversation/StatusEditor.php:153 src/Content/Nav.php:98
 #: src/Module/Post/Edit.php:145
 msgid "Loading..."
 msgstr ""
@@ -2073,206 +2073,206 @@ msgstr ""
 msgid "Open Compose page"
 msgstr ""
 
-#: src/Content/Feature.php:106
+#: src/Content/Feature.php:139
 msgid "General Features"
 msgstr ""
 
-#: src/Content/Feature.php:108
+#: src/Content/Feature.php:141
 msgid "Display the community in the navigation"
 msgstr ""
 
-#: src/Content/Feature.php:108
+#: src/Content/Feature.php:141
 msgid "If enabled, the community can be accessed via the navigation menu. Independent from this setting, the community timelines can always be accessed via the channels."
 msgstr ""
 
-#: src/Content/Feature.php:113
+#: src/Content/Feature.php:146
 msgid "Post Composition Features"
 msgstr ""
 
-#: src/Content/Feature.php:114
+#: src/Content/Feature.php:147
 msgid "Explicit Mentions"
 msgstr ""
 
-#: src/Content/Feature.php:114
+#: src/Content/Feature.php:147
 msgid "Add explicit mentions to comment box for manual control over who gets mentioned in replies."
 msgstr ""
 
-#: src/Content/Feature.php:115
+#: src/Content/Feature.php:148
 msgid "Add an abstract from ActivityPub content warnings"
 msgstr ""
 
-#: src/Content/Feature.php:115
+#: src/Content/Feature.php:148
 msgid "Add an abstract when commenting on a sensitive ActivityPub post that has a content warning. Abstracts are displayed as content warning on systems like Mastodon or Pleroma."
 msgstr ""
 
-#: src/Content/Feature.php:120
+#: src/Content/Feature.php:153
 msgid "Post/Comment Tools"
 msgstr ""
 
-#: src/Content/Feature.php:121
+#: src/Content/Feature.php:154
 msgid "Post Categories"
 msgstr ""
 
-#: src/Content/Feature.php:121
+#: src/Content/Feature.php:154
 msgid "Add categories to your posts"
 msgstr ""
 
-#: src/Content/Feature.php:122 src/Model/Profile.php:815
+#: src/Content/Feature.php:155 src/Model/Profile.php:815
 #: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:168
 #: src/Module/Moderation/Report/Create.php:286
 #: src/Module/Moderation/Summary.php:60
 msgid "Summary"
 msgstr ""
 
-#: src/Content/Feature.php:122
+#: src/Content/Feature.php:155
 msgid "Add a summary, abstract or spoiler text to your posts"
 msgstr ""
 
-#: src/Content/Feature.php:127
+#: src/Content/Feature.php:160
 msgid "Network Widgets"
 msgstr ""
 
-#: src/Content/Feature.php:128 src/Content/Widget.php:248
-#: src/Content/Widget/SidebarMenu.php:89 src/Model/Circle.php:593
+#: src/Content/Feature.php:161 src/Content/Widget.php:248
+#: src/Content/Widget/SidebarMenu.php:109 src/Model/Circle.php:593
 #: src/Module/Circle.php:161 src/Module/Circles.php:80
 #: src/Module/Contact.php:406 src/Module/Welcome.php:63
 msgid "Circles"
 msgstr ""
 
-#: src/Content/Feature.php:128
+#: src/Content/Feature.php:161
 msgid "Display posts that have been created by accounts of the selected circle."
 msgstr ""
 
-#: src/Content/Feature.php:129 src/Content/GroupManager.php:117
-#: src/Content/Nav.php:244 src/Content/Nav.php:276
+#: src/Content/Feature.php:162 src/Content/GroupManager.php:117
+#: src/Content/Nav.php:246 src/Content/Nav.php:278
 #: src/Content/Text/HTML.php:896 src/Content/Widget.php:574
 #: src/Model/User.php:1520 src/Module/Groups.php:131
 msgid "Groups"
 msgstr ""
 
-#: src/Content/Feature.php:129
+#: src/Content/Feature.php:162
 msgid "Display posts that have been distributed by the selected group."
 msgstr ""
 
-#: src/Content/Feature.php:130 src/Content/PagesManager.php:95
+#: src/Content/Feature.php:163 src/Content/PagesManager.php:95
 msgid "Pages"
 msgstr ""
 
-#: src/Content/Feature.php:130
+#: src/Content/Feature.php:163
 msgid "Display posts from Organization and News Pages."
 msgstr ""
 
-#: src/Content/Feature.php:131 src/Content/Widget.php:543
+#: src/Content/Feature.php:164 src/Content/Widget.php:543
 msgid "Archives"
 msgstr ""
 
-#: src/Content/Feature.php:131
+#: src/Content/Feature.php:164
 msgid "Display an archive where posts can be selected by month and year."
 msgstr ""
 
-#: src/Content/Feature.php:132 src/Content/Widget.php:321
+#: src/Content/Feature.php:165 src/Content/Widget.php:321
 msgid "Protocols"
 msgstr ""
 
-#: src/Content/Feature.php:132
+#: src/Content/Feature.php:165
 msgid "Display posts with the selected protocols."
 msgstr ""
 
-#: src/Content/Feature.php:133 src/Content/Widget.php:580
+#: src/Content/Feature.php:166 src/Content/Widget.php:580
 #: src/Module/Settings/Account.php:399
 msgid "Account Types"
 msgstr ""
 
-#: src/Content/Feature.php:133
+#: src/Content/Feature.php:166
 msgid "Display posts done by accounts with the selected account type."
 msgstr ""
 
-#: src/Content/Feature.php:134 src/Content/Widget.php:646
-#: src/Content/Widget/SidebarMenu.php:90 src/Module/Admin/Site.php:480
+#: src/Content/Feature.php:167 src/Content/Widget.php:646
+#: src/Content/Widget/SidebarMenu.php:110 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:519
 #: src/Module/Videos.php:177
 msgid "Channels"
 msgstr ""
 
-#: src/Content/Feature.php:134
+#: src/Content/Feature.php:167
 msgid "Display posts in the system channels and user defined channels."
 msgstr ""
 
-#: src/Content/Feature.php:135 src/Content/Nav.php:239
+#: src/Content/Feature.php:168 src/Content/Nav.php:241
 #: src/Content/Text/HTML.php:891 src/Content/Widget/SavedSearches.php:46
-#: src/Content/Widget/SidebarMenu.php:91 src/Content/Widget/TagCloud.php:54
+#: src/Content/Widget/SidebarMenu.php:111 src/Content/Widget/TagCloud.php:54
 #: src/Module/Search/SavedList.php:84
 msgid "Tags"
 msgstr ""
 
-#: src/Content/Feature.php:135
+#: src/Content/Feature.php:168
 msgid "Display posts that contain subscribed hashtags."
 msgstr ""
 
-#: src/Content/Feature.php:136 src/Content/Widget.php:351
-#: src/Content/Widget/SidebarMenu.php:92 src/Module/Folders.php:83
+#: src/Content/Feature.php:169 src/Content/Widget.php:351
+#: src/Content/Widget/SidebarMenu.php:112 src/Module/Folders.php:83
 msgid "Folders"
 msgstr ""
 
-#: src/Content/Feature.php:136
+#: src/Content/Feature.php:169
 msgid "Display a list of folders in which posts are stored."
 msgstr ""
 
-#: src/Content/Feature.php:137 src/Module/Conversation/Timeline.php:206
+#: src/Content/Feature.php:170 src/Module/Conversation/Timeline.php:206
 msgid "Own Contacts"
 msgstr ""
 
-#: src/Content/Feature.php:137
+#: src/Content/Feature.php:170
 msgid "Include or exclude posts from subscribed accounts. This widget is not visible on all channels."
 msgstr ""
 
-#: src/Content/Feature.php:138 src/Content/Widget/TrendingTags.php:39
+#: src/Content/Feature.php:171 src/Content/Widget/TrendingTags.php:39
 msgid "Trending Tags"
 msgstr ""
 
-#: src/Content/Feature.php:138
+#: src/Content/Feature.php:171
 msgid "Display a list of the most popular tags in recent public posts."
 msgstr ""
 
-#: src/Content/Feature.php:139 src/Content/Widget/SidebarMenu.php:96
-#: src/Module/Conversation/Network.php:249
+#: src/Content/Feature.php:172 src/Content/Widget/SidebarMenu.php:116
+#: src/Module/Conversation/Network.php:233
 msgid "Deck"
 msgstr ""
 
-#: src/Content/Feature.php:139
+#: src/Content/Feature.php:172
 msgid "Display a link to the deck that shows several timelines side by side. Only available with the frio theme."
 msgstr ""
 
-#: src/Content/Feature.php:144
+#: src/Content/Feature.php:177
 msgid "Advanced Profile Settings"
 msgstr ""
 
-#: src/Content/Feature.php:145
+#: src/Content/Feature.php:178
 msgid "Tag Cloud"
 msgstr ""
 
-#: src/Content/Feature.php:145
+#: src/Content/Feature.php:178
 msgid "Provide a personal tag cloud on your profile page"
 msgstr ""
 
-#: src/Content/Feature.php:146
+#: src/Content/Feature.php:179
 msgid "Display Membership Date"
 msgstr ""
 
-#: src/Content/Feature.php:146
+#: src/Content/Feature.php:179
 msgid "Display membership date in profile"
 msgstr ""
 
-#: src/Content/Feature.php:151
+#: src/Content/Feature.php:184
 msgid "Advanced Calendar Settings"
 msgstr ""
 
-#: src/Content/Feature.php:152
+#: src/Content/Feature.php:185
 msgid "Allow anonymous access to your calendar"
 msgstr ""
 
-#: src/Content/Feature.php:152
+#: src/Content/Feature.php:185
 msgid "Allows anonymous visitors to consult your calendar and your public events. Contact birthday events are private to you."
 msgstr ""
 
@@ -2365,14 +2365,8 @@ msgstr ""
 msgid "View Photos"
 msgstr ""
 
-#: src/Content/Item.php:432 src/Model/Contact.php:1311
-#: src/Model/Profile.php:447 src/Module/BaseProfile.php:49
-#: src/Module/Contact.php:509
-msgid "Posts"
-msgstr ""
-
-#: src/Content/Item.php:433 src/Content/Nav.php:301 src/Model/Contact.php:1335
-#: src/Model/Contact.php:1346 src/Module/Admin/Addons/Details.php:140
+#: src/Content/Item.php:433 src/Content/Nav.php:304 src/Model/Contact.php:1359
+#: src/Model/Contact.php:1370 src/Module/Admin/Addons/Details.php:140
 #: src/Module/Admin/Themes/Details.php:85 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
 #: view/theme/frio/theme.php:232
@@ -2393,8 +2387,8 @@ msgid "Block user"
 msgstr ""
 
 #: src/Content/Item.php:450 src/Content/Widget.php:71
-#: src/Model/Contact.php:1336 src/Model/Contact.php:1348
-#: src/Module/Contact/Follow.php:161 view/theme/vier/theme.php:182
+#: src/Model/Contact.php:1360 src/Model/Contact.php:1372
+#: src/Module/Contact/Follow.php:177 view/theme/vier/theme.php:182
 msgid "Connect/Follow"
 msgstr ""
 
@@ -2423,99 +2417,99 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/Content/Nav.php:96
+#: src/Content/Nav.php:97
 msgid "Nothing new here"
 msgstr ""
 
-#: src/Content/Nav.php:100
+#: src/Content/Nav.php:101
 msgid "My Profile"
 msgstr ""
 
-#: src/Content/Nav.php:104 src/Content/Nav.php:272
-#: src/Content/Widget/SidebarMenu.php:121 src/Module/Help.php:70
+#: src/Content/Nav.php:105 src/Content/Nav.php:274
+#: src/Content/Widget/SidebarMenu.php:141 src/Module/Help.php:70
 #: view/theme/frio/theme.php:229
 msgid "Home"
 msgstr ""
 
-#: src/Content/Nav.php:105
+#: src/Content/Nav.php:106
 msgid "Skip to main content"
 msgstr ""
 
-#: src/Content/Nav.php:106
+#: src/Content/Nav.php:107
 msgid "Clear notifications"
 msgstr ""
 
-#: src/Content/Nav.php:107
+#: src/Content/Nav.php:108
 msgid "Search: @name, !group, #tags, content"
 msgstr ""
 
-#: src/Content/Nav.php:200 src/Module/Security/Login.php:161
+#: src/Content/Nav.php:202 src/Module/Security/Login.php:161
 #: src/Module/Security/TwoFactor/SignOut.php:114
 msgid "Sign out"
 msgstr ""
 
-#: src/Content/Nav.php:200
+#: src/Content/Nav.php:202
 msgid "End this session"
 msgstr ""
 
-#: src/Content/Nav.php:202 src/Module/Bookmarklet.php:34
+#: src/Content/Nav.php:204 src/Module/Bookmarklet.php:34
 #: src/Module/LostPass.php:92 src/Module/Security/Login.php:162
 #: src/Module/Security/LoginCode.php:114
 #: src/Module/Security/ResetPassword.php:86
 msgid "Sign in"
 msgstr ""
 
-#: src/Content/Nav.php:207 src/Module/BaseProfile.php:70
+#: src/Content/Nav.php:209 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
 #: view/theme/frio/theme.php:223
 msgid "Photos"
 msgstr ""
 
-#: src/Content/Nav.php:207 view/theme/frio/theme.php:223
+#: src/Content/Nav.php:209 view/theme/frio/theme.php:223
 msgid "My photos"
 msgstr ""
 
-#: src/Content/Nav.php:208 src/Module/BaseSettings.php:155
+#: src/Content/Nav.php:210 src/Module/BaseSettings.php:155
 #: src/Module/Media/Attachment/Browser.php:31
 #: src/Module/Media/BaseBrowser.php:93 src/Module/Settings/Attachments.php:129
 msgid "Files"
 msgstr ""
 
-#: src/Content/Nav.php:208
+#: src/Content/Nav.php:210
 msgid "My uploaded files"
 msgstr ""
 
-#: src/Content/Nav.php:209 src/Module/BaseProfile.php:101
+#: src/Content/Nav.php:211 src/Module/BaseProfile.php:101
 #: src/Module/Profile/Notes.php:88
 msgid "Personal notes"
 msgstr ""
 
-#: src/Content/Nav.php:209 src/Module/BaseProfile.php:104
+#: src/Content/Nav.php:211 src/Module/BaseProfile.php:104
 msgid "Only you can see these"
 msgstr ""
 
-#: src/Content/Nav.php:216 src/Module/BaseProfile.php:41
+#: src/Content/Nav.php:218 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:501
 #: src/Module/Contact/Profile.php:449 src/Module/Profile/Profile.php:255
 #: src/Module/Welcome.php:44 view/theme/frio/theme.php:217
 msgid "Profile"
 msgstr ""
 
-#: src/Content/Nav.php:216 view/theme/frio/theme.php:217
+#: src/Content/Nav.php:218 view/theme/frio/theme.php:217
 msgid "My profile"
 msgstr ""
 
-#: src/Content/Nav.php:221 src/Module/Group.php:200
+#: src/Content/Nav.php:223 src/Module/Group.php:209
 #: src/Module/Security/Login.php:126
 msgid "Register"
 msgstr ""
 
-#: src/Content/Nav.php:221 src/Module/Register.php:216
+#: src/Content/Nav.php:223 src/Module/Register.php:216
 #: src/Module/Security/Login.php:125
 msgid "Create an account"
 msgstr ""
 
-#: src/Content/Nav.php:227 src/Module/Help.php:42
+#: src/Content/Nav.php:229 src/Module/Help.php:42
 #: src/Module/Settings/TwoFactor/AppSpecific.php:130
 #: src/Module/Settings/TwoFactor/Index.php:127
 #: src/Module/Settings/TwoFactor/Recovery.php:96
@@ -2523,38 +2517,38 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: src/Content/Nav.php:227
+#: src/Content/Nav.php:229
 msgid "Help and documentation"
 msgstr ""
 
-#: src/Content/Nav.php:231
+#: src/Content/Nav.php:233
 msgid "Apps"
 msgstr ""
 
-#: src/Content/Nav.php:231
+#: src/Content/Nav.php:233
 msgid "Addon applications, utilities, games"
 msgstr ""
 
-#: src/Content/Nav.php:235
+#: src/Content/Nav.php:237
 msgid "Search site content"
 msgstr ""
 
-#: src/Content/Nav.php:238 src/Content/Text/HTML.php:890
+#: src/Content/Nav.php:240 src/Content/Text/HTML.php:890
 msgid "Full Text"
 msgstr ""
 
-#: src/Content/Nav.php:240 src/Content/Nav.php:304
+#: src/Content/Nav.php:242 src/Content/Nav.php:307
 #: src/Content/Text/HTML.php:892 src/Module/BaseProfile.php:60
 #: src/Module/Contact.php:205 src/Module/Contact.php:423
 #: src/Module/Contact.php:517 view/theme/frio/theme.php:233
 msgid "Contacts"
 msgstr ""
 
-#: src/Content/Nav.php:255
+#: src/Content/Nav.php:257
 msgid "Community"
 msgstr ""
 
-#: src/Content/Nav.php:259 src/Content/Post/Entity/FileKind.php:142
+#: src/Content/Nav.php:261 src/Content/Post/Entity/FileKind.php:142
 #: src/Module/BaseProfile.php:81 src/Module/BaseProfile.php:84
 #: src/Module/BaseProfile.php:90 src/Module/BaseProfile.php:93
 #: src/Module/Calendar/Show.php:113 src/Module/Settings/Display.php:520
@@ -2562,124 +2556,132 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
-#: src/Content/Nav.php:262
+#: src/Content/Nav.php:264
 msgid "Directory"
 msgstr ""
 
-#: src/Content/Nav.php:262
+#: src/Content/Nav.php:264
 msgid "People directory"
 msgstr ""
 
-#: src/Content/Nav.php:264 src/Module/BaseAdmin.php:70
+#: src/Content/Nav.php:266 src/Module/BaseAdmin.php:70
 #: src/Module/BaseModeration.php:97
 msgid "Information"
 msgstr ""
 
-#: src/Content/Nav.php:264
+#: src/Content/Nav.php:266
 msgid "Information about this friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:267 src/Module/Admin/Tos.php:64
+#: src/Content/Nav.php:269 src/Module/Admin/Tos.php:64
 #: src/Module/BaseAdmin.php:81 src/Module/Register.php:240
 #: src/Module/Tos.php:78
 msgid "Terms of Service"
 msgstr ""
 
-#: src/Content/Nav.php:267
+#: src/Content/Nav.php:269
 msgid "Terms of Service of this Friendica instance"
 msgstr ""
 
-#: src/Content/Nav.php:276
+#: src/Content/Nav.php:278
 msgid "Overview of your groups"
 msgstr ""
 
-#: src/Content/Nav.php:277
+#: src/Content/Nav.php:279
 msgid "Videos of your subscribed channels"
 msgstr ""
 
-#: src/Content/Nav.php:278
+#: src/Content/Nav.php:280 src/Module/Feeds.php:126 src/Module/Feeds.php:137
+msgid "Feeds"
+msgstr ""
+
+#: src/Content/Nav.php:280
+msgid "Posts of your subscribed feeds"
+msgstr ""
+
+#: src/Content/Nav.php:281
 msgid "Introductions"
 msgstr ""
 
-#: src/Content/Nav.php:278
+#: src/Content/Nav.php:281
 msgid "Friend Requests"
 msgstr ""
 
-#: src/Content/Nav.php:279 src/Module/BaseNotifications.php:133
+#: src/Content/Nav.php:282 src/Module/BaseNotifications.php:133
 #: src/Module/Deck.php:84 src/Module/Notifications/Introductions.php:63
 #: src/Module/Notifications/Stream.php:113 src/Module/Settings/Account.php:567
 msgid "Notifications"
 msgstr ""
 
-#: src/Content/Nav.php:280
+#: src/Content/Nav.php:283
 msgid "View all"
 msgstr ""
 
-#: src/Content/Nav.php:281 src/Module/Settings/Connectors.php:249
+#: src/Content/Nav.php:284 src/Module/Settings/Connectors.php:249
 msgid "Mark as read"
 msgstr ""
 
-#: src/Content/Nav.php:281
+#: src/Content/Nav.php:284
 msgid "Mark all system notifications as seen"
 msgstr ""
 
-#: src/Content/Nav.php:282
+#: src/Content/Nav.php:285
 msgid "Pause live updates"
 msgstr ""
 
-#: src/Content/Nav.php:282
+#: src/Content/Nav.php:285
 msgid "Pause live updates until you turn this back on"
 msgstr ""
 
-#: src/Content/Nav.php:283
+#: src/Content/Nav.php:286
 msgid "Live updates paused"
 msgstr ""
 
-#: src/Content/Nav.php:283
+#: src/Content/Nav.php:286
 msgid "Click to resume live updates"
 msgstr ""
 
-#: src/Content/Nav.php:286
+#: src/Content/Nav.php:289
 msgid "Private mail"
 msgstr ""
 
-#: src/Content/Nav.php:287
+#: src/Content/Nav.php:290
 msgid "Inbox"
 msgstr ""
 
-#: src/Content/Nav.php:288
+#: src/Content/Nav.php:291
 msgid "Outbox"
 msgstr ""
 
-#: src/Content/Nav.php:291
+#: src/Content/Nav.php:294
 msgid "Manage other accounts, including groups and pages"
 msgstr ""
 
-#: src/Content/Nav.php:293
+#: src/Content/Nav.php:296
 msgid "Switch Accounts"
 msgstr ""
 
-#: src/Content/Nav.php:296
+#: src/Content/Nav.php:299
 msgid "Add Account"
 msgstr ""
 
-#: src/Content/Nav.php:301
+#: src/Content/Nav.php:304
 msgid "Account settings"
 msgstr ""
 
-#: src/Content/Nav.php:304 view/theme/frio/theme.php:233
+#: src/Content/Nav.php:307 view/theme/frio/theme.php:233
 msgid "Manage/edit friends and contacts"
 msgstr ""
 
-#: src/Content/Nav.php:309 src/Module/BaseAdmin.php:115
+#: src/Content/Nav.php:312 src/Module/BaseAdmin.php:115
 msgid "Admin"
 msgstr ""
 
-#: src/Content/Nav.php:309
+#: src/Content/Nav.php:312
 msgid "Site setup and configuration"
 msgstr ""
 
-#: src/Content/Nav.php:313 src/Module/BaseModeration.php:117
+#: src/Content/Nav.php:316 src/Module/BaseModeration.php:117
 #: src/Module/Moderation/Blocklist/Contact.php:99
 #: src/Module/Moderation/Blocklist/Contact/Import.php:101
 #: src/Module/Moderation/Blocklist/Server/Add.php:105
@@ -2697,15 +2699,15 @@ msgstr ""
 msgid "Moderation"
 msgstr ""
 
-#: src/Content/Nav.php:313
+#: src/Content/Nav.php:316
 msgid "Content and user moderation"
 msgstr ""
 
-#: src/Content/Nav.php:316
+#: src/Content/Nav.php:319
 msgid "Navigation"
 msgstr ""
 
-#: src/Content/Nav.php:316
+#: src/Content/Nav.php:319
 msgid "Site map"
 msgstr ""
 
@@ -3097,7 +3099,7 @@ msgstr ""
 msgid "Remove term"
 msgstr ""
 
-#: src/Content/Widget/SidebarMenu.php:127
+#: src/Content/Widget/SidebarMenu.php:90
 msgid "Sidebar menu"
 msgstr ""
 
@@ -4526,7 +4528,7 @@ msgstr ""
 #: src/Module/Settings/Connectors.php:251
 #: src/Module/Settings/ContactImport.php:118
 #: src/Module/Settings/Delegation.php:171 src/Module/Settings/Display.php:512
-#: src/Module/Settings/Features.php:91
+#: src/Module/Settings/Features.php:82
 #: src/Module/Settings/Profile/Index.php:265
 msgid "Save Settings"
 msgstr ""
@@ -7217,7 +7219,7 @@ msgid_plural "Contacts (%s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/Contact/Follow.php:64 src/Module/Contact/Redir.php:36
+#: src/Module/Contact/Follow.php:65 src/Module/Contact/Redir.php:36
 #: src/Module/Contact/Redir.php:197 src/Module/Conversation/Community.php:156
 #: src/Module/Debug/ItemBody.php:30 src/Module/Diaspora/Receive.php:45
 #: src/Module/Item/Comment.php:44 src/Module/Item/Comments.php:45
@@ -7232,32 +7234,32 @@ msgstr[1] ""
 msgid "Access denied."
 msgstr ""
 
-#: src/Module/Contact/Follow.php:115 src/Module/Contact/Unfollow.php:106
+#: src/Module/Contact/Follow.php:116 src/Module/Contact/Unfollow.php:106
 #: src/Module/Profile/RemoteFollow.php:109
 msgid "Submit Request"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:125
+#: src/Module/Contact/Follow.php:126
 msgid "You already added this contact."
 msgstr ""
 
-#: src/Module/Contact/Follow.php:144
+#: src/Module/Contact/Follow.php:145
 msgid "The network type couldn't be detected. Contact can't be added."
 msgstr ""
 
-#: src/Module/Contact/Follow.php:152
+#: src/Module/Contact/Follow.php:153
 msgid "Diaspora support isn't enabled. Contact can't be added."
 msgstr ""
 
-#: src/Module/Contact/Follow.php:177 src/Module/Profile/RemoteFollow.php:108
+#: src/Module/Contact/Follow.php:178 src/Module/Profile/RemoteFollow.php:108
 msgid "Please answer the following:"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:178 src/Module/Contact/Unfollow.php:104
+#: src/Module/Contact/Follow.php:179 src/Module/Contact/Unfollow.php:104
 msgid "Your Identity Address:"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:179 src/Module/Contact/Profile.php:440
+#: src/Module/Contact/Follow.php:180 src/Module/Contact/Profile.php:440
 #: src/Module/Contact/Unfollow.php:110
 #: src/Module/Moderation/Blocklist/Contact.php:128
 #: src/Module/Moderation/Reports.php:265
@@ -7266,27 +7268,31 @@ msgstr ""
 msgid "Profile URL"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:180 src/Module/Contact/Profile.php:444
+#: src/Module/Contact/Follow.php:181 src/Module/Contact/Profile.php:444
 #: src/Module/Notifications/Introductions.php:191
 #: src/Module/Profile/Profile.php:200
 msgid "Tags:"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:192
+#: src/Module/Contact/Follow.php:193
 #, php-format
 msgid "%s knows you"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:193
+#: src/Module/Contact/Follow.php:194
 msgid "Add a personal note:"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:203 src/Module/Contact/Unfollow.php:119
+#: src/Module/Contact/Follow.php:204 src/Module/Contact/Unfollow.php:119
 msgid "Posts and Replies"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:218
-msgid "The contact could not be added."
+#: src/Module/Contact/Follow.php:292
+msgid "The request has been sent. It has to be approved by the contact."
+msgstr ""
+
+#: src/Module/Contact/Follow.php:295
+msgid "The contact has been added."
 msgstr ""
 
 #: src/Module/Contact/Listens.php:97
@@ -7684,33 +7690,33 @@ msgstr ""
 msgid "Not available."
 msgstr ""
 
-#: src/Module/Conversation/Network.php:250
+#: src/Module/Conversation/Network.php:234
 msgid "Show several timelines side by side"
 msgstr ""
 
-#: src/Module/Conversation/Network.php:259
+#: src/Module/Conversation/Network.php:243
 msgid "Configure these sections"
 msgstr ""
 
-#: src/Module/Conversation/Network.php:260
+#: src/Module/Conversation/Network.php:244
 msgid "Configure network widgets"
 msgstr ""
 
-#: src/Module/Conversation/Network.php:307
+#: src/Module/Conversation/Network.php:291
 msgid "No such circle"
 msgstr ""
 
-#: src/Module/Conversation/Network.php:311
+#: src/Module/Conversation/Network.php:295
 #, php-format
 msgid "Circle: %s"
 msgstr ""
 
-#: src/Module/Conversation/Network.php:331
+#: src/Module/Conversation/Network.php:315
 #, php-format
 msgid "Error %d (%s) while fetching the timeline."
 msgstr ""
 
-#: src/Module/Conversation/Network.php:421
+#: src/Module/Conversation/Network.php:405
 msgid "Network feed not available."
 msgstr ""
 
@@ -10358,19 +10364,19 @@ msgid "Public circle not found."
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:68 src/Module/Profile/Profile.php:333
-#: src/Protocol/Feed.php:1627
+#: src/Protocol/Feed.php:1700
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:334
-#: src/Protocol/Feed.php:1630
+#: src/Protocol/Feed.php:1703
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:335
-#: src/Protocol/Feed.php:1623
+#: src/Protocol/Feed.php:1696
 #, php-format
 msgid "%s's timeline"
 msgstr ""
@@ -12041,12 +12047,12 @@ msgstr ""
 msgid "Timelines"
 msgstr ""
 
-#: src/Module/Settings/Display.php:521 src/Module/Settings/Features.php:84
+#: src/Module/Settings/Display.php:521 src/Module/Settings/Features.php:75
 msgid "Drag to reorder, use arrow buttons on each item, or tab to item with keyboard and move up/down with arrow keys"
 msgstr ""
 
 #: src/Module/Settings/Display.php:524 src/Module/Settings/Display.php:528
-#: src/Module/Settings/Features.php:88
+#: src/Module/Settings/Features.php:79
 msgid "Reset order"
 msgstr ""
 
@@ -12311,7 +12317,7 @@ msgstr ""
 msgid "This setting is also updated whenever you switch the view in your calendar."
 msgstr ""
 
-#: src/Module/Settings/Features.php:83
+#: src/Module/Settings/Features.php:74
 msgid "Additional Features"
 msgstr ""
 
