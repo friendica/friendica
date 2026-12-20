@@ -10,7 +10,6 @@ namespace Friendica\Module\Settings;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Page;
-use Friendica\AppHelper;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Conversation\Collection\Timelines;
 use Friendica\Content\Conversation\ConversationRenderer;
@@ -64,7 +63,6 @@ class Display extends BaseSettings
 		ChannelFactory $channel,
 		TimelineFactory $timeline,
 		private readonly SystemMessages $systemMessages,
-		private readonly AppHelper $appHelper,
 		private readonly IManagePersonalConfigValues $pConfig,
 		private readonly IManageConfigValues $config,
 		private readonly EventDispatcherInterface $eventDispatcher,

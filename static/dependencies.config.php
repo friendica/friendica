@@ -51,6 +51,7 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 		'instanceOf'      => \Friendica\Service\Theme\ThemeManager::class,
 		'constructParams' => [
 			$basepath . '/view/theme',
+			[Dice::INSTANCE => Dice::SELF],
 		],
 	],
 	\Friendica\Util\BasePath::class => [

@@ -33,6 +33,11 @@ deptrac:
         # Plumbing and framework primitives. Uses nothing above.
         - name: Base
           collectors:
+              # what themes implement, and the theme lifecycle
+              - type: directory
+                value: src/Theme/.*
+              - type: directory
+                value: src/Service/Theme/.*
               - type: directory
                 value: src/App/.*
               - type: directory

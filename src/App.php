@@ -328,7 +328,7 @@ class App
 		/** @var \Friendica\Core\Event\EventDispatcher */
 		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
 
-		$this->container->create(ThemeHelper::class)->bootThemes($this->container, $eventDispatcher);
+		$this->container->create(ThemeHelper::class)->bootThemes($eventDispatcher);
 	}
 
 	private function registerTemplateEngine(): void

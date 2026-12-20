@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\App\Mode;
 use Friendica\Core\Hook;
 use Friendica\Core\Renderer;
 use Friendica\Core\Theme;
@@ -20,7 +19,7 @@ use Friendica\Test\FixtureTestCase;
 /**
  * The settings, the page init and the installation of the theme frio.
  *
- * Pins down the behaviour before the functions of the theme are replaced by interfaces of its bootstrap.
+ * The behaviour stays the same as before the functions of the theme were replaced by the interfaces of its bootstrap.
  */
 class FrioSettingsTest extends FixtureTestCase
 {
@@ -40,9 +39,8 @@ class FrioSettingsTest extends FixtureTestCase
 		Theme::install('frio');
 		DI::appHelper()->setCurrentTheme('frio');
 
-		$configFile = Theme::getConfigFile('frio');
-		$this->assertSame('view/theme/frio/config.php', $configFile);
-		require_once $configFile;
+		$this->assertTrue(Theme::hasSettings('frio'));
+		$this->assertTrue(Theme::hasAdminSettings('frio'));
 	}
 
 	protected function tearDown(): void
@@ -62,14 +60,14 @@ class FrioSettingsTest extends FixtureTestCase
 
 	public function testUserSettingsAreEmptyWithoutLogin(): void
 	{
-		$this->assertSame('', theme_content(DI::appHelper()));
+		$this->assertSame('', Theme::getSettingsContent('frio'));
 	}
 
 	public function testUserSettingsShowTheForm(): void
 	{
 		$this->logIn();
 
-		$html = theme_content(DI::appHelper());
+		$html = Theme::getSettingsContent('frio');
 
 		foreach (['frio_scheme', 'frio_scheme_accent', 'frio_always_open_compose', 'frio_enable_advancedcomposer', 'frio_show_nav_labels', 'frio_show_action_labels'] as $field) {
 			$this->assertStringContainsString('name="' . $field . '"', $html, $field);
@@ -88,7 +86,7 @@ class FrioSettingsTest extends FixtureTestCase
 			'frio_link_color'      => '#445566',
 		];
 
-		theme_post(DI::appHelper());
+		Theme::saveSettings('frio');
 
 		$this->assertSame('dark', DI::pConfig()->get(self::USER_ID, 'frio', 'scheme'));
 		$this->assertSame('#112233', DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
@@ -100,7 +98,7 @@ class FrioSettingsTest extends FixtureTestCase
 	{
 		$_POST = ['frio-settings-submit' => '1', 'frio_nav_bg' => '#112233'];
 
-		theme_post(DI::appHelper());
+		Theme::saveSettings('frio');
 
 		$this->assertNull(DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
 	}
@@ -111,14 +109,14 @@ class FrioSettingsTest extends FixtureTestCase
 
 		$_POST = ['frio_nav_bg' => '#112233'];
 
-		theme_post(DI::appHelper());
+		Theme::saveSettings('frio');
 
 		$this->assertNull(DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
 	}
 
 	public function testAdminSettingsAreEmptyWithoutLogin(): void
 	{
-		$this->assertSame('', theme_admin(DI::appHelper()));
+		$this->assertSame('', Theme::getAdminSettingsContent('frio'));
 	}
 
 	public function testAdminSettingsShowTheFormForTheNode(): void
@@ -127,7 +125,7 @@ class FrioSettingsTest extends FixtureTestCase
 		DI::config()->set('frio', 'scheme', '---');
 		DI::config()->set('frio', 'nav_bg', '#abcdef');
 
-		$html = theme_admin(DI::appHelper());
+		$html = Theme::getAdminSettingsContent('frio');
 
 		$this->assertStringContainsString('name="frio_nav_bg"', $html);
 		$this->assertStringContainsString('#abcdef', $html);
@@ -139,34 +137,9 @@ class FrioSettingsTest extends FixtureTestCase
 
 		$_POST = ['frio-settings-submit' => '1', 'frio_nav_bg' => '#112233'];
 
-		theme_admin_post();
+		Theme::saveAdminSettings('frio');
 
 		$this->assertNull(DI::config()->get('frio', 'nav_bg'));
-	}
-
-	public function testPageInitSetsTheMobileFlag(): void
-	{
-		$mobile = $this->createStub(Mode::class);
-		$mobile->method('isMobile')->willReturn(true);
-		$desktop = $this->createStub(Mode::class);
-		$desktop->method('isMobile')->willReturn(false);
-
-		$page             = DI::page();
-		$page['htmlhead'] = '';
-		frio_init(DI::appHelper(), DI::pConfig(), DI::userSession(), $page, $desktop);
-		$this->assertStringNotContainsString('is_mobile', $page['htmlhead']);
-
-		frio_init(DI::appHelper(), DI::pConfig(), DI::userSession(), $page, $mobile);
-		$this->assertStringContainsString('var is_mobile = 1;', $page['htmlhead']);
-	}
-
-	public function testPageInitSetsTheThemePath(): void
-	{
-		unset($GLOBALS['frio']);
-
-		frio_init(DI::appHelper(), DI::pConfig(), DI::userSession(), DI::page(), $this->createStub(Mode::class));
-
-		$this->assertSame('view/theme/frio', $GLOBALS['frio'] ?? null);
 	}
 
 	public function testFrioAndVierProvideNoColors(): void

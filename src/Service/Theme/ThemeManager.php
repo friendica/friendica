@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
+use Dice\Dice;
 use Friendica\App\BaseURL;
 use Friendica\App\Mode;
 use Friendica\App\Page;
 use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Container;
 use Friendica\Core\Hook;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
@@ -53,17 +53,16 @@ final class ThemeManager implements ThemeHelper
 
 	private readonly ThemeFactory $factory;
 
-	private ?Container $container = null;
-
 	private ?AppHelper $appHelper = null;
 
 	public function __construct(
 		private readonly string $themePath,
+		private readonly Dice $dice,
 		private readonly IManageConfigValues $config,
 		private readonly LoggerInterface $logger,
 		private readonly Profiler $profiler,
 	) {
-		$this->factory = new ThemeFactory($themePath);
+		$this->factory = new ThemeFactory($themePath, $dice);
 	}
 
 	/**
@@ -71,10 +70,8 @@ final class ThemeManager implements ThemeHelper
 	 *
 	 * A broken theme is logged and skipped.
 	 */
-	public function bootThemes(Container $container, EventDispatcherInterface $eventDispatcher): void
+	public function bootThemes(EventDispatcherInterface $eventDispatcher): void
 	{
-		$this->container = $container;
-
 		foreach ($this->getAllowedList() as $themeId) {
 			if (!$this->factory->hasBootstrap($themeId)) {
 				continue;
@@ -121,6 +118,7 @@ final class ThemeManager implements ThemeHelper
 
 			if ($theme instanceof ThemeProxy) {
 				$this->initTheme($theme, $instances);
+				$theme->initPage();
 			}
 		} catch (\Throwable $th) {
 			$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
@@ -203,7 +201,7 @@ final class ThemeManager implements ThemeHelper
 			$this->setAllowedList($allowedThemes);
 
 			return true;
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 			$this->logger->error('Theme installation failed', ['theme' => $themeId, 'error' => $e->getMessage()]);
 
 			return false;
@@ -216,14 +214,19 @@ final class ThemeManager implements ThemeHelper
 
 		// silently fail if theme was removed or if $themeId is funky
 		if ($this->factory->themeExists($themeId)) {
-			$theme = $this->factory->create($themeId);
+			try {
+				$theme = $this->factory->create($themeId);
 
-			if ($theme instanceof ThemeProxy) {
-				$this->initTheme($theme);
+				if ($theme instanceof ThemeProxy) {
+					$this->initTheme($theme);
+				}
+
+				$theme->load();
+				$theme->uninstall();
+			} catch (\Throwable $th) {
+				// A broken theme must still be removable
+				$this->logger->error('Theme {theme} could not be uninstalled cleanly', ['theme' => $themeId, 'exception' => $th]);
 			}
-
-			$theme->load();
-			$theme->uninstall();
 
 			Hook::delete(['file' => 'view/theme/' . $themeId . '/theme.php']);
 		}
@@ -352,9 +355,9 @@ final class ThemeManager implements ThemeHelper
 
 	private function getCurrentTheme(): string
 	{
-		$this->appHelper ??= $this->container?->create(AppHelper::class);
+		$this->appHelper ??= $this->dice->create(AppHelper::class);
 
-		return $this->appHelper?->getCurrentTheme() ?? '';
+		return $this->appHelper->getCurrentTheme();
 	}
 
 	/**
@@ -368,13 +371,9 @@ final class ThemeManager implements ThemeHelper
 			return;
 		}
 
-		if ($this->container === null) {
-			throw new \LogicException('Themes can only be started after bootThemes() was called.');
-		}
-
 		$this->checkServices($theme);
 
-		$theme->init(new ThemeContainer($this->container, $theme->getRequiredDependencies(), $instances));
+		$theme->init(new ThemeContainer($this->dice, $theme->getRequiredDependencies(), $instances));
 	}
 
 	/**

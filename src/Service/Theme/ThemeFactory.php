@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
+use Dice\Dice;
 use Friendica\Theme\ThemeBootstrap;
 
 /**
@@ -24,7 +25,7 @@ final class ThemeFactory
 	/** @var array<string, ManagedTheme> A bootstrap file must only be loaded once */
 	private array $themes = [];
 
-	public function __construct(private readonly string $themePath) {}
+	public function __construct(private readonly string $themePath, private readonly Dice $dice) {}
 
 	public function themeExists(string $themeId): bool
 	{
@@ -56,7 +57,7 @@ final class ThemeFactory
 
 		if (!$this->hasBootstrap($themeId)) {
 			// Hooks of old themes are registered with a relative path, keep it
-			return $this->themes[$themeId] = new LegacyThemeProxy($themeId, $this->getMainFile($themeId));
+			return $this->themes[$themeId] = new LegacyThemeProxy($themeId, $this->getMainFile($themeId), $this->dice);
 		}
 
 		$file      = $this->themePath . '/' . $themeId . '/' . self::BOOTSTRAP_FILE;

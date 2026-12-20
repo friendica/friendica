@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Service\Theme;
 
 use Friendica\Theme\Event\ThemeStartEvent;
+use Friendica\Theme\InitializesPage;
 use Friendica\Theme\InstallableTheme;
 use Friendica\Theme\ProvidesThemeColors;
 use Friendica\Theme\ProvidesThemeSettings;
@@ -24,6 +25,8 @@ use Psr\Container\ContainerInterface;
 final class ThemeProxy implements ManagedTheme
 {
 	private bool $isInitialized = false;
+
+	private bool $isPageInitialized = false;
 
 	public function __construct(private readonly ThemeBootstrap $bootstrap) {}
 
@@ -53,6 +56,22 @@ final class ThemeProxy implements ManagedTheme
 		$this->bootstrap->initTheme(new ThemeStartEvent($container));
 
 		$this->isInitialized = true;
+	}
+
+	/**
+	 * Lets the theme prepare the page, once
+	 */
+	public function initPage(): void
+	{
+		if ($this->isPageInitialized) {
+			return;
+		}
+
+		$this->isPageInitialized = true;
+
+		if ($this->bootstrap instanceof InitializesPage) {
+			$this->bootstrap->initPage();
+		}
 	}
 
 	public function isInitialized(): bool

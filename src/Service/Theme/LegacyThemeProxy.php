@@ -10,7 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Service\Theme;
 
 use Friendica\Core\Theme;
-use Friendica\DI;
+use Dice\Dice;
+use Friendica\AppHelper;
 use Friendica\Util\Strings;
 
 /**
@@ -20,7 +21,7 @@ use Friendica\Util\Strings;
  */
 final readonly class LegacyThemeProxy implements ManagedTheme
 {
-	public function __construct(private string $id, private string $themeFile) {}
+	public function __construct(private string $id, private string $themeFile, private Dice $dice) {}
 
 	public function load(): bool
 	{
@@ -55,19 +56,19 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 	public function getSettingsContent(): string
 	{
-		return $this->loadConfig() && function_exists('theme_content') ? theme_content(DI::appHelper()) : '';
+		return $this->loadConfig() && function_exists('theme_content') ? theme_content($this->dice->create(AppHelper::class)) : '';
 	}
 
 	public function saveSettings(): void
 	{
 		if ($this->loadConfig() && function_exists('theme_post')) {
-			theme_post(DI::appHelper());
+			theme_post($this->dice->create(AppHelper::class));
 		}
 	}
 
 	public function getAdminSettingsContent(): string
 	{
-		return $this->loadOwnConfig() && function_exists('theme_admin') ? theme_admin(DI::appHelper()) : '';
+		return $this->loadOwnConfig() && function_exists('theme_admin') ? theme_admin($this->dice->create(AppHelper::class)) : '';
 	}
 
 	public function saveAdminSettings(): void

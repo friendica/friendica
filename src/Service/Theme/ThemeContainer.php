@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
-use Friendica\Core\Container;
+use Dice\Dice;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
@@ -24,7 +24,7 @@ final readonly class ThemeContainer implements ContainerInterface
 	 * @param class-string[]              $services
 	 * @param array<class-string, object> $instances Services that already exist and are handed out as they are
 	 */
-	public function __construct(private Container $container, private array $services, private array $instances = []) {}
+	public function __construct(private Dice $container, private array $services, private array $instances = []) {}
 
 	public function get(string $id): object
 	{

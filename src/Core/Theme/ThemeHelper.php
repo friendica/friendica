@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Friendica\Core\Theme;
 
-use Friendica\Core\Container;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -24,7 +23,7 @@ interface ThemeHelper
 	 *
 	 * The listeners only run while their theme is in use.
 	 */
-	public function bootThemes(Container $container, EventDispatcherInterface $eventDispatcher): void;
+	public function bootThemes(EventDispatcherInterface $eventDispatcher): void;
 
 	/**
 	 * @return string[] The installed themes that exist on the disk

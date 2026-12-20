@@ -44,6 +44,7 @@ class FrioHooksTest extends FixtureTestCase
 
 		Theme::install('frio');
 		Hook::loadHooks();
+		DI::themeHelper()->bootThemes($eventDispatcher);
 		DI::appHelper()->setCurrentTheme('frio');
 	}
 
@@ -60,29 +61,43 @@ class FrioHooksTest extends FixtureTestCase
 		DI::userSession()->set('uid', self::USER_ID);
 	}
 
-	public function testInstallRegistersTheHooksOfTheTheme(): void
+	public function testInstallRegistersNoHooksForTheTheme(): void
 	{
-		$rows = DI::dba()->selectToArray('hook', ['hook', 'function'], ['file' => self::THEME_FILE]);
-
-		$hooks = array_column($rows, 'function', 'hook');
-		ksort($hooks);
-
-		$this->assertSame([
-			'contact_photo_menu' => 'frio_contact_photo_menu',
-			'display_item'       => 'frio_display_item',
-			'item_photo_menu'    => 'frio_item_photo_menu',
-			'nav_info'           => 'frio_remote_nav',
-			'prepare_body_final' => 'frio_item_photo_links',
-		], $hooks);
+		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
 		$this->assertContains('frio', Theme::getAllowedList());
 	}
 
-	public function testUninstallRemovesTheHooksOfTheTheme(): void
+	public function testUninstallRemovesTheTheme(): void
 	{
 		Theme::uninstall('frio');
 
 		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
 		$this->assertNotContains('frio', Theme::getAllowedList());
+	}
+
+	public function testInstallRemovesRowsOfAnOlderHookBasedVersion(): void
+	{
+		Hook::register('item_photo_menu', self::THEME_FILE, 'frio_item_photo_menu');
+
+		Theme::install('frio');
+
+		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
+	}
+
+	public function testStaleHookRowsOfTheThemeAreNotCalled(): void
+	{
+		Hook::register('item_photo_menu', self::THEME_FILE, 'zzfrio_stale_hook');
+		Hook::loadHooks();
+
+		if (!function_exists('zzfrio_stale_hook')) {
+			eval('function zzfrio_stale_hook(&$data) { $data["menu"]["stale"] = "called"; }');
+		}
+
+		$event = DI::eventDispatcher()->dispatch(new ItemPhotoMenuEvent(['id' => 1], ['profile' => 'profile/nick']));
+
+		$this->assertSame(['profile' => 'profile/nick'], $event->getMenuArray());
+
+		Hook::delete(['file' => self::THEME_FILE]);
 	}
 
 	public function testItemPhotoMenuOpensTheMessageInAModal(): void
