@@ -55,13 +55,21 @@ class Deck extends BaseModule
 		$this->appHelper = $appHelper;
 	}
 
+	/**
+	 * The deck only works with frio and the themes that are based on it
+	 */
+	public static function isAvailable(AppHelper $appHelper): bool
+	{
+		return $appHelper->getCurrentTheme() === 'frio' || $appHelper->getThemeInfoValue('extends') === 'frio';
+	}
+
 	protected function content(array $request = []): string
 	{
 		if (!$this->session->getLocalUserId()) {
 			return Login::form('deck');
 		}
 
-		if ($this->appHelper->getCurrentTheme() !== 'frio' && $this->appHelper->getThemeInfoValue('extends') !== 'frio') {
+		if (!self::isAvailable($this->appHelper)) {
 			return '<p>' . $this->t('This feature is only available with the frio theme.') . '</p>';
 		}
 

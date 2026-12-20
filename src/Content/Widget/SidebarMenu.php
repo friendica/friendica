@@ -9,15 +9,17 @@ declare(strict_types=1);
 
 namespace Friendica\Content\Widget;
 
+use Friendica\AppHelper;
 use Friendica\Content\Feature;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Renderer;
+use Friendica\Module\Deck;
 
 /**
- * Menu that replaces the widgets for circles, channels, tags and folders.
+ * Menu that replaces the widgets for circles, channels, tags, folders and the deck.
  *
- * Each entry links to an overview page instead of expanding a list of entries in the sidebar.
+ * Apart from the deck, each entry links to an overview page instead of expanding a list of entries in the sidebar.
  */
 class SidebarMenu
 {
@@ -27,6 +29,7 @@ class SidebarMenu
 	public const CHANNELS = 'channels';
 	public const SEARCHES = 'searches';
 	public const FOLDERS  = 'folders';
+	public const DECK     = 'deck';
 
 	/**
 	 * Widgets that are replaced by a menu entry, in the order of the menu
@@ -39,11 +42,13 @@ class SidebarMenu
 		self::CHANNELS => Feature::CHANNELS,
 		self::SEARCHES => Feature::SEARCHES,
 		self::FOLDERS  => Feature::FOLDERS,
+		self::DECK     => Feature::DECK,
 	];
 
 	public function __construct(
 		private readonly L10n $l10n,
 		private readonly IManagePersonalConfigValues $pConfig,
+		private readonly AppHelper $appHelper,
 	) {}
 
 	/**
@@ -87,6 +92,10 @@ class SidebarMenu
 			self::FOLDERS  => ['folders',     'ri-folder-line',       $this->l10n->t('Folders')],
 		];
 
+		if (Deck::isAvailable($this->appHelper)) {
+			$entries[self::DECK] = ['deck', 'ri-layout-column-line', $this->l10n->t('Deck')];
+		}
+
 		$menu = [];
 		foreach (self::WIDGETS as $key => $feature) {
 			if (!isset($entries[$key]) || !Feature::isEnabled($uid, $feature)) {
@@ -98,6 +107,7 @@ class SidebarMenu
 				'icon'     => $entries[$key][1],
 				'label'    => $entries[$key][2],
 				'selected' => $key == $selected,
+				'desktop'  => $key == self::DECK,
 			];
 		}
 
@@ -110,6 +120,7 @@ class SidebarMenu
 			'icon'     => 'ri-home-5-line',
 			'label'    => $this->l10n->t('Home'),
 			'selected' => $selected == self::HOME,
+			'desktop'  => false,
 		]);
 
 		return Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/sidebar_menu.tpl'), [

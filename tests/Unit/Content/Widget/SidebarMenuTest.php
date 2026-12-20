@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Widget;
 
+use Friendica\AppHelper;
 use Friendica\Content\Feature;
 use Friendica\Content\Widget\SidebarMenu;
 use Friendica\Core\L10n;
@@ -27,7 +28,7 @@ class SidebarMenuTest extends TestCase
 			fn (int $uid, string $cat, string $key): ?bool => $uid === self::UID && $cat === 'system' && $key === 'widgets_as_menu' ? $enabled : null,
 		);
 
-		return new SidebarMenu($this->createStub(L10n::class), $pConfig);
+		return new SidebarMenu($this->createStub(L10n::class), $pConfig, $this->createStub(AppHelper::class));
 	}
 
 	public function testIsActiveFollowsUserSetting(): void
@@ -50,6 +51,7 @@ class SidebarMenuTest extends TestCase
 			'channels'      => [Feature::CHANNELS, true],
 			'searches'      => [Feature::SEARCHES, true],
 			'folders'       => [Feature::FOLDERS, true],
+			'deck'          => [Feature::DECK, true],
 			'trending tags' => [Feature::TRENDING_TAGS, true],
 			'archives'      => [Feature::ARCHIVE, false],
 			'networks'      => [Feature::NETWORKS, false],

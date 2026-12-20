@@ -10,7 +10,6 @@
 	"use strict";
 
 	const STORAGE_KEY = "friendica.deck";
-	const ACTIVE_KEY = "friendica.deck.active"; // Also used in theme.js
 	const host = document.getElementById("deck-host");
 	if (!host) {
 		return;
@@ -345,21 +344,6 @@
 		window.jQuery(composeModal).modal("hide");
 		composeFrame.src = "about:blank";
 	}
-
-	// Remember that the deck is used, so that the home link of the navigation leads here (see theme.js)
-	try {
-		window.localStorage.setItem(ACTIVE_KEY, "1");
-	} catch (e) {
-		// Without the storage the home link always leads to the single timeline.
-	}
-
-	document.getElementById("deck-leave").addEventListener("click", function () {
-		try {
-			window.localStorage.removeItem(ACTIVE_KEY);
-		} catch (e) {
-			// Nothing was remembered.
-		}
-	});
 
 	fillMenu(addMenu, function (path, titleText) { add(path, titleText); });
 

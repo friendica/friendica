@@ -26,6 +26,7 @@ class Feature
 	public const ARCHIVE       = 'archive';
 	public const CIRCLES       = 'circles';
 	public const CHANNELS      = 'channels';
+	public const DECK          = 'deck';
 	public const FOLDERS       = 'folders';
 	public const GROUPS        = 'forumlist_profile';
 	public const PAGES         = 'pages';
@@ -135,6 +136,7 @@ class Feature
 				[self::FOLDERS, $l10n->t('Folders'), $l10n->t('Display a list of folders in which posts are stored.'), true, $config->get('feature_lock', self::FOLDERS, false)],
 				[self::NOSHARER, $l10n->t('Own Contacts'), $l10n->t('Include or exclude posts from subscribed accounts. This widget is not visible on all channels.'), true, $config->get('feature_lock', self::NOSHARER, false)],
 				[self::TRENDING_TAGS,  $l10n->t('Trending Tags'), $l10n->t('Display a list of the most popular tags in recent public posts.'), false, $config->get('feature_lock', self::TRENDING_TAGS, false)],
+				[self::DECK, $l10n->t('Deck'), $l10n->t('Display a link to the deck that shows several timelines side by side. Only available with the frio theme.'), true, $config->get('feature_lock', self::DECK, false)],
 			],
 
 			// Advanced Profile Settings

@@ -67,6 +67,12 @@ class Features extends BaseSettings
 					}
 				}
 			}
+			// add the widgets that are missing in the stored order, since they were added after the user had saved it
+			foreach ($arr['network'][1] as $list_item) {
+				if (!in_array($list_item, $tmp, true)) {
+					$tmp[] = $list_item;
+				}
+			}
 			// replace network order with temp array order
 			$arr['network'][1] = $tmp;
 		};
