@@ -1288,15 +1288,27 @@ class Feed
 			return;
 		}
 
+		$interval_priority = 0;
+
 		if (count($creation_dates) === 1) {
 			// Some feeds only contain their newest entry, so the entries that had been stored before are added to calculate the post frequency
 			$condition = [
 				"`uid` = ? AND `contact-id` = ? AND `gravity` = ? AND `created` > ?",
-				$contact['uid'], $contact['id'], Item::GRAVITY_PARENT, DateTimeFormat::utc('now - 7 days'),
+				$contact['uid'], $contact['id'], Item::GRAVITY_PARENT, DateTimeFormat::utc('now - 30 days'),
 			];
-			$stored         = array_column(DBA::selectToArray('post-user', ['created'], $condition), 'created');
+			$recent = array_column(DBA::selectToArray('post-user', ['created'], $condition, ['order' => ['created' => true]]), 'created');
+
+			// The post frequency is calculated with the entries of the last seven days
+			$week   = DateTimeFormat::utc('now - 7 days');
+			$stored = array_values(array_filter($recent, fn ($created): bool => $created > $week));
+
+			// Posts that had been published between two polls are missing, so the typical interval between the latest posts is a hint for a higher post frequency.
+			// The second shortest interval is used, so that a short interval only counts when it occurs more than once.
+			// Two posts that had been published shortly after each other once don't increase the poll frequency for a long time then.
+			$interval_priority = self::getIntervalPriority(array_merge($creation_dates, array_slice($recent, 0, 10)), time());
+
 			$creation_dates = array_values(array_unique(array_merge($creation_dates, $stored)));
-			DI::logger()->info('Feed contains a single entry, stored entries are added', ['dates' => $creation_dates, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
+			DI::logger()->info('Feed contains a single entry, stored entries are added', ['dates' => $creation_dates, 'interval-priority' => $interval_priority, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 		}
 
 		if (!empty($creation_dates)) {
@@ -1337,20 +1349,8 @@ class Feed
 
 			if (count($creation_dates) == 1) {
 				// Without other stored entries the age of the entry is the only hint how often the feed is updated
-				$age = time() - strtotime((string) $newest_date);
-				if ($age < 3600) {
-					$priority = 3; // Poll hourly
-				} elseif ($age < 7200) {
-					$priority = 4; // Poll every two hours
-				} elseif ($age < 10800) {
-					$priority = 5; // Poll every three hours
-				} elseif ($age < 21600) {
-					$priority = 6; // Poll every six hours
-				} elseif ($age < 43200) {
-					$priority = 7; // Poll twice a day
-				} else {
-					$priority = 8; // Poll once a day
-				}
+				$age      = time() - strtotime((string) $newest_date);
+				$priority = self::getPriorityByInterval($age);
 				DI::logger()->info('Feed contains a single entry, priority calculated by its age', ['priority' => $priority, 'age' => $age, 'newest' => $newest_date, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 			}
 
@@ -1409,10 +1409,83 @@ class Feed
 			$priority = 8; // Poll once a day
 		}
 
+		// For feeds with a single entry, the second shortest interval between the latest stored posts can only increase the calculated poll frequency
+		if (($interval_priority > 0) && ($interval_priority < $priority)) {
+			$priority = $interval_priority;
+		}
+
 		if ($contact['rating'] != $priority) {
 			DI::logger()->notice('Adjusting priority', ['old' => $contact['rating'], 'new' => $priority, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 			Contact::update(['rating' => $priority], ['id' => $contact['id']]);
 		}
+	}
+
+	/**
+	 * Get the priority (poll frequency) for a feed according to the second shortest interval between the given dates
+	 *
+	 * The interval is never shorter than the age of the newest post, so that feeds without recent posts are not polled too frequently.
+	 *
+	 * @param array $dates Dates in a format that is understood by strtotime()
+	 * @param int   $now   Current time as a Unix timestamp
+	 * @return int Priority, 0 if there are less than three different dates
+	 */
+	public static function getIntervalPriority(array $dates, int $now): int
+	{
+		$interval = self::getSecondShortestInterval($dates);
+		if ($interval === 0) {
+			return 0;
+		}
+
+		$newest = max(array_map(fn ($date): int => (int) strtotime((string) $date), $dates));
+
+		return self::getPriorityByInterval(max($interval, $now - $newest));
+	}
+
+	/**
+	 * Get the second shortest of the intervals between the given dates
+	 *
+	 * @param array $dates Dates in a format that is understood by strtotime()
+	 * @return int Second shortest interval in seconds, 0 if there are less than three different dates
+	 */
+	public static function getSecondShortestInterval(array $dates): int
+	{
+		$timestamps = array_values(array_unique(array_filter(array_map(fn ($date): int => (int) strtotime((string) $date), $dates))));
+		sort($timestamps);
+
+		$intervals = [];
+		for ($i = 1; $i < count($timestamps); $i++) {
+			$intervals[] = $timestamps[$i] - $timestamps[$i - 1];
+		}
+
+		if (count($intervals) < 2) {
+			return 0;
+		}
+
+		sort($intervals);
+
+		return $intervals[1];
+	}
+
+	/**
+	 * Get the priority (poll frequency) for a feed that posts in the given interval
+	 *
+	 * @param int $interval Interval in seconds
+	 * @return int Priority
+	 */
+	public static function getPriorityByInterval(int $interval): int
+	{
+		if ($interval < 3600) {
+			return 3; // Poll hourly
+		} elseif ($interval < 7200) {
+			return 4; // Poll every two hours
+		} elseif ($interval < 10800) {
+			return 5; // Poll every three hours
+		} elseif ($interval < 21600) {
+			return 6; // Poll every six hours
+		} elseif ($interval < 43200) {
+			return 7; // Poll twice a day
+		}
+		return 8; // Poll once a day
 	}
 
 	/**
