@@ -196,6 +196,7 @@ A name ending with `\` stands for the whole namespace.
 - Content: `\Friendica\Content\Nav`, `\Friendica\Content\PageInfo`, `\Friendica\Content\Pager`, `\Friendica\Content\Smilies`, `\Friendica\Content\Widget`, `\Friendica\Content\Text\`, `\Friendica\Content\Post\Entity\PostMedia`
 - Network and protocols: `\Friendica\Network\HTTPClient\Capability\`, `\Friendica\Network\HTTPClient\Client\HttpClientAccept`, `\Friendica\Network\HTTPClient\Client\HttpClientOptions`, `\Friendica\Network\HTTPException`, `\Friendica\Network\HTTPException\`, `\Friendica\Protocol\ATProtocol`, `\Friendica\Protocol\Activity`, `\Friendica\Protocol\ActivityNamespace`, `\Friendica\Protocol\Relay`, `\Friendica\Security\OpenWebAuth`, `\Friendica\Security\OAuth1\`
 - Extension points: `\Friendica\BaseModule`, `\Friendica\Object\Email`, `\Friendica\Object\EMail\`, `\Friendica\Object\Image`
+- Modules that addons call: `\Friendica\Module\Directory`, `\Friendica\Module\Special\HTTPException`, `\Friendica\Module\Security\Login`, `\Friendica\Module\Moderation\Users\Active`
 
 The values of `\Friendica\App::VERSION` and of constants of third party libraries change with every release.
 
