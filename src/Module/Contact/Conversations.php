@@ -13,7 +13,7 @@ use Friendica\App\Page;
 use Friendica\BaseModule;
 use Friendica\Contact\LocalRelationship\Repository\LocalRelationship;
 use Friendica\Content\Conversation\StatusEditor;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Widget\VCard;

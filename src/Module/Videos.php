@@ -12,6 +12,8 @@ namespace Friendica\Module;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\FollowDialog;
+use Friendica\Content\Contact\FollowTarget;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
@@ -39,6 +41,7 @@ class Videos extends BaseModule
 	public function __construct(
 		private readonly VideoManager $videoManager,
 		private readonly GroupManager $groupManager,
+		private readonly FollowDialog $followDialog,
 		private readonly IHandleUserSessions $session,
 		L10n $l10n,
 		BaseURL $baseUrl,
@@ -77,6 +80,7 @@ class Videos extends BaseModule
 		}
 
 		Nav::setSelected('videos');
+		$this->followDialog->registerAssets();
 
 		$filterHost = (string) ($this->parameters['host'] ?? '');
 		$contacts   = $this->videoManager->getListByHost($uid, $filterHost);
@@ -168,7 +172,7 @@ class Videos extends BaseModule
 			'$find'           => $this->t('Find'),
 			'$action'         => $backLink,
 			'$discover_link'  => $discoverLink,
-			'$latest_title'   => $this->t('Newest videos'),
+			'$latest_title'   => $this->t('New videos'),
 			'$show_all'       => array_sum(array_column($stats, 'videos')) > 0 ? $this->t('Show all') : '',
 			'$channels_title' => $this->t('Channels'),
 			'$discover'       => $this->t('Discover channels'),
@@ -189,6 +193,7 @@ class Videos extends BaseModule
 			'$videos'         => $videos,
 			'$channels'       => $channels,
 			'$paginate'       => $paginate,
+			'$follow'         => $single || $all || $search !== '' ? [] : $this->followDialog->getData(FollowTarget::Video, 'videos'),
 		]);
 	}
 }

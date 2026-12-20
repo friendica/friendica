@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Content;
 
+use Friendica\Content\Contact\NewThreadCounter;
 use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Contact\Repository\ContactByType;
 use Friendica\Content\Contact\Repository\OwnerThreads;
@@ -18,8 +19,6 @@ use Friendica\Content\Text\Plaintext;
 use Friendica\Content\Text\RenderedContent;
 use Friendica\Content\Video\FetchState;
 use Friendica\Content\Video\Repository\Videos;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
@@ -48,7 +47,7 @@ class VideoManager
 		private readonly OwnerLink $ownerLink,
 		private readonly Videos $videos,
 		private readonly L10n $l10n,
-		private readonly ICanCache $cache,
+		private readonly NewThreadCounter $counter,
 		private readonly RenderedContent $renderedContent,
 	) {}
 
@@ -144,29 +143,23 @@ class VideoManager
 	 */
 	public function getChannelStats(int $uid, array $pcids): array
 	{
-		if (empty($pcids)) {
-			return [];
-		}
-
 		$stats = [];
 
-		foreach ($this->threads->countThreads($uid, $pcids) as $pcid => $count) {
+		foreach ($this->counter->getStats($uid, $pcids) as $pcid => $count) {
 			$stats[$pcid] = [
 				'videos' => $count['threads'],
-				'new'    => 0,
+				'new'    => $count['new'],
 				'latest' => '',
 			];
+		}
+
+		if (empty($stats)) {
+			return [];
 		}
 
 		foreach ($this->videos->getLatestDates($uid, $pcids) as $pcid => $latest) {
 			if (isset($stats[$pcid])) {
 				$stats[$pcid]['latest'] = $latest;
-			}
-		}
-
-		foreach ($this->threads->countUnreadThreads($uid, $pcids, [Item::GRAVITY_PARENT]) as $pcid => $new) {
-			if (isset($stats[$pcid])) {
-				$stats[$pcid]['new'] = $new;
 			}
 		}
 
@@ -185,17 +178,7 @@ class VideoManager
 	 */
 	public function countNewVideos(int $uid): int
 	{
-		$count = $this->cache->get(self::CACHE_KEY . $uid);
-		if (is_int($count)) {
-			return $count;
-		}
-
-		$pcids = array_column($this->getList($uid), 'pid');
-		$count = empty($pcids) ? 0 : array_sum($this->threads->countUnreadThreads($uid, $pcids, [Item::GRAVITY_PARENT]));
-
-		$this->cache->set(self::CACHE_KEY . $uid, $count, Duration::MINUTE);
-
-		return $count;
+		return $this->counter->countNew(self::CACHE_KEY, $uid, fn (): array => array_column($this->getList($uid), 'pid'));
 	}
 
 	/**
@@ -205,7 +188,7 @@ class VideoManager
 	 */
 	public function invalidateNewCache(int $uid): void
 	{
-		$this->cache->delete(self::CACHE_KEY . $uid);
+		$this->counter->invalidate(self::CACHE_KEY, $uid);
 	}
 
 	/**

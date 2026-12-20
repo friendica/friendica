@@ -4639,6 +4639,12 @@ div.login-form, .login-content-wrapper,
 	width: clamp(200px, 80vw, 900px);
 }
 
+/* The popup has a white background by default, the dialog uses the colours of the scheme */
+.follow-dialog.fancybox-content {
+	background-color: $background_color;
+	color: $font_color;
+}
+
 /**
  * The event-card
  */

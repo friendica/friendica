@@ -11,6 +11,8 @@ use Friendica\App;
 use Friendica\BaseModule;
 use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
 use Friendica\Contact\Introduction\Repository\Introduction as IntroductionRepository;
+use Friendica\Content\Contact\FollowTarget;
+use Friendica\Content\Contact\FollowTargetCheck;
 use Friendica\Content\Widget\VCard;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
@@ -45,7 +47,7 @@ class Follow extends BaseModule
 	/** @var IntroductionRepository */
 	protected $introductionRepo;
 
-	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IHandleUserSessions $session, SystemMessages $sysMessages, IManageConfigValues $config, App\Page $page, IntroductionRepository $introductionRepo, array $server, array $parameters = [])
+	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IHandleUserSessions $session, SystemMessages $sysMessages, IManageConfigValues $config, App\Page $page, IntroductionRepository $introductionRepo, private readonly FollowTargetCheck $targetCheck, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
@@ -63,6 +65,19 @@ class Follow extends BaseModule
 		}
 
 		if (!empty($request['follow-url'])) {
+			// Dialogs on other pages, like the feed overview, follow right away and show the result themselves
+			if (($request['format'] ?? '') === 'json') {
+				self::checkFormSecurityTokenForbiddenOnError('contact_follow');
+				$this->earlyJsonExit($this->follow(Probe::cleanURI((string) $request['follow-url']), FollowTarget::tryFrom((string) ($request['target'] ?? ''))));
+			}
+
+			// Without JavaScript these forms are sent directly, the user is sent back to their page
+			$returnPath = $this->getReturnPath($request);
+			if ($returnPath !== '') {
+				self::checkFormSecurityTokenRedirectOnError($returnPath, 'contact_follow');
+				$this->process(Probe::cleanURI((string) $request['follow-url']), 0, $returnPath);
+			}
+
 			$this->baseUrl->redirect('contact/follow?binurl=' . bin2hex($request['follow-url']));
 		}
 
@@ -219,7 +234,7 @@ class Follow extends BaseModule
 			$this->removeSuggestion($introId);
 
 			if ($returnPath !== '') {
-				$this->sysMessages->addInfo($this->t('The contact has been added.'));
+				$this->sysMessages->addInfo($this->getAddedMessage((int) $result['cid']));
 				$this->baseUrl->redirect($returnPath);
 			}
 
@@ -228,6 +243,49 @@ class Follow extends BaseModule
 
 		$this->sysMessages->addNotice($this->t('The contact could not be added.'));
 		$this->baseUrl->redirect($formPath);
+	}
+
+	/**
+	 * Follows the contact without redirecting, the message of a success is shown on the next page
+	 *
+	 * @param string            $url    Profile URL of the contact
+	 * @param FollowTarget|null $target Kind of contact that the page lets the user follow, any contact when it is null
+	 *
+	 * @return array{success: bool, message: string} The message describes the error
+	 */
+	private function follow(string $url, ?FollowTarget $target): array
+	{
+		if ($target !== null) {
+			$error = $this->targetCheck->check($url, $this->session->getLocalUserId(), $target);
+			if ($error !== '') {
+				return ['success' => false, 'message' => $error];
+			}
+		}
+
+		$result = Contact::createFromProbeForUser($this->session->getLocalUserId(), $url, $target?->getNetwork() ?? '');
+		if (empty($result['success']) || empty($result['cid'])) {
+			// The messages are separated by HTML line breaks, the dialog shows them as text
+			$message = trim(strip_tags(str_replace('<br />', "\n", $result['message'])));
+			return ['success' => false, 'message' => $message ?: $this->t('The contact could not be added.')];
+		}
+
+		$this->sysMessages->addInfo($this->getAddedMessage((int) $result['cid']));
+
+		return ['success' => true, 'message' => ''];
+	}
+
+	/**
+	 * Contacts that approve their followers manually, like some groups, only get a request
+	 *
+	 * @param int $cid User contact id
+	 */
+	private function getAddedMessage(int $cid): string
+	{
+		if (Contact::exists(['id' => $cid, 'pending' => true])) {
+			return $this->t('The request has been sent. It has to be approved by the contact.');
+		}
+
+		return $this->t('The contact has been added.');
 	}
 
 	protected function followRemoteItem(string $url)

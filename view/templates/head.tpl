@@ -78,6 +78,9 @@ window.onload = function(){
 	const localUser = {{if $local_user}}{{$local_user}}{{else}}false{{/if}};
 	var spaEnabled = {{$spa_mode}};
 	var actionToken = "{{$action_token}}";
+	var aStr = {
+		unfollowContact: "{{$l10n.unfollowContact|escape:'javascript' nofilter}}",
+	};
 </script>
 <script type="text/javascript" src="view/js/loading-indicator.js?v={{$VERSION}}"></script>
 <script type="text/javascript" src="view/js/main.js?v={{$VERSION}}"></script>

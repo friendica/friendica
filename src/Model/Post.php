@@ -672,7 +672,11 @@ class Post
 	 */
 	public static function getUnseenCondition(int $uid): array
 	{
-		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], ["`uid` = ? AND (`contact-type` = ? OR `network` = ?)", $uid, Contact::TYPE_COMMUNITY, Protocol::FEED]), 'pid');
+		// Feeds are filtered like in the feed list, otherwise posts of archived or blocked feeds would stay unseen without a way to mark them as seen
+		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], [
+			"`uid` = ? AND (`contact-type` = ? OR (`network` = ? AND `rel` IN (?, ?) AND NOT `blocked` AND NOT `pending` AND NOT `archive`))",
+			$uid, Contact::TYPE_COMMUNITY, Protocol::FEED, Contact::SHARING, Contact::FRIEND,
+		]), 'pid');
 
 		// Following an account on a video platform subscribes to all of its channels. The videos in these channels are authored by the account.
 		// Feeds of these platforms (e.g. the RSS feed of a PeerTube channel) are no such accounts.

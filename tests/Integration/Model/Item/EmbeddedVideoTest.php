@@ -11,9 +11,11 @@ namespace Friendica\Test\Integration\Model\Item;
 
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Model\Item;
 use Friendica\Network\Entity\MimeType;
+use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\Uri;
 use ReflectionMethod;
@@ -26,6 +28,13 @@ class EmbeddedVideoTest extends FixtureTestCase
 	private const UID     = 1042;
 	private const URI_ID  = 20007;
 	private const CONTENT = '<p>Description of the video</p>';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
+	}
 
 	private function getVideo(): PostMedia
 	{

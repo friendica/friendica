@@ -13,9 +13,12 @@
 		<input type="hidden" name="form_security_token" value="{{$form_token}}">
 		<span class="group-toolbar-start">
 			{{if $all}}<a href="{{$action}}" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{elseif $single}}<a href="feeds" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{/if}}
+			{{if $follow}}{{include file="follow/button.tpl" follow=$follow icon="rss-line"}}{{/if}}
 		</span>
 		{{if $servers || $posts}}<button type="submit" class="btn btn-default"><i class="ri ri-check-double-line" aria-hidden="true"></i> {{$mark_seen}}</button>{{/if}}
 	</form>
+
+	{{if $follow}}{{include file="follow/dialog.tpl" follow=$follow}}{{/if}}
 
 	{{if $all}}
 		{{if $posts}}
@@ -40,7 +43,7 @@
 		<h2>{{$feeds_title}}</h2>
 		<input type="search" class="form-control overview-filter" placeholder="{{$filter}}" aria-label="{{$filter}}">
 		{{foreach $servers as $server}}
-		{{if !$single}}
+		{{if !$single && $server.name}}
 		<div class="group-list-server">
 			<h3>{{if $server.host}}<a href="feeds/{{$server.host}}" title="{{$server.host}}">{{$server.name}}</a>{{else}}{{$server.name}}{{/if}}</h3>
 			{{if $server.info}}<p>{{$server.info}}</p>{{/if}}
@@ -49,7 +52,7 @@
 		<ul class="group-list">
 			{{foreach $server.feeds as $feed}}
 			<li class="group-list-entry" data-filter-item>
-				<a href="{{$feed.profile}}" class="group-list-avatar"><img src="{{$feed.thumb}}" alt="{{$feed.name}}"></a>
+				<a href="{{$feed.link}}" class="group-list-avatar"><img src="{{$feed.thumb}}" alt="{{$feed.name}}"></a>
 				<div class="group-list-title">
 					<a href="{{$feed.link}}" class="group-list-name">{{$feed.name}}</a>
 					<div class="group-list-about group-list-description">{{$feed.about}}</div>

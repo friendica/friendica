@@ -10,6 +10,8 @@ namespace Friendica\Module;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\FollowDialog;
+use Friendica\Content\Contact\FollowTarget;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Text\BBCode;
@@ -31,6 +33,7 @@ class Groups extends BaseModule
 {
 	public function __construct(
 		private readonly GroupManager $groupManager,
+		private readonly FollowDialog $followDialog,
 		private readonly IHandleUserSessions $session,
 		L10n $l10n,
 		BaseURL $baseUrl,
@@ -69,6 +72,7 @@ class Groups extends BaseModule
 		}
 
 		Nav::setSelected('groups');
+		$this->followDialog->registerAssets();
 
 		$filterHost = (string) ($this->parameters['host'] ?? '');
 		$contacts   = $this->groupManager->getListByHost($uid, $filterHost);
@@ -140,6 +144,7 @@ class Groups extends BaseModule
 			'$no_groups'     => $this->t('You are not subscribed to any groups.'),
 			'$filter'        => $this->t('Filter groups'),
 			'$groups'        => $groups,
+			'$follow'        => $single ? [] : $this->followDialog->getData(FollowTarget::Group, 'groups'),
 		]);
 	}
 }

@@ -12,7 +12,7 @@ namespace Friendica\Module\Feeds;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Module\Response;

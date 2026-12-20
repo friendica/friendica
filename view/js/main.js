@@ -20,66 +20,34 @@ if (!Element.prototype.matches) {
 		};
 }
 
-// Feed posts without a loadable preview picture are shown without the picture.
-// The play button of podcasts and videos stays, only its picture is replaced by a placeholder.
-// The error event doesn't bubble, so it is caught in the capture phase, which also covers content loaded later.
-document.addEventListener('error', function (event) {
-	if (event.target instanceof HTMLImageElement) {
-		var preview = event.target.closest('.feed-post-image');
-		if (!preview) {
-			return;
-		}
-
-		if (preview.classList.contains('feed-post-play')) {
-			event.target.remove();
-			preview.classList.add('feed-post-no-image');
-		} else {
-			preview.remove();
-		}
-	}
-}, true);
-
-// With "keepalive" the request is still sent when the followed link leaves the page.
-function markFeedPostSeen(post) {
-	if (!post) {
-		return;
-	}
-
-	if (post.classList.contains('unseen')) {
-		var data = new FormData();
-		data.append('form_security_token', getActionToken());
-		fetch('feeds/seen/' + post.dataset.feedPost, {method: 'POST', body: data, keepalive: true})
-			.then(function (response) {
-				if (!response.ok) {
-					console.error('Feed post could not be marked as seen', post.dataset.feedPost, response.status);
-				}
-			})
-			.catch(function (error) {
-				console.error('Feed post could not be marked as seen', post.dataset.feedPost, error);
-			});
-	}
-
-	post.classList.remove('unseen');
-}
-
-function followFeedPostLink(event) {
+// Unfollowing a contact is confirmed on every page. The links are created by Contact::getUnfollowLink(),
+// they are also part of generic menus, so the confirmation is bound to the address and not to the templates.
+// Without "auto" the link leads to a confirmation page, so it isn't confirmed twice.
+// The handlers run in the capture phase, so that a cancelled click doesn't reach the SPA navigation.
+// A middle click would open the link in a new tab, so it is confirmed as well.
+function confirmUnfollow(event) {
 	if (event.type === 'auxclick' && event.button !== 1) {
 		return;
 	}
 
 	var link = event.target.closest('a[href]');
-	markFeedPostSeen(link ? link.closest('[data-feed-post]') : null);
+	if (!link) {
+		return;
+	}
+
+	var url = new URL(link.href, document.baseURI);
+	if (url.origin !== window.location.origin || !url.pathname.endsWith('/contact/unfollow') || !url.searchParams.get('auto')) {
+		return;
+	}
+
+	if (!confirm(window.aStr.unfollowContact)) {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}
 }
 
-document.addEventListener('click', followFeedPostLink);
-document.addEventListener('auxclick', followFeedPostLink);
-
-// The play event doesn't bubble, so it is caught in the capture phase
-document.addEventListener('play', function (event) {
-	if (event.target instanceof HTMLMediaElement) {
-		markFeedPostSeen(event.target.closest('[data-feed-post]'));
-	}
-}, true);
+document.addEventListener('click', confirmUnfollow, true);
+document.addEventListener('auxclick', confirmUnfollow, true);
 
 // Announce jGrowl toasts to screen readers instead of only showing them visually.
 // Screen readers only announce changes inside a live region that already exists,

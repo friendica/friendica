@@ -324,9 +324,10 @@ class OwnerThreads
 	}
 
 	/**
-	 * Fetches the newest thread of each of the given owners, ordered by the creation date
+	 * Fetches the newest visible thread of each of the given owners, ordered by the creation date
 	 *
-	 * Only the newest thread of an owner is checked. When it isn't visible to the user, the owner is missing in the result.
+	 * Usually the newest thread of an owner is visible. For the owners where it isn't (e.g. a hidden post or an ignored author),
+	 * the older threads of these owners are fetched together in growing batches. Owners without visible threads are missing in the result.
 	 *
 	 * @param int   $uid   User id
 	 * @param int[] $pcids Public contact ids of the owners
@@ -352,10 +353,51 @@ class OwnerThreads
 			...array_merge([$uid], $pcids, [$uid]),
 		));
 
-		$owners = array_column($rows, 'owner-id', 'uri-id');
+		$threads = $this->assignVisibleThreads($uid, $rows, []);
 
-		$threads = [];
-		foreach ($this->filterVisibleThreads($uid, $rows) as $uriId) {
+		$missing = array_values(array_diff($pcids, array_keys($threads)));
+		if (empty($missing)) {
+			return $threads;
+		}
+
+		$owners = implode(', ', array_fill(0, count($missing), '?'));
+		$size   = 20;
+		$offset = 0;
+
+		do {
+			$candidates = $this->database->toArray($this->database->p(
+				"SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `owner-id` FROM `post-thread-user`
+					WHERE `uid` IN (0, ?) AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
+					ORDER BY `created` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
+				...array_merge([$uid], $missing, [$size, $offset]),
+			));
+
+			$complete = count($candidates) < $size;
+			$threads  = $this->assignVisibleThreads($uid, $candidates, $threads);
+
+			$offset += $size;
+
+			$size *= 2;
+		} while (!$complete && array_diff($missing, array_keys($threads)));
+
+		return $threads;
+	}
+
+	/**
+	 * Adds the first visible thread of every owner to the given threads, owners that already have a thread are kept
+	 *
+	 * @param int   $uid        User id
+	 * @param array $candidates Threads from post-thread-user with the owner-id, the newest first
+	 * @param int[] $threads    Uri-id of the thread keyed by the public contact id
+	 *
+	 * @return int[] Uri-id of the thread keyed by the public contact id
+	 * @throws \Exception
+	 */
+	private function assignVisibleThreads(int $uid, array $candidates, array $threads): array
+	{
+		$owners = array_column($candidates, 'owner-id', 'uri-id');
+
+		foreach ($this->filterVisibleThreads($uid, $candidates) as $uriId) {
 			$threads[(int) $owners[$uriId]] ??= $uriId;
 		}
 

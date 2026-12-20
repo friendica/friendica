@@ -12,7 +12,7 @@ use Friendica\AppHelper;
 use Friendica\BaseModule;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\Conversation\ConversationRenderer;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Item as ContentItem;
 use Friendica\Content\SpaBackButton;

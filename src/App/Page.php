@@ -248,6 +248,7 @@ class Page implements ArrayAccess
 				'collapseAuthor'   => $l10n->t("Collapse this author's posts?"),
 				'ignoreServer'     => $l10n->t("Ignore this author's server?"),
 				'ignoreServerDesc' => $l10n->t("You won't see any content from this server including reshares in your Network page, the community pages and individual conversations."),
+				'unfollowContact'  => $l10n->t('Do you really want to unfollow this contact?'),
 
 				'likeError'     => $l10n->t('Like not successful'),
 				'dislikeError'  => $l10n->t('Dislike not successful'),

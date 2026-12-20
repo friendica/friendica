@@ -12,7 +12,10 @@ namespace Friendica\Module;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Contact\FollowDialog;
+use Friendica\Content\Contact\FollowTarget;
+use Friendica\Content\Feed\FeedManager;
+use Friendica\Content\Feed\PostPresenter;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
@@ -40,6 +43,8 @@ class Feeds extends BaseModule
 
 	public function __construct(
 		private readonly FeedManager $feedManager,
+		private readonly PostPresenter $postPresenter,
+		private readonly FollowDialog $followDialog,
 		private readonly GroupManager $groupManager,
 		private readonly IHandleUserSessions $session,
 		L10n $l10n,
@@ -79,6 +84,8 @@ class Feeds extends BaseModule
 		}
 
 		Nav::setSelected('feeds');
+		$this->postPresenter->registerAssets();
+		$this->followDialog->registerAssets();
 
 		$filterHost = (string) ($this->parameters['host'] ?? '');
 		$contacts   = $this->feedManager->getListByHost($uid, $filterHost);
@@ -100,7 +107,7 @@ class Feeds extends BaseModule
 			$uriIds = $this->feedManager->getUnseenPostIds($uid, $pcids, self::LATEST);
 		}
 
-		$posts = $this->feedManager->getPosts($uid, $uriIds, $backLink);
+		$posts = $this->postPresenter->getPosts($uid, $uriIds, $backLink);
 
 		$servers = [];
 		if (!$all) {
@@ -125,7 +132,7 @@ class Feeds extends BaseModule
 			'$single'       => $single,
 			'$all'          => $all,
 			'$action'       => $backLink,
-			'$latest_title' => $this->t('Newest posts'),
+			'$latest_title' => $this->t('New posts'),
 			'$show_all'     => array_sum(array_column($stats, 'posts')) > 0 ? $this->t('Show all') : '',
 			'$feeds_title'  => $this->t('Feeds'),
 			'$back'         => $this->t('Back'),
@@ -141,11 +148,13 @@ class Feeds extends BaseModule
 			'$posts'        => $posts,
 			'$servers'      => $servers,
 			'$paginate'     => $paginate,
+			'$follow'       => $all || $single ? [] : $this->followDialog->getData(FollowTarget::Feed, 'feeds'),
 		]);
 	}
 
 	/**
-	 * Groups the feeds by their server. Servers with a single feed are collected in a common section at the end.
+	 * Groups the feeds by their server. Servers with a single feed are collected in a common section at the end,
+	 * it only gets a heading when there are other sections.
 	 *
 	 * @param int    $uid      User id
 	 * @param array  $contacts Feeds from FeedManager::getList()
@@ -159,7 +168,7 @@ class Feeds extends BaseModule
 	private function getServers(int $uid, array $contacts, array $stats, bool $single, string $backLink): array
 	{
 		$threads = $this->feedManager->getLatestPostIds($uid, array_keys($stats));
-		$latest  = $this->feedManager->getPosts($uid, array_values($threads), $backLink);
+		$latest  = $this->postPresenter->getPosts($uid, array_values($threads), $backLink);
 
 		$feedHosts = array_map(fn (array $contact): string => parse_url((string) $contact['url'], PHP_URL_HOST) ?: '', $contacts);
 		$hosts     = array_count_values($feedHosts);
@@ -173,7 +182,6 @@ class Feeds extends BaseModule
 
 			$feed = [
 				'link'     => $this->feedManager->getLink($contact),
-				'profile'  => Contact::magicLinkByContact($contact),
 				'name'     => $contact['name'],
 				'thumb'    => Contact::getThumb($contact),
 				'about'    => Plaintext::shorten(BBCode::toPlaintext($contact['about'], false), 200),
@@ -204,7 +212,7 @@ class Feeds extends BaseModule
 
 		if ($others) {
 			usort($others, fn ($a, $b): int => strcmp((string) $b['received'], (string) $a['received']));
-			$servers[] = ['name' => $this->t('Other feeds'), 'host' => '', 'info' => '', 'feeds' => $others];
+			$servers[] = ['name' => $servers ? $this->t('Other feeds') : '', 'host' => '', 'info' => '', 'feeds' => $others];
 		}
 
 		return $servers;

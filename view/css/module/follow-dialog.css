@@ -1,0 +1,38 @@
+/*
+ * Copyright (C) 2010-2026, the Friendica project
+ * SPDX-FileCopyrightText: 2010-2026 the Friendica project
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* Dialog to follow a feed, a group or a video channel by its address */
+
+/* The dialog is only shown inside the popup */
+.follow-dialog:not(.fancybox-content) {
+	display: none;
+}
+
+.follow-dialog.fancybox-content {
+	width: min(500px, 100vw - 48px);
+	padding: 44px 16px 16px;
+}
+
+.follow-dialog h2 {
+	margin-top: 0;
+}
+
+.follow-dialog-error {
+	margin: 8px 0 0;
+	font-weight: bold;
+	white-space: pre-line;
+}
+
+.follow-dialog-error:empty {
+	display: none;
+}
+
+.follow-dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 12px;
+}

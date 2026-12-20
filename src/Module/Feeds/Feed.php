@@ -13,7 +13,8 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
 use Friendica\Content\Contact\OwnerLink;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Feed\FeedManager;
+use Friendica\Content\Feed\PostPresenter;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
 use Friendica\Core\L10n;
@@ -35,6 +36,7 @@ class Feed extends BaseModule
 
 	public function __construct(
 		private readonly FeedManager $feedManager,
+		private readonly PostPresenter $postPresenter,
 		private readonly IHandleUserSessions $session,
 		private readonly OwnerLink $ownerLink,
 		L10n $l10n,
@@ -74,6 +76,7 @@ class Feed extends BaseModule
 		}
 
 		Nav::setSelected('feeds');
+		$this->postPresenter->registerAssets();
 
 		$feed  = $this->getFeed($uid);
 		$stats = $this->feedManager->getFeedStats($uid, [$feed['pid']])[$feed['pid']] ?? ['posts' => 0, 'new' => 0];
@@ -85,14 +88,14 @@ class Feed extends BaseModule
 
 		$tpl = Renderer::getMarkupTemplate('feeds/feed.tpl');
 		return Renderer::replaceMacros($tpl, [
-			'$header'     => $this->feedManager->getHeader($feed, $stats),
+			'$header'     => $this->postPresenter->getHeader($feed, $stats),
 			'$action'     => $this->feedManager->getLink($feed),
 			'$back'       => $this->t('Back'),
 			'$unfollow'   => $unfollow,
 			'$mark_seen'  => $this->t('Mark all as seen'),
 			'$form_token' => self::getFormSecurityToken('feeds_feed'),
 			'$no_posts'   => $this->t('There are no posts yet.'),
-			'$posts'      => $this->feedManager->getPosts($uid, $uriIds, $this->feedManager->getLink($feed)),
+			'$posts'      => $this->postPresenter->getPosts($uid, $uriIds, $this->feedManager->getLink($feed)),
 			'$paginate'   => $pager->renderFull($stats['posts']),
 		]);
 	}

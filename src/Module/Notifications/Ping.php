@@ -11,7 +11,7 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
 use Friendica\Contact\Introduction\Repository\Introduction;
-use Friendica\Content\FeedManager;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
 use Friendica\Content\VideoManager;
 use Friendica\Core\Cache\Capability\ICanCache;
