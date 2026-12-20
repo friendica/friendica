@@ -64,12 +64,8 @@ class Details extends BaseAdmin
 		}
 
 		$admin_form = '';
-		if (is_file("view/theme/$theme/config.php")) {
-			require_once "view/theme/$theme/config.php";
-
-			if (function_exists('theme_admin')) {
-				$admin_form = '<iframe onload="resizeIframe(this);" src="' . DI::baseUrl() . '/admin/themes/' . $theme . '/embed?mode=minimal" width="100%" height="600px" frameborder="no"></iframe>';
-			}
+		if (Theme::hasAdminSettings($theme)) {
+			$admin_form = '<iframe onload="resizeIframe(this);" src="' . DI::baseUrl() . '/admin/themes/' . $theme . '/embed?mode=minimal" width="100%" height="600px" frameborder="no"></iframe>';
 		}
 
 		$screenshot = [Theme::getScreenshot($theme), DI::l10n()->t('Screenshot')];

@@ -9,6 +9,7 @@ namespace Friendica;
 
 use Dice\Dice;
 use Friendica\Core\Addon\AddonHelper;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Logger\Capability\ICheckLoggerSettings;
 use Friendica\Core\Logger\LoggerManager;
 use Friendica\Core\Logger\Util\LoggerSettingsCheck;
@@ -253,6 +254,11 @@ abstract class DI
 	public static function addonHelper(): AddonHelper
 	{
 		return self::$dice->create(AddonHelper::class);
+	}
+
+	public static function themeHelper(): ThemeHelper
+	{
+		return self::$dice->create(ThemeHelper::class);
 	}
 
 	public static function system(): Core\System

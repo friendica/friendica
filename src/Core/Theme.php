@@ -18,24 +18,12 @@ class Theme
 {
 	public static function getAllowedList(): array
 	{
-		$allowed_themes_str = DI::config()->get('system', 'allowed_themes');
-		$allowed_themes_raw = explode(',', str_replace(' ', '', $allowed_themes_str));
-		$allowed_themes     = [];
-		if (count($allowed_themes_raw)) {
-			foreach ($allowed_themes_raw as $theme) {
-				$theme = Strings::sanitizeFilePathItem(trim($theme));
-				if (strlen($theme) && is_dir("view/theme/$theme")) {
-					$allowed_themes[] = $theme;
-				}
-			}
-		}
-
-		return array_unique($allowed_themes);
+		return DI::themeHelper()->getAllowedList();
 	}
 
 	public static function setAllowedList(array $allowed_themes)
 	{
-		DI::config()->set('system', 'allowed_themes', implode(',', array_unique($allowed_themes)));
+		DI::themeHelper()->setAllowedList($allowed_themes);
 	}
 
 	/**
@@ -55,65 +43,7 @@ class Theme
 	 */
 	public static function getInfo(string $theme): array
 	{
-		$theme = Strings::sanitizeFilePathItem($theme);
-
-		$info = [
-			'name'         => $theme,
-			'description'  => "",
-			'author'       => [],
-			'maintainer'   => [],
-			'version'      => "",
-			'credits'      => "",
-			'experimental' => file_exists("view/theme/$theme/experimental"),
-			'unsupported'  => file_exists("view/theme/$theme/unsupported"),
-			'features'     => [],
-		];
-
-		if (!is_file("view/theme/$theme/theme.php")) {
-			return $info;
-		}
-
-		DI::profiler()->startRecording('file');
-		$theme_file = file_get_contents("view/theme/$theme/theme.php");
-		DI::profiler()->stopRecording();
-
-		$result = preg_match("|/\*.*\*/|msU", $theme_file, $matches);
-
-		if ($result) {
-			$comment_lines = explode("\n", $matches[0]);
-			foreach ($comment_lines as $comment_line) {
-				$comment_line = trim($comment_line, "\t\n\r */");
-				if (str_contains($comment_line, ':')) {
-					[$key, $value] = array_map(trim(...), explode(":", $comment_line, 2));
-					$key           = strtolower($key);
-					if ($key === 'author') {
-						$result = preg_match("|([^<]+)<([^>]+)>|", $value, $matches);
-						if ($result) {
-							$info['author'][] = ['name' => $matches[1], 'link' => $matches[2]];
-						} else {
-							$info['author'][] = ['name' => $value];
-						}
-					} elseif ($key === 'maintainer') {
-						$result = preg_match("|([^<]+)<([^>]+)>|", $value, $matches);
-						if ($result) {
-							$info['maintainer'][] = ['name' => $matches[1], 'link' => $matches[2]];
-						} else {
-							$info['maintainer'][] = ['name' => $value];
-						}
-					} elseif ($key === 'features') {
-						$result = explode(',', $value);
-						if ($result) {
-							foreach ($result as $key => $value) {
-								$info['features'][$key] = trim($value);
-							}
-						}
-					} elseif (array_key_exists($key, $info)) {
-						$info[$key] = $value;
-					}
-				}
-			}
-		}
-		return $info;
+		return DI::themeHelper()->getInfo($theme)->toArray();
 	}
 
 	/**
@@ -146,28 +76,7 @@ class Theme
 	 */
 	public static function uninstall(string $theme)
 	{
-		$theme = Strings::sanitizeFilePathItem($theme);
-
-		// silently fail if theme was removed or if $theme is funky
-		if (file_exists("view/theme/$theme/theme.php")) {
-			include_once "view/theme/$theme/theme.php";
-
-			$func = "{$theme}_uninstall";
-			if (function_exists($func)) {
-				$func();
-			}
-
-			Hook::delete(['file' => "view/theme/$theme/theme.php"]);
-		}
-
-		$allowed_themes = Theme::getAllowedList();
-		$key            = array_search($theme, $allowed_themes);
-		if ($key !== false) {
-			unset($allowed_themes[$key]);
-			Theme::setAllowedList($allowed_themes);
-			return true;
-		}
-		return false;
+		return DI::themeHelper()->uninstall($theme);
 	}
 
 	/**
@@ -178,30 +87,63 @@ class Theme
 	 */
 	public static function install(string $theme): bool
 	{
-		$theme = Strings::sanitizeFilePathItem($theme);
+		return DI::themeHelper()->install($theme);
+	}
 
-		// silently fail if theme was removed or if $theme is funky
-		if (!file_exists("view/theme/$theme/theme.php")) {
-			return false;
-		}
+	/**
+	 * Whether the theme has settings for the users
+	 */
+	public static function hasSettings(string $theme): bool
+	{
+		return DI::themeHelper()->hasSettings($theme);
+	}
 
-		try {
-			include_once "view/theme/$theme/theme.php";
+	/**
+	 * Whether the theme has settings for the whole site
+	 */
+	public static function hasAdminSettings(string $theme): bool
+	{
+		return DI::themeHelper()->hasAdminSettings($theme);
+	}
 
-			$func = "{$theme}_install";
-			if (function_exists($func)) {
-				$func();
-			}
+	/**
+	 * The settings form of the current user for the theme
+	 *
+	 * @return string|null null if the theme has no settings
+	 */
+	public static function getSettingsContent(string $theme): ?string
+	{
+		return DI::themeHelper()->getSettingsContent($theme);
+	}
 
-			$allowed_themes   = Theme::getAllowedList();
-			$allowed_themes[] = $theme;
-			Theme::setAllowedList($allowed_themes);
+	/**
+	 * Saves the settings of the current user for the theme
+	 *
+	 * @return bool false if the theme has no settings
+	 */
+	public static function saveSettings(string $theme): bool
+	{
+		return DI::themeHelper()->saveSettings($theme);
+	}
 
-			return true;
-		} catch (\Exception $e) {
-			DI::logger()->error('Theme installation failed', ['theme' => $theme, 'error' => $e->getMessage()]);
-			return false;
-		}
+	/**
+	 * The settings form for the whole site for the theme
+	 *
+	 * @return string|null null if the theme has no admin settings
+	 */
+	public static function getAdminSettingsContent(string $theme): ?string
+	{
+		return DI::themeHelper()->getAdminSettingsContent($theme);
+	}
+
+	/**
+	 * Saves the settings for the whole site for the theme
+	 *
+	 * @return bool false if the theme has no admin settings
+	 */
+	public static function saveAdminSettings(string $theme): bool
+	{
+		return DI::themeHelper()->saveAdminSettings($theme);
 	}
 
 	/**
@@ -296,21 +238,7 @@ class Theme
 	 */
 	public static function getBackgroundColor(string $theme, ?int $uid = null)
 	{
-		$theme = Strings::sanitizeFilePathItem($theme);
-
-		$return = null;
-
-		// silently fail if theme was removed or if $theme is funky
-		if (file_exists("view/theme/$theme/theme.php")) {
-			include_once "view/theme/$theme/theme.php";
-
-			$func = "{$theme}_get_background_color";
-			if (function_exists($func)) {
-				$return = $func($uid);
-			}
-		}
-
-		return $return;
+		return DI::themeHelper()->getBackgroundColor($theme, $uid);
 	}
 
 	/**
@@ -322,20 +250,6 @@ class Theme
 	 */
 	public static function getThemeColor(string $theme, ?int $uid = null)
 	{
-		$theme = Strings::sanitizeFilePathItem($theme);
-
-		$return = null;
-
-		// silently fail if theme was removed or if $theme is funky
-		if (file_exists("view/theme/$theme/theme.php")) {
-			include_once "view/theme/$theme/theme.php";
-
-			$func = "{$theme}_get_theme_color";
-			if (function_exists($func)) {
-				$return = $func($uid);
-			}
-		}
-
-		return $return;
+		return DI::themeHelper()->getThemeColor($theme, $uid);
 	}
 }

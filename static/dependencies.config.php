@@ -47,6 +47,12 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 			$basepath . '/addon',
 		],
 	],
+	\Friendica\Core\Theme\ThemeHelper::class => [
+		'instanceOf'      => \Friendica\Service\Theme\ThemeManager::class,
+		'constructParams' => [
+			$basepath . '/view/theme',
+		],
+	],
 	\Friendica\Util\BasePath::class => [
 		'constructParams' => [
 			$basepath,
