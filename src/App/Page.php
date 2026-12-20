@@ -507,15 +507,19 @@ class Page implements ArrayAccess
 		$this->initContent($response, $mode);
 
 		// Load current theme info after module has been initialized as theme could have been set in module
-		$currentTheme    = $appHelper->getCurrentTheme();
-		$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
-		if (file_exists($theme_info_file)) {
-			require_once $theme_info_file;
-		}
+		$currentTheme = $appHelper->getCurrentTheme();
 
-		if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
-			$func = str_replace('-', '_', $currentTheme) . '_init';
-			$func($appHelper, $pconfig, $session, $this, $mode);
+		// A theme with a bootstrap.php is driven by events, all others still use the functions of their theme.php
+		if (!DI::themeHelper()->startTheme($currentTheme, [self::class => $this])) {
+			$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
+			if (file_exists($theme_info_file)) {
+				require_once $theme_info_file;
+			}
+
+			if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
+				$func = str_replace('-', '_', $currentTheme) . '_init';
+				$func($appHelper, $pconfig, $session, $this, $mode);
+			}
 		}
 
 		/* Create the page head after setting the language

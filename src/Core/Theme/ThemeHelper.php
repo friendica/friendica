@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Core\Theme;
 
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
 /**
  * Manages the themes of the node
  *
@@ -16,6 +18,13 @@ namespace Friendica\Core\Theme;
  */
 interface ThemeHelper
 {
+	/**
+	 * Registers the listeners of the allowed themes that have a bootstrap.php.
+	 *
+	 * The listeners only run while their theme is in use.
+	 */
+	public function bootThemes(EventDispatcherInterface $eventDispatcher): void;
+
 	/**
 	 * @return string[] The installed themes that exist on the disk
 	 */
@@ -31,6 +40,20 @@ interface ThemeHelper
 	public function install(string $themeId): bool;
 
 	public function uninstall(string $themeId): bool;
+
+	/**
+	 * Starts the theme in use, if it has a bootstrap.php
+	 *
+	 * @param array<class-string, object> $instances Services that already exist and should be handed out as they are
+	 *
+	 * @return bool false if the theme isn't driven by events and has to be started the old way
+	 */
+	public function startTheme(string $themeId, array $instances = []): bool;
+
+	/**
+	 * Whether the theme has a bootstrap.php and so is driven by events
+	 */
+	public function isBootstrapTheme(string $themeId): bool;
 
 	/**
 	 * The settings form of the current user, null if the theme has none

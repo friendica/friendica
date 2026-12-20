@@ -1,0 +1,38 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Theme;
+
+/**
+ * For themes with settings of their own, for the users and for the admins.
+ *
+ * @internal Proof of concept, no BC promise yet
+ */
+interface ProvidesThemeSettings
+{
+	/**
+	 * The form with the settings of the current user
+	 */
+	public function getSettingsContent(): string;
+
+	/**
+	 * Saves the settings of the current user from the request
+	 */
+	public function saveSettings(): void;
+
+	/**
+	 * The form with the settings for the whole site
+	 */
+	public function getAdminSettingsContent(): string;
+
+	/**
+	 * Saves the settings for the whole site from the request
+	 */
+	public function saveAdminSettings(): void;
+}
