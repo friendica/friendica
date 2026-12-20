@@ -270,7 +270,7 @@ class Compose extends BaseModule
 				'allow_gid' => $circle_allow_list,
 				'deny_cid'  => $contact_deny_list,
 				'deny_gid'  => $circle_deny_list,
-			]),
+			], enabled_connectors: $delayed ? $this->getEnabledConnectorsFromDelayedItem($delayed['item']) : null),
 		]);
 	}
 
@@ -295,6 +295,26 @@ class Compose extends BaseModule
 			'contact_deny'  => implode(',', $this->ACLFormatter->expand($item['deny_cid'] ?? '')),
 			'circle_deny'   => implode(',', $this->ACLFormatter->expand($item['deny_gid'] ?? '')),
 		];
+	}
+
+	/**
+	 * Names of the connector checkboxes that were checked when the post was scheduled.
+	 * Connector addons add their name to postopts when "<name>_enable" is sent.
+	 *
+	 * @return string[]
+	 */
+	private function getEnabledConnectorsFromDelayedItem(array $item): array
+	{
+		$connectors = [];
+		foreach (array_filter(explode(',', (string) ($item['postopts'] ?? ''))) as $connector) {
+			$connectors[] = trim($connector) . '_enable';
+		}
+
+		if (!empty($item['pubmail'])) {
+			$connectors[] = 'pubmail_enable';
+		}
+
+		return $connectors;
 	}
 
 	/**
