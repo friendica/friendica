@@ -121,6 +121,7 @@ class DBKeyValueStorage extends AbstractKeyValueStorage
 
 	/**
 	 * The value is calculated in the database, so that concurrent increments don't overwrite each other.
+	 * A non numeric or too large value starts again with 1, since casting it would fail with STRICT_TRANS_TABLES.
 	 *
 	 * @return bool true if the key exists
 	 * @throws \Exception
@@ -128,7 +129,7 @@ class DBKeyValueStorage extends AbstractKeyValueStorage
 	private function incrementExisting(string $key): bool
 	{
 		$fields = [
-			"`v` = CAST(`v` AS DECIMAL(20)) + 1",
+			"`v` = IF(`v` REGEXP '^[0-9]{1,18}$', CAST(`v` AS DECIMAL(20)) + 1, 1)",
 			'updated_at' => time(),
 		];
 
