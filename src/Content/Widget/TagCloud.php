@@ -16,22 +16,21 @@ use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Database\Database;
-use Friendica\Model\Contact;
-use Friendica\Security\PostPermissions;
+use Friendica\Model\Item;
+use Friendica\Model\Tag;
 
 /**
- * Tag cloud of the wall posts of a user
+ * Tag cloud of the public wall posts of a user
  *
  * @author Rabuzarus
  */
 final readonly class TagCloud
 {
-	private const CACHE_KEY = 'TagCloud:';
+	private const LIMIT = 50;
 
 	public function __construct(
 		private Database $database,
 		private ICanCache $cache,
-		private PostPermissions $postPermissions,
 		private BaseURL $baseUrl,
 		private L10n $l10n,
 	) {}
@@ -39,24 +38,18 @@ final readonly class TagCloud
 	/**
 	 * Construct a tag cloud block for the profile of a user
 	 *
-	 * @param int $uid   The user ID.
-	 * @param int $limit Max number of displayed tags.
+	 * @param int $uid The user ID.
 	 *
 	 * @return string HTML formatted output.
 	 * @throws \Exception
 	 */
-	public function getHTML(int $uid, int $limit = 50): string
+	public function getHTML(int $uid): string
 	{
 		if (empty($uid) || !Feature::isEnabled($uid, Feature::TAGCLOUD)) {
 			return '';
 		}
 
-		$owner_id = Contact::getPublicIdByUserId($uid);
-		if (!$owner_id) {
-			return '';
-		}
-
-		$r = $this->getTags($uid, $limit, $owner_id);
+		$r = $this->getTags($uid);
 		if (!count($r)) {
 			return '';
 		}
@@ -81,26 +74,20 @@ final readonly class TagCloud
 	}
 
 	/**
-	 * Get alphabetical sorted array of used tags of an user including
-	 * a weighting by frequency of use.
+	 * Get alphabetical sorted array of the tags used in the public wall posts
+	 * of an user including a weighting by frequency of use.
 	 *
-	 * The result depends on the permissions of the visitor. It is cached until
-	 * the user gets a new wall post or the cache expires.
+	 * The result is the same for every visitor. It is cached until a wall post
+	 * of the user is stored, edited or deleted.
 	 *
-	 * @param int $uid      The user ID.
-	 * @param int $limit    Max number of displayed tags.
-	 * @param int $owner_id The contact id of the owner of the tagged items.
+	 * @param int $uid The user ID.
 	 *
-	 * @return array        Alphabetical sorted array of used tags of an user.
+	 * @return array Alphabetical sorted array of used tags of an user.
 	 * @throws \Exception
 	 */
-	private function getTags(int $uid, int $limit, int $owner_id): array
+	public function getTags(int $uid): array
 	{
-		$sql_options = $this->postPermissions->getSQL($uid, 'post-user-view')
-			. ' AND `post-user-view`.`wall` AND `post-user-view`.`owner-id` = ' . $owner_id . ' ';
-
-		$last_post = $this->database->selectFirst('post-user', ['received'], ['uid' => $uid, 'wall' => true], ['order' => ['received' => true]]);
-		$cachekey  = self::CACHE_KEY . $uid . ':' . hash('md5', $limit . ':' . $sql_options . ':' . ($last_post['received'] ?? ''));
+		$cachekey = Tag::TAG_CLOUD_CACHE_KEY . $uid;
 
 		$tags = $this->cache->get($cachekey);
 		if (is_array($tags)) {
@@ -108,14 +95,17 @@ final readonly class TagCloud
 		}
 
 		$tag_stmt = $this->database->p(
-			"SELECT `name`, COUNT(`name`) AS `total` FROM `tag-search-view`
-			LEFT JOIN `post-user-view` ON `tag-search-view`.`uri-id` = `post-user-view`.`uri-id` AND `tag-search-view`.`uid` = `post-user-view`.`uid`
-			WHERE `tag-search-view`.`uid` = ?
-			AND `post-user-view`.`visible` AND NOT `post-user-view`.`deleted`
-			$sql_options
-			GROUP BY `name` ORDER BY `total` DESC LIMIT ?",
+			"SELECT `tag`.`name`, COUNT(*) AS `total` FROM `post-origin`
+			INNER JOIN `post-user` ON `post-user`.`id` = `post-origin`.`id`
+			INNER JOIN `post-tag` ON `post-tag`.`uri-id` = `post-origin`.`uri-id` AND `post-tag`.`type` = ?
+			INNER JOIN `tag` ON `tag`.`id` = `post-tag`.`tid`
+			WHERE `post-origin`.`uid` = ? AND `post-origin`.`wall` AND `post-origin`.`private` != ?
+			AND `post-user`.`visible` AND NOT `post-user`.`deleted`
+			GROUP BY `tag`.`name` ORDER BY `total` DESC LIMIT ?",
+			Tag::HASHTAG,
 			$uid,
-			$limit,
+			Item::PRIVATE,
+			self::LIMIT,
 		);
 
 		$tags = $this->tagCalc($this->database->toArray($tag_stmt));

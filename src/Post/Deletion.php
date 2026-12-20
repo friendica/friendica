@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Post;
 
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
 use Friendica\Core\Worker;
 use Friendica\Core\Worker\Enum\NotifierCommand;
@@ -16,6 +17,7 @@ use Friendica\Model\Event;
 use Friendica\Model\Item;
 use Friendica\Model\Photo;
 use Friendica\Model\Post;
+use Friendica\Model\Tag;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Post\Repository\UserPost;
@@ -33,6 +35,7 @@ final readonly class Deletion
 		private Notify $notify,
 		private Notification $notification,
 		private LoggerInterface $logger,
+		private ICanCache $cache,
 	) {}
 
 	/**
@@ -83,7 +86,7 @@ final readonly class Deletion
 		$fields = [
 			'id', 'uri', 'uri-id', 'uid', 'parent', 'parent-uri-id', 'origin',
 			'thr-parent-id', 'deleted', 'resource-id', 'event-id', 'vid', 'body',
-			'verb', 'object-type', 'object', 'target', 'contact-id', 'psid', 'gravity',
+			'verb', 'object-type', 'object', 'target', 'contact-id', 'psid', 'gravity', 'wall',
 		];
 		$item = Post::selectFirst($fields, ['id' => $itemId]);
 		if (empty($item)) {
@@ -129,6 +132,10 @@ final readonly class Deletion
 		// Set the item to "deleted"
 		$itemFields = ['deleted' => true, 'edited' => DateTimeFormat::utcNow(), 'changed' => DateTimeFormat::utcNow()];
 		Post::update($itemFields, ['id' => $item['id']]);
+
+		if ($item['wall'] && $uid !== 0) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $uid);
+		}
 
 		Post\Category::storeTextByURIId($uriId, $uid, '');
 
