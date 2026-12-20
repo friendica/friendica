@@ -3776,19 +3776,11 @@ class Item
 
 	public static function incrementInbound(string $network)
 	{
-		$packets = (int) (DI::keyValue()->get('stats_packets_inbound_' . $network) ?? 0);
-		if ($packets >= PHP_INT_MAX) {
-			$packets = 0;
-		}
-		DI::keyValue()->set('stats_packets_inbound_' . $network, $packets + 1);
+		DI::keyValue()->increment('stats_packets_inbound_' . $network);
 	}
 
 	public static function incrementOutbound(string $network)
 	{
-		$packets = (int) (DI::keyValue()->get('stats_packets_outbound_' . $network) ?? 0);
-		if ($packets >= PHP_INT_MAX) {
-			$packets = 0;
-		}
-		DI::keyValue()->set('stats_packets_outbound_' . $network, $packets + 1);
+		DI::keyValue()->increment('stats_packets_outbound_' . $network);
 	}
 }
