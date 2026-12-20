@@ -177,7 +177,7 @@ final class AddonManagerHelper implements AddonHelper
 			$this->cache->delete('routerDispatchData');
 		}
 
-		unset($this->addons[array_search($addonId, $this->addons)]);
+		$this->addons = array_values(array_diff($this->addons, [$addonId]));
 	}
 
 	/**

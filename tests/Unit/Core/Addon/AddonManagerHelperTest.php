@@ -506,6 +506,48 @@ class AddonManagerHelperTest extends TestCase
 		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
 	}
 
+	public function testUninstallAddonKeepsOtherEnabledAddons(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+			'otheraddon' => [
+				'otheraddon.php' => '<?php',
+			],
+			'disabledaddon' => [
+				'disabledaddon.php' => '<?php',
+			],
+		]);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn([
+			'helloaddon' => [
+				'last_update' => 1234567890,
+				'admin'       => false,
+			],
+			'otheraddon' => [
+				'last_update' => 1234567890,
+				'admin'       => false,
+			],
+		]);
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$this->createStub(Database::class),
+			$config,
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->loadAddons();
+
+		$addonManagerHelper->uninstallAddon('disabledaddon');
+
+		$this->assertSame(['helloaddon', 'otheraddon'], $addonManagerHelper->getEnabledAddons());
+	}
+
 	public function testReloadAddonsInstallsAddon(): void
 	{
 		// We need a unique name for the addon to avoid conflicts
