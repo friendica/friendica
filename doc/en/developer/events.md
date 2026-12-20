@@ -40,6 +40,9 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
 | `directory_item` | `\Friendica\Event\DirectoryItemEvent` |
 | `notifier_end` | `\Friendica\Event\NotifierEndEvent` |
+| `notifier_normal` | `\Friendica\Event\NotifierNormalEvent` |
+| `cron` | `\Friendica\Event\CronEvent` |
+| `expire` | `\Friendica\Event\ExpireEvent` |
 | `ocr-detection` | `\Friendica\Event\OcrDetectionEvent` |
 | `network_to_name` | `\Friendica\Event\NetworkToNameEvent` |
 | `network_content_init` | `\Friendica\Event\NetworkContentStartEvent` |
@@ -76,6 +79,8 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `app_menu` | `\Friendica\Event\AppMenuEvent` |
 | `nav_info` | `\Friendica\Event\NavInfoEvent` |
 | `proc_run` | `\Friendica\Event\AddWorkerTaskEvent` |
+| `addon_settings` | `\Friendica\Event\AddonSettingsEvent` |
+| `connector_settings` | `\Friendica\Event\ConnectorSettingsEvent` |
 | `addon_settings_post` | `\Friendica\Event\AddonSettingsPostEvent` |
 | `connector_settings_post` | `\Friendica\Event\ConnectorSettingsPostEvent` |
 | `display_settings_post` | `\Friendica\Event\DisplaySettingsPostEvent` |
@@ -313,6 +318,27 @@ Fired before a task is added to the worker queue, to allow addons to prevent it 
 
 **Modifiable:**
 - `setRunCmd(bool $runCmd): void` — prevent the worker task from being executed
+
+### `\Friendica\Event\AddonSettingsEvent`
+
+Fired when the addon settings page is shown, to collect the sections of the addons.
+
+**Modifiable:**
+- `addPanel(string $addon, string $title, string $html = '', string|array|null $submit = null): void` — add a section with a form. `$submit` is the label of the button or a list of button name => label. A button with the label `null` is hidden. `null` shows the default button, `''` none. Saving the form fires the `AddonSettingsPostEvent`.
+- `addLink(string $addon, string $title, string $href): void` — add a link to a settings page of the addon
+
+**Contained data:**
+- `getSections(): array` — the sections collected so far
+
+### `\Friendica\Event\ConnectorSettingsEvent`
+
+Fired when the connector settings page is shown, to collect the sections of the connectors (social networks).
+
+**Modifiable:**
+- `addPanel(string $connector, string $title, string $html = '', string $image = '', bool $enabled = true, string|array|null $submit = null): void` — add a section with a form. `$image` is the path of the icon and `$enabled` tells whether the user has enabled the connector. `$submit` works like in the `AddonSettingsEvent`. Saving the form fires the `ConnectorSettingsPostEvent`.
+
+**Contained data:**
+- `getSections(): array` — the sections collected so far
 
 ### `\Friendica\Event\AddonSettingsPostEvent`
 
@@ -943,6 +969,26 @@ Fired after the notifier has processed an item.
 
 **Contained data:**
 - `getItemArray(): array` — the processed item record (read-only)
+
+### `\Friendica\Event\NotifierNormalEvent`
+
+Fired when the notifier delivers a normal item. The `HookEventBridge` queues one worker job for each legacy `notifier_normal` hook with the given priority. There is no result to return.
+
+**Contained data:**
+- `getItemArray(): array` — the item record (read-only)
+- `getPriority(): int` — the worker priority of the running notifier
+
+### `\Friendica\Event\CronEvent`
+
+Fired by the cron worker. The `HookEventBridge` queues one worker job for each legacy `cron` hook. There is no data and no result.
+
+### `\Friendica\Event\ExpireEvent`
+
+Fired by the expire worker after the items have been expired. The `HookEventBridge` queues one worker job for each legacy `expire` hook. There is no result to return.
+
+**Contained data:**
+- `getPriority(): int` — the worker priority of the running expiry
+- `getCreated(): string` — the creation date of the running worker job
 
 ### `\Friendica\Event\OcrDetectionEvent`
 

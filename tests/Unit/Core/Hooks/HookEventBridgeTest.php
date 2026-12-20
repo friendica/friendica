@@ -36,6 +36,7 @@ use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Event\ContactBlockEndEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
 use Friendica\Event\ConversationStartEvent;
+use Friendica\Event\CronEvent;
 use Friendica\Event\DbStructureDefinitionEvent;
 use Friendica\Event\DbViewDefinitionEvent;
 use Friendica\Event\DetectLanguagesEvent;
@@ -53,6 +54,7 @@ use Friendica\Event\EditContactFormEvent;
 use Friendica\Event\EditContactPostEvent;
 use Friendica\Event\EventCreatedEvent;
 use Friendica\Event\EventUpdatedEvent;
+use Friendica\Event\ExpireEvent;
 use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Event\FeatureEnabledEvent;
 use Friendica\Event\FeatureGetEvent;
@@ -89,6 +91,7 @@ use Friendica\Event\ModuleContentEvent;
 use Friendica\Event\ModuleInitEvent;
 use Friendica\Event\ModulePostEvent;
 use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\NotifierNormalEvent;
 use Friendica\Event\OcrDetectionEvent;
 use Friendica\Event\OtherEncapsulateEvent;
 use Friendica\Event\OtherUnencapsulateEvent;
@@ -173,6 +176,7 @@ class HookEventBridgeTest extends TestCase
 			ConnectorSettingsPostEvent::NAME        => 'onConnectorSettingsPostEvent',
 			ContactPhotoMenuEvent::NAME             => 'onContactPhotoMenuEvent',
 			ConversationStartEvent::NAME            => 'onConversationStartEvent',
+			CronEvent::NAME                         => 'onCronEvent',
 			DbStructureDefinitionEvent::NAME        => 'onDbStructureDefinitionEvent',
 			DbViewDefinitionEvent::NAME             => 'onDbViewDefinitionEvent',
 			DetectLanguagesEvent::NAME              => 'onDetectLanguagesEvent',
@@ -190,6 +194,7 @@ class HookEventBridgeTest extends TestCase
 			EnotifyStoreEvent::NAME                 => 'onEnotifyStoreEvent',
 			EventCreatedEvent::NAME                 => 'onEventCreatedEvent',
 			EventUpdatedEvent::NAME                 => 'onEventUpdatedEvent',
+			ExpireEvent::NAME                       => 'onExpireEvent',
 			FeatureEnabledEvent::NAME               => 'onFeatureEnabledEvent',
 			FeatureGetEvent::NAME                   => 'onFeatureGetEvent',
 			FetchItemByLinkEvent::NAME              => 'onFetchItemByLinkEvent',
@@ -217,6 +222,7 @@ class HookEventBridgeTest extends TestCase
 			NetworkContentTabsEvent::NAME           => 'onNetworkContentTabsEvent',
 			NetworkToNameEvent::NAME                => 'onNetworkToNameEvent',
 			NotifierEndEvent::NAME                  => 'onNotifierEndEvent',
+			NotifierNormalEvent::NAME               => 'onNotifierNormalEvent',
 			OcrDetectionEvent::NAME                 => 'onOcrDetectionEvent',
 			OtherEncapsulateEvent::NAME             => 'onOtherEncapsulateEvent',
 			OtherUnencapsulateEvent::NAME           => 'onOtherUnencapsulateEvent',
