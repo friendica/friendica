@@ -274,6 +274,20 @@ class Register extends BaseModule
 		$additional_account = false;
 		$regdata            = ['type' => $post['register_type'], 'nickname' => $post['nickname'], 'username' => $post['username']];
 
+		// Same limits as in content(), since the registration policy no longer stops additional accounts
+		if (DI::userSession()->getLocalUserId()) {
+			if (DI::config()->get('system', 'block_extended_register')) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
+				return;
+			}
+
+			$user = DBA::selectFirst('user', ['parent-uid'], ['uid' => DI::userSession()->getLocalUserId()]);
+			if (!empty($user['parent-uid'])) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Only parent users can create additional accounts.'));
+				return;
+			}
+		}
+
 		if (!DI::userSession()->getLocalUserId() && !empty($post['parent_password'])) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 			return;

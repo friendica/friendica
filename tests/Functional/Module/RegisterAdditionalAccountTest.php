@@ -28,8 +28,9 @@ use ReflectionMethod;
  */
 final class RegisterAdditionalAccountTest extends FixtureTestCase
 {
-	private const UID      = 1042;
-	private const PASSWORD = 'Parent-password-for-tests-42';
+	private const UID        = 1042;
+	private const PARENT_UID = 1043;
+	private const PASSWORD   = 'Parent-password-for-tests-42';
 
 	protected function setUp(): void
 	{
@@ -82,13 +83,9 @@ final class RegisterAdditionalAccountTest extends FixtureTestCase
 	public function testAdditionalAccountIsActiveRegardlessOfPolicy(int $policy): void
 	{
 		DI::config()->set('config', 'register_policy', $policy);
-		$module = $this->module();
-
-		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('register');
-		$_POST                           = ['register_type' => 'group', 'nickname' => 'sidegroup', 'username' => 'Side group', 'parent_password' => self::PASSWORD];
 
 		try {
-			(new ReflectionMethod($module, 'post'))->invoke($module, []);
+			$this->post();
 			self::fail('Expected the redirect to the delegation page, got: ' . implode(' ', DI::sysmsg()->flushNotices()));
 		} catch (FoundException) {
 		}
@@ -100,6 +97,39 @@ final class RegisterAdditionalAccountTest extends FixtureTestCase
 			'parent-uid' => (int) $user['parent-uid'],
 		]);
 		self::assertFalse(DBA::exists('register', ['uid' => $user['uid']]));
+	}
+
+	public function testBlockedExtendedRegisterStopsAdditionalAccount(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::CLOSED);
+		DI::config()->set('system', 'block_extended_register', true);
+
+		$this->post();
+
+		self::assertSame(['Permission denied.'], DI::sysmsg()->flushNotices());
+		self::assertFalse(DBA::exists('user', ['nickname' => 'sidegroup']));
+	}
+
+	public function testChildAccountCannotAddAccount(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::CLOSED);
+		DBA::insert('user', ['uid' => self::PARENT_UID, 'nickname' => 'parentaccount']);
+		DBA::update('user', ['parent-uid' => self::PARENT_UID], ['uid' => self::UID]);
+
+		$this->post();
+
+		self::assertSame(['Only parent users can create additional accounts.'], DI::sysmsg()->flushNotices());
+		self::assertFalse(DBA::exists('user', ['nickname' => 'sidegroup']));
+	}
+
+	private function post(): void
+	{
+		$module = $this->module();
+
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('register');
+		$_POST                           = ['register_type' => 'group', 'nickname' => 'sidegroup', 'username' => 'Side group', 'parent_password' => self::PASSWORD];
+
+		(new ReflectionMethod($module, 'post'))->invoke($module, []);
 	}
 
 	private function module(): Register
