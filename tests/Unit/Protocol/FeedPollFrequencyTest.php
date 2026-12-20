@@ -83,4 +83,32 @@ class FeedPollFrequencyTest extends TestCase
 	{
 		self::assertSame($expected, Feed::getPriorityByInterval($interval));
 	}
+
+	public static function dataIntervalPriority(): array
+	{
+		return [
+			'less than three dates' => [
+				'dates'    => ['2026-12-20 11:30:00', '2026-12-20 10:35:00'],
+				'expected' => 0,
+			],
+			'active hourly feed' => [
+				'dates'    => ['2026-12-20 11:30:00', '2026-12-20 10:35:00', '2026-12-20 09:40:00', '2026-12-20 08:45:00'],
+				'expected' => 3,
+			],
+			'newest post is older than the interval' => [
+				'dates'    => ['2026-12-20 08:00:00', '2026-12-20 07:05:00', '2026-12-20 06:10:00'],
+				'expected' => 6,
+			],
+			'burst 20 days ago' => [
+				'dates'    => ['2026-11-30 12:00:00', '2026-11-30 11:05:00', '2026-11-30 10:10:00'],
+				'expected' => 8,
+			],
+		];
+	}
+
+	#[DataProvider('dataIntervalPriority')]
+	public function testGetIntervalPriority(array $dates, int $expected): void
+	{
+		self::assertSame($expected, Feed::getIntervalPriority($dates, strtotime('2026-12-20 12:00:00')));
+	}
 }

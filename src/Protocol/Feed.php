@@ -1305,15 +1305,10 @@ class Feed
 			// Posts that had been published between two polls are missing, so the typical interval between the latest posts is a hint for a higher post frequency.
 			// The second shortest interval is used, so that a short interval only counts when it occurs more than once.
 			// Two posts that had been published shortly after each other once don't increase the poll frequency for a long time then.
-			// The interval is never shorter than the age of the newest post, so that feeds without recent posts are not polled too frequently.
-			$interval = self::getSecondShortestInterval(array_merge($creation_dates, array_slice($recent, 0, 10)));
-			if ($interval > 0) {
-				$age               = time() - strtotime((string) max(array_merge($creation_dates, $recent)));
-				$interval_priority = self::getPriorityByInterval(max($interval, $age));
-			}
+			$interval_priority = self::getIntervalPriority(array_merge($creation_dates, array_slice($recent, 0, 10)), time());
 
 			$creation_dates = array_values(array_unique(array_merge($creation_dates, $stored)));
-			DI::logger()->info('Feed contains a single entry, stored entries are added', ['dates' => $creation_dates, 'interval' => $interval, 'interval-priority' => $interval_priority, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
+			DI::logger()->info('Feed contains a single entry, stored entries are added', ['dates' => $creation_dates, 'interval-priority' => $interval_priority, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 		}
 
 		if (!empty($creation_dates)) {
@@ -1423,6 +1418,27 @@ class Feed
 			DI::logger()->notice('Adjusting priority', ['old' => $contact['rating'], 'new' => $priority, 'id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 			Contact::update(['rating' => $priority], ['id' => $contact['id']]);
 		}
+	}
+
+	/**
+	 * Get the priority (poll frequency) for a feed according to the second shortest interval between the given dates
+	 *
+	 * The interval is never shorter than the age of the newest post, so that feeds without recent posts are not polled too frequently.
+	 *
+	 * @param array $dates Dates in a format that is understood by strtotime()
+	 * @param int   $now   Current time as a Unix timestamp
+	 * @return int Priority, 0 if there are less than three different dates
+	 */
+	public static function getIntervalPriority(array $dates, int $now): int
+	{
+		$interval = self::getSecondShortestInterval($dates);
+		if ($interval === 0) {
+			return 0;
+		}
+
+		$newest = max(array_map(fn ($date): int => (int) strtotime((string) $date), $dates));
+
+		return self::getPriorityByInterval(max($interval, $now - $newest));
 	}
 
 	/**
