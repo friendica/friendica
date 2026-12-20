@@ -24,16 +24,11 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 STACK="$DIR/stack.sh"
 
-slug_of() {
-	echo "friendica-$(basename "$1" | tr -c 'a-zA-Z0-9_.\n-' '-' | tr 'A-Z' 'a-z')"
-}
-
 usage() { sed -n '/^# A fake/,/^set /{/^set /!p;}' "$0" >&2; }
 
 cmd="${1:-}"; wt="${2:-}"
 [ -n "$cmd" ] && [ -n "$wt" ] || { usage; exit 1; }
-[ -d "$wt" ] || { echo "no such worktree: $wt" >&2; exit 1; }
-slug="$(slug_of "$(cd "$wt" && pwd)")"
+slug="$("$STACK" slug "$wt")"
 ap="$slug-ap"
 HOSTS="ap.test ap2.test"
 STATE="$(cd "$DIR" && cd "$(git rev-parse --git-common-dir)" && pwd)/friendica-stacks"

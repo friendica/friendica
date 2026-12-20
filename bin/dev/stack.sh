@@ -12,6 +12,7 @@
 #   stack.sh down <path>                    stop, keep the data
 #   stack.sh purge <path>                   stop and delete the data
 #   stack.sh ls                             list all stacks
+#   stack.sh slug <path>                    print the name prefix of its containers
 #   stack.sh gc                             remove stacks of deleted checkouts, stop idle ones (STACK_IDLE_MINUTES, 720)
 #
 # vendor/ and view/asset/ are shared with the main checkout, so run "bin/composer.phar install" there once.
@@ -21,7 +22,8 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # The main checkout owns vendor/ and view/asset/.
 MAIN="$(git -C "$REPO" worktree list --porcelain | sed -n '1s/^worktree //p')"
-ENV_FILE="$MAIN/.docker/.dist.env"
+# .docker/ files come from this checkout, the main one may be on another branch.
+ENV_FILE="$REPO/.docker/.dist.env"
 # Inside the git directory: never shows up in "git status".
 STATE="$(cd "$REPO" && cd "$(git rev-parse --git-common-dir)" && pwd)/friendica-stacks"
 LABEL=friendica.devstack
@@ -43,6 +45,13 @@ release_locks() {
 	HELD_LOCKS=()
 }
 trap release_locks EXIT
+
+unlock() {
+	local dir="$STATE/$1.lock" l kept=()
+	rmdir "$dir" 2>/dev/null || true
+	for l in ${HELD_LOCKS[@]+"${HELD_LOCKS[@]}"}; do [ "$l" = "$dir" ] || kept+=("$l"); done
+	HELD_LOCKS=(${kept[@]+"${kept[@]}"})
+}
 
 # Takes a named lock, breaking it when older than 10 min (crashed run).
 lock() {
@@ -72,6 +81,19 @@ vol_label() {
 	docker volume inspect "$1-db" --format "{{index .Labels \"$LABEL.$2\"}}" 2>/dev/null || true
 }
 
+# The slug is only the directory name: refuses a stack that belongs to another path with the same name.
+owned_slug() {
+	local wt slug known
+	wt="$(wt_path "$1")"
+	slug="$(slug_of "$wt")"
+	known="$(vol_label "$slug" wt)"
+	if [ -n "$known" ] && [ "$known" != "$wt" ]; then
+		echo "$slug belongs to $known; 'stack.sh purge $known' first or rename the worktree" >&2
+		exit 2
+	fi
+	echo "$slug"
+}
+
 running() {
 	[ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null || echo false)" = true ]
 }
@@ -89,7 +111,7 @@ create_volume() {
 		case "$used" in *" $port "*) continue ;; esac
 		port_busy "$port" && continue
 		docker volume create --label "$LABEL=$slug" --label "$LABEL.wt=$wt" --label "$LABEL.port=$port" "$slug-db" >/dev/null
-		release_locks
+		unlock ports
 		return 0
 	done
 	echo "no free port in $PORT_FIRST-$PORT_LAST" >&2
@@ -184,13 +206,14 @@ php_image() {
 	docker image inspect docker-php:latest >/dev/null 2>&1 && return 0
 	local ids=()
 	[ "$(uname -s)" = Linux ] && ids=(--build-arg USER_UID="$(id -u)" --build-arg USER_GID="$(id -g)")
-	docker build -q ${ids[@]+"${ids[@]}"} -t docker-php:latest -f "$MAIN/.docker/php/Dockerfile" "$MAIN/.docker" >/dev/null
+	docker build -q ${ids[@]+"${ids[@]}"} -t docker-php:latest -f "$REPO/.docker/php/Dockerfile" "$REPO/.docker" >/dev/null
 }
 
+# Over TCP like the healthcheck in compose.yaml: the temporary server during init only listens on the socket.
 wait_for_db() {
 	local i
 	for i in $(seq 1 60); do
-		docker exec "$1" mariadb -ufriendica -pfriendica -e 'select 1' friendica >/dev/null 2>&1 && return 0
+		docker exec "$1" mariadb -h127.0.0.1 --protocol=tcp -ufriendica -pfriendica -e 'select 1' friendica >/dev/null 2>&1 && return 0
 		sleep 2
 	done
 	echo "database did not come up: docker logs $1" >&2
@@ -209,7 +232,7 @@ install_instance() {
 up() {
 	local wt slug port known fresh=0
 	wt="$(wt_path "$1")"
-	slug="$(slug_of "$wt")"
+	slug="$(owned_slug "$wt")"
 	lock "$slug"
 	gc
 
@@ -217,10 +240,6 @@ up() {
 	cmp -s "$MAIN/composer.lock" "$wt/composer.lock" || echo "warning: composer.lock differs from $MAIN, the shared vendor/ may not fit" >&2
 
 	known="$(vol_label "$slug" wt)"
-	if [ -n "$known" ] && [ "$known" != "$wt" ]; then
-		echo "$slug belongs to $known; 'stack.sh purge $known' first or rename the worktree" >&2
-		exit 2
-	fi
 	if [ ! -f "$STATE/$slug.config" ] && [ -f "$wt/config/local.config.php" ]; then
 		echo "$wt already has a config/local.config.php; use a separate worktree, this one is not touched" >&2
 		exit 2
@@ -230,7 +249,10 @@ up() {
 		purge_stack "$slug"
 		known=""
 	fi
-	[ -n "$known" ] || create_volume "$slug" "$wt"
+	if [ -z "$known" ]; then
+		create_volume "$slug" "$wt"
+		fresh=1
+	fi
 	[ -f "$STATE/$slug.ready" ] && [ -f "$wt/config/local.config.php" ] || fresh=1
 	port="$(vol_label "$slug" port)"
 	touch_used "$slug"
@@ -244,14 +266,15 @@ up() {
 	check_memory
 	php_image
 	remove_containers "$slug"
-	mkdir -p "$wt/log"
+	# Docker would create missing mountpoints as root on Linux.
+	mkdir -p "$wt/log" "$wt/vendor" "$wt/view/asset"
 	docker network create --label "$LABEL=$slug" "$slug-net" >/dev/null
 
 	# --env-file does not interpolate ${...}; pass derived values explicitly.
 	docker run -d --name "$slug-db" --label "$LABEL=$slug" --network "$slug-net" --network-alias db --env-file "$ENV_FILE" \
 		-e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=friendica -e MYSQL_CHARSET=utf8mb4 -e MYSQL_COLLATION=utf8mb4_unicode_ci \
 		-v "$slug-db:/var/lib/mysql" \
-		-v "$MAIN/.docker/mariadb/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh" \
+		-v "$REPO/.docker/mariadb/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh" \
 		mariadb:latest --innodb-buffer-pool-size=64M --performance-schema=OFF >/dev/null
 
 	docker run -d --name "$slug-php" --label "$LABEL=$slug" --network "$slug-net" --network-alias php --env-file "$ENV_FILE" \
@@ -280,21 +303,19 @@ up() {
 }
 
 url() {
-	local wt slug port
-	wt="$(wt_path "$1")"
-	slug="$(slug_of "$wt")"
+	local slug port
+	slug="$(owned_slug "$1")"
 	port="$(vol_label "$slug" port)"
-	[ -n "$port" ] || { echo "no stack for $wt; run: stack.sh up $1" >&2; exit 1; }
+	[ -n "$port" ] || { echo "no stack for $1; run: stack.sh up $1" >&2; exit 1; }
 	echo "http://localhost:$port"
 }
 
 exec_in() {
-	local wt slug service="${2:?service required: php, db or nginx}"
-	wt="$(wt_path "$1")"
-	slug="$(slug_of "$wt")"
+	local path="$1" slug service="${2:?service required: php, db or nginx}"
+	slug="$(owned_slug "$path")"
 	shift 2
 	touch_used "$slug"
-	running "$slug-$service" || { echo "$slug-$service is not running; run: stack.sh up $wt" >&2; exit 1; }
+	running "$slug-$service" || { echo "$slug-$service is not running; run: stack.sh up $path" >&2; exit 1; }
 	if [ -t 0 ] && [ -t 1 ]; then
 		docker exec -it "$slug-$service" "$@"
 	else
@@ -316,8 +337,10 @@ case "${1:-}" in
 	up) up "${2:?path required}" ;;
 	url) url "${2:?path required}" ;;
 	exec) exec_in "${2:?path required}" "${3:-}" "${@:4}" ;;
-	down) stop_stack "$(slug_of "$(wt_path "${2:?path required}")")" ;;
-	purge) purge_stack "$(slug_of "$(wt_path "${2:?path required}")")" ;;
+	slug) owned_slug "${2:?path required}" ;;
+	# Assigned first: set -e does not stop on a failed substitution inside an argument.
+	down) slug="$(owned_slug "${2:?path required}")"; stop_stack "$slug" ;;
+	purge) slug="$(owned_slug "${2:?path required}")"; purge_stack "$slug" ;;
 	ls) list ;;
 	gc) gc ;;
 	*) sed -n '/^# A separate/,/^set /{/^set /!p;}' "$0" >&2; exit 1 ;;
