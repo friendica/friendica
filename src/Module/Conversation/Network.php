@@ -180,23 +180,7 @@ class Network extends Timeline
 		);
 
 		$o           = '';
-		$widgetorder = json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder')) ?: [];
-
-		// Widgets that are missing in the stored order were added after the user had saved it
-		$widgetorder = array_unique(array_merge($widgetorder, [
-			Feature::CIRCLES,
-			Feature::GROUPS,
-			Feature::PAGES,
-			Feature::ARCHIVE,
-			Feature::NETWORKS,
-			Feature::ACCOUNTS,
-			Feature::CHANNELS,
-			Feature::SEARCHES,
-			Feature::FOLDERS,
-			Feature::NOSHARER,
-			Feature::TRENDING_TAGS,
-			Feature::DECK,
-		]));
+		$widgetorder = Feature::sortWidgets(json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder')) ?: [], Feature::NETWORK_WIDGETS);
 
 		$this->page['aside'] .= $this->sidebarMenu->getHTML($this->session->getLocalUserId(), $this->circleId ? Widget\SidebarMenu::CIRCLES : Widget\SidebarMenu::HOME);
 

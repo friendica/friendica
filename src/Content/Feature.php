@@ -36,6 +36,39 @@ class Feature
 	public const TRENDING_TAGS = 'trending_tags';
 
 	/**
+	 * Widgets on the network page, in their default order
+	 */
+	public const NETWORK_WIDGETS = [
+		self::CIRCLES,
+		self::GROUPS,
+		self::PAGES,
+		self::ARCHIVE,
+		self::NETWORKS,
+		self::ACCOUNTS,
+		self::CHANNELS,
+		self::SEARCHES,
+		self::FOLDERS,
+		self::NOSHARER,
+		self::TRENDING_TAGS,
+		self::DECK,
+	];
+
+	/**
+	 * Sort the widgets by the order that the user had stored
+	 *
+	 * Widgets that are missing in the stored order were added after the user had saved it,
+	 * they are appended in their default order. Stored entries that aren't a widget anymore are dropped.
+	 *
+	 * @param array    $order   Stored order of the feature names
+	 * @param string[] $widgets Feature names of the widgets in their default order
+	 * @return string[]
+	 */
+	public static function sortWidgets(array $order, array $widgets): array
+	{
+		return array_values(array_unique(array_merge(array_intersect($order, $widgets), $widgets)));
+	}
+
+	/**
 	 * check if feature is enabled
 	 *
 	 * @param integer $uid     user id

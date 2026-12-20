@@ -55,27 +55,18 @@ class Features extends BaseSettings
 				$arr[$name][1][] = ['feature_' . $f[0], $f[1], Feature::isEnabled($this->session->getLocalUserId(), $f[0]), $f[2]];
 			}
 		}
-		// try to get widget order preference
-		$widgetorder = json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder'));
-		if (!empty($widgetorder)) {
-			$tmp = [];
-			// iterate through widgetorder and network items
-			foreach ($widgetorder as $widget) {
-				foreach ($arr['network'][1] as $list_item) {
-					if ($list_item[0] == 'feature_' . $widget) {
-						$tmp[] = $list_item;
-					}
-				}
-			}
-			// add the widgets that are missing in the stored order, since they were added after the user had saved it
+		// sort the network items by the widget order preference
+		if (isset($arr['network'])) {
+			$widgetorder = json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder')) ?: [];
+			$list_items  = [];
 			foreach ($arr['network'][1] as $list_item) {
-				if (!in_array($list_item, $tmp, true)) {
-					$tmp[] = $list_item;
-				}
+				$list_items[substr($list_item[0], 8)] = $list_item;
 			}
-			// replace network order with temp array order
-			$arr['network'][1] = $tmp;
-		};
+			$arr['network'][1] = [];
+			foreach (Feature::sortWidgets($widgetorder, array_keys($list_items)) as $widget) {
+				$arr['network'][1][] = $list_items[$widget];
+			}
+		}
 
 		$tpl = Renderer::getMarkupTemplate('settings/features.tpl');
 		return Renderer::replaceMacros($tpl, [

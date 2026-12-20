@@ -81,8 +81,28 @@ class SidebarMenu
 	 */
 	public function getHTML(int $uid, string $selected = ''): string
 	{
-		if (!$this->isActive($uid)) {
+		$entries = $this->getEntries($uid, $selected);
+		if (empty($entries)) {
 			return '';
+		}
+
+		return Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/sidebar_menu.tpl'), [
+			'$label'   => $this->l10n->t('Sidebar menu'),
+			'$entries' => $entries,
+		]);
+	}
+
+	/**
+	 * Entries of the menu, starting with the home page
+	 *
+	 * @param int    $uid
+	 * @param string $selected Key of the entry of the currently displayed overview page
+	 * @return array[] List of ['url', 'icon', 'label', 'selected', 'desktop'], empty when there is no menu
+	 */
+	public function getEntries(int $uid, string $selected = ''): array
+	{
+		if (!$this->isActive($uid)) {
+			return [];
 		}
 
 		$entries = [
@@ -112,7 +132,7 @@ class SidebarMenu
 		}
 
 		if (empty($menu)) {
-			return '';
+			return [];
 		}
 
 		array_unshift($menu, [
@@ -123,9 +143,6 @@ class SidebarMenu
 			'desktop'  => false,
 		]);
 
-		return Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/sidebar_menu.tpl'), [
-			'$label'   => $this->l10n->t('Sidebar menu'),
-			'$entries' => $menu,
-		]);
+		return $menu;
 	}
 }
