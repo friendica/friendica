@@ -35,13 +35,24 @@ class DatabaseSqlTest extends TestCase
 		$dbaDefinition = $this->createStub(DbaDefinition::class);
 		$dbaDefinition->method('getAll')->willReturn($tables);
 
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturnCallback(fn (string $cat, string $key): ?string => ($cat === 'database' && $key === 'database') ? 'friendica' : null);
+
 		return new RecordingDatabase(
-			$this->createStub(IManageConfigValues::class),
+			$config,
 			$dbaDefinition,
 			$this->createStub(ViewDefinition::class),
 			new MySqlPlatform(),
 			$connection,
 		);
+	}
+
+	/**
+	 * @return array<string, mixed> A row of SHOW PROCESSLIST
+	 */
+	private static function process(int $id, ?string $database, string $command, int $seconds, string $state = '', ?string $query = null): array
+	{
+		return ['Id' => (string) $id, 'User' => 'friendica', 'Host' => 'localhost', 'db' => $database, 'Command' => $command, 'Time' => (string) $seconds, 'State' => $state, 'Info' => $query];
 	}
 
 	public static function dataStatements(): array
@@ -194,6 +205,43 @@ class DatabaseSqlTest extends TestCase
 				fn (Database $db): bool => $db->unlock(),
 				[['UNLOCK TABLES', []], ['SET autocommit=1', []]],
 			],
+			'processes' => [
+				fn (Database $db): array => $db->processes(),
+				[['SHOW PROCESSLIST', []]],
+			],
+			'variable' => [
+				fn (Database $db) => $db->getVariable('max_connections'),
+				[['SHOW GLOBAL VARIABLES WHERE `Variable_name` = ?', ['max_connections']]],
+			],
+			'status' => [
+				fn (Database $db): ?string => $db->getStatus('Threads_connected'),
+				[['SHOW GLOBAL STATUS WHERE `Variable_name` = ?', ['Threads_connected']]],
+			],
+			'max user connections' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[
+					['SHOW VARIABLES WHERE `Variable_name` = ?', ['max_user_connections']],
+					['SHOW GRANTS', []],
+				],
+			],
+			'delete sleeping processes' => [
+				fn (Database $db) => $db->deleteSleepingProcesses(),
+				[
+					['SELECT DATABASE() AS `db`', []],
+					['SHOW PROCESSLIST', []],
+					['KILL ?', [7]],
+				],
+				[
+					['rows' => [['db' => 'friendica']]],
+					['rows' => [
+						self::process(7, 'friendica', 'Sleep', 300),
+						self::process(8, 'friendica', 'Sleep', 299),
+						self::process(9, 'other', 'Sleep', 300),
+						self::process(10, 'friendica', 'Query', 300),
+						self::process(11, null, 'Sleep', 300),
+					]],
+				],
+			],
 		];
 	}
 
@@ -257,6 +305,81 @@ class DatabaseSqlTest extends TestCase
 				fn (Database $db) => $db->selectFirst('contact', ['id'], ['id' => 5]),
 				[],
 				false,
+			],
+			'processes' => [
+				fn (Database $db): array => array_map(get_object_vars(...), $db->processes()),
+				[['rows' => [
+					self::process(7, 'friendica', 'Query', 3, ' Sending data ', 'SELECT 1'),
+					['Id' => '8', 'User' => 'friendica', 'Host' => 'localhost', 'db' => null, 'Command' => 'Sleep', 'Time' => '0', 'State' => null, 'Info' => null],
+				]]],
+				[
+					['id' => 7, 'database' => 'friendica', 'sleeping' => false, 'seconds' => 3, 'state' => 'Sending data', 'query' => 'SELECT 1'],
+					['id' => 8, 'database' => null, 'sleeping' => true, 'seconds' => 0, 'state' => '', 'query' => ''],
+				],
+			],
+			'variable' => [
+				fn (Database $db) => $db->getVariable('max_connections'),
+				[['rows' => [['Variable_name' => 'max_connections', 'Value' => '151']]]],
+				'151',
+			],
+			'variable without row' => [
+				fn (Database $db) => $db->getVariable('unknown'),
+				[],
+				null,
+			],
+			'status' => [
+				fn (Database $db): ?string => $db->getStatus('Threads_connected'),
+				[['rows' => [['Variable_name' => 'Threads_connected', 'Value' => '12']]]],
+				'12',
+			],
+			'status without row' => [
+				fn (Database $db): ?string => $db->getStatus('unknown'),
+				[],
+				null,
+			],
+			'max user connections from the server setting' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[
+					['rows' => [['Variable_name' => 'max_user_connections', 'Value' => '20']]],
+					['rows' => [['Grants for friendica@%' => 'GRANT ALL PRIVILEGES ON `friendica`.* TO `friendica`@`%`']]],
+				],
+				20,
+			],
+			'max user connections from a grant' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[
+					['rows' => [['Variable_name' => 'max_user_connections', 'Value' => '20']]],
+					['rows' => [
+						['Grants for friendica@%' => 'GRANT USAGE ON *.* TO `friendica`@`%` WITH MAX_USER_CONNECTIONS 5'],
+						['Grants for friendica@%' => 'GRANT ALL PRIVILEGES ON `friendica`.* TO `friendica`@`%`'],
+					]],
+				],
+				5,
+			],
+			'max user connections from a grant without limit' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[
+					['rows' => [['Variable_name' => 'max_user_connections', 'Value' => '20']]],
+					['rows' => [['Grants for friendica@%' => 'GRANT USAGE ON *.* TO `friendica`@`%`']]],
+				],
+				20,
+			],
+			'max user connections without limit' => [
+				fn (Database $db): int => $db->maxUserConnections(),
+				[],
+				0,
+			],
+			'processlist counts blocking processes of the own database' => [
+				fn (Database $db): array => $db->processlist(),
+				[['rows' => [
+					self::process(1, 'friendica', 'Query', 5, 'Sending data', 'SELECT 1'),
+					self::process(2, 'friendica', 'Query', 9, 'Sending data', 'SELECT 2'),
+					self::process(3, 'friendica', 'Query', 7, 'Locked', 'UPDATE 3'),
+					self::process(4, 'friendica', 'Query', 50, 'init', 'SELECT 4'),
+					self::process(5, 'other', 'Query', 60, 'Locked', 'SELECT 5'),
+					self::process(6, 'friendica', 'Sleep', 70),
+				]]],
+				['list' => 'Sending data: 2, Locked: 1', 'amount' => 3, 'states' => ['Sending data' => 2, 'Locked' => 1], 'max_time' => 9, 'max_query' => 'SELECT 2'],
 			],
 		];
 	}
