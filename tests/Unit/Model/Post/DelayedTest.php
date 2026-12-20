@@ -35,6 +35,7 @@ class DelayedTest extends TestCase
 			'missing gravity'    => [array_merge($composer, ['item' => []]), false],
 			'with attachments'   => [array_merge($composer, ['attachments' => [['url' => 'https://example.org/a.jpg']]]), false],
 			'with separate tags' => [array_merge($composer, ['taglist' => ['friendica']]), false],
+			'group editor post'  => [array_merge($composer, ['item' => ['gravity' => Item::GRAVITY_PARENT, 'audience' => 'https://example.org/group']]), false],
 		];
 	}
 

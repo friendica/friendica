@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Module\Item;
 
 use Friendica\BaseModule;
+use Friendica\Core\Event\EventDispatcher;
 use Friendica\Core\Renderer;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\JotNetworksEvent;
 use Friendica\Model\Item;
 use Friendica\Model\Post\Delayed;
 use Friendica\Module\Item\Compose;
@@ -151,6 +153,39 @@ final class ComposeScheduledEditTest extends FixtureTestCase
 		self::assertStringContainsString('value="2099-01-01 11:00"', $this->content($id));
 	}
 
+	public function testConnectorsKeepTheirScheduledState(): void
+	{
+		$eventDispatcher = DI::eventDispatcher();
+		self::assertInstanceOf(EventDispatcher::class, $eventDispatcher);
+		$eventDispatcher->addListener(JotNetworksEvent::NAME, function (JotNetworksEvent $event): void {
+			$event->setJotnetsFields([
+				['type' => 'checkbox', 'field' => ['connectora_enable', 'Post to A', false]],
+				['type' => 'checkbox', 'field' => ['connectorb_enable', 'Post to B', true]],
+			]);
+		});
+		$id = $this->addScheduledPost(['postopts' => 'connectora']);
+
+		$html = $this->content($id);
+
+		self::assertMatchesRegularExpression('#name="connectora_enable"[^>]*checked#', $html);
+		self::assertDoesNotMatchRegularExpression('#name="connectorb_enable"[^>]*checked#', $html);
+	}
+
+	public function testPersonalNoteKeepsItsScheduledTime(): void
+	{
+		$id = $this->addScheduledPost(['post-type' => Item::PT_PERSONAL_NOTE]);
+
+		$html = $this->content($id);
+
+		self::assertStringContainsString('Edit scheduled post', $html);
+		self::assertMatchesRegularExpression('#name="scheduled_at"[^>]*value="2099-01-01 10:00"#', $html);
+	}
+
+	public function testDraftIsNotTouchedWhileEditing(): void
+	{
+		self::assertStringContainsString('window.composeKeepsDraft = true;', $this->content($this->addScheduledPost()));
+	}
+
 	public function testUnknownScheduledPostIsNotFound(): void
 	{
 		$this->expectException(NotFoundException::class);
@@ -174,6 +209,7 @@ final class ComposeScheduledEditTest extends FixtureTestCase
 
 		self::assertStringNotContainsString('name="delayed_id"', $html);
 		self::assertStringNotContainsString('Edit scheduled post', $html);
+		self::assertStringContainsString('window.composeKeepsDraft = false;', $html);
 	}
 
 	public function testSensitiveCheckboxIsSubmittable(): void
