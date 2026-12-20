@@ -199,6 +199,14 @@ class Network extends Timeline
 
 		$this->page['aside'] .= $this->sidebarMenu->getHTML($this->session->getLocalUserId(), $this->circleId ? Widget\SidebarMenu::CIRCLES : Widget\SidebarMenu::HOME);
 
+		// The deck is only available with the frio theme
+		if ($this->appHelper->getCurrentTheme() === 'frio' || $this->appHelper->getThemeInfoValue('extends') === 'frio') {
+			$this->page['aside'] .= Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/deck_link.tpl'), [
+				'$label'       => $this->l10n->t('Deck'),
+				'$description' => $this->l10n->t('Show several timelines side by side'),
+			]);
+		}
+
 		if ($this->circleId && $this->sidebarMenu->isActive($this->session->getLocalUserId())) {
 			$widgetorder = [];
 		}

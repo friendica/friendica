@@ -65,7 +65,8 @@ class Deck extends BaseModule
 			return '<p>' . $this->t('This feature is only available with the frio theme.') . '</p>';
 		}
 
-		Nav::setSelected('deck');
+		// The deck is the other view of the home page
+		Nav::setSelected('network');
 
 		$this->page->registerStylesheet(Theme::getPathForFile('css/deck.css'));
 		$this->page->registerFooterScript(Theme::getPathForFile('js/deck.js'));
@@ -101,6 +102,7 @@ class Deck extends BaseModule
 			'$config'      => json_encode($config, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE),
 			'$add'         => $this->t('Add column'),
 			'$new_post'    => $this->t('New post'),
+			'$timeline'    => $this->t('Show a single timeline'),
 			'$close'       => $this->t('Close'),
 			'$compose_url' => 'compose?mode=column',
 		]);
