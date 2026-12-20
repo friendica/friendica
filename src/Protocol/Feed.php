@@ -1305,9 +1305,11 @@ class Feed
 			// Posts that had been published between two polls are missing, so the typical interval between the latest posts is a hint for a higher post frequency.
 			// The second shortest interval is used, so that a short interval only counts when it occurs more than once.
 			// Two posts that had been published shortly after each other once don't increase the poll frequency for a long time then.
+			// The interval is never shorter than the age of the newest post, so that feeds without recent posts are not polled too frequently.
 			$interval = self::getSecondShortestInterval(array_merge($creation_dates, array_slice($recent, 0, 10)));
 			if ($interval > 0) {
-				$interval_priority = self::getPriorityByInterval($interval);
+				$age               = time() - strtotime((string) max(array_merge($creation_dates, $recent)));
+				$interval_priority = self::getPriorityByInterval(max($interval, $age));
 			}
 
 			$creation_dates = array_values(array_unique(array_merge($creation_dates, $stored)));
@@ -1456,15 +1458,15 @@ class Feed
 	 */
 	public static function getPriorityByInterval(int $interval): int
 	{
-		if ($interval <= 3600) {
+		if ($interval < 3600) {
 			return 3; // Poll hourly
-		} elseif ($interval <= 7200) {
+		} elseif ($interval < 7200) {
 			return 4; // Poll every two hours
-		} elseif ($interval <= 10800) {
+		} elseif ($interval < 10800) {
 			return 5; // Poll every three hours
-		} elseif ($interval <= 21600) {
+		} elseif ($interval < 21600) {
 			return 6; // Poll every six hours
-		} elseif ($interval <= 43200) {
+		} elseif ($interval < 43200) {
 			return 7; // Poll twice a day
 		}
 		return 8; // Poll once a day

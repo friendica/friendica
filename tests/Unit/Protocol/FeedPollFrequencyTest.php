@@ -67,12 +67,12 @@ class FeedPollFrequencyTest extends TestCase
 	{
 		return [
 			'some minutes'       => ['interval' => 300, 'expected' => 3],
-			'one hour'           => ['interval' => 3600, 'expected' => 3],
+			'one hour'           => ['interval' => 3600, 'expected' => 4],
 			'more than one hour' => ['interval' => 3601, 'expected' => 4],
-			'two hours'          => ['interval' => 7200, 'expected' => 4],
-			'three hours'        => ['interval' => 10800, 'expected' => 5],
-			'six hours'          => ['interval' => 21600, 'expected' => 6],
-			'twelve hours'       => ['interval' => 43200, 'expected' => 7],
+			'two hours'          => ['interval' => 7200, 'expected' => 5],
+			'three hours'        => ['interval' => 10800, 'expected' => 6],
+			'six hours'          => ['interval' => 21600, 'expected' => 7],
+			'twelve hours'       => ['interval' => 43200, 'expected' => 8],
 			'one day'            => ['interval' => 86400, 'expected' => 8],
 			'one week'           => ['interval' => 604800, 'expected' => 8],
 		];
