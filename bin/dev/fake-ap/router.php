@@ -6,6 +6,10 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli-server') {
+	exit;
+}
+
 // Router of the fake ActivityPub server, see ../fake-ap.sh.
 // Every host name of the container is an own server with an own actor.
 $host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? 'ap.test')[0]);
