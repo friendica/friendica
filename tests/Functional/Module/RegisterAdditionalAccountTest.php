@@ -1,0 +1,125 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Test\Functional\Module;
+
+use Dice\Dice;
+use Friendica\App\Arguments;
+use Friendica\App\Router;
+use Friendica\BaseModule;
+use Friendica\Core\Renderer;
+use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Module\Register;
+use Friendica\Network\HTTPException\FoundException;
+use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Test\FixtureTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
+
+/**
+ * Additional accounts of a logged in user don't depend on the registration policy
+ */
+final class RegisterAdditionalAccountTest extends FixtureTestCase
+{
+	private const UID      = 1042;
+	private const PASSWORD = 'Parent-password-for-tests-42';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
+		DI::config()->set('system', 'admin_inactivity_limit', 0);
+		DI::config()->set('system', 'disable_email_validation', true);
+		DBA::update('user', ['email' => 'parent@example.com', 'password' => password_hash(self::PASSWORD, PASSWORD_DEFAULT)], ['uid' => self::UID]);
+		DI::session()->set('authenticated', true);
+		DI::session()->set('uid', self::UID);
+	}
+
+	protected function tearDown(): void
+	{
+		$_POST    = [];
+		$_REQUEST = [];
+		unset($_GET['pagename']);
+
+		parent::tearDown();
+	}
+
+	public function testFormForAdditionalAccountHasNoAdminNote(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::APPROVE);
+
+		$html = $this->content();
+
+		self::assertStringContainsString('parent_password', $html);
+		self::assertStringNotContainsString('permonlybox', $html);
+	}
+
+	public function testFormForNewUserAsksForAdminNote(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::APPROVE);
+		DI::session()->clear();
+
+		self::assertStringContainsString('permonlybox', $this->content());
+	}
+
+	public static function policies(): array
+	{
+		return [
+			'approve' => [Register::APPROVE],
+			'closed'  => [Register::CLOSED],
+		];
+	}
+
+	#[DataProvider('policies')]
+	public function testAdditionalAccountIsActiveRegardlessOfPolicy(int $policy): void
+	{
+		DI::config()->set('config', 'register_policy', $policy);
+		$module = $this->module();
+
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('register');
+		$_POST                           = ['register_type' => 'group', 'nickname' => 'sidegroup', 'username' => 'Side group', 'parent_password' => self::PASSWORD];
+
+		try {
+			(new ReflectionMethod($module, 'post'))->invoke($module, []);
+			self::fail('Expected the redirect to the delegation page, got: ' . implode(' ', DI::sysmsg()->flushNotices()));
+		} catch (FoundException) {
+		}
+
+		$user = DBA::selectFirst('user', ['uid', 'blocked', 'verified', 'parent-uid'], ['nickname' => 'sidegroup']);
+		self::assertSame(['blocked' => 0, 'verified' => 1, 'parent-uid' => self::UID], [
+			'blocked'    => (int) $user['blocked'],
+			'verified'   => (int) $user['verified'],
+			'parent-uid' => (int) $user['parent-uid'],
+		]);
+		self::assertFalse(DBA::exists('register', ['uid' => $user['uid']]));
+	}
+
+	private function module(): Register
+	{
+		$_GET['pagename'] = 'register';
+		$server           = ['REQUEST_METHOD' => Router::GET, 'QUERY_STRING' => 'pagename=register'] + $_SERVER;
+
+		$this->dice = $this->dice->addRule(Arguments::class, [
+			'instanceOf' => Arguments::class,
+			'call'       => [['determine', [$server, $_GET], Dice::CHAIN_CALL]],
+		]);
+		DI::init($this->dice);
+
+		return DI::getDice()->create(Register::class, [$_SERVER, []]);
+	}
+
+	private function content(): string
+	{
+		$module = $this->module();
+
+		return (new ReflectionMethod($module, 'content'))->invoke($module, []);
+	}
+}
