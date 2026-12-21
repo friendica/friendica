@@ -168,6 +168,7 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 * [Fedilab](https://fedilab.app) ([F-Droid](https://f-droid.org/app/fr.gouv.etalab.mastodon), [Google Play](https://play.google.com/store/apps/details?id=app.fedilab.android))
 * [Friendiqa](https://git.friendi.ca/lubuwest/Friendiqa) (Gibt es im Google Playstore oder als [binary Repository](https://freunde.ma-nic.de/display/3e98eba8185a13c5bdbf3d1539646854) für F-Droid)
 * [Husky](https://husky.fwgs.ru)
+* [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
 * [Roma](https://play.google.com/store/apps/details?id=tech.bigfig.roma)
 * [Subway Tooter](https://github.com/tateisu/SubwayTooter)
 * [Tooot](https://tooot.app/)
@@ -194,15 +195,25 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 ### Linux
 
 * [Choqok](https://choqok.kde.org)
-* [Whalebird](https://whalebird.social)
+* [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
 * [TheDesk](https://ja.mstdn.wiki/TheDesk)
 * [Toot](https://toot.readthedocs.io/en/latest/)
 * [Tootle](https://github.com/bleakgrey/tootle)
+* [Whalebird](https://whalebird.social)
 
 ### macOS
 
+* [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
+* [Relatica](https://gitlab.com/mysocialportal/relatica)
 * [Mastonaut](https://mastonaut.app/) ([App Store](https://apps.apple.com/us/app/mastonaut/id1450757574)), kostet ~8€
 * [Whalebird](https://whalebird.social/en/desktop/contents) ([App Store](https://apps.apple.com/de/app/whalebird/id1378283354), [GitHub](https://github.com/h3poteto/whalebird-desktop))
+
+### Windows
+
+* [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
+* [Relatica](https://gitlab.com/mysocialportal/relatica)
+* [TheDesk](https://thedesk.top/en/) ([GitHub](https://github.com/cutls/TheDesk))
+* [Whalebird](https://whalebird.social/en/desktop/contents) ([Microsoft Store](https://apps.microsoft.com/detail/9nbw4csdv5hc), [GitHub](https://github.com/h3poteto/whalebird-desktop))
 
 ### Web
 
