@@ -95,6 +95,17 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Get `Database` from the DI container instead of creating it yourself.
 
+- Removed the functions `frio_init()`, `frio_install()`, `frio_item_photo_links()`, `frio_item_photo_menu()`, `frio_contact_photo_menu()`, `frio_remote_nav()` and `frio_display_item()` and the file `view/theme/frio/config.php`.
+
+   The theme `frio` is a bootstrap theme now (`view/theme/frio/bootstrap.php`, class `\FriendicaThemes\Frio\FrioTheme`) and listens to events instead of registering hooks.
+   Listen to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` to change what `frio` changes.
+   The schemes in `view/theme/frio/scheme/` and the constants `FRIO_*` in `view/theme/frio/theme.php` are unchanged.
+
+- Hook rows registered by a theme with a `bootstrap.php` are ignored.
+
+   A theme with a `bootstrap.php` returns a `\Friendica\Theme\ThemeBootstrap` and is started by the `\Friendica\Service\Theme\ThemeManager`.
+   Themes with only a `theme.php` (like `vier`) work as before.
+
 Optional (Deprecations)
 -----------------------
 
