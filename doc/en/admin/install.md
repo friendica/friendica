@@ -62,6 +62,7 @@ If this is nothing for you, you might be interested in the following:
 * [Installing Friendica with Elastio](https://elest.io/open-source/friendica)
 * [Friendica 1-click Docker deployment on Hostinger VPS](https://www.hostinger.com/applications/friendica)
 * [Deploy Friendica on your own server with Appdonia](https://appdonia.com/self-host/friendica)
+* [Self-host Friendica with Docker Compose on a Simafri managed VPS](https://www.simafri.com/en/guides/self-host-friendica/)
 
 ### Get Friendica
 
