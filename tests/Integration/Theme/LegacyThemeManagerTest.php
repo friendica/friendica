@@ -19,6 +19,7 @@ class LegacyThemeManagerTest extends FixtureTestCase
 {
 	private const GOOD     = 'zzlegacygood';
 	private const BROKEN   = 'zzlegacybroken';
+	private const COLORS   = 'zzlegacycolors';
 	private const NO_THEME = 'zzlegacymissing';
 
 	/** @var string[] */
@@ -53,6 +54,14 @@ class LegacyThemeManagerTest extends FixtureTestCase
 			}
 			PHP);
 
+		$this->createTheme(self::COLORS, <<<'PHP'
+
+			function zzlegacycolors_get_theme_color(?int $uid = null)
+			{
+				return 123456;
+			}
+			PHP);
+
 		$this->createTheme(self::BROKEN, <<<'PHP'
 
 			function zzlegacybroken_install()
@@ -70,7 +79,7 @@ class LegacyThemeManagerTest extends FixtureTestCase
 	protected function tearDown(): void
 	{
 		try {
-			foreach ([self::GOOD, self::BROKEN] as $theme) {
+			foreach ([self::GOOD, self::BROKEN, self::COLORS] as $theme) {
 				Theme::uninstall($theme);
 			}
 		} finally {
@@ -167,6 +176,12 @@ class LegacyThemeManagerTest extends FixtureTestCase
 	{
 		$this->assertSame('#123456', Theme::getThemeColor(self::GOOD));
 		$this->assertNull(Theme::getBackgroundColor(self::GOOD));
+	}
+
+	public function testColorsOfAThemeAreReturnedAsStrings(): void
+	{
+		$this->assertSame('123456', Theme::getThemeColor(self::COLORS));
+		$this->assertNull(Theme::getBackgroundColor(self::COLORS));
 	}
 
 	public function testColorsAreNullForAThemeWithoutFunctions(): void

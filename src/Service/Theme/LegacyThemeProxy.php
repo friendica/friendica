@@ -141,6 +141,12 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 		$function = Strings::sanitizeFilePathItem($this->id) . $suffix;
 
-		return function_exists($function) ? $function($uid) : null;
+		if (!function_exists($function)) {
+			return null;
+		}
+
+		$color = $function($uid);
+
+		return $color === null ? null : (string) $color;
 	}
 }
