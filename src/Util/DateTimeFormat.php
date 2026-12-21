@@ -265,4 +265,19 @@ class DateTimeFormat
 
 		return ($seconds >= 1 && $seconds <= 4294967295) ? (int) $seconds : null;
 	}
+
+	/**
+	 * Formats a duration like "39:09" or "1:02:03"
+	 *
+	 * @param int $seconds Duration in seconds
+	 * @return string
+	 */
+	public static function formatDuration(int $seconds): string
+	{
+		if ($seconds >= 3600) {
+			return sprintf('%d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+		}
+
+		return sprintf('%d:%02d', intdiv($seconds, 60), $seconds % 60);
+	}
 }

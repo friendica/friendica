@@ -3122,12 +3122,14 @@ body.mod-login .navbar #nav-login {
 @media (min-width: 992px) {
 	.mod-groups main aside,
 	.mod-group main aside,
-	.mod-videos main aside {
+	.mod-videos main aside,
+	.mod-feeds main aside {
 		display: none;
 	}
 	.mod-groups #content,
 	.mod-group #content,
-	.mod-videos #content {
+	.mod-videos #content,
+	.mod-feeds #content {
 		width: 100%;
 		max-width: 1350px;
 		float: none;
@@ -4635,6 +4637,12 @@ div.login-form, .login-content-wrapper,
 }
 .event-wrapper.fancybox-content {
 	width: clamp(200px, 80vw, 900px);
+}
+
+/* The popup has a white background by default, the dialog uses the colours of the scheme */
+.follow-dialog.fancybox-content {
+	background-color: $background_color;
+	color: $font_color;
 }
 
 /**

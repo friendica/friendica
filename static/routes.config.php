@@ -498,6 +498,11 @@ return [
 
 	'/feed/{nickname}[/{type:posts|comments|replies|activity}]' => [Module\Feed::class, [R::GET]],
 
+	'/feeds'               => [Module\Feeds::class,      [R::GET, R::POST]],
+	'/feeds/feed/{id:\d+}' => [Module\Feeds\Feed::class, [R::GET, R::POST]],
+	'/feeds/seen/{id:\d+}' => [Module\Feeds\Seen::class, [R::POST]],
+	'/feeds/{host}'        => [Module\Feeds::class,      [R::GET, R::POST]],
+
 	'/feedtest' => [Module\Debug\Feed::class, [R::GET]],
 
 	'/fetch' => [

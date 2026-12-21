@@ -13,6 +13,7 @@ use Friendica\App\Page;
 use Friendica\BaseModule;
 use Friendica\Contact\LocalRelationship\Repository\LocalRelationship;
 use Friendica\Content\Conversation\StatusEditor;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Widget\VCard;
@@ -33,7 +34,7 @@ use Psr\Log\LoggerInterface;
  */
 class Conversations extends BaseModule
 {
-	public function __construct(L10n $l10n, private readonly LocalRelationship $localRelationship, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, private Page $page, private readonly StatusEditor $statusEditor, private readonly IHandleUserSessions $userSession, private readonly GroupManager $groupManager, $server, array $parameters = [])
+	public function __construct(L10n $l10n, private readonly LocalRelationship $localRelationship, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, private Page $page, private readonly StatusEditor $statusEditor, private readonly IHandleUserSessions $userSession, private readonly GroupManager $groupManager, private readonly FeedManager $feedManager, $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
@@ -113,6 +114,8 @@ class Conversations extends BaseModule
 		// Group posts aren't set to seen in the timelines, so we do it here
 		if ($contact['contact-type'] == ModelContact::TYPE_COMMUNITY) {
 			$this->groupManager->markSeen($this->userSession->getLocalUserId(), $contact['id']);
+		} elseif ($contact['network'] === Protocol::FEED) {
+			$this->feedManager->markSeen($this->userSession->getLocalUserId(), $contact['id']);
 		}
 
 		return $output;

@@ -14,6 +14,7 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\GServer;
+use Friendica\Model\Item;
 
 /**
  * Read repository for user contacts grouped by contact type.
@@ -25,17 +26,20 @@ class ContactByType
 	// Platforms whose contacts aren't shown when no platforms are given
 	private const EXCLUDED_PLATFORMS = [...GServer::VIDEO_PLATFORMS, 'wordpress'];
 
+	// Media types of feeds that publish videos, either as files or embedded from a video platform
+	public const VIDEO_MEDIA_TYPES = [Item::PT_VIDEO, Item::PT_DOCUMENT];
+
 	public function __construct(private readonly Database $database) {}
 
 	/**
 	 * Selects visible user contacts for the provided contact types.
 	 *
-	 * @param string[]|null $platforms Only contacts on these platforms, null for all platforms except video and blog platforms
+	 * @param int[]|null $mediaTypes Only contacts that publish these media types, null for all contacts except the ones on video and blog platforms
 	 *
 	 * @return array<int, array{url: string, alias: string, name: string, id: int, pid: int, micro: string, thumb: string, network: string, about: string, addr: string, gsid: int|null}>
 	 * @throws \Exception
 	 */
-	public function selectForUser(int $uid, array $contactTypes, bool $lastItem, bool $showHidden = true, bool $showPrivate = false, ?array $platforms = null): array
+	public function selectForUser(int $uid, array $contactTypes, bool $lastItem, bool $showHidden = true, bool $showPrivate = false, ?array $mediaTypes = null): array
 	{
 		if (empty($contactTypes)) {
 			return [];
@@ -52,10 +56,10 @@ class ContactByType
 			'archive'      => false,
 		];
 
-		if ($platforms === null) {
+		if ($mediaTypes === null) {
 			$condition = DBA::mergeConditions($condition, ["`platform` NOT IN (" . implode(', ', array_fill(0, count(self::EXCLUDED_PLATFORMS), '?')) . ")", ...self::EXCLUDED_PLATFORMS]);
 		} else {
-			$condition = DBA::mergeConditions($condition, ['platform' => $platforms]);
+			$condition = DBA::mergeConditions($condition, ['media-type' => $mediaTypes]);
 		}
 
 		if (!$showPrivate) {
@@ -66,24 +70,71 @@ class ContactByType
 			$condition = DBA::mergeConditions($condition, ['hidden' => false]);
 		}
 
-		$contacts = $this->database->selectToArray('account-user-view', self::FIELDS, $condition, $params);
-		foreach ($contacts as $key => $contact) {
-			$contacts[$key] = [
-				'url'     => $contact['url'],
-				'addr'    => $contact['addr'],
-				'alias'   => $contact['alias'],
-				'name'    => $contact['name'],
-				'id'      => $contact['id'],
-				'pid'     => $contact['pid'],
-				'micro'   => $contact['micro'],
-				'thumb'   => $contact['thumb'],
-				'network' => $contact['network'],
-				'about'   => $contact['about'] ?? '',
-				'gsid'    => $contact['gsid'],
-			];
+		return array_map($this->format(...), $this->database->selectToArray('account-user-view', self::FIELDS, $condition, $params));
+	}
+
+	/**
+	 * @param array $contact Row of the account-user-view
+	 *
+	 * @return array{url: string, alias: string, name: string, id: int, pid: int, micro: string, thumb: string, network: string, about: string, addr: string, gsid: int|null}
+	 */
+	private function format(array $contact): array
+	{
+		return [
+			'url'     => $contact['url'],
+			'addr'    => $contact['addr'],
+			'alias'   => $contact['alias'],
+			'name'    => $contact['name'],
+			'id'      => $contact['id'],
+			'pid'     => $contact['pid'],
+			'micro'   => $contact['micro'],
+			'thumb'   => $contact['thumb'],
+			'network' => $contact['network'],
+			'about'   => $contact['about'] ?? '',
+			'gsid'    => $contact['gsid'],
+		];
+	}
+
+	/**
+	 * Selects the RSS/Atom feeds that the user is subscribed to, in the format of selectForUser().
+	 * The avatar fields are taken from the user contact, since feeds only have their avatar there.
+	 * The uri-id is needed for the rendering of the description.
+	 *
+	 * @param int  $uid    User id
+	 * @param bool $videos Only the feeds that publish videos when true, only the other feeds when false
+	 *
+	 * @return array<int, array{url: string, alias: string, name: string, id: int, pid: int, uri-id: int, micro: string, thumb: string, updated: string, network: string, about: string, addr: string, gsid: int|null}>
+	 * @throws \Exception
+	 */
+	public function selectFeedsForUser(int $uid, bool $videos): array
+	{
+		$condition = [
+			'network' => Protocol::FEED,
+			'rel'     => [Contact::SHARING, Contact::FRIEND],
+			'uid'     => $uid,
+			'blocked' => false,
+			'pending' => false,
+			'archive' => false,
+		];
+
+		if ($videos) {
+			$condition['media-type'] = self::VIDEO_MEDIA_TYPES;
+		} else {
+			$condition = DBA::mergeConditions($condition, ["NOT `media-type` IN (" . implode(', ', array_fill(0, count(self::VIDEO_MEDIA_TYPES), '?')) . ")", ...self::VIDEO_MEDIA_TYPES]);
 		}
 
-		return $contacts;
+		$contacts = $this->database->selectToArray('account-user-view', self::FIELDS, $condition, ['order' => ['last-item' => true]]);
+		if (empty($contacts)) {
+			return [];
+		}
+
+		$avatars = array_column($this->database->selectToArray('contact', ['id', 'uri-id', 'micro', 'thumb', 'updated'], ['id' => array_column($contacts, 'id')]), null, 'id');
+		return array_map(fn (array $contact): array => array_merge($this->format($contact), [
+			'uri-id'  => (int) ($avatars[$contact['id']]['uri-id'] ?? 0),
+			'micro'   => $avatars[$contact['id']]['micro']   ?? '',
+			'thumb'   => $avatars[$contact['id']]['thumb']   ?? '',
+			'updated' => $avatars[$contact['id']]['updated'] ?? '',
+		]), $contacts);
 	}
 
 	/**
@@ -93,12 +144,12 @@ class ContactByType
 	 * @param int      $uid          User id
 	 * @param int[]    $ids          Public contact ids
 	 * @param int[]    $contactTypes Contact types
-	 * @param string[] $platforms    Platforms
+	 * @param int[]    $mediaTypes   Media types that the contacts publish
 	 *
 	 * @return array<int, array{url: string, alias: string, name: string, id: int, pid: int, micro: string, thumb: string, network: string, about: string, addr: string, gsid: int|null}>
 	 * @throws \Exception
 	 */
-	public function selectPublicForUser(int $uid, array $ids, array $contactTypes, array $platforms): array
+	public function selectPublicForUser(int $uid, array $ids, array $contactTypes, array $mediaTypes): array
 	{
 		if (empty($ids) || empty($contactTypes)) {
 			return [];
@@ -107,7 +158,7 @@ class ContactByType
 		$condition = DBA::mergeConditions([
 			'id'           => array_values($ids),
 			'contact-type' => $contactTypes,
-			'platform'     => $platforms,
+			'media-type'   => $mediaTypes,
 			'network'      => [Protocol::DFRN, Protocol::ACTIVITYPUB],
 			'blocked'      => false,
 			'deleted'      => false,
@@ -115,23 +166,8 @@ class ContactByType
 
 		$fields   = ['id', 'url', 'addr', 'alias', 'name', 'micro', 'thumb', 'avatar', 'network', 'about', 'gsid'];
 		$contacts = $this->database->selectToArray('account-view', $fields, $condition, ['order' => ['last-item' => true]]);
-		foreach ($contacts as $key => $contact) {
-			$contacts[$key] = [
-				'url'     => $contact['url'],
-				'addr'    => $contact['addr'],
-				'alias'   => $contact['alias'],
-				'name'    => $contact['name'],
-				'id'      => $contact['id'],
-				'pid'     => $contact['id'],
-				'micro'   => $contact['micro'],
-				'thumb'   => $contact['thumb'],
-				'network' => $contact['network'],
-				'about'   => $contact['about'] ?? '',
-				'gsid'    => $contact['gsid'],
-			];
-		}
 
-		return $contacts;
+		return array_map(fn (array $contact): array => $this->format(array_merge($contact, ['pid' => $contact['id']])), $contacts);
 	}
 
 	/**

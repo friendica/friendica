@@ -1613,7 +1613,8 @@ summary.wall-item-summary {
 	width: max(min(280px, 100vw - 48px), min(900px, 100vw - 48px, (100vh - 110px) * var(--media-ratio)));
 }
 .media-player-video > .video-top-wrapper,
-.media-player-video > .iframe-placeholder {
+.media-player-video > .iframe-placeholder,
+.media-player-video > iframe.embed {
 	position: relative;
 	aspect-ratio: var(--media-ratio) !important;
 	width: 100% !important;

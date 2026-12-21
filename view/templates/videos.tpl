@@ -13,10 +13,13 @@
 		<input type="hidden" name="form_security_token" value="{{$form_token}}">
 		<span class="group-toolbar-start">
 			{{if $list}}<a href="{{$action}}" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{elseif $single}}<a href="videos" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{/if}}
-			<a href="{{$discover_link}}" class="btn btn-default"><i class="ri ri-compass-3-line" aria-hidden="true"></i> {{$discover}}</a>
+			{{if $follow}}{{include file="follow/button.tpl" follow=$follow icon="video-add-line"}}{{/if}}
+			{{if $discover_link}}<a href="{{$discover_link}}" class="btn btn-default"><i class="ri ri-compass-3-line" aria-hidden="true"></i> {{$discover}}</a>{{/if}}
 		</span>
 		{{if $channels || $videos}}<button type="submit" class="btn btn-default"><i class="ri ri-check-double-line" aria-hidden="true"></i> {{$mark_seen}}</button>{{/if}}
 	</form>
+
+	{{if $follow}}{{include file="follow/dialog.tpl" follow=$follow}}{{/if}}
 
 	{{if $list || $channels}}{{include file="videos/search.tpl" action=$action}}{{/if}}
 
@@ -37,7 +40,7 @@
 		{{if $videos}}
 			{{include file="videos/grid.tpl" videos=$videos show_channel=true}}
 		{{else}}
-			<p>{{$no_videos}}</p>
+			<p>{{$no_unseen}}</p>
 		{{/if}}
 
 		<h2>{{$channels_title}}</h2>

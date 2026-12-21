@@ -124,6 +124,53 @@ class PostMedia extends BaseRepository
 	}
 
 	/**
+	 * Select the PostMedia entities of several posts, grouped by the uri-id of the post.
+	 *
+	 * @param int[] $uriIds URI ids to select media for
+	 * @param array $types  Optional list of media types to restrict the result
+	 * @return array<int, PostMediaEntity[]> Media entities keyed by the uri-id, posts without media are missing
+	 */
+	public function selectByUriIds(array $uriIds, array $types = []): array
+	{
+		if (empty($uriIds)) {
+			return [];
+		}
+
+		$condition = DBA::mergeConditions(['uri-id' => array_values($uriIds)], ["`type` != ?", PostMediaEntity::TYPE_UNKNOWN]);
+
+		if (!empty($types)) {
+			$condition = DBA::mergeConditions($condition, ['type' => $types]);
+		}
+
+		$media = [];
+		foreach ($this->_select($condition, ['order' => ['id']]) as $postMedia) {
+			$media[$postMedia->uriId][] = $postMedia;
+		}
+
+		return $media;
+	}
+
+	/**
+	 * Select the duration of the given media. The duration isn't part of the media entity.
+	 *
+	 * @param int[] $postMediaIds Primary keys of the media rows
+	 * @return int[] Duration in seconds keyed by the id of the media, media without a known duration are missing
+	 */
+	public function selectDurations(array $postMediaIds): array
+	{
+		if (empty($postMediaIds)) {
+			return [];
+		}
+
+		$durations = [];
+		foreach ($this->db->selectToArray(static::$table_name, ['id', 'duration'], DBA::mergeConditions(['id' => array_values($postMediaIds)], ["`duration` > ?", 0])) as $row) {
+			$durations[(int) $row['id']] = (int) $row['duration'];
+		}
+
+		return $durations;
+	}
+
+	/**
 	 * Select a single PostMedia entity for the given uri-id and media URL.
 	 *
 	 * @param int $uriId URI id to search within
@@ -668,6 +715,25 @@ class PostMedia extends BaseRepository
 		]);
 
 		return $this->gateExternalMedia($media, $src, (string) $postMedia->url, $uid, $style, 'auto', '100%', $preview_url);
+	}
+
+	/**
+	 * Build the iframe for the external player or the embed code of the given media.
+	 *
+	 * @param PostMediaEntity $postMedia Media entity providing the player URL or the embed code
+	 * @return string HTML markup for the iframe or an empty string when the media can't be embedded
+	 */
+	public function getEmbedPlayer(PostMediaEntity $postMedia): string
+	{
+		if ($postMedia->hasPlayerUrl() && $postMedia->hasPlayerHeight()) {
+			return $this->getPlayerIframe($postMedia);
+		}
+
+		if ($postMedia->hasEmbedHtml() && !$postMedia->isPhoto()) {
+			return $this->getEmbedIframe($postMedia);
+		}
+
+		return '';
 	}
 
 	/**

@@ -9,14 +9,16 @@
 
 	<form method="post" action="group/{{$id}}" class="group-toolbar" up-submit>
 		<input type="hidden" name="form_security_token" value="{{$form_token}}">
-		{{if $back_link}}<a href="{{$back_link}}" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{/if}}
-		{{if $readonly}}
-			<a href="{{$follow}}" class="btn btn-primary"><i class="ri ri-user-add-line" aria-hidden="true"></i> {{$join}}</a>
-			{{if $register}}<a href="register" class="btn btn-default"><i class="ri ri-user-line" aria-hidden="true"></i> {{$register}}</a>{{/if}}
-			{{if $fetch}}<button type="submit" name="fetch" value="1" class="btn btn-default"><i class="ri ri-download-line" aria-hidden="true"></i> {{$fetch}}</button>{{/if}}
-		{{else}}
-			<button type="submit" class="btn btn-default"><i class="ri ri-check-double-line" aria-hidden="true"></i> {{$mark_seen}}</button>
-		{{/if}}
+		<span class="group-toolbar-start">
+			{{if $back_link}}<a href="{{$back_link}}" class="btn btn-default" data-spa-back><i class="ri ri-arrow-left-line" aria-hidden="true"></i> {{$back}}</a>{{/if}}
+			{{if $readonly}}
+				{{if $follow}}<a href="{{$follow}}" class="btn btn-primary"><i class="ri ri-user-add-line" aria-hidden="true"></i> {{$join}}</a>{{/if}}
+				{{if $register}}<a href="register" class="btn btn-default"><i class="ri ri-user-line" aria-hidden="true"></i> {{$register}}</a>{{/if}}
+				{{if $fetch}}<button type="submit" name="fetch" value="1" class="btn btn-default"><i class="ri ri-download-line" aria-hidden="true"></i> {{$fetch}}</button>{{/if}}
+			{{/if}}
+			{{if $unfollow}}{{include file="group/unfollow.tpl" unfollow=$unfollow}}{{/if}}
+		</span>
+		{{if !$readonly}}<button type="submit" class="btn btn-default"><i class="ri ri-check-double-line" aria-hidden="true"></i> {{$mark_seen}}</button>{{/if}}
 	</form>
 	{{$editor nofilter}}
 

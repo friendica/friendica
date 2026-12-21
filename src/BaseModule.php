@@ -410,6 +410,49 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 	}
 
 	/**
+	 * Fetches the local page that the user is sent back to after an action from the "return" parameter.
+	 * Absolute URLs are only accepted when they point to this node, they are converted to a relative path,
+	 * so that the parameter can't become an open redirect.
+	 *
+	 * @param array  $request Request parameters
+	 * @param string $default Path that is used when there is no valid return path
+	 * @return string Relative path
+	 */
+	protected function getReturnPath(array $request, string $default = ''): string
+	{
+		$return = trim((string) ($request['return'] ?? ''));
+		if ($return === '') {
+			return $default;
+		}
+
+		if (!empty(parse_url($return, PHP_URL_SCHEME))) {
+			if (!$this->baseUrl->isLocalUrl($return)) {
+				return $default;
+			}
+
+			$path     = parse_url($return, PHP_URL_PATH);
+			$query    = parse_url($return, PHP_URL_QUERY);
+			$basePath = rtrim((string) $this->baseUrl->getPath(), '/');
+
+			$path = (string) $path;
+			if ($basePath !== '' && $basePath !== '/') {
+				if ($path === $basePath) {
+					$path = '';
+				} elseif (str_starts_with($path, $basePath . '/')) {
+					$path = substr($path, strlen($basePath) + 1);
+				}
+			}
+
+			$return = $path;
+			if (!empty($query)) {
+				$return .= '?' . $query;
+			}
+		}
+
+		return ltrim($return, '/');
+	}
+
+	/**
 	 * Fetch a request value and apply default values and check against minimal and maximal values
 	 *
 	 * @param array $input Input fields

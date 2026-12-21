@@ -12,6 +12,8 @@ namespace Friendica\Module;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Contact\FollowDialog;
+use Friendica\Content\Contact\FollowTarget;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
@@ -22,6 +24,7 @@ use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Contact;
+use Friendica\Model\GServer;
 use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Util\Profiler;
@@ -38,6 +41,7 @@ class Videos extends BaseModule
 	public function __construct(
 		private readonly VideoManager $videoManager,
 		private readonly GroupManager $groupManager,
+		private readonly FollowDialog $followDialog,
 		private readonly IHandleUserSessions $session,
 		L10n $l10n,
 		BaseURL $baseUrl,
@@ -76,6 +80,7 @@ class Videos extends BaseModule
 		}
 
 		Nav::setSelected('videos');
+		$this->followDialog->registerAssets();
 
 		$filterHost = (string) ($this->parameters['host'] ?? '');
 		$contacts   = $this->videoManager->getListByHost($uid, $filterHost);
@@ -102,7 +107,7 @@ class Videos extends BaseModule
 			$uriIds   = $this->videoManager->getVideoIds($uid, $pcids, $pager->getStart(), $pager->getItemsPerPage());
 			$paginate = $pager->renderFull(array_sum(array_column($stats, 'videos')));
 		} else {
-			$uriIds = $this->videoManager->getVideoIds($uid, $pcids, 0, self::LATEST);
+			$uriIds = $this->videoManager->getUnseenVideoIds($uid, $pcids, self::LATEST);
 		}
 
 		$videos = $this->videoManager->getVideos($uid, $uriIds, $backLink);
@@ -140,8 +145,12 @@ class Videos extends BaseModule
 			$single  = $this->groupManager->getServerDescription($servers[$contact['gsid']] ?? [], parse_url((string) $contact['url'], PHP_URL_HOST) ?: $filterHost);
 
 			$single['gsid'] = $contact['gsid'];
+
+			// Channels can only be discovered on video platforms, not on servers that only provide feeds like podcasts or YouTube
+			$discoverLink = in_array($servers[$contact['gsid']]['platform'] ?? '', GServer::VIDEO_PLATFORMS, true) ? 'videos/discover/' . $contact['gsid'] : '';
 		} else {
-			$single = [];
+			$single       = [];
+			$discoverLink = 'videos/discover';
 		}
 
 		if ($search !== '') {
@@ -162,9 +171,9 @@ class Videos extends BaseModule
 			'$search_desc'    => $single ? $this->t('Search videos on %s', $single['name']) : $this->t('Search videos'),
 			'$find'           => $this->t('Find'),
 			'$action'         => $backLink,
-			'$discover_link'  => $single && $single['gsid'] ? 'videos/discover/' . $single['gsid'] : 'videos/discover',
-			'$latest_title'   => $this->t('Newest videos'),
-			'$show_all'       => count($videos) >= self::LATEST ? $this->t('Show all') : '',
+			'$discover_link'  => $discoverLink,
+			'$latest_title'   => $this->t('New videos'),
+			'$show_all'       => array_sum(array_column($stats, 'videos')) > 0 ? $this->t('Show all') : '',
 			'$channels_title' => $this->t('Channels'),
 			'$discover'       => $this->t('Discover channels'),
 			'$back'           => $this->t('Back'),
@@ -172,6 +181,7 @@ class Videos extends BaseModule
 			'$form_token'     => self::getFormSecurityToken('videos'),
 			'$no_channels'    => $this->t('You are not subscribed to any video channels.'),
 			'$no_videos'      => $search !== '' ? $this->t('No videos found.') : $this->t('There are no videos yet.'),
+			'$no_unseen'      => $this->t('There are no new videos.'),
 			'$no_latest'      => $this->t('No videos yet'),
 			'$filter'         => $this->t('Filter channels'),
 			'$videos_label'   => $this->t('Videos'),
@@ -183,6 +193,7 @@ class Videos extends BaseModule
 			'$videos'         => $videos,
 			'$channels'       => $channels,
 			'$paginate'       => $paginate,
+			'$follow'         => $single || $all || $search !== '' ? [] : $this->followDialog->getData(FollowTarget::Video, 'videos'),
 		]);
 	}
 }

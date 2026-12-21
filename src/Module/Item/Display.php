@@ -12,6 +12,7 @@ use Friendica\AppHelper;
 use Friendica\BaseModule;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
 use Friendica\Content\Item as ContentItem;
 use Friendica\Content\SpaBackButton;
@@ -20,6 +21,7 @@ use Friendica\Content\VideoManager;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Contact;
@@ -70,8 +72,10 @@ class Display extends BaseModule
 	protected $groupManager;
 	/** @var VideoManager */
 	protected $videoManager;
+	/** @var FeedManager */
+	protected $feedManager;
 
-	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IManageConfigValues $config, IManagePersonalConfigValues $pConfig, IHandleUserSessions $session, AppHelper $appHelper, App\Page $page, ContentItem $contentItem, StatusEditor $statusEditor, ConversationRenderer $htmlRenderer, Notification $notification, Notify $notify, SpaBackButton $spaBackButton, GroupManager $groupManager, VideoManager $videoManager, array $server, array $parameters = [])
+	public function __construct(L10n $l10n, App\BaseURL $baseUrl, App\Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, IManageConfigValues $config, IManagePersonalConfigValues $pConfig, IHandleUserSessions $session, AppHelper $appHelper, App\Page $page, ContentItem $contentItem, StatusEditor $statusEditor, ConversationRenderer $htmlRenderer, Notification $notification, Notify $notify, SpaBackButton $spaBackButton, GroupManager $groupManager, VideoManager $videoManager, FeedManager $feedManager, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
@@ -88,6 +92,7 @@ class Display extends BaseModule
 		$this->spaBackButton = $spaBackButton;
 		$this->groupManager  = $groupManager;
 		$this->videoManager  = $videoManager;
+		$this->feedManager   = $feedManager;
 	}
 
 	protected function content(array $request = []): string
@@ -176,7 +181,7 @@ class Display extends BaseModule
 		// Posts that are opened from a list of groups are shown in the layout of the groups, without the profile of the author
 		$fromGroup = $this->session->getLocalUserId() ? trim((string) ($request['from'] ?? '')) : '';
 		// Only follow links that lead back into the groups feature, the parameter must not become an open redirect
-		if ($fromGroup !== '' && !preg_match('~^(group/[^/?#]+|groups(/[^/?#]+)?|videos(/channel/[^/?#]+|/[^/?#]+)?)$~', $fromGroup)) {
+		if ($fromGroup !== '' && !preg_match('~^(group/[^/?#]+|groups(/[^/?#]+)?|videos(/channel/[^/?#]+|/[^/?#]+)?|feeds(/feed/[^/?#]+|/[^/?#]+)?)$~', $fromGroup)) {
 			$fromGroup = '';
 		}
 		if ($fromGroup !== '') {
@@ -199,6 +204,8 @@ class Display extends BaseModule
 		if ($this->session->getLocalUserId() && $item['owner-contact-type'] == Contact::TYPE_COMMUNITY) {
 			$this->groupManager->invalidateUnreadCache($this->session->getLocalUserId());
 			$this->videoManager->invalidateNewCache($this->session->getLocalUserId());
+		} elseif ($this->session->getLocalUserId() && $item['network'] === Protocol::FEED) {
+			$this->feedManager->invalidateNewCache($this->session->getLocalUserId());
 		}
 
 		$author              = Contact::getByURLForUser($item['author-link'], $this->session->getLocalUserId());

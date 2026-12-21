@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Content;
 
+use Friendica\Content\Contact\NewThreadCounter;
 use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Contact\Repository\ContactByType;
 use Friendica\Content\Contact\Repository\OwnerThreads;
@@ -18,16 +19,15 @@ use Friendica\Content\Text\Plaintext;
 use Friendica\Content\Text\RenderedContent;
 use Friendica\Content\Video\FetchState;
 use Friendica\Content\Video\Repository\Videos;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\L10n;
+use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Model\Contact;
-use Friendica\Model\GServer;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Model\Verb;
 use Friendica\Protocol\Activity;
+use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Proxy;
 
 /**
@@ -47,7 +47,7 @@ class VideoManager
 		private readonly OwnerLink $ownerLink,
 		private readonly Videos $videos,
 		private readonly L10n $l10n,
-		private readonly ICanCache $cache,
+		private readonly NewThreadCounter $counter,
 		private readonly RenderedContent $renderedContent,
 	) {}
 
@@ -56,6 +56,7 @@ class VideoManager
 	 *
 	 * Following an account on PeerTube subscribes to all of its channels, so the channels of followed accounts are included.
 	 * For these channels "id" and "pid" are the public contact id.
+	 * Feeds that publish videos (e.g. video podcasts or YouTube channels) are included as well.
 	 *
 	 * @param int $uid User id
 	 *
@@ -68,12 +69,16 @@ class VideoManager
 			return $this->channels[$uid];
 		}
 
-		$channels = $this->contacts->selectForUser($uid, [Contact::TYPE_COMMUNITY], true, true, true, GServer::VIDEO_PLATFORMS);
-		$accounts = array_column($this->contacts->selectForUser($uid, [Contact::TYPE_PERSON], true, true, true, GServer::VIDEO_PLATFORMS), 'pid');
+		$channels = $this->contacts->selectForUser($uid, [Contact::TYPE_COMMUNITY], true, true, true, ContactByType::VIDEO_MEDIA_TYPES);
+		$accounts = array_column($this->contacts->selectForUser($uid, [Contact::TYPE_PERSON], true, true, true, ContactByType::VIDEO_MEDIA_TYPES), 'pid');
 
 		$ownerIds = array_diff($this->videos->getAccountChannels($uid, $accounts), array_column($channels, 'pid'));
 
-		$this->channels[$uid] = array_merge($channels, $this->contacts->selectPublicForUser($uid, $ownerIds, [Contact::TYPE_COMMUNITY], GServer::VIDEO_PLATFORMS));
+		$this->channels[$uid] = array_merge(
+			$channels,
+			$this->contacts->selectPublicForUser($uid, $ownerIds, [Contact::TYPE_COMMUNITY], ContactByType::VIDEO_MEDIA_TYPES),
+			$this->contacts->selectFeedsForUser($uid, true),
+		);
 
 		return $this->channels[$uid];
 	}
@@ -112,6 +117,22 @@ class VideoManager
 	}
 
 	/**
+	 * Checks if the contact is a video channel or a feed that publishes videos
+	 *
+	 * @param array $contact Public contact with the fields network, media-type and contact-type
+	 *
+	 * @return bool
+	 */
+	public function isChannel(array $contact): bool
+	{
+		if (!in_array((int) $contact['media-type'], ContactByType::VIDEO_MEDIA_TYPES, true)) {
+			return false;
+		}
+
+		return ($contact['network'] === Protocol::FEED) || ((int) $contact['contact-type'] === Contact::TYPE_COMMUNITY);
+	}
+
+	/**
 	 * Fetches the number of videos, the number of new videos and the date of the newest video per channel
 	 *
 	 * @param int   $uid   User id
@@ -122,29 +143,23 @@ class VideoManager
 	 */
 	public function getChannelStats(int $uid, array $pcids): array
 	{
-		if (empty($pcids)) {
-			return [];
-		}
-
 		$stats = [];
 
-		foreach ($this->threads->countThreads($uid, $pcids) as $pcid => $count) {
+		foreach ($this->counter->getStats($uid, $pcids) as $pcid => $count) {
 			$stats[$pcid] = [
 				'videos' => $count['threads'],
-				'new'    => 0,
+				'new'    => $count['new'],
 				'latest' => '',
 			];
+		}
+
+		if (empty($stats)) {
+			return [];
 		}
 
 		foreach ($this->videos->getLatestDates($uid, $pcids) as $pcid => $latest) {
 			if (isset($stats[$pcid])) {
 				$stats[$pcid]['latest'] = $latest;
-			}
-		}
-
-		foreach ($this->threads->countUnreadThreads($uid, $pcids, [Item::GRAVITY_PARENT]) as $pcid => $new) {
-			if (isset($stats[$pcid])) {
-				$stats[$pcid]['new'] = $new;
 			}
 		}
 
@@ -163,17 +178,7 @@ class VideoManager
 	 */
 	public function countNewVideos(int $uid): int
 	{
-		$count = $this->cache->get(self::CACHE_KEY . $uid);
-		if (is_int($count)) {
-			return $count;
-		}
-
-		$pcids = array_column($this->getList($uid), 'pid');
-		$count = empty($pcids) ? 0 : array_sum($this->threads->countUnreadThreads($uid, $pcids, [Item::GRAVITY_PARENT]));
-
-		$this->cache->set(self::CACHE_KEY . $uid, $count, Duration::MINUTE);
-
-		return $count;
+		return $this->counter->countNew(self::CACHE_KEY, $uid, fn (): array => array_column($this->getList($uid), 'pid'));
 	}
 
 	/**
@@ -183,7 +188,7 @@ class VideoManager
 	 */
 	public function invalidateNewCache(int $uid): void
 	{
-		$this->cache->delete(self::CACHE_KEY . $uid);
+		$this->counter->invalidate(self::CACHE_KEY, $uid);
 	}
 
 	/**
@@ -266,6 +271,25 @@ class VideoManager
 	}
 
 	/**
+	 * Fetches the newest unseen videos of the given channels
+	 *
+	 * @param int   $uid   User id
+	 * @param int[] $pcids Public contact ids of the channels
+	 * @param int   $limit Number of videos
+	 *
+	 * @return int[] Uri-ids of the videos
+	 * @throws \Exception
+	 */
+	public function getUnseenVideoIds(int $uid, array $pcids, int $limit): array
+	{
+		if (empty($pcids)) {
+			return [];
+		}
+
+		return $this->videos->getUnseenVideos($uid, $pcids, $limit);
+	}
+
+	/**
 	 * Prepares the given videos for the display
 	 *
 	 * @param int    $uid      User id
@@ -300,7 +324,7 @@ class VideoManager
 				'id'           => $uriId,
 				'display'      => $this->ownerLink->getPostLink($post['guid'], $backLink),
 				'thumb'        => isset($previews[$uriId]) ? Post\Media::getPreviewUrlForId($previews[$uriId]['id'], $previews[$uriId]['url'], Proxy::SIZE_MEDIUM) : '',
-				'duration'     => isset($durations[$uriId]) ? $this->formatDuration($durations[$uriId]) : '',
+				'duration'     => isset($durations[$uriId]) ? DateTimeFormat::formatDuration($durations[$uriId]) : '',
 				'title'        => $post['title'] ?: Plaintext::shorten(BBCode::toPlaintext($post['body'], false), 100),
 				'channel'      => $post['owner-name'],
 				'channel_link' => $this->getLink(['id' => $post['owner-id'], 'addr' => $post['owner-addr'], 'url' => $post['owner-link']]),
@@ -341,22 +365,6 @@ class VideoManager
 		}
 
 		return $counts;
-	}
-
-	/**
-	 * Formats a duration like "39:09" or "1:02:03"
-	 *
-	 * @param int $seconds Duration in seconds
-	 *
-	 * @return string
-	 */
-	private function formatDuration(int $seconds): string
-	{
-		if ($seconds >= 3600) {
-			return sprintf('%d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
-		}
-
-		return sprintf('%d:%02d', intdiv($seconds, 60), $seconds % 60);
 	}
 
 	/**
@@ -403,7 +411,7 @@ class VideoManager
 
 		return [
 			'title'         => $contact['name'],
-			'profile'       => Contact::magicLinkByContact($contact),
+			'profile'       => $this->ownerLink->getContactPageLink($contact['id']),
 			'thumb'         => Contact::getThumb($contact),
 			'about'         => $this->renderedContent->convert($contact['uri-id'], $contact['about'], BBCode::EXTERNAL),
 			'readonly'      => !$this->isSubscribed($uid, $contact['id']),

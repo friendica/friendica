@@ -20,6 +20,35 @@ if (!Element.prototype.matches) {
 		};
 }
 
+// Unfollowing a contact is confirmed on every page. The links are created by Contact::getUnfollowLink(),
+// they are also part of generic menus, so the confirmation is bound to the address and not to the templates.
+// Without "auto" the link leads to a confirmation page, so it isn't confirmed twice.
+// The handlers run in the capture phase, so that a cancelled click doesn't reach the SPA navigation.
+// A middle click would open the link in a new tab, so it is confirmed as well.
+function confirmUnfollow(event) {
+	if (event.type === 'auxclick' && event.button !== 1) {
+		return;
+	}
+
+	var link = event.target.closest('a[href]');
+	if (!link) {
+		return;
+	}
+
+	var url = new URL(link.href, document.baseURI);
+	if (url.origin !== window.location.origin || !url.pathname.endsWith('/contact/unfollow') || !url.searchParams.get('auto')) {
+		return;
+	}
+
+	if (!confirm(window.aStr.unfollowContact)) {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}
+}
+
+document.addEventListener('click', confirmUnfollow, true);
+document.addEventListener('auxclick', confirmUnfollow, true);
+
 // Announce jGrowl toasts to screen readers instead of only showing them visually.
 // Screen readers only announce changes inside a live region that already exists,
 // so the shared container is created up front with aria-live, jGrowl reuses it.
@@ -448,8 +477,8 @@ window.onDocumentReady('body', function() {
 			document.title = originalTitle;
 		}
 
-		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos'].forEach(function(type) {
-			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos') ? data['videos-new'] : data[type]);
+		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos', 'feeds'].forEach(function(type) {
+			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos' || type === 'feeds') ? data[type + '-new'] : data[type]);
 			updateCounter(type, number);
 		});
 
