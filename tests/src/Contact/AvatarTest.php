@@ -178,15 +178,40 @@ class AvatarTest extends DatabaseTestCase
 
 		ExpireAvatarCache::execute();
 
-		foreach ([9201, 9202] as $id) {
-			self::assertTrue(DBA::exists('contact', ['id' => $id, 'photo' => '', 'thumb' => '', 'micro' => '']));
-		}
+		self::assertTrue(DBA::exists('contact', ['id' => 9201, 'photo' => '', 'thumb' => '', 'micro' => '']));
 		self::assertFileDoesNotExist($this->getFile($old['photo']));
-		self::assertFileDoesNotExist($this->getFile($legacy['photo']));
 		self::assertDirectoryDoesNotExist($this->basepath . ($today - self::MAX_AGE - 10));
+
+		// Contacts with files in the old folder structure are skipped
+		self::assertTrue(DBA::exists('contact', ['id' => 9202, 'photo' => $legacy['photo']]));
+		self::assertFileExists($this->getFile($legacy['photo']));
 
 		self::assertTrue(DBA::exists('contact', ['id' => 9203, 'photo' => $active['photo']]));
 		self::assertFileExists($this->getFile($active['photo']));
+	}
+
+	public function testFilesOfFailedContactsAreMoved(): void
+	{
+		$today   = $this->getToday();
+		$folder  = (string) ($today - self::MAX_AGE - 10);
+		$expired = DateTimeFormat::utc('now - ' . (self::MAX_AGE + 10) . ' days');
+		$files   = $this->createFiles($folder, 'failed');
+		$profile = ['url' => 'https://remote.example/profile/failed', 'nurl' => 'http://remote.example/profile/failed', 'failed' => true];
+
+		$this->insertContact(9205, array_merge($files, $profile), $expired);
+		$this->insertContact(9206, array_merge($files, $profile, ['uid' => 1]), $expired);
+
+		ExpireAvatarCache::execute();
+
+		// The public and the user contact point to the moved files
+		foreach ([9205, 9206] as $id) {
+			$contact = DBA::selectFirst('contact', ['photo', 'thumb', 'micro'], ['id' => $id]);
+			foreach (['photo', 'thumb', 'micro'] as $field) {
+				self::assertStringStartsWith(self::BASE_URL . $today . '/', $contact[$field]);
+				self::assertFileExists($this->getFile($contact[$field]));
+			}
+		}
+		self::assertDirectoryDoesNotExist($this->basepath . $folder);
 	}
 
 	public function testOrphanedFilesInExpiredFoldersAreRemoved(): void
@@ -217,12 +242,14 @@ class AvatarTest extends DatabaseTestCase
 	public function testDeleteLegacyFoldersKeepsTheFoldersOfTheDays(): void
 	{
 		$day = (string) $this->getToday();
+		$this->createFiles('ab');
 		$this->createFiles('abc');
 		$this->createFiles('123');
 		$this->createFiles($day);
 
-		self::assertSame(2, Avatar::deleteLegacyFolders());
+		self::assertSame(3, Avatar::deleteLegacyFolders());
 
+		self::assertDirectoryDoesNotExist($this->basepath . 'ab');
 		self::assertDirectoryDoesNotExist($this->basepath . 'abc');
 		self::assertDirectoryDoesNotExist($this->basepath . '123');
 		self::assertDirectoryExists($this->basepath . $day);

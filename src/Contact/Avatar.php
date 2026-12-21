@@ -404,6 +404,9 @@ class Avatar
 	 * Remove expired avatar cache files.
 	 * Contacts with an avatar date before the oldest valid day lose their cached links,
 	 * so that the avatar is fetched again on the next access.
+	 * Contacts whose cache files are all in the old folder structure are skipped, since their
+	 * avatar date only tells when the picture had changed. They are moved with their next update.
+	 * The files of failed contacts are moved to the folder of the current day, since they can't be fetched again.
 	 * Afterwards the folders of the expired days are removed.
 	 */
 	public static function expireCache(): void
@@ -428,33 +431,46 @@ class Avatar
 
 		DI::logger()->notice('Start expiring avatar cache', ['cutoff' => $cutoff]);
 
-		$condition = ["`avatar-date` < ? AND NOT `self` AND (`photo` LIKE ? OR `thumb` LIKE ? OR `micro` LIKE ?)", $cutoff, $baseurl, $baseurl, $baseurl];
-		$count     = 0;
-		$last      = [];
+		$count   = 0;
+		$moved   = 0;
+		$last_id = 0;
 		do {
-			$batch_condition = $condition;
-			if (!empty($last)) {
-				$batch_condition = DBA::mergeConditions($batch_condition, ["(`avatar-date` > ? OR (`avatar-date` = ? AND `id` > ?))", $last['avatar-date'], $last['avatar-date'], $last['id']]);
-			}
-
-			$contacts = DBA::selectToArray('contact', ['id', 'avatar-date', 'photo', 'thumb', 'micro'], $batch_condition, ['order' => ['avatar-date', 'id'], 'limit' => 1000]);
+			$condition = ["`id` > ? AND `avatar-date` < ? AND NOT `self` AND (`photo` LIKE ? OR `thumb` LIKE ? OR `micro` LIKE ?)", $last_id, $cutoff, $baseurl, $baseurl, $baseurl];
+			$contacts  = DBA::selectToArray('contact', ['id', 'nurl', 'failed', 'photo', 'thumb', 'micro'], $condition, ['order' => ['id'], 'limit' => 1000]);
 			foreach ($contacts as $contact) {
+				$last_id = $contact['id'];
+
+				// Contacts with only files in the old folder structure are skipped (see above)
+				if (self::isLegacyCacheFile($contact['photo']) && self::isLegacyCacheFile($contact['thumb']) && self::isLegacyCacheFile($contact['micro'])) {
+					continue;
+				}
+
+				// The avatar of failed contacts can't be fetched again, so the cached files are kept.
+				// The links are shared with the user contacts, so they are updated as well.
+				if ($contact['failed']) {
+					$fields = self::moveToCurrentFolder($contact);
+					if (!empty($fields)) {
+						DBA::update('contact', $fields, ['nurl' => $contact['nurl'], 'photo' => $contact['photo'], 'self' => false]);
+						++$moved;
+					}
+					continue;
+				}
+
 				self::deleteCache($contact);
 				DBA::update('contact', ['photo' => '', 'thumb' => '', 'micro' => ''], ['id' => $contact['id']]);
-				$last = $contact;
+				++$count;
 			}
-			$count += count($contacts);
 		} while (count($contacts) == 1000);
 
 		$folders = 0;
 		foreach (scandir($basepath) ?: [] as $folder) {
-			if (preg_match('#^\d{5,}$#', $folder) && ((int) $folder < $cutoff_day)) {
+			if (preg_match('#^\d{5,}$#', $folder) && is_dir($basepath . $folder) && ((int) $folder < $cutoff_day)) {
 				self::deleteFolder($basepath . $folder);
 				++$folders;
 			}
 		}
 
-		DI::logger()->notice('Avatar cache expired', ['cutoff' => $cutoff, 'contacts' => $count, 'folders' => $folders]);
+		DI::logger()->notice('Avatar cache expired', ['cutoff' => $cutoff, 'contacts' => $count, 'moved' => $moved, 'folders' => $folders]);
 	}
 
 	/**
@@ -471,7 +487,7 @@ class Avatar
 
 		$folders = 0;
 		foreach (scandir($basepath) ?: [] as $folder) {
-			if (preg_match('#^[0-9a-f]{3}$#', $folder) && is_dir($basepath . $folder)) {
+			if (preg_match('#^[0-9a-f]{2,3}$#', $folder) && is_dir($basepath . $folder)) {
 				self::deleteFolder($basepath . $folder);
 				++$folders;
 			}

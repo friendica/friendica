@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1614
+-- DB_UPDATE_VERSION 1613
 -- ------------------------------------------
 
 
@@ -244,7 +244,6 @@ CREATE TABLE IF NOT EXISTS `contact` (
 	 INDEX `self_network_uid` (`self`,`network`,`uid`),
 	 INDEX `gsid_uid_failed` (`gsid`,`uid`,`failed`),
 	 INDEX `uri-id` (`uri-id`),
-	 INDEX `avatar-date` (`avatar-date`),
 	FOREIGN KEY (`uid`) REFERENCES `user` (`uid`) ON UPDATE RESTRICT ON DELETE CASCADE,
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
 	FOREIGN KEY (`gsid`) REFERENCES `gserver` (`id`) ON UPDATE RESTRICT ON DELETE RESTRICT
