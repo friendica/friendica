@@ -46,7 +46,7 @@ class Embed extends BaseAdmin
 		self::checkAdminAccess();
 
 		$theme = Strings::sanitizeFilePathItem($this->parameters['theme']);
-		if (Theme::hasAdminSettings($theme)) {
+		if (Theme::canSaveAdminSettings($theme)) {
 			self::checkFormSecurityTokenRedirectOnError('/admin/themes/' . $theme . '/embed?mode=minimal', 'admin_theme_settings');
 			Theme::saveAdminSettings($theme);
 		}

@@ -66,6 +66,11 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 		}
 	}
 
+	public function canSaveAdminSettings(): bool
+	{
+		return $this->loadOwnConfig() && function_exists('theme_admin_post');
+	}
+
 	public function getAdminSettingsContent(): string
 	{
 		return $this->loadOwnConfig() && function_exists('theme_admin') ? theme_admin($this->dice->create(AppHelper::class)) : '';

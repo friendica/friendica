@@ -37,6 +37,8 @@ interface ManagedTheme
 
 	public function getAdminSettingsContent(): string;
 
+	public function canSaveAdminSettings(): bool;
+
 	public function saveAdminSettings(): void;
 
 	public function getThemeColor(?int $uid = null): ?string;

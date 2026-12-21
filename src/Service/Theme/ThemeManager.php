@@ -182,13 +182,18 @@ final readonly class ThemeManager implements ThemeHelper
 	{
 		$theme = $this->getTheme($themeId);
 
-		if ($theme === null || !$theme->hasAdminSettings()) {
+		if ($theme === null || !$theme->canSaveAdminSettings()) {
 			return false;
 		}
 
 		$theme->saveAdminSettings();
 
 		return true;
+	}
+
+	public function canSaveAdminSettings(string $themeId): bool
+	{
+		return $this->getTheme($themeId)?->canSaveAdminSettings() ?? false;
 	}
 
 	public function getThemeColor(string $themeId, ?int $uid = null): ?string

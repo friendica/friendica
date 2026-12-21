@@ -107,6 +107,14 @@ class Theme
 	}
 
 	/**
+	 * Whether the theme handles the submitted form of the admin settings
+	 */
+	public static function canSaveAdminSettings(string $theme): bool
+	{
+		return DI::themeHelper()->canSaveAdminSettings($theme);
+	}
+
+	/**
 	 * The settings form of the current user for the theme
 	 *
 	 * @return string|null null if the theme has no settings

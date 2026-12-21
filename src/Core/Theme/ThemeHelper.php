@@ -56,6 +56,11 @@ interface ThemeHelper
 
 	public function hasAdminSettings(string $themeId): bool;
 
+	/**
+	 * Whether the theme handles the submitted form of the admin settings
+	 */
+	public function canSaveAdminSettings(string $themeId): bool;
+
 	public function getThemeColor(string $themeId, ?int $uid = null): ?string;
 
 	public function getBackgroundColor(string $themeId, ?int $uid = null): ?string;
