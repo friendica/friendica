@@ -168,6 +168,19 @@ class FrioHooksTest extends FixtureTestCase
 		$this->assertSame(['nav' => 1], $event->getNavArray());
 	}
 
+	public function testNavInfoShowsTheHomeOfAGuest(): void
+	{
+		DI::userSession()->set('authenticated', true);
+		DI::userSession()->set('visitor_id', 3049);
+
+		$event = DI::eventDispatcher()->dispatch(new NavInfoEvent('banner', ['nav' => 1], 'site', null));
+
+		$this->assertSame('Guest', $event->getNavArray()['remote']);
+		$this->assertSame('Remote user', $event->getUserinfoArray()['name']);
+		// The fixture contact 3049 has no baseurl, so the links back to the home instance of the guest are not set.
+		$this->assertArrayNotHasKey('back', $event->getNavArray());
+	}
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>, 1: bool, 2: bool}>
 	 */
@@ -180,6 +193,7 @@ class FrioHooksTest extends FixtureTestCase
 			'mentioned post'             => [['gravity' => 0, 'network' => 'apub', 'uid' => 0, 'self' => false, 'mention' => true], false, true],
 			'comment'                    => [['gravity' => 6, 'network' => 'apub', 'uid' => 0, 'self' => false, 'mention' => false], false, false],
 			'post of another local user' => [['gravity' => 0, 'network' => 'apub', 'uid' => 7, 'self' => false, 'mention' => false], false, false],
+			'post of the local user'     => [['gravity' => 0, 'network' => 'apub', 'uid' => 1042, 'self' => false, 'mention' => false], true, true],
 		];
 	}
 

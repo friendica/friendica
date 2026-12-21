@@ -144,6 +144,19 @@ class FrioSettingsTest extends FixtureTestCase
 		$this->assertNull(DI::config()->get('frio', 'nav_bg'));
 	}
 
+	public function testAdminSettingsAreSavedForTheSiteAdmin(): void
+	{
+		$this->logIn();
+		DI::dba()->update('user', ['email' => 'admin@example.test'], ['uid' => self::USER_ID]);
+		DI::config()->set('config', 'admin_email', 'admin@example.test');
+
+		$_POST = ['frio-settings-submit' => '1', 'frio_nav_bg' => '#112233'];
+
+		theme_admin_post();
+
+		$this->assertSame('#112233', DI::config()->get('frio', 'nav_bg'));
+	}
+
 	public function testPageInitSetsTheMobileFlag(): void
 	{
 		$mobile = $this->createStub(Mode::class);
