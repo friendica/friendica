@@ -727,13 +727,13 @@ msgstr ""
 msgid "The contact entries have been archived"
 msgstr ""
 
-#: src/Console/ClearAvatarCache.php:59
+#: src/Console/ClearAvatarCache.php:60
 msgid "The avatar cache needs to be disabled in local.config.php to use this command."
 msgstr ""
 
-#: src/Console/ClearAvatarCache.php:101
+#: src/Console/ClearAvatarCache.php:117
 #, php-format
-msgid "%d contacts cleared, %d old folders removed."
+msgid "%d contacts cleared, %d failed contacts moved, %d old folders removed."
 msgstr ""
 
 #: src/Console/GlobalCommunityBlock.php:70

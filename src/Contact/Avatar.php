@@ -407,6 +407,7 @@ class Avatar
 	 * Contacts whose cache files are all in the old folder structure are skipped, since their
 	 * avatar date only tells when the picture had changed. They are moved with their next update.
 	 * The files of failed contacts are moved to the folder of the current day, since they can't be fetched again.
+	 * When the move fails, their links are removed as well.
 	 * Afterwards the folders of the expired days are removed.
 	 */
 	public static function expireCache(): void
@@ -433,6 +434,7 @@ class Avatar
 
 		$count   = 0;
 		$moved   = 0;
+		$kept    = [];
 		$last_id = 0;
 		do {
 			$condition = ["`id` > ? AND `avatar-date` < ? AND NOT `self` AND (`photo` LIKE ? OR `thumb` LIKE ? OR `micro` LIKE ?)", $last_id, $cutoff, $baseurl, $baseurl, $baseurl];
@@ -445,19 +447,19 @@ class Avatar
 					continue;
 				}
 
-				// The avatar of failed contacts can't be fetched again, so the cached files are kept.
-				// The links are shared with the user contacts, so they are updated as well.
-				if ($contact['failed']) {
-					$fields = self::moveToCurrentFolder($contact);
-					if (!empty($fields)) {
-						DBA::update('contact', $fields, ['nurl' => $contact['nurl'], 'photo' => $contact['photo'], 'self' => false]);
-						++$moved;
-					}
+				// The files had been moved with another contact that shares the links, the data in this batch is outdated
+				if (isset($kept[$contact['photo']])) {
+					continue;
+				}
+
+				if ($contact['failed'] && self::keepFailedCache($contact)) {
+					$kept[$contact['photo']] = true;
+					++$moved;
 					continue;
 				}
 
 				self::deleteCache($contact);
-				DBA::update('contact', ['photo' => '', 'thumb' => '', 'micro' => ''], ['id' => $contact['id']]);
+				DBA::update('contact', ['photo' => '', 'thumb' => '', 'micro' => ''], ['id' => $contact['id'], 'photo' => $contact['photo']]);
 				++$count;
 			}
 		} while (count($contacts) == 1000);
@@ -471,6 +473,26 @@ class Avatar
 		}
 
 		DI::logger()->notice('Avatar cache expired', ['cutoff' => $cutoff, 'contacts' => $count, 'moved' => $moved, 'folders' => $folders]);
+	}
+
+	/**
+	 * Keep the cached avatar of a failed contact, since it can't be fetched again.
+	 * The files are moved to the folder of the current day.
+	 * The links are shared with the user contacts, so they are updated as well.
+	 *
+	 * @param array $contact Contact array with nurl, photo, thumb and micro
+	 * @return boolean true when the files had been moved
+	 */
+	public static function keepFailedCache(array $contact): bool
+	{
+		$fields = self::moveToCurrentFolder($contact);
+		if (empty($fields)) {
+			DI::logger()->notice('Cache files of failed contact could not be moved', ['nurl' => $contact['nurl'], 'photo' => $contact['photo']]);
+			return false;
+		}
+
+		DBA::update('contact', $fields, ['nurl' => $contact['nurl'], 'photo' => $contact['photo'], 'self' => false]);
+		return true;
 	}
 
 	/**

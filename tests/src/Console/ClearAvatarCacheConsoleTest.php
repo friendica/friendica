@@ -74,14 +74,7 @@ class ClearAvatarCacheConsoleTest extends DatabaseTestCase
 		// Orphaned files without a contact in the old folder structure
 		$this->createFiles('def', 'orphan');
 
-		$l10n = Mockery::mock(L10n::class);
-		$l10n->shouldReceive('t')->andReturnUsing(function (string $s, ...$vars): string {
-			return empty($vars) ? $s : vsprintf($s, $vars);
-		});
-
-		Intercept::reset();
-		$console = new ClearAvatarCache(DI::dba(), $l10n, DI::config(), ['consoleTest.php', '--legacy']);
-		self::assertSame(0, $console->execute());
+		$this->executeLegacy();
 
 		// The contact with the old path is cleared
 		self::assertTrue(DBA::exists('contact', ['id' => 9301, 'photo' => '', 'thumb' => '', 'micro' => '']));
@@ -96,7 +89,55 @@ class ClearAvatarCacheConsoleTest extends DatabaseTestCase
 		self::assertDirectoryDoesNotExist($this->basepath . 'def');
 		self::assertDirectoryExists($this->basepath . $this->getToday());
 
-		self::assertStringContainsString('1 contacts cleared, 2 old folders removed.', Intercept::$cache);
+		self::assertStringContainsString('1 contacts cleared, 0 failed contacts moved, 2 old folders removed.', Intercept::$cache);
+	}
+
+	public function testLegacyOptionKeepsTheFilesOfFailedContacts(): void
+	{
+		$files   = $this->createFiles('abc', 'failed');
+		$profile = ['url' => 'https://remote.example/profile/failed', 'nurl' => 'http://remote.example/profile/failed', 'failed' => true];
+
+		$this->insertContact(9303, array_merge($files, $profile));
+		$this->insertContact(9304, array_merge($files, $profile, ['uid' => 1]));
+
+		$this->executeLegacy();
+
+		// The public and the user contact point to the moved files
+		$today = $this->getToday();
+		foreach ([9303, 9304] as $id) {
+			$contact = DBA::selectFirst('contact', ['photo', 'thumb', 'micro'], ['id' => $id]);
+			foreach (['photo', 'thumb', 'micro'] as $field) {
+				self::assertStringStartsWith(self::BASE_URL . $today . '/', $contact[$field]);
+				self::assertFileExists($this->getFile($contact[$field]));
+			}
+		}
+		self::assertDirectoryDoesNotExist($this->basepath . 'abc');
+
+		self::assertStringContainsString('0 contacts cleared, 1 failed contacts moved, 1 old folders removed.', Intercept::$cache);
+	}
+
+	public function testLegacyOptionClearsFailedContactsWhenTheFilesCannotBeMoved(): void
+	{
+		$files   = $this->createFiles('abc', 'failed');
+		$profile = ['url' => 'https://remote.example/profile/failed', 'nurl' => 'http://remote.example/profile/failed', 'failed' => true];
+		unlink($this->getFile($files['thumb']));
+
+		$this->insertContact(9305, array_merge($files, $profile));
+
+		$this->executeLegacy();
+
+		self::assertTrue(DBA::exists('contact', ['id' => 9305, 'photo' => '', 'thumb' => '', 'micro' => '']));
+		self::assertDirectoryDoesNotExist($this->basepath . 'abc');
+	}
+
+	private function executeLegacy(): void
+	{
+		$l10n = Mockery::mock(L10n::class);
+		$l10n->shouldReceive('t')->andReturnUsing(fn (string $s, ...$vars): string => empty($vars) ? $s : vsprintf($s, $vars));
+
+		Intercept::reset();
+		$console = new ClearAvatarCache(DI::dba(), $l10n, DI::config(), ['consoleTest.php', '--legacy']);
+		self::assertSame(0, $console->execute());
 	}
 
 	private function getToday(): int

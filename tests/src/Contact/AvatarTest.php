@@ -214,6 +214,42 @@ class AvatarTest extends DatabaseTestCase
 		self::assertDirectoryDoesNotExist($this->basepath . $folder);
 	}
 
+	public function testLinksOfFailedContactsAreRemovedWhenTheFilesCannotBeMoved(): void
+	{
+		$folder  = (string) ($this->getToday() - self::MAX_AGE - 10);
+		$expired = DateTimeFormat::utc('now - ' . (self::MAX_AGE + 10) . ' days');
+		$files   = $this->createFiles($folder, 'failed');
+		$profile = ['url' => 'https://remote.example/profile/failed', 'nurl' => 'http://remote.example/profile/failed', 'failed' => true];
+		unlink($this->getFile($files['thumb']));
+
+		$this->insertContact(9207, array_merge($files, $profile), $expired);
+		$this->insertContact(9208, array_merge($files, $profile, ['uid' => 1]), $expired);
+
+		ExpireAvatarCache::execute();
+
+		// The links don't point to the removed folder anymore, so the avatar is fetched again
+		self::assertTrue(DBA::exists('contact', ['id' => 9207, 'photo' => '', 'thumb' => '', 'micro' => '']));
+		self::assertTrue(DBA::exists('contact', ['id' => 9208, 'photo' => '', 'thumb' => '', 'micro' => '']));
+		self::assertDirectoryDoesNotExist($this->basepath . $folder);
+	}
+
+	public function testLinksAreRemovedWhenOnlyTheUserContactIsFailed(): void
+	{
+		$folder  = (string) ($this->getToday() - self::MAX_AGE - 10);
+		$expired = DateTimeFormat::utc('now - ' . (self::MAX_AGE + 10) . ' days');
+		$files   = $this->createFiles($folder, 'shared');
+		$profile = ['url' => 'https://remote.example/profile/shared', 'nurl' => 'http://remote.example/profile/shared'];
+
+		$this->insertContact(9209, array_merge($files, $profile), $expired);
+		$this->insertContact(9210, array_merge($files, $profile, ['uid' => 1, 'failed' => true]), $expired);
+
+		ExpireAvatarCache::execute();
+
+		// The public contact removes the shared files first, so the user contact loses its links as well
+		self::assertTrue(DBA::exists('contact', ['id' => 9209, 'photo' => '', 'thumb' => '', 'micro' => '']));
+		self::assertTrue(DBA::exists('contact', ['id' => 9210, 'photo' => '', 'thumb' => '', 'micro' => '']));
+	}
+
 	public function testOrphanedFilesInExpiredFoldersAreRemoved(): void
 	{
 		$today = $this->getToday();
