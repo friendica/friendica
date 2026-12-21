@@ -58,7 +58,7 @@ class RemoveUnusedContacts
 	{
 		DI::logger()->notice('Remove entries with no related contact', ['table' => $table]);
 
-		$condition = ["`uri-id` NOT IN (SELECT `uri-id` FROM `contact`)"];
+		$condition = ["`uri-id` NOT IN (SELECT `uri-id` FROM `contact` WHERE `uri-id` IS NOT NULL)"];
 		$updated   = DateTimeFormat::utc('now - 30 days');
 
 		// Collecting the candidates without checking "updated" only needs the "uri-id" index and avoids reading the whole table
@@ -83,7 +83,7 @@ class RemoveUnusedContacts
 		DI::logger()->notice('Starting removal', ['start' => $start, 'end' => $end]);
 
 		$condition = [
-			"`id` != ? AND `id` > ? AND `id` <= ? AND `uid` = ? AND NOT `self` AND NOT `uri-id` IN (SELECT `uri-id` FROM `contact` WHERE `uid` != ?)
+			"`id` != ? AND `id` > ? AND `id` <= ? AND `uid` = ? AND NOT `self` AND NOT `uri-id` IN (SELECT `uri-id` FROM `contact` WHERE `uid` != ? AND `uri-id` IS NOT NULL)
 			AND NOT EXISTS(SELECT `author-id` FROM `post-user` WHERE `author-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `owner-id` FROM `post-user` WHERE `owner-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `causer-id` FROM `post-user` WHERE `causer-id` IS NOT NULL AND `causer-id` = `contact`.`id`)
