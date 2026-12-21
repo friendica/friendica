@@ -122,6 +122,7 @@ contact table
 | self_network_uid            | self, network, uid                   |
 | gsid_uid_failed             | gsid, uid, failed                    |
 | uri-id                      | uri-id                               |
+| avatar-date                 | avatar-date                          |
 
 ## Foreign keys
 

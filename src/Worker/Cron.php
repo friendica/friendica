@@ -129,6 +129,8 @@ class Cron
 
 			Worker::add(Worker::PRIORITY_LOW, 'RemoveUnusedAvatars');
 
+			Worker::add(Worker::PRIORITY_LOW, 'ExpireAvatarCache');
+
 			Worker::add(Worker::PRIORITY_LOW, 'NodeInfo');
 
 			// check upstream version?

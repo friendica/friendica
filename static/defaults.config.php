@@ -123,6 +123,16 @@ return [
 		// Cache avatar pictures as files (experimental)
 		'avatar_cache' => false,
 
+		// avatar_cache_max_age (Integer)
+		// Number of days after which unused avatar cache files are removed. 0 means that they are never removed.
+		// Avatars of active contacts are kept, they are removed when they are not updated during this time.
+		'avatar_cache_max_age' => 90,
+
+		// avatar_cache_quality (Integer)
+		// Quality (0-100) of PNG, GIF and BMP avatars that are converted to WebP in the avatar cache.
+		// High values can lead to files that are larger than the originals, especially for animated pictures.
+		'avatar_cache_quality' => 80,
+
 		// avatar_cache_path (String)
 		// File path to the avatar cache. Default is /(your basepath)/avatar/
 		// The value has to be an absolute path and has to end with a "/"

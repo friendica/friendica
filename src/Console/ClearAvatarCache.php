@@ -24,13 +24,17 @@ class ClearAvatarCache extends \Asika\SimpleConsole\Console
 		$help = <<<HELP
 console clearavatarcache - Clear the file based avatar cache
 Synopsis
-	bin/console clearavatarcache
+	bin/console clearavatarcache [--legacy]
 
 Description
 	bin/console clearavatarcache
 		Clear the file based avatar cache
 
+	bin/console clearavatarcache --legacy
+		Only clear the cache files in the old folder structure. The avatar cache can stay enabled.
+
 Options
+	--legacy     Only clear the cache files in the old folder structure
 	-h|--help|-? Show help information
 HELP;
 		return $help;
@@ -47,6 +51,10 @@ HELP;
 
 	protected function doExecute(): int
 	{
+		if ($this->getOption('legacy')) {
+			return $this->clearLegacy();
+		}
+
 		if ($this->config->get('system', 'avatar_cache')) {
 			$this->err($this->l10n->t('The avatar cache needs to be disabled in local.config.php to use this command.'));
 			return 2;
@@ -64,6 +72,33 @@ HELP;
 			$this->out(++$count . '/' . $total . "\t" . $contact['id'] . "\t" . $contact['url'] . "\t" . $contact['photo']);
 		}
 		$this->dba->close($contacts);
+		return 0;
+	}
+
+	/**
+	 * Clear the cache files in the old folder structure and remove the old folders
+	 */
+	private function clearLegacy(): int
+	{
+		$baseurl = Avatar::baseUrl() . '%';
+		$count   = 0;
+		$last_id = 0;
+		do {
+			$condition = ["`id` > ? AND NOT `self` AND (`photo` LIKE ? OR `thumb` LIKE ? OR `micro` LIKE ?)", $last_id, $baseurl, $baseurl, $baseurl];
+			$contacts  = $this->dba->selectToArray('contact', ['id', 'url', 'photo', 'thumb', 'micro'], $condition, ['order' => ['id'], 'limit' => 1000]);
+			foreach ($contacts as $contact) {
+				$last_id = $contact['id'];
+				if (!Avatar::isLegacyCacheFile($contact['photo']) && !Avatar::isLegacyCacheFile($contact['thumb']) && !Avatar::isLegacyCacheFile($contact['micro'])) {
+					continue;
+				}
+				Avatar::deleteCache($contact);
+				Contact::update(['photo' => '', 'thumb' => '', 'micro' => ''], ['id' => $contact['id']]);
+				$this->out(++$count . "\t" . $contact['id'] . "\t" . $contact['url'] . "\t" . $contact['photo']);
+			}
+		} while (count($contacts) == 1000);
+
+		$folders = Avatar::deleteLegacyFolders();
+		$this->out($this->l10n->t('%d contacts cleared, %d old folders removed.', $count, $folders));
 		return 0;
 	}
 
