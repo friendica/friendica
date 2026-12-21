@@ -26,6 +26,7 @@ class Feature
 	public const ARCHIVE       = 'archive';
 	public const CIRCLES       = 'circles';
 	public const CHANNELS      = 'channels';
+	public const DECK          = 'deck';
 	public const FOLDERS       = 'folders';
 	public const GROUPS        = 'forumlist_profile';
 	public const PAGES         = 'pages';
@@ -33,6 +34,39 @@ class Feature
 	public const NOSHARER      = 'nosharer';
 	public const SEARCHES      = 'searches';
 	public const TRENDING_TAGS = 'trending_tags';
+
+	/**
+	 * Widgets on the network page, in their default order
+	 */
+	public const NETWORK_WIDGETS = [
+		self::CIRCLES,
+		self::GROUPS,
+		self::PAGES,
+		self::ARCHIVE,
+		self::NETWORKS,
+		self::ACCOUNTS,
+		self::CHANNELS,
+		self::SEARCHES,
+		self::FOLDERS,
+		self::NOSHARER,
+		self::TRENDING_TAGS,
+		self::DECK,
+	];
+
+	/**
+	 * Sort the widgets by the order that the user had stored
+	 *
+	 * Widgets that are missing in the stored order were added after the user had saved it,
+	 * they are appended in their default order. Stored entries that aren't a widget anymore are dropped.
+	 *
+	 * @param array    $order   Stored order of the feature names
+	 * @param string[] $widgets Feature names of the widgets in their default order
+	 * @return string[]
+	 */
+	public static function sortWidgets(array $order, array $widgets): array
+	{
+		return array_values(array_unique(array_merge(array_intersect($order, $widgets), $widgets)));
+	}
 
 	/**
 	 * check if feature is enabled
@@ -135,6 +169,7 @@ class Feature
 				[self::FOLDERS, $l10n->t('Folders'), $l10n->t('Display a list of folders in which posts are stored.'), true, $config->get('feature_lock', self::FOLDERS, false)],
 				[self::NOSHARER, $l10n->t('Own Contacts'), $l10n->t('Include or exclude posts from subscribed accounts. This widget is not visible on all channels.'), true, $config->get('feature_lock', self::NOSHARER, false)],
 				[self::TRENDING_TAGS,  $l10n->t('Trending Tags'), $l10n->t('Display a list of the most popular tags in recent public posts.'), false, $config->get('feature_lock', self::TRENDING_TAGS, false)],
+				[self::DECK, $l10n->t('Deck'), $l10n->t('Display a link to the deck that shows several timelines side by side. Only available with the frio theme.'), true, $config->get('feature_lock', self::DECK, false)],
 			],
 
 			// Advanced Profile Settings

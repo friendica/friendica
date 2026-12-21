@@ -15,6 +15,9 @@
 			</button>
 			<ul class="dropdown-menu" id="deck-add-menu"></ul>
 		</div>
+		<a class="btn btn-default" id="deck-leave" href="network" title="{{$timeline}}" aria-label="{{$timeline}}">
+			<i class="ri-list-view" aria-hidden="true"></i>
+		</a>
 	</div>
 	<div id="deck-scroller"></div>
 </div>

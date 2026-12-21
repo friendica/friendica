@@ -48,6 +48,7 @@ use Friendica\Model\Contact;
 use Friendica\Model\Circle;
 use Friendica\Model\Profile;
 use Friendica\Module\Response;
+use Friendica\Module\Deck;
 use Friendica\Module\Security\Login;
 use Friendica\Network\HTTPException;
 use Friendica\Navigation\SystemMessages;
@@ -179,23 +180,7 @@ class Network extends Timeline
 		);
 
 		$o           = '';
-		$widgetorder = json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder'));
-
-		if (empty($widgetorder)) {
-			$widgetorder = [
-				Feature::CIRCLES,
-				Feature::GROUPS,
-				Feature::PAGES,
-				Feature::ARCHIVE,
-				Feature::NETWORKS,
-				Feature::ACCOUNTS,
-				Feature::CHANNELS,
-				Feature::SEARCHES,
-				Feature::FOLDERS,
-				Feature::NOSHARER,
-				Feature::TRENDING_TAGS,
-			];
-		}
+		$widgetorder = Feature::sortWidgets(json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder')) ?: [], Feature::NETWORK_WIDGETS);
 
 		$this->page['aside'] .= $this->sidebarMenu->getHTML($this->session->getLocalUserId(), $this->circleId ? Widget\SidebarMenu::CIRCLES : Widget\SidebarMenu::HOME);
 
@@ -240,6 +225,14 @@ class Network extends Timeline
 						if (($this->channel->isTimeline($this->selectedTab) || $this->userDefinedChannel->isTimeline($this->selectedTab, $this->session->getLocalUserId()))
 							&& !in_array($this->selectedTab, [Channel::FOLLOWERS, Channel::FORYOU, Channel::DISCOVER])) {
 							$this->page['aside'] .= $this->getNoSharerWidget('network');
+						}
+						break;
+					case Feature::DECK:
+						if (Deck::isAvailable($this->appHelper)) {
+							$this->page['aside'] .= Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/deck_link.tpl'), [
+								'$label'       => $this->l10n->t('Deck'),
+								'$description' => $this->l10n->t('Show several timelines side by side'),
+							]);
 						}
 						break;
 				}

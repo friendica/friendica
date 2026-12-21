@@ -1413,7 +1413,12 @@ aside .widget li a:hover {
 	color: $font_color_darker;
 }
 
-aside .fakelink h3:hover {
+aside #deck-sidebar a {
+	color: inherit;
+}
+
+aside .fakelink h3:hover,
+aside #deck-sidebar a:hover {
 	color: $link_color;
 }
 

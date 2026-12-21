@@ -54,6 +54,31 @@ function syncSecondNavJotButton() {
 	}
 }
 
+// The home link leads to the last used view in this browser, the deck or the single timeline.
+// Small screens always get the single timeline.
+function syncHomeLink() {
+	const key = "friendica.deck.active";
+	const link = document.getElementById("nav-network-link");
+	// For visitors the link leads to their own server
+	if (!link || !["network", "deck"].includes(link.getAttribute("href"))) {
+		return;
+	}
+
+	let useDeck = false;
+	try {
+		if (document.getElementById("deck-host")) {
+			window.localStorage.setItem(key, "1");
+		} else if (document.body.classList.contains("mod-network")) {
+			window.localStorage.removeItem(key);
+		}
+		useDeck = window.localStorage.getItem(key) === "1";
+	} catch (e) {
+		// Storage is not available, use the single timeline.
+	}
+
+	link.setAttribute("href", useDeck && window.matchMedia("(min-width: 768px)").matches ? "deck" : "network");
+}
+
 // Initialize theme functionality (called on initial load and after SPA navigation)
 function initTheme() {
 	// Destroy unused perfect scrollbar in aside element
@@ -477,6 +502,14 @@ function initTheme() {
 
 // Register theme initialization for initial page load and SPA navigation
 window.onDocumentReady('body', initTheme);
+window.onDocumentReady('#nav-network-link', syncHomeLink);
+window.addEventListener("spa:restore", syncHomeLink);
+// Pages from the back/forward cache of the browser are shown without a new initialisation
+window.addEventListener("pageshow", function (e) {
+	if (e.persisted) {
+		syncHomeLink();
+	}
+});
 
 // Keep existing spa:navigate handler for tabmenu syncing
 window.addEventListener("spa:navigate", function () {
