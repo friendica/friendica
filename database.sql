@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1613
+-- DB_UPDATE_VERSION 1614
 -- ------------------------------------------
 
 
@@ -1080,7 +1080,7 @@ CREATE TABLE IF NOT EXISTS `notification` (
 	 INDEX `vid` (`vid`),
 	 INDEX `actor-id` (`actor-id`),
 	 INDEX `target-uri-id` (`target-uri-id`),
-	 INDEX `parent-uri-id` (`parent-uri-id`),
+	 INDEX `parent-uri-id_uid` (`parent-uri-id`,`uid`),
 	 INDEX `seen_uid` (`seen`,`uid`),
 	 INDEX `uid_type_parent-uri-id_actor-id` (`uid`,`type`,`parent-uri-id`,`actor-id`),
 	FOREIGN KEY (`uid`) REFERENCES `user` (`uid`) ON UPDATE RESTRICT ON DELETE CASCADE,

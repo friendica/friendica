@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1613);
+	define('DB_UPDATE_VERSION', 1614);
 }
 
 return [
@@ -1110,7 +1110,7 @@ return [
 			"vid"                                 => ["vid"],
 			"actor-id"                            => ["actor-id"],
 			"target-uri-id"                       => ["target-uri-id"],
-			"parent-uri-id"                       => ["parent-uri-id"],
+			"parent-uri-id_uid"                   => ["parent-uri-id", "uid"],
 			"seen_uid"                            => ["seen", "uid"],
 			"uid_type_parent-uri-id_actor-id"     => ["uid", "type", "parent-uri-id", "actor-id"],
 		],
