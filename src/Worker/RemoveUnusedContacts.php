@@ -24,26 +24,66 @@ class RemoveUnusedContacts
 {
 	public static function execute()
 	{
-		$loop = 0;
-		while (self::removeContacts(++$loop)) {
-			DI::logger()->info('In removal', ['loop' => $loop]);
+		$last = DBA::selectFirst('contact', ['id'], [], ['order' => ['id' => true]]);
+		$max  = $last['id'] ?? 0;
+
+		$count = 0;
+		$start = 0;
+		while ($start < $max) {
+			$removed = self::removeContacts($start, $start + 100000);
+			$count += $removed;
+
+			// Outside of the maintenance window only a limited number of contacts is removed
+			if (($count >= 1000) && !Worker::isInMaintenanceWindow()) {
+				DI::logger()->info('Removal stopped outside of the maintenance window', ['count' => $count, 'start' => $start]);
+				break;
+			}
+
+			// When the limit had been reached, the range is checked again
+			if ($removed < 1000) {
+				$start += 100000;
+			}
 		}
 
-		DI::logger()->notice('Remove apcontact entries with no related contact');
-		DBA::delete('apcontact', ["`uri-id` NOT IN (SELECT `uri-id` FROM `contact`) AND `updated` < ?", DateTimeFormat::utc('now - 30 days')]);
-		DI::logger()->notice('Removed apcontact entries with no related contact', ['count' => DBA::affectedRows()]);
-
-		DI::logger()->notice('Remove diaspora-contact entries with no related contact');
-		DBA::delete('diaspora-contact', ["`uri-id` NOT IN (SELECT `uri-id` FROM `contact`) AND `updated` < ?", DateTimeFormat::utc('now - 30 days')]);
-		DI::logger()->notice('Removed diaspora-contact entries with no related contact', ['count' => DBA::affectedRows()]);
+		self::removeEntriesWithoutContact('apcontact');
+		self::removeEntriesWithoutContact('diaspora-contact');
 	}
 
-	public static function removeContacts(int $loop): bool
+	/**
+	 * Remove entries of the given table that haven't been updated for 30 days and have no related contact
+	 *
+	 * @param string $table "apcontact" or "diaspora-contact"
+	 */
+	private static function removeEntriesWithoutContact(string $table)
 	{
-		DI::logger()->notice('Starting removal', ['loop' => $loop]);
+		DI::logger()->notice('Remove entries with no related contact', ['table' => $table]);
+
+		$condition = ["`uri-id` NOT IN (SELECT `uri-id` FROM `contact` WHERE `uri-id` IS NOT NULL)"];
+		$updated   = DateTimeFormat::utc('now - 30 days');
+
+		// Collecting the candidates without checking "updated" only needs the "uri-id" index and avoids reading the whole table
+		$uris  = DBA::select($table, ['uri-id'], $condition);
+		$count = 0;
+		while ($rows = DBA::toArray($uris, false, 100)) {
+			DBA::delete($table, DBA::mergeConditions(['uri-id' => array_column($rows, 'uri-id')], $condition, ["`updated` < ?", $updated]));
+			$count += DBA::affectedRows();
+		}
+		DBA::close($uris);
+
+		DI::logger()->notice('Removed entries with no related contact', ['table' => $table, 'count' => $count]);
+	}
+
+	/**
+	 * Remove unused public contacts in the given id range
+	 *
+	 * @return int number of removed contacts
+	 */
+	public static function removeContacts(int $start, int $end): int
+	{
+		DI::logger()->notice('Starting removal', ['start' => $start, 'end' => $end]);
 
 		$condition = [
-			"`id` != ? AND `uid` = ? AND NOT `self` AND NOT `uri-id` IN (SELECT `uri-id` FROM `contact` WHERE `uid` != ?)
+			"`id` != ? AND `id` > ? AND `id` <= ? AND `uid` = ? AND NOT `self` AND NOT `uri-id` IN (SELECT `uri-id` FROM `contact` WHERE `uid` != ? AND `uri-id` IS NOT NULL)
 			AND NOT EXISTS(SELECT `author-id` FROM `post-user` WHERE `author-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `owner-id` FROM `post-user` WHERE `owner-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `causer-id` FROM `post-user` WHERE `causer-id` IS NOT NULL AND `causer-id` = `contact`.`id`)
@@ -56,10 +96,10 @@ class RemoveUnusedContacts
 			AND NOT EXISTS(SELECT `author-id` FROM `mail` WHERE `author-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `contact-id` FROM `mail` WHERE `contact-id` = `contact`.`id`)
 			AND NOT EXISTS(SELECT `contact-id` FROM `group_member` WHERE `contact-id` = `contact`.`id`)
-			AND `created` < ?", 0, 0, 0, DateTimeFormat::utc('now - 7 days'),
+			AND `created` < ?", 0, $start, $end, 0, 0, DateTimeFormat::utc('now - 7 days'),
 		];
 
-		if (!DI::config()->get('remove_all_unused_contacts')) {
+		if (!DI::config()->get('system', 'remove_all_unused_contacts')) {
 			$condition2 = [
 				"(NOT `network` IN (?, ?, ?, ?, ?, ?) OR `archive`)",
 				Protocol::DFRN, Protocol::DIASPORA, Protocol::OSTATUS, Protocol::FEED, Protocol::MAIL, Protocol::ACTIVITYPUB,
@@ -102,7 +142,7 @@ class RemoveUnusedContacts
 			Contact::deleteById($contact['id']);
 		}
 		DBA::close($contacts);
-		DI::logger()->notice('Removal done', ['count' => $count]);
-		return ($count == 1000 && Worker::isInMaintenanceWindow());
+		DI::logger()->notice('Removal done', ['start' => $start, 'end' => $end, 'count' => $count]);
+		return $count;
 	}
 }
