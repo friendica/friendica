@@ -163,6 +163,7 @@ Clients dedicated to Friendica are marked in **bold**.
 * [Mastodon](https://github.com/mastodon/mastodon-android) ([F-Droid](https://f-droid.org/en/packages/org.joinmastodon.android/), [Google Play](https://play.google.com/store/apps/details?id=org.joinmastodon.android))
 * [Pachli](https://pachli.app/) ([F-Droid](https://f-droid.org/en/packages/app.pachli/), [Google Play](https://play.google.com/store/apps/details?id=app.pachli))
 * **[Raccoon for Friendica](https://github.com/LiveFastEatTrashRaccoon/RaccoonForFriendica)** ([F-Droid](https://f-droid.org/packages/com.livefast.eattrash.raccoonforfriendica),  [Google Play](https://play.google.com/apps/testing/com.livefast.eattrash.raccoonforfriendica))
+* **[Rarounic](https://rarounic.app)** ([GitHub](https://github.com/Raroun/rarounic))
 * **[Relatica](https://gitlab.com/mysocialportal/relatica)**
 * [Subway Tooter](https://github.com/tateisu/SubwayTooter) ([F-Droid via Izzy](https://android.izzysoft.de/repo/apk/jp.juggler.subwaytooter.noFcm))
 * [Tooot](https://tooot.app/) ([Google Play](https://play.google.com/store/apps/details?id=com.xmflsct.app.tooot))
@@ -181,6 +182,7 @@ Clients dedicated to Friendica are marked in **bold**.
 ### Linux
 
 * [Choqok](https://choqok.kde.org)
+* **[Rarounic](https://rarounic.app)** ([GitHub](https://github.com/Raroun/rarounic))
 * **[Relatica](https://gitlab.com/mysocialportal/relatica)**
 * [TheDesk](https://thedesk.top/en/) ([GitHub](https://github.com/cutls/TheDesk))
 * [Toot](https://toot.readthedocs.io/en/latest/)
@@ -188,12 +190,14 @@ Clients dedicated to Friendica are marked in **bold**.
 
 ### macOS
 
+* **[Rarounic](https://rarounic.app)** ([GitHub](https://github.com/Raroun/rarounic))
 * **[Relatica](https://gitlab.com/mysocialportal/relatica)**
 * [TheDesk](https://thedesk.top/en/) ([GitHub](https://github.com/cutls/TheDesk))
 * [Whalebird](https://whalebird.social/en/desktop/contents) ([App Store](https://apps.apple.com/de/app/whalebird/id1378283354), [GitHub](https://github.com/h3poteto/whalebird-desktop))
 
 ### Windows
 
+* **[Rarounic](https://rarounic.app)** ([GitHub](https://github.com/Raroun/rarounic))
 * **[Relatica](https://gitlab.com/mysocialportal/relatica)**
 * [TheDesk](https://thedesk.top/en/) ([GitHub](https://github.com/cutls/TheDesk))
 * [Whalebird](https://whalebird.social/en/desktop/contents) ([Microsoft Store](https://apps.microsoft.com/detail/9nbw4csdv5hc), [GitHub](https://github.com/h3poteto/whalebird-desktop))
