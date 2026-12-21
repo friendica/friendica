@@ -48,10 +48,11 @@ return (fn (string $basepath, array $getVars, array $serverVars, array $cookieVa
 		],
 	],
 	\Friendica\Core\Theme\ThemeHelper::class => [
-		'instanceOf'      => \Friendica\Service\Theme\ThemeManager::class,
+		'instanceOf' => \Friendica\Service\Theme\ThemeManager::class,
+	],
+	\Friendica\Service\Theme\ThemeFactory::class => [
 		'constructParams' => [
 			$basepath . '/view/theme',
-			[Dice::INSTANCE => Dice::SELF],
 		],
 	],
 	\Friendica\Util\BasePath::class => [

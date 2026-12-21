@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
-use Dice\Dice;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Hook;
 use Friendica\Core\Theme\ThemeHelper;
@@ -25,17 +24,12 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class ThemeManager implements ThemeHelper
 {
-	private ThemeFactory $factory;
-
 	public function __construct(
-		private string $themePath,
-		private Dice $dice,
+		private ThemeFactory $factory,
 		private IManageConfigValues $config,
 		private LoggerInterface $logger,
 		private Profiler $profiler,
-	) {
-		$this->factory = new ThemeFactory($themePath, $dice);
-	}
+	) {}
 
 	public function getAllowedList(): array
 	{
@@ -44,7 +38,7 @@ final readonly class ThemeManager implements ThemeHelper
 		foreach (explode(',', str_replace(' ', '', (string) $this->config->get('system', 'allowed_themes'))) as $theme) {
 			$theme = Strings::sanitizeFilePathItem(trim($theme));
 
-			if (strlen($theme) && is_dir($this->themePath . '/' . $theme)) {
+			if (strlen($theme) && is_dir($this->factory->getThemePath() . '/' . $theme)) {
 				$allowedThemes[] = $theme;
 			}
 		}
@@ -61,8 +55,8 @@ final readonly class ThemeManager implements ThemeHelper
 	{
 		$themeId = Strings::sanitizeFilePathItem($themeId);
 
-		$experimental = file_exists($this->themePath . '/' . $themeId . '/experimental');
-		$unsupported  = file_exists($this->themePath . '/' . $themeId . '/unsupported');
+		$experimental = file_exists($this->factory->getThemePath() . '/' . $themeId . '/experimental');
+		$unsupported  = file_exists($this->factory->getThemePath() . '/' . $themeId . '/unsupported');
 
 		$file = $this->factory->getMainFile($themeId);
 

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
-use Dice\Dice;
+use Friendica\AppHelper;
 
 /**
  * Creates the object for a theme
@@ -23,7 +23,12 @@ final class ThemeFactory
 	/** @var array<string, ManagedTheme> */
 	private array $themes = [];
 
-	public function __construct(private readonly string $themePath, private readonly Dice $dice) {}
+	public function __construct(private readonly string $themePath, private readonly AppHelper $appHelper) {}
+
+	public function getThemePath(): string
+	{
+		return $this->themePath;
+	}
 
 	public function themeExists(string $themeId): bool
 	{
@@ -40,6 +45,6 @@ final class ThemeFactory
 
 	public function create(string $themeId): ManagedTheme
 	{
-		return $this->themes[$themeId] ??= new LegacyThemeProxy($themeId, $this->getMainFile($themeId), $this->dice);
+		return $this->themes[$themeId] ??= new LegacyThemeProxy($themeId, $this->getMainFile($themeId), $this->appHelper);
 	}
 }
