@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Friendica\Service\Theme;
 
 use Friendica\AppHelper;
-use Friendica\Core\Theme;
 use Friendica\Util\Strings;
 
 /**
@@ -45,7 +44,7 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 	public function hasSettings(): bool
 	{
-		return Theme::getConfigFile($this->id) !== null;
+		return $this->getConfigFile() !== null;
 	}
 
 	public function hasAdminSettings(): bool
@@ -94,7 +93,7 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 	private function loadConfig(): bool
 	{
-		$file = Theme::getConfigFile($this->id);
+		$file = $this->getConfigFile();
 
 		if ($file === null) {
 			return false;
@@ -103,6 +102,23 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 		require_once $file;
 
 		return true;
+	}
+
+	/**
+	 * The config file of the theme or, if it has none, the one of the base theme
+	 */
+	private function getConfigFile(): ?string
+	{
+		$file = dirname($this->themeFile) . '/config.php';
+
+		if (is_file($file)) {
+			return $file;
+		}
+
+		$baseTheme = $this->appHelper->getThemeInfoValue('extends') ?? '';
+		$file      = dirname($this->themeFile, 2) . '/' . Strings::sanitizeFilePathItem($baseTheme) . '/config.php';
+
+		return $baseTheme !== '' && is_file($file) ? $file : null;
 	}
 
 	/**
