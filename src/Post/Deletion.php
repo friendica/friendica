@@ -133,7 +133,7 @@ final readonly class Deletion
 		$itemFields = ['deleted' => true, 'edited' => DateTimeFormat::utcNow(), 'changed' => DateTimeFormat::utcNow()];
 		Post::update($itemFields, ['id' => $item['id']]);
 
-		if ($item['wall'] && $uid !== 0) {
+		if ($item['origin'] && $item['wall'] && $uid !== 0) {
 			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $uid);
 		}
 

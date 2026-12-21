@@ -13,6 +13,7 @@ use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Item;
+use Friendica\Model\Tag;
 use Friendica\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
 
@@ -211,6 +212,26 @@ class ItemDeletionTest extends FixtureTestCase
 		self::assertTrue($this->isHiddenForUser(20003));
 		self::assertSame([], $this->getNotifierJobs());
 		self::assertSame(['nodeinfo_total_posts' => -1], $this->getNodeinfoChanges());
+	}
+
+	public function testOwnWallPostClearsTheTagCloud(): void
+	{
+		DI::cache()->set(Tag::TAG_CLOUD_CACHE_KEY . self::UID, [['friendica', 0.0, 1]]);
+
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
+
+		self::assertNull(DI::cache()->get(Tag::TAG_CLOUD_CACHE_KEY . self::UID));
+	}
+
+	public function testForeignWallPostKeepsTheTagCloud(): void
+	{
+		$cached = [['friendica', 0.0, 1]];
+		DI::cache()->set(Tag::TAG_CLOUD_CACHE_KEY . self::UID, $cached);
+		DBA::update('post-user', ['origin' => false], ['id' => 1503]);
+
+		self::assertTrue(DI::postDeletion()->markForDeletionById(1503));
+
+		self::assertSame($cached, DI::cache()->get(Tag::TAG_CLOUD_CACHE_KEY . self::UID));
 	}
 
 	public function testDeleteForUserRemovesOwnItem(): void

@@ -264,7 +264,7 @@ class Item
 				DBA::update('post-engagement', ['searchtext' => $searchtext], ['uri-id' => $item['uri-id']]);
 				Post\SearchIndex::update($item['uri-id']);
 
-				if ($item['wall'] && $item['uid']) {
+				if ($item['origin'] && $item['wall'] && $item['uid']) {
 					DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $item['uid']);
 				}
 			}
@@ -1004,7 +1004,7 @@ class Item
 
 		Post\Origin::insert($posted_item);
 
-		if ($posted_item['wall'] && $posted_item['uid']) {
+		if ($posted_item['origin'] && $posted_item['wall'] && $posted_item['uid']) {
 			DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $posted_item['uid']);
 		}
 
