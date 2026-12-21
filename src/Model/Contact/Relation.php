@@ -353,9 +353,13 @@ class Relation
 	 */
 	public static function getCachedSuggestions(int $uid, int $start = 0, int $limit = 80): array
 	{
-		$condition = ["`uid` = ? AND `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE NOT `ignore` AND `uid` = ?)", 0, $uid];
-		$params    = ['limit' => [$start, $limit]];
-		$cached    = DBA::selectToArray('contact', [], $condition, $params);
+		$condition = [
+			"`uid` = ? AND `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE NOT `ignore` AND `uid` = ?)
+			AND NOT `nurl` IN (SELECT `nurl` FROM `contact` WHERE `uid` = ? AND `rel` IN (?, ?))",
+			0, $uid, $uid, Contact::FRIEND, Contact::SHARING,
+		];
+		$params = ['limit' => [$start, $limit]];
+		$cached = DBA::selectToArray('contact', [], $condition, $params);
 
 		if (!empty($cached)) {
 			return $cached;
@@ -497,7 +501,7 @@ class Relation
 	 * The suggestion queries only fetch the ids, since sorting the full rows needs a temporary table on disk.
 	 *
 	 * @param int[] $ids Contact ids
-	 * @return array
+	 * @return list<array<string, mixed>>
 	 * @throws Exception
 	 */
 	private static function selectContactsByIds(array $ids): array
