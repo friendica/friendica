@@ -207,7 +207,7 @@ final readonly class ThemeManager implements ThemeHelper
 	}
 
 	/**
-	 * Returns the theme with the code loaded and, if it is driven by events, started
+	 * Returns the theme with the code loaded
 	 */
 	private function getTheme(string $themeId): ?ManagedTheme
 	{

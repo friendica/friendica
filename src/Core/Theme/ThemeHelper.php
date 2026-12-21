@@ -12,7 +12,7 @@ namespace Friendica\Core\Theme;
 /**
  * Manages the themes of the node
  *
- * @internal Proof of concept, use `Friendica\Core\Theme`
+ * @internal Use `Friendica\Core\Theme`
  */
 interface ThemeHelper
 {

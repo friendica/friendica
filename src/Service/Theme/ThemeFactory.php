@@ -40,7 +40,6 @@ final class ThemeFactory
 
 	public function create(string $themeId): ManagedTheme
 	{
-		// Hooks of old themes are registered with a relative path, keep it
 		return $this->themes[$themeId] ??= new LegacyThemeProxy($themeId, $this->getMainFile($themeId), $this->dice);
 	}
 }

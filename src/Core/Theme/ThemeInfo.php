@@ -14,7 +14,7 @@ namespace Friendica\Core\Theme;
  *
  * The block may also hold the keys "Extends", "Template-Engine" and "Item-Image-Size".
  *
- * @internal Proof of concept, use `Friendica\Core\Theme::getInfo()`
+ * @internal Use `Friendica\Core\Theme::getInfo()`
  */
 final readonly class ThemeInfo
 {
