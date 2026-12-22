@@ -24,9 +24,11 @@ use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Network\HTTPException;
 use Friendica\Protocol\ActivityPub;
+use Friendica\Util\Network;
 use Friendica\Util\Profiler;
 use Friendica\Core\Worker;
 use Friendica\Worker\AddContact;
+use Friendica\Worker\Contact\ImportBlocklistEntry;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -77,7 +79,7 @@ class ContactImport extends BaseSettings
 						foreach (array_slice($csvArray, 1) as $csvRow) {
 							$circleName = isset($csvRow[0]) ? trim($csvRow[0]) : '';
 							$url        = isset($csvRow[1]) ? trim($csvRow[1], '@') : '';
-							if ($url !== '' && (str_contains($url, '@') || \Friendica\Util\Network::isValidHttpUrl($url) || \Friendica\Util\Network::isValidAtUrl($url))) {
+							if ($url !== '' && (str_contains($url, '@') || Network::isValidHttpUrl($url) || Network::isValidAtUrl($url))) {
 								AddContact::add(Worker::PRIORITY_MEDIUM, $uid, $url, $circleName);
 								$added++;
 							} else {
@@ -100,6 +102,8 @@ class ContactImport extends BaseSettings
 					unlink($_FILES['importcontact-filename']['tmp_name']);
 				}
 			}
+		} elseif (!empty($request['importblocklist-submit'])) {
+			$this->importBlocklist($request);
 		}
 		$this->baseUrl->redirect($this->args->getQueryString());
 	}
@@ -121,7 +125,57 @@ class ContactImport extends BaseSettings
 			'$importcontact_button'  => $this->l10n->t('Upload File'),
 			'$importcontact_maxsize' => $this->config->get('system', 'max_csv_file_size', 30720),
 			'$legacy_contact'        => ['legacy_contact', $this->t('Your legacy ActivityPub/GNU Social account'), '', $this->t('If you enter your old account name from an ActivityPub based system or your GNU Social/Statusnet account name here (in the format user@domain.tld), your contacts will be added in the background. This can take some time.')],
+			'$blocklist_title'       => $this->t('Import Blocklist'),
+			'$blocklist_text'        => $this->t('Upload a CSV file with the accounts you blocked or muted on another server, e.g. exported from Mastodon. The accounts will be processed in the background. This can take some time.'),
+			'$blocklist_button'      => $this->t('Import Blocklist'),
+			'$blocklist_file'        => ['importblocklist-filename', $this->t('Blocklist CSV file'), '', $this->t('The first column has to contain the handle or the URL of the account.'), $this->t('Required'), 'accept=".csv,text/csv"', 'file'],
+			'$blocklist_action'      => ['importblocklist-action', $this->t('What to do with these accounts'), ImportBlocklistEntry::ACTION_BLOCK, $this->t('Blocking an account also ends an existing contact relationship with it.'), [
+				ImportBlocklistEntry::ACTION_BLOCK  => $this->t('Block'),
+				ImportBlocklistEntry::ACTION_IGNORE => $this->t('Ignore'),
+			]],
 		]);
+	}
+
+	/**
+	 * Queue the accounts of an uploaded blocklist for blocking or ignoring
+	 */
+	private function importBlocklist(array $request): void
+	{
+		$action = $request['importblocklist-action'] ?? '';
+		if (!in_array($action, [ImportBlocklistEntry::ACTION_BLOCK, ImportBlocklistEntry::ACTION_IGNORE], true)) {
+			throw new HTTPException\BadRequestException();
+		}
+
+		$file  = $_FILES['importblocklist-filename'] ?? [];
+		$error = $file['error']                      ?? UPLOAD_ERR_NO_FILE;
+		$lines = $error === UPLOAD_ERR_OK ? file($file['tmp_name']) : false;
+		if ($lines === false) {
+			$this->logger->notice('Blocklist CSV file upload error', ['error' => $error]);
+			$this->systemMessages->addNotice($this->t('Blocklist CSV file upload error'));
+			return;
+		}
+		unlink($file['tmp_name']);
+
+		$addresses = [];
+		foreach ($lines as $line) {
+			$address = trim((string) str_getcsv($line, escape: '')[0], " \n\r\t@");
+			// This also skips the header that Mastodon writes into the list of muted accounts
+			if (str_contains($address, '@') || Network::isValidHttpUrl($address) || Network::isValidAtUrl($address)) {
+				$addresses[$address] = true;
+			}
+		}
+
+		if (!$addresses) {
+			$this->systemMessages->addNotice($this->t('No valid accounts found in the CSV file.'));
+			return;
+		}
+
+		foreach (array_keys($addresses) as $address) {
+			Worker::add(Worker::PRIORITY_LOW, 'Contact\ImportBlocklistEntry', $this->session->getLocalUserId(), $address, $action);
+		}
+
+		$this->logger->notice('Blocklist import queued', ['accounts' => count($addresses), 'action' => $action]);
+		$this->systemMessages->addInfo($this->tt('%d account of the blocklist will be processed in the background.', '%d accounts of the blocklist will be processed in the background.', count($addresses)));
 	}
 
 	private function import(string $url)

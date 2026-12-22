@@ -18,3 +18,10 @@ Die CSV Datei *muss* mindestens eine Spalte beinhalten.
 In der ersten Spalte der Tabelle *sollte* entweder das Handle oder die URL des gefolgten Kontakts.
 (Ein Kontakt pro Zeile.)
 Alle anderen Spalten der CSV Datei werden beim Importieren ignoriert.
+
+## Import einer Blockliste
+
+Du kannst auch Konten importieren, die du auf einem anderen Server blockiert oder stummgeschaltet hast, z.B. mit den CSV Dateien, die Mastodon exportiert.
+Lade die Datei unter "Import Blocklist" auf der Seite [Kontakte Importieren](settings/importcontacts) hoch und wähle aus, ob die Konten blockiert oder ignoriert werden sollen.
+Die Datei hat das oben beschriebene Format, eine Kopfzeile wird übersprungen.
+Das Blockieren eines Kontos beendet auch eine bestehende Kontaktbeziehung.
