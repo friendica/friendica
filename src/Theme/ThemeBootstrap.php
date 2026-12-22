@@ -14,6 +14,9 @@ use Friendica\Theme\Event\ThemeStartEvent;
 /**
  * Entry point of a theme, returned by its bootstrap.php
  *
+ * The theme still needs a theme.php with its description in the comment block at the top. Without it the listeners
+ * run, but the theme can't be installed and has no settings.
+ *
  * The constructor must be cheap: the bootstrap of every allowed theme is created on every request.
  *
  * @internal Proof of concept, no BC promise yet
