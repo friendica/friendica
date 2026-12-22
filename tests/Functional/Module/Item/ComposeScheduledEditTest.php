@@ -23,6 +23,7 @@ use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
 use phpmock\phpunit\PHPMock;
 use ReflectionMethod;
 
@@ -46,6 +47,14 @@ final class ComposeScheduledEditTest extends FixtureTestCase
 		DI::session()->set('authenticated', true);
 		DI::session()->set('uid', self::UID);
 		DI::appHelper()->setCurrentTheme('frio');
+	}
+
+	protected function tearDown(): void
+	{
+		// The timezone is static and would leak into the following tests
+		DateTimeFormat::setLocalTimeZone('UTC');
+
+		parent::tearDown();
 	}
 
 	/**
