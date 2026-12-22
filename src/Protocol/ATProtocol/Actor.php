@@ -57,7 +57,12 @@ class Actor
 
 			$data = $this->atprotocol->XRPCGet('app.bsky.graph.getFollows', $parameters, $uid);
 
-			foreach ($data->follows ?? [] as $follow) {
+			if (isset($data->code) || !is_array($data->follows ?? null)) {
+				$this->logger->warning('Could not fetch follows, leaving contacts unchanged', ['uid' => $uid, 'code' => $data->code ?? null]);
+				return;
+			}
+
+			foreach ($data->follows as $follow) {
 				$profiles[$follow->did] = $follow;
 				$follows[$follow->did]  = Contact::SHARING;
 			}
@@ -75,7 +80,12 @@ class Actor
 
 			$data = $this->atprotocol->XRPCGet('app.bsky.graph.getFollowers', $parameters, $uid);
 
-			foreach ($data->followers ?? [] as $follow) {
+			if (isset($data->code) || !is_array($data->followers ?? null)) {
+				$this->logger->warning('Could not fetch followers, leaving contacts unchanged', ['uid' => $uid, 'code' => $data->code ?? null]);
+				return;
+			}
+
+			foreach ($data->followers as $follow) {
 				$profiles[$follow->did] = $follow;
 				$follows[$follow->did]  = ($follows[$follow->did] ?? 0) | Contact::FOLLOWER;
 			}
