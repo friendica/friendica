@@ -38,6 +38,8 @@ class Image implements \Stringable
 	private $valid = false;
 	private $outputType;
 	private $originType;
+	/** @var int|null Quality for lossy formats, the configured JPEG quality is used when not set */
+	private $quality = null;
 
 	/**
 	 * Constructor
@@ -646,6 +648,63 @@ class Image implements \Stringable
 	}
 
 	/**
+	 * Change the format in which the image is stored
+	 *
+	 * @param int      $type    Image type (IMAGETYPE_* constant)
+	 * @param int|null $quality Quality for lossy formats, the configured JPEG quality is used when not set
+	 * @return boolean false if the image type is unsupported
+	 */
+	public function convertTo(int $type, ?int $quality = null): bool
+	{
+		if (!$this->isValid()) {
+			return false;
+		}
+
+		if (($this->outputType == $type) && ($this->quality === $quality)) {
+			return true;
+		}
+
+		if ($this->isImagick()) {
+			$format = Images::getImagickFormatByImageType($type);
+			if (empty($format) || empty(Imagick::queryFormats($format))) {
+				return false;
+			}
+
+			$this->image->setFirstIterator();
+			do {
+				$this->image->setImageFormat($format);
+				if (in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_WEBP, IMAGETYPE_AVIF])) {
+					$this->image->setImageCompressionQuality($quality ?? (int) DI::config()->get('system', 'jpeg_quality'));
+				}
+			} while ($this->image->nextImage());
+			$this->image->setFormat($format);
+		} else {
+			$functions = [
+				IMAGETYPE_AVIF => 'imageavif',
+				IMAGETYPE_WEBP => 'imagewebp',
+				IMAGETYPE_PNG  => 'imagepng',
+				IMAGETYPE_JPEG => 'imagejpeg',
+				IMAGETYPE_GIF  => 'imagegif',
+				IMAGETYPE_BMP  => 'imagebmp',
+			];
+			if (empty($functions[$type]) || !function_exists($functions[$type])) {
+				return false;
+			}
+
+			// WebP and AVIF can't be created out of palette images
+			if (!imageistruecolor($this->image)) {
+				imagepalettetotruecolor($this->image);
+				imagealphablending($this->image, false);
+				imagesavealpha($this->image, true);
+			}
+		}
+
+		$this->outputType = $type;
+		$this->quality    = $quality;
+		return true;
+	}
+
+	/**
 	 * Crops image
 	 *
 	 * @param integer $max maximum
@@ -738,7 +797,7 @@ class Image implements \Stringable
 				break;
 
 			case IMAGETYPE_JPEG:
-				$quality = DI::config()->get('system', 'jpeg_quality');
+				$quality = $this->quality ?? DI::config()->get('system', 'jpeg_quality');
 				imagejpeg($this->image, $stream, $quality);
 				break;
 
@@ -747,11 +806,11 @@ class Image implements \Stringable
 				break;
 
 			case IMAGETYPE_WEBP:
-				@imagewebp($this->image, $stream, DI::config()->get('system', 'jpeg_quality'));
+				@imagewebp($this->image, $stream, $this->quality ?? DI::config()->get('system', 'jpeg_quality'));
 				break;
 
 			case IMAGETYPE_AVIF:
-				@imageavif($this->image, $stream, DI::config()->get('system', 'jpeg_quality'));
+				@imageavif($this->image, $stream, $this->quality ?? DI::config()->get('system', 'jpeg_quality'));
 				break;
 
 			case IMAGETYPE_BMP:
