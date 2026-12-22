@@ -25,7 +25,8 @@ final readonly class LegacyAddonProxy implements ManagedAddon
 
 	public function load(): bool
 	{
-		if (!is_file($this->mainFile)) {
+		// A file that can't be read is treated like a missing one, it must not end in a fatal error
+		if (!is_file($this->mainFile) || !is_readable($this->mainFile)) {
 			return false;
 		}
 

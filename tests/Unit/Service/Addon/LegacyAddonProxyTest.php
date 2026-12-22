@@ -11,6 +11,7 @@ namespace Friendica\Test\Unit\Service\Addon;
 
 use Friendica\Service\Addon\LegacyAddonProxy;
 use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class LegacyAddonProxyTest extends TestCase
@@ -30,6 +31,16 @@ class LegacyAddonProxyTest extends TestCase
 	public function testLoadOfAMissingFileGivesFalse(): void
 	{
 		$addon = new LegacyAddonProxy('missing', 'vfs://nowhere/missing/missing.php');
+
+		$this->assertFalse($addon->load());
+	}
+
+	public function testLoadOfAnUnreadableFileGivesFalse(): void
+	{
+		$addon = $this->createProxy('legacyproxylocked', '');
+		vfsStream::url('x');
+		$root = vfsStreamWrapper::getRoot();
+		$root->getChild('legacyproxylocked/legacyproxylocked.php')->chmod(0000);
 
 		$this->assertFalse($addon->load());
 	}

@@ -43,9 +43,9 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$info = $addonManagerHelper->getAddonInfo('helloaddon');
+		$info = $addonManager->getAddonInfo('helloaddon');
 
 		$this->assertInstanceOf(AddonInfo::class, $info); // @phpstan-ignore method.alreadyNarrowedType
 
@@ -63,12 +63,12 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
 		$this->expectException(InvalidAddonException::class);
 		$this->expectExceptionMessage('Could not find valid comment block in addon file:');
 
-		$addonManagerHelper->getAddonInfo('helloaddon');
+		$addonManager->getAddonInfo('helloaddon');
 	}
 
 	public function testGetAddonDependencyConfigReturnsArray(): void
@@ -86,9 +86,9 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$this->assertSame(['foo' => 'bar'], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
+		$this->assertSame(['foo' => 'bar'], $addonManager->getAddonDependencyConfig('helloaddon'));
 	}
 
 	public function testGetAddonDependencyConfigWithoutConfigFileReturnsEmptyArray(): void
@@ -97,9 +97,9 @@ class AddonManagerTest extends TestCase
 			'helloaddon' => [],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$this->assertSame([], $addonManagerHelper->getAddonDependencyConfig('helloaddon'));
+		$this->assertSame([], $addonManager->getAddonDependencyConfig('helloaddon'));
 	}
 
 	public function testGetAddonDependencyConfigWithoutReturningAnArrayThrowsException(): void
@@ -112,12 +112,12 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
 		$this->expectException(AddonInvalidConfigFileException::class);
 		$this->expectExceptionMessageMatches('#Error loading config file .+/helloaddon/static/dependencies\.config\.php#');
 
-		$addonManagerHelper->getAddonDependencyConfig('helloaddon');
+		$addonManager->getAddonDependencyConfig('helloaddon');
 	}
 
 	public function testEnabledAddons(): void
@@ -132,15 +132,15 @@ class AddonManagerTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
-		$this->assertFalse($addonManagerHelper->isAddonEnabled('helloaddon'));
+		$this->assertSame([], $addonManager->getEnabledAddons());
+		$this->assertFalse($addonManager->isAddonEnabled('helloaddon'));
 
-		$addonManagerHelper->loadAddons();
+		$addonManager->loadAddons();
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getEnabledAddons());
-		$this->assertTrue($addonManagerHelper->isAddonEnabled('helloaddon'));
+		$this->assertSame(['helloaddon'], $addonManager->getEnabledAddons());
+		$this->assertTrue($addonManager->isAddonEnabled('helloaddon'));
 	}
 
 	public function testGetVisibleEnabledAddons(): void
@@ -155,9 +155,9 @@ class AddonManagerTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getVisibleEnabledAddons());
+		$this->assertSame(['helloaddon'], $addonManager->getVisibleEnabledAddons());
 	}
 
 	public function testGetEnabledAddonsWithAdminSettings(): void
@@ -176,9 +176,9 @@ class AddonManagerTest extends TestCase
 
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$this->assertSame(['addonwithadminsettings'], $addonManagerHelper->getEnabledAddonsWithAdminSettings());
+		$this->assertSame(['addonwithadminsettings'], $addonManager->getEnabledAddonsWithAdminSettings());
 	}
 
 	public function testGetAvailableAddons(): void
@@ -203,9 +203,9 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getAvailableAddons());
+		$this->assertSame(['helloaddon'], $addonManager->getAvailableAddons());
 	}
 
 	public function testGetAvailableAddonsHidesUnsupportedAddons(): void
@@ -236,10 +236,10 @@ class AddonManagerTest extends TestCase
 			static fn (string $category, ?string $key = null): ?array => $category === 'addons' && $key === null ? ['helloaddon' => ['last_update' => 1234567890, 'admin' => false]] : null,
 		);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
-		$addonManagerHelper->loadAddons();
+		$addonManager = $this->createHelper($root->url(), config: $config);
+		$addonManager->loadAddons();
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getAvailableAddons());
+		$this->assertSame(['helloaddon'], $addonManager->getAvailableAddons());
 	}
 
 	public function testInstallAddonIncludesAddonFile(): void
@@ -257,9 +257,9 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$addonManagerHelper->installAddon($addonName);
+		$addonManager->installAddon($addonName);
 
 		$this->assertTrue(function_exists($addonName . '_install'));
 	}
@@ -282,12 +282,12 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Addon installed');
 
-		$addonManagerHelper->installAddon($addonName);
+		$addonManager->installAddon($addonName);
 	}
 
 	public function testInstallAddonUpdatesConfig(): void
@@ -307,9 +307,9 @@ class AddonManagerTest extends TestCase
 			['last_update' => 1234567890, 'admin' => false],
 		);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$addonManagerHelper->installAddon('helloaddon');
+		$addonManager->installAddon('helloaddon');
 	}
 
 	public function testInstallAddonEnablesAddon(): void
@@ -320,13 +320,13 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame([], $addonManager->getEnabledAddons());
 
-		$this->assertTrue($addonManagerHelper->installAddon('helloaddon'));
+		$this->assertTrue($addonManager->installAddon('helloaddon'));
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame(['helloaddon'], $addonManager->getEnabledAddons());
 	}
 	public function testUninstallAddonIncludesAddonFile(): void
 	{
@@ -343,9 +343,9 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
-		$addonManagerHelper->uninstallAddon($addonName);
+		$addonManager->uninstallAddon($addonName);
 
 		$this->assertTrue(function_exists($addonName . '_uninstall'));
 	}
@@ -368,12 +368,12 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url());
+		$addonManager = $this->createHelper($root->url());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Addon uninstalled');
 
-		$addonManagerHelper->uninstallAddon($addonName);
+		$addonManager->uninstallAddon($addonName);
 	}
 
 	public function testUninstallAddonRemovesHooksFromDatabase(): void
@@ -392,9 +392,9 @@ class AddonManagerTest extends TestCase
 				['`file` LIKE ?', '%/helloaddon/helloaddon.php'],
 			);
 
-		$addonManagerHelper = $this->createHelper($root->url(), database: $database);
+		$addonManager = $this->createHelper($root->url(), database: $database);
 
-		$addonManagerHelper->uninstallAddon('helloaddon');
+		$addonManager->uninstallAddon('helloaddon');
 	}
 
 	public function testUninstallAddonWithoutFileStillRemovesConfigAndHooks(): void
@@ -410,6 +410,37 @@ class AddonManagerTest extends TestCase
 			->with('hook', ['`file` LIKE ?', '%/removedaddon/removedaddon.php']);
 
 		$this->createHelper($root->url(), database: $database, config: $config)->uninstallAddon('removedaddon');
+	}
+
+	public function testUninstallAddonWithAnErrorInTheFilePropagatesIt(): void
+	{
+		$addonName = 'uninstallbrokenfile';
+
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			$addonName => [
+				$addonName . '.php' => "<?php\nthrow new \\Error('broken');",
+			],
+		]);
+
+		$this->expectException(\Error::class);
+		$this->expectExceptionMessage('broken');
+
+		$this->createHelper($root->url())->uninstallAddon($addonName);
+	}
+
+	public function testUninstallAddonWithAnUnreadableFileStillRemovesTheAddon(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'lockedaddon' => [
+				'lockedaddon.php' => '<?php',
+			],
+		]);
+		$root->getChild('lockedaddon/lockedaddon.php')->chmod(0000);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->once())->method('delete')->with('addons', 'lockedaddon');
+
+		$this->createHelper($root->url(), config: $config)->uninstallAddon('lockedaddon');
 	}
 
 	public function testUninstallAddonDisablesAddon(): void
@@ -428,15 +459,15 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$addonManagerHelper->loadAddons();
+		$addonManager->loadAddons();
 
-		$this->assertSame(['helloaddon'], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame(['helloaddon'], $addonManager->getEnabledAddons());
 
-		$addonManagerHelper->uninstallAddon('helloaddon');
+		$addonManager->uninstallAddon('helloaddon');
 
-		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame([], $addonManager->getEnabledAddons());
 	}
 
 	public function testUninstallAddonKeepsOtherEnabledAddons(): void
@@ -465,13 +496,13 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$addonManagerHelper->loadAddons();
+		$addonManager->loadAddons();
 
-		$addonManagerHelper->uninstallAddon('disabledaddon');
+		$addonManager->uninstallAddon('disabledaddon');
 
-		$this->assertSame(['helloaddon', 'otheraddon'], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame(['helloaddon', 'otheraddon'], $addonManager->getEnabledAddons());
 	}
 
 	public function testUninstallAddonClearsTheRouterCacheIfHooksWereRemoved(): void
@@ -536,16 +567,16 @@ class AddonManagerTest extends TestCase
 			],
 		]);
 
-		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManager = $this->createHelper($root->url(), config: $config);
 
-		$addonManagerHelper->loadAddons();
+		$addonManager->loadAddons();
 
-		$this->assertSame([$addonName], $addonManagerHelper->getEnabledAddons());
+		$this->assertSame([$addonName], $addonManager->getEnabledAddons());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Addon reinstalled');
 
-		$addonManagerHelper->reloadAddons();
+		$addonManager->reloadAddons();
 	}
 
 	public function testInstallAddonWithoutAddonFileReturnsFalse(): void
