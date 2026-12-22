@@ -169,6 +169,7 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 * [Friendiqa](https://git.friendi.ca/lubuwest/Friendiqa) (Gibt es im Google Playstore oder als [binary Repository](https://freunde.ma-nic.de/display/3e98eba8185a13c5bdbf3d1539646854) für F-Droid)
 * [Husky](https://husky.fwgs.ru)
 * [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
+* [Relatica](https://gitlab.com/mysocialportal/relatica)
 * [Roma](https://play.google.com/store/apps/details?id=tech.bigfig.roma)
 * [Subway Tooter](https://github.com/tateisu/SubwayTooter)
 * [Tooot](https://tooot.app/)
@@ -187,6 +188,7 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 * [B4X for Pleroma & Mastodon](https://www.b4x.com/) ([App Store](https://apps.apple.com/app/b4x-pleroma/id1538396871), [GitHub](https://github.com/AnywhereSoftware/B4X-Pleroma))
 * [Fedi](https://fediapp.com) ([App Store](https://apps.apple.com/de/app/fedi-for-pleroma-and-mastodon/id1478806281))
 * [Mastodon](https://joinmastodon.org/apps)([App Store](https://apps.apple.com/us/app/mastodon-for-iphone/id1571998974))
+* [Relatica](https://gitlab.com/mysocialportal/relatica)
 * [Roma](https://www.roma.rocks/)([App Store](https://apps.apple.com/de/app/roma-for-pleroma-and-mastodon/id1445328699))
 * [Stella*](https://www.stella-app.net/) ([App Store](https://apps.apple.com/us/app/stella-for-mastodon-twitter/id921372048))
 * [Tooot](https://tooot.app/) ([App Store](https://apps.apple.com/app/id1549772269), [GitHub](https://github.com/tooot-app)), Datensammlung (nicht mit Identität verknüpft)
@@ -196,6 +198,7 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 
 * [Choqok](https://choqok.kde.org)
 * [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
+* [Relatica](https://gitlab.com/mysocialportal/relatica)
 * [TheDesk](https://ja.mstdn.wiki/TheDesk)
 * [Toot](https://toot.readthedocs.io/en/latest/)
 * [Tootle](https://github.com/bleakgrey/tootle)
