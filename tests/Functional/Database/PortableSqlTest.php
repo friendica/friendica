@@ -65,8 +65,8 @@ final class PortableSqlTest extends FixtureTestCase
 	{
 		$this->insertSuggestionRelations();
 
-		self::assertEquals([9101, 9102, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 0, 3), 'id'));
-		self::assertEquals([9102, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 1, 2), 'id'));
+		self::assertEquals([9102, 9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 0, 3), 'id'));
+		self::assertEquals([9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 1, 2), 'id'));
 	}
 
 	public function testCachedSuggestionsIgnoreFollowedContacts(): void
@@ -139,7 +139,7 @@ final class PortableSqlTest extends FixtureTestCase
 	 */
 	private function insertSuggestionRelations(): void
 	{
-		$lastItem = [9101 => '2030-01-03 00:00:00', 9102 => '2030-01-01 00:00:00', 9103 => '2030-01-02 00:00:00'];
+		$lastItem = [9101 => '2030-01-01 00:00:00', 9102 => '2030-01-03 00:00:00', 9103 => '2030-01-02 00:00:00'];
 		foreach ($lastItem as $id => $date) {
 			DBA::insert('contact', [
 				'id'        => $id,

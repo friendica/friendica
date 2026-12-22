@@ -326,11 +326,12 @@ class Relation
 	 * Update contact suggestions for a given user
 	 *
 	 * @param integer $uid
+	 * @param boolean $force Update the suggestions even when they aren't outdated
 	 * @return void
 	 */
-	public static function updateCachedSuggestions(int $uid)
+	public static function updateCachedSuggestions(int $uid, bool $force = false)
 	{
-		if (!self::areSuggestionsOutdated($uid)) {
+		if (!$force && !self::areSuggestionsOutdated($uid)) {
 			return;
 		}
 
