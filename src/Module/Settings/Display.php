@@ -26,7 +26,7 @@ use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Core\Theme;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Model\Event;
 use Friendica\Event\DisplaySettingsPostEvent;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -66,6 +66,7 @@ class Display extends BaseSettings
 		private readonly IManagePersonalConfigValues $pConfig,
 		private readonly IManageConfigValues $config,
 		private readonly EventDispatcherInterface $eventDispatcher,
+		private readonly ThemeHelper $themeHelper,
 		IHandleUserSessions $session,
 		Page $page,
 		L10n $l10n,
@@ -236,10 +237,10 @@ class Display extends BaseSettings
 		$this->pConfig->set($uid, 'calendar', 'first_day_of_week', $first_day_of_week);
 		$this->pConfig->set($uid, 'calendar', 'default_view', $calendar_default_view);
 
-		if (in_array($theme, Theme::getAllowedList())) {
+		if (in_array($theme, $this->themeHelper->getAllowedList())) {
 			if ($theme == $user['theme']) {
 				// call theme_post only if theme has not been changed
-				Theme::saveSettings($theme);
+				$this->themeHelper->saveSettings($theme);
 			} else {
 				User::update(['theme' => $theme], $uid);
 			}
@@ -273,7 +274,7 @@ class Display extends BaseSettings
 
 		$user = User::getById($uid);
 
-		$allowed_themes = Theme::getAllowedList();
+		$allowed_themes = $this->themeHelper->getAllowedList();
 
 		$themes        = [];
 		$mobile_themes = ['---' => $this->t('No special theme for mobile devices')];
@@ -495,7 +496,7 @@ class Display extends BaseSettings
 		$calendar_default_view = $this->pConfig->get($uid, 'calendar', 'default_view', 'month');
 		$calendarViews         = Event::getCalendarViews();
 
-		$theme_config = Theme::getSettingsContent($theme_selected) ?? '';
+		$theme_config = $this->themeHelper->getSettingsContent($theme_selected) ?? '';
 
 		$tpl = Renderer::getMarkupTemplate('settings/display.tpl');
 		return Renderer::replaceMacros($tpl, [

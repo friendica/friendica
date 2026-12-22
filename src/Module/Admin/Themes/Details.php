@@ -64,7 +64,7 @@ class Details extends BaseAdmin
 		}
 
 		$admin_form = '';
-		if (Theme::hasAdminSettings($theme)) {
+		if (DI::themeHelper()->hasAdminSettings($theme)) {
 			$admin_form = '<iframe onload="resizeIframe(this);" src="' . DI::baseUrl() . '/admin/themes/' . $theme . '/embed?mode=minimal" width="100%" height="600px" frameborder="no"></iframe>';
 		}
 
