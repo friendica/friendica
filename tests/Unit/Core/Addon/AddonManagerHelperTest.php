@@ -498,14 +498,13 @@ class AddonManagerHelperTest extends TestCase
 		?Database $database = null,
 		?IManageConfigValues $config = null,
 		?ICanCache $cache = null,
-		?LoggerInterface $logger = null,
 	): AddonHelper {
 		return new AddonManagerHelper(
 			$addonPath,
 			$database ?? $this->createStub(Database::class),
 			$config   ?? $this->createStub(IManageConfigValues::class),
 			$cache    ?? $this->createStub(ICanCache::class),
-			$logger   ?? $this->createStub(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 		);
 	}
