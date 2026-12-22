@@ -338,7 +338,8 @@ final readonly class ThemeManager implements ThemeHelper
 	{
 		return function (object $event, string $eventName, EventDispatcherInterface $dispatcher) use ($themeId, $theme, $listener): void {
 			try {
-				if ($this->getCurrentTheme() !== $themeId) {
+				// The failure has been logged already, not once more for every event
+				if ($theme->hasFailed() || $this->getCurrentTheme() !== $themeId) {
 					return;
 				}
 

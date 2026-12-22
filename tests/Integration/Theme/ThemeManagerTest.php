@@ -14,7 +14,11 @@ use Friendica\Core\Theme;
 use Friendica\DI;
 use Friendica\Event\ItemPhotoMenuEvent;
 use Friendica\Module\Admin\Themes\Embed;
+use Friendica\Service\Theme\ThemeFactory;
+use Friendica\Service\Theme\ThemeManager;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\Profiler;
+use Psr\Log\AbstractLogger;
 
 /**
  * How the ThemeManager drives themes that have a bootstrap.php
@@ -355,6 +359,42 @@ class ThemeManagerTest extends FixtureTestCase
 
 		$this->assertNull(DI::themeHelper()->getSettingsContent(self::ONCE));
 		$this->assertFalse(Theme::install(self::ONCE));
+	}
+
+	public function testAFailedStartIsNotLoggedForEveryEvent(): void
+	{
+		$this->createTheme(self::FAILING, $this->bootstrap(
+			'[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
+			"throw new \\RuntimeException('init failed');"
+		));
+		$this->allow(self::FAILING);
+
+		$logger = new class () extends AbstractLogger {
+			public int $errors = 0;
+
+			public function log($level, \Stringable|string $message, array $context = []): void
+			{
+				$this->errors++;
+			}
+		};
+		$manager = new ThemeManager(
+			$this->dice,
+			$this->dice->create(ThemeFactory::class),
+			DI::appHelper(),
+			DI::config(),
+			$logger,
+			$this->dice->create(Profiler::class),
+		);
+		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		$dispatcher = DI::eventDispatcher();
+		$manager->bootThemes($dispatcher);
+		DI::appHelper()->setCurrentTheme(self::FAILING);
+
+		$this->dispatch();
+		$this->dispatch();
+		$this->dispatch();
+
+		$this->assertSame(1, $logger->errors);
 	}
 
 	public function testListenersOfThemesRunAfterTheOthers(): void

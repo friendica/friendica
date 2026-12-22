@@ -87,6 +87,14 @@ final class ThemeProxy implements ManagedTheme
 		}
 	}
 
+	/**
+	 * Whether initTheme() of the theme has thrown before
+	 */
+	public function hasFailed(): bool
+	{
+		return $this->initError !== null;
+	}
+
 	public function isInitialized(): bool
 	{
 		return $this->isInitialized;
