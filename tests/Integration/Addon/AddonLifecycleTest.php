@@ -72,7 +72,7 @@ class AddonLifecycleTest extends FixtureTestCase
 		$addon = 'zzlifecycle' . substr(md5($name), 0, 8);
 
 		$directory = 'addon/' . $addon;
-		mkdir($directory);
+		mkdir($directory, 0777, true);
 		$this->addons[] = $addon;
 
 		$code = str_replace('%addon%', $addon, $code);
