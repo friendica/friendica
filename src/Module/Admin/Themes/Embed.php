@@ -13,6 +13,7 @@ use Friendica\App\Mode;
 use Friendica\AppHelper;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\DI;
 use Friendica\Module\BaseAdmin;
 use Friendica\Module\Response;
@@ -27,7 +28,7 @@ class Embed extends BaseAdmin
 	/** @var Mode */
 	protected $mode;
 
-	public function __construct(AppHelper $appHelper, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, Mode $mode, array $server, array $parameters = [])
+	public function __construct(AppHelper $appHelper, private readonly ThemeHelper $themeHelper, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, Mode $mode, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
@@ -45,12 +46,9 @@ class Embed extends BaseAdmin
 		self::checkAdminAccess();
 
 		$theme = Strings::sanitizeFilePathItem($this->parameters['theme']);
-		if (is_file("view/theme/$theme/config.php")) {
-			require_once "view/theme/$theme/config.php";
-			if (function_exists('theme_admin_post')) {
-				self::checkFormSecurityTokenRedirectOnError('/admin/themes/' . $theme . '/embed?mode=minimal', 'admin_theme_settings');
-				theme_admin_post();
-			}
+		if ($this->themeHelper->canSaveAdminSettings($theme)) {
+			self::checkFormSecurityTokenRedirectOnError('/admin/themes/' . $theme . '/embed?mode=minimal', 'admin_theme_settings');
+			$this->themeHelper->saveAdminSettings($theme);
 		}
 
 		if ($this->mode->isAjax()) {
@@ -70,14 +68,7 @@ class Embed extends BaseAdmin
 			return '';
 		}
 
-		$admin_form = '';
-		if (is_file("view/theme/$theme/config.php")) {
-			require_once "view/theme/$theme/config.php";
-
-			if (function_exists('theme_admin')) {
-				$admin_form = theme_admin($this->appHelper);
-			}
-		}
+		$admin_form = $this->themeHelper->getAdminSettingsContent($theme) ?? '';
 
 		// Overrides normal theme style include to strip user param to show embedded theme settings
 		Renderer::$theme['stylesheet'] = 'view/theme/' . $theme . '/style.pcss';

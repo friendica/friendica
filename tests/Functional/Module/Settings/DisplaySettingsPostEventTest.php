@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Module\Settings;
 
 use Friendica\App;
-use Friendica\AppHelper;
 use Friendica\Content\Conversation\Factory\Channel as ChannelFactory;
 use Friendica\Content\Conversation\Factory\Community as CommunityFactory;
 use Friendica\Content\Conversation\Factory\Network as NetworkFactory;
@@ -18,6 +17,7 @@ use Friendica\Content\Conversation\Factory\Timeline as TimelineFactory;
 use Friendica\Content\Conversation\Repository\UserDefinedChannel;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\DI;
@@ -71,10 +71,10 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 			$this->dice->create(ChannelFactory::class),
 			$this->dice->create(TimelineFactory::class),
 			$this->dice->create(SystemMessages::class),
-			$this->dice->create(AppHelper::class),
 			$this->dice->create(IManagePersonalConfigValues::class),
 			$this->dice->create(IManageConfigValues::class),
 			$this->dice->create(EventDispatcherInterface::class),
+			$this->dice->create(ThemeHelper::class),
 			$this->dice->create(IHandleUserSessions::class),
 			$this->dice->create(App\Page::class),
 			$this->dice->create(L10n::class),

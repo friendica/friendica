@@ -40,9 +40,7 @@ class FrioSettingsTest extends FixtureTestCase
 		Theme::install('frio');
 		DI::appHelper()->setCurrentTheme('frio');
 
-		$configFile = Theme::getConfigFile('frio');
-		$this->assertSame('view/theme/frio/config.php', $configFile);
-		require_once $configFile;
+		require_once 'view/theme/frio/config.php';
 	}
 
 	protected function tearDown(): void

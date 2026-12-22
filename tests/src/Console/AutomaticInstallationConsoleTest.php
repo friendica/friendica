@@ -96,9 +96,9 @@ class AutomaticInstallationConsoleTest extends ConsoleTestCase
 		$this->dice = $this->getMockBuilder(\Dice\Dice::class)
 			->onlyMethods(['create'])
 			->getMock();
+		$themeHelperMock = $this->createStub(\Friendica\Core\Theme\ThemeHelper::class);
 		$this->dice->method('create')
-			->with(L10n::class)
-			->willReturn($l10nMock);
+			->willReturnCallback(fn (string $name): \PHPUnit\Framework\MockObject\Stub => $name === \Friendica\Core\Theme\ThemeHelper::class ? $themeHelperMock : $l10nMock);
 
 		DI::init($this->dice, true);
 
