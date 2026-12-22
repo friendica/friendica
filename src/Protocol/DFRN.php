@@ -151,7 +151,7 @@ class DFRN
 
 		$condition['uid'] = $uid;
 
-		$items = Post::selectToArray(Item::DELIVER_FIELDLIST, $condition);
+		$items = Post::selectToArray(Item::DELIVER_FIELDLIST, Post::excludePrivateCopies($condition));
 		if (!DBA::isResult($items)) {
 			return '';
 		}

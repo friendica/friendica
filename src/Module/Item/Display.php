@@ -221,12 +221,13 @@ class Display extends BaseModule
 
 		$parent = null;
 		if (!$this->session->getLocalUserId() && !empty($item['parent-uri-id'])) {
-			$parent = Post::selectFirst(['uid'], ['uri-id' => $item['parent-uri-id'], 'wall' => true]);
+			$parent = Post::selectFirst(['uid', 'private'], ['uri-id' => $item['parent-uri-id'], 'wall' => true]);
 		}
 
 		if (!empty($parent)) {
 			$pageUid = $parent['uid'];
-			if ($this->session->getRemoteContactID($pageUid)) {
+			// Only private threads need the owner's copy, in public threads it would reveal private replies to the owner
+			if (($parent['private'] == Item::PRIVATE) && $this->session->getRemoteContactID($pageUid)) {
 				$itemUid = $parent['uid'];
 			}
 		} else {

@@ -29,7 +29,7 @@ class RebloggedBy extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 
-		if (!$post = Post::selectOriginal(['uri-id'], ['uri-id' => $this->parameters['id'], 'uid' => [0, $uid]])) {
+		if (!$post = Post::selectOriginal(['uri-id'], Post::excludePrivateCopies(['uri-id' => $this->parameters['id'], 'uid' => [0, $uid]]))) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 

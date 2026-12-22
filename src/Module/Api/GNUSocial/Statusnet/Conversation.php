@@ -63,7 +63,7 @@ class Conversation extends BaseApi
 		}
 
 		$params   = ['order' => ['uri-id' => true], 'limit' => [$start, $count]];
-		$statuses = Post::selectForUser($uid, [], $condition, $params);
+		$statuses = Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		if (!DBA::isResult($statuses)) {
 			throw new BadRequestException("There is no status with id $id.");

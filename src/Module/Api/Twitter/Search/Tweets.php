@@ -71,9 +71,9 @@ class Tweets extends BaseApi
 		} else {
 			$condition = ["`uri-id` > ?
 				" . ($exclude_replies ? " AND `gravity` = " . Item::GRAVITY_PARENT : ' ') . "
-				AND (`uid` = 0 OR (`uid` = ? AND NOT `global`))
+				AND (`uid` = 0 OR (`uid` = ? AND (NOT `global` OR `private` = ?)))
 				AND `body` LIKE CONCAT('%',?,'%')",
-				$since_id, $uid, $_REQUEST['q']];
+				$since_id, $uid, Item::PRIVATE, $_REQUEST['q']];
 			if ($max_id > 0) {
 				$condition[0] .= ' AND `uri-id` <= ?';
 				$condition[] = $max_id;
@@ -94,7 +94,7 @@ class Tweets extends BaseApi
 			}
 		}
 
-		$statuses = $statuses ?: Post::selectForUser($uid, [], $condition, $params);
+		$statuses = $statuses ?: Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
