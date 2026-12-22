@@ -423,6 +423,75 @@ class AddonManagerHelperTest extends TestCase
 		$this->assertSame([], $addonManagerHelper->getEnabledAddons());
 	}
 
+	public function testUninstallAddonKeepsOtherEnabledAddons(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+			'otheraddon' => [
+				'otheraddon.php' => '<?php',
+			],
+			'disabledaddon' => [
+				'disabledaddon.php' => '<?php',
+			],
+		]);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn([
+			'helloaddon' => [
+				'last_update' => 1234567890,
+				'admin'       => false,
+			],
+			'otheraddon' => [
+				'last_update' => 1234567890,
+				'admin'       => false,
+			],
+		]);
+
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+
+		$addonManagerHelper->loadAddons();
+
+		$addonManagerHelper->uninstallAddon('disabledaddon');
+
+		$this->assertSame(['helloaddon', 'otheraddon'], $addonManagerHelper->getEnabledAddons());
+	}
+
+	public function testUninstallAddonClearsTheRouterCacheIfHooksWereRemoved(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+		]);
+
+		$database = $this->createStub(Database::class);
+		$database->method('delete')->willReturn(true);
+
+		$cache = $this->createMock(ICanCache::class);
+		$cache->expects($this->once())->method('delete')->with('routerDispatchData');
+
+		$this->createHelper($root->url(), database: $database, cache: $cache)->uninstallAddon('helloaddon');
+	}
+
+	public function testUninstallAddonKeepsTheRouterCacheIfTheDeleteQueryFails(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+		]);
+
+		$database = $this->createStub(Database::class);
+		$database->method('delete')->willReturn(false);
+
+		$cache = $this->createMock(ICanCache::class);
+		$cache->expects($this->never())->method('delete');
+
+		$this->createHelper($root->url(), database: $database, cache: $cache)->uninstallAddon('helloaddon');
+	}
+
 	public function testReloadAddonsInstallsAddon(): void
 	{
 		// We need a unique name for the addon to avoid conflicts
