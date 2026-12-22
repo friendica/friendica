@@ -412,6 +412,7 @@ class ThemeManagerTest extends FixtureTestCase
 		Hook::register('zzbootstraphook', $file, 'zzbootstraptest_hook');
 		Hook::loadHooks();
 
+		DI::appHelper()->setCurrentTheme(self::THEME);
 		Hook::callAll('zzbootstraphook');
 
 		$this->assertArrayNotHasKey('zzbootstraptest', $GLOBALS);
