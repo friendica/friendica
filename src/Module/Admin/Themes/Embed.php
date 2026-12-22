@@ -36,7 +36,7 @@ class Embed extends BaseAdmin
 		$this->mode      = $mode;
 
 		$theme = Strings::sanitizeFilePathItem($this->parameters['theme']);
-		if (is_file("view/theme/$theme/config.php")) {
+		if (is_file("view/theme/$theme/config.php") || $themeHelper->isBootstrapTheme($theme)) {
 			$this->appHelper->setCurrentTheme($theme);
 		}
 	}

@@ -13,6 +13,7 @@ use Friendica\Core\Hook;
 use Friendica\Core\Theme;
 use Friendica\DI;
 use Friendica\Event\ItemPhotoMenuEvent;
+use Friendica\Module\Admin\Themes\Embed;
 use Friendica\Test\FixtureTestCase;
 
 /**
@@ -393,6 +394,15 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->assertTrue($helper->saveAdminSettings(self::THEME));
 		$this->assertTrue($GLOBALS['zzbootstraptest']['saved']);
 		$this->assertTrue($GLOBALS['zzbootstraptest']['adminSaved']);
+	}
+
+	public function testTheAdminPageOfABootstrapThemeSwitchesToIt(): void
+	{
+		DI::appHelper()->setCurrentTheme('vier');
+
+		$this->dice->create(Embed::class, [[], ['theme' => self::THEME]]);
+
+		$this->assertSame(self::THEME, DI::appHelper()->getCurrentTheme());
 	}
 
 	public function testHookRowsOfABootstrapThemeAreIgnoredAndRemovedOnInstall(): void
