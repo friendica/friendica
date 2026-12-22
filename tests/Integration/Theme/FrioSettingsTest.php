@@ -221,6 +221,18 @@ class FrioSettingsTest extends FixtureTestCase
 		$this->assertSame('frio', DI::appHelper()->getCurrentTheme());
 	}
 
+	public function testChildThemesMayStillCallTheDeprecatedFunctions(): void
+	{
+		require_once 'view/theme/frio/theme.php';
+
+		// called by name, static analysis would report the deprecation
+		foreach (['frio_init', 'frio_install'] as $function) {
+			$this->assertIsCallable($function, $function);
+
+			call_user_func($function);
+		}
+	}
+
 	public function testFrioAndVierProvideNoColors(): void
 	{
 		$this->assertNull(Theme::getThemeColor('frio', self::USER_ID));

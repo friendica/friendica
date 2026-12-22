@@ -15,8 +15,8 @@
  */
 
 /*
- * The theme is started by its bootstrap.php. This file keeps the description of the theme and the constants
- * that style.php and php/scheme.php need.
+ * The theme is started by its bootstrap.php. This file keeps the description of the theme, the constants that
+ * style.php and php/scheme.php need and the deprecated functions below.
  */
 
 const FRIO_SCHEME_ACCENT_BLUE   = '#1e87c2';
@@ -27,3 +27,17 @@ const FRIO_SCHEME_ACCENT_PINK   = '#d900a9';
 
 const FRIO_DEFAULT_SCHEME = 'light';
 const FRIO_CUSTOM_SCHEME  = '---';
+
+/**
+ * Does nothing, it is only here so that child themes calling it don't end in a fatal error
+ *
+ * @deprecated 2026.11 The page is prepared by \FriendicaThemes\Frio\FrioTheme::initPage()
+ */
+function frio_init(): void {}
+
+/**
+ * Does nothing, it is only here so that child themes calling it don't end in a fatal error
+ *
+ * @deprecated 2026.11 frio registers no hooks anymore
+ */
+function frio_install(): void {}

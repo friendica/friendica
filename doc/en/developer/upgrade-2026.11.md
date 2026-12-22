@@ -95,7 +95,7 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Get `Database` from the DI container instead of creating it yourself.
 
-- Removed the functions `frio_init()`, `frio_install()`, `frio_item_photo_links()`, `frio_item_photo_menu()`, `frio_contact_photo_menu()`, `frio_remote_nav()` and `frio_display_item()` and the file `view/theme/frio/config.php`.
+- Removed the functions `frio_item_photo_links()`, `frio_item_photo_menu()`, `frio_contact_photo_menu()`, `frio_remote_nav()` and `frio_display_item()` and the file `view/theme/frio/config.php`.
 
    The theme `frio` is a bootstrap theme now (`view/theme/frio/bootstrap.php`, class `\FriendicaThemes\Frio\FrioTheme`) and listens to events instead of registering hooks.
    Listen to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` to change what `frio` changes.
@@ -115,6 +115,11 @@ Optional (Deprecations)
 -----------------------
 
 This section contains deprecation notices. This changes will become mandatory in a future release.
+
+- Deprecated the functions `frio_init()` and `frio_install()` in `view/theme/frio/theme.php`, both will be removed in a future release.
+
+   They do nothing anymore and only exist so that child themes calling them don't end in a fatal error.
+   A child theme that relied on `frio_init()` has to prepare its page itself: the template engine `smarty3` and, on mobile devices, the JavaScript variable `is_mobile`.
 
 - Deprecated `\Friendica\App::VERSION` will be removed in a future release. Use `\Friendica\App::version()` instead.
 
