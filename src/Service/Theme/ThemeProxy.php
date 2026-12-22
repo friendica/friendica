@@ -27,6 +27,8 @@ final class ThemeProxy implements ManagedTheme
 
 	private bool $isPageInitialized = false;
 
+	private ?\Throwable $initError = null;
+
 	public function __construct(private readonly ThemeBootstrap $bootstrap) {}
 
 	public function load(): bool
@@ -44,7 +46,9 @@ final class ThemeProxy implements ManagedTheme
 	}
 
 	/**
-	 * Initializes the theme once
+	 * Initializes the theme once. A failed start is not tried again in the same request.
+	 *
+	 * @throws \Throwable what initTheme() of the theme has thrown
 	 */
 	public function init(ContainerInterface $container): void
 	{
@@ -52,7 +56,17 @@ final class ThemeProxy implements ManagedTheme
 			return;
 		}
 
-		$this->bootstrap->initTheme(new ThemeStartEvent($container));
+		if ($this->initError !== null) {
+			throw $this->initError;
+		}
+
+		try {
+			$this->bootstrap->initTheme(new ThemeStartEvent($container));
+		} catch (\Throwable $th) {
+			$this->initError = $th;
+
+			throw $th;
+		}
 
 		$this->isInitialized = true;
 	}
@@ -88,6 +102,10 @@ final class ThemeProxy implements ManagedTheme
 		$listeners = [];
 
 		foreach ($this->bootstrap->getSubscribedEvents() as $eventName => $method) {
+			if (!is_string($eventName) || !is_string($method)) {
+				throw new \UnexpectedValueException('getSubscribedEvents() must map event names to method names.');
+			}
+
 			$listener = [$this->bootstrap, $method];
 
 			if (!is_callable($listener)) {

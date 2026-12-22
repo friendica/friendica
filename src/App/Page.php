@@ -22,6 +22,7 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
 use Friendica\Core\Theme;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\DI;
 use Friendica\Event\FooterEvent;
 use Friendica\Event\HeadEvent;
@@ -95,6 +96,7 @@ class Page implements ArrayAccess
 	public function __construct(
 		private readonly string $basePath,
 		private readonly EventDispatcherInterface $eventDispatcher,
+		private readonly ThemeHelper $themeHelper,
 	) {
 		$this->timestamp = microtime(true);
 	}
@@ -510,7 +512,7 @@ class Page implements ArrayAccess
 		$currentTheme = $appHelper->getCurrentTheme();
 
 		// A theme with a bootstrap.php is driven by events, all others still use the functions of their theme.php
-		if (!DI::themeHelper()->startTheme($currentTheme, [self::class => $this])) {
+		if (!$this->themeHelper->startTheme($currentTheme, [self::class => $this])) {
 			$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
 			if (file_exists($theme_info_file)) {
 				require_once $theme_info_file;

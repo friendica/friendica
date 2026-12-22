@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
+use Friendica\Core\Hook;
 use Friendica\Core\Theme;
 use Friendica\DI;
 use Friendica\Event\ItemPhotoMenuEvent;
@@ -19,9 +20,15 @@ use Friendica\Test\FixtureTestCase;
  */
 class ThemeManagerTest extends FixtureTestCase
 {
-	private const THEME  = 'zzbootstraptest';
-	private const BROKEN = 'zzbrokentest';
-	private const DENIED = 'zzdeniedtest';
+	private const THEME   = 'zzbootstraptest';
+	private const BROKEN  = 'zzbrokentest';
+	private const DENIED  = 'zzdeniedtest';
+	private const LIST    = 'zzlisttest';
+	private const MISSING = 'zzmissingmethodtest';
+	private const FAILING = 'zzfailinginittest';
+	private const ONCE    = 'zzoncetest';
+
+	private const THEMES = [self::THEME, self::BROKEN, self::DENIED, self::LIST, self::MISSING, self::FAILING, self::ONCE];
 
 	/** @var string[] */
 	private array $directories = [];
@@ -37,11 +44,13 @@ class ThemeManagerTest extends FixtureTestCase
 
 			use Friendica\Event\ItemPhotoMenuEvent;
 			use Friendica\Theme\Event\ThemeStartEvent;
+			use Friendica\Theme\InitializesPage;
 			use Friendica\Theme\InstallableTheme;
+			use Friendica\Theme\ProvidesThemeSettings;
 			use Friendica\Theme\ThemeBootstrap;
 			use Psr\Log\LoggerInterface;
 
-			return new class () implements ThemeBootstrap, InstallableTheme {
+			return new class () implements ThemeBootstrap, InstallableTheme, InitializesPage, ProvidesThemeSettings {
 				public function getRequiredDependencies(): array
 				{
 					return [LoggerInterface::class];
@@ -71,6 +80,31 @@ class ThemeManagerTest extends FixtureTestCase
 				public function uninstall(): void
 				{
 					$GLOBALS['zzbootstraptest']['installed'] = false;
+				}
+
+				public function initPage(): void
+				{
+					$GLOBALS['zzbootstraptest']['page'] = ($GLOBALS['zzbootstraptest']['page'] ?? 0) + 1;
+				}
+
+				public function getSettingsContent(): string
+				{
+					return '<p>settings</p>';
+				}
+
+				public function saveSettings(): void
+				{
+					$GLOBALS['zzbootstraptest']['saved'] = true;
+				}
+
+				public function getAdminSettingsContent(): string
+				{
+					return '<p>admin settings</p>';
+				}
+
+				public function saveAdminSettings(): void
+				{
+					$GLOBALS['zzbootstraptest']['adminSaved'] = true;
 				}
 			};
 			PHP);
@@ -106,13 +140,58 @@ class ThemeManagerTest extends FixtureTestCase
 			PHP);
 	}
 
+	/**
+	 * A bootstrap file with the given answers, everything else is empty
+	 */
+	private function bootstrap(string $events, string $init = ''): string
+	{
+		return <<<PHP
+			<?php
+
+			use Friendica\Theme\Event\ThemeStartEvent;
+			use Friendica\Theme\ThemeBootstrap;
+
+			return new class () implements ThemeBootstrap {
+				public function getRequiredDependencies(): array
+				{
+					return [];
+				}
+
+				public function getSubscribedEvents(): array
+				{
+					return $events;
+				}
+
+				public function initTheme(ThemeStartEvent \$event): void
+				{
+					$init
+				}
+
+				public function onItemPhotoMenu(\$event): void
+				{
+					\$event->setMenuArray(['failing' => 'yes']);
+				}
+			};
+			PHP;
+	}
+
+	/**
+	 * Allows a theme without installing it, like a theme that broke after its installation
+	 */
+	private function allow(string ...$themes): void
+	{
+		Theme::setAllowedList([...Theme::getAllowedList(), ...$themes]);
+	}
+
 	protected function tearDown(): void
 	{
 		try {
-			foreach ([self::THEME, self::BROKEN, self::DENIED] as $theme) {
+			foreach (self::THEMES as $theme) {
 				Theme::uninstall($theme);
 			}
 		} finally {
+			Hook::loadHooks();
+
 			foreach ($this->directories as $directory) {
 				foreach (glob($directory . '/*') ?: [] as $file) {
 					unlink($file);
@@ -209,7 +288,8 @@ class ThemeManagerTest extends FixtureTestCase
 
 	public function testABrokenThemeDoesNotStopTheOthers(): void
 	{
-		Theme::install(self::BROKEN);
+		$this->assertFalse(Theme::install(self::BROKEN));
+		$this->allow(self::BROKEN);
 		Theme::install(self::THEME);
 		$this->boot();
 		DI::appHelper()->setCurrentTheme(self::THEME);
@@ -219,10 +299,115 @@ class ThemeManagerTest extends FixtureTestCase
 
 	public function testAThemeMayNotAskForServicesOutsideTheAllowList(): void
 	{
-		Theme::install(self::DENIED);
+		$this->assertFalse(Theme::install(self::DENIED));
+		$this->allow(self::DENIED);
 		$this->boot();
 		DI::appHelper()->setCurrentTheme(self::DENIED);
 
 		$this->assertSame(['pm' => 'message/new/1'], $this->dispatch());
+	}
+
+	public function testAThemeThatSubscribesWithAListIsSkipped(): void
+	{
+		$this->createTheme(self::LIST, $this->bootstrap("['onItemPhotoMenu']"));
+		$this->allow(self::LIST);
+		Theme::install(self::THEME);
+		$this->boot();
+		DI::appHelper()->setCurrentTheme(self::LIST);
+
+		$this->assertSame(['pm' => 'message/new/1'], $this->dispatch());
+	}
+
+	public function testAThemeWithAMissingListenerMethodIsSkippedAsAWhole(): void
+	{
+		$this->createTheme(self::MISSING, $this->bootstrap('[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\', \'other\' => \'missing\']'));
+		$this->allow(self::MISSING);
+		$this->boot();
+		DI::appHelper()->setCurrentTheme(self::MISSING);
+
+		$this->assertSame(['pm' => 'message/new/1'], $this->dispatch());
+	}
+
+	public function testAThemeWhoseInitThrowsIsStartedOnlyOnce(): void
+	{
+		$this->createTheme(self::FAILING, $this->bootstrap(
+			'[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
+			"\$GLOBALS['zzbootstraptest']['failing'] = (\$GLOBALS['zzbootstraptest']['failing'] ?? 0) + 1; throw new \\RuntimeException('init failed');",
+		));
+		$this->allow(self::FAILING);
+		$this->boot();
+		DI::appHelper()->setCurrentTheme(self::FAILING);
+
+		$this->assertSame(['pm' => 'message/new/1'], $this->dispatch());
+		$this->assertSame(['pm' => 'message/new/1'], $this->dispatch());
+		$this->assertTrue(DI::themeHelper()->startTheme(self::FAILING));
+		$this->assertNull(DI::themeHelper()->getSettingsContent(self::FAILING));
+		$this->assertSame(1, $GLOBALS['zzbootstraptest']['failing']);
+	}
+
+	public function testABrokenBootstrapFileIsLoadedOnlyOnce(): void
+	{
+		// The function would be declared a second time if the file was loaded again
+		$this->createTheme(self::ONCE, "<?php\n\nfunction zzoncetest_helper() {}\n\nreturn 'not a theme';\n");
+		$this->allow(self::ONCE);
+		$this->boot();
+
+		$this->assertNull(DI::themeHelper()->getSettingsContent(self::ONCE));
+		$this->assertFalse(Theme::install(self::ONCE));
+	}
+
+	public function testListenersOfThemesRunAfterTheOthers(): void
+	{
+		Theme::install(self::THEME);
+		$this->boot();
+		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		$dispatcher = DI::eventDispatcher();
+		$dispatcher->addListener(ItemPhotoMenuEvent::NAME, static function (ItemPhotoMenuEvent $event): void {
+			$event->setMenuArray($event->getMenuArray() + ['addon' => 'first']);
+		});
+		DI::appHelper()->setCurrentTheme(self::THEME);
+
+		$this->assertSame(['pm', 'addon', 'zz'], array_keys($this->dispatch()));
+	}
+
+	public function testThePageIsPreparedOnlyOnce(): void
+	{
+		Theme::install(self::THEME);
+
+		DI::themeHelper()->startTheme(self::THEME);
+		DI::themeHelper()->startTheme(self::THEME);
+
+		$this->assertSame(1, $GLOBALS['zzbootstraptest']['page']);
+	}
+
+	public function testTheSettingsComeFromTheBootstrap(): void
+	{
+		Theme::install(self::THEME);
+		$helper = DI::themeHelper();
+
+		$this->assertTrue($helper->hasSettings(self::THEME));
+		$this->assertTrue($helper->hasAdminSettings(self::THEME));
+		$this->assertSame('<p>settings</p>', $helper->getSettingsContent(self::THEME));
+		$this->assertSame('<p>admin settings</p>', $helper->getAdminSettingsContent(self::THEME));
+		$this->assertTrue($helper->saveSettings(self::THEME));
+		$this->assertTrue($helper->saveAdminSettings(self::THEME));
+		$this->assertTrue($GLOBALS['zzbootstraptest']['saved']);
+		$this->assertTrue($GLOBALS['zzbootstraptest']['adminSaved']);
+	}
+
+	public function testHookRowsOfABootstrapThemeAreIgnoredAndRemovedOnInstall(): void
+	{
+		$file = 'view/theme/' . self::THEME . '/theme.php';
+		file_put_contents($file, "\nfunction zzbootstraptest_hook(): void\n{\n\t\$GLOBALS['zzbootstraptest']['hook'] = true;\n}\n", FILE_APPEND);
+		Hook::register('zzbootstraphook', $file, 'zzbootstraptest_hook');
+		Hook::loadHooks();
+
+		Hook::callAll('zzbootstraphook');
+
+		$this->assertArrayNotHasKey('zzbootstraptest', $GLOBALS);
+
+		Theme::install(self::THEME);
+
+		$this->assertFalse(DI::dba()->exists('hook', ['file' => $file]));
 	}
 }

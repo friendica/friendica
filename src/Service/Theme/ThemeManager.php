@@ -186,7 +186,7 @@ final readonly class ThemeManager implements ThemeHelper
 
 			// Rows of an older, hook-based version of the theme must not stay
 			if ($theme instanceof ThemeProxy) {
-				Hook::delete(['file' => 'view/theme/' . $themeId . '/theme.php']);
+				Hook::delete(['`file` LIKE ?', 'view/theme/' . $themeId . '/%']);
 			}
 
 			$theme->install();
@@ -337,11 +337,11 @@ final readonly class ThemeManager implements ThemeHelper
 	private function wrapListener(string $themeId, ThemeProxy $theme, callable $listener): \Closure
 	{
 		return function (object $event, string $eventName, EventDispatcherInterface $dispatcher) use ($themeId, $theme, $listener): void {
-			if ($this->getCurrentTheme() !== $themeId) {
-				return;
-			}
-
 			try {
+				if ($this->getCurrentTheme() !== $themeId) {
+					return;
+				}
+
 				$this->initTheme($theme);
 			} catch (\Throwable $th) {
 				$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);

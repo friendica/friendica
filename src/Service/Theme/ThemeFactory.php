@@ -25,6 +25,9 @@ final class ThemeFactory
 	/** @var array<string, ManagedTheme> A bootstrap file must only be loaded once */
 	private array $themes = [];
 
+	/** @var array<string, \Throwable> */
+	private array $failures = [];
+
 	public function __construct(private readonly string $themePath, private readonly AppHelper $appHelper) {}
 
 	public function getThemePath(): string
@@ -60,15 +63,27 @@ final class ThemeFactory
 			return $this->themes[$themeId];
 		}
 
+		if (isset($this->failures[$themeId])) {
+			throw $this->failures[$themeId];
+		}
+
 		if (!$this->hasBootstrap($themeId)) {
 			return $this->themes[$themeId] = new LegacyThemeProxy($themeId, $this->getMainFile($themeId), $this->appHelper);
 		}
 
-		$file      = $this->themePath . '/' . $themeId . '/' . self::BOOTSTRAP_FILE;
-		$bootstrap = require $file;
+		$file = $this->themePath . '/' . $themeId . '/' . self::BOOTSTRAP_FILE;
 
-		if (!$bootstrap instanceof ThemeBootstrap) {
-			throw new \UnexpectedValueException(sprintf('%s must return an instance of %s.', $file, ThemeBootstrap::class));
+		try {
+			$bootstrap = require $file;
+
+			if (!$bootstrap instanceof ThemeBootstrap) {
+				throw new \UnexpectedValueException(sprintf('%s must return an instance of %s.', $file, ThemeBootstrap::class));
+			}
+		} catch (\Throwable $th) {
+			// Loading the file again could end in a "cannot redeclare" fatal error
+			$this->failures[$themeId] = $th;
+
+			throw $th;
 		}
 
 		return $this->themes[$themeId] = new ThemeProxy($bootstrap);
