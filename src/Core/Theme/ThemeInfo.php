@@ -12,8 +12,6 @@ namespace Friendica\Core\Theme;
 /**
  * Information about a theme, read from the comment block at the top of its theme.php
  *
- * The block may also hold the keys "Extends", "Template-Engine" and "Item-Image-Size".
- *
  * @internal Use `Friendica\Core\Theme::getInfo()`
  */
 final readonly class ThemeInfo
@@ -33,9 +31,6 @@ final readonly class ThemeInfo
 		private bool $experimental,
 		private bool $unsupported,
 		private array $features,
-		private ?string $extends,
-		private ?string $templateEngine,
-		private ?int $itemImageSize,
 	) {}
 
 	/**
@@ -50,7 +45,6 @@ final readonly class ThemeInfo
 			'version'     => '',
 			'credits'     => '',
 		];
-
 		$author     = [];
 		$maintainer = [];
 		$features   = [];
@@ -77,8 +71,6 @@ final readonly class ThemeInfo
 				foreach (explode(',', $value) as $index => $feature) {
 					$features[$index] = trim($feature);
 				}
-			} elseif ($key === 'template-engine' || $key === 'extends' || $key === 'item-image-size') {
-				$data[$key] = $value;
 			} elseif (array_key_exists($key, $data)) {
 				$data[$key] = $value;
 			}
@@ -94,9 +86,6 @@ final readonly class ThemeInfo
 			$experimental,
 			$unsupported,
 			$features,
-			isset($data['extends']) && $data['extends'] !== '' ? $data['extends'] : null,
-			isset($data['template-engine']) && $data['template-engine'] !== '' ? $data['template-engine'] : null,
-			isset($data['item-image-size']) && is_numeric($data['item-image-size']) ? (int) $data['item-image-size'] : null,
 		);
 	}
 
@@ -105,29 +94,14 @@ final readonly class ThemeInfo
 		return $this->name;
 	}
 
-	public function getExtends(): ?string
-	{
-		return $this->extends;
-	}
-
-	public function getTemplateEngine(): ?string
-	{
-		return $this->templateEngine;
-	}
-
-	public function getItemImageSize(): ?int
-	{
-		return $this->itemImageSize;
-	}
-
 	/**
-	 * The info in the shape of the old `Theme::getInfo()`. The optional keys only exist if the theme sets them.
+	 * The info in the shape of the old `Theme::getInfo()`.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public function toArray(): array
 	{
-		$info = [
+		return [
 			'name'         => $this->name,
 			'description'  => $this->description,
 			'author'       => $this->author,
@@ -138,19 +112,5 @@ final readonly class ThemeInfo
 			'unsupported'  => $this->unsupported,
 			'features'     => $this->features,
 		];
-
-		if ($this->extends !== null) {
-			$info['extends'] = $this->extends;
-		}
-
-		if ($this->templateEngine !== null) {
-			$info['template_engine'] = $this->templateEngine;
-		}
-
-		if ($this->itemImageSize !== null) {
-			$info['item_image_size'] = $this->itemImageSize;
-		}
-
-		return $info;
 	}
 }

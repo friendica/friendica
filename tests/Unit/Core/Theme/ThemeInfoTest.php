@@ -42,38 +42,27 @@ class ThemeInfoTest extends TestCase
 			 * Author: Jane
 			 * Maintainer: Robin <https://example.test/robin>
 			 * Features: compose_page, advanced_composer
-			 * Extends: frio
-			 * Template-Engine: smarty3
-			 * Item-Image-Size: 400
 			 */
 			TXT, true, true);
 
 		$this->assertSame([
-			'name'            => 'My Theme',
-			'description'     => 'My cool: theme',
-			'author'          => [['name' => 'John ', 'link' => 'https://example.test/john'], ['name' => 'Jane']],
-			'maintainer'      => [['name' => 'Robin ', 'link' => 'https://example.test/robin']],
-			'version'         => '1.2.3',
-			'credits'         => '',
-			'experimental'    => true,
-			'unsupported'     => true,
-			'features'        => ['compose_page', 'advanced_composer'],
-			'extends'         => 'frio',
-			'template_engine' => 'smarty3',
-			'item_image_size' => 400,
+			'name'         => 'My Theme',
+			'description'  => 'My cool: theme',
+			'author'       => [['name' => 'John ', 'link' => 'https://example.test/john'], ['name' => 'Jane']],
+			'maintainer'   => [['name' => 'Robin ', 'link' => 'https://example.test/robin']],
+			'version'      => '1.2.3',
+			'credits'      => '',
+			'experimental' => true,
+			'unsupported'  => true,
+			'features'     => ['compose_page', 'advanced_composer'],
 		], $info->toArray());
-		$this->assertSame('frio', $info->getExtends());
-		$this->assertSame('smarty3', $info->getTemplateEngine());
-		$this->assertSame(400, $info->getItemImageSize());
 	}
 
 	public function testUnknownKeysAndLinesWithoutAColonAreIgnored(): void
 	{
-		$info = ThemeInfo::fromString('mytheme', "/**\n * Something: else\n * just text\n */");
+		$info = ThemeInfo::fromString('mytheme', "/**\n * Something: else\n * Extends: frio\n * just text\n */");
 
 		$this->assertSame('mytheme', $info->toArray()['name']);
-		$this->assertNull($info->getExtends());
-		$this->assertNull($info->getTemplateEngine());
-		$this->assertNull($info->getItemImageSize());
+		$this->assertArrayNotHasKey('extends', $info->toArray());
 	}
 }
