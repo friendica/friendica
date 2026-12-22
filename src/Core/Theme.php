@@ -220,6 +220,8 @@ class Theme
 	 *
 	 * @param string $theme Theme name
 	 * @return string|null
+	 *
+	 * @deprecated 2026.11 The ThemeManager finds the config file of a theme itself
 	 */
 	public static function getConfigFile(string $theme)
 	{
