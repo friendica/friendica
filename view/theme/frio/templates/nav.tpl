@@ -95,7 +95,7 @@
 						{{/if}}
 
 						{{if $nav.videos}}
-							<li class="nav-segment">
+							<li class="nav-segment hidden-xs">
 								<a class="nav-menu {{$sel.videos}}" href="{{$nav.videos.0}}"
 									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.videos.3}}" title="{{$nav.videos.3}}">
 									<span class="icon-badge-container">
@@ -108,7 +108,7 @@
 						{{/if}}
 
 						{{if $nav.feeds}}
-							<li class="nav-segment">
+							<li class="nav-segment hidden-xs">
 								<a class="nav-menu {{$sel.feeds}}" href="{{$nav.feeds.0}}"
 									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.feeds.3}}" title="{{$nav.feeds.3}}">
 									<span class="icon-badge-container">
@@ -129,7 +129,7 @@
 						{{/if}}
 
 						{{if $nav.calendar}}
-							<li class="nav-segment">
+							<li class="nav-segment hidden-xs">
 								<a accesskey="e" id="nav-calendar-link" href="{{$nav.calendar.0}}" data-toggle="tooltip" data-viewport="#topbar-first"
 									aria-label="{{$nav.calendar.1}}" title="{{$nav.calendar.3}}" class="nav-menu {{$sel.calendar}}"><i
 									class="ri ri-xl ri-calendar-2-{{if $sel.calendar}}fill{{else}}line{{/if}} ri-fw"></i> <span class="nav-label">{{$nav.calendar.1}}</span></a>
@@ -275,8 +275,30 @@
 										</li>
 									{{/foreach}}
 									<li class="divider visible-xs"><hr></li>
+									{{* These entries are hidden from the navbar on small screens *}}
+									{{if $nav.videos}}
+										<li class="visible-xs">
+											<a role="menuitem" id="nav-menu-videos-link"
+												class="nav-link {{$nav.videos.2}}" href="{{$nav.videos.0}}"
+												title="{{$nav.videos.3}}">
+												<i class="ri ri-play-circle-line ri-fw" aria-hidden="true"></i>
+												{{$nav.videos.1}}
+												<span class="badge nav-notification videos-update"></span>
+											</a>
+										</li>
+									{{/if}}
+									{{if $nav.feeds}}
+										<li class="visible-xs">
+											<a role="menuitem" id="nav-menu-feeds-link"
+												class="nav-link {{$nav.feeds.2}}" href="{{$nav.feeds.0}}"
+												title="{{$nav.feeds.3}}">
+												<i class="ri ri-rss-line ri-fw" aria-hidden="true"></i>
+												{{$nav.feeds.1}}
+												<span class="badge nav-notification feeds-update"></span>
+											</a>
+										</li>
+									{{/if}}
 									{{if $nav.calendar}}
-									  {{* This is because the calendar will be hidden from the main menu if nav labels are enabled *}}
 										<li class="visible-xs">
 											<a role="menuitem" id="nav-menu-calendar-link"
 												class="nav-link {{$nav.calendar.2}}" href="{{$nav.calendar.0}}"

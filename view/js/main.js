@@ -1270,13 +1270,16 @@ function updateCounter(type, counter) {
 		return;
 	}
 
+	// The class is used for counters that are shown in more than one place, like the navbar and the user menu
+	const $counters = $('#' + type + '-update, .' + type + '-update');
+
 	if (counter == 0) {
 		counter = '';
-		$('#' + type + '-update').removeClass('show');
+		$counters.removeClass('show');
 	} else {
-		$('#' + type + '-update').addClass('show');
+		$counters.addClass('show');
 	}
-	$('#' + type + '-update').text(counter);
+	$counters.text(counter);
 }
 
 function updateItem(itemNo, guid) {

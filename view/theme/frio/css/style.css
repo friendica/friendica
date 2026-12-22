@@ -273,20 +273,10 @@ ul#nav-user-menu {
 		display: none;
 	}
 
-/* Fix parts of the main nav starting to go off screen */
-@media screen and (max-width: 1150px) {
-	#topbar-first .topbar-nav .nav-segment > a {
-		padding-left: 5px;
-		padding-right: 5px;
-		min-width: 50px;
-	}
-}
-
-/* Fix header overflowing on narrow viewports */
-@media screen and (max-width: 400px) {
-	#topbar-first .topbar-nav .nav-segment > a,
-	button#main-menu {
-		min-width: 35px;
+/* Narrower search field if navbar labels are shown */
+@media screen and (max-width: 1199px) {
+	body.show-nav-labels #search-box #nav-search-input-field {
+		width: 150px;
 	}
 }
 
@@ -336,10 +326,6 @@ ul#nav-user-menu {
 		padding-right: 0;
 	}
 
-	/* Narrower search field if navbar labels are show */
-	body.show-nav-labels #search-box #nav-search-input-field {
-		width: 150px;
-	}
 	#topbar-first > .container-fluid, #topbar-second > .container-fluid {
 		padding-left: 2px;
 		padding-right: 13px;
@@ -886,9 +872,29 @@ nav.navbar .nav > li > button:focus,
 #topbar-first .topbar-actions .nav-segment > a {
 	display: inline-block;
 }
+/* The navigation icons share the space that is left, so that the user menu is never pushed off screen */
+#topbar-first .topbar-nav,
+#topbar-first .topbar-nav .nav {
+	min-width: 0;
+}
+#topbar-first .topbar-nav .nav-segment {
+	min-width: 40px;
+	width: 98px;
+}
 #topbar-first .topbar-nav .nav-segment > a {
-  padding-left: 35px;
-  padding-right: 35px;
+	min-width: 0;
+	padding-left: 2px;
+	padding-right: 2px;
+	width: 100%;
+}
+#topbar-first .topbar-nav .nav-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#topbar-first header,
+#topbar-first .topbar-actions {
+	flex-shrink: 0;
 }
 /* Notification badges */
 #topbar-first .nav-segment .icon-badge-container {
@@ -898,6 +904,11 @@ nav.navbar .nav > li > button:focus,
 	position: absolute;
 	top: -8px;
 	left: 23px;
+	background-color: #ff3535;
+}
+/* Bootstrap's .show would stretch the counter over the whole menu entry */
+#nav-user-menu .nav-notification.show {
+	display: inline-block !important;
 	background-color: #ff3535;
 }
 #topbar-first #intro-update {
@@ -4883,19 +4894,14 @@ div.login-form, .login-content-wrapper,
 		min-width: 80vw!important;
 		max-width: 95vw;
 	}
-  body.show-nav-labels #topbar-first a.nav-menu,
+  body.show-nav-labels #topbar-first .topbar-actions a.nav-menu,
   body.show-nav-labels #topbar-first button {
   	padding: 5px;
   }
 }
 /* 576px matches Bootstrap's breakpoint between xs and sm */
 @media (width < 576px) {
-  /* no room for one nav icon with labels shown */
-  body.show-nav-labels .navbar-left:has(a[href="community"]) #nav-calendar-link {
-  	display: none;
-  }
-
-	.topbar-nav .nav-segment a.nav-menu, .topbar-actions .nav-segment a.nav-menu, .topbar-actions .nav-segment button, .topbar-actions .navbar-toggle {
+	.topbar-actions .nav-segment a.nav-menu, .topbar-actions .nav-segment button, .topbar-actions .navbar-toggle {
 		padding-left: 6px!important;
 		padding-right: 6px!important;
 	}
@@ -4905,6 +4911,13 @@ div.login-form, .login-content-wrapper,
 		padding-inline-start: 3px;
 	}
 
+}
+
+/* Not enough room for the navbar labels, some languages have long ones */
+@media (width < 480px) {
+	body.show-nav-labels .nav-label {
+		display: none;
+	}
 }
 
 	/* Even smaller mobile displays */
@@ -4940,7 +4953,6 @@ div.login-form, .login-content-wrapper,
 		float: unset!important;
 		margin-left: 0;
 	}
-	body.show-nav-labels .nav-label,
 	body.show-action-labels .action-label {
 	  display: none;
 	}
