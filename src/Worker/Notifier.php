@@ -89,7 +89,7 @@ class Notifier
 		} elseif ($cmd == Delivery::REMOVAL) {
 			return self::notifySelfRemoval($target_id, $appHelper->getQueueValue('priority'), $appHelper->getQueueValue('created'));
 		} elseif ($cmd == Delivery::MOVE) {
-			self::queueForFollowers($cmd, $target_id, Worker::PRIORITY_MEDIUM, $appHelper->getQueueValue('created'));
+			self::queueForInboxes($cmd, $target_id, ActivityPub\Transmitter::fetchTargetInboxesforUser($target_id), Worker::PRIORITY_MEDIUM, $appHelper->getQueueValue('created'));
 			return;
 		} elseif ($cmd == Delivery::RELOCATION) {
 			$uid = $target_id;
@@ -631,25 +631,29 @@ class Notifier
 			return false;
 		}
 
+		// The contacts are removed below, so the inboxes have to be fetched before.
+		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
+
 		while ($contact = DBA::fetch($contacts_stmt)) {
 			Contact::terminateFriendship($contact);
 		}
 		DBA::close($contacts_stmt);
 
-		self::queueForFollowers(Delivery::REMOVAL, $self_user_id, Worker::PRIORITY_NEGLIGIBLE, $created);
+		self::queueForInboxes(Delivery::REMOVAL, $self_user_id, $inboxes, Worker::PRIORITY_NEGLIGIBLE, $created);
 
 		return true;
 	}
 
 	/**
-	 * Queue a command that involves no post for the ActivityPub inboxes of all followers.
+	 * Queue a command that involves no post for the given ActivityPub inboxes.
 	 *
-	 * @param string $created The date the Notifier queue item was created on
+	 * @param array<string, int[]> $inboxes The contact ids of the receivers, indexed by their inbox
+	 * @param string               $created The date the Notifier queue item was created on
 	 */
-	private static function queueForFollowers(string $cmd, int $uid, int $priority, string $created): void
+	private static function queueForInboxes(string $cmd, int $uid, array $inboxes, int $priority, string $created): void
 	{
-		foreach (ActivityPub\Transmitter::fetchTargetInboxesforUser($uid) as $inbox => $receivers) {
-			DI::logger()->info('Delivery to followers via ActivityPub', ['cmd' => $cmd, 'uid' => $uid, 'inbox' => $inbox]);
+		foreach ($inboxes as $inbox => $receivers) {
+			DI::logger()->info('Delivery via ActivityPub', ['cmd' => $cmd, 'uid' => $uid, 'inbox' => $inbox]);
 			Worker::add(
 				['priority' => $priority, 'created' => $created, 'dont_fork' => true],
 				'APDelivery',
