@@ -1653,8 +1653,9 @@ function showHideComments(id) {
 // Opens a post's display page from a click on its text, unless the click hit
 // an interactive element or embedded media inside it, or the user is selecting
 // text. On the display page this focuses the clicked post or comment, so a
-// click on the one that is already focused does nothing and a deck column
-// stays on its conversation. The target url is taken from the data-display-url
+// click on the one that is already focused does nothing, the query (like
+// "from" or the deck column parameters) is kept and the page isn't left while
+// a comment is being written. The target url is taken from the data-display-url
 // attribute of the clicked content.
 // Ctrl/Cmd/Shift/middle clicks open a new tab or window like a real link. A
 // plain element.click() on a synthesized link isn't picked up by Unpoly - it
@@ -1679,11 +1680,16 @@ $(document).on('click', '.click-to-display[data-display-url]', function(event) {
 		if (target.pathname === window.location.pathname) {
 			return;
 		}
+		// Don't leave the page while a comment is being written
+		if ($('textarea[id^="comment-edit-text-"]').filter(function() { return this.value !== this.defaultValue; }).length) {
+			return;
+		}
+		target.search = window.location.search;
 		if (isColumnMode()) {
-			target.search = window.location.search;
 			window.location.href = target.href;
 			return;
 		}
+		url = target.href;
 	}
 	// Inside a deck column the post opens in a new column (see column-frame.js)
 	if (typeof window.columnFrameOpen === 'function' && window.columnFrameOpen(url)) {
