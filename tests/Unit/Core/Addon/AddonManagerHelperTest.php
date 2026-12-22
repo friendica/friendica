@@ -20,6 +20,7 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
 use Friendica\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamDirectory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -202,6 +203,40 @@ class AddonManagerHelperTest extends TestCase
 		]);
 
 		$addonManagerHelper = $this->createHelper($root->url());
+
+		$this->assertSame(['helloaddon'], $addonManagerHelper->getAvailableAddons());
+	}
+
+	public function testGetAvailableAddonsHidesUnsupportedAddons(): void
+	{
+		$root = $this->createUnsupportedAddon(__FUNCTION__);
+
+		$this->assertSame([], $this->createHelper($root->url())->getAvailableAddons());
+	}
+
+	public function testGetAvailableAddonsShowsUnsupportedAddonsIfConfigured(): void
+	{
+		$root = $this->createUnsupportedAddon(__FUNCTION__);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturnCallback(
+			static fn (string $category, ?string $key = null): ?true => $key === 'show_unsupported_addons' ? true : null,
+		);
+
+		$this->assertSame(['helloaddon'], $this->createHelper($root->url(), config: $config)->getAvailableAddons());
+	}
+
+	public function testGetAvailableAddonsShowsUnsupportedAddonsThatAreEnabled(): void
+	{
+		$root = $this->createUnsupportedAddon(__FUNCTION__);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturnCallback(
+			static fn (string $category, ?string $key = null): ?array => $category === 'addons' && $key === null ? ['helloaddon' => ['last_update' => 1234567890, 'admin' => false]] : null,
+		);
+
+		$addonManagerHelper = $this->createHelper($root->url(), config: $config);
+		$addonManagerHelper->loadAddons();
 
 		$this->assertSame(['helloaddon'], $addonManagerHelper->getAvailableAddons());
 	}
@@ -491,6 +526,23 @@ class AddonManagerHelperTest extends TestCase
 		$config->expects($this->never())->method('set');
 
 		$this->createHelper($root->url(), config: $config)->reloadAddons();
+	}
+
+	private function createUnsupportedAddon(string $name): vfsStreamDirectory
+	{
+		return vfsStream::setup($name . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => <<<PHP
+					<?php
+					/**
+					 * Name: Hello Addon
+					 * Description: For testing purpose only
+					 * Version: 1.0
+					 * Status: Unsupported
+					 */
+					PHP,
+			],
+		]);
 	}
 
 	private function createHelper(
