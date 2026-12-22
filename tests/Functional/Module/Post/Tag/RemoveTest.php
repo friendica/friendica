@@ -54,6 +54,16 @@ final class RemoveTest extends FixtureTestCase
 		self::assertNotContains(self::TAG, $this->tagNames());
 	}
 
+	public function testRemovingTagClearsTheTagCloud(): void
+	{
+		DBA::update('post-user', ['author-id' => self::PUBLIC_CONTACT_ID, 'origin' => true], ['id' => self::POST_ID]);
+		DI::cache()->set(Tag::TAG_CLOUD_CACHE_KEY . self::UID, [[self::TAG, 0.0, 1]]);
+
+		$this->removeTag();
+
+		self::assertNull(DI::cache()->get(Tag::TAG_CLOUD_CACHE_KEY . self::UID));
+	}
+
 	public function testTagOfPostBySomeoneElseIsKept(): void
 	{
 		// Fixture post 1502 is in the timeline of uid 1042 but authored by contact 3043.
@@ -101,6 +111,6 @@ final class RemoveTest extends FixtureTestCase
 		$args->method('getMethod')->willReturn('POST');
 		$args->method('getQueryString')->willReturn('post/' . self::POST_ID . '/tag/remove');
 
-		return new Remove($session, DI::l10n(), $baseUrl, $args, new NullLogger(), DI::profiler(), new Response(), [], ['item_id' => (string) self::POST_ID]);
+		return new Remove($session, DI::cache(), DI::l10n(), $baseUrl, $args, new NullLogger(), DI::profiler(), new Response(), [], ['item_id' => (string) self::POST_ID]);
 	}
 }
