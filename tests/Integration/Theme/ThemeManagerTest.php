@@ -482,6 +482,38 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->assertTrue(DI::themeHelper()->hasAdminSettings(self::LIST));
 	}
 
+	public function testAThemeGetsThePageOfTheRequest(): void
+	{
+		$this->createTheme(self::LIST, <<<'PHP'
+			<?php
+
+			use Friendica\App\Page;
+			use Friendica\Theme\Event\ThemeStartEvent;
+			use Friendica\Theme\ThemeBootstrap;
+
+			return new class () implements ThemeBootstrap {
+				public function getRequiredDependencies(): array
+				{
+					return [Page::class];
+				}
+
+				public function getSubscribedEvents(): array
+				{
+					return [];
+				}
+
+				public function initTheme(ThemeStartEvent $event): void
+				{
+					$GLOBALS['zzbootstraptest']['page'] = $event->getContainer()->get(Page::class);
+				}
+			};
+			PHP);
+
+		DI::themeHelper()->startTheme(self::LIST);
+
+		$this->assertSame(DI::page(), $GLOBALS['zzbootstraptest']['page']);
+	}
+
 	public function testHookRowsOfABootstrapThemeAreIgnoredAndRemovedOnInstall(): void
 	{
 		$file = 'view/theme/' . self::THEME . '/theme.php';
