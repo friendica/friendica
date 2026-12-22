@@ -12,6 +12,7 @@ use Friendica\DI;
 use Friendica\Model\Post;
 use Friendica\Model\User;
 use Friendica\Protocol\ActivityPub;
+use Friendica\Protocol\Delivery;
 
 class APDelivery
 {
@@ -51,7 +52,7 @@ class APDelivery
 
 		DI::logger()->debug('Invoked', ['cmd' => $cmd, 'inbox' => $inbox, 'id' => $item_id, 'uri-id' => $uri_id, 'uid' => $uid]);
 
-		if (empty($uri_id)) {
+		if (self::isQueueRun($cmd, $uri_id)) {
 			$result  = ActivityPub\Delivery::deliver($inbox);
 			$success = $result['success'];
 			$drop    = false;
@@ -59,15 +60,17 @@ class APDelivery
 		} else {
 			$owner = User::getOwnerDataById($uid);
 			if (!$owner) {
-				Post\Delivery::remove($uri_id, $inbox);
-				Post\Delivery::incrementFailed($uri_id, $inbox);
+				if (!empty($uri_id)) {
+					Post\Delivery::remove($uri_id, $inbox);
+					Post\Delivery::incrementFailed($uri_id, $inbox);
+				}
 				return;
 			}
 
 			$result  = ActivityPub\Delivery::deliverToInbox($cmd, $item_id, $inbox, $owner, $receivers, $uri_id);
 			$success = $result['success'];
 			$drop    = $result['drop'];
-			$uri_ids = [$uri_id];
+			$uri_ids = empty($uri_id) ? [] : [$uri_id];
 		}
 
 		if (!$drop && !$success && !Worker::defer() && !empty($uri_ids)) {
@@ -76,5 +79,18 @@ class APDelivery
 				Post\DeliveryData::incrementQueueFailed($uri_id);
 			}
 		}
+	}
+
+	/**
+	 * Without an URI-ID the worker processes the "post-delivery" queue of the inbox,
+	 * except for commands that aren't related to a post.
+	 *
+	 * @param string $cmd
+	 * @param int    $uri_id
+	 * @return bool
+	 */
+	private static function isQueueRun(string $cmd, int $uri_id): bool
+	{
+		return empty($uri_id) && !in_array($cmd, [Delivery::SUGGESTION, Delivery::REMOVAL, Delivery::PROFILEUPDATE]);
 	}
 }
