@@ -7,8 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Core\Addon;
+namespace Friendica\Service\Addon;
 
+use Friendica\Core\Addon\AddonHelper;
+use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
@@ -23,13 +25,13 @@ use Psr\Log\LoggerInterface;
  *
  * @internal
  */
-final class AddonManagerHelper implements AddonHelper
+final class AddonManager implements AddonHelper
 {
 	/** @var string[] */
 	private array $addons = [];
 
 	public function __construct(
-		private readonly string $addonPath,
+		private readonly AddonFactory $factory,
 		private readonly Database $database,
 		private readonly IManageConfigValues $config,
 		private readonly ICanCache $cache,
@@ -43,7 +45,7 @@ final class AddonManagerHelper implements AddonHelper
 	 */
 	public function getAddonPath(): string
 	{
-		return $this->addonPath;
+		return $this->factory->getAddonPath();
 	}
 
 	/**
@@ -112,31 +114,27 @@ final class AddonManagerHelper implements AddonHelper
 	{
 		$addonId = Strings::sanitizeFilePathItem($addonId);
 
-		$addon_file_path = $this->getAddonPath() . '/' . $addonId . '/' . $addonId . '.php';
-
 		// silently fail if addon was removed or if $addonId is funky
-		if (!file_exists($addon_file_path)) {
+		if (!$this->factory->addonExists($addonId)) {
 			return false;
 		}
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'install', 'addon' => $addonId]);
 
-		$timestamp = @filemtime($addon_file_path);
+		$addon     = $this->factory->create($addonId);
+		$timestamp = @filemtime($addon->getMainFile());
 
 		try {
-			require_once($addon_file_path);
+			$addon->load();
 		} catch (\Error) {
 			return false;
 		}
 
-		if (function_exists($addonId . '_install')) {
-			$func = $addonId . '_install';
-			$func();
-		}
+		$addon->install();
 
 		$this->config->set('addons', $addonId, [
 			'last_update' => $timestamp,
-			'admin'       => function_exists($addonId . '_addon_admin'),
+			'admin'       => $addon->hasAdminSettings(),
 		]);
 
 		if (!$this->isAddonEnabled($addonId)) {
@@ -158,14 +156,12 @@ final class AddonManagerHelper implements AddonHelper
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'uninstall', 'addon' => $addonId]);
 		$this->config->delete('addons', $addonId);
 
-		$addon_file_path = $this->getAddonPath() . '/' . $addonId . '/' . $addonId . '.php';
+		$addon = $this->factory->create($addonId);
 
-		@include_once($addon_file_path);
+		// A missing file is no reason to stop, the addon is removed anyway
+		@$addon->load();
 
-		if (function_exists($addonId . '_uninstall')) {
-			$func = $addonId . '_uninstall';
-			$func();
-		}
+		$addon->uninstall();
 
 		// Remove registered hooks for the addon
 		// Handles both relative and absolute file paths
@@ -200,13 +196,11 @@ final class AddonManagerHelper implements AddonHelper
 		foreach ($addons as $addonName => $data) {
 			$addonId = Strings::sanitizeFilePathItem(trim((string) $addonName));
 
-			$addon_file_path = $this->getAddonPath() . '/' . $addonId . '/' . $addonId . '.php';
-
-			if (!file_exists($addon_file_path)) {
+			if (!$this->factory->addonExists($addonId)) {
 				continue;
 			}
 
-			if (array_key_exists('last_update', $data) && intval($data['last_update']) === filemtime($addon_file_path)) {
+			if (array_key_exists('last_update', $data) && intval($data['last_update']) === filemtime($this->factory->getMainFile($addonId))) {
 				// Addon unmodified, skipping
 				continue;
 			}
@@ -230,7 +224,7 @@ final class AddonManagerHelper implements AddonHelper
 			'name' => $addonId,
 		];
 
-		$addonFile = $this->getAddonPath() . "/$addonId/$addonId.php";
+		$addonFile = $this->factory->getMainFile($addonId);
 
 		if (!is_file($addonFile)) {
 			return AddonInfo::fromArray($default);

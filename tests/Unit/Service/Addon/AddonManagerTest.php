@@ -7,24 +7,25 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\Unit\Core\Addon;
+namespace Friendica\Test\Unit\Service\Addon;
 
 use Exception;
 use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Addon\AddonInfo;
-use Friendica\Core\Addon\AddonManagerHelper;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
+use Friendica\Service\Addon\AddonFactory;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class AddonManagerHelperTest extends TestCase
+class AddonManagerTest extends TestCase
 {
 	public function testGetAddonInfoReturnsAddonInfo(): void
 	{
@@ -620,8 +621,8 @@ class AddonManagerHelperTest extends TestCase
 		?IManageConfigValues $config = null,
 		?ICanCache $cache = null,
 	): AddonHelper {
-		return new AddonManagerHelper(
-			$addonPath,
+		return new AddonManager(
+			new AddonFactory($addonPath),
 			$database ?? $this->createStub(Database::class),
 			$config   ?? $this->createStub(IManageConfigValues::class),
 			$cache    ?? $this->createStub(ICanCache::class),
