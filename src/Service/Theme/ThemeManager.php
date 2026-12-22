@@ -100,7 +100,7 @@ final readonly class ThemeManager implements ThemeHelper
 		return $this->factory->hasBootstrap(Strings::sanitizeFilePathItem($themeId));
 	}
 
-	public function startTheme(string $themeId, array $instances = []): bool
+	public function startTheme(string $themeId): bool
 	{
 		$themeId = Strings::sanitizeFilePathItem($themeId);
 
@@ -112,7 +112,7 @@ final readonly class ThemeManager implements ThemeHelper
 			$theme = $this->factory->create($themeId);
 
 			if ($theme instanceof ThemeProxy) {
-				$this->initTheme($theme, $instances);
+				$this->initTheme($theme);
 				$theme->initPage();
 			}
 		} catch (\Throwable $th) {
@@ -360,11 +360,9 @@ final readonly class ThemeManager implements ThemeHelper
 	}
 
 	/**
-	 * @param array<class-string, object> $instances
-	 *
 	 * @throws \Throwable if the theme can't be started
 	 */
-	private function initTheme(ThemeProxy $theme, array $instances = []): void
+	private function initTheme(ThemeProxy $theme): void
 	{
 		if ($theme->isInitialized()) {
 			return;
@@ -372,7 +370,7 @@ final readonly class ThemeManager implements ThemeHelper
 
 		$this->checkServices($theme);
 
-		$theme->init(new ThemeContainer($this->dice, $theme->getRequiredDependencies(), $instances));
+		$theme->init(new ThemeContainer($this->dice, $theme->getRequiredDependencies()));
 	}
 
 	/**

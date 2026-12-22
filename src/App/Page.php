@@ -512,7 +512,7 @@ class Page implements ArrayAccess
 		$currentTheme = $appHelper->getCurrentTheme();
 
 		// A theme with a bootstrap.php is driven by events, all others still use the functions of their theme.php
-		if (!$this->themeHelper->startTheme($currentTheme, [self::class => $this])) {
+		if (!$this->themeHelper->startTheme($currentTheme)) {
 			$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
 			if (file_exists($theme_info_file)) {
 				require_once $theme_info_file;

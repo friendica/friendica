@@ -21,10 +21,9 @@ use Psr\Container\NotFoundExceptionInterface;
 final readonly class ThemeContainer implements ContainerInterface
 {
 	/**
-	 * @param class-string[]              $services
-	 * @param array<class-string, object> $instances Services that already exist and are handed out as they are
+	 * @param class-string[] $services
 	 */
-	public function __construct(private Dice $container, private array $services, private array $instances = []) {}
+	public function __construct(private Dice $container, private array $services) {}
 
 	public function get(string $id): object
 	{
@@ -32,7 +31,7 @@ final readonly class ThemeContainer implements ContainerInterface
 			throw new class (sprintf('No entry was found for "%s"', $id)) extends \RuntimeException implements NotFoundExceptionInterface {};
 		}
 
-		return $this->instances[$id] ?? $this->container->create($id);
+		return $this->container->create($id);
 	}
 
 	public function has(string $id): bool

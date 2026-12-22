@@ -44,11 +44,9 @@ interface ThemeHelper
 	/**
 	 * Starts the theme in use, if it has a bootstrap.php
 	 *
-	 * @param array<class-string, object> $instances Services that already exist and should be handed out as they are
-	 *
 	 * @return bool false if the theme isn't driven by events and has to be started the old way
 	 */
-	public function startTheme(string $themeId, array $instances = []): bool;
+	public function startTheme(string $themeId): bool;
 
 	/**
 	 * Whether the theme has a bootstrap.php and so is driven by events
