@@ -11,10 +11,8 @@ Mandatory (Breaking changes)
 
 This section contains backward compatibility breaks, make sure your code is compatible with these entries before upgrading.
 
-- Old class names don't work everywhere, see the deprecation of the old class names below.
+- Old class names work in code, also in type checks and `catch`, see the deprecation of the old class names below. Two cases don't:
 
-   - Type checks (`instanceof`, `is_a()`, parameter and return types) with the old name of a class only match after that old name was used once, e.g. `function f(\Friendica\Model\Item $item)` throws a `TypeError`.
-     Old names of interfaces and exceptions work, also in `catch`.
    - Comparisons of class name strings never match, e.g. `$event->getModuleClass() === \Friendica\Module\Home::class` or `get_class($object)`.
    - A rule's `substitutions` don't apply to a constructor parameter typed with an old name, it gets the instance of the new name's rule.
 
@@ -146,7 +144,8 @@ This section contains deprecation notices. This changes will become mandatory in
    Every class moved, except `\Friendica\App` and `\Friendica\DI`, e.g. `\Friendica\Model\Item` is `\Friendica\Domain\Post\Item` and `\Friendica\Core\Hook` is `\Friendica\Base\Hooks\Hook`.
    The full list is in `static/legacy-class-map.php`.
    The dependency injection translates old names, also in an addon's `dependencies.config.php` or `strategies.config.php`; those files trigger a deprecation notice.
-   Old names of interfaces and exceptions don't trigger a deprecation notice, they are aliased on every request.
+   Only the first use of an old name can trigger a deprecation notice, and only if the class isn't loaded yet.
+   Static classes like `\Friendica\Core\Hook` always trigger it, so don't rely on the notices to find every old name, use the scripts.
    The scripts in `bin/dev/tier-namespaces/` rename them in an addon:
 
    ```sh
