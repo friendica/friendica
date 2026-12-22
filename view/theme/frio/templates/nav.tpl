@@ -231,6 +231,8 @@
 									</div>
 									<div class="user-avatar">
 										<img id="avatar" src="{{$userinfo.icon}}" alt="{{$userinfo.name}}">
+										{{* Sum of the counters that are hidden from the navbar on small screens *}}
+										<span class="visible-xs-inline"><span id="user-menu-update" class="badge nav-notification"></span></span>
 										<span class="dropdown-indicator" aria-hidden="true">
 											<i class="ri ri-arrow-down-s-line ri-xl" aria-hidden="true"></i>
 										</span>

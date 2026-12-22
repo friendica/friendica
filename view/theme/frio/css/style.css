@@ -909,7 +909,8 @@ nav.navbar .nav > li > button:focus,
 /* Bootstrap's .show would stretch the counter over the whole menu entry */
 #nav-user-menu .nav-notification.show {
 	display: inline-block !important;
-	background-color: #ff3535;
+	background-color: #d32f2f;
+	color: #fff;
 }
 #topbar-first #intro-update {
 	cursor: pointer;
@@ -1063,9 +1064,10 @@ nav.navbar .nav > li > button:focus,
 }
 #topbar-first .account #main-menu .nav-notification {
 	position: absolute;
-	top: 4px;
-	right: -2px;
-	background-color: #ff8989;
+	bottom: -5px;
+	left: -8px;
+	background-color: #d32f2f;
+	color: #fff;
 }
 
 #offcanvasUsermenu {
@@ -4913,6 +4915,17 @@ div.login-form, .login-content-wrapper,
 
 }
 
+/* Long labels must not take the space of the navigation icons */
+@media (width < 992px) {
+	#search-mobile-btn .nav-label,
+	#topbar-first .topbar-actions .nav-segment .nav-label {
+		max-width: 75px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
 /* Not enough room for the navbar labels, some languages have long ones */
 @media (width < 480px) {
 	body.show-nav-labels .nav-label {
@@ -4931,6 +4944,12 @@ div.login-form, .login-content-wrapper,
   #search-mobile-btn {
 		padding-left: 2px;
 		padding-right: 3px;
+	}
+
+	#topbar-first .topbar-actions .nav-segment a.nav-menu,
+	#topbar-first .topbar-actions .nav-segment button {
+		padding-left: 3px!important;
+		padding-right: 3px!important;
 	}
 
 	/* Compose adjustments, mostly to improve the bbcode button experience at lower resolutions */
