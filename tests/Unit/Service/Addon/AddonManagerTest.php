@@ -397,6 +397,21 @@ class AddonManagerTest extends TestCase
 		$addonManagerHelper->uninstallAddon('helloaddon');
 	}
 
+	public function testUninstallAddonWithoutFileStillRemovesConfigAndHooks(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons');
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->once())->method('delete')->with('addons', 'removedaddon');
+
+		$database = $this->createMock(Database::class);
+		$database->expects($this->once())
+			->method('delete')
+			->with('hook', ['`file` LIKE ?', '%/removedaddon/removedaddon.php']);
+
+		$this->createHelper($root->url(), database: $database, config: $config)->uninstallAddon('removedaddon');
+	}
+
 	public function testUninstallAddonDisablesAddon(): void
 	{
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
