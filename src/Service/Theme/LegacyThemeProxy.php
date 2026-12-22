@@ -54,7 +54,7 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 	public function getSettingsContent(): string
 	{
-		return $this->loadConfig() && function_exists('theme_content') ? theme_content($this->appHelper) : '';
+		return $this->loadConfig() && function_exists('theme_content') ? (string) theme_content($this->appHelper) : '';
 	}
 
 	public function saveSettings(): void
@@ -71,7 +71,7 @@ final readonly class LegacyThemeProxy implements ManagedTheme
 
 	public function getAdminSettingsContent(): string
 	{
-		return $this->loadOwnConfig() && function_exists('theme_admin') ? theme_admin($this->appHelper) : '';
+		return $this->loadOwnConfig() && function_exists('theme_admin') ? (string) theme_admin($this->appHelper) : '';
 	}
 
 	public function saveAdminSettings(): void

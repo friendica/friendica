@@ -214,12 +214,12 @@ final readonly class ThemeManager implements ThemeHelper
 
 		try {
 			$theme = $this->factory->create($themeId);
+
+			return $theme->load() ? $theme : null;
 		} catch (\Throwable $th) {
 			$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
 
 			return null;
 		}
-
-		return $theme->load() ? $theme : null;
 	}
 }

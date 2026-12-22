@@ -21,6 +21,7 @@ class LegacyThemeManagerTest extends FixtureTestCase
 	private const BROKEN   = 'zzlegacybroken';
 	private const COLORS   = 'zzlegacycolors';
 	private const NO_THEME = 'zzlegacymissing';
+	private const PARSE    = 'zzlegacyparse';
 
 	/** @var string[] */
 	private array $directories = [];
@@ -188,5 +189,16 @@ class LegacyThemeManagerTest extends FixtureTestCase
 	{
 		$this->assertNull(Theme::getThemeColor(self::BROKEN));
 		$this->assertNull(Theme::getBackgroundColor(self::BROKEN));
+	}
+
+	public function testThemeWithAnErrorInTheThemeFileHasNoSettings(): void
+	{
+		$this->createTheme(self::PARSE, 'this is { not php');
+
+		$this->assertFalse(Theme::hasSettings(self::PARSE));
+		$this->assertFalse(Theme::hasAdminSettings(self::PARSE));
+		$this->assertFalse(Theme::canSaveAdminSettings(self::PARSE));
+		$this->assertNull(Theme::getAdminSettingsContent(self::PARSE));
+		$this->assertNull(Theme::getThemeColor(self::PARSE));
 	}
 }
