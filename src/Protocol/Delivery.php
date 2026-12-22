@@ -31,6 +31,7 @@ class Delivery
 	public const POST          = NotifierCommand::Post->value;
 	public const REMOVAL       = NotifierCommand::Removal->value;
 	public const PROFILEUPDATE = NotifierCommand::ProfileUpdate->value;
+	public const MOVE          = NotifierCommand::Move->value;
 
 	/**
 	 * Deliver posts to other systems

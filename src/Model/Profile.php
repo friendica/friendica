@@ -456,12 +456,16 @@ class Profile
 
 		[$administrator, $moderator] = Contact::getType($profile['id'], $profile['url']);
 
+		$moved_to = !empty($profile['uid']) ? User::getMovedTo((int) $profile['uid']) : '';
+
 		$tpl = Renderer::getMarkupTemplate('profile/vcard.tpl');
 		$o .= Renderer::replaceMacros($tpl, [
 			'is_admin'           => $administrator,
 			'admin_title'        => DI::l10n()->t('Administrator'),
 			'is_mod'             => $moderator,
 			'moderator_title'    => DI::l10n()->t('Moderator'),
+			'$moved_to'          => $moved_to,
+			'$moved_to_label'    => DI::l10n()->t('This account has moved to:'),
 			'$is_owner'          => DI::userSession()->getLocalUserId() == $profile['uid'],
 			'$profile'           => $p,
 			'$edit_profile_link' => [

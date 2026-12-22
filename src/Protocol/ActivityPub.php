@@ -97,6 +97,7 @@ class ActivityPub
 			],
 			'schema'                    => 'http://schema.org#',
 			'manuallyApprovesFollowers' => 'as:manuallyApprovesFollowers',
+			'movedTo'                   => ['@id' => 'as:movedTo', '@type' => '@id'],
 			'sensitive'                 => 'as:sensitive', 'Hashtag' => 'as:Hashtag',
 			'quoteUrl'                  => 'as:quoteUrl',
 			'conversation'              => 'ostatus:conversation',

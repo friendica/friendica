@@ -1292,6 +1292,9 @@ aside .vcard .fn {
 aside .vcard .title {
 	margin-bottom: 5px;
 }
+aside .vcard .moved-to {
+	overflow-wrap: break-word;
+}
 aside .vcard dl {
 	height: auto;
 	overflow: auto;

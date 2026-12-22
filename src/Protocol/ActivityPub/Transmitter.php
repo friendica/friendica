@@ -435,6 +435,11 @@ class Transmitter
 			$data['url'] = $owner['url'];
 		}
 
+		$moved_to = User::getMovedTo($uid);
+		if ($moved_to !== '') {
+			$data['movedTo'] = $moved_to;
+		}
+
 		$data['manuallyApprovesFollowers'] = in_array($owner['page-flags'], [User::PAGE_FLAGS_NORMAL, User::PAGE_FLAGS_PRVGROUP]);
 		$data['discoverable']              = (bool) $owner['net-publish'] && $full;
 		$data['indexable']                 = (bool) $owner['net-publish'] && $full;
@@ -2389,6 +2394,40 @@ class Transmitter
 		$signed = LDSignature::sign($data, $owner);
 
 		DI::logger()->info('Deliver profile update for user ' . $owner['uid'] . ' to ' . $inbox . ' via ActivityPub');
+		return HTTPSignature::transmit($signed, $inbox, $owner);
+	}
+
+	/**
+	 * Tells a given inbox that the followers of the account should follow its new account
+	 *
+	 * @param array<string, mixed> $owner Sender owner-view record
+	 */
+	public static function sendMove(array $owner, string $inbox): bool
+	{
+		$target = User::getMovedTo($owner['uid']);
+		if ($target === '') {
+			DI::logger()->info('The move has been cancelled', ['uid' => $owner['uid'], 'inbox' => $inbox]);
+			return true;
+		}
+
+		$profile = APContact::getByURL($owner['url']);
+
+		$data = [
+			'@context'   => ActivityPub::CONTEXT,
+			'id'         => DI::baseUrl() . '/activity/' . System::createGUID(),
+			'type'       => 'Move',
+			'actor'      => $owner['url'],
+			'object'     => $owner['url'],
+			'target'     => $target,
+			'published'  => DateTimeFormat::utcNow(DateTimeFormat::ATOM),
+			'instrument' => self::getService(),
+			'to'         => [$profile['followers']],
+			'cc'         => [],
+		];
+
+		$signed = LDSignature::sign($data, $owner);
+
+		DI::logger()->info('Deliver account move via ActivityPub', ['uid' => $owner['uid'], 'target' => $target, 'inbox' => $inbox]);
 		return HTTPSignature::transmit($signed, $inbox, $owner);
 	}
 

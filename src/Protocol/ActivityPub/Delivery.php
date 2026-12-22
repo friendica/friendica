@@ -112,6 +112,8 @@ class Delivery
 			$success = ActivityPub\Transmitter::sendProfileDeletion($owner, $inbox);
 		} elseif ($cmd == ProtocolDelivery::PROFILEUPDATE) {
 			$success = ActivityPub\Transmitter::sendProfileUpdate($owner, $inbox);
+		} elseif ($cmd == ProtocolDelivery::MOVE) {
+			$success = ActivityPub\Transmitter::sendMove($owner, $inbox);
 		} else {
 			$data = ActivityPub\Transmitter::createCachedActivityFromItem($item_id);
 			if (!empty($data)) {

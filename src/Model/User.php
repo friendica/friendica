@@ -116,6 +116,9 @@ class User
 	 * @}
 	 */
 
+	/** Personal config key in the "system" category: ActivityPub id of the account that this one has moved to */
+	public const PCONFIG_MOVED_TO = 'moved_to';
+
 	private static $owner;
 
 	/**
@@ -531,6 +534,14 @@ class User
 		}
 
 		return self::getAdminList()[0] ?? [];
+	}
+
+	/**
+	 * ActivityPub id of the account that the user has moved to, empty if there is none
+	 */
+	public static function getMovedTo(int $uid): string
+	{
+		return (string) DI::pConfig()->get($uid, 'system', self::PCONFIG_MOVED_TO);
 	}
 
 	/**

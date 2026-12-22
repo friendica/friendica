@@ -88,6 +88,9 @@ class Notifier
 			$recipients[] = $suggest->cid;
 		} elseif ($cmd == Delivery::REMOVAL) {
 			return self::notifySelfRemoval($target_id, $appHelper->getQueueValue('priority'), $appHelper->getQueueValue('created'));
+		} elseif ($cmd == Delivery::MOVE) {
+			self::queueForFollowers($cmd, $target_id, Worker::PRIORITY_MEDIUM, $appHelper->getQueueValue('created'));
+			return;
 		} elseif ($cmd == Delivery::RELOCATION) {
 			$uid = $target_id;
 
@@ -633,22 +636,31 @@ class Notifier
 		}
 		DBA::close($contacts_stmt);
 
-		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
-		foreach ($inboxes as $inbox => $receivers) {
-			DI::logger()->info('Account removal via ActivityPub', ['uid' => $self_user_id, 'inbox' => $inbox]);
+		self::queueForFollowers(Delivery::REMOVAL, $self_user_id, Worker::PRIORITY_NEGLIGIBLE, $created);
+
+		return true;
+	}
+
+	/**
+	 * Queue a command that involves no post for the ActivityPub inboxes of all followers.
+	 *
+	 * @param string $created The date the Notifier queue item was created on
+	 */
+	private static function queueForFollowers(string $cmd, int $uid, int $priority, string $created): void
+	{
+		foreach (ActivityPub\Transmitter::fetchTargetInboxesforUser($uid) as $inbox => $receivers) {
+			DI::logger()->info('Delivery to followers via ActivityPub', ['cmd' => $cmd, 'uid' => $uid, 'inbox' => $inbox]);
 			Worker::add(
-				['priority' => Worker::PRIORITY_NEGLIGIBLE, 'created' => $created, 'dont_fork' => true],
+				['priority' => $priority, 'created' => $created, 'dont_fork' => true],
 				'APDelivery',
-				Delivery::REMOVAL,
+				$cmd,
 				0,
 				$inbox,
-				$self_user_id,
+				$uid,
 				$receivers,
 			);
 			Worker::coolDown();
 		}
-
-		return true;
 	}
 
 	/**
