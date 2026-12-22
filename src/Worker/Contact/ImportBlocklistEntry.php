@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Friendica\Worker\Contact;
 
-use Friendica\DI;
 use Friendica\Model\Contact;
 
 /**
@@ -29,18 +28,15 @@ class ImportBlocklistEntry
 	{
 		$selfId = Contact::getPublicIdByUserId($uid);
 		if (!$selfId) {
-			DI::logger()->notice('User not found', ['uid' => $uid]);
 			return;
 		}
 
 		$cid = Contact::getIdForURL($address);
 		if (!$cid) {
-			DI::logger()->notice('Account of the blocklist not found', ['uid' => $uid, 'address' => $address]);
 			return;
 		}
 
 		if ($cid === (int) $selfId) {
-			DI::logger()->notice('Users cannot block themselves', ['uid' => $uid, 'address' => $address]);
 			return;
 		}
 
@@ -57,7 +53,5 @@ class ImportBlocklistEntry
 			default:
 				throw new \InvalidArgumentException('Unknown blocklist action: ' . $action);
 		}
-
-		DI::logger()->info('Imported account of the blocklist', ['uid' => $uid, 'cid' => $cid, 'action' => $action]);
 	}
 }
