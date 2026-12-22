@@ -357,5 +357,8 @@ jobs:
       - name: Run Roave BC Check
         env:
           BC_CHECK_FROM: ${{ github.event_name == 'workflow_dispatch' && inputs.bc-check-from || 'HEAD^1' }}
+        # A base from before the tier namespaces gets them first, otherwise every moved class counts as deleted.
         # Exit code 3: BC breaks found, reported without failing for now. Any other exit code is an error.
-        run: php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$BC_CHECK_FROM" --to=HEAD --format=github-actions || [ $? -eq 3 ]
+        run: |
+          from=$(bin/dev/tier-namespaces/bc-base.sh "$BC_CHECK_FROM")
+          php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$from" --to=HEAD --format=github-actions || [ $? -eq 3 ]
