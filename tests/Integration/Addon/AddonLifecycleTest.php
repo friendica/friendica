@@ -166,6 +166,39 @@ class AddonLifecycleTest extends FixtureTestCase
 		$this->assertTrue($GLOBALS['zzaddonlifecycle']['uninstalled']);
 	}
 
+	/**
+	 * Documents the current behaviour, which is not a good one: the config entry is gone,
+	 * but the hooks stay registered and the addon still counts as enabled in this request.
+	 */
+	public function testUninstallWhoseUninstallFunctionThrowsLeavesTheHooksBehind(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, self::WITH_HOOK . <<<'PHP'
+
+			function %addon%_uninstall()
+			{
+				if (!empty($GLOBALS['zzaddonlifecycle']['failUninstall'])) {
+					throw new \Exception('broken uninstall');
+				}
+			}
+			PHP);
+		DI::addonHelper()->installAddon($addon);
+		$GLOBALS['zzaddonlifecycle']['failUninstall'] = true;
+
+		try {
+			DI::addonHelper()->uninstallAddon($addon);
+			$this->fail('The exception of _uninstall is expected to propagate');
+		} catch (\Exception $e) {
+			$this->assertSame('broken uninstall', $e->getMessage());
+		} finally {
+			// the tearDown() uninstalls the addon again
+			unset($GLOBALS['zzaddonlifecycle']['failUninstall']);
+		}
+
+		$this->assertNull(DI::config()->get('addons', $addon));
+		$this->assertCount(1, $this->hookRows($addon));
+		$this->assertTrue(DI::addonHelper()->isAddonEnabled($addon));
+	}
+
 	public function testUninstallOfAnAddonThatIsNotInstalledKeepsTheOtherAddons(): void
 	{
 		$installed = $this->createAddon(__FUNCTION__ . 'installed', self::WITH_HOOK);
