@@ -31,6 +31,7 @@ use Friendica\Model\Item;
 use Friendica\Theme\Event\ThemeStartEvent;
 use Friendica\Theme\InitializesPage;
 use Friendica\Theme\InstallableTheme;
+use Friendica\Theme\ProvidesThemeAdminSettings;
 use Friendica\Theme\ProvidesThemeSettings;
 use Friendica\Theme\ThemeBootstrap;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,7 @@ require_once __DIR__ . '/../theme.php';
  *
  * @internal
  */
-final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableTheme, ProvidesThemeSettings
+final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableTheme, ProvidesThemeSettings, ProvidesThemeAdminSettings
 {
 	/** The settings the users and the admins can change */
 	private const SETTINGS = [
@@ -372,7 +373,7 @@ EOT;
 		return $this->renderForm($values);
 	}
 
-	public function saveSettings(): void
+	public function saveSettings(array $request): void
 	{
 		$uid = $this->userSession->getLocalUserId();
 
@@ -382,13 +383,13 @@ EOT;
 
 		$previous_scheme = $this->pConfig->get($uid, 'frio', 'scheme');
 
-		if (!isset($_POST['frio-settings-submit'])) {
+		if (!isset($request['frio-settings-submit'])) {
 			return;
 		}
 
 		foreach (self::SETTINGS as $field) {
-			if (isset($_POST['frio_' . $field])) {
-				$this->pConfig->set($uid, 'frio', $field, $_POST['frio_' . $field]);
+			if (isset($request['frio_' . $field])) {
+				$this->pConfig->set($uid, 'frio', $field, $request['frio_' . $field]);
 			}
 		}
 
@@ -435,19 +436,19 @@ EOT;
 		return $this->renderForm($values);
 	}
 
-	public function saveAdminSettings(): void
+	public function saveAdminSettings(array $request): void
 	{
 		if (!$this->userSession->isSiteAdmin()) {
 			return;
 		}
 
-		if (!isset($_POST['frio-settings-submit'])) {
+		if (!isset($request['frio-settings-submit'])) {
 			return;
 		}
 
 		foreach (self::SETTINGS as $field) {
-			if (isset($_POST['frio_' . $field])) {
-				$this->config->set('frio', $field, $_POST['frio_' . $field]);
+			if (isset($request['frio_' . $field])) {
+				$this->config->set('frio', $field, $request['frio_' . $field]);
 			}
 		}
 
