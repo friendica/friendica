@@ -150,4 +150,40 @@ class TemplateRenderTest extends TemplateTestCase
 		self::assertTrue($image->hasAttribute('alt'));
 		self::assertSame('', $image->getAttribute('alt'));
 	}
+
+	/**
+	 * @return array<string, array{template: string, theme: string}>
+	 */
+	public static function notificationItemProvider(): array
+	{
+		$cases = [];
+
+		foreach (array_keys(self::themeProvider()) as $theme) {
+			foreach (['attend_item', 'comments_item', 'dislikes_item', 'friends_item', 'likes_item', 'network_item', 'notification', 'posts_item'] as $template) {
+				$cases[$template . ' in ' . $theme] = ['template' => 'notifications/' . $template . '.tpl', 'theme' => $theme];
+			}
+		}
+
+		return $cases;
+	}
+
+	#[DataProvider('notificationItemProvider')]
+	public function testNotificationTextIsRenderedAsPlainText(string $template, string $theme): void
+	{
+		$text = '<b>Alice</b> & Bob liked your post';
+
+		$html = $this->renderTemplate($template, [
+			'$notification' => [
+				'link'  => 'https://example.com/display/abc',
+				'image' => 'https://example.com/photo/abc.jpg',
+				'text'  => $text,
+				'when'  => 'Thu, 01 Jan 2026 00:00:00 +0000',
+				'ago'   => '1 day ago',
+			],
+			'$item_seen' => false,
+		], $theme);
+
+		self::assertSame([], $this->elements($html, '//b'));
+		self::assertStringContainsString($text, $this->element($html, '//a')->textContent);
+	}
 }
