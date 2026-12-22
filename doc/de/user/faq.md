@@ -203,9 +203,9 @@ Die verfügbaren Features sind Abhängig vom Client, so dass diese teils untersc
 
 ### macOS
 
+* [Mastonaut](https://mastonaut.app/) ([App Store](https://apps.apple.com/us/app/mastonaut/id1450757574)), kostet ~8€
 * [Rarounic](https://rarounic.app) ([GitHub](https://github.com/Raroun/rarounic))
 * [Relatica](https://gitlab.com/mysocialportal/relatica)
-* [Mastonaut](https://mastonaut.app/) ([App Store](https://apps.apple.com/us/app/mastonaut/id1450757574)), kostet ~8€
 * [Whalebird](https://whalebird.social/en/desktop/contents) ([App Store](https://apps.apple.com/de/app/whalebird/id1378283354), [GitHub](https://github.com/h3poteto/whalebird-desktop))
 
 ### Windows
