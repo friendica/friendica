@@ -12,6 +12,7 @@ namespace Friendica\Service\Theme;
 use Friendica\Theme\Event\ThemeStartEvent;
 use Friendica\Theme\InitializesPage;
 use Friendica\Theme\InstallableTheme;
+use Friendica\Theme\ProvidesThemeAdminSettings;
 use Friendica\Theme\ProvidesThemeSettings;
 use Friendica\Theme\ThemeBootstrap;
 use Psr\Container\ContainerInterface;
@@ -147,7 +148,7 @@ final class ThemeProxy implements ManagedTheme
 
 	public function hasAdminSettings(): bool
 	{
-		return $this->bootstrap instanceof ProvidesThemeSettings;
+		return $this->bootstrap instanceof ProvidesThemeAdminSettings;
 	}
 
 	public function getSettingsContent(): string
@@ -164,17 +165,17 @@ final class ThemeProxy implements ManagedTheme
 
 	public function canSaveAdminSettings(): bool
 	{
-		return $this->bootstrap instanceof ProvidesThemeSettings;
+		return $this->bootstrap instanceof ProvidesThemeAdminSettings;
 	}
 
 	public function getAdminSettingsContent(): string
 	{
-		return $this->bootstrap instanceof ProvidesThemeSettings ? $this->bootstrap->getAdminSettingsContent() : '';
+		return $this->bootstrap instanceof ProvidesThemeAdminSettings ? $this->bootstrap->getAdminSettingsContent() : '';
 	}
 
 	public function saveAdminSettings(array $request): void
 	{
-		if ($this->bootstrap instanceof ProvidesThemeSettings) {
+		if ($this->bootstrap instanceof ProvidesThemeAdminSettings) {
 			$this->bootstrap->saveAdminSettings($request);
 		}
 	}

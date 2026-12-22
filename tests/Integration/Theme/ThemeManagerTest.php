@@ -51,11 +51,12 @@ class ThemeManagerTest extends FixtureTestCase
 			use Friendica\Theme\Event\ThemeStartEvent;
 			use Friendica\Theme\InitializesPage;
 			use Friendica\Theme\InstallableTheme;
+			use Friendica\Theme\ProvidesThemeAdminSettings;
 			use Friendica\Theme\ProvidesThemeSettings;
 			use Friendica\Theme\ThemeBootstrap;
 			use Psr\Log\LoggerInterface;
 
-			return new class () implements ThemeBootstrap, InstallableTheme, InitializesPage, ProvidesThemeSettings {
+			return new class () implements ThemeBootstrap, InstallableTheme, InitializesPage, ProvidesThemeSettings, ProvidesThemeAdminSettings {
 				public function getRequiredDependencies(): array
 				{
 					return [LoggerInterface::class];
@@ -443,6 +444,42 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->dice->create(Embed::class, [[], ['theme' => self::THEME]]);
 
 		$this->assertSame(self::THEME, DI::appHelper()->getCurrentTheme());
+	}
+
+	public function testAThemeWithSettingsForTheAdminsOnlyHasNoneForTheUsers(): void
+	{
+		$this->createTheme(self::LIST, <<<'PHP'
+			<?php
+
+			use Friendica\Theme\Event\ThemeStartEvent;
+			use Friendica\Theme\ProvidesThemeAdminSettings;
+			use Friendica\Theme\ThemeBootstrap;
+
+			return new class () implements ThemeBootstrap, ProvidesThemeAdminSettings {
+				public function getRequiredDependencies(): array
+				{
+					return [];
+				}
+
+				public function getSubscribedEvents(): array
+				{
+					return [];
+				}
+
+				public function initTheme(ThemeStartEvent $event): void {}
+
+				public function getAdminSettingsContent(): string
+				{
+					return 'admin';
+				}
+
+				public function saveAdminSettings(array $request): void {}
+			};
+			PHP);
+
+		$this->assertFalse(DI::themeHelper()->hasSettings(self::LIST));
+		$this->assertNull(DI::themeHelper()->getSettingsContent(self::LIST));
+		$this->assertTrue(DI::themeHelper()->hasAdminSettings(self::LIST));
 	}
 
 	public function testHookRowsOfABootstrapThemeAreIgnoredAndRemovedOnInstall(): void
