@@ -16,7 +16,7 @@ use Friendica\Event\PageEndEvent;
 use Friendica\Test\FixtureTestCase;
 
 /**
- * Pins down how addons with an <name>.php are installed, run and uninstalled
+ * Pins down how addons with a <name>.php are installed, run and uninstalled
  *
  * The addons are real files in the addon folder with a name of their own per test,
  * because the functions of an addon can't be declared twice.
@@ -89,6 +89,7 @@ class AddonLifecycleTest extends FixtureTestCase
 		return DI::eventDispatcher()->dispatch(new PageEndEvent('<body>'))->getHtml();
 	}
 
+	/** @return array{hook: string, function: string}[] */
 	private function hookRows(string $addon): array
 	{
 		return DI::dba()->selectToArray('hook', ['hook', 'function'], ['`file` LIKE ?', "%/$addon/$addon.php"]);
