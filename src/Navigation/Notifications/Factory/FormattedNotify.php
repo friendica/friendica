@@ -14,7 +14,7 @@ use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\Database;
+use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  */
 class FormattedNotify extends BaseFactory
 {
-	public function __construct(LoggerInterface $logger, private readonly Database $dba, private readonly Repository\Notify $notify, private readonly BaseURL $baseUrl, private readonly L10n $l10n, private readonly IHandleUserSessions $userSession)
+	public function __construct(LoggerInterface $logger, private readonly Repository\Notify $notify, private readonly BaseURL $baseUrl, private readonly L10n $l10n, private readonly IHandleUserSessions $userSession)
 	{
 		parent::__construct($logger);
 	}
@@ -111,6 +111,18 @@ class FormattedNotify extends BaseFactory
 					$formattedItem['author-avatar'],
 					$formattedItem['author-link'],
 					$this->l10n->t("%s may attending %s's event", $formattedItem['author-name'], $formattedItem['parent-author-name']),
+					$formattedItem['when'],
+					$formattedItem['ago'],
+					$formattedItem['seen'],
+				);
+
+			case Activity::ANNOUNCE:
+				return new ValueObject\FormattedNotify(
+					'share',
+					$this->baseUrl . '/display/' . $formattedItem['parent-guid'],
+					$formattedItem['author-avatar'],
+					$formattedItem['author-link'],
+					$this->l10n->t("%s shared %s's post", $formattedItem['author-name'], $formattedItem['parent-author-name']),
 					$formattedItem['when'],
 					$formattedItem['ago'],
 					$formattedItem['seen'],
@@ -216,28 +228,7 @@ class FormattedNotify extends BaseFactory
 	 */
 	public function getNetworkList(bool $seen = false, int $start = 0, int $limit = BaseNotifications::DEFAULT_PAGE_LIMIT): FormattedNotifies
 	{
-		$condition = ['wall' => false, 'uid' => $this->userSession->getLocalUserId()];
-
-		if (!$seen) {
-			$condition['unseen'] = true;
-		}
-
-		$fields = ['id', 'parent', 'verb', 'author-name', 'unseen', 'author-link', 'author-avatar', 'contact-avatar',
-			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity'];
-		$params = ['order' => ['received' => true], 'limit' => [$start, $limit]];
-
-		$formattedNotifications = new FormattedNotifies();
-
-		try {
-			$userPosts = Post::selectForUser($this->userSession->getLocalUserId(), $fields, $condition, $params);
-			while ($userPost = $this->dba->fetch($userPosts)) {
-				$formattedNotifications[] = $this->createFromFormattedItem($this->formatItem($userPost));
-			}
-		} catch (Exception $e) {
-			$this->logger->warning('Select failed.', ['condition' => $condition, 'exception' => $e]);
-		}
-
-		return $formattedNotifications;
+		return $this->getItemList(['wall' => false], $seen, $start, $limit);
 	}
 
 	/**
@@ -252,28 +243,7 @@ class FormattedNotify extends BaseFactory
 	 */
 	public function getPersonalList(bool $seen = false, int $start = 0, int $limit = BaseNotifications::DEFAULT_PAGE_LIMIT): FormattedNotifies
 	{
-		$condition = ['wall' => false, 'uid' => $this->userSession->getLocalUserId(), 'author-id' => $this->userSession->getPublicContactId()];
-
-		if (!$seen) {
-			$condition['unseen'] = true;
-		}
-
-		$fields = ['id', 'parent', 'verb', 'author-name', 'unseen', 'author-link', 'author-avatar', 'contact-avatar',
-			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity'];
-		$params = ['order' => ['received' => true], 'limit' => [$start, $limit]];
-
-		$formattedNotifications = new FormattedNotifies();
-
-		try {
-			$userPosts = Post::selectForUser($this->userSession->getLocalUserId(), $fields, $condition, $params);
-			while ($userPost = $this->dba->fetch($userPosts)) {
-				$formattedNotifications[] = $this->createFromFormattedItem($this->formatItem($userPost));
-			}
-		} catch (Exception $e) {
-			$this->logger->warning('Select failed.', ['conditions' => $condition, 'exception' => $e]);
-		}
-
-		return $formattedNotifications;
+		return $this->getItemList(['wall' => false, 'author-id' => $this->userSession->getPublicContactId()], $seen, $start, $limit);
 	}
 
 	/**
@@ -288,34 +258,65 @@ class FormattedNotify extends BaseFactory
 	 */
 	public function getHomeList(bool $seen = false, int $start = 0, int $limit = BaseNotifications::DEFAULT_PAGE_LIMIT): FormattedNotifies
 	{
-		$condition = ['wall' => true, 'uid' => $this->userSession->getLocalUserId()];
+		return $this->getItemList(['wall' => true], $seen, $start, $limit);
+	}
+
+	/**
+	 * Get the notifications for the posts of the local user that match the condition
+	 */
+	private function getItemList(array $condition, bool $seen, int $start, int $limit): FormattedNotifies
+	{
+		$uid = $this->userSession->getLocalUserId();
+
+		$condition['uid'] = $uid;
 
 		if (!$seen) {
 			$condition['unseen'] = true;
 		}
 
+		// Technical activities are created automatically, the user never performed them.
+		$condition = DBA::mergeConditions($condition, [
+			"(NOT `verb` IN (?, ?, ?) OR `verb` IS NULL)", Activity::FOLLOW, Activity::VIEW, Activity::READ,
+		]);
+
 		$fields = ['id', 'parent', 'verb', 'author-name', 'unseen', 'author-link', 'author-avatar', 'contact-avatar',
-			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity'];
+			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity',
+			'quote-uri-id', 'body'];
 		$params = ['order' => ['received' => true], 'limit' => [$start, $limit]];
 
 		$formattedNotifications = new FormattedNotifies();
 
 		try {
-			$userPosts = Post::selectForUser($this->userSession->getLocalUserId(), $fields, $condition, $params);
-			while ($userPost = $this->dba->fetch($userPosts)) {
-				$formattedItem = $this->formatItem($userPost);
+			$userPosts     = Post::toArray(Post::selectForUser($uid, $fields, $condition, $params));
+			$quotedAuthors = $this->getQuotedAuthors($userPosts, $uid);
 
-				// Overwrite specific fields, not default item format
-				$formattedItem['label'] = 'comment';
-				$formattedItem['text']  = $this->l10n->t("%s commented on %s's post", $formattedItem['author-name'], $formattedItem['parent-author-name']);
+			foreach ($userPosts as $userPost) {
+				$userPost['quote-author-name'] = $quotedAuthors[$userPost['quote-uri-id'] ?? 0] ?? '';
 
-				$formattedNotifications[] = $this->createFromFormattedItem($formattedItem);
+				$formattedNotifications[] = $this->createFromFormattedItem($this->formatItem($userPost));
 			}
 		} catch (Exception $e) {
-			$this->logger->warning('Select failed.', ['conditions' => $condition, 'exception' => $e]);
+			$this->logger->warning('Select failed.', ['condition' => $condition, 'exception' => $e]);
 		}
 
 		return $formattedNotifications;
+	}
+
+	/**
+	 * Get the author names of all posts that are quoted by the given items
+	 *
+	 * @return array<int, string> Author names, indexed by the uri-id of the quoted post
+	 */
+	private function getQuotedAuthors(array $items, int $uid): array
+	{
+		$quoteUriIds = array_filter(array_column($items, 'quote-uri-id'));
+		if (!$quoteUriIds) {
+			return [];
+		}
+
+		$quotedPosts = Post::selectToArray(['uri-id', 'author-name'], ['uri-id' => array_unique($quoteUriIds), 'uid' => [0, $uid]]);
+
+		return array_column($quotedPosts, 'author-name', 'uri-id');
 	}
 
 	/**
@@ -343,9 +344,18 @@ class FormattedNotify extends BaseFactory
 		$item['url']   = $item['author-link'];
 		$item['when']  = DateTimeFormat::local($item['created'], 'r');
 		$item['ago']   = Temporal::getRelativeDate($item['created']);
-		$item['text']  = (($item['gravity'] == Item::GRAVITY_PARENT)
-			? $this->l10n->t("%s created a new post", $item['author-name'])
-			: $this->l10n->t("%s commented on %s's post", $item['author-name'], $item['parent-author-name']));
+
+		if ($item['quote-author-name'] !== '') {
+			$item['label'] = 'share';
+			// Quotes without an own text are reshares, e.g. from Diaspora.
+			$item['text'] = (($item['body'] ?? '') === '')
+				? $this->l10n->t("%s shared %s's post", $item['author-name'], $item['quote-author-name'])
+				: $this->l10n->t("%s quoted %s's post", $item['author-name'], $item['quote-author-name']);
+		} elseif ($item['gravity'] == Item::GRAVITY_PARENT) {
+			$item['text'] = $this->l10n->t("%s created a new post", $item['author-name']);
+		} else {
+			$item['text'] = $this->l10n->t("%s commented on %s's post", $item['author-name'], $item['parent-author-name']);
+		}
 
 		return $item;
 	}

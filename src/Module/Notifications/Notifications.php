@@ -106,6 +106,7 @@ class Notifications extends BaseNotifications
 				'attend'       => 'notifications/attend_item.tpl',
 				'attendno'     => 'notifications/attend_item.tpl',
 				'attendmaybe'  => 'notifications/attend_item.tpl',
+				'share'        => 'notifications/notification.tpl',
 				'friend'       => 'notifications/friends_item.tpl',
 				'comment'      => 'notifications/comments_item.tpl',
 				'post'         => 'notifications/posts_item.tpl',

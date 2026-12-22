@@ -68,6 +68,7 @@ parameters:
                 - src/Navigation/Notifications/Factory/FormattedNavNotification.php
                 - src/Object/Api/Friendica/Notification.php
                 - src/Protocol/DFRN.php
+                - tests/Functional/Navigation/Notifications/Factory/FormattedNotifyTest.php
 
         # Deprecated run() calls in tests are preserved for BC promise and
         # will be replaced by handleRequest() tests in the future

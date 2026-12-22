@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 22:37+0100\n"
+"POT-Creation-Date: 2026-12-22 07:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4422,7 +4422,7 @@ msgid "Search in logs"
 msgstr ""
 
 #: src/Module/Admin/Logs/View.php:105
-#: src/Module/Notifications/Notifications.php:134
+#: src/Module/Notifications/Notifications.php:135
 msgid "Show all"
 msgstr ""
 
@@ -9367,7 +9367,7 @@ msgid "Accept request"
 msgstr ""
 
 #: src/Module/Notifications/Introductions.php:216
-#: src/Module/Notifications/Notifications.php:127
+#: src/Module/Notifications/Notifications.php:128
 #, php-format
 msgid "No more %s notifications."
 msgstr ""
@@ -9392,7 +9392,7 @@ msgstr ""
 msgid "Home Notifications"
 msgstr ""
 
-#: src/Module/Notifications/Notifications.php:134
+#: src/Module/Notifications/Notifications.php:135
 msgid "Show unread"
 msgstr ""
 
@@ -12340,20 +12340,30 @@ msgstr ""
 msgid "%s may attending %s's event"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:143
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:125
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:352
+#, php-format
+msgid "%s shared %s's post"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:155
 #, php-format
 msgid "%s is now friends with %s"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:310
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:348
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:353
 #, php-format
-msgid "%s commented on %s's post"
+msgid "%s quoted %s's post"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:347
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:355
 #, php-format
 msgid "%s created a new post"
+msgstr ""
+
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:357
+#, php-format
+msgid "%s commented on %s's post"
 msgstr ""
 
 #: src/Navigation/Notifications/Factory/Introduction.php:102
