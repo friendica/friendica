@@ -241,7 +241,7 @@ final readonly class ThemeManager implements ThemeHelper
 
 	public function hasSettings(string $themeId): bool
 	{
-		return $this->getTheme($themeId)?->hasSettings() ?? false;
+		return $this->getSettingsTheme($themeId)?->hasSettings() ?? false;
 	}
 
 	public function hasAdminSettings(string $themeId): bool
@@ -251,14 +251,14 @@ final readonly class ThemeManager implements ThemeHelper
 
 	public function getSettingsContent(string $themeId): ?string
 	{
-		$theme = $this->getTheme($themeId);
+		$theme = $this->getSettingsTheme($themeId);
 
 		return $theme?->hasSettings() ? $theme->getSettingsContent() : null;
 	}
 
 	public function saveSettings(string $themeId, array $request): bool
 	{
-		$theme = $this->getTheme($themeId);
+		$theme = $this->getSettingsTheme($themeId);
 
 		if ($theme === null || !$theme->hasSettings()) {
 			return false;
@@ -302,6 +302,24 @@ final readonly class ThemeManager implements ThemeHelper
 	public function getBackgroundColor(string $themeId, ?int $uid = null): ?string
 	{
 		return $this->getTheme($themeId)?->getBackgroundColor($uid);
+	}
+
+	/**
+	 * The theme that handles the settings of the users. A child theme without settings of its own uses the ones of its
+	 * parent theme. For a parent with a config.php the LegacyThemeProxy does that, this is for a parent with a
+	 * bootstrap.php.
+	 */
+	private function getSettingsTheme(string $themeId): ?ManagedTheme
+	{
+		$theme = $this->getTheme($themeId);
+
+		if ($theme === null || $theme->hasSettings()) {
+			return $theme;
+		}
+
+		$parent = (string) $this->appHelper->getThemeInfoValue('extends');
+
+		return $parent !== '' && $this->isBootstrapTheme($parent) ? $this->getTheme($parent) : $theme;
 	}
 
 	/**

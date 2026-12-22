@@ -101,6 +101,11 @@ This section contains backward compatibility breaks, make sure your code is comp
    Listen to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` to change what `frio` changes.
    The schemes in `view/theme/frio/scheme/` and the constants `FRIO_*` in `view/theme/frio/theme.php` are unchanged.
 
+   With `config.php` its functions `theme_content()`, `theme_post()`, `theme_admin()`, `theme_admin_post()` and `frio_form()` are gone too.
+   A child theme that loads this file or calls one of the functions above ends in a fatal error.
+   A child theme without settings of its own still gets the user settings of `frio`.
+   `\Friendica\Core\Theme::getConfigFile()` returns `null` for `frio` and its child themes without a `config.php`.
+
 - Hook rows registered by a theme with a `bootstrap.php` are ignored.
 
    A theme with a `bootstrap.php` returns a `\Friendica\Theme\ThemeBootstrap` and is started by the `\Friendica\Service\Theme\ThemeManager`.

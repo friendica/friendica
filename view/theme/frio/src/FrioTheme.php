@@ -36,13 +36,13 @@ use Friendica\Theme\ThemeBootstrap;
 use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/../theme.php';
-require_once __DIR__ . '/../php/Image.php';
-require_once __DIR__ . '/../php/scheme.php';
 
 /**
  * The theme frio
  *
  * The constructor must stay cheap: it runs on every request, no matter which theme is in use.
+ *
+ * @internal
  */
 final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableTheme, ProvidesThemeSettings
 {
@@ -63,6 +63,14 @@ final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableThe
 		'enable_advancedcomposer',
 		'show_nav_labels',
 		'show_action_labels',
+	];
+
+	/** The values of the settings nobody has changed */
+	private const DEFAULTS = [
+		'always_open_compose'     => false,
+		'enable_advancedcomposer' => false,
+		'show_nav_labels'         => false,
+		'show_action_labels'      => true,
 	];
 
 	private LoggerInterface $logger;
@@ -108,6 +116,10 @@ final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableThe
 
 	public function initTheme(ThemeStartEvent $event): void
 	{
+		// Only here, so their names are taken only while frio is used
+		require_once __DIR__ . '/../php/Image.php';
+		require_once __DIR__ . '/../php/scheme.php';
+
 		$container = $event->getContainer();
 
 		$this->logger      = $container->get(LoggerInterface::class);
@@ -140,7 +152,6 @@ EOT;
 
 	public function install(): void
 	{
-		// The same information is available in the first call that needs it
 		$this->logger->info('installed theme frio');
 	}
 
@@ -167,10 +178,10 @@ EOT;
 				$newlink = str_replace($matches[0], "/photo/{$matches[1]}", $link);
 
 				// Add a "quiet" parameter to any redir links to prevent the "XX welcomes YY" info boxes
-				$newlink = preg_replace('#href="([^"]+)/contact/redir/(\d+)&url=([^"]+)"#', 'href="$1/contact/redir/$2&quiet=1&url=$3"', $newlink);
+				$newlink = (string) preg_replace('#href="([^"]+)/contact/redir/(\d+)&url=([^"]+)"#', 'href="$1/contact/redir/$2&quiet=1&url=$3"', $newlink);
 
 				// Having any arguments to the link for Colorbox causes it to fetch base64 code instead of the image
-				$newlink = preg_replace('/\/[?&]zrl=([^&"]+)/', '', (string) $newlink);
+				$newlink = (string) preg_replace('/\/[?&]zrl=([^&"]+)/', '', $newlink);
 
 				$html = str_replace($link, $newlink, $html);
 			}
@@ -354,15 +365,8 @@ EOT;
 			'share_string' => '',
 		];
 
-		$defaults = [
-			'always_open_compose'     => false,
-			'enable_advancedcomposer' => false,
-			'show_nav_labels'         => false,
-			'show_action_labels'      => true,
-		];
-
 		foreach (['scheme_accent', 'nav_bg', 'nav_icon_color', 'link_color', 'background_color', 'contentbg_transp', 'background_image', 'bg_image_option', 'always_open_compose', 'enable_advancedcomposer', 'show_nav_labels', 'show_action_labels'] as $field) {
-			$values[$field] = $this->pConfig->get($uid, 'frio', $field, $this->config->get('frio', $field, $defaults[$field] ?? null));
+			$values[$field] = $this->pConfig->get($uid, 'frio', $field, $this->config->get('frio', $field, self::DEFAULTS[$field] ?? null));
 		}
 
 		return $this->renderForm($values);
@@ -424,15 +428,8 @@ EOT;
 			'share_string'         => '',
 		];
 
-		$defaults = [
-			'always_open_compose'     => false,
-			'enable_advancedcomposer' => false,
-			'show_nav_labels'         => false,
-			'show_action_labels'      => true,
-		];
-
 		foreach (['nav_bg', 'nav_icon_color', 'link_color', 'background_color', 'contentbg_transp', 'background_image', 'bg_image_option', 'login_bg_image', 'login_bg_color', 'always_open_compose', 'enable_advancedcomposer', 'show_nav_labels', 'show_action_labels'] as $field) {
-			$values[$field] = $this->config->get('frio', $field, $defaults[$field] ?? null);
+			$values[$field] = $this->config->get('frio', $field, self::DEFAULTS[$field] ?? null);
 		}
 
 		return $this->renderForm($values);
