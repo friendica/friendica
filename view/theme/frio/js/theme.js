@@ -480,7 +480,14 @@ function updateStickyAside() {
 	});
 }
 
-mobileAsideQuery.addEventListener("change", updateStickyAside);
+mobileAsideQuery.addEventListener("change", function () {
+	updateStickyAside();
+	if (!mobileAsideQuery.matches) {
+		// The offcanvas plugin closes the aside on wide viewports without this event.
+		// The page would stay locked when the viewport gets narrow again.
+		$("aside").trigger("hidden.bs.offcanvas");
+	}
+});
 
 // Register theme initialization for initial page load and SPA navigation
 window.onDocumentReady('body', initTheme);
