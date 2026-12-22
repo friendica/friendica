@@ -12,9 +12,10 @@ namespace Friendica\Test\Functional\Protocol\ActivityPub;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\ItemURI;
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
+use Friendica\Util\JsonLD;
 use Friendica\Util\Strings;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -41,17 +42,30 @@ class MovePersonTest extends MockedTestCase
 
 		DI::config()->set('system', 'block_private_addresses', false);
 
-		$fields = [
+		$this->createContact(self::OLD, 0);
+		$this->createContact(self::OLD, self::UID, ['rel' => Contact::SHARING]);
+	}
+
+	/**
+	 * @param array<string, mixed> $fields
+	 */
+	private function createContact(string $url, int $uid, array $fields = []): int
+	{
+		DI::dba()->insert('contact', $fields + [
+			'uid'     => $uid,
 			'name'    => 'alice',
 			'nick'    => 'alice',
-			'url'     => self::OLD,
-			'nurl'    => Strings::normaliseLink(self::OLD),
-			'uri-id'  => ItemURI::getIdByURI(self::OLD),
+			'url'     => $url,
+			'nurl'    => Strings::normaliseLink($url),
+			'uri-id'  => ItemURI::getIdByURI($url),
 			'network' => 'apub',
+			// Both are set by default in the database
+			'pending' => false,
+			'blocked' => false,
 			'created' => '2026-12-01 12:00:00',
-		];
-		DI::dba()->insert('contact', $fields + ['uid' => 0]);
-		DI::dba()->insert('contact', $fields + ['uid' => self::UID, 'rel' => Contact::SHARING]);
+		]);
+
+		return DI::dba()->lastInsertId();
 	}
 
 	protected function tearDown(): void
@@ -94,7 +108,19 @@ class MovePersonTest extends MockedTestCase
 
 	private function move(): void
 	{
-		Processor::movePerson(['actor' => self::OLD, 'object_id' => self::OLD, 'target_id' => self::NEW]);
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => self::OLD . '#move',
+			'type'     => 'Move',
+			'actor'    => self::OLD,
+			'object'   => ['id' => self::OLD, 'type' => 'Person'],
+			'target'   => self::NEW,
+		]);
+
+		$trust_source = true;
+		$object_data  = Receiver::prepareObjectData($activity, 0, true, $trust_source);
+
+		self::assertTrue(Receiver::routeActivities($object_data, 'as:Move', true));
 	}
 
 	/**
@@ -162,6 +188,54 @@ class MovePersonTest extends MockedTestCase
 	public function testUnreachableAccountIsNotFollowed(): void
 	{
 		$this->httpRequestHandler->setHandler(static fn (): PromiseInterface => Create::promiseFor(new Response(503)));
+
+		$this->move();
+
+		self::assertFalse($this->followsNewAccount());
+	}
+
+	public function testPendingFollowRequestIsNotAccepted(): void
+	{
+		$this->serveNewAccount(['alsoKnownAs' => self::OLD]);
+		$this->createContact(self::NEW, 0);
+		$cid = $this->createContact(self::NEW, self::UID, ['rel' => Contact::FOLLOWER, 'pending' => true, 'hub-verify' => self::NEW . '#follow']);
+
+		$this->move();
+
+		self::assertTrue(DI::dba()->exists('contact', ['id' => $cid, 'rel' => Contact::FOLLOWER, 'pending' => true]));
+	}
+
+	public function testAcceptedFollowerIsFollowedBack(): void
+	{
+		$this->serveNewAccount(['alsoKnownAs' => self::OLD]);
+		$this->createContact(self::NEW, 0);
+		$cid = $this->createContact(self::NEW, self::UID, ['rel' => Contact::FOLLOWER]);
+
+		$this->move();
+
+		self::assertTrue(DI::dba()->exists('contact', ['id' => $cid, 'rel' => Contact::FRIEND]));
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function dataUnwantedContact(): array
+	{
+		return [
+			'old account blocked' => [self::OLD, 'blocked'],
+			'new account blocked' => [self::NEW, 'blocked'],
+			'old account ignored' => [self::OLD, 'readonly'],
+			'new account ignored' => [self::NEW, 'readonly'],
+		];
+	}
+
+	#[DataProvider('dataUnwantedContact')]
+	public function testUnwantedContactIsNotFollowed(string $url, string $field): void
+	{
+		$this->serveNewAccount(['alsoKnownAs' => self::OLD]);
+		$this->createContact(self::NEW, 0);
+		$this->createContact(self::NEW, self::UID, ['rel' => Contact::NOTHING]);
+		DI::dba()->update('contact', [$field => true], ['uid' => self::UID, 'nurl' => Strings::normaliseLink($url)]);
 
 		$this->move();
 

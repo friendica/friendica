@@ -2729,7 +2729,7 @@ class Processor
 			return;
 		}
 
-		$from = Contact::getByURL($activity['object_id'], false, ['uri-id']);
+		$from = Contact::getByURL($activity['object_id'], false, ['id', 'uri-id']);
 		if (empty($from['uri-id'])) {
 			DI::logger()->info('Object not found', ['activity' => $activity]);
 			Queue::remove($activity);
@@ -2742,13 +2742,43 @@ class Processor
 			return;
 		}
 
+		$target_cid = Contact::getIdForURL($activity['target_id']);
+
 		$contacts = DBA::select('contact', ['uid', 'url'], ["`uri-id` = ? AND `uid` != ? AND `rel` IN (?, ?)", $from['uri-id'], 0, Contact::FRIEND, Contact::SHARING]);
 		while ($from_contact = DBA::fetch($contacts)) {
+			if (!self::shouldFollowMovedContact($from_contact['uid'], $from['id'], $target_cid)) {
+				DI::logger()->info('The user does not follow the new account', ['from' => $from_contact, 'target' => $activity['target_id']]);
+				continue;
+			}
+
 			$result = Contact::createFromProbeForUser($from_contact['uid'], $activity['target_id']);
 			DI::logger()->debug('Follower added', ['from' => $from_contact, 'result' => $result]);
 		}
 		DBA::close($contacts);
 		Queue::remove($activity);
+	}
+
+	/**
+	 * Check if a user should follow the new account of a moved contact
+	 * A pending follow request of the new account is left to the user, since following back would accept it.
+	 *
+	 * @param int $from_cid   Public contact id of the old account
+	 * @param int $target_cid Public contact id of the new account
+	 */
+	private static function shouldFollowMovedContact(int $uid, int $from_cid, int $target_cid): bool
+	{
+		foreach ([$from_cid, $target_cid] as $cid) {
+			if (Contact\User::isBlocked($cid, $uid) || Contact\User::isIgnored($cid, $uid)) {
+				return false;
+			}
+		}
+
+		$target = Contact::getPublicAndUserContactID($target_cid, $uid);
+		if (empty($target['user'])) {
+			return true;
+		}
+
+		return !DBA::exists('contact', ["`id` = ? AND (`pending` OR `rel` IN (?, ?))", $target['user'], Contact::FRIEND, Contact::SHARING]);
 	}
 
 	/**

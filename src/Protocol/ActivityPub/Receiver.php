@@ -437,6 +437,10 @@ class Receiver
 				$apcontact    = APContact::getByURL($object_data['object_id'], true);
 				$trust_source = empty($apcontact) || ($apcontact['type'] == 'Tombstone') || $apcontact['suspended'];
 			}
+
+			if ($type == 'as:Move') {
+				$object_data['target_id'] = JsonLD::fetchElement($activity, 'as:target', '@id');
+			}
 		} elseif (in_array($type, ['as:Create', 'as:Update', 'as:Invite']) || strpos((string) $type, '#emojiReaction')) {
 			// Fetch the content only on activities where this matters
 			// We can receive "#emojiReaction" when fetching content from Hubzilla systems
