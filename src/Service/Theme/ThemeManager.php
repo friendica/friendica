@@ -256,7 +256,7 @@ final readonly class ThemeManager implements ThemeHelper
 		return $theme?->hasSettings() ? $theme->getSettingsContent() : null;
 	}
 
-	public function saveSettings(string $themeId): bool
+	public function saveSettings(string $themeId, array $request): bool
 	{
 		$theme = $this->getTheme($themeId);
 
@@ -264,7 +264,7 @@ final readonly class ThemeManager implements ThemeHelper
 			return false;
 		}
 
-		$theme->saveSettings();
+		$theme->saveSettings($request);
 
 		return true;
 	}
@@ -276,7 +276,7 @@ final readonly class ThemeManager implements ThemeHelper
 		return $theme?->hasAdminSettings() ? $theme->getAdminSettingsContent() : null;
 	}
 
-	public function saveAdminSettings(string $themeId): bool
+	public function saveAdminSettings(string $themeId, array $request): bool
 	{
 		$theme = $this->getTheme($themeId);
 
@@ -284,7 +284,7 @@ final readonly class ThemeManager implements ThemeHelper
 			return false;
 		}
 
-		$theme->saveAdminSettings();
+		$theme->saveAdminSettings($request);
 
 		return true;
 	}

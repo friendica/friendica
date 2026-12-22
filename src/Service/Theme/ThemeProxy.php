@@ -155,10 +155,10 @@ final class ThemeProxy implements ManagedTheme
 		return $this->bootstrap instanceof ProvidesThemeSettings ? $this->bootstrap->getSettingsContent() : '';
 	}
 
-	public function saveSettings(): void
+	public function saveSettings(array $request): void
 	{
 		if ($this->bootstrap instanceof ProvidesThemeSettings) {
-			$this->bootstrap->saveSettings();
+			$this->bootstrap->saveSettings($request);
 		}
 	}
 
@@ -172,10 +172,10 @@ final class ThemeProxy implements ManagedTheme
 		return $this->bootstrap instanceof ProvidesThemeSettings ? $this->bootstrap->getAdminSettingsContent() : '';
 	}
 
-	public function saveAdminSettings(): void
+	public function saveAdminSettings(array $request): void
 	{
 		if ($this->bootstrap instanceof ProvidesThemeSettings) {
-			$this->bootstrap->saveAdminSettings();
+			$this->bootstrap->saveAdminSettings($request);
 		}
 	}
 

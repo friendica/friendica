@@ -48,7 +48,7 @@ class Embed extends BaseAdmin
 		$theme = Strings::sanitizeFilePathItem($this->parameters['theme']);
 		if ($this->themeHelper->canSaveAdminSettings($theme)) {
 			self::checkFormSecurityTokenRedirectOnError('/admin/themes/' . $theme . '/embed?mode=minimal', 'admin_theme_settings');
-			$this->themeHelper->saveAdminSettings($theme);
+			$this->themeHelper->saveAdminSettings($theme, $request);
 		}
 
 		if ($this->mode->isAjax()) {

@@ -97,9 +97,9 @@ class ThemeManagerTest extends FixtureTestCase
 					return '<p>settings</p>';
 				}
 
-				public function saveSettings(): void
+				public function saveSettings(array $request): void
 				{
-					$GLOBALS['zzbootstraptest']['saved'] = true;
+					$GLOBALS['zzbootstraptest']['saved'] = $request['value'];
 				}
 
 				public function getAdminSettingsContent(): string
@@ -107,9 +107,9 @@ class ThemeManagerTest extends FixtureTestCase
 					return '<p>admin settings</p>';
 				}
 
-				public function saveAdminSettings(): void
+				public function saveAdminSettings(array $request): void
 				{
-					$GLOBALS['zzbootstraptest']['adminSaved'] = true;
+					$GLOBALS['zzbootstraptest']['adminSaved'] = $request['value'];
 				}
 			};
 			PHP);
@@ -365,7 +365,7 @@ class ThemeManagerTest extends FixtureTestCase
 	{
 		$this->createTheme(self::FAILING, $this->bootstrap(
 			'[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
-			"throw new \\RuntimeException('init failed');"
+			"throw new \\RuntimeException('init failed');",
 		));
 		$this->allow(self::FAILING);
 
@@ -430,10 +430,10 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->assertTrue($helper->hasAdminSettings(self::THEME));
 		$this->assertSame('<p>settings</p>', $helper->getSettingsContent(self::THEME));
 		$this->assertSame('<p>admin settings</p>', $helper->getAdminSettingsContent(self::THEME));
-		$this->assertTrue($helper->saveSettings(self::THEME));
-		$this->assertTrue($helper->saveAdminSettings(self::THEME));
-		$this->assertTrue($GLOBALS['zzbootstraptest']['saved']);
-		$this->assertTrue($GLOBALS['zzbootstraptest']['adminSaved']);
+		$this->assertTrue($helper->saveSettings(self::THEME, ['value' => 'mine']));
+		$this->assertTrue($helper->saveAdminSettings(self::THEME, ['value' => 'ours']));
+		$this->assertSame('mine', $GLOBALS['zzbootstraptest']['saved']);
+		$this->assertSame('ours', $GLOBALS['zzbootstraptest']['adminSaved']);
 	}
 
 	public function testTheAdminPageOfABootstrapThemeSwitchesToIt(): void

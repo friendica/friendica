@@ -22,9 +22,11 @@ interface ProvidesThemeSettings
 	public function getSettingsContent(): string;
 
 	/**
-	 * Saves the settings of the current user from the request
+	 * Saves the settings of the current user
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveSettings(): void;
+	public function saveSettings(array $request): void;
 
 	/**
 	 * The form with the settings for the whole site
@@ -32,7 +34,9 @@ interface ProvidesThemeSettings
 	public function getAdminSettingsContent(): string;
 
 	/**
-	 * Saves the settings for the whole site from the request
+	 * Saves the settings for the whole site
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveAdminSettings(): void;
+	public function saveAdminSettings(array $request): void;
 }

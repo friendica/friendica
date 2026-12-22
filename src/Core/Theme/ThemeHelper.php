@@ -62,8 +62,10 @@ interface ThemeHelper
 
 	/**
 	 * Saves the settings of the current user, false if the theme has none
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveSettings(string $themeId): bool;
+	public function saveSettings(string $themeId, array $request): bool;
 
 	/**
 	 * The settings form for the site, null if the theme has none
@@ -72,8 +74,10 @@ interface ThemeHelper
 
 	/**
 	 * Saves the settings for the site, false if the theme has none
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveAdminSettings(string $themeId): bool;
+	public function saveAdminSettings(string $themeId, array $request): bool;
 
 	public function hasSettings(string $themeId): bool;
 

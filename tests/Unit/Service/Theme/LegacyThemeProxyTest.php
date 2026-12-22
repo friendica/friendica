@@ -67,8 +67,8 @@ class LegacyThemeProxyTest extends TestCase
 		$this->assertSame('<p>settings</p>', $theme->getSettingsContent());
 		$this->assertSame('<p>admin settings</p>', $theme->getAdminSettingsContent());
 
-		$theme->saveSettings();
-		$theme->saveAdminSettings();
+		$theme->saveSettings([]);
+		$theme->saveAdminSettings([]);
 
 		$this->assertTrue($GLOBALS['zzlegacy']['saved']);
 		$this->assertTrue($GLOBALS['zzlegacy']['adminSaved']);

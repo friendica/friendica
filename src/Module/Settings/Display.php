@@ -240,7 +240,7 @@ class Display extends BaseSettings
 		if (in_array($theme, $this->themeHelper->getAllowedList())) {
 			if ($theme == $user['theme']) {
 				// call theme_post only if theme has not been changed
-				$this->themeHelper->saveSettings($theme);
+				$this->themeHelper->saveSettings($theme, $request);
 			} else {
 				User::update(['theme' => $theme], $uid);
 			}

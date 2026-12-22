@@ -162,8 +162,8 @@ class LegacyThemeManagerTest extends FixtureTestCase
 		$this->assertFalse(DI::themeHelper()->canSaveAdminSettings(self::GOOD));
 		$this->assertNull(DI::themeHelper()->getSettingsContent(self::GOOD));
 		$this->assertNull(DI::themeHelper()->getAdminSettingsContent(self::GOOD));
-		$this->assertFalse(DI::themeHelper()->saveSettings(self::GOOD));
-		$this->assertFalse(DI::themeHelper()->saveAdminSettings(self::GOOD));
+		$this->assertFalse(DI::themeHelper()->saveSettings(self::GOOD, []));
+		$this->assertFalse(DI::themeHelper()->saveAdminSettings(self::GOOD, []));
 	}
 
 	public function testMissingThemeHasNoSettingsAndNoColors(): void
