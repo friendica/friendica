@@ -20,7 +20,7 @@ class UpdateAllSuggestions
 	{
 		$users = DBA::select('user', ['uid'], ["`last-activity` > ? AND `uid` > ?", DateTimeFormat::utc('now - 3 days', 'Y-m-d'), 0]);
 		while ($user = DBA::fetch($users)) {
-			Contact\Relation::updateCachedSuggestions($user['uid']);
+			Contact\Relation::updateCachedSuggestions($user['uid'], true);
 		}
 		DBA::close($users);
 	}

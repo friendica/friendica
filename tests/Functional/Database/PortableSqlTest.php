@@ -61,6 +61,22 @@ final class PortableSqlTest extends FixtureTestCase
 		self::assertSame([], Contact\Relation::listCommon(9001, 9002, [], 5, 1));
 	}
 
+	public function testSuggestionsAreOrderedAndPaged(): void
+	{
+		$this->insertSuggestionRelations();
+
+		self::assertEquals([9102, 9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 0, 3), 'id'));
+		self::assertEquals([9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 1, 2), 'id'));
+	}
+
+	public function testCachedSuggestionsIgnoreFollowedContacts(): void
+	{
+		DBA::insert('account-suggestion', ['uri-id' => 20043, 'uid' => self::UID, 'level' => 1]);
+		DBA::insert('account-suggestion', ['uri-id' => 20044, 'uid' => self::UID, 'level' => 1]);
+
+		self::assertEquals([3043], array_column(Contact\Relation::getCachedSuggestions(self::UID), 'id'));
+	}
+
 	public function testBrowsablePhotosAreLimitedToTheNewestTen(): void
 	{
 		for ($i = 10; $i < 22; $i++) {
@@ -116,5 +132,34 @@ final class PortableSqlTest extends FixtureTestCase
 			DBA::insert('contact-relation', ['cid' => 9000, 'relation-cid' => $id, 'follows' => true]);
 			DBA::insert('contact-relation', ['cid' => $id, 'relation-cid' => 9000, 'follows' => true]);
 		}
+	}
+
+	/**
+	 * 9101 and 9102 are found by the first suggestion query, 9101 and 9103 by the second one.
+	 */
+	private function insertSuggestionRelations(): void
+	{
+		$lastItem = [9101 => '2030-01-01 00:00:00', 9102 => '2030-01-03 00:00:00', 9103 => '2030-01-02 00:00:00'];
+		foreach ($lastItem as $id => $date) {
+			DBA::insert('contact', [
+				'id'        => $id,
+				'uid'       => 0,
+				'name'      => 'Contact ' . $id,
+				'nurl'      => 'http://domain.tld/profile/contact' . $id,
+				'network'   => Protocol::ACTIVITYPUB,
+				'hidden'    => false,
+				'last-item' => $date,
+			]);
+		}
+
+		// The user interacted with 3043, who interacted with 9101 and 9102
+		DBA::insert('contact-relation', ['cid' => 3043, 'relation-cid' => 3048]);
+		DBA::insert('contact-relation', ['cid' => 9101, 'relation-cid' => 3043]);
+		DBA::insert('contact-relation', ['cid' => 9102, 'relation-cid' => 3043]);
+
+		// 3049 interacted with the user and with 9101 and 9103
+		DBA::insert('contact-relation', ['cid' => 3048, 'relation-cid' => 3049]);
+		DBA::insert('contact-relation', ['cid' => 9101, 'relation-cid' => 3049]);
+		DBA::insert('contact-relation', ['cid' => 9103, 'relation-cid' => 3049]);
 	}
 }

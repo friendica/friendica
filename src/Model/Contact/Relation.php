@@ -9,6 +9,7 @@ namespace Friendica\Model\Contact;
 
 use Exception;
 use Friendica\Content\Widget;
+use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
@@ -318,18 +319,19 @@ class Relation
 	 */
 	public static function areSuggestionsOutdated(int $uid): bool
 	{
-		return DI::pConfig()->get($uid, 'suggestion', 'last_update') + 3600 < time();
+		return DI::pConfig()->get($uid, 'suggestion', 'last_update') + Duration::DAY < time();
 	}
 
 	/**
 	 * Update contact suggestions for a given user
 	 *
 	 * @param integer $uid
+	 * @param boolean $force Update the suggestions even when they aren't outdated
 	 * @return void
 	 */
-	public static function updateCachedSuggestions(int $uid)
+	public static function updateCachedSuggestions(int $uid, bool $force = false)
 	{
-		if (!self::areSuggestionsOutdated($uid)) {
+		if (!$force && !self::areSuggestionsOutdated($uid)) {
 			return;
 		}
 
@@ -352,9 +354,13 @@ class Relation
 	 */
 	public static function getCachedSuggestions(int $uid, int $start = 0, int $limit = 80): array
 	{
-		$condition = ["`uid` = ? AND `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE NOT `ignore` AND `uid` = ?)", 0, $uid];
-		$params    = ['limit' => [$start, $limit]];
-		$cached    = DBA::selectToArray('contact', [], $condition, $params);
+		$condition = [
+			"`uid` = ? AND `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE NOT `ignore` AND `uid` = ?)
+			AND NOT `nurl` IN (SELECT `nurl` FROM `contact` WHERE `uid` = ? AND `rel` IN (?, ?))",
+			0, $uid, $uid, Contact::FRIEND, Contact::SHARING,
+		];
+		$params = ['limit' => [$start, $limit]];
+		$cached = DBA::selectToArray('contact', [], $condition, $params);
 
 		if (!empty($cached)) {
 			return $cached;
@@ -389,7 +395,7 @@ class Relation
 		// Contacts who already are in the user's contact table are ignored.
 		$results = DBA::select(
 			'contact',
-			[],
+			['id'],
 			["`id` IN (SELECT `cid` FROM `contact-relation` WHERE `relation-cid` IN
 				(SELECT `cid` FROM `contact-relation` WHERE `relation-cid` = ?)
 					AND NOT `cid` IN (SELECT `id` FROM `contact` WHERE `uid` = ? AND `nurl` IN
@@ -416,14 +422,14 @@ class Relation
 		DI::logger()->info('Contacts of contacts who are followed by the given user', ['uid' => $uid, 'cid' => $cid, 'count' => count($contacts)]);
 
 		if (count($contacts) >= $totallimit) {
-			return array_slice($contacts, $start, $limit);
+			return self::selectContactsByIds(array_slice(array_keys($contacts), $start, $limit));
 		}
 
 		// The query returns contacts where contacts interacted with whom also interacted with the given user.
 		// Contacts who already are in the user's contact table are ignored.
 		$results = DBA::select(
 			'contact',
-			[],
+			['id'],
 			["`id` IN (SELECT `cid` FROM `contact-relation` WHERE `relation-cid` IN
 				(SELECT `relation-cid` FROM `contact-relation` WHERE `cid` = ?)
 					AND NOT `cid` IN (SELECT `id` FROM `contact` WHERE `uid` = ? AND `nurl` IN
@@ -443,13 +449,13 @@ class Relation
 		DI::logger()->info('Contacts of contacts who are following the given user', ['uid' => $uid, 'cid' => $cid, 'count' => count($contacts)]);
 
 		if (count($contacts) >= $totallimit) {
-			return array_slice($contacts, $start, $limit);
+			return self::selectContactsByIds(array_slice(array_keys($contacts), $start, $limit));
 		}
 
 		// The query returns contacts that follow the given user but aren't followed by that user.
 		$results = DBA::select(
 			'contact',
-			[],
+			['id'],
 			["`nurl` IN (SELECT `nurl` FROM `contact` WHERE `uid` = ? AND `rel` = ?)
 			AND NOT `hidden` AND `uid` = ? AND `network` IN (?, ?, ?)
 			AND NOT `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE `uri-id` = `contact`.`uri-id` AND `uid` = ?)",
@@ -466,13 +472,13 @@ class Relation
 		DI::logger()->info('Followers that are not followed by the given user', ['uid' => $uid, 'cid' => $cid, 'count' => count($contacts)]);
 
 		if (count($contacts) >= $totallimit) {
-			return array_slice($contacts, $start, $limit);
+			return self::selectContactsByIds(array_slice(array_keys($contacts), $start, $limit));
 		}
 
 		// The query returns any contact that isn't followed by that user.
 		$results = DBA::select(
 			'contact',
-			[],
+			['id'],
 			["NOT `nurl` IN (SELECT `nurl` FROM `contact` WHERE `uid` = ? AND `rel` IN (?, ?) AND `nurl` = `nurl`)
 			AND NOT `hidden` AND `uid` = ? AND `network` IN (?, ?, ?)
 			AND NOT `uri-id` IN (SELECT `uri-id` FROM `account-suggestion` WHERE `uri-id` = `contact`.`uri-id` AND `uid` = ?)",
@@ -488,7 +494,36 @@ class Relation
 
 		DI::logger()->info('Any contact', ['uid' => $uid, 'cid' => $cid, 'count' => count($contacts)]);
 
-		return array_slice($contacts, $start, $limit);
+		return self::selectContactsByIds(array_slice(array_keys($contacts), $start, $limit));
+	}
+
+	/**
+	 * Fetches the contacts with the given ids, keeping the order of the ids.
+	 * The suggestion queries only fetch the ids, since sorting the full rows needs a temporary table on disk.
+	 *
+	 * @param int[] $ids Contact ids
+	 * @return list<array<string, mixed>>
+	 * @throws Exception
+	 */
+	private static function selectContactsByIds(array $ids): array
+	{
+		if (empty($ids)) {
+			return [];
+		}
+
+		$contacts = [];
+		foreach (DBA::selectToArray('contact', [], ['id' => $ids]) as $contact) {
+			$contacts[$contact['id']] = $contact;
+		}
+
+		$result = [];
+		foreach ($ids as $id) {
+			if (isset($contacts[$id])) {
+				$result[] = $contacts[$id];
+			}
+		}
+
+		return $result;
 	}
 
 	/**
