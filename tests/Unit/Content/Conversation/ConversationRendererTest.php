@@ -166,7 +166,7 @@ class ConversationRendererTest extends TestCase
 	public function testIsClickToDisplayEnabled(int $uid, bool $clickToDisplay, int $commentsMode, bool $expected): void
 	{
 		$pConfig = $this->createStub(IManagePersonalConfigValues::class);
-		$pConfig->method('get')->willReturnCallback(fn (int $uid, string $cat, string $key) => match ($key) {
+		$pConfig->method('get')->willReturnCallback(fn (int $uid, string $cat, string $key): bool|int|null => match ($key) {
 			'click_to_display' => $clickToDisplay,
 			'compact_timeline' => $commentsMode,
 			default            => null,
