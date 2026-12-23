@@ -38,8 +38,7 @@ class LegacyAddonProxyTest extends TestCase
 	public function testLoadOfAnUnreadableFileGivesFalse(): void
 	{
 		$addon = $this->createProxy('legacyproxylocked', '');
-		vfsStream::url('x');
-		$root = vfsStreamWrapper::getRoot();
+		$root  = vfsStreamWrapper::getRoot();
 		$root->getChild('legacyproxylocked/legacyproxylocked.php')->chmod(0000);
 
 		$this->assertFalse($addon->load());
