@@ -201,10 +201,14 @@ class Delayed
 		}
 
 		if (!empty($id) && (!empty($taglist) || !empty($attachments))) {
-			$feeditem = Post::selectFirst(['uri-id'], ['id' => $id]);
+			$feeditem = Post::selectFirst(['uri-id', 'uid', 'origin', 'wall'], ['id' => $id]);
 
 			foreach ($taglist as $tag) {
 				Tag::store($feeditem['uri-id'], Tag::HASHTAG, $tag);
+			}
+
+			if ($feeditem['origin'] && $feeditem['wall']) {
+				DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $feeditem['uid']);
 			}
 		}
 
