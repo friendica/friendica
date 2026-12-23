@@ -110,9 +110,11 @@ This section contains deprecation notices. This changes will become mandatory in
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
 
-- Deprecated `\Friendica\BaseModule::run()` (and its overrides like `\Friendica\Module\BaseApi::run()`) will be removed in a future release. Use `handleRequest()` instead.
+- Deprecated `\Friendica\BaseModule::run()` (and its overrides like `\Friendica\Module\BaseApi::run()`) will be removed in a future release.
+   Use `handleRequest()` instead.
 
-   `handleRequest()` takes a PSR-7 request. It neither renders HTTP errors nor ends the process, it throws the `HTTPException` or `\Friendica\Core\EarlyExitException` to the caller.
+   `handleRequest()` takes a PSR-7 request.
+   Unlike `run()`, it does not render HTTP errors or turn an `EarlyExitException` into output, both are thrown to the caller.
 
    ```php
    // Before
