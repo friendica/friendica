@@ -63,7 +63,7 @@ abstract class BaseBrowser extends BaseModule
 	{
 		$theme = Strings::sanitizeFilePathItem($request['theme'] ?? '');
 
-		if ($theme && is_file("view/theme/$theme/config.php")) {
+		if ($theme && (is_file("view/theme/$theme/config.php") || is_file("view/theme/$theme/bootstrap.php"))) {
 			$this->appHelper->setCurrentTheme($theme);
 		}
 	}

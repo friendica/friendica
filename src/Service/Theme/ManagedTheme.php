@@ -33,13 +33,19 @@ interface ManagedTheme
 
 	public function getSettingsContent(): string;
 
-	public function saveSettings(): void;
+	/**
+	 * @param array<string, mixed> $request The submitted form, functions of a theme.php read $_POST themselves
+	 */
+	public function saveSettings(array $request): void;
 
 	public function getAdminSettingsContent(): string;
 
 	public function canSaveAdminSettings(): bool;
 
-	public function saveAdminSettings(): void;
+	/**
+	 * @param array<string, mixed> $request The submitted form, functions of a theme.php read $_POST themselves
+	 */
+	public function saveAdminSettings(array $request): void;
 
 	public function getThemeColor(?int $uid = null): ?string;
 

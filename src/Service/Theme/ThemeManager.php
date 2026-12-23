@@ -9,13 +9,23 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
+use Dice\Dice;
+use Friendica\App\BaseURL;
+use Friendica\App\Mode;
+use Friendica\App\Page;
+use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Hook;
+use Friendica\Core\L10n;
+use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Core\Session\Capability\IHandleSessions;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Theme\ThemeInfo;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Manages the lifecycle of all themes
@@ -24,12 +34,93 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class ThemeManager implements ThemeHelper
 {
+	/** The services a theme may ask for */
+	public const ALLOWED_SERVICES = [
+		LoggerInterface::class,
+		IManageConfigValues::class,
+		IManagePersonalConfigValues::class,
+		L10n::class,
+		BaseURL::class,
+		IHandleUserSessions::class,
+		IHandleSessions::class,
+		AppHelper::class,
+		Page::class,
+		Mode::class,
+	];
+
+	/** The priority of the listeners of themes: after the ones of the addons */
+	public const LISTENER_PRIORITY = -100;
+
 	public function __construct(
+		private Dice $dice,
 		private ThemeFactory $factory,
+		private AppHelper $appHelper,
 		private IManageConfigValues $config,
 		private LoggerInterface $logger,
 		private Profiler $profiler,
 	) {}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * A broken theme is logged and skipped.
+	 */
+	public function bootThemes(EventDispatcherInterface $eventDispatcher): void
+	{
+		foreach ($this->getAllowedList() as $themeId) {
+			if (!$this->factory->hasBootstrap($themeId)) {
+				continue;
+			}
+
+			try {
+				$theme = $this->factory->create($themeId);
+
+				if (!$theme instanceof ThemeProxy) {
+					continue;
+				}
+
+				$this->checkServices($theme);
+
+				// Check all listeners before one is registered, so a broken theme is skipped as a whole
+				$listeners = $theme->getListeners();
+			} catch (\Throwable $th) {
+				$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
+
+				continue;
+			}
+
+			foreach ($listeners as $eventName => $listener) {
+				$eventDispatcher->addListener($eventName, $this->wrapListener($themeId, $theme, $listener), self::LISTENER_PRIORITY);
+			}
+		}
+	}
+
+	public function isBootstrapTheme(string $themeId): bool
+	{
+		return $this->factory->hasBootstrap(Strings::sanitizeFilePathItem($themeId));
+	}
+
+	public function startTheme(string $themeId): bool
+	{
+		$themeId = Strings::sanitizeFilePathItem($themeId);
+
+		if (!$this->factory->hasBootstrap($themeId)) {
+			return false;
+		}
+
+		try {
+			$theme = $this->factory->create($themeId);
+
+			if ($theme instanceof ThemeProxy) {
+				$this->initTheme($theme);
+				$theme->initPage();
+			}
+		} catch (\Throwable $th) {
+			$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
+		}
+
+		return true;
+	}
 
 	public function getAllowedList(): array
 	{
@@ -85,8 +176,17 @@ final readonly class ThemeManager implements ThemeHelper
 		try {
 			$theme = $this->factory->create($themeId);
 
+			if ($theme instanceof ThemeProxy) {
+				$this->initTheme($theme);
+			}
+
 			if (!$theme->load()) {
 				return false;
+			}
+
+			// Rows of an older, hook-based version of the theme must not stay
+			if ($theme instanceof ThemeProxy) {
+				Hook::delete(['`file` LIKE ?', 'view/theme/' . $themeId . '/%']);
 			}
 
 			$theme->install();
@@ -111,6 +211,10 @@ final readonly class ThemeManager implements ThemeHelper
 		if ($this->factory->themeExists($themeId)) {
 			try {
 				$theme = $this->factory->create($themeId);
+
+				if ($theme instanceof ThemeProxy) {
+					$this->initTheme($theme);
+				}
 
 				$theme->load();
 				$theme->uninstall();
@@ -152,7 +256,7 @@ final readonly class ThemeManager implements ThemeHelper
 		return $theme?->hasSettings() ? $theme->getSettingsContent() : null;
 	}
 
-	public function saveSettings(string $themeId): bool
+	public function saveSettings(string $themeId, array $request): bool
 	{
 		$theme = $this->getTheme($themeId);
 
@@ -160,7 +264,7 @@ final readonly class ThemeManager implements ThemeHelper
 			return false;
 		}
 
-		$theme->saveSettings();
+		$theme->saveSettings($request);
 
 		return true;
 	}
@@ -172,7 +276,7 @@ final readonly class ThemeManager implements ThemeHelper
 		return $theme?->hasAdminSettings() ? $theme->getAdminSettingsContent() : null;
 	}
 
-	public function saveAdminSettings(string $themeId): bool
+	public function saveAdminSettings(string $themeId, array $request): bool
 	{
 		$theme = $this->getTheme($themeId);
 
@@ -180,7 +284,7 @@ final readonly class ThemeManager implements ThemeHelper
 			return false;
 		}
 
-		$theme->saveAdminSettings();
+		$theme->saveAdminSettings($request);
 
 		return true;
 	}
@@ -215,11 +319,69 @@ final readonly class ThemeManager implements ThemeHelper
 		try {
 			$theme = $this->factory->create($themeId);
 
+			if ($theme instanceof ThemeProxy) {
+				$this->initTheme($theme);
+			}
+
 			return $theme->load() ? $theme : null;
 		} catch (\Throwable $th) {
 			$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
 
 			return null;
+		}
+	}
+
+	/**
+	 * The listener of a theme that does nothing while the theme isn't in use
+	 */
+	private function wrapListener(string $themeId, ThemeProxy $theme, callable $listener): \Closure
+	{
+		return function (object $event, string $eventName, EventDispatcherInterface $dispatcher) use ($themeId, $theme, $listener): void {
+			try {
+				// The failure has been logged already, not once more for every event
+				if ($theme->hasFailed() || $this->getCurrentTheme() !== $themeId) {
+					return;
+				}
+
+				$this->initTheme($theme);
+			} catch (\Throwable $th) {
+				$this->logger->error('Theme {theme} could not be started', ['theme' => $themeId, 'exception' => $th]);
+
+				return;
+			}
+
+			$listener($event, $eventName, $dispatcher);
+		};
+	}
+
+	private function getCurrentTheme(): string
+	{
+		return $this->appHelper->getCurrentTheme();
+	}
+
+	/**
+	 * @throws \Throwable if the theme can't be started
+	 */
+	private function initTheme(ThemeProxy $theme): void
+	{
+		if ($theme->isInitialized()) {
+			return;
+		}
+
+		$this->checkServices($theme);
+
+		$theme->init(new ThemeContainer($this->dice, $theme->getRequiredDependencies()));
+	}
+
+	/**
+	 * @throws \UnexpectedValueException if the theme asks for a service it may not use
+	 */
+	private function checkServices(ThemeProxy $theme): void
+	{
+		$denied = array_diff($theme->getRequiredDependencies(), self::ALLOWED_SERVICES);
+
+		if ($denied !== []) {
+			throw new \UnexpectedValueException('Themes may not use these services: ' . implode(', ', $denied));
 		}
 	}
 }

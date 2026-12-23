@@ -22,6 +22,7 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
 use Friendica\Core\Theme;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\DI;
 use Friendica\Event\FooterEvent;
 use Friendica\Event\HeadEvent;
@@ -95,6 +96,7 @@ class Page implements ArrayAccess
 	public function __construct(
 		private readonly string $basePath,
 		private readonly EventDispatcherInterface $eventDispatcher,
+		private readonly ThemeHelper $themeHelper,
 	) {
 		$this->timestamp = microtime(true);
 	}
@@ -507,15 +509,19 @@ class Page implements ArrayAccess
 		$this->initContent($response, $mode);
 
 		// Load current theme info after module has been initialized as theme could have been set in module
-		$currentTheme    = $appHelper->getCurrentTheme();
-		$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
-		if (file_exists($theme_info_file)) {
-			require_once $theme_info_file;
-		}
+		$currentTheme = $appHelper->getCurrentTheme();
 
-		if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
-			$func = str_replace('-', '_', $currentTheme) . '_init';
-			$func($appHelper, $pconfig, $session, $this, $mode);
+		// A theme with a bootstrap.php is driven by events, all others still use the functions of their theme.php
+		if (!$this->themeHelper->startTheme($currentTheme)) {
+			$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
+			if (file_exists($theme_info_file)) {
+				require_once $theme_info_file;
+			}
+
+			if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
+				$func = str_replace('-', '_', $currentTheme) . '_init';
+				$func($appHelper, $pconfig, $session, $this, $mode);
+			}
 		}
 
 		/* Create the page head after setting the language

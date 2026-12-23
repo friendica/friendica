@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Core\Theme;
 
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
 /**
  * Manages the themes of the node
  *
@@ -16,6 +18,13 @@ namespace Friendica\Core\Theme;
  */
 interface ThemeHelper
 {
+	/**
+	 * Registers the listeners of the allowed themes that have a bootstrap.php.
+	 *
+	 * The listeners only run while their theme is in use.
+	 */
+	public function bootThemes(EventDispatcherInterface $eventDispatcher): void;
+
 	/**
 	 * @return string[] The installed themes that exist on the disk
 	 */
@@ -33,14 +42,28 @@ interface ThemeHelper
 	public function uninstall(string $themeId): bool;
 
 	/**
+	 * Starts the theme in use, if it has a bootstrap.php
+	 *
+	 * @return bool false if the theme isn't driven by events and has to be started the old way
+	 */
+	public function startTheme(string $themeId): bool;
+
+	/**
+	 * Whether the theme has a bootstrap.php and so is driven by events
+	 */
+	public function isBootstrapTheme(string $themeId): bool;
+
+	/**
 	 * The settings form of the current user, null if the theme has none
 	 */
 	public function getSettingsContent(string $themeId): ?string;
 
 	/**
 	 * Saves the settings of the current user, false if the theme has none
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveSettings(string $themeId): bool;
+	public function saveSettings(string $themeId, array $request): bool;
 
 	/**
 	 * The settings form for the site, null if the theme has none
@@ -49,8 +72,10 @@ interface ThemeHelper
 
 	/**
 	 * Saves the settings for the site, false if the theme has none
+	 *
+	 * @param array<string, mixed> $request The submitted form
 	 */
-	public function saveAdminSettings(string $themeId): bool;
+	public function saveAdminSettings(string $themeId, array $request): bool;
 
 	public function hasSettings(string $themeId): bool;
 

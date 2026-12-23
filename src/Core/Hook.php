@@ -201,6 +201,11 @@ class Hook
 			return;
 		}
 
+		// A theme with a bootstrap.php listens to events, rows it may have left in the table are stale
+		if (preg_match('#^view/theme/([^/]+)/#', (string) $hook[0], $matches) && DI::themeHelper()->isBootstrapTheme($matches[1])) {
+			return;
+		}
+
 		$callstack = 'Hook ' . $name . ': ' . $hook[1];
 
 		DI::profiler()->startRecording('hook');
