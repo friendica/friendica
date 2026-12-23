@@ -21,6 +21,7 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Module\Response;
 use Friendica\Network\HTTPException\BadRequestException;
 use Friendica\Network\HTTPException\ForbiddenException;
+use Friendica\Security\FormSecurityToken;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +36,7 @@ class Seen extends BaseModule
 		private readonly VideoManager $videoManager,
 		private readonly FeedManager $feedManager,
 		private readonly IHandleUserSessions $session,
+		private readonly FormSecurityToken $formSecurityToken,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -54,7 +56,9 @@ class Seen extends BaseModule
 			throw new ForbiddenException($this->t('Permission denied.'));
 		}
 
-		self::checkFormSecurityTokenForbiddenOnError('action');
+		if (!$this->formSecurityToken->isRequestValid($request, $this->server, 'action')) {
+			$this->earlyJsonError(403, ['token' => $this->formSecurityToken->create('action')]);
+		}
 
 		$uriIds = array_values(array_unique(array_filter(array_map(intval(...), explode(',', (string) ($request['uri-ids'] ?? ''))))));
 		if (empty($uriIds)) {

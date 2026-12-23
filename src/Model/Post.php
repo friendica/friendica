@@ -665,7 +665,8 @@ class Post
 
 	/**
 	 * Condition for unseen posts that can be set to seen when a timeline is displayed.
-	 * Group posts, feed posts and videos are excluded, they stay unseen until the group, the feed, the video channel or the post itself is opened.
+	 * Group posts, feed posts and videos are excluded, they stay unseen until the group, the feed, the video channel or the post itself is opened,
+	 * or until the user has looked at them for some seconds or interacted with them in a timeline (see \Friendica\Module\Item\Seen).
 	 *
 	 * @param int $uid User ID
 	 * @return array

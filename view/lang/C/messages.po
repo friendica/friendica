@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:37+0000\n"
+"POT-Creation-Date: 2026-12-23 18:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -64,7 +64,7 @@ msgstr ""
 #: src/Module/FollowConfirm.php:24 src/Module/FriendSuggest.php:44
 #: src/Module/Group.php:75 src/Module/Groups.php:54 src/Module/Groups.php:71
 #: src/Module/Groups/Discover.php:55 src/Module/Invite.php:28
-#: src/Module/Invite.php:117 src/Module/Item/Seen.php:54
+#: src/Module/Invite.php:117 src/Module/Item/Seen.php:56
 #: src/Module/Notifications/Notification.php:59
 #: src/Module/Notifications/Notification.php:104
 #: src/Module/Photo/AlbumDownload.php:55 src/Module/Post/Edit.php:85
@@ -170,7 +170,7 @@ msgstr ""
 msgid "Insert web link"
 msgstr ""
 
-#: mod/message.php:195 mod/message.php:351 src/App/Page.php:310
+#: mod/message.php:195 mod/message.php:351 src/App/Page.php:312
 #: src/Content/Conversation/PostTemplateBuilder.php:399
 #: src/Content/Conversation/StatusEditor.php:189
 #: src/Module/Item/Compose.php:194 src/Module/Media/BaseBrowser.php:91
@@ -475,187 +475,187 @@ msgstr ""
 msgid "Back to viewing"
 msgstr ""
 
-#: src/App.php:451
+#: src/App.php:461
 msgid "Apologies but the website is unavailable at the moment."
 msgstr ""
 
-#: src/App/Page.php:245
+#: src/App/Page.php:247
 msgid "Delete this item?"
 msgstr ""
 
-#: src/App/Page.php:246
+#: src/App/Page.php:248
 msgid "Block this author? They won't be able to follow you nor see your public posts, and you won't be able to see their posts and their notifications."
 msgstr ""
 
-#: src/App/Page.php:247
+#: src/App/Page.php:249
 msgid "Ignore this author? You won't be able to see their posts and their notifications."
 msgstr ""
 
-#: src/App/Page.php:248
+#: src/App/Page.php:250
 msgid "Collapse this author's posts?"
 msgstr ""
 
-#: src/App/Page.php:249
+#: src/App/Page.php:251
 msgid "Ignore this author's server?"
 msgstr ""
 
-#: src/App/Page.php:250 src/Module/Settings/Server/Action.php:36
+#: src/App/Page.php:252 src/Module/Settings/Server/Action.php:36
 #: src/Module/Settings/Server/Index.php:97
 msgid "You won't see any content from this server including reshares in your Network page, the community pages and individual conversations."
 msgstr ""
 
-#: src/App/Page.php:251
+#: src/App/Page.php:253
 msgid "Do you really want to unfollow this contact?"
 msgstr ""
 
-#: src/App/Page.php:253
+#: src/App/Page.php:255
 msgid "Like not successful"
 msgstr ""
 
-#: src/App/Page.php:254
+#: src/App/Page.php:256
 msgid "Dislike not successful"
 msgstr ""
 
-#: src/App/Page.php:255
+#: src/App/Page.php:257
 msgid "Sharing not successful"
 msgstr ""
 
-#: src/App/Page.php:256
+#: src/App/Page.php:258
 msgid "Attendance unsuccessful"
 msgstr ""
 
-#: src/App/Page.php:257
+#: src/App/Page.php:259
 msgid "Backend error"
 msgstr ""
 
-#: src/App/Page.php:258
+#: src/App/Page.php:260
 msgid "Network error"
 msgstr ""
 
-#: src/App/Page.php:261
+#: src/App/Page.php:263
 msgid "Drop files here to upload"
 msgstr ""
 
-#: src/App/Page.php:262
+#: src/App/Page.php:264
 msgid "Your browser does not support drag and drop file uploads."
 msgstr ""
 
-#: src/App/Page.php:263
+#: src/App/Page.php:265
 msgid "Please use the fallback form below to upload your files like in the olden days."
 msgstr ""
 
-#: src/App/Page.php:264
+#: src/App/Page.php:266
 msgid "File is too big ({{filesize}}MiB). Max filesize: {{maxFilesize}}MiB."
 msgstr ""
 
-#: src/App/Page.php:265
+#: src/App/Page.php:267
 msgid "You can't upload files of this type."
 msgstr ""
 
-#: src/App/Page.php:266
+#: src/App/Page.php:268
 msgid "Server responded with {{statusCode}} code."
 msgstr ""
 
-#: src/App/Page.php:267
+#: src/App/Page.php:269
 msgid "Cancel upload"
 msgstr ""
 
-#: src/App/Page.php:268
+#: src/App/Page.php:270
 msgid "Upload canceled."
 msgstr ""
 
-#: src/App/Page.php:269
+#: src/App/Page.php:271
 msgid "Are you sure you want to cancel this upload?"
 msgstr ""
 
-#: src/App/Page.php:270
+#: src/App/Page.php:272
 msgid "Remove file"
 msgstr ""
 
-#: src/App/Page.php:271
+#: src/App/Page.php:273
 msgid "You can't upload any more files."
 msgstr ""
 
-#: src/App/Page.php:282 src/Content/Nav.php:237 src/Content/Text/HTML.php:881
+#: src/App/Page.php:284 src/Content/Nav.php:237 src/Content/Text/HTML.php:881
 #: src/Module/Deck.php:98 src/Module/Moderation/Blocklist/Contact.php:112
 #: src/Module/Moderation/Blocklist/Server/Index.php:103
 #: src/Module/Search/Index.php:109
 msgid "Search"
 msgstr ""
 
-#: src/App/Page.php:283
+#: src/App/Page.php:285
 msgid "Skin tone"
 msgstr ""
 
-#: src/App/Page.php:284
+#: src/App/Page.php:286
 msgid "Frequently used"
 msgstr ""
 
-#: src/App/Page.php:285
+#: src/App/Page.php:287
 msgid "Smileys & Emotion"
 msgstr ""
 
-#: src/App/Page.php:286
+#: src/App/Page.php:288
 msgid "People & Body"
 msgstr ""
 
-#: src/App/Page.php:287
+#: src/App/Page.php:289
 msgid "Animals & Nature"
 msgstr ""
 
-#: src/App/Page.php:288
+#: src/App/Page.php:290
 msgid "Food & Drink"
 msgstr ""
 
-#: src/App/Page.php:289 src/Module/BaseProfile.php:192
+#: src/App/Page.php:291 src/Module/BaseProfile.php:192
 msgid "Activities"
 msgstr ""
 
-#: src/App/Page.php:290
+#: src/App/Page.php:292
 msgid "Travel & Places"
 msgstr ""
 
-#: src/App/Page.php:291
+#: src/App/Page.php:293
 msgid "Objects"
 msgstr ""
 
-#: src/App/Page.php:292
+#: src/App/Page.php:294
 msgid "Symbols"
 msgstr ""
 
-#: src/App/Page.php:293
+#: src/App/Page.php:295
 msgid "Flags"
 msgstr ""
 
-#: src/App/Page.php:300
+#: src/App/Page.php:302
 msgid "Fetching..."
 msgstr ""
 
-#: src/App/Page.php:301
+#: src/App/Page.php:303
 msgid "Receiving data..."
 msgstr ""
 
-#: src/App/Page.php:302
+#: src/App/Page.php:304
 msgid "Processing..."
 msgstr ""
 
-#: src/App/Page.php:303
+#: src/App/Page.php:305
 msgid "Posting..."
 msgstr ""
 
-#: src/App/Page.php:308
+#: src/App/Page.php:310
 msgid "Timeout"
 msgstr ""
 
-#: src/App/Page.php:309
+#: src/App/Page.php:311
 msgid "The request took too long. Please try again."
 msgstr ""
 
-#: src/App/Page.php:398
+#: src/App/Page.php:400
 msgid "toggle mobile"
 msgstr ""
 
-#: src/App/Page.php:407 src/Module/Admin/Logs/View.php:124
+#: src/App/Page.php:409 src/Module/Admin/Logs/View.php:124
 #: src/Module/Deck.php:114 src/Module/Item/Compose.php:170
 #: src/Module/Item/Compose.php:351 src/Module/Media/BaseBrowser.php:94
 #: view/theme/frio/php/minimal.php:39
@@ -1249,11 +1249,11 @@ msgstr ""
 msgid "Channel \"%s\""
 msgstr ""
 
-#: src/Content/Conversation/ConversationRenderer.php:556
+#: src/Content/Conversation/ConversationRenderer.php:553
 msgid "Delete Selected Items"
 msgstr ""
 
-#: src/Content/Conversation/ConversationRenderer.php:611
+#: src/Content/Conversation/ConversationRenderer.php:601
 msgid "remove"
 msgstr ""
 
@@ -8753,11 +8753,11 @@ msgstr ""
 msgid "Reset my password"
 msgstr ""
 
-#: src/Module/Maintenance.php:34 src/Module/Maintenance.php:39
+#: src/Module/Maintenance.php:33 src/Module/Maintenance.php:38
 msgid "System down for maintenance"
 msgstr ""
 
-#: src/Module/Maintenance.php:40
+#: src/Module/Maintenance.php:39
 msgid "This Friendica node is currently in maintenance mode, either automatically because it is self-updating or manually by the node administrator. This condition should be temporary, please come back in a few minutes."
 msgstr ""
 
@@ -12166,7 +12166,7 @@ msgstr ""
 msgid "Open the post when clicking it"
 msgstr ""
 
-#: src/Module/Settings/Display.php:549
+#: src/Module/Settings/Display.php:545
 msgid "Clicking the text of a post opens its own page. On that page, clicking a comment focuses it."
 msgstr ""
 

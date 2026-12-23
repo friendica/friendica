@@ -940,6 +940,21 @@ function getActionToken() {
 	return actionToken;
 }
 
+/**
+ * Stores a new security token at the place where getActionToken() reads it
+ */
+function setActionToken(token) {
+	if (isColumnMode() && window.parent !== window) {
+		try {
+			window.parent.setActionToken(token);
+			return;
+		} catch (error) {
+			// The parent page is not accessible, the token of this page is used
+		}
+	}
+	actionToken = token;
+}
+
 function NavUpdate() {
 	if (!stopped && !doNotDisturb) {
 		if (force_update) {
@@ -2613,9 +2628,11 @@ var Dialog = {
 // these are the posts from groups, feeds and video channels.
 (function() {
 	var visiblePosts = new Map();
-	var seenIds      = new Set();
+	var seenIds      = new Map(); // The values are the numbers of failed requests
 	var sendTimer    = null;
 	var scanTimer    = null;
+	var sendDelay    = 2000;
+	var maxFailures  = 4;
 
 	// Fine steps, so that posts much longer than the window are noticed as well
 	var thresholds = Array.from({length: 101}, function(_, index) {
@@ -2641,20 +2658,59 @@ var Dialog = {
 		}
 
 		var data = new FormData();
-		data.append('uri-ids', Array.from(seenIds).join(','));
+		data.append('uri-ids', Array.from(seenIds.keys()).join(','));
 		data.append('form_security_token', getActionToken());
-		seenIds.clear();
+
+		var sentIds = seenIds;
+		seenIds     = new Map();
 
 		// With "keepalive" the request is still sent when the user leaves the page
 		fetch('item/seen', {method: 'POST', body: data, keepalive: true})
 			.then(function(response) {
-				if (!response.ok) {
-					console.error('Posts could not be marked as seen', response.status);
+				if (response.ok) {
+					return;
 				}
+				console.error('Posts could not be marked as seen', response.status);
+				if (response.status !== 403) {
+					retrySeen(sentIds, false);
+					return;
+				}
+				// An expired token is answered with a new one, but there is none when the user is logged out
+				return response.json()
+					.catch(function() {
+						return {};
+					})
+					.then(function(result) {
+						if (result.token) {
+							setActionToken(result.token);
+						}
+						retrySeen(sentIds, Boolean(result.token));
+					});
 			})
 			.catch(function(error) {
 				console.error('Posts could not be marked as seen', error);
+				retrySeen(sentIds, false);
 			});
+	}
+
+	// Puts the ids of a failed request back. The delay grows with every failure, except when there is a new token.
+	function retrySeen(ids, hasNewToken) {
+		var failures = 0;
+		ids.forEach(function(count, id) {
+			if (count + 1 < maxFailures) {
+				seenIds.set(id, count + 1);
+				failures = Math.max(failures, count + 1);
+			}
+		});
+		if (failures) {
+			scheduleSend(hasNewToken ? sendDelay : sendDelay * Math.pow(4, failures));
+		}
+	}
+
+	function scheduleSend(delay) {
+		if (sendTimer === null) {
+			sendTimer = setTimeout(sendSeen, delay);
+		}
 	}
 
 	function markSeen(post) {
@@ -2665,12 +2721,10 @@ var Dialog = {
 		if (!post.dataset.unseenId) {
 			return;
 		}
-		seenIds.add(post.dataset.unseenId);
+		seenIds.set(post.dataset.unseenId, 0);
 		post.removeAttribute('data-unseen-id');
 
-		if (sendTimer === null) {
-			sendTimer = setTimeout(sendSeen, 2000);
-		}
+		scheduleSend(sendDelay);
 	}
 
 	function startTimer(post) {
