@@ -24,8 +24,7 @@ class Maintenance extends BaseModule
 	{
 		$reason = DI::config()->get('system', 'maintenance_reason') ?? '';
 
-		if ((str_starts_with(Strings::normaliseLink($reason), 'http://'))
-			|| (str_starts_with(Strings::normaliseLink($reason), 'https://'))) {
+		if (str_starts_with(Strings::normaliseLink($reason), 'http://')) {
 			System::externalRedirect($reason, 307);
 		}
 

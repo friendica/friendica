@@ -357,14 +357,14 @@ class HttpClient implements ICanSendHttpRequests
 	 */
 	public function finalUrl(string $url): string
 	{
-		if ($this->baseUrl->isLocalUrl($url)) {
-			$this->logger->debug('Local link', ['url' => $url]);
-		}
-
 		try {
 			$uri = new Uri($url);
 		} catch (\InvalidArgumentException $exception) {
 			throw new TransferException('Invalid URL: ' . $url, 0, $exception);
+		}
+
+		if ($this->baseUrl->isLocalUri($uri)) {
+			$this->logger->debug('Local link', ['url' => $url]);
 		}
 
 		if (Network::isUriBlocked($uri)) {

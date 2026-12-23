@@ -120,15 +120,23 @@ class BaseURL extends Uri implements UriInterface
 
 	public function isLocalUrl(string $url): bool
 	{
-		$url  = Strings::normaliseLink($url);
-		$base = Strings::normaliseLink((string) $this);
-
-		// The base url has to end at a path boundary, so that "example.org.foo" isn't seen as "example.org"
-		return $url === $base || str_starts_with($url, rtrim($base, '/') . '/');
+		try {
+			return $this->isLocalUri(new Uri($url));
+		} catch (\InvalidArgumentException) {
+			// Malformed URLs and AT URIs (at://did:plc:...) can't be parsed, they are never local
+			return false;
+		}
 	}
 
 	public function isLocalUri(UriInterface $uri): bool
 	{
-		return $this->isLocalUrl((string) $uri);
+		return
+			// The leading www. stripping comes from Strings::normaliseLink it used to call
+			(str_starts_with($uri->getHost(), 'www.') ? substr($uri->getHost(), 4) : $uri->getHost())
+				== (str_starts_with($this->getHost(), 'www.') ? substr($this->getHost(), 4) : $this->getHost())
+			&& str_starts_with($uri->getPath() . '/', rtrim($this->getPath(), '/') . '/')
+			&& in_array($uri->getScheme(), ['http', 'https'], true) // We do not support serving Friendica on anything other than HTTP
+			&& $uri->getPort() == $this->getPort()
+			&& $uri->getUserInfo() == $this->getUserInfo();
 	}
 }
