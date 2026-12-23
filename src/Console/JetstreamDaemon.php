@@ -100,7 +100,7 @@ HELP;
 		$pidfile = $this->config->get('jetstream', 'pidfile');
 
 		$daemonMode = $this->getArgument(0);
-		$foreground = $this->getOption(['f', 'foreground']) ?? false;
+		$foreground = (bool) ($this->getOption(['f', 'foreground']) ?? false);
 
 		if (empty($daemonMode)) {
 			throw new RuntimeException("Please use either 'start', 'stop' or 'status'");
