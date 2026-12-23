@@ -301,6 +301,8 @@ final class PostTemplateBuilder
 		$locationData  = $this->buildLocationData($item);
 		$location_html = $locationData['location_html'];
 
+		$unseen = !$preview && $this->uid && $item['unseen'] && ($item['uid'] === $this->uid);
+
 		$tmpItem = [
 			'template'               => 'wall_thread.tpl',
 			'type'                   => implode('', array_slice(explode('/', (string) ($item['verb'] ?? '')), -1)),
@@ -406,6 +408,7 @@ final class PostTemplateBuilder
 			'commented'              => $item['commented'] ?? '',
 			'created_date'           => $item['created']   ?? '',
 			'uriid'                  => $item['uri-id'],
+			'unseen'                 => $unseen,
 			'return'                 => $this->arguments->getCommand() ? bin2hex($this->arguments->getCommand()) : '',
 			'direction'              => $direction,
 			'reshared'               => $item['reshared'] ?? '',

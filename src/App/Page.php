@@ -277,6 +277,7 @@ class Page implements ArrayAccess
 			'$action_token'   => BaseModule::getFormSecurityToken('action'),
 			'$generator'      => 'Friendica' . ' ' . App::version(),
 			'$update_content' => (int) $pConfig->get($localUID, 'system', 'update_content'),
+			'$seen_delay'     => (int) $pConfig->get($localUID, 'system', 'seen_delay', 5),
 			'$spa_mode'       => ($_GET['mode'] ?? '') === 'column' ? 0 : (int) $pConfig->get($localUID, 'system', 'enable_spa'),
 			'$spa_router_ts'  => $this->getSpaModuleTimestamp(),
 			'$emoji_l10n'     => json_encode([

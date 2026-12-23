@@ -59,7 +59,7 @@ as the value of $top_child_total (this is done at the end of this file)
 <span class="created" style="display: none;">{{$item.created_date}}</span>
 <span class="uriid" style="display: none;">{{$item.uriid}}</span>
 {{/if}}
-	<article class="media {{$item.shiny}}" aria-posinset="{{$item.id}}" aria-setsize="-1">
+	<article class="media {{$item.shiny}}" aria-posinset="{{$item.id}}" aria-setsize="-1"{{if $item.unseen}} data-unseen-id="{{$item.uriid}}"{{/if}}>
 	{{if $item.parentguid}}
 		<span class="visible-sm-inline visible-xs wall-item-responses time">
 			<i class="ri ri-reply-line" aria-hidden="true"></i> <a id="btn-{{$item.id}}" class="" {{if $item.inreplyto_url}}href="{{$item.inreplyto_url}}"{{else}}href="javascript:;" onclick="scrollToItem('item-' + '{{$item.parentguid}}');"{{/if}}>{{$item.inreplyto}}</a>

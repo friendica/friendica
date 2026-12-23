@@ -45,6 +45,7 @@
 						{{include file="field_checkbox.tpl" field=$enable_smile}}
 						{{include file="field_checkbox.tpl" field=$enable_spa}}
 						{{include file="field_select.tpl" field=$update_content}}
+						{{include file="field_input.tpl" field=$seen_delay}}
 						{{include file="field_checkbox.tpl" field=$infinite_scroll}}
 						{{include file="field_checkbox.tpl" field=$enable_smart_threading}}
 						{{include file="field_checkbox.tpl" field=$enable_dislike}}

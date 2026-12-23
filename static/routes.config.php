@@ -557,6 +557,7 @@ return [
 	],
 
 	'/item/language' => [Module\Item\Language::class, [R::POST]],
+	'/item/seen'     => [Module\Item\Seen::class,     [R::POST]],
 
 	'/item/{id:\d+}' => [
 		'/activity/{verb}' => [Module\Item\Activity::class,    [        R::POST]],

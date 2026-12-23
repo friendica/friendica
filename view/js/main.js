@@ -929,6 +929,14 @@ function isColumnMode() {
  * Returns the security token for action requests
  */
 function getActionToken() {
+	// The columns of the deck don't fetch new tokens, only the deck itself does
+	if (isColumnMode() && window.parent !== window) {
+		try {
+			return window.parent.getActionToken();
+		} catch (error) {
+			return actionToken;
+		}
+	}
 	return actionToken;
 }
 
@@ -2598,5 +2606,138 @@ var Dialog = {
 			height: window.innerHeight-100
 		};
 	}
-}
+};
+
+// Marks unseen posts as seen after they were visible for some seconds, or at once when the user interacts with them.
+// The server adds "data-unseen-id" to the posts that weren't already set to seen by displaying the timeline,
+// these are the posts from groups, feeds and video channels.
+(function() {
+	var visiblePosts = new Map();
+	var seenIds      = new Set();
+	var sendTimer    = null;
+	var scanTimer    = null;
+
+	// Fine steps, so that posts much longer than the window are noticed as well
+	var thresholds = Array.from({length: 101}, function(_, index) {
+		return index / 100;
+	});
+
+	var observer = new IntersectionObserver(function(entries) {
+		entries.forEach(function(entry) {
+			if (isVisible(entry)) {
+				startTimer(entry.target);
+			} else {
+				stopTimer(entry.target);
+				visiblePosts.delete(entry.target);
+			}
+		});
+	}, {threshold: thresholds});
+
+	function sendSeen() {
+		clearTimeout(sendTimer);
+		sendTimer = null;
+		if (!seenIds.size) {
+			return;
+		}
+
+		var data = new FormData();
+		data.append('uri-ids', Array.from(seenIds).join(','));
+		data.append('form_security_token', getActionToken());
+		seenIds.clear();
+
+		// With "keepalive" the request is still sent when the user leaves the page
+		fetch('item/seen', {method: 'POST', body: data, keepalive: true})
+			.then(function(response) {
+				if (!response.ok) {
+					console.error('Posts could not be marked as seen', response.status);
+				}
+			})
+			.catch(function(error) {
+				console.error('Posts could not be marked as seen', error);
+			});
+	}
+
+	function markSeen(post) {
+		stopTimer(post);
+		visiblePosts.delete(post);
+		observer.unobserve(post);
+
+		if (!post.dataset.unseenId) {
+			return;
+		}
+		seenIds.add(post.dataset.unseenId);
+		post.removeAttribute('data-unseen-id');
+
+		if (sendTimer === null) {
+			sendTimer = setTimeout(sendSeen, 2000);
+		}
+	}
+
+	function startTimer(post) {
+		if (visiblePosts.get(post)) {
+			return;
+		}
+		// Posts without a running timer are remembered as well, their timer starts when the tab is shown again
+		visiblePosts.set(post, null);
+		if (document.hidden || !(window.seenDelay > 0)) {
+			return;
+		}
+		visiblePosts.set(post, setTimeout(markSeen, window.seenDelay * 1000, post));
+	}
+
+	function stopTimer(post) {
+		clearTimeout(visiblePosts.get(post));
+		visiblePosts.set(post, null);
+	}
+
+	// Half of the post has to be visible. Posts that are too long for this have to fill half of the window.
+	function isVisible(entry) {
+		return entry.isIntersecting
+			&& (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= window.innerHeight / 2);
+	}
+
+	// Posts are added in many ways (infinite scroll, live update, loaded comments, SPA navigation), this covers all of them
+	function scanPosts() {
+		scanTimer = null;
+		document.querySelectorAll('[data-unseen-id]').forEach(function(post) {
+			observer.observe(post);
+		});
+	}
+
+	new MutationObserver(function() {
+		if (scanTimer === null) {
+			scanTimer = setTimeout(scanPosts, 250);
+		}
+	}).observe(document.documentElement, {childList: true, subtree: true});
+
+	document.addEventListener('visibilitychange', function() {
+		Array.from(visiblePosts.keys()).forEach(document.hidden ? stopTimer : startTimer);
+		if (document.hidden) {
+			sendSeen();
+		}
+	});
+	window.addEventListener('pagehide', sendSeen);
+
+	// Buttons like "Load more comments" are beside the content of their post, so the search starts at the container
+	function interact(event) {
+		if (!(event.target instanceof Element) || (event.type === 'auxclick' && event.button !== 1)) {
+			return;
+		}
+		// Animations start on their own
+		if (event.type === 'play' && event.target.autoplay) {
+			return;
+		}
+
+		var container = event.target.closest('.wall-item-container');
+		var post      = container ? container.querySelector(':scope > [data-unseen-id]') : null;
+		if (post) {
+			markSeen(post);
+		}
+	}
+
+	// The capture phase is needed since the play event doesn't bubble and some click handlers stop the propagation
+	['click', 'auxclick', 'play'].forEach(function(type) {
+		document.addEventListener(type, interact, true);
+	});
+})();
 // @license-end
