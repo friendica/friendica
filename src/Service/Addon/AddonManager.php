@@ -125,7 +125,9 @@ final class AddonManager implements AddonHelper
 		$timestamp = @filemtime($addon->getMainFile());
 
 		try {
-			$addon->load();
+			if (!$addon->load()) {
+				return false;
+			}
 		} catch (\Error) {
 			return false;
 		}

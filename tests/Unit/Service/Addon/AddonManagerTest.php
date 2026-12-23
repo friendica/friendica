@@ -428,6 +428,24 @@ class AddonManagerTest extends TestCase
 		$this->createHelper($root->url())->uninstallAddon($addonName);
 	}
 
+	public function testInstallAddonWithAnUnreadableFileReturnsFalse(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'lockedaddon' => [
+				'lockedaddon.php' => '<?php',
+			],
+		]);
+		$root->getChild('lockedaddon/lockedaddon.php')->chmod(0000);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->never())->method('set');
+
+		$addonManager = $this->createHelper($root->url(), config: $config);
+
+		$this->assertFalse($addonManager->installAddon('lockedaddon'));
+		$this->assertSame([], $addonManager->getEnabledAddons());
+	}
+
 	public function testUninstallAddonWithAnUnreadableFileStillRemovesTheAddon(): void
 	{
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
