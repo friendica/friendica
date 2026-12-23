@@ -122,7 +122,7 @@ final class AddonManager implements AddonHelper
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'install', 'addon' => $addonId]);
 
 		$addon     = $this->factory->create($addonId);
-		$timestamp = @filemtime($addon->getMainFile());
+		$timestamp = @filemtime($this->factory->getMainFile($addonId));
 
 		try {
 			if (!$addon->load()) {

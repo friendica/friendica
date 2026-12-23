@@ -18,11 +18,6 @@ final readonly class LegacyAddonProxy implements ManagedAddon
 {
 	public function __construct(private string $id, private string $mainFile) {}
 
-	public function getMainFile(): string
-	{
-		return $this->mainFile;
-	}
-
 	public function load(): bool
 	{
 		// A file that can't be read is treated like a missing one, it must not end in a fatal error

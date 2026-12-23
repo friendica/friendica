@@ -17,11 +17,6 @@ namespace Friendica\Service\Addon;
 interface ManagedAddon
 {
 	/**
-	 * The file that holds the description of the addon
-	 */
-	public function getMainFile(): string;
-
-	/**
 	 * Loads the code of the addon
 	 *
 	 * @return bool false if the addon has no file

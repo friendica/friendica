@@ -43,6 +43,5 @@ class AddonFactoryTest extends TestCase
 		$addon = (new AddonFactory('/var/addon'))->create('helloaddon');
 
 		$this->assertInstanceOf(LegacyAddonProxy::class, $addon);
-		$this->assertSame('/var/addon/helloaddon/helloaddon.php', $addon->getMainFile());
 	}
 }
