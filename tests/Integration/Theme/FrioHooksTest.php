@@ -22,9 +22,9 @@ use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * What the theme frio does with the events that its hooks are called for.
+ * What the theme frio does with the events it listens to.
  *
- * Pins down the behaviour before the hooks are replaced by listeners of the theme.
+ * The behaviour stays the same as before the hooks of the theme were replaced by the listeners of its bootstrap.
  */
 class FrioHooksTest extends FixtureTestCase
 {

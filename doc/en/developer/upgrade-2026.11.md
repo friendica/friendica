@@ -119,7 +119,7 @@ This section contains deprecation notices. This changes will become mandatory in
 - Deprecated the functions `frio_init()` and `frio_install()` in `view/theme/frio/theme.php`, both will be removed in a future release.
 
    They do nothing anymore and only exist so that child themes calling them don't end in a fatal error.
-   A child theme that relied on `frio_init()` has to prepare its page itself: the template engine `smarty3` and, on mobile devices, the JavaScript variable `is_mobile`.
+   A child theme that relied on `frio_init()` has to prepare its page itself: the template engine `smarty3`, the global variable `$frio` with the path of the theme and, on mobile devices, the JavaScript variable `is_mobile`.
 
 - Deprecated `\Friendica\App::VERSION` will be removed in a future release. Use `\Friendica\App::version()` instead.
 

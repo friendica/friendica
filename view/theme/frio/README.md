@@ -10,7 +10,6 @@ I concentrated on 3 topics:
 
 **Installation Requirements:**
 * modern Browser with JS enabled (Chrome/Chromium is recommended)
-* if you update the theme you should disable and enable the theme again from the admin panel (to apply possible new hooks)
 
 **Note:**
 While Frio is doing its job very well in most cases, there still is some work to do. Some templates are still missing and will be added in future versions.
