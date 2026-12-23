@@ -90,8 +90,8 @@ final class StatsCachingTest extends ApiTestCase
 		self::assertArrayHasKey('opcache', $json);
 		self::assertArrayHasKey('cache', $json);
 		self::assertArrayHasKey('lock', $json);
-		self::assertEquals('database', $json['cache']['type']);
-		self::assertEquals('database', $json['lock']['type']);
+		self::assertEquals(['type' => 'database'], $json['cache']);
+		self::assertEquals(['type' => 'database'], $json['lock']);
 	}
 
 	public function testStatsCachingWithWrongKey(): void
@@ -139,8 +139,8 @@ final class StatsCachingTest extends ApiTestCase
 			'free_memory'        => null,
 			'num_cached_scripts' => null,
 		], $json['opcache']);
-		self::assertEquals('database', $json['cache']['type']);
-		self::assertEquals('database', $json['lock']['type']);
+		self::assertEquals(['type' => 'database'], $json['cache']);
+		self::assertEquals(['type' => 'database'], $json['lock']);
 	}
 
 	public function testStatsCachingWithoutOpcacheExtension(): void
@@ -205,7 +205,7 @@ final class StatsCachingTest extends ApiTestCase
 			'free_memory'        => 4,
 			'num_cached_scripts' => 2,
 		], $json['opcache']);
-		self::assertEquals('database', $json['cache']['type']);
-		self::assertEquals('database', $json['lock']['type']);
+		self::assertEquals(['type' => 'database'], $json['cache']);
+		self::assertEquals(['type' => 'database'], $json['lock']);
 	}
 }

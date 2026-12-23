@@ -33,7 +33,6 @@ final class OptionsTest extends ApiTestCase
 			'Allow'                       => [implode(',', Router::ALLOWED_METHODS)],
 			ICanCreateResponses::X_HEADER => ['blank'],
 		], $response->getHeaders());
-		self::assertEquals(implode(',', Router::ALLOWED_METHODS), $response->getHeaderLine('Allow'));
 	}
 
 	public function testOptionsSpecific(): void
@@ -53,6 +52,5 @@ final class OptionsTest extends ApiTestCase
 			'Allow'                       => [implode(',', [Router::GET, Router::POST])],
 			ICanCreateResponses::X_HEADER => ['blank'],
 		], $response->getHeaders());
-		self::assertEquals(implode(',', [Router::GET, Router::POST]), $response->getHeaderLine('Allow'));
 	}
 }

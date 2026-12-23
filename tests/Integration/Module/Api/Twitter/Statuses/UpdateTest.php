@@ -84,6 +84,7 @@ final class UpdateTest extends ApiTestCase
 
 		self::assertStatus($json);
 		self::assertStringContainsString('Status content #friendica', $json->text);
+		self::assertStringContainsString('Status content #', $json->statusnet_html);
 		self::assertCount(1, $json->attachments);
 		self::assertEquals('image/png', $json->attachments[0]->mimetype);
 		self::assertStringContainsString('/photo/', $json->attachments[0]->url);
