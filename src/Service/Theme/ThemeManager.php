@@ -15,7 +15,7 @@ use Friendica\App\Mode;
 use Friendica\App\Page;
 use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hook;
+use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleSessions;
@@ -58,6 +58,7 @@ final readonly class ThemeManager implements ThemeHelper
 		private IManageConfigValues $config,
 		private LoggerInterface $logger,
 		private Profiler $profiler,
+		private HookRegistry $hookRegistry,
 	) {}
 
 	/**
@@ -186,7 +187,7 @@ final readonly class ThemeManager implements ThemeHelper
 
 			// Rows of an older, hook-based version of the theme must not stay
 			if ($theme instanceof ThemeProxy) {
-				Hook::delete(['`file` LIKE ?', 'view/theme/' . $themeId . '/%']);
+				$this->hookRegistry->deleteByThemeFolder($themeId);
 			}
 
 			$theme->install();
@@ -223,7 +224,7 @@ final readonly class ThemeManager implements ThemeHelper
 				$this->logger->error('Theme {theme} could not be uninstalled cleanly', ['theme' => $themeId, 'exception' => $th]);
 			}
 
-			Hook::delete(['file' => 'view/theme/' . $themeId . '/theme.php']);
+			$this->hookRegistry->deleteByFile('view/theme/' . $themeId . '/theme.php');
 		}
 
 		$allowedThemes = $this->getAllowedList();

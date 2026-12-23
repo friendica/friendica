@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Theme;
 
 use Friendica\Core\Hook;
+use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\Theme;
 use Friendica\DI;
 use Friendica\Event\ItemPhotoMenuEvent;
@@ -385,6 +386,7 @@ class ThemeManagerTest extends FixtureTestCase
 			DI::config(),
 			$logger,
 			$this->dice->create(Profiler::class),
+			$this->dice->create(HookRegistry::class),
 		);
 		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
 		$dispatcher = DI::eventDispatcher();

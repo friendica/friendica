@@ -72,7 +72,7 @@ class HookRegistryTest extends TestCase
 		$this->assertFalse($this->registry($database, $this->cacheExpectingToBeCleared(false))->register('page_end', 'addon/a/a.php', 'a_page_end'));
 	}
 
-	/** @return array<string, array{0: string, 1: list<string>, 2: array<int|string, mixed>}> */
+	/** @return array<string, array<int, mixed>> */
 	public static function dataDelete(): array
 	{
 		return [

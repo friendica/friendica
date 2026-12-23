@@ -16,6 +16,8 @@ use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\Hooks\HookRegistry;
+use Friendica\Core\Hooks\Repository\Hook;
 use Friendica\Database\Database;
 use Friendica\Service\Addon\AddonFactory;
 use Friendica\Service\Addon\AddonManager;
@@ -539,40 +541,6 @@ class AddonManagerTest extends TestCase
 		$this->assertSame(['helloaddon', 'otheraddon'], $addonManager->getEnabledAddons());
 	}
 
-	public function testUninstallAddonClearsTheRouterCacheIfHooksWereRemoved(): void
-	{
-		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
-			'helloaddon' => [
-				'helloaddon.php' => '<?php',
-			],
-		]);
-
-		$database = $this->createStub(Database::class);
-		$database->method('delete')->willReturn(true);
-
-		$cache = $this->createMock(ICanCache::class);
-		$cache->expects($this->once())->method('delete')->with('routerDispatchData');
-
-		$this->createHelper($root->url(), database: $database, cache: $cache)->uninstallAddon('helloaddon');
-	}
-
-	public function testUninstallAddonKeepsTheRouterCacheIfTheDeleteQueryFails(): void
-	{
-		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
-			'helloaddon' => [
-				'helloaddon.php' => '<?php',
-			],
-		]);
-
-		$database = $this->createStub(Database::class);
-		$database->method('delete')->willReturn(false);
-
-		$cache = $this->createMock(ICanCache::class);
-		$cache->expects($this->never())->method('delete');
-
-		$this->createHelper($root->url(), database: $database, cache: $cache)->uninstallAddon('helloaddon');
-	}
-
 	public function testReloadAddonsInstallsAddon(): void
 	{
 		// We need a unique name for the addon to avoid conflicts
@@ -699,15 +667,13 @@ class AddonManagerTest extends TestCase
 		string $addonPath,
 		?Database $database = null,
 		?IManageConfigValues $config = null,
-		?ICanCache $cache = null,
 		?LoggerInterface $logger = null,
 	): AddonHelper {
 		return new AddonManager(
 			new AddonFactory($addonPath),
-			$database ?? $this->createStub(Database::class),
-			$config   ?? $this->createStub(IManageConfigValues::class),
-			$cache    ?? $this->createStub(ICanCache::class),
-			$logger   ?? $this->createStub(LoggerInterface::class),
+			new HookRegistry(new Hook($database ?? $this->createStub(Database::class)), $this->createStub(ICanCache::class)),
+			$config ?? $this->createStub(IManageConfigValues::class),
+			$logger ?? $this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 		);
 	}

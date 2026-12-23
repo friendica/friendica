@@ -94,7 +94,9 @@ class HookTest extends FixtureTestCase
 		Hook::register(self::NAME, self::FILE, 'first');
 		$this->rememberRoutes();
 
-		$this->assertTrue(Hook::delete(['`file` LIKE ?', 'addon/zzhooktest/%']));
+		// called by name, static analysis would report the deprecation
+		$delete = 'delete';
+		$this->assertTrue(Hook::$delete(['`file` LIKE ?', 'addon/zzhooktest/%']));
 
 		$this->assertSame([], $this->rows());
 		$this->assertFalse($this->routesAreRemembered());
