@@ -428,6 +428,22 @@ class AddonManagerTest extends TestCase
 		$this->createHelper($root->url())->uninstallAddon($addonName);
 	}
 
+	public function testInstallAddonWithAnErrorInTheFileLogsTheReason(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'installbrokenfile' => [
+				'installbrokenfile.php' => "<?php\nthrow new \\Error('broken');",
+			],
+		]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with('Addon {addon} could not be loaded', $this->callback(static fn (array $context): bool => $context['exception']->getMessage() === 'broken'));
+
+		$this->assertFalse($this->createHelper($root->url(), logger: $logger)->installAddon('installbrokenfile'));
+	}
+
 	public function testInstallAddonWithAnUnreadableFileReturnsFalse(): void
 	{
 		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
@@ -684,13 +700,14 @@ class AddonManagerTest extends TestCase
 		?Database $database = null,
 		?IManageConfigValues $config = null,
 		?ICanCache $cache = null,
+		?LoggerInterface $logger = null,
 	): AddonHelper {
 		return new AddonManager(
 			new AddonFactory($addonPath),
 			$database ?? $this->createStub(Database::class),
 			$config   ?? $this->createStub(IManageConfigValues::class),
 			$cache    ?? $this->createStub(ICanCache::class),
-			$this->createStub(LoggerInterface::class),
+			$logger   ?? $this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 		);
 	}

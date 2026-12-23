@@ -128,7 +128,9 @@ final class AddonManager implements AddonHelper
 			if (!$addon->load()) {
 				return false;
 			}
-		} catch (\Error) {
+		} catch (\Error $e) {
+			$this->logger->error('Addon {addon} could not be loaded', ['addon' => $addonId, 'exception' => $e]);
+
 			return false;
 		}
 
