@@ -1652,9 +1652,11 @@ function showHideComments(id) {
 
 // Opens a post's display page from a click on its text, unless the click hit
 // an interactive element or embedded media inside it, or the user is selecting
-// text - used when comments are hidden or compacted in the feed, so that the
-// whole conversation can be read and written on the display page. The target
-// url is taken from the data-display-url attribute of the clicked content.
+// text. On the display page this focuses the clicked post or comment, so a
+// click on the one that is already focused does nothing, the query (like
+// "from" or the deck column parameters) is kept and the page isn't left while
+// a comment is being written. The target url is taken from the data-display-url
+// attribute of the clicked content.
 // Ctrl/Cmd/Shift/middle clicks open a new tab or window like a real link. A
 // plain element.click() on a synthesized link isn't picked up by Unpoly - it
 // only forwards clicks that either came from a real mouse hit or lack
@@ -1673,6 +1675,22 @@ $(document).on('click', '.click-to-display[data-display-url]', function(event) {
 		window.open(url, '_blank');
 		return;
 	}
+	if (onDisplayPage()) {
+		var target = new URL(url, document.baseURI);
+		if (target.pathname === window.location.pathname) {
+			return;
+		}
+		// Don't leave the page while a comment is being written
+		if ($('textarea[id^="comment-edit-text-"]').filter(function() { return this.value !== this.defaultValue; }).length) {
+			return;
+		}
+		target.search = window.location.search;
+		if (isColumnMode()) {
+			window.location.href = target.href;
+			return;
+		}
+		url = target.href;
+	}
 	// Inside a deck column the post opens in a new column (see column-frame.js)
 	if (typeof window.columnFrameOpen === 'function' && window.columnFrameOpen(url)) {
 		return;
@@ -1685,8 +1703,7 @@ $(document).on('click', '.click-to-display[data-display-url]', function(event) {
 	window.location.href = url;
 });
 
-// The display page itself already shows the whole conversation, so rendered
-// items fetched there must not offer to open themselves
+// The display page shows the whole conversation, clicking a post there only focuses it
 function onDisplayPage() {
 	return /(^|\/)display\//.test(window.location.pathname);
 }
@@ -1714,8 +1731,7 @@ function loadMoreComments(uriId, itemId, existing) {
 		data: {
 			'mode': 'raw',
 			'column': isColumnMode() ? 1 : 0,
-			'existing': existingArray.join(','),
-			'display': onDisplayPage() ? 1 : 0
+			'existing': existingArray.join(',')
 		}
 	})
 	.done(function(data) {
@@ -1785,7 +1801,7 @@ function insertPostedComment(parentItemId, data) {
 		return false;
 	}
 
-	$.get('item/' + data['comment-uri-id'] + '/comment', {'display': onDisplayPage() ? 1 : 0})
+	$.get('item/' + data['comment-uri-id'] + '/comment')
 		.done(function(html) {
 			// keepScripts: the comment form carries an inline <script> that wires up its dropzone
 			var $new = $('<div>').append($.parseHTML(html, document, true)).find(parent).first();
@@ -1894,7 +1910,7 @@ function refreshItemActivity(itemId, data) {
 		return false;
 	}
 
-	$.get('item/' + data['uri-id'] + '/node', {'column': isColumnMode() ? 1 : 0, 'display': onDisplayPage() ? 1 : 0})
+	$.get('item/' + data['uri-id'] + '/node', {'column': isColumnMode() ? 1 : 0})
 		.done(function(html) {
 			var $newArticle = $('<div>').append($.parseHTML(html)).find(item + ' > article.media').first();
 			if (!$newArticle.length) {

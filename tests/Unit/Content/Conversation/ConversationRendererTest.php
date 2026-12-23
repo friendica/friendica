@@ -10,15 +10,18 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Content\Conversation;
 
 use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 
 /**
- * The tree handling behind the targeted insert of a freshly posted reply (Module\Item\Comment).
+ * The tree handling behind the targeted insert of a freshly posted reply (Module\Item\Comment)
+ * and the per-user rendering options.
  *
- * Runs without a database or templates: only the private tree helpers are used, on plain arrays.
+ * Runs without a database or templates: only private helpers are used, on plain arrays and stubbed settings.
  */
 class ConversationRendererTest extends TestCase
 {
@@ -146,5 +149,30 @@ class ConversationRendererTest extends TestCase
 	public function testNormalizeCommentsMode(mixed $stored, int $expected): void
 	{
 		self::assertSame($expected, ConversationRenderer::normalizeCommentsMode($stored));
+	}
+
+	public static function clickToDisplayProvider(): array
+	{
+		return [
+			'enabled, all comments'     => [1042, true, ConversationRenderer::COMMENTS_MODE_ALL, true],
+			'enabled, compact comments' => [1042, true, ConversationRenderer::COMMENTS_MODE_COMPACT, true],
+			'enabled, hidden comments'  => [1042, true, ConversationRenderer::COMMENTS_MODE_HIDDEN, true],
+			'setting off'               => [1042, false, ConversationRenderer::COMMENTS_MODE_COMPACT, false],
+			'not logged in'             => [0, true, ConversationRenderer::COMMENTS_MODE_COMPACT, false],
+		];
+	}
+
+	#[DataProvider('clickToDisplayProvider')]
+	public function testIsClickToDisplayEnabled(int $uid, bool $clickToDisplay, int $commentsMode, bool $expected): void
+	{
+		$pConfig = $this->createStub(IManagePersonalConfigValues::class);
+		$pConfig->method('get')->willReturnCallback(fn (int $uid, string $cat, string $key): bool|int|null => match ($key) {
+			'click_to_display' => $clickToDisplay,
+			'compact_timeline' => $commentsMode,
+			default            => null,
+		});
+		(new ReflectionProperty(ConversationRenderer::class, 'pConfig'))->setValue($this->renderer, $pConfig);
+
+		self::assertSame($expected, $this->call('isClickToDisplayEnabled', [$uid]));
 	}
 }

@@ -12158,7 +12158,7 @@ msgid "Open the post when clicking it"
 msgstr ""
 
 #: src/Module/Settings/Display.php:549
-msgid "Clicking the text of a post opens its own page. This applies to feeds with compact or hidden comments and to lists that never show comments, like search results and contact posts."
+msgid "Clicking the text of a post opens its own page. On that page, clicking a comment focuses it."
 msgstr ""
 
 #: src/Module/Settings/Display.php:550
