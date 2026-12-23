@@ -50,7 +50,7 @@
 						<span class="created" style="display: none;">{{$item.created_date}}</span>
 						<span class="uriid" style="display: none;">{{$item.uriid}}</span>
                     {{/if}}
-					<div class="wall-item-item">
+					<div class="wall-item-item"{{if $item.unseen}} data-unseen-id="{{$item.uriid}}"{{/if}}>
 						<div class="wall-item-info">
 							<div class="contact-photo-wrapper mframe{{if $item.owner_url}} wwfrom{{/if}} p-author h-card">
 								<!-- <a aria-hidden="true" href="{{$item.profile_url}}" target="redir" title="{{$item.linktitle}}" class="contact-photo-link u-url" id="wall-item-photo-link-{{$item.id}}"></a> -->

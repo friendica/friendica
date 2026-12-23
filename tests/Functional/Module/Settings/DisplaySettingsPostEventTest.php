@@ -119,6 +119,7 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 			'display_eventlist'        => '0',
 			'preview_mode'             => '0',
 			'update_content'           => '0',
+			'seen_delay'               => '5',
 			'embed_external_media'     => '0',
 			'embed_media'              => '0',
 			'widget_timelineorder'     => '',

@@ -333,7 +333,7 @@ function syncOutOfBandScripts(newDoc) {
 }
 
 /**
- * `updateContent` and `localUser` are only rendered into <head>, which
+ * `updateContent`, `seenDelay` and `localUser` are only rendered into <head>, which
  * Unpoly does not touch on navigation, but their values can differ per page
  * (e.g. whether polling is active). The synced marker element in head.tpl
  * carries them as data attributes; read those so code relying on
@@ -349,6 +349,11 @@ function syncHeadState(newDoc) {
   const updateContent = marker.getAttribute('data-update-content');
   if (updateContent !== null) {
     window.updateContent = JSON.parse(updateContent);
+  }
+
+  const seenDelay = marker.getAttribute('data-seen-delay');
+  if (seenDelay !== null) {
+    window.seenDelay = JSON.parse(seenDelay);
   }
 
   const localUser = marker.getAttribute('data-local-user');

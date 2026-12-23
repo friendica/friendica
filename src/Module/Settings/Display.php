@@ -125,6 +125,7 @@ class Display extends BaseSettings
 		$display_eventlist        = (bool) $request['display_eventlist'];
 		$preview_mode             = (int) $request['preview_mode'];
 		$update_content           = (int) $request['update_content'];
+		$seen_delay               = max(0, (int) $request['seen_delay']);
 		$embed_external_media     = (bool) $request['embed_external_media'];
 		$embed_media              = (bool) $request['embed_media'];
 		$widget_timelineorder     = trim($request['widget_timelineorder']);
@@ -181,6 +182,7 @@ class Display extends BaseSettings
 		$this->pConfig->set($uid, 'system', 'itemspage_network', $itemspage_network);
 		$this->pConfig->set($uid, 'system', 'itemspage_mobile_network', $itemspage_mobile_network);
 		$this->pConfig->set($uid, 'system', 'update_content', $update_content);
+		$this->pConfig->set($uid, 'system', 'seen_delay', $seen_delay);
 		$this->pConfig->set($uid, 'system', 'no_smilies', !$enable_smile);
 		$this->pConfig->set($uid, 'system', 'enable_spa', $enable_spa);
 		$this->pConfig->set($uid, 'system', 'infinite_scroll', $infinite_scroll);
@@ -312,6 +314,7 @@ class Display extends BaseSettings
 			1 => $this->t('Update at the top of the page'),
 			2 => $this->t('Always update'),
 		];
+		$seen_delay             = (int) $this->pConfig->get($uid, 'system', 'seen_delay', 5);
 		$enable_smile           = !$this->pConfig->get($uid, 'system', 'no_smilies', false);
 		$enable_spa             = $this->pConfig->get($uid, 'system', 'enable_spa', false);
 		$infinite_scroll        = $this->pConfig->get($uid, 'system', 'infinite_scroll', true);
@@ -530,6 +533,7 @@ class Display extends BaseSettings
 			'$itemspage_network'        => ['itemspage_network', $this->t('Number of items to display per page:'), $itemspage_network, $this->t('Maximum of 100 items')],
 			'$itemspage_mobile_network' => ['itemspage_mobile_network', $this->t('Number of items to display per page when viewed from mobile device:'), $itemspage_mobile_network, $this->t('Maximum of 100 items')],
 			'$update_content'           => ['update_content', $this->t('Regularly update the timeline'), $update_content, $this->t('Controls whether new content on network, community and channels is added on top of the timeline. The display page is never updated automatically.'), $update_contents, false],
+			'$seen_delay'               => ['seen_delay', $this->t('Mark visible posts as seen after (seconds)'), $seen_delay, $this->t('Posts from groups, feeds and video channels stay unseen in the timeline until they were visible for this time or until you interact with them. With 0, only an interaction marks them as seen.'), false, 'min="0" step="1"', 'number'],
 			'$enable_smile'             => ['enable_smile', $this->t('Display emojis'), $enable_smile, $this->t('When enabled, emoticons are replaced with matching emojis.')],
 			'$enable_spa'               => ['enable_spa', $this->t('Enable SPA mode'), $enable_spa, $this->t('Warning - Experimental feature: This may lead to errors or unexpected behaviour. When enabled, supported pages are loaded by replacing only the main content instead of reloading the whole browser page, which makes navigation faster.')],
 			'$infinite_scroll'          => ['infinite_scroll', $this->t('Infinite scroll'), $infinite_scroll, $this->t('Automatic fetch new items when reaching the page end.')],
