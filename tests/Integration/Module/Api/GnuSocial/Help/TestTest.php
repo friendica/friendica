@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\GnuSocial\Help;
 
+use Friendica\Capabilities\ICanCreateResponses;
 use Friendica\DI;
 use Friendica\Module\Api\GNUSocial\Help\Test;
 use Friendica\Test\ApiTestCase;
@@ -25,6 +26,10 @@ final class TestTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$json = $this->toJson($response);
 
@@ -40,6 +45,10 @@ final class TestTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['text/xml'],
+			ICanCreateResponses::X_HEADER => ['xml'],
+		], $response->getHeaders());
 		self::assertXml((string) $response->getBody(), 'ok');
 	}
 }

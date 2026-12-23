@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\GnuSocial\GNUSocial;
 
+use Friendica\Capabilities\ICanCreateResponses;
 use Friendica\DI;
 use Friendica\Module\Api\GNUSocial\GNUSocial\Version;
 use Friendica\Test\ApiTestCase;
@@ -25,6 +26,10 @@ final class VersionTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 		self::assertEquals('"0.9.7"', $response->getBody());
 	}
 }

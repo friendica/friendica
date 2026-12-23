@@ -51,6 +51,10 @@ XML;
 		$response = $this->createModule(['extension' => 'json'])->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$json = $this->toJson($response);
 

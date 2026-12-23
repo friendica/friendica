@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module;
 
+use Friendica\Capabilities\ICanCreateResponses;
 use Friendica\Core\Cache\Type\ArrayCache;
 use Friendica\Core\Cache\Type\DatabaseCache;
 use Friendica\Core\Lock\Type\CacheLock;
@@ -49,6 +50,10 @@ final class StatsCachingTest extends ApiTestCase
 
 		self::assertJson((string) $response->getBody());
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json; charset=utf-8'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$json = json_decode((string) $response->getBody(), true);
 
@@ -57,6 +62,8 @@ final class StatsCachingTest extends ApiTestCase
 		self::assertArrayHasKey('lock', $json);
 		self::assertEquals('array', $json['cache']['type']);
 		self::assertEquals('array', $json['lock']['type']);
+		self::assertEquals([], $json['cache']['stats']);
+		self::assertEquals([], $json['lock']['stats']);
 	}
 
 	public function testStatsCachingWithDatabaseCache(): void
@@ -73,6 +80,10 @@ final class StatsCachingTest extends ApiTestCase
 
 		self::assertJson((string) $response->getBody());
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json; charset=utf-8'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$json = json_decode((string) $response->getBody(), true);
 

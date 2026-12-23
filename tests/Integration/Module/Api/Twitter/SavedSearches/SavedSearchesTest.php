@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\SavedSearches;
 
+use Friendica\Capabilities\ICanCreateResponses;
 use Friendica\DI;
 use Friendica\Module\Api\Twitter\SavedSearches;
 use Friendica\Test\ApiTestCase;
@@ -26,12 +27,17 @@ final class SavedSearchesTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$json = $this->toJson($response);
 
 		self::assertIsArray($json);
 		self::assertNotEmpty($json);
 		self::assertEquals(901, $json[0]->id);
+		self::assertEquals(901, $json[0]->id_str);
 		self::assertEquals('Saved search', $json[0]->name);
 		self::assertEquals('Saved search', $json[0]->query);
 	}

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Account;
 
+use Friendica\Capabilities\ICanCreateResponses;
 use Friendica\DI;
 use Friendica\Module\Api\Twitter\Account\RateLimitStatus;
 use Friendica\Test\ApiTestCase;
@@ -25,6 +26,10 @@ final class RateLimitStatusTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['application/json'],
+			ICanCreateResponses::X_HEADER => ['json'],
+		], $response->getHeaders());
 
 		$result = $this->toJson($response);
 
@@ -42,6 +47,10 @@ final class RateLimitStatusTest extends ApiTestCase
 		$response = $module->handleRequest($request);
 
 		self::assertEquals(200, $response->getStatusCode());
+		self::assertEquals([
+			'Content-type'                => ['text/xml'],
+			ICanCreateResponses::X_HEADER => ['xml'],
+		], $response->getHeaders());
 		self::assertXml((string) $response->getBody(), 'hash');
 	}
 }
