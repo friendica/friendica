@@ -109,3 +109,16 @@ This section contains deprecation notices. This changes will become mandatory in
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
+
+- Deprecated `\Friendica\BaseModule::run()` (and its overrides like `\Friendica\Module\BaseApi::run()`) will be removed in a future release. Use `handleRequest()` instead.
+
+   `handleRequest()` takes a PSR-7 request. It neither renders HTTP errors nor ends the process, it throws the `HTTPException` or `\Friendica\Core\EarlyExitException` to the caller.
+
+   ```php
+   // Before
+   $response = $module->run($httpException, $_REQUEST);
+   // After
+   $response = $module->handleRequest(\GuzzleHttp\Psr7\ServerRequest::fromGlobals());
+   ```
+
+   An addon that provides its own page can register a module class with the `route_collection` hook instead of calling either method.

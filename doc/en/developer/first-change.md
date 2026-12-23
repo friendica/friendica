@@ -40,7 +40,7 @@ src/Module/Settings/Server/Index.php   →  view/templates/settings/server/index
 ## Step 2 — Understand the module lifecycle
 
 Every module extends `BaseModule`.
-On every request, `BaseModule::run()` calls methods in this fixed order regardless of HTTP method:
+On every request, `BaseModule::handleRequest()` calls methods in this fixed order regardless of HTTP method:
 
 ```
 1.  method handler   →  get() / post() / put() / patch() / delete()
