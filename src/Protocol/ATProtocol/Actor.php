@@ -24,6 +24,10 @@ use Psr\Log\LoggerInterface;
  */
 class Actor
 {
+	// Bound each list independently, even if the server always sends a fresh cursor.
+	private const MAX_CONTACT_PAGES = 1000;
+	private const MAX_EMPTY_PAGES   = 10;
+
 	/**
 	 * Initialize the actor service.
 	 *
@@ -83,13 +87,14 @@ class Actor
 	{
 		$dids       = [];
 		$seen       = [];
+		$emptyPages = 0;
 		$parameters = [
 			'actor'  => $this->atprotocol->getUserDid($uid),
 			'limit'  => 100,
 			'cursor' => '',
 		];
 
-		do {
+		while (true) {
 			$data = $this->atprotocol->XRPCGet($method, $parameters, $uid);
 			if (isset($data->code) || !is_array($data->$list ?? null)) {
 				$this->logger->warning('Could not fetch contact list, leaving contacts unchanged', ['uid' => $uid, 'list' => $list, 'code' => $data->code ?? null]);
@@ -110,11 +115,19 @@ class Actor
 				$this->logger->warning('Invalid or repeated cursor, leaving contacts unchanged', ['uid' => $uid, 'list' => $list]);
 				return null;
 			}
-			$seen[$cursor]        = true;
-			$parameters['cursor'] = $cursor;
-		} while ($cursor !== '');
+			if ($cursor === '') {
+				return $dids;
+			}
 
-		return $dids;
+			$seen[$cursor] = true;
+			$emptyPages    = $data->$list === [] ? $emptyPages + 1 : 0;
+			if ($emptyPages >= self::MAX_EMPTY_PAGES || count($seen) >= self::MAX_CONTACT_PAGES) {
+				$this->logger->warning('Contact list pagination limit reached, leaving contacts unchanged', ['uid' => $uid, 'list' => $list, 'pages' => count($seen), 'empty' => $emptyPages]);
+				return null;
+			}
+
+			$parameters['cursor'] = $cursor;
+		}
 	}
 
 	/**

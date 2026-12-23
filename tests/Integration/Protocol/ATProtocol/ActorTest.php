@@ -93,6 +93,55 @@ class ActorTest extends FixtureTestCase
 		self::assertSame([self::ALICE => Contact::FRIEND, self::BOB => Contact::SHARING], $this->syncContacts(false, ...$pages));
 	}
 
+	public function testConsecutiveEmptyPagesPreserveRelationships(): void
+	{
+		$pages = [self::page(['follows' => []])];
+		for ($i = 1; $i <= 10; $i++) {
+			$pages[] = self::page(['followers' => [], 'cursor' => (string) $i]);
+		}
+
+		self::assertSame([self::ALICE => Contact::FRIEND, self::BOB => Contact::SHARING], $this->syncContacts(false, ...$pages));
+	}
+
+	public function testNonEmptyPageResetsTheEmptyPageLimit(): void
+	{
+		// Nine empty pages on each side of a contact, then a terminal empty page.
+		$pages = [];
+		for ($i = 1; $i < 20; $i++) {
+			$pages[] = self::page(['follows' => $i === 10 ? [['did' => self::ALICE]] : [], 'cursor' => (string) $i]);
+		}
+		$pages[] = self::page(['follows' => []]);
+		$pages[] = self::page(['followers' => []]);
+
+		self::assertSame([self::ALICE => Contact::SHARING, self::BOB => Contact::NOTHING], $this->syncContacts(true, ...$pages));
+	}
+
+	private static function continuingFollows(int $count): array
+	{
+		$pages = [];
+		for ($i = 1; $i <= $count; $i++) {
+			$pages[] = self::page(['follows' => [['did' => self::ALICE]], 'cursor' => (string) $i]);
+		}
+
+		return $pages;
+	}
+
+	public function testAdvancingCursorsStopAtThePageLimit(): void
+	{
+		$relations = $this->syncContacts(false, ...self::continuingFollows(1000));
+
+		self::assertSame([self::ALICE => Contact::FRIEND, self::BOB => Contact::SHARING], $relations);
+	}
+
+	public function testFinalPageAtTheLimitCompletesTheList(): void
+	{
+		$pages   = self::continuingFollows(999);
+		$pages[] = self::page(['follows' => [['did' => self::BOB]]]);
+		$pages[] = self::page(['followers' => [['did' => self::BOB]]]);
+
+		self::assertSame([self::ALICE => Contact::SHARING, self::BOB => Contact::FRIEND], $this->syncContacts(true, ...$pages));
+	}
+
 	public function testEmptyListsClearRelationships(): void
 	{
 		$relations = $this->syncContacts(true, self::page(['follows' => []]), self::page(['followers' => []]));
