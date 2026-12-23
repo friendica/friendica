@@ -263,6 +263,8 @@ class Strings
 	/**
 	 * Normalize url
 	 *
+	 * @warning Do not treat the output as a well-formed URI as normaliseLink only performs generic string replacement.
+	 *
 	 * @param string $url	URL to be normalized.
 	 * @return string	Normalized URL.
 	 */
