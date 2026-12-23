@@ -166,6 +166,7 @@ final class AddonManager implements AddonHelper
 		$addon->uninstall();
 
 		// Remove registered hooks for the addon
+		// @todo Move the query into a repository, see https://github.com/friendica/friendica/issues/16697
 		// Handles both relative and absolute file paths
 		$condition = ['`file` LIKE ?', "%/$addonId/$addonId.php"];
 
