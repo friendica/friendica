@@ -42,7 +42,13 @@ use Friendica\Util\Strings;
 
 class Notifier
 {
-	public static function execute(string $cmd, int $post_uriid, int $sender_uid = 0)
+	/**
+	 * @param string $cmd             One of the constants that are defined in Delivery
+	 * @param int    $post_uriid      Id of the item that has to be delivered, depends on the command
+	 * @param int    $sender_uid      Id of the sending user
+	 * @param bool   $call_connectors Call the connector addons, has to be false when an already exported post is only refreshed
+	 */
+	public static function execute(string $cmd, int $post_uriid, int $sender_uid = 0, bool $call_connectors = true)
 	{
 		$appHelper = DI::appHelper();
 
@@ -391,9 +397,11 @@ class Notifier
 		}
 
 		if ($target_item) {
-			DI::logger()->info('Calling hooks for ' . $cmd . ' ' . $target_id);
+			DI::logger()->info('Calling hooks for ' . $cmd . ' ' . $target_id, ['connectors' => $call_connectors]);
 
-			DI::eventDispatcher()->dispatch(new NotifierNormalEvent($target_item, (int) $appHelper->getQueueValue('priority')));
+			if ($call_connectors) {
+				DI::eventDispatcher()->dispatch(new NotifierNormalEvent($target_item, (int) $appHelper->getQueueValue('priority')));
+			}
 
 			DI::eventDispatcher()->dispatch(new NotifierEndEvent($target_item));
 

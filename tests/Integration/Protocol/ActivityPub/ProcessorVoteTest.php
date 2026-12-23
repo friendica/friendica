@@ -224,7 +224,7 @@ class ProcessorVoteTest extends FixtureTestCase
 
 		UpdatePoll::execute(self::URI_ID);
 
-		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID, false]));
 	}
 
 	private function typeOfItem(): string
@@ -279,7 +279,7 @@ class ProcessorVoteTest extends FixtureTestCase
 		self::assertCount(1, $notifications);
 		self::assertSame(self::UID, (int) $notifications[0]['uid']);
 		self::assertSame((int) Post::selectFirst(['author-id'], ['uri-id' => self::URI_ID])['author-id'], (int) $notifications[0]['actor-id']);
-		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID]));
+		self::assertCount(1, $this->queued('Notifier', [Delivery::POST, self::URI_ID, self::UID, false]));
 	}
 
 	public function testEndedQuestionNotifiesOnlyOnce(): void
