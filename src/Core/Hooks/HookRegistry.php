@@ -43,12 +43,12 @@ final readonly class HookRegistry
 
 	public function unregister(string $hook, string $file, string $function): bool
 	{
-		return $this->delete(['hook' => $hook, 'file' => $file, 'function' => $function]);
+		return $this->changed($this->repository->deleteHook($hook, $file, $function));
 	}
 
 	public function deleteByFile(string $file): bool
 	{
-		return $this->delete(['file' => $file]);
+		return $this->changed($this->repository->deleteByFile($file));
 	}
 
 	/**
@@ -56,19 +56,19 @@ final readonly class HookRegistry
 	 */
 	public function deleteByThemeFolder(string $themeId): bool
 	{
-		return $this->delete(['`file` LIKE ?', "view/theme/$themeId/%"]);
+		return $this->changed($this->repository->deleteByThemeFolder($themeId));
 	}
 
 	/**
-	 * Removes the hooks of the main file of an addon, no matter if it was registered with a relative or absolute path
+	 * Removes the hooks of the main file of an addon
 	 */
 	public function deleteByAddon(string $addonId): bool
 	{
-		return $this->delete(['`file` LIKE ?', "%/$addonId/$addonId.php"]);
+		return $this->changed($this->repository->deleteByAddon($addonId));
 	}
 
 	/**
-	 * Removes the hooks matching a condition of the database layer. Prefer the methods above.
+	 * Removes the hooks matching a condition of the database layer, only for `Friendica\Core\Hook::delete()`
 	 *
 	 * @param array<int|string, mixed> $condition
 	 */

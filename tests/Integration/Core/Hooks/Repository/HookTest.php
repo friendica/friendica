@@ -31,12 +31,12 @@ class HookTest extends FixtureTestCase
 
 	public function testInsertedRowsAreSelectedByPriority(): void
 	{
-		$this->assertTrue($this->repository()->insert(self::NAME, self::FILE, 'low', 1));
-		$this->assertTrue($this->repository()->insert(self::NAME, self::FILE, 'high', 10));
+		$this->assertTrue($this->repository()->insert(self::NAME, self::FILE, 'a_low', 1));
+		$this->assertTrue($this->repository()->insert(self::NAME, self::FILE, 'b_high', 10));
 
 		$this->assertSame([
-			['hook' => self::NAME, 'file' => self::FILE, 'function' => 'high'],
-			['hook' => self::NAME, 'file' => self::FILE, 'function' => 'low'],
+			['hook' => self::NAME, 'file' => self::FILE, 'function' => 'b_high'],
+			['hook' => self::NAME, 'file' => self::FILE, 'function' => 'a_low'],
 		], $this->ownRows());
 	}
 

@@ -81,12 +81,12 @@ class HookTest extends FixtureTestCase
 
 	public function testLoadHooksOrdersByPriority(): void
 	{
-		Hook::register(self::NAME, self::FILE, 'low', 1);
-		Hook::register(self::NAME, self::FILE, 'high', 10);
+		Hook::register(self::NAME, self::FILE, 'a_low', 1);
+		Hook::register(self::NAME, self::FILE, 'b_high', 10);
 
 		Hook::loadHooks();
 
-		$this->assertSame([[self::FILE, 'high'], [self::FILE, 'low']], Hook::getByName(self::NAME));
+		$this->assertSame([[self::FILE, 'b_high'], [self::FILE, 'a_low']], Hook::getByName(self::NAME));
 	}
 
 	public function testDeleteRemovesTheHooksOfTheCondition(): void

@@ -27,7 +27,7 @@ final readonly class Hook
 	 */
 	public function selectAll(): array
 	{
-		return $this->database->selectToArray(self::TABLE, ['hook', 'file', 'function'], [], ['order' => ['priority' => 'desc', 'file']]) ?: [];
+		return $this->database->selectToArray(self::TABLE, ['hook', 'file', 'function'], [], ['order' => ['priority' => 'desc', 'file']]);
 	}
 
 	public function exists(string $hook, string $file, string $function): bool
@@ -38,6 +38,32 @@ final readonly class Hook
 	public function insert(string $hook, string $file, string $function, int $priority): bool
 	{
 		return $this->database->insert(self::TABLE, ['hook' => $hook, 'file' => $file, 'function' => $function, 'priority' => $priority]);
+	}
+
+	public function deleteHook(string $hook, string $file, string $function): bool
+	{
+		return $this->delete(['hook' => $hook, 'file' => $file, 'function' => $function]);
+	}
+
+	public function deleteByFile(string $file): bool
+	{
+		return $this->delete(['file' => $file]);
+	}
+
+	/**
+	 * Removes the hooks of every file in the folder of a theme
+	 */
+	public function deleteByThemeFolder(string $themeId): bool
+	{
+		return $this->delete(['`file` LIKE ?', "view/theme/$themeId/%"]);
+	}
+
+	/**
+	 * Removes the hooks of the main file of an addon, no matter if it was registered with a relative or absolute path
+	 */
+	public function deleteByAddon(string $addonId): bool
+	{
+		return $this->delete(['`file` LIKE ?', "%/$addonId/$addonId.php"]);
 	}
 
 	/**
