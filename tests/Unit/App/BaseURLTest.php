@@ -211,4 +211,152 @@ class BaseURLTest extends TestCase
 
 		$baseUrl->redirect('https://friendica.other');
 	}
+
+	public static function provideIsLocalUrlData(): array
+	{
+		return [
+			'same' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'same-port' => [
+				'baseUrl'  => 'https://friendica.local:8080',
+				'localUrl' => 'https://friendica.local:8080/test/picture.png',
+				'expect'   => true,
+			],
+			'same-userinfo' => [
+				'baseUrl'  => 'https://user@friendica.local',
+				'localUrl' => 'https://user@friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'same-scheme' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'http://friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'same-www' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://www.friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'same-www-userinfo' => [
+				'baseUrl'  => 'https://user@friendica.local',
+				'localUrl' => 'https://user@www.friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'same-scheme-www' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'http://www.friendica.local/test/picture.png',
+				'expect'   => true,
+			],
+			'subdir-same' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'https://example.local/friendica/test/picture.png',
+				'expect'   => true,
+			],
+			'subdir-same-trailing' => [
+				'baseUrl'  => 'https://example.local/friendica/',
+				'localUrl' => 'https://example.local/friendica',
+				'expect'   => true,
+			],
+			'subdir-same-trailing-2' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'https://example.local/friendica/',
+				'expect'   => true,
+			],
+			'subdir-same-scheme' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'http://example.local/friendica/test/picture.png',
+				'expect'   => true,
+			],
+			'subdir-same-www' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'https://www.example.local/friendica/test/picture.png',
+				'expect'   => true,
+			],
+			'subdir-same-scheme-www' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'http://www.example.local/friendica/test/picture.png',
+				'expect'   => true,
+			],
+			'subdir-same-scheme-www-port' => [
+				'baseUrl'  => 'https://example.local:8080/friendica',
+				'localUrl' => 'http://www.example.local:8080/friendica/test/picture.png',
+				'expect'   => true,
+			],
+			'other-host' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.other/test/picture.png',
+				'expect'   => false,
+			],
+			'other-scheme' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'ftp://friendica.local/test/picture.png',
+				'expect'   => false,
+			],
+			'subdir-other' => [
+				'baseUrl'  => 'https://example.local/friendica2',
+				'localUrl' => 'https://example.local/friendica/test/picture.png',
+				'expect'   => false,
+			],
+			'subdir-other-2' => [
+				'baseUrl'  => 'https://example.local/friendica',
+				'localUrl' => 'https://example.local/friendica2/test/picture.png',
+				'expect'   => false,
+			],
+			'other-port' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.local:8080/test/picture.png',
+				'expect'   => false,
+			],
+			'other-port-2' => [
+				'baseUrl'  => 'https://friendica.local:808',
+				'localUrl' => 'https://friendica.local:8080/test/picture.png',
+				'expect'   => false,
+			],
+			'other-subdomain' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.local.example.other/test/picture.png',
+				'expect'   => false,
+			],
+			'other-userinfo' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.local@friendica.other/test/picture.png',
+				'expect'   => false,
+			],
+			'malformed-at' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'at://did:plc:abc/app.bsky.feed.post/3k:cid',
+				'expect'   => false,
+			],
+			'malformed-port' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => 'https://friendica.local:80808/test/picture.png',
+				'expect'   => false,
+			],
+			'malformed-path' => [
+				'baseUrl'  => 'https://friendica.local',
+				'localUrl' => '/test/picture.png',
+				'expect'   => false,
+			],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('provideIsLocalUrlData')]
+	public function testIsLocalUrl(string $baseUrl, string $localUrl, bool $expect): void
+	{
+		$config = self::createStub(IManageConfigValues::class);
+		$config->method('get')->willReturnCallback(function (string $category, string $key, mixed $default) use ($baseUrl): mixed {
+			if ($category === 'system' && $key === 'url') {
+				return $baseUrl;
+			}
+
+			return $default;
+		});
+
+		$BaseURL = new BaseURL($config, self::createStub(LoggerInterface::class));
+
+		self::assertEquals($expect, $BaseURL->isLocalUrl($localUrl));
+	}
 }
