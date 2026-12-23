@@ -162,8 +162,8 @@ final class AddonManager implements AddonHelper
 
 		$addon = $this->factory->create($addonId);
 
-		// A missing file is no reason to stop, the addon is removed anyway
-		@$addon->load();
+		// A missing or unreadable file is no reason to stop, the addon is removed anyway
+		$addon->load();
 
 		$addon->uninstall();
 
