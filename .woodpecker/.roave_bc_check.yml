@@ -16,6 +16,8 @@ labels:
 
 clone:
   git:
+    # Setting the options of the clone plugin needs its image
+    image: woodpeckerci/plugin-git
     settings:
       # Roave clones the repository locally and checks out two revisions, a partial clone is not enough
       partial: false
@@ -23,7 +25,8 @@ clone:
 steps:
   roave_bc_check:
     image: friendicaci/php8.5:php8.5.5
-    # A break that is not in the baseline fails the pipeline and blocks the pull request.
+    # A break that is not in the baseline fails this check.
+    # It blocks the merge only where the branch protection requires "roave_bc_check".
     # See doc/en/developer/index.md#automated-bc-check for how to add it to the baseline.
     commands:
       - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_TARGET_BRANCH}:refs/remotes/origin/${CI_COMMIT_TARGET_BRANCH}"
