@@ -1110,7 +1110,7 @@ return [
 			"vid"                                 => ["vid"],
 			"actor-id"                            => ["actor-id"],
 			"target-uri-id"                       => ["target-uri-id"],
-			"parent-uri-id_uid"                   => ["parent-uri-id", "uid"],
+			"parent-uri-id_uid_actor-id"          => ["parent-uri-id", "uid", "actor-id"],
 			"seen_uid"                            => ["seen", "uid"],
 			"uid_type_parent-uri-id_actor-id"     => ["uid", "type", "parent-uri-id", "actor-id"],
 		],

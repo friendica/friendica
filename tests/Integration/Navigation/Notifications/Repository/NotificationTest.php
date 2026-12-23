@@ -147,6 +147,17 @@ final class NotificationTest extends FixtureTestCase
 		self::assertSame([$own], $this->getDigestIds());
 	}
 
+	public function testNotificationsWithoutParentOnlyHideOlderOnesOfTheSameUserWithoutParent(): void
+	{
+		DBA::insert('user', ['uid' => self::OTHER_UID, 'nickname' => 'other']);
+
+		$comment = $this->addNotification(self::ACTOR_1, $this->createUriId());
+		$follow  = $this->addNotification(self::ACTOR_1, null, Activity::FOLLOW, UserNotification::TYPE_NONE);
+		$this->addNotification(self::ACTOR_1, null, Activity::FOLLOW, UserNotification::TYPE_NONE, uid: self::OTHER_UID);
+
+		self::assertSame([$follow, $comment], $this->getDigestIds());
+	}
+
 	public function testNotificationsOfBlockedActorsAreNotReturned(): void
 	{
 		DBA::insert('user-contact', ['cid' => self::ACTOR_1, 'uid' => self::UID, 'blocked' => true]);
