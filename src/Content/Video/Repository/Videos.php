@@ -110,7 +110,7 @@ class Videos
 		// The join order is forced: The optimizer otherwise starts with all threads of the channels instead of the few unseen posts.
 		do {
 			$rows = $this->database->toArray($this->database->p(
-				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`post-user-id`, `post-thread-user`.`author-id` FROM `post-user`
+				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`author-id` FROM `post-user`
 					STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uri-id` = `post-user`.`uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`
 					WHERE `post-user`.`uid` = ? AND `post-user`.`unseen` AND `post-user`.`gravity` = ? AND NOT `post-user`.`hidden` AND NOT `post-user`.`deleted`
 					AND `post-thread-user`.`owner-id` IN (" . $placeholders . ") AND NOT `post-thread-user`.`deleted`" . $searchSql . "
@@ -170,7 +170,7 @@ class Videos
 		}
 
 		$rows = $this->database->toArray($this->database->p(
-			"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`post-user-id`, `post-thread-user`.`author-id`, `post-thread-user`.`owner-id` FROM
+			"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`author-id`, `post-thread-user`.`owner-id` FROM
 				(" . $latest . ") AS `latest`
 				STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`owner-id` = `latest`.`owner-id` AND `post-thread-user`.`created` = `latest`.`created`
 				WHERE `post-thread-user`.`uid` " . $uids . " AND NOT `post-thread-user`.`deleted`",
@@ -212,7 +212,7 @@ class Videos
 		// The page is sorted on the index alone, so only the rows of the page are read from the table. Sorting all rows of the channels needs a random read per row.
 		do {
 			$candidates = $this->database->toArray($this->database->p(
-				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`post-user-id`, `post-thread-user`.`author-id`, `post-thread-user`.`deleted` FROM
+				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`author-id`, `post-thread-user`.`deleted` FROM
 					(SELECT `uid`, `uri-id`, `created` FROM `post-thread-user` FORCE INDEX (`owner-id_created`) WHERE `uid` IN (0, ?) AND `owner-id` IN (" . $placeholders . ")" . $searchSql . "
 						ORDER BY `created` DESC, `uri-id` DESC LIMIT ? OFFSET ?) AS `page`
 				STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uid` = `page`.`uid` AND `post-thread-user`.`uri-id` = `page`.`uri-id`

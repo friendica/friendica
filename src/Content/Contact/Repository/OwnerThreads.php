@@ -253,7 +253,7 @@ class OwnerThreads
 		// The join order is forced: The optimizer otherwise starts with all threads of the owners instead of the few unseen posts.
 		do {
 			$candidates = $this->database->toArray($this->database->p(
-				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`post-user-id`, `post-thread-user`.`author-id` FROM `post-user`
+				"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`author-id` FROM `post-user`
 					STRAIGHT_JOIN `post-thread-user` ON `post-thread-user`.`uri-id` = `post-user`.`uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`
 					WHERE `post-user`.`uid` = ? AND `post-user`.`unseen` AND `post-user`.`gravity` = ? AND NOT `post-user`.`hidden` AND NOT `post-user`.`deleted`
 					AND `post-thread-user`.`owner-id` IN (" . $owners . ") AND NOT `post-thread-user`.`deleted`
@@ -302,11 +302,13 @@ class OwnerThreads
 		$visible = [];
 
 		do {
+			// For "commented" only columns of the covering index "uid_owner-id_commented" are selected, otherwise the optimizer does not use it.
+			// There is no such index for "created".
 			$candidates = $this->database->toArray($this->database->p(
-				"(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `" . $order . "` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
+				"(SELECT `uri-id`, `uid`, `author-id`, `" . $order . "` FROM `post-thread-user` WHERE `uid` = 0 AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
 					ORDER BY `" . $order . "` DESC, `uri-id` DESC LIMIT ?)
 				UNION ALL
-				(SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `" . $order . "` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
+				(SELECT `uri-id`, `uid`, `author-id`, `" . $order . "` FROM `post-thread-user` WHERE `uid` = ? AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
 					ORDER BY `" . $order . "` DESC, `uri-id` DESC LIMIT ?)
 				ORDER BY `" . $order . "` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
 				...array_merge($pcids, [$offset + $size, $uid], $pcids, [$offset + $size, $size, $offset]),
@@ -344,7 +346,7 @@ class OwnerThreads
 		$pcids = array_values($pcids);
 
 		$rows = $this->database->toArray($this->database->p(
-			"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`post-user-id`, `post-thread-user`.`author-id`, `post-thread-user`.`owner-id` FROM
+			"SELECT `post-thread-user`.`uri-id`, `post-thread-user`.`uid`, `post-thread-user`.`author-id`, `post-thread-user`.`owner-id` FROM
 				(SELECT `owner-id`, MAX(`created`) AS `created` FROM `post-thread-user`
 					WHERE `uid` IN (0, ?) AND `owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ") AND NOT `deleted`
 					GROUP BY `owner-id`) AS `latest`
@@ -366,7 +368,7 @@ class OwnerThreads
 
 		do {
 			$candidates = $this->database->toArray($this->database->p(
-				"SELECT `uri-id`, `uid`, `post-user-id`, `author-id`, `owner-id` FROM `post-thread-user`
+				"SELECT `uri-id`, `uid`, `author-id`, `owner-id` FROM `post-thread-user`
 					WHERE `uid` IN (0, ?) AND `owner-id` IN (" . $owners . ") AND NOT `deleted`
 					ORDER BY `created` DESC, `uri-id` DESC LIMIT ? OFFSET ?",
 				...array_merge([$uid], $missing, [$size, $offset]),
@@ -436,7 +438,7 @@ class OwnerThreads
 	 * When a thread exists as a public row and as a user row, only the user row is used.
 	 *
 	 * @param int   $uid        User id
-	 * @param array<array{uri-id: int, uid: int, post-user-id: ?int, author-id: int}> $candidates Threads from post-thread-user, in the order of the display
+	 * @param array<array{uri-id: int, uid: int, author-id: int}> $candidates Threads from post-thread-user, in the order of the display
 	 *
 	 * @return int[] Uri-ids of the visible threads, in the order of the candidates
 	 * @throws \Exception
@@ -454,20 +456,26 @@ class OwnerThreads
 		$candidates = array_filter($candidates, fn (array $candidate): bool => !isset($authors[$candidate['author-id']])
 			&& ((int) $candidate['uid'] !== 0 || !isset($userRows[$candidate['uri-id']])));
 
-		$postUserIds = array_filter(array_column($candidates, 'post-user-id'));
-		if (empty($postUserIds)) {
-			return [];
+		// The visibility is checked via the unique index of the post-user table
+		$uriIdsByUid = [];
+		foreach ($candidates as $candidate) {
+			$uriIdsByUid[(int) $candidate['uid']][] = $candidate['uri-id'];
 		}
 
-		$ids = array_column($this->database->toArray($this->database->p(
-			"SELECT `post-user`.`id` FROM `post-user`
-				WHERE `post-user`.`id` IN (" . implode(', ', array_fill(0, count($postUserIds), '?')) . ") AND " . self::THREAD_VISIBLE,
-			...array_merge(array_values($postUserIds), [$uid]),
-		)), 'id', 'id');
+		$ids = [];
+		foreach ($uriIdsByUid as $threadUid => $uriIds) {
+			foreach ($this->database->toArray($this->database->p(
+				"SELECT `post-user`.`uri-id` FROM `post-user`
+					WHERE `post-user`.`uid` = ? AND `post-user`.`uri-id` IN (" . implode(', ', array_fill(0, count($uriIds), '?')) . ") AND " . self::THREAD_VISIBLE,
+				...array_merge([$threadUid], $uriIds, [$uid]),
+			)) as $row) {
+				$ids[$threadUid][$row['uri-id']] = true;
+			}
+		}
 
 		$visible = [];
 		foreach ($candidates as $candidate) {
-			if (isset($ids[$candidate['post-user-id']])) {
+			if (isset($ids[(int) $candidate['uid']][$candidate['uri-id']])) {
 				$visible[] = $candidate['uri-id'];
 			}
 		}
