@@ -732,7 +732,7 @@ class Processor
 
 		if (isset($activity['receiver_urls']) && isset($activity['receiver_urls']['as:audience']) && is_array($activity['receiver_urls']['as:audience'])) {
 			foreach ($activity['receiver_urls']['as:audience'] as $audience) {
-				$actor = APContact::getByURL($audience, false);
+				$actor = APContact::getByURL($audience);
 				if (($actor['type'] ?? 'Person') == 'Group') {
 					DI::logger()->debug('Group post detected via audience.', ['audience' => $audience, 'actor' => $activity['actor'], 'author' => $activity['author']]);
 					$item['isGroup']    = true;
