@@ -224,7 +224,7 @@ class Item
 
 		DI::logger()->info('Updating per single row method', ['fields' => $fields, 'condition' => $condition]);
 
-		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'author-network', 'quote-uri-id'], $condition);
+		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'wall', 'author-network', 'quote-uri-id'], $condition);
 
 		$notify_items = [];
 
@@ -263,6 +263,10 @@ class Item
 				$searchtext = Post\Engagement::getSearchTextForUriId($item['uri-id'], true);
 				DBA::update('post-engagement', ['searchtext' => $searchtext], ['uri-id' => $item['uri-id']]);
 				Post\SearchIndex::update($item['uri-id']);
+
+				if ($item['origin'] && $item['wall'] && $item['uid']) {
+					DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $item['uid']);
+				}
 			}
 
 			if (!empty($fields['file'])) {
@@ -999,6 +1003,10 @@ class Item
 		}
 
 		Post\Origin::insert($posted_item);
+
+		if ($posted_item['origin'] && $posted_item['wall'] && $posted_item['uid']) {
+			DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $posted_item['uid']);
+		}
 
 		// update the commented timestamp on the parent
 		if (DI::config()->get('system', 'like_no_comment')) {

@@ -8,15 +8,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method getPermissionsSQLByUserId\(\) of class Friendica\\Model\\Item\:
-				2026\.11 \- Use \\Friendica\\Security\\PostPermissions\:\:getSQL\(\) instead$#
-			'''
-			identifier: staticMethod.deprecated
-			count: 1
-			path: src/Content/Widget/TagCloud.php
-
-		-
-			message: '''
 				#^Call to deprecated method loadINIConfigFile\(\) of class Friendica\\Core\\Config\\Util\\ConfigFileManager\:
 				2018\.12 since version 2018\.12$#
 			'''

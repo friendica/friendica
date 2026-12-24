@@ -447,33 +447,6 @@ class Widget
 	}
 
 	/**
-	 * Insert a tag cloud widget for the present profile.
-	 *
-	 * @param int $uid   User ID
-	 * @param int $limit Max number of displayed tags.
-	 * @return string HTML formatted output.
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
-	 * @throws \ImagickException
-	 */
-	public static function tagCloud(int $uid, int $limit = 50): string
-	{
-		if (empty($uid)) {
-			return '';
-		}
-
-		if (Feature::isEnabled($uid, Feature::TAGCLOUD)) {
-			$owner_id = Contact::getPublicIdByUserId($uid);
-
-			if (!$owner_id) {
-				return '';
-			}
-			return Widget\TagCloud::getHTML($uid, $limit, $owner_id, 'wall');
-		}
-
-		return '';
-	}
-
-	/**
 	 * @param string $url Base page URL
 	 * @param int    $uid User ID consulting/publishing posts
 	 * @param bool   $wall True: Posted by User; False: Posted to User (network timeline)

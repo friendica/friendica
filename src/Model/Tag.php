@@ -55,6 +55,11 @@ class Tag
 	public const FOLLOWER_COLLECTION = 3;
 	public const PUBLIC_COLLECTION   = 4;
 
+	/**
+	 * Prefix of the cache key for the tag cloud of a user, followed by the user id
+	 */
+	public const TAG_CLOUD_CACHE_KEY = 'TagCloud:';
+
 	public const TAG_CHARACTER = [
 		self::HASHTAG           => '#',
 		self::MENTION           => '@',

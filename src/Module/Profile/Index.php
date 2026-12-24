@@ -16,6 +16,7 @@ use Friendica\BaseModule;
 use Friendica\Content\Conversation\ConversationRenderer;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\GroupManager;
+use Friendica\Content\Widget\TagCloud;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
@@ -53,6 +54,7 @@ class Index extends BaseModule
 		private readonly Database $database,
 		private readonly EventDispatcherInterface $eventDispatcher,
 		private readonly GroupManager $groupManager,
+		private readonly TagCloud $tagCloud,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -84,6 +86,6 @@ class Index extends BaseModule
 	{
 		/** @var Response $response */
 		$response = $this->response;
-		return (new Conversations($this->mode, $this->pConfig, $this->conversationRenderer, $this->statusEditor, $this->session, $this->config, $this->dateTimeFormat, $this->page, $this->appHelper, $this->l10n, $this->baseUrl, $this->args, $this->logger, $this->profiler, $response, $this->server, $this->parameters));
+		return (new Conversations($this->mode, $this->pConfig, $this->conversationRenderer, $this->statusEditor, $this->session, $this->config, $this->dateTimeFormat, $this->page, $this->appHelper, $this->tagCloud, $this->l10n, $this->baseUrl, $this->args, $this->logger, $this->profiler, $response, $this->server, $this->parameters));
 	}
 }

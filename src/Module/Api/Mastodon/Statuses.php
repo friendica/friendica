@@ -15,6 +15,7 @@ use Friendica\Content\Item as ContentItem;
 use Friendica\Content\PageInfo;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Markdown;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
@@ -63,6 +64,7 @@ class Statuses extends BaseApi
 		private readonly UriGenerator $postUriGenerator,
 		private readonly Deletion $deletion,
 		private readonly PollEditing $pollEditing,
+		private readonly ICanCache $cache,
 		\Friendica\Factory\Api\Mastodon\Error $errorFactory,
 		AppHelper $appHelper,
 		L10n $l10n,
@@ -107,7 +109,7 @@ class Statuses extends BaseApi
 			'origin'     => true,
 		];
 
-		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network'], $condition);
+		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network', 'wall'], $condition);
 		if (empty($post['id'])) {
 			throw new HTTPException\NotFoundException('Item with URI ID ' . $this->parameters['id'] . ' not found for user ' . $uid . '.');
 		}
@@ -229,6 +231,10 @@ class Statuses extends BaseApi
 		// Store tags from the body if this hadn't been handled previously in the protocol classes
 
 		Tag::storeFromBody($post['uri-id'], Item::setHashtags($item['body']));
+
+		if ($post['wall']) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $uid);
+		}
 
 		Item::updateDisplayCache($post['uri-id']);
 

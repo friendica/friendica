@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:33+0000\n"
+"POT-Creation-Date: 2026-12-23 20:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -246,7 +246,7 @@ msgstr[1] ""
 #: src/Module/Feed.php:52 src/Module/HCard.php:37
 #: src/Module/Photo/AlbumDownload.php:51 src/Module/Profile/Common.php:39
 #: src/Module/Profile/Common.php:48 src/Module/Profile/Contacts.php:38
-#: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:230
+#: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:231
 #: src/Module/Profile/Photos.php:66 src/Module/Profile/Posts.php:40
 #: src/Module/Profile/Posts.php:57 src/Module/Profile/RemoteFollow.php:47
 #: src/Module/Register.php:335
@@ -346,7 +346,7 @@ msgstr ""
 #: mod/photos.php:558 mod/photos.php:662 src/Module/Contact/Follow.php:183
 #: src/Module/Contact/Revoke.php:92 src/Module/Contact/Unfollow.php:107
 #: src/Module/Folders/Rename.php:96 src/Module/Media/BaseBrowser.php:86
-#: src/Module/Post/Edit.php:184 src/Module/Post/Tag/Remove.php:105
+#: src/Module/Post/Edit.php:184 src/Module/Post/Tag/Remove.php:107
 #: src/Module/Profile/RemoteFollow.php:110
 #: src/Module/Security/TwoFactor/SignOut.php:115
 #: src/Module/Settings/Profile/Photo/Crop.php:203
@@ -2151,7 +2151,7 @@ msgstr ""
 
 #: src/Content/Feature.php:162 src/Content/GroupManager.php:117
 #: src/Content/Nav.php:246 src/Content/Nav.php:278
-#: src/Content/Text/HTML.php:896 src/Content/Widget.php:574
+#: src/Content/Text/HTML.php:896 src/Content/Widget.php:547
 #: src/Model/User.php:1520 src/Module/Groups.php:131
 msgid "Groups"
 msgstr ""
@@ -2168,7 +2168,7 @@ msgstr ""
 msgid "Display posts from Organization and News Pages."
 msgstr ""
 
-#: src/Content/Feature.php:164 src/Content/Widget.php:543
+#: src/Content/Feature.php:164 src/Content/Widget.php:516
 msgid "Archives"
 msgstr ""
 
@@ -2184,7 +2184,7 @@ msgstr ""
 msgid "Display posts with the selected protocols."
 msgstr ""
 
-#: src/Content/Feature.php:166 src/Content/Widget.php:580
+#: src/Content/Feature.php:166 src/Content/Widget.php:553
 #: src/Module/Settings/Account.php:399
 msgid "Account Types"
 msgstr ""
@@ -2193,7 +2193,7 @@ msgstr ""
 msgid "Display posts done by accounts with the selected account type."
 msgstr ""
 
-#: src/Content/Feature.php:167 src/Content/Widget.php:646
+#: src/Content/Feature.php:167 src/Content/Widget.php:619
 #: src/Content/Widget/SidebarMenu.php:110 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:514
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: src/Content/Feature.php:168 src/Content/Nav.php:241
 #: src/Content/Text/HTML.php:891 src/Content/Widget/SavedSearches.php:46
-#: src/Content/Widget/SidebarMenu.php:111 src/Content/Widget/TagCloud.php:54
+#: src/Content/Widget/SidebarMenu.php:111 src/Content/Widget/TagCloud.php:71
 #: src/Module/Search/SavedList.php:84
 msgid "Tags"
 msgstr ""
@@ -2304,12 +2304,12 @@ msgid "External link to group"
 msgstr ""
 
 #: src/Content/GroupManager.php:123 src/Content/PagesManager.php:101
-#: src/Content/Widget.php:549
+#: src/Content/Widget.php:522
 msgid "show less"
 msgstr ""
 
 #: src/Content/GroupManager.php:124 src/Content/PagesManager.php:102
-#: src/Content/Widget.php:444 src/Content/Widget.php:550
+#: src/Content/Widget.php:444 src/Content/Widget.php:523
 msgid "show more"
 msgstr ""
 
@@ -2330,7 +2330,7 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:330 src/Model/Item.php:2774
+#: src/Content/Item.php:330 src/Model/Item.php:2782
 msgid "event"
 msgstr ""
 
@@ -2339,12 +2339,12 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:337 src/Model/Item.php:2776
-#: src/Module/Post/Tag/Add.php:117
+#: src/Content/Item.php:337 src/Model/Item.php:2784
+#: src/Module/Post/Tag/Add.php:119
 msgid "photo"
 msgstr ""
 
-#: src/Content/Item.php:351 src/Module/Post/Tag/Add.php:135
+#: src/Content/Item.php:351 src/Module/Post/Tag/Add.php:137
 #, php-format
 msgid "%1$s tagged %2$s's %3$s with %4$s"
 msgstr ""
@@ -2889,8 +2889,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3687
-#: src/Model/Item.php:3693 src/Model/Item.php:3694
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3695
+#: src/Model/Item.php:3701 src/Model/Item.php:3702
 msgid "Link to source"
 msgstr ""
 
@@ -3035,27 +3035,27 @@ msgid_plural "%d contacts in common"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Widget.php:551
+#: src/Content/Widget.php:524
 msgid "On this date"
 msgstr ""
 
-#: src/Content/Widget.php:571
+#: src/Content/Widget.php:544
 msgid "Persons"
 msgstr ""
 
-#: src/Content/Widget.php:572
+#: src/Content/Widget.php:545
 msgid "Organisations"
 msgstr ""
 
-#: src/Content/Widget.php:573 src/Model/Contact.php:2080
+#: src/Content/Widget.php:546 src/Model/Contact.php:2080
 msgid "News"
 msgstr ""
 
-#: src/Content/Widget.php:575
+#: src/Content/Widget.php:548
 msgid "Relays"
 msgstr ""
 
-#: src/Content/Widget.php:582 src/Module/BaseProfile.php:169
+#: src/Content/Widget.php:555 src/Module/BaseProfile.php:169
 #: src/Module/Moderation/BaseUsers.php:73
 msgid "All"
 msgstr ""
@@ -4035,54 +4035,54 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2778
+#: src/Model/Item.php:2786
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2780
+#: src/Model/Item.php:2788
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2783 src/Module/Post/Tag/Add.php:117
+#: src/Model/Item.php:2791 src/Module/Post/Tag/Add.php:119
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:2995
+#: src/Model/Item.php:3003
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:2997
+#: src/Model/Item.php:3005
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:2999
+#: src/Model/Item.php:3007
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3003
+#: src/Model/Item.php:3011
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3595
+#: src/Model/Item.php:3603
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3622
+#: src/Model/Item.php:3630
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3624
+#: src/Model/Item.php:3632
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3670 src/Model/Item.php:3671
+#: src/Model/Item.php:3678 src/Model/Item.php:3679
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -6342,8 +6342,8 @@ msgstr ""
 msgid "Missing parameters"
 msgstr ""
 
-#: src/Module/Api/Mastodon/Statuses.php:152
-#: src/Module/Api/Mastodon/Statuses.php:383
+#: src/Module/Api/Mastodon/Statuses.php:154
+#: src/Module/Api/Mastodon/Statuses.php:389
 msgid "Polls can't be combined with media attachments."
 msgstr ""
 
@@ -10050,7 +10050,7 @@ msgstr ""
 
 #: src/Module/Notifications/Introductions.php:131
 #: src/Module/Notifications/Introductions.php:168
-#: src/Module/Post/Tag/Remove.php:104
+#: src/Module/Post/Tag/Remove.php:106
 #: src/Module/Settings/TwoFactor/Trusted.php:146
 msgid "Remove"
 msgstr ""
@@ -10299,11 +10299,11 @@ msgstr ""
 msgid "Public post"
 msgstr ""
 
-#: src/Module/Post/Tag/Remove.php:102
+#: src/Module/Post/Tag/Remove.php:104
 msgid "Remove Item Tag"
 msgstr ""
 
-#: src/Module/Post/Tag/Remove.php:103
+#: src/Module/Post/Tag/Remove.php:105
 msgid "Select a tag to remove: "
 msgstr ""
 
@@ -10369,19 +10369,19 @@ msgstr ""
 msgid "Public circle not found."
 msgstr ""
 
-#: src/Module/Profile/Conversations.php:68 src/Module/Profile/Profile.php:333
+#: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:333
 #: src/Protocol/Feed.php:1700
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
-#: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:334
+#: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:334
 #: src/Protocol/Feed.php:1703
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
-#: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:335
+#: src/Module/Profile/Conversations.php:71 src/Module/Profile/Profile.php:335
 #: src/Protocol/Feed.php:1696
 #, php-format
 msgid "%s's timeline"

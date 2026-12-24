@@ -9,6 +9,7 @@ namespace Friendica\Module\Post\Tag;
 
 use Friendica\App;
 use Friendica\Content\Text\BBCode;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
@@ -22,6 +23,7 @@ class Remove extends \Friendica\BaseModule
 {
 	public function __construct(
 		private readonly IHandleUserSessions $session,
+		private readonly ICanCache $cache,
 		L10n $l10n,
 		App\BaseURL $baseUrl,
 		App\Arguments $args,
@@ -123,7 +125,7 @@ class Remove extends \Friendica\BaseModule
 			return;
 		}
 
-		$item = Post::selectOriginFirst(['uri-id'], [
+		$item = Post::selectOriginFirst(['uri-id', 'wall'], [
 			'id'        => $item_id,
 			'uid'       => $this->session->getLocalUserId(),
 			'author-id' => $this->session->getPublicContactId(),
@@ -136,6 +138,10 @@ class Remove extends \Friendica\BaseModule
 			if (preg_match('~([#@!])\[url=([^\[\]]*)]([^\[\]]*)\[/url]~im', (string) $tag, $results)) {
 				Tag::removeByHash($item['uri-id'], $results[1], $results[3], $results[2]);
 			}
+		}
+
+		if ($item['wall']) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $this->session->getLocalUserId());
 		}
 	}
 }
