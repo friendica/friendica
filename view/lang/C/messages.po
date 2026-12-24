@@ -12306,6 +12306,11 @@ msgstr ""
 msgid "%s may attending %s's event"
 msgstr ""
 
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:125
+#, php-format
+msgid "%s reacted to %s's post"
+msgstr ""
+
 #: src/Navigation/Notifications/Factory/FormattedNotify.php:143
 #, php-format
 msgid "%s is now friends with %s"
