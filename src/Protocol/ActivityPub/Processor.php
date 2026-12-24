@@ -2743,6 +2743,11 @@ class Processor
 		}
 
 		$target_cid = Contact::getIdForURL($activity['target_id']);
+		if (!$target_cid) {
+			DI::logger()->info('The new account is unknown', ['activity' => $activity]);
+			Queue::remove($activity);
+			return;
+		}
 
 		$contacts = DBA::select('contact', ['uid', 'url'], ["`uri-id` = ? AND `uid` != ? AND `rel` IN (?, ?)", $from['uri-id'], 0, Contact::FRIEND, Contact::SHARING]);
 		while ($from_contact = DBA::fetch($contacts)) {
