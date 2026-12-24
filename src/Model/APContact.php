@@ -236,6 +236,18 @@ class APContact
 			return $fetched_contact;
 		}
 
+		// Any server can claim any id, so a profile is only trusted when it is served by the address in its id.
+		if (empty($local_owner) && ($compacted['@id'] !== $url)) {
+			$id = $compacted['@id'];
+			DI::logger()->info('Refetch profile because the id differs from the requested address', ['url' => $url, 'id' => $id]);
+
+			$compacted = JsonLD::compact(HTTPSignature::fetch($id));
+			if (($compacted['@id'] ?? '') !== $id) {
+				DI::logger()->notice('The profile is not confirmed by the address in its id', ['url' => $url, 'id' => $id, 'refetched-id' => $compacted['@id'] ?? '']);
+				return $fetched_contact;
+			}
+		}
+
 		return self::compactProfile($apcontact, $compacted, $url, $fetched_contact, $local_owner);
 	}
 
@@ -346,6 +358,9 @@ class APContact
 				DI::logger()->warning('Unable to coerce APContact URL into a UriInterface object', ['url' => $apcontact['url'], 'error' => $e->getMessage()]);
 			}
 		}
+
+		// The webfinger data of the alias or the nick can name a different actor
+		$apcontact['url'] = $compacted['@id'];
 
 		// Quit if none of the basic values are set
 		if (empty($apcontact['url']) || empty($apcontact['type']) || (($apcontact['type'] != 'Tombstone') && empty($apcontact['inbox']))) {
