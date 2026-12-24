@@ -171,7 +171,7 @@ msgid "Insert web link"
 msgstr ""
 
 #: mod/message.php:195 mod/message.php:351 src/App/Page.php:312
-#: src/Content/Conversation/PostTemplateBuilder.php:399
+#: src/Content/Conversation/PostTemplateBuilder.php:406
 #: src/Content/Conversation/StatusEditor.php:189
 #: src/Module/Item/Compose.php:194 src/Module/Media/BaseBrowser.php:91
 #: src/Module/Post/Edit.php:160
@@ -1457,111 +1457,115 @@ msgstr ""
 msgid "Reacted by"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:189
+#: src/Content/Conversation/PostTemplateBuilder.php:194
 msgid "Unknown parent"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:209
+#: src/Content/Conversation/PostTemplateBuilder.php:214
 msgid "This entry was edited"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:257
+#: src/Content/Conversation/PostTemplateBuilder.php:262
 msgid "Pinned to your wall"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:264
+#: src/Content/Conversation/PostTemplateBuilder.php:269
 msgid "Comment this item on your system"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:265
+#: src/Content/Conversation/PostTemplateBuilder.php:270
 msgid "Remote comment"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:316
+#: src/Content/Conversation/PostTemplateBuilder.php:321
 msgid "Categories:"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:317
+#: src/Content/Conversation/PostTemplateBuilder.php:322
 msgid "Filed under:"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:329
-#: src/Content/Conversation/PostTemplateBuilder.php:330
+#: src/Content/Conversation/PostTemplateBuilder.php:327
+msgid "Category assigned by the author"
+msgstr ""
+
+#: src/Content/Conversation/PostTemplateBuilder.php:336
+#: src/Content/Conversation/PostTemplateBuilder.php:337
 #, php-format
 msgid "View %s's profile @ %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:331
+#: src/Content/Conversation/PostTemplateBuilder.php:338
 msgid "to"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:332
+#: src/Content/Conversation/PostTemplateBuilder.php:339
 #: src/Module/Profile/Schedule.php:101
 msgid "via"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:333
+#: src/Content/Conversation/PostTemplateBuilder.php:340
 msgid "Wall-to-Wall"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:334
+#: src/Content/Conversation/PostTemplateBuilder.php:341
 msgid "via Wall-To-Wall:"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:345
+#: src/Content/Conversation/PostTemplateBuilder.php:352
 #, php-format
 msgid "%s from %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:370
+#: src/Content/Conversation/PostTemplateBuilder.php:377
 #: src/Content/Item.php:445
 msgid "Raw content"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:383
+#: src/Content/Conversation/PostTemplateBuilder.php:390
 msgid "Load more comments"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:384
-#: src/Content/Conversation/PostTemplateBuilder.php:458
+#: src/Content/Conversation/PostTemplateBuilder.php:391
+#: src/Content/Conversation/PostTemplateBuilder.php:465
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:389
-#: src/Content/Conversation/PostTemplateBuilder.php:1104
+#: src/Content/Conversation/PostTemplateBuilder.php:396
+#: src/Content/Conversation/PostTemplateBuilder.php:1111
 #: src/Module/Moderation/Reports.php:247
 msgid "Comment"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:390
-#: src/Content/Conversation/PostTemplateBuilder.php:862
+#: src/Content/Conversation/PostTemplateBuilder.php:397
+#: src/Content/Conversation/PostTemplateBuilder.php:869
 msgid "Like"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:391
-#: src/Content/Conversation/PostTemplateBuilder.php:863
+#: src/Content/Conversation/PostTemplateBuilder.php:398
+#: src/Content/Conversation/PostTemplateBuilder.php:870
 msgid "Dislike"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:392
-#: src/Content/Conversation/PostTemplateBuilder.php:865
+#: src/Content/Conversation/PostTemplateBuilder.php:399
+#: src/Content/Conversation/PostTemplateBuilder.php:872
 msgid "React"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:393
-#: src/Content/Conversation/PostTemplateBuilder.php:872
+#: src/Content/Conversation/PostTemplateBuilder.php:400
+#: src/Content/Conversation/PostTemplateBuilder.php:879
 msgid "Reshare"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:394
+#: src/Content/Conversation/PostTemplateBuilder.php:401
 #, php-format
 msgid "Reply to %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:397
+#: src/Content/Conversation/PostTemplateBuilder.php:404
 #: src/Module/BaseProfile.php:136 src/Module/Contact.php:416
 #: src/Module/Contact.php:549 src/Module/Conversation/Channel.php:102
 #: src/Module/Conversation/Community.php:91
@@ -1570,349 +1574,349 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:400
+#: src/Content/Conversation/PostTemplateBuilder.php:407
 msgid "Loading ..."
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:418
+#: src/Content/Conversation/PostTemplateBuilder.php:425
 msgid "Notifier task is pending"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:419
+#: src/Content/Conversation/PostTemplateBuilder.php:426
 msgid "Delivery to remote servers is pending"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:420
+#: src/Content/Conversation/PostTemplateBuilder.php:427
 msgid "Delivery to remote servers is underway"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:421
+#: src/Content/Conversation/PostTemplateBuilder.php:428
 msgid "Delivery to remote servers is mostly done"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:422
+#: src/Content/Conversation/PostTemplateBuilder.php:429
 msgid "Delivery to remote servers is done"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:432
+#: src/Content/Conversation/PostTemplateBuilder.php:439
 #, php-format
 msgid "in reply to %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:434
+#: src/Content/Conversation/PostTemplateBuilder.php:441
 msgid "Parent is probably private or not federated."
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:435
+#: src/Content/Conversation/PostTemplateBuilder.php:442
 msgid "Show comments"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:436
+#: src/Content/Conversation/PostTemplateBuilder.php:443
 msgid "Close comments"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:459
+#: src/Content/Conversation/PostTemplateBuilder.php:466
 msgid "Show more comments"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:460
+#: src/Content/Conversation/PostTemplateBuilder.php:467
 msgid "Show fewer comments"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:488
+#: src/Content/Conversation/PostTemplateBuilder.php:495
 #: src/Content/Item.php:442
 msgid "Detected languages"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:496
+#: src/Content/Conversation/PostTemplateBuilder.php:503
 msgid "Share via ..."
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:496
+#: src/Content/Conversation/PostTemplateBuilder.php:503
 msgid "Share via external services"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:504
+#: src/Content/Conversation/PostTemplateBuilder.php:511
 msgid "Turn off related notifications"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:505
+#: src/Content/Conversation/PostTemplateBuilder.php:512
 msgid "Turn on related notifications"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:506
+#: src/Content/Conversation/PostTemplateBuilder.php:513
 msgid "Toggle notifications for this post"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:509
+#: src/Content/Conversation/PostTemplateBuilder.php:516
 msgid "Notifications turned off for this post"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:517
+#: src/Content/Conversation/PostTemplateBuilder.php:524
 #: src/Module/Calendar/Event/Form.php:196
 msgid "Edit event"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:519
+#: src/Content/Conversation/PostTemplateBuilder.php:526
 #: src/Module/Post/Edit.php:111
 msgid "Edit post"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:529
+#: src/Content/Conversation/PostTemplateBuilder.php:536
 msgid "Bookmark"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:530
+#: src/Content/Conversation/PostTemplateBuilder.php:537
 msgid "Remove bookmark"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:533
+#: src/Content/Conversation/PostTemplateBuilder.php:540
 msgid "Starred"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:541
+#: src/Content/Conversation/PostTemplateBuilder.php:548
 msgid "Add tag to post"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:562
+#: src/Content/Conversation/PostTemplateBuilder.php:569
 msgid "Save to folder"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:587
+#: src/Content/Conversation/PostTemplateBuilder.php:594
 msgid "Pin to your wall"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:588
+#: src/Content/Conversation/PostTemplateBuilder.php:595
 msgid "Unpin from your wall"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:608
+#: src/Content/Conversation/PostTemplateBuilder.php:615
 msgid "Connector Message"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:674
+#: src/Content/Conversation/PostTemplateBuilder.php:681
 msgid "Select"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:675
+#: src/Content/Conversation/PostTemplateBuilder.php:682
 msgid "Delete globally"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:675
+#: src/Content/Conversation/PostTemplateBuilder.php:682
 msgid "Remove locally"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:682
+#: src/Content/Conversation/PostTemplateBuilder.php:689
 #, php-format
 msgid "Block %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:687
+#: src/Content/Conversation/PostTemplateBuilder.php:694
 #, php-format
 msgid "Ignore %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:692
+#: src/Content/Conversation/PostTemplateBuilder.php:699
 #, php-format
 msgid "Collapse %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:696
+#: src/Content/Conversation/PostTemplateBuilder.php:703
 msgid "Report this post"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:707
+#: src/Content/Conversation/PostTemplateBuilder.php:714
 #: src/Content/Item.php:438
 #, php-format
 msgid "Ignore %s server"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:733
+#: src/Content/Conversation/PostTemplateBuilder.php:740
 msgid "I will attend"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:734
+#: src/Content/Conversation/PostTemplateBuilder.php:741
 msgid "I will not attend"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:735
+#: src/Content/Conversation/PostTemplateBuilder.php:742
 msgid "I might attend"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:738
+#: src/Content/Conversation/PostTemplateBuilder.php:745
 msgid "Going"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:739
+#: src/Content/Conversation/PostTemplateBuilder.php:746
 msgid "Can't Go"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:740
+#: src/Content/Conversation/PostTemplateBuilder.php:747
 msgid "Maybe"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:764
+#: src/Content/Conversation/PostTemplateBuilder.php:771
 #, php-format
 msgid "%s (Received %s)"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:862
+#: src/Content/Conversation/PostTemplateBuilder.php:869
 msgid "I like this (toggle)"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:863
+#: src/Content/Conversation/PostTemplateBuilder.php:870
 msgid "I don't like this (toggle)"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:865
+#: src/Content/Conversation/PostTemplateBuilder.php:872
 msgid "React with an emoji"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:869
+#: src/Content/Conversation/PostTemplateBuilder.php:876
 msgid "Quote share this"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:869
+#: src/Content/Conversation/PostTemplateBuilder.php:876
 msgid "Quote Share"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:872
+#: src/Content/Conversation/PostTemplateBuilder.php:879
 msgid "Reshare this"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:873
+#: src/Content/Conversation/PostTemplateBuilder.php:880
 msgid "Cancel your Reshare"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:873
+#: src/Content/Conversation/PostTemplateBuilder.php:880
 msgid "Unshare"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:906
+#: src/Content/Conversation/PostTemplateBuilder.php:913
 #: src/Module/Profile/Schedule.php:93
 msgid "Private Message"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:907
+#: src/Content/Conversation/PostTemplateBuilder.php:914
 msgid "Public Message"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:908
+#: src/Content/Conversation/PostTemplateBuilder.php:915
 msgid "Unlisted Message"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:931
+#: src/Content/Conversation/PostTemplateBuilder.php:938
 #, php-format
 msgid "Reshared by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:936
+#: src/Content/Conversation/PostTemplateBuilder.php:943
 #, php-format
 msgid "Viewed by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:941
+#: src/Content/Conversation/PostTemplateBuilder.php:948
 #, php-format
 msgid "Read by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:946
+#: src/Content/Conversation/PostTemplateBuilder.php:953
 #, php-format
 msgid "Liked by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:951
+#: src/Content/Conversation/PostTemplateBuilder.php:958
 #, php-format
 msgid "Disliked by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:956
+#: src/Content/Conversation/PostTemplateBuilder.php:963
 #, php-format
 msgid "Attended by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:961
+#: src/Content/Conversation/PostTemplateBuilder.php:968
 #, php-format
 msgid "Maybe attended by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:966
+#: src/Content/Conversation/PostTemplateBuilder.php:973
 #, php-format
 msgid "Not attended by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:971
+#: src/Content/Conversation/PostTemplateBuilder.php:978
 #, php-format
 msgid "Commented by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:976
+#: src/Content/Conversation/PostTemplateBuilder.php:983
 #, php-format
 msgid "Reacted with %s by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:999
+#: src/Content/Conversation/PostTemplateBuilder.php:1006
 #, php-format
 msgid "Quote shared by: %s"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1102
+#: src/Content/Conversation/PostTemplateBuilder.php:1109
 #: src/Module/Contact.php:630 src/Module/Item/Compose.php:173
 msgid "This is you"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1105
+#: src/Content/Conversation/PostTemplateBuilder.php:1112
 msgid "Post comment"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1106
+#: src/Content/Conversation/PostTemplateBuilder.php:1113
 #: src/Content/Conversation/StatusEditor.php:153 src/Content/Nav.php:98
 #: src/Module/Post/Edit.php:145
 msgid "Loading..."
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1107
+#: src/Content/Conversation/PostTemplateBuilder.php:1114
 #: src/Content/Conversation/StatusEditor.php:156
 #: src/Module/Item/Compose.php:176 src/Module/Post/Edit.php:188
 #: src/Module/Settings/Profile/Index.php:248
 msgid "Bold"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1108
+#: src/Content/Conversation/PostTemplateBuilder.php:1115
 #: src/Content/Conversation/StatusEditor.php:157
 #: src/Module/Item/Compose.php:177 src/Module/Post/Edit.php:189
 #: src/Module/Settings/Profile/Index.php:249
 msgid "Italic"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1109
+#: src/Content/Conversation/PostTemplateBuilder.php:1116
 #: src/Content/Conversation/StatusEditor.php:158
 #: src/Module/Item/Compose.php:178 src/Module/Post/Edit.php:190
 #: src/Module/Settings/Profile/Index.php:250
 msgid "Underline"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1110
+#: src/Content/Conversation/PostTemplateBuilder.php:1117
 #: src/Content/Conversation/StatusEditor.php:161
 #: src/Module/Item/Compose.php:181
 msgid "Content Warning"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1111
+#: src/Content/Conversation/PostTemplateBuilder.php:1118
 #: src/Content/Conversation/StatusEditor.php:159
 #: src/Module/Item/Compose.php:179 src/Module/Post/Edit.php:191
 #: src/Module/Settings/Profile/Index.php:251
 msgid "Quote"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1112
+#: src/Content/Conversation/PostTemplateBuilder.php:1119
 #: src/Content/Conversation/StatusEditor.php:160
 #: src/Module/Item/Compose.php:180 src/Module/Post/Edit.php:192
 #: src/Module/Settings/Profile/Index.php:252
 msgid "Add emojis"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1113
+#: src/Content/Conversation/PostTemplateBuilder.php:1120
 #: src/Content/Conversation/StatusEditor.php:162
 #: src/Content/Post/Entity/FileKind.php:144 src/Module/Item/Compose.php:182
 #: src/Module/Post/Edit.php:193 src/Module/Security/LoginCode.php:112
@@ -1920,14 +1924,14 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1114
+#: src/Content/Conversation/PostTemplateBuilder.php:1121
 #: src/Content/Post/Entity/FileKind.php:139 src/Module/Item/Compose.php:183
 #: src/Module/Settings/Profile/Index.php:254
 #: src/Module/Settings/Profile/Index.php:255
 msgid "Image"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1115
+#: src/Content/Conversation/PostTemplateBuilder.php:1122
 #: src/Content/Conversation/StatusEditor.php:163
 #: src/Content/Conversation/StatusEditor.php:170
 #: src/Module/Item/Compose.php:184 src/Module/Post/Edit.php:194
@@ -1935,27 +1939,27 @@ msgstr ""
 msgid "Web link"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1116
+#: src/Content/Conversation/PostTemplateBuilder.php:1123
 #: src/Content/Conversation/StatusEditor.php:164
 #: src/Module/Item/Compose.php:185 src/Module/Post/Edit.php:195
 #: src/Module/Settings/Profile/Index.php:257
 msgid "Link or Media"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1117
+#: src/Content/Conversation/PostTemplateBuilder.php:1124
 #: src/Content/Conversation/StatusEditor.php:109
 #: src/Module/Item/Compose.php:186
 msgid "Please enter a image/video/audio/webpage URL:"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1118
+#: src/Content/Conversation/PostTemplateBuilder.php:1125
 #: src/Content/Conversation/StatusEditor.php:201
 #: src/Module/Calendar/Event/Form.php:261 src/Module/Item/Compose.php:187
 #: src/Module/Item/Compose.php:322 src/Module/Post/Edit.php:182
 msgid "Preview"
 msgstr ""
 
-#: src/Content/Conversation/PostTemplateBuilder.php:1120
+#: src/Content/Conversation/PostTemplateBuilder.php:1127
 #: src/Content/Conversation/StatusEditor.php:167
 #: src/Module/Item/Compose.php:193 src/Module/Post/Edit.php:202
 msgid "Language"
@@ -2079,121 +2083,129 @@ msgstr ""
 msgid "Open Compose page"
 msgstr ""
 
-#: src/Content/Feature.php:139
+#: src/Content/Feature.php:140
 msgid "General Features"
 msgstr ""
 
-#: src/Content/Feature.php:141
+#: src/Content/Feature.php:142
 msgid "Display the community in the navigation"
 msgstr ""
 
-#: src/Content/Feature.php:141
+#: src/Content/Feature.php:142
 msgid "If enabled, the community can be accessed via the navigation menu. Independent from this setting, the community timelines can always be accessed via the channels."
 msgstr ""
 
-#: src/Content/Feature.php:146
+#: src/Content/Feature.php:147
 msgid "Post Composition Features"
 msgstr ""
 
-#: src/Content/Feature.php:147
+#: src/Content/Feature.php:148
 msgid "Explicit Mentions"
 msgstr ""
 
-#: src/Content/Feature.php:147
+#: src/Content/Feature.php:148
 msgid "Add explicit mentions to comment box for manual control over who gets mentioned in replies."
 msgstr ""
 
-#: src/Content/Feature.php:148
+#: src/Content/Feature.php:149
 msgid "Add an abstract from ActivityPub content warnings"
 msgstr ""
 
-#: src/Content/Feature.php:148
+#: src/Content/Feature.php:149
 msgid "Add an abstract when commenting on a sensitive ActivityPub post that has a content warning. Abstracts are displayed as content warning on systems like Mastodon or Pleroma."
 msgstr ""
 
-#: src/Content/Feature.php:153
+#: src/Content/Feature.php:154
 msgid "Post/Comment Tools"
 msgstr ""
 
-#: src/Content/Feature.php:154
+#: src/Content/Feature.php:155
 msgid "Post Categories"
 msgstr ""
 
-#: src/Content/Feature.php:154
+#: src/Content/Feature.php:155
 msgid "Add categories to your posts"
 msgstr ""
 
-#: src/Content/Feature.php:155 src/Model/Profile.php:815
+#: src/Content/Feature.php:156
+msgid "Federated Categories"
+msgstr ""
+
+#: src/Content/Feature.php:156
+msgid "Display the categories that remote authors have assigned to their posts"
+msgstr ""
+
+#: src/Content/Feature.php:157 src/Model/Profile.php:815
 #: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:168
 #: src/Module/Moderation/Report/Create.php:286
 #: src/Module/Moderation/Summary.php:60
 msgid "Summary"
 msgstr ""
 
-#: src/Content/Feature.php:155
+#: src/Content/Feature.php:157
 msgid "Add a summary, abstract or spoiler text to your posts"
 msgstr ""
 
-#: src/Content/Feature.php:160
+#: src/Content/Feature.php:162
 msgid "Network Widgets"
 msgstr ""
 
-#: src/Content/Feature.php:161 src/Content/Widget.php:248
+#: src/Content/Feature.php:163 src/Content/Widget.php:248
 #: src/Content/Widget/SidebarMenu.php:109 src/Model/Circle.php:593
 #: src/Module/Circle.php:161 src/Module/Circles.php:80
 #: src/Module/Contact.php:406 src/Module/Welcome.php:63
 msgid "Circles"
 msgstr ""
 
-#: src/Content/Feature.php:161
+#: src/Content/Feature.php:163
 msgid "Display posts that have been created by accounts of the selected circle."
 msgstr ""
 
-#: src/Content/Feature.php:162 src/Content/GroupManager.php:117
+#: src/Content/Feature.php:164 src/Content/GroupManager.php:117
 #: src/Content/Nav.php:246 src/Content/Nav.php:278
 #: src/Content/Text/HTML.php:896 src/Content/Widget.php:547
 #: src/Model/User.php:1520 src/Module/Groups.php:131
 msgid "Groups"
 msgstr ""
 
-#: src/Content/Feature.php:162
+#: src/Content/Feature.php:164
 msgid "Display posts that have been distributed by the selected group."
 msgstr ""
 
-#: src/Content/Feature.php:163 src/Content/PagesManager.php:95
+#: src/Content/Feature.php:165 src/Content/PagesManager.php:95
 msgid "Pages"
 msgstr ""
 
-#: src/Content/Feature.php:163
+#: src/Content/Feature.php:165
 msgid "Display posts from Organization and News Pages."
 msgstr ""
 
-#: src/Content/Feature.php:164 src/Content/Widget.php:516
+#: src/Content/Feature.php:166 src/Content/Widget.php:516
 msgid "Archives"
 msgstr ""
 
-#: src/Content/Feature.php:164
+#: src/Content/Feature.php:166
 msgid "Display an archive where posts can be selected by month and year."
 msgstr ""
 
-#: src/Content/Feature.php:165 src/Content/Widget.php:321
+#: src/Content/Feature.php:167 src/Content/Widget.php:321
 msgid "Protocols"
 msgstr ""
 
-#: src/Content/Feature.php:165
+#: src/Content/Feature.php:167
 msgid "Display posts with the selected protocols."
 msgstr ""
 
-#: src/Content/Feature.php:166 src/Content/Widget.php:553
+#: src/Content/Feature.php:168 src/Content/Widget.php:553
 #: src/Module/Settings/Account.php:399
 msgid "Account Types"
 msgstr ""
 
-#: src/Content/Feature.php:166
+#: src/Content/Feature.php:168
 msgid "Display posts done by accounts with the selected account type."
 msgstr ""
 
-#: src/Content/Feature.php:167 src/Content/Widget.php:619
+#: src/Content/Feature.php:169 src/Content/Widget.php:619
 #: src/Content/Widget/SidebarMenu.php:110 src/Module/Admin/Site.php:480
 #: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:514
@@ -2201,84 +2213,84 @@ msgstr ""
 msgid "Channels"
 msgstr ""
 
-#: src/Content/Feature.php:167
+#: src/Content/Feature.php:169
 msgid "Display posts in the system channels and user defined channels."
 msgstr ""
 
-#: src/Content/Feature.php:168 src/Content/Nav.php:241
+#: src/Content/Feature.php:170 src/Content/Nav.php:241
 #: src/Content/Text/HTML.php:891 src/Content/Widget/SavedSearches.php:46
 #: src/Content/Widget/SidebarMenu.php:111 src/Content/Widget/TagCloud.php:71
 #: src/Module/Search/SavedList.php:84
 msgid "Tags"
 msgstr ""
 
-#: src/Content/Feature.php:168
+#: src/Content/Feature.php:170
 msgid "Display posts that contain subscribed hashtags."
 msgstr ""
 
-#: src/Content/Feature.php:169 src/Content/Widget.php:351
+#: src/Content/Feature.php:171 src/Content/Widget.php:351
 #: src/Content/Widget/SidebarMenu.php:112 src/Module/Folders.php:83
 msgid "Folders"
 msgstr ""
 
-#: src/Content/Feature.php:169
+#: src/Content/Feature.php:171
 msgid "Display a list of folders in which posts are stored."
 msgstr ""
 
-#: src/Content/Feature.php:170 src/Module/Conversation/Timeline.php:206
+#: src/Content/Feature.php:172 src/Module/Conversation/Timeline.php:206
 msgid "Own Contacts"
 msgstr ""
 
-#: src/Content/Feature.php:170
+#: src/Content/Feature.php:172
 msgid "Include or exclude posts from subscribed accounts. This widget is not visible on all channels."
 msgstr ""
 
-#: src/Content/Feature.php:171 src/Content/Widget/TrendingTags.php:39
+#: src/Content/Feature.php:173 src/Content/Widget/TrendingTags.php:39
 msgid "Trending Tags"
 msgstr ""
 
-#: src/Content/Feature.php:171
+#: src/Content/Feature.php:173
 msgid "Display a list of the most popular tags in recent public posts."
 msgstr ""
 
-#: src/Content/Feature.php:172 src/Content/Widget/SidebarMenu.php:116
+#: src/Content/Feature.php:174 src/Content/Widget/SidebarMenu.php:116
 #: src/Module/Conversation/Network.php:233
 msgid "Deck"
 msgstr ""
 
-#: src/Content/Feature.php:172
+#: src/Content/Feature.php:174
 msgid "Display a link to the deck that shows several timelines side by side. Only available with the frio theme."
 msgstr ""
 
-#: src/Content/Feature.php:177
+#: src/Content/Feature.php:179
 msgid "Advanced Profile Settings"
 msgstr ""
 
-#: src/Content/Feature.php:178
+#: src/Content/Feature.php:180
 msgid "Tag Cloud"
 msgstr ""
 
-#: src/Content/Feature.php:178
+#: src/Content/Feature.php:180
 msgid "Provide a personal tag cloud on your profile page"
 msgstr ""
 
-#: src/Content/Feature.php:179
+#: src/Content/Feature.php:181
 msgid "Display Membership Date"
 msgstr ""
 
-#: src/Content/Feature.php:179
+#: src/Content/Feature.php:181
 msgid "Display membership date in profile"
 msgstr ""
 
-#: src/Content/Feature.php:184
+#: src/Content/Feature.php:186
 msgid "Advanced Calendar Settings"
 msgstr ""
 
-#: src/Content/Feature.php:185
+#: src/Content/Feature.php:187
 msgid "Allow anonymous access to your calendar"
 msgstr ""
 
-#: src/Content/Feature.php:185
+#: src/Content/Feature.php:187
 msgid "Allows anonymous visitors to consult your calendar and your public events. Contact birthday events are private to you."
 msgstr ""
 
@@ -2889,8 +2901,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3695
-#: src/Model/Item.php:3701 src/Model/Item.php:3702
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3697
+#: src/Model/Item.php:3703 src/Model/Item.php:3704
 msgid "Link to source"
 msgstr ""
 
@@ -4047,42 +4059,42 @@ msgstr ""
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3003
+#: src/Model/Item.php:3005
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3005
+#: src/Model/Item.php:3007
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3007
+#: src/Model/Item.php:3009
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3011
+#: src/Model/Item.php:3013
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3603
+#: src/Model/Item.php:3605
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3630
+#: src/Model/Item.php:3632
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3632
+#: src/Model/Item.php:3634
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3678 src/Model/Item.php:3679
+#: src/Model/Item.php:3680 src/Model/Item.php:3681
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -13890,7 +13902,7 @@ msgstr ""
 msgid "You have already voted on this poll."
 msgstr ""
 
-#: src/Protocol/ActivityPub/Receiver.php:636
+#: src/Protocol/ActivityPub/Receiver.php:642
 msgid "Chat"
 msgstr ""
 

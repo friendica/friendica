@@ -1,6 +1,6 @@
 -- ------------------------------------------
 -- Friendica
--- DB_UPDATE_VERSION 1614
+-- DB_UPDATE_VERSION 1615
 -- ------------------------------------------
 
 
@@ -261,6 +261,19 @@ CREATE TABLE IF NOT EXISTS `tag` (
 	 UNIQUE INDEX `type_name_url` (`name`,`url`),
 	 INDEX `url` (`url`)
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='tags and mentions';
+
+--
+-- TABLE tag-relation
+--
+CREATE TABLE IF NOT EXISTS `tag-relation` (
+	`tid` int unsigned NOT NULL COMMENT 'Tag id of the category',
+	`type` tinyint unsigned NOT NULL COMMENT 'Type of the relation (inScheme, exactMatch, closeMatch or broader)',
+	`target-tid` int unsigned NOT NULL COMMENT 'Tag id of the related category or scheme',
+	 PRIMARY KEY(`tid`,`type`,`target-tid`),
+	 INDEX `target-tid` (`target-tid`),
+	FOREIGN KEY (`tid`) REFERENCES `tag` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`target-tid`) REFERENCES `tag` (`id`) ON UPDATE RESTRICT ON DELETE RESTRICT
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Relations between federated categories';
 
 --
 -- TABLE permissionset

@@ -292,7 +292,7 @@ as the value of $top_child_total (this is done at the end of this file)
 		<!-- TODO -->
 		<div class="wall-item-bottom">
 			<div class="wall-item-links"></div>
-		{{if (!$item.suppress_tags && ($item.hashtags || $item.mentions)) || $item.folders || $item.categories}}
+		{{if (!$item.suppress_tags && ($item.hashtags || $item.mentions)) || $item.folders || $item.categories || $item.federated_categories}}
 			<div class="tags wall-item-tags" lang="{{$item.lang}}">
 			{{if !$item.suppress_tags}}
 				{{foreach $item.hashtags as $tag}}
@@ -316,6 +316,12 @@ as the value of $top_child_total (this is done at the end of this file)
 			{{foreach $item.categories as $cat}}
 				<span class="tag category label border border-danger">
 					<a href="{{$cat.url}}">{{$cat.name}}</a>{{if $cat.removeurl}}<a href="{{$cat.removeurl}}" class="filerm" title="{{$remove}}"><i class="ri ri-close-circle-line" aria-hidden="true"></i></a>{{/if}}
+				</span>
+			{{/foreach}}
+
+			{{foreach $item.federated_categories as $cat}}
+				<span class="tag category label border border-info" title="{{$item.txt_federated_category}}">
+					<a href="{{$cat.url}}" target="_blank" rel="noopener noreferrer">{{$cat.name}}</a>
 				</span>
 			{{/foreach}}
 			</div>

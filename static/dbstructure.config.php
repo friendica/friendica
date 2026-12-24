@@ -44,7 +44,7 @@ use Friendica\Database\DBA;
 
 // This file is required several times during the test in DbaDefinition which justifies this condition
 if (!defined('DB_UPDATE_VERSION')) {
-	define('DB_UPDATE_VERSION', 1614);
+	define('DB_UPDATE_VERSION', 1615);
 }
 
 return [
@@ -307,6 +307,18 @@ return [
 			"PRIMARY"       => ["id"],
 			"type_name_url" => ["UNIQUE", "name", "url"],
 			"url"           => ["url"],
+		],
+	],
+	"tag-relation" => [
+		"comment" => "Relations between federated categories",
+		"fields"  => [
+			"tid"        => ["type" => "int unsigned", "not null" => "1", "primary" => "1", "foreign" => ["tag" => "id"], "comment" => "Tag id of the category"],
+			"type"       => ["type" => "tinyint unsigned", "not null" => "1", "primary" => "1", "comment" => "Type of the relation (inScheme, exactMatch, closeMatch or broader)"],
+			"target-tid" => ["type" => "int unsigned", "not null" => "1", "primary" => "1", "foreign" => ["tag" => "id", "on delete" => "restrict"], "comment" => "Tag id of the related category or scheme"],
+		],
+		"indexes" => [
+			"PRIMARY"    => ["tid", "type", "target-tid"],
+			"target-tid" => ["target-tid"],
 		],
 	],
 	"permissionset" => [

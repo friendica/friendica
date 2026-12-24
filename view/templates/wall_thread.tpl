@@ -101,7 +101,7 @@
 					<div class="wall-item-bottom">
 						<div class="wall-item-links">
 						</div>
-					{{if (!$item.suppress_tags && ($item.hashtags || $item.mentions)) || $item.folders || $item.categories}}
+					{{if (!$item.suppress_tags && ($item.hashtags || $item.mentions)) || $item.folders || $item.categories || $item.federated_categories}}
 						<div class="tags wall-item-tags">
 						{{if !$item.suppress_tags}}
 							{{foreach $item.hashtags as $tag}}
@@ -116,6 +116,9 @@
 						{{/foreach}}
 						{{foreach $item.categories as $cat}}
 							<span class="category"><a href="{{$cat.url}}">{{$cat.name}}</a>{{if $cat.removeurl}} (<a href="{{$cat.removeurl}}" class="post-action" title="{{$remove}}">x</a>) {{/if}} </span>
+						{{/foreach}}
+						{{foreach $item.federated_categories as $cat}}
+							<span class="category" title="{{$item.txt_federated_category}}"><a href="{{$cat.url}}" target="_blank" rel="noopener noreferrer">{{$cat.name}}</a></span>
 						{{/foreach}}
 						</div>
 					{{/if}}

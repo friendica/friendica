@@ -22,6 +22,7 @@
 - [FEP-3b86: Activity Intents](https://codeberg.org/fediverse/fep/src/branch/main/fep/3b86/fep-3b86.md) - partial support (Follow, Create); no `on-success` and `on-cancel` handling
 - [FEP-5feb: Search indexing consent for actors](https://codeberg.org/fediverse/fep/src/branch/main/fep/5feb/fep-5feb.md) - basic support (no index rebuilding when the indexable attribute is enabled; a missing attribute is treated as indexable, the FEP says not indexable)
 - [FEP-c0e0: Emoji reactions](https://codeberg.org/fediverse/fep/src/branch/main/fep/c0e0/fep-c0e0.md) - only Unicode emojis, custom emojis are received as a reaction without content
+- [FEP-2fa1: Federated Categories](https://codeberg.org/fediverse/fep/src/branch/main/fep/2fa1/fep-2fa1.md) - partial support: categories of received posts are stored and displayed; `inScheme`, `exactMatch`, `closeMatch` and `broader` are stored, but not evaluated yet; own categories are not transmitted
 
 ## ActivityPub
 

@@ -2883,6 +2883,8 @@ class Item
 		$item['mentions']          = $tags['mentions'];
 		$item['implicit_mentions'] = $tags['implicit_mentions'];
 
+		$item['federated_categories'] = $tags['federated_categories'];
+
 		// In order to provide theme developers more possibilities, event items
 		// are treated differently.
 		if ($item['object-type'] === Activity\ObjectType::EVENT && isset($item['event-id'])) {

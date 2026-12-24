@@ -225,6 +225,91 @@ class ReceiverTest extends FixtureTestCase
 		self::assertArrayHasKey(0, $objectData['receiver']);
 	}
 
+	public static function dataFederatedCategories(): array
+	{
+		$inline = ['skos' => 'http://www.w3.org/2004/02/skos/core#', 'Category' => 'skos:Concept'];
+		$id     = 'https://blog.example/?term_id=19';
+
+		return [
+			'wordpress' => [
+				['https://w3id.org/fep/2fa1', $inline],
+				[
+					['type' => 'Hashtag', 'href' => 'https://blog.example/tag/science/', 'name' => '#Science'],
+					['type' => 'Category', 'id' => $id, 'name' => 'Realitätsabgleich', 'url' => 'https://blog.example/category/reality/'],
+				],
+				[['id' => $id, 'name' => 'Realitätsabgleich', 'relations' => []]],
+			],
+			'fep-context' => [
+				['https://w3id.org/fep/2fa1'],
+				[['type' => 'Category', 'id' => $id, 'name' => 'Science']],
+				[['id' => $id, 'name' => 'Science', 'relations' => []]],
+			],
+			'multiple-types' => [
+				['https://w3id.org/fep/2fa1'],
+				[['type' => ['Collection', 'Category'], 'id' => $id, 'name' => 'Science']],
+				[['id' => $id, 'name' => 'Science', 'relations' => []]],
+			],
+			'language-of-the-post' => [
+				['https://w3id.org/fep/2fa1'],
+				[['type' => 'Category', 'id' => $id, 'nameMap' => ['en' => 'Science', 'de' => 'Wissenschaft']]],
+				[['id' => $id, 'name' => 'Wissenschaft', 'relations' => []]],
+			],
+			'relations' => [
+				['https://w3id.org/fep/2fa1', $inline],
+				[[
+					'type'       => 'Category',
+					'id'         => $id,
+					'name'       => 'Science',
+					'inScheme'   => 'https://w3id.org/fep/2fa1#Topic',
+					'exactMatch' => ['https://www.wikidata.org/entity/Q336', 'https://other.example/science', 'https://other.example/science'],
+					'closeMatch' => [],
+					'broader'    => ['type' => 'Category', 'id' => 'https://blog.example/?term_id=1', 'name' => 'Knowledge'],
+				]],
+				[['id' => $id, 'name' => 'Science', 'relations' => [
+					'inScheme'   => ['https://w3id.org/fep/2fa1#Topic'],
+					'exactMatch' => ['https://www.wikidata.org/entity/Q336', 'https://other.example/science'],
+					'closeMatch' => [],
+					'broader'    => ['https://blog.example/?term_id=1'],
+				]]],
+			],
+			'invalid-relations' => [
+				['https://w3id.org/fep/2fa1'],
+				[['type' => 'Category', 'id' => $id, 'name' => 'Science', 'broader' => [$id, 'javascript:alert(1)']]],
+				[['id' => $id, 'name' => 'Science', 'relations' => ['broader' => []]]],
+			],
+			'invalid' => [
+				['https://w3id.org/fep/2fa1'],
+				[
+					['type' => 'Category', 'id' => 'javascript:alert(1)', 'name' => 'Script'],
+					['type' => 'Category', 'id' => 'https://blog.example/?term_id=20'],
+					['type' => 'Category', 'name' => 'Without id'],
+				],
+				[],
+			],
+			'hashtag-only' => [
+				[],
+				[['type' => 'Hashtag', 'href' => 'https://blog.example/tag/science/', 'name' => '#Science']],
+				[],
+			],
+		];
+	}
+
+	#[DataProvider('dataFederatedCategories')]
+	public function testFederatedCategoriesArePrepared(array $context, array $tags, array $expected): void
+	{
+		$object = JsonLD::compact([
+			'@context'   => array_merge(['https://www.w3.org/ns/activitystreams'], $context),
+			'type'       => 'Note',
+			'id'         => 'https://blog.example/?p=1',
+			'contentMap' => ['de' => 'Hallo'],
+			'tag'        => $tags,
+		]);
+
+		$method = new \ReflectionMethod(Receiver::class, 'processCategories');
+
+		self::assertSame($expected, $method->invoke(null, JsonLD::fetchElementArray($object, 'as:tag'), Processor::getPostLanguages($object)));
+	}
+
 	public function testFunkwhaleListenIsPrepared(): void
 	{
 		$activity = JsonLD::compact([

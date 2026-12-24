@@ -13,14 +13,15 @@ use Friendica\Event\FeatureGetEvent;
 
 class Feature
 {
-	public const ADD_ABSTRACT      = 'add_abstract';
-	public const CATEGORIES        = 'categories';
-	public const COMMUNITY         = 'community';
-	public const EXPLICIT_MENTIONS = 'explicit_mentions';
-	public const MEMBER_SINCE      = 'profile_membersince';
-	public const PUBLIC_CALENDAR   = 'public_calendar';
-	public const SUMMARY           = 'summary';
-	public const TAGCLOUD          = 'tagadelic';
+	public const ADD_ABSTRACT         = 'add_abstract';
+	public const CATEGORIES           = 'categories';
+	public const COMMUNITY            = 'community';
+	public const EXPLICIT_MENTIONS    = 'explicit_mentions';
+	public const FEDERATED_CATEGORIES = 'federated_categories';
+	public const MEMBER_SINCE         = 'profile_membersince';
+	public const PUBLIC_CALENDAR      = 'public_calendar';
+	public const SUMMARY              = 'summary';
+	public const TAGCLOUD             = 'tagadelic';
 	// The different widgets:
 	public const ACCOUNTS      = 'accounts';
 	public const ARCHIVE       = 'archive';
@@ -152,6 +153,7 @@ class Feature
 			'tools' => [
 				$l10n->t('Post/Comment Tools'),
 				[self::CATEGORIES, $l10n->t('Post Categories'),         $l10n->t('Add categories to your posts'), false, $config->get('feature_lock', self::CATEGORIES, false)],
+				[self::FEDERATED_CATEGORIES, $l10n->t('Federated Categories'), $l10n->t('Display the categories that remote authors have assigned to their posts'), true, $config->get('feature_lock', self::FEDERATED_CATEGORIES, false)],
 				[self::SUMMARY,    $l10n->t('Summary'),                 $l10n->t('Add a summary, abstract or spoiler text to your posts'), false, $config->get('feature_lock', self::SUMMARY, false)],
 			],
 
