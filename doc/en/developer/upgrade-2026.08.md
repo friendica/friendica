@@ -264,7 +264,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\App\Page::run()` accepts `\Friendica\Core\Session\Capability\IHandleUserSessions` instead of `\Friendica\Core\Session\Model\UserSession`.
    - Further types in `\Friendica\App\Router`, `\Friendica\Core\Config\Model\ReadOnlyFileConfig`, `\Friendica\Core\PConfig\Util\ValueConversion`, `\Friendica\Object\Email`, `\Friendica\Security\OAuth1`, `\Friendica\Util\Crypto`, `\Friendica\Util\Temporal`, `\Friendica\Util\XML` and the media browser modules.
 
-   `.roave-backward-compatibility-check.xml` lists every single change.
+   `.roave-backward-compatibility-check.xml` lists the changes in the covered classes of the BC promise.
 
 Optional (Deprecations)
 -----------------------
