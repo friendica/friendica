@@ -16,8 +16,6 @@ interface AddonSettingsPostEvent
 {
 	public const NAME = 'friendica.data.addon_settings_post';
 
-	/**
-	 * @return array The submitted request data
-	 */
+	/** @return array<string, mixed> the submitted form */
 	public function getRequestArray(): array;
 }

@@ -52,16 +52,16 @@ class ContractsTest extends TestCase
 		);
 	}
 
+	/** @return array<string, array{0: class-string}> */
+	public static function dataEventContracts(): array
+	{
+		return array_filter(self::dataContracts(), static fn (array $contract): bool => str_starts_with($contract[0], self::EVENTS));
+	}
+
 	/** @param class-string $contract */
-	#[DataProvider('dataContracts')]
+	#[DataProvider('dataEventContracts')]
 	public function testAnEventContractIsImplementedByTheEventOfTheSameName(string $contract): void
 	{
-		if (!str_starts_with($contract, self::EVENTS)) {
-			$this->expectNotToPerformAssertions();
-
-			return;
-		}
-
 		$event = 'Friendica\\Event\\' . substr($contract, strlen(self::EVENTS));
 
 		$this->assertTrue(is_subclass_of($event, $contract), $event);

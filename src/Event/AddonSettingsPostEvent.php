@@ -29,9 +29,6 @@ final class AddonSettingsPostEvent extends AbstractEvent implements \Friendica\C
 		parent::__construct(self::NAME);
 	}
 
-	/**
-	 * @return array The submitted request data
-	 */
 	public function getRequestArray(): array
 	{
 		return $this->request;

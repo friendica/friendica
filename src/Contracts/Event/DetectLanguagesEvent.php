@@ -18,8 +18,10 @@ interface DetectLanguagesEvent
 
 	public function getText(): string;
 
+	/** @return array<string, float> language code => probability */
 	public function getDetected(): array;
 
+	/** @param array<string, float> $detected language code => probability */
 	public function setDetected(array $detected): void;
 
 	public function getUriId(): int;

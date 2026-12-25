@@ -31,13 +31,11 @@ final class JotNetworksEvent extends AbstractEvent implements \Friendica\Contrac
 		parent::__construct(self::NAME);
 	}
 
-	/** @return array<int, array> */
 	public function getJotnetsFields(): array
 	{
 		return $this->jotnets_fields;
 	}
 
-	/** @param array<int, array> $jotnets_fields */
 	public function setJotnetsFields(array $jotnets_fields): void
 	{
 		$this->jotnets_fields = $jotnets_fields;

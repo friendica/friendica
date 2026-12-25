@@ -29,9 +29,6 @@ final class ConnectorSettingsPostEvent extends AbstractEvent implements \Friendi
 		parent::__construct(self::NAME);
 	}
 
-	/**
-	 * @return array The submitted request data
-	 */
 	public function getRequestArray(): array
 	{
 		return $this->request;

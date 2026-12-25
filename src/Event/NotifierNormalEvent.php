@@ -33,7 +33,6 @@ final class NotifierNormalEvent extends AbstractEvent implements \Friendica\Cont
 		parent::__construct(self::NAME);
 	}
 
-	/** @return array<string, mixed> */
 	public function getItemArray(): array
 	{
 		return $this->item;

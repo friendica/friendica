@@ -16,7 +16,9 @@ interface InsertPostLocalEvent
 {
 	public const NAME = 'friendica.data.insert_post_local';
 
+	/** @return array<string, mixed> the fields of the post */
 	public function getItemArray(): array;
 
+	/** @param array<string, mixed> $item the fields of the post */
 	public function setItemArray(array $item): void;
 }

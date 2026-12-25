@@ -16,9 +16,9 @@ interface JotNetworksEvent
 {
 	public const NAME = 'friendica.data.jot_networks';
 
-	/** @return array<int, array> */
+	/** @return array<int, array{type: string, field?: array<mixed>}> */
 	public function getJotnetsFields(): array;
 
-	/** @param array<int, array> $jotnets_fields */
+	/** @param array<int, array{type: string, field?: array<mixed>}> $jotnets_fields */
 	public function setJotnetsFields(array $jotnets_fields): void;
 }

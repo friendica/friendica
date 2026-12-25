@@ -16,7 +16,7 @@ interface NotifierNormalEvent
 {
 	public const NAME = 'friendica.data.notifier_normal';
 
-	/** @return array<string, mixed> */
+	/** @return array<string, mixed> the fields of the post */
 	public function getItemArray(): array;
 
 	public function getPriority(): int;
