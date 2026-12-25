@@ -45,17 +45,9 @@ steps:
     volumes:
       - /tmp/drone-cache:/tmp/cache
 
+  # Checks the whole code, not only the changed files, like the PHP-CS-Fixer job of the GitHub workflow
   check:
-    image: php:8.3
+    image: friendicaci/php${PHP_MAJOR_VERSION}:php${PHP_VERSION}
     commands:
-      - echo "**** Run `composer run cs:fix` in case of errors ****"
-      - apt-get update -q
-      - DEBIAN_FRONTEND=noninteractive apt-get install -q -y git
-      - if [ ! -z "$${CI_COMMIT_PULL_REQUEST}" ]; then
-          git fetch --no-tags --unshallow origin ${CI_COMMIT_TARGET_BRANCH}:refs/remotes/origin/${CI_COMMIT_TARGET_BRANCH};
-          CHANGED_FILES="$(git diff --name-only --diff-filter=ACMRTUXB $(git merge-base ${CI_COMMIT_SHA} origin/${CI_COMMIT_TARGET_BRANCH})..${CI_COMMIT_SHA})";
-        else
-          CHANGED_FILES="$(git diff --name-only --diff-filter=ACMRTUXB ${CI_COMMIT_SHA})";
-        fi
-      - EXTRA_ARGS="--path-mode=intersection -- $${CHANGED_FILES}";
-      - ./vendor/bin/php-cs-fixer check --config=.php-cs-fixer.dist.php -v --diff --using-cache=no $${EXTRA_ARGS}
+      - echo '**** Run `composer run cs:fix` in case of errors ****'
+      - ./bin/composer.phar run cs:check

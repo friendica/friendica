@@ -182,8 +182,10 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 
 ### Automated BC check
 
-Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI.
+Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI,
+in the Woodpecker pipeline `roave_bc_check` and in the job "Roave BC Check" of the GitHub workflow "Code Quality".
 It compares the public API of the pull request with its base branch and reports BC breaks.
+In Woodpecker a break that is not in the baseline fails the check `roave_bc_check`, the job of the GitHub workflow only reports it.
 Code marked as `@internal` is skipped, code marked as `@private` is still reported.
 
 The baseline in `.roave-backward-compatibility-check.xml` has two parts:

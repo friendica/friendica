@@ -77,26 +77,7 @@ steps:
       - cp config/local-sample.config.php config/local.config.php
       - if ! bin/wait-for-connection $MYSQL_HOST $MYSQL_PORT 300; then echo "[ERROR] Waited 300 seconds, no response" >&2; exit 1; fi
       - mysql -h$MYSQL_HOST -P$MYSQL_PORT -p$MYSQL_PASSWORD -u$MYSQL_USER $MYSQL_DATABASE < database.sql
-      - if [ "${PHP_MAJOR_VERSION}" = "8.5" -a "${CI_REPO}" = "friendica/friendica" ]; then
-          phpenmod xdebug;
-          export XDEBUG_MODE=coverage;
-          vendor/bin/phpunit --configuration tests/phpunit.xml -d memory_limit=-1 --coverage-clover clover.xml;
-        else
-          vendor/bin/phpunit --configuration tests/phpunit.xml -d memory_limit=-1;
-        fi
-
-  codecov:
-    image: friendicaci/codecov
-    when:
-      matrix:
-        PHP_MAJOR_VERSION: 8.5
-      repo:
-        - friendica/friendica
-    commands:
-      - codecov -R '.' -Z -f 'clover.xml'
-    environment:
-      CODECOV_TOKEN:
-        from_secret: codecov-token
+      - vendor/bin/phpunit --configuration tests/phpunit.xml -d memory_limit=-1
 
 services:
   mariadb:
