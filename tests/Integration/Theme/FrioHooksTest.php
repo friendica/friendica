@@ -97,7 +97,6 @@ class FrioHooksTest extends FixtureTestCase
 
 		$this->assertSame(['profile' => 'profile/nick'], $event->getMenuArray());
 
-		Hook::delete(['file' => self::THEME_FILE]);
 	}
 
 	public function testItemPhotoMenuOpensTheMessageInAModal(): void
