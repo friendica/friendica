@@ -38,17 +38,17 @@ final readonly class HookRegistry
 			return true;
 		}
 
-		return $this->changed($this->repository->insert($hook, $file, $function, $priority));
+		return $this->clearRoutesIfChanged($this->repository->insert($hook, $file, $function, $priority));
 	}
 
 	public function unregister(string $hook, string $file, string $function): bool
 	{
-		return $this->changed($this->repository->deleteHook($hook, $file, $function));
+		return $this->clearRoutesIfChanged($this->repository->deleteHook($hook, $file, $function));
 	}
 
 	public function deleteByFile(string $file): bool
 	{
-		return $this->changed($this->repository->deleteByFile($file));
+		return $this->clearRoutesIfChanged($this->repository->deleteByFile($file));
 	}
 
 	/**
@@ -56,7 +56,7 @@ final readonly class HookRegistry
 	 */
 	public function deleteByThemeFolder(string $themeId): bool
 	{
-		return $this->changed($this->repository->deleteByThemeFolder($themeId));
+		return $this->clearRoutesIfChanged($this->repository->deleteByThemeFolder($themeId));
 	}
 
 	/**
@@ -64,23 +64,25 @@ final readonly class HookRegistry
 	 */
 	public function deleteByAddon(string $addonId): bool
 	{
-		return $this->changed($this->repository->deleteByAddon($addonId));
+		return $this->clearRoutesIfChanged($this->repository->deleteByAddon($addonId));
 	}
 
 	/**
 	 * Removes the hooks matching a condition of the database layer, only for `Friendica\Core\Hook::delete()`
 	 *
 	 * @param array<int|string, mixed> $condition
+	 *
+	 * @deprecated 2026.11 Use unregister() or one of the deleteBy...() methods
 	 */
 	public function delete(array $condition): bool
 	{
-		return $this->changed($this->repository->delete($condition));
+		return $this->clearRoutesIfChanged($this->repository->delete($condition));
 	}
 
 	/**
 	 * Addons can provide routes, so the cached routes are outdated after a change
 	 */
-	private function changed(bool $result): bool
+	private function clearRoutesIfChanged(bool $result): bool
 	{
 		if ($result) {
 			$this->cache->delete('routerDispatchData');
