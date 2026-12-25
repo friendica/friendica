@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Session\Handler;
 
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Exception\CachePersistenceException;
-use Friendica\Core\Session\Handler\AbstractSessionHandler;
-use Friendica\Core\Session\Handler\Cache as CacheSessionHandler;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Exception\CachePersistenceException;
+use Friendica\Base\Session\Handler\AbstractSessionHandler;
+use Friendica\Base\Session\Handler\Cache as CacheSessionHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

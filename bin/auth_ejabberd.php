@@ -56,7 +56,7 @@ $argv = $_SERVER['argv'] ?? [];
 array_splice($argv, 1, 0, "auth_ejabberd");
 $_SERVER['argv'] = $argv;
 
-$container = \Friendica\Core\DiceContainer::fromBasePath(dirname(__DIR__));
+$container = \Friendica\DiceContainer::fromBasePath(dirname(__DIR__));
 
 $app = \Friendica\App::fromContainer($container);
 

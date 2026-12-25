@@ -33,6 +33,9 @@ steps:
       # The changes of the pull request only, not the ones the target branch got since it was opened.
       # An explicit --from is required: Roave can't detect calendar version tags like 2026.05.
       - BC_CHECK_FROM="$(git merge-base "origin/${CI_COMMIT_TARGET_BRANCH}" HEAD)"
+      # A base from before the tier namespaces gets them first, otherwise every moved class counts as deleted.
+      - apt-get update -qq && apt-get install -y -qq python3
+      - BC_CHECK_FROM="$(bin/dev/tier-namespaces/bc-base.sh "$${BC_CHECK_FROM}")"
       - echo "Comparing $${BC_CHECK_FROM} with $(git rev-parse HEAD)"
       # The composer of the image is too old for PHP 8.5, and Roave runs "composer install" for both revisions.
       - ln -sf "$(pwd)/bin/composer.phar" /usr/local/bin/composer

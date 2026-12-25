@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\ProbeDetectEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\ProbeDetectEvent;
 use PHPUnit\Framework\TestCase;
 
 class ProbeDetectEventTest extends TestCase

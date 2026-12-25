@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Security\Throttle;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Security\Throttle\AttemptLimiter;
-use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\Throttle\ValueObject\Limit;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Feature\Auth\Throttle\AttemptLimiter;
+use Friendica\Feature\Auth\Throttle\Repository\Attempts;
+use Friendica\Feature\Auth\Throttle\ValueObject\Limit;
 use PHPUnit\Framework\TestCase;
 
 final class AttemptLimiterTest extends TestCase

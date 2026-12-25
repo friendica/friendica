@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core;
 
 use Dice\Dice;
-use Friendica\Core\Event\EventDispatcher;
-use Friendica\Core\Worker;
+use Friendica\Base\Event\EventDispatcher;
+use Friendica\Base\Queue\Worker;
 use Friendica\DI;
-use Friendica\Event\AddWorkerTaskEvent;
+use Friendica\Base\Event\AddWorkerTaskEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

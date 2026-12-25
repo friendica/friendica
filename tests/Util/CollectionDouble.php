@@ -7,6 +7,6 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\BaseCollection;
+use Friendica\Base\BaseCollection;
 
 class CollectionDouble extends BaseCollection {}

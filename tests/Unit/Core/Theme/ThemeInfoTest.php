@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Theme;
 
-use Friendica\Core\Theme\ThemeInfo;
+use Friendica\Delivery\Theme\ThemeInfo;
 use PHPUnit\Framework\TestCase;
 
 class ThemeInfoTest extends TestCase

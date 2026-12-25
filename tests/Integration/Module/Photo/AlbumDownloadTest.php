@@ -10,11 +10,11 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Photo;
 
 use Friendica\DI;
-use Friendica\Model\User;
-use Friendica\Module\Photo\AlbumDownload;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Domain\User\User;
+use Friendica\Delivery\Module\Photo\AlbumDownload;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;

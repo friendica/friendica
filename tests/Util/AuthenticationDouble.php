@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Security\Authentication;
+use Friendica\Feature\Auth\Authentication;
 
 class AuthenticationDouble extends Authentication
 {

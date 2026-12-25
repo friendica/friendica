@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Protocol;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Protocol\Diaspora;
+use Friendica\Delivery\Protocol\Diaspora;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;

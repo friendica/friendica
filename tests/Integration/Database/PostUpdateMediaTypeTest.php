@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Database;
 
-use Friendica\Database\PostUpdate;
+use Friendica\Delivery\Maintenance\PostUpdate;
 use Friendica\DI;
-use Friendica\Model\Item;
+use Friendica\Domain\Post\Item;
 use Friendica\Test\FixtureTestCase;
 use ReflectionMethod;
 

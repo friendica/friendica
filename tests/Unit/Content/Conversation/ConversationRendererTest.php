@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Conversation;
 
-use Friendica\Content\Conversation\ConversationRenderer;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Delivery\Content\Conversation\ConversationRenderer;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

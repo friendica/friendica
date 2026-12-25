@@ -9,20 +9,20 @@ declare(strict_types=1);
 
 namespace FriendicaThemes\Frio;
 
-use Friendica\App\Mode;
-use Friendica\App\Page;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleSessions;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Http\Page;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Session\Capability\IHandleSessions;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
 use Friendica\DI;
-use Friendica\Event\ContactPhotoMenuEvent;
-use Friendica\Event\DisplayItemEvent;
-use Friendica\Event\ItemPhotoMenuEvent;
-use Friendica\Event\NavInfoEvent;
-use Friendica\Event\PreparePostEndEvent;
-use Friendica\Theme\Event\ThemeStartEvent;
+use Friendica\Base\Event\ContactPhotoMenuEvent;
+use Friendica\Base\Event\DisplayItemEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\NavInfoEvent;
+use Friendica\Base\Event\PreparePostEndEvent;
+use Friendica\Delivery\Theme\Event\ThemeStartEvent;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -58,16 +58,16 @@ final class DeprecatedHooks
 			public function get(string $id): object
 			{
 				return match ($id) {
-					LoggerInterface::class             => DI::logger(),
-					IManageConfigValues::class         => DI::config(),
-					IManagePersonalConfigValues::class => DI::pConfig(),
-					IHandleUserSessions::class         => DI::userSession(),
-					IHandleSessions::class             => DI::session(),
-					L10n::class                        => DI::l10n(),
-					Mode::class                        => DI::mode(),
-					Page::class                        => DI::page(),
-					\Friendica\AppHelper::class        => DI::appHelper(),
-					default                            => throw new \InvalidArgumentException('FrioTheme does not ask for ' . $id),
+					LoggerInterface::class               => DI::logger(),
+					IManageConfigValues::class           => DI::config(),
+					IManagePersonalConfigValues::class   => DI::pConfig(),
+					IHandleUserSessions::class           => DI::userSession(),
+					IHandleSessions::class               => DI::session(),
+					L10n::class                          => DI::l10n(),
+					Mode::class                          => DI::mode(),
+					Page::class                          => DI::page(),
+					\Friendica\Base\App\AppHelper::class => DI::appHelper(),
+					default                              => throw new \InvalidArgumentException('FrioTheme does not ask for ' . $id),
 				};
 			}
 

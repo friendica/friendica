@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Content\Contact;
 
-use Friendica\Content\Contact\FollowTarget;
-use Friendica\Content\Contact\FollowTargetCheck;
-use Friendica\Core\L10n;
-use Friendica\Core\Protocol;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
+use Friendica\Delivery\Content\Contact\FollowTarget;
+use Friendica\Delivery\Content\Contact\FollowTargetCheck;
+use Friendica\Base\L10n\L10n;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 

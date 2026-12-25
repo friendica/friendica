@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\IpAddress;
+use Friendica\Base\Util\IpAddress;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

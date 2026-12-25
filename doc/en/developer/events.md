@@ -6,159 +6,159 @@ Friendica uses the PSR-14 EventDispatcher for extensibility. Addons and themes c
 
 ## Migrating from Hooks
 
-Legacy hooks registered via `\Friendica\Core\Hook::register()` are still supported through the `HookEventBridge`. In the future, addons will be able to use PSR-14 events directly.
+Legacy hooks registered via `\Friendica\Base\Hooks\Hook::register()` are still supported through the `HookEventBridge`. In the future, addons will be able to use PSR-14 events directly.
 
 | Legacy Hook | Event Class |
 |-------------|-------------|
-| `init_1` | `\Friendica\Event\InitEvent` |
-| `home_init` | `\Friendica\Event\HomeInitEvent` |
-| `logging_out` | `\Friendica\Event\LoggingOutEvent` |
-| `display_item` | `\Friendica\Event\DisplayItemEvent` |
-| `post_local` | `\Friendica\Event\InsertPostLocalEvent` |
-| `post_local_start` | `\Friendica\Event\InsertPostLocalStartEvent` |
-| `post_local_end` | `\Friendica\Event\InsertPostLocalEndEvent` |
-| `post_remote` | `\Friendica\Event\InsertPostRemoteEvent` |
-| `post_remote_end` | `\Friendica\Event\InsertPostRemoteEndEvent` |
-| `prepare_body_init` | `\Friendica\Event\PreparePostStartEvent` |
-| `prepare_body_content_filter` | `\Friendica\Event\PreparePostFilterContentEvent` |
-| `prepare_body` | `\Friendica\Event\PreparePostEvent` |
-| `prepare_body_final` | `\Friendica\Event\PreparePostEndEvent` |
-| `put_item_in_cache` | `\Friendica\Event\CacheItemEvent` |
-| `check_item_notification` | `\Friendica\Event\CheckItemNotificationEvent` |
-| `conversation_start` | `\Friendica\Event\ConversationStartEvent` |
-| `avatar_lookup` | `\Friendica\Event\AvatarLookupEvent` |
-| `detect_languages` | `\Friendica\Event\DetectLanguagesEvent` |
-| `isEnabled` | `\Friendica\Event\FeatureEnabledEvent` |
-| `get` | `\Friendica\Event\FeatureGetEvent` |
-| `item_by_link` | `\Friendica\Event\FetchItemByLinkEvent` |
-| `follow` | `\Friendica\Event\FollowContactEvent` |
-| `unfollow` | `\Friendica\Event\UnfollowContactEvent` |
-| `revoke_follow` | `\Friendica\Event\RevokeFollowContactEvent` |
-| `block` | `\Friendica\Event\BlockContactEvent` |
-| `unblock` | `\Friendica\Event\UnblockContactEvent` |
-| `tagged` | `\Friendica\Event\ItemTaggedEvent` |
-| `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
-| `directory_item` | `\Friendica\Event\DirectoryItemEvent` |
-| `notifier_end` | `\Friendica\Event\NotifierEndEvent` |
-| `notifier_normal` | `\Friendica\Event\NotifierNormalEvent` |
-| `cron` | `\Friendica\Event\CronEvent` |
-| `expire` | `\Friendica\Event\ExpireEvent` |
-| `ocr-detection` | `\Friendica\Event\OcrDetectionEvent` |
-| `network_to_name` | `\Friendica\Event\NetworkToNameEvent` |
-| `network_content_init` | `\Friendica\Event\NetworkContentStartEvent` |
-| `network_tabs` | `\Friendica\Event\NetworkContentTabsEvent` |
-| `parse_link` | `\Friendica\Event\ParseLinkEvent` |
-| `lockview_content` | `\Friendica\Event\PermissionTooltipContentEvent` |
-| `probe_detect` | `\Friendica\Event\ProbeDetectEvent` |
-| `support_follow` | `\Friendica\Event\ProtocolSupportsFollowEvent` |
-| `support_probe` | `\Friendica\Event\ProtocolSupportsProbeEvent` |
-| `support_revoke_follow` | `\Friendica\Event\ProtocolSupportsRevokeFollowEvent` |
-| `render_location` | `\Friendica\Event\RenderLocationEvent` |
-| `page_info_data` | `\Friendica\Event\PageInfoEvent` |
-| `smilie` | `\Friendica\Event\SmileyListEvent` |
-| `template_vars` | `\Friendica\Event\TemplateVarsEvent` |
-| `jot_networks` | `\Friendica\Event\JotNetworksEvent` |
-| `bbcode` | `\Friendica\Event\BbcodeToHtmlStartEvent` |
-| `html2bbcode` | `\Friendica\Event\HtmlToBbcodeEndEvent` |
-| `bb2diaspora` | `\Friendica\Event\BbcodeToMarkdownEndEvent` |
-| `contact_photo_menu` | `\Friendica\Event\ContactPhotoMenuEvent` |
-| `contact_edit` | `\Friendica\Event\EditContactFormEvent` |
-| `contact_edit_post` | `\Friendica\Event\EditContactPostEvent` |
-| `profile_sidebar` | `\Friendica\Event\ProfileSidebarEvent` |
-| `profile_sidebar_enter` | `\Friendica\Event\ProfileSidebarStartEvent` |
-| `profile_edit` | `\Friendica\Event\ProfileSettingsFormEvent` |
-| `profile_post` | `\Friendica\Event\ProfileSettingsPostEvent` |
-| `profile_tabs` | `\Friendica\Event\ProfileTabsEvent` |
-| `enotify` | `\Friendica\Event\EnotifyEvent` |
-| `enotify_mail` | `\Friendica\Event\EnotifyMailEvent` |
-| `enotify_store` | `\Friendica\Event\EnotifyStoreEvent` |
-| `photo_post_init` | `\Friendica\Event\PhotoUploadStartEvent` |
-| `photo_post_file` | `\Friendica\Event\PhotoUploadEvent` |
-| `photo_post_end` | `\Friendica\Event\PhotoUploadEndEvent` |
-| `photo_upload_form` | `\Friendica\Event\PhotoUploadFormEvent` |
-| `app_menu` | `\Friendica\Event\AppMenuEvent` |
-| `nav_info` | `\Friendica\Event\NavInfoEvent` |
-| `proc_run` | `\Friendica\Event\AddWorkerTaskEvent` |
-| `addon_settings` | `\Friendica\Event\AddonSettingsEvent` |
-| `connector_settings` | `\Friendica\Event\ConnectorSettingsEvent` |
-| `addon_settings_post` | `\Friendica\Event\AddonSettingsPostEvent` |
-| `connector_settings_post` | `\Friendica\Event\ConnectorSettingsPostEvent` |
-| `display_settings_post` | `\Friendica\Event\DisplaySettingsPostEvent` |
-| `emailer_send` | `\Friendica\Event\EmailerSendEvent` |
-| `emailer_send_prepare` | `\Friendica\Event\EmailerSendPrepareEvent` |
-| `email_getmessage` | `\Friendica\Event\EmailGetMessageEvent` |
-| `email_getmessage_end` | `\Friendica\Event\EmailGetMessageEndEvent` |
-| `generate_map` | `\Friendica\Event\GenerateMapEvent` |
-| `generate_named_map` | `\Friendica\Event\GenerateNamedMapEvent` |
-| `Map::getCoordinates` | `\Friendica\Event\MapGetCoordinatesEvent` |
-| `other_encapsulate` | `\Friendica\Event\OtherEncapsulateEvent` |
-| `other_unencapsulate` | `\Friendica\Event\OtherUnencapsulateEvent` |
-| `event_created` | `\Friendica\Event\EventCreatedEvent` |
-| `event_updated` | `\Friendica\Event\EventUpdatedEvent` |
-| `head` | `\Friendica\Event\HeadEvent` |
-| `footer` | `\Friendica\Event\FooterEvent` |
-| `page_header` | `\Friendica\Event\PageHeaderEvent` |
-| `page_content_top` | `\Friendica\Event\PageContentTopEvent` |
-| `page_end` | `\Friendica\Event\PageEndEvent` |
-| `home_content` | `\Friendica\Event\ModHomeContentEvent` |
-| `about_hook` | `\Friendica\Event\ModAboutContentEvent` |
-| `profile_advanced` | `\Friendica\Event\ModProfileContentEvent` |
-| `jot_tool` | `\Friendica\Event\JotToolEvent` |
-| `contact_block_end` | `\Friendica\Event\ContactBlockEndEvent` |
-| `getsiteinfo` | `\Friendica\Event\GetSiteInfoEvent` |
-| `globaldir_update` | `\Friendica\Event\GlobalDirUpdateEvent` |
-| `uexport_options` | `\Friendica\Event\UserExportOptionsEvent` |
-| `storage_config` | `\Friendica\Event\StorageConfigEvent` |
-| `storage_instance` | `\Friendica\Event\StorageInstanceEvent` |
-| `dbstructure_definition` | `\Friendica\Event\DbStructureDefinitionEvent` |
-| `dbview_definition` | `\Friendica\Event\DbViewDefinitionEvent` |
-| `login_hook` | `\Friendica\Event\LoginFormEvent` |
-| `logged_in` | `\Friendica\Event\LoggedInEvent` |
-| `authenticate` | `\Friendica\Event\AccountAuthenticateEvent` |
-| `register_form` | `\Friendica\Event\AccountRegisterFormEvent` |
-| `register_post` | `\Friendica\Event\AccountRegisterPostEvent` |
-| `register_account` | `\Friendica\Event\AccountRegisterEvent` |
-| `remove_user` | `\Friendica\Event\AccountRemoveEvent` |
-| `magic_auth_success` | `\Friendica\Event\MagicAuthSuccessEvent` |
-| `zrl_init` | `\Friendica\Event\ZrlInitEvent` |
-| `acl_lookup_end` | `\Friendica\Event\AclLookupEndEvent` |
-| `moderation_users_tabs` | `\Friendica\Event\ModerationUsersTabsEvent` |
-| `load_config` | `\Friendica\Event\ConfigLoadedEvent` |
-| `route_collection` | `\Friendica\Event\CollectRoutesEvent` |
-| `<module>_mod_init` | `\Friendica\Event\ModuleInitEvent` |
-| `<module>_mod_post` | `\Friendica\Event\ModulePostEvent` |
-| `<Module class>_mod_content` | `\Friendica\Event\ModuleContentEvent` |
-| `<module>_post_recipient` | `\Friendica\Event\ModulePostRecipientEvent` |
+| `init_1` | `\Friendica\Base\Event\InitEvent` |
+| `home_init` | `\Friendica\Base\Event\HomeInitEvent` |
+| `logging_out` | `\Friendica\Base\Event\LoggingOutEvent` |
+| `display_item` | `\Friendica\Base\Event\DisplayItemEvent` |
+| `post_local` | `\Friendica\Base\Event\InsertPostLocalEvent` |
+| `post_local_start` | `\Friendica\Base\Event\InsertPostLocalStartEvent` |
+| `post_local_end` | `\Friendica\Base\Event\InsertPostLocalEndEvent` |
+| `post_remote` | `\Friendica\Base\Event\InsertPostRemoteEvent` |
+| `post_remote_end` | `\Friendica\Base\Event\InsertPostRemoteEndEvent` |
+| `prepare_body_init` | `\Friendica\Base\Event\PreparePostStartEvent` |
+| `prepare_body_content_filter` | `\Friendica\Base\Event\PreparePostFilterContentEvent` |
+| `prepare_body` | `\Friendica\Base\Event\PreparePostEvent` |
+| `prepare_body_final` | `\Friendica\Base\Event\PreparePostEndEvent` |
+| `put_item_in_cache` | `\Friendica\Base\Event\CacheItemEvent` |
+| `check_item_notification` | `\Friendica\Base\Event\CheckItemNotificationEvent` |
+| `conversation_start` | `\Friendica\Base\Event\ConversationStartEvent` |
+| `avatar_lookup` | `\Friendica\Base\Event\AvatarLookupEvent` |
+| `detect_languages` | `\Friendica\Base\Event\DetectLanguagesEvent` |
+| `isEnabled` | `\Friendica\Base\Event\FeatureEnabledEvent` |
+| `get` | `\Friendica\Base\Event\FeatureGetEvent` |
+| `item_by_link` | `\Friendica\Base\Event\FetchItemByLinkEvent` |
+| `follow` | `\Friendica\Base\Event\FollowContactEvent` |
+| `unfollow` | `\Friendica\Base\Event\UnfollowContactEvent` |
+| `revoke_follow` | `\Friendica\Base\Event\RevokeFollowContactEvent` |
+| `block` | `\Friendica\Base\Event\BlockContactEvent` |
+| `unblock` | `\Friendica\Base\Event\UnblockContactEvent` |
+| `tagged` | `\Friendica\Base\Event\ItemTaggedEvent` |
+| `item_photo_menu` | `\Friendica\Base\Event\ItemPhotoMenuEvent` |
+| `directory_item` | `\Friendica\Base\Event\DirectoryItemEvent` |
+| `notifier_end` | `\Friendica\Base\Event\NotifierEndEvent` |
+| `notifier_normal` | `\Friendica\Base\Event\NotifierNormalEvent` |
+| `cron` | `\Friendica\Base\Event\CronEvent` |
+| `expire` | `\Friendica\Base\Event\ExpireEvent` |
+| `ocr-detection` | `\Friendica\Base\Event\OcrDetectionEvent` |
+| `network_to_name` | `\Friendica\Base\Event\NetworkToNameEvent` |
+| `network_content_init` | `\Friendica\Base\Event\NetworkContentStartEvent` |
+| `network_tabs` | `\Friendica\Base\Event\NetworkContentTabsEvent` |
+| `parse_link` | `\Friendica\Base\Event\ParseLinkEvent` |
+| `lockview_content` | `\Friendica\Base\Event\PermissionTooltipContentEvent` |
+| `probe_detect` | `\Friendica\Base\Event\ProbeDetectEvent` |
+| `support_follow` | `\Friendica\Base\Event\ProtocolSupportsFollowEvent` |
+| `support_probe` | `\Friendica\Base\Event\ProtocolSupportsProbeEvent` |
+| `support_revoke_follow` | `\Friendica\Base\Event\ProtocolSupportsRevokeFollowEvent` |
+| `render_location` | `\Friendica\Base\Event\RenderLocationEvent` |
+| `page_info_data` | `\Friendica\Base\Event\PageInfoEvent` |
+| `smilie` | `\Friendica\Base\Event\SmileyListEvent` |
+| `template_vars` | `\Friendica\Base\Event\TemplateVarsEvent` |
+| `jot_networks` | `\Friendica\Base\Event\JotNetworksEvent` |
+| `bbcode` | `\Friendica\Base\Event\BbcodeToHtmlStartEvent` |
+| `html2bbcode` | `\Friendica\Base\Event\HtmlToBbcodeEndEvent` |
+| `bb2diaspora` | `\Friendica\Base\Event\BbcodeToMarkdownEndEvent` |
+| `contact_photo_menu` | `\Friendica\Base\Event\ContactPhotoMenuEvent` |
+| `contact_edit` | `\Friendica\Base\Event\EditContactFormEvent` |
+| `contact_edit_post` | `\Friendica\Base\Event\EditContactPostEvent` |
+| `profile_sidebar` | `\Friendica\Base\Event\ProfileSidebarEvent` |
+| `profile_sidebar_enter` | `\Friendica\Base\Event\ProfileSidebarStartEvent` |
+| `profile_edit` | `\Friendica\Base\Event\ProfileSettingsFormEvent` |
+| `profile_post` | `\Friendica\Base\Event\ProfileSettingsPostEvent` |
+| `profile_tabs` | `\Friendica\Base\Event\ProfileTabsEvent` |
+| `enotify` | `\Friendica\Base\Event\EnotifyEvent` |
+| `enotify_mail` | `\Friendica\Base\Event\EnotifyMailEvent` |
+| `enotify_store` | `\Friendica\Base\Event\EnotifyStoreEvent` |
+| `photo_post_init` | `\Friendica\Base\Event\PhotoUploadStartEvent` |
+| `photo_post_file` | `\Friendica\Base\Event\PhotoUploadEvent` |
+| `photo_post_end` | `\Friendica\Base\Event\PhotoUploadEndEvent` |
+| `photo_upload_form` | `\Friendica\Base\Event\PhotoUploadFormEvent` |
+| `app_menu` | `\Friendica\Base\Event\AppMenuEvent` |
+| `nav_info` | `\Friendica\Base\Event\NavInfoEvent` |
+| `proc_run` | `\Friendica\Base\Event\AddWorkerTaskEvent` |
+| `addon_settings` | `\Friendica\Base\Event\AddonSettingsEvent` |
+| `connector_settings` | `\Friendica\Base\Event\ConnectorSettingsEvent` |
+| `addon_settings_post` | `\Friendica\Base\Event\AddonSettingsPostEvent` |
+| `connector_settings_post` | `\Friendica\Base\Event\ConnectorSettingsPostEvent` |
+| `display_settings_post` | `\Friendica\Base\Event\DisplaySettingsPostEvent` |
+| `emailer_send` | `\Friendica\Base\Event\EmailerSendEvent` |
+| `emailer_send_prepare` | `\Friendica\Base\Event\EmailerSendPrepareEvent` |
+| `email_getmessage` | `\Friendica\Base\Event\EmailGetMessageEvent` |
+| `email_getmessage_end` | `\Friendica\Base\Event\EmailGetMessageEndEvent` |
+| `generate_map` | `\Friendica\Base\Event\GenerateMapEvent` |
+| `generate_named_map` | `\Friendica\Base\Event\GenerateNamedMapEvent` |
+| `Map::getCoordinates` | `\Friendica\Base\Event\MapGetCoordinatesEvent` |
+| `other_encapsulate` | `\Friendica\Base\Event\OtherEncapsulateEvent` |
+| `other_unencapsulate` | `\Friendica\Base\Event\OtherUnencapsulateEvent` |
+| `event_created` | `\Friendica\Base\Event\EventCreatedEvent` |
+| `event_updated` | `\Friendica\Base\Event\EventUpdatedEvent` |
+| `head` | `\Friendica\Base\Event\HeadEvent` |
+| `footer` | `\Friendica\Base\Event\FooterEvent` |
+| `page_header` | `\Friendica\Base\Event\PageHeaderEvent` |
+| `page_content_top` | `\Friendica\Base\Event\PageContentTopEvent` |
+| `page_end` | `\Friendica\Base\Event\PageEndEvent` |
+| `home_content` | `\Friendica\Base\Event\ModHomeContentEvent` |
+| `about_hook` | `\Friendica\Base\Event\ModAboutContentEvent` |
+| `profile_advanced` | `\Friendica\Base\Event\ModProfileContentEvent` |
+| `jot_tool` | `\Friendica\Base\Event\JotToolEvent` |
+| `contact_block_end` | `\Friendica\Base\Event\ContactBlockEndEvent` |
+| `getsiteinfo` | `\Friendica\Base\Event\GetSiteInfoEvent` |
+| `globaldir_update` | `\Friendica\Base\Event\GlobalDirUpdateEvent` |
+| `uexport_options` | `\Friendica\Base\Event\UserExportOptionsEvent` |
+| `storage_config` | `\Friendica\Base\Event\StorageConfigEvent` |
+| `storage_instance` | `\Friendica\Base\Event\StorageInstanceEvent` |
+| `dbstructure_definition` | `\Friendica\Base\Event\DbStructureDefinitionEvent` |
+| `dbview_definition` | `\Friendica\Base\Event\DbViewDefinitionEvent` |
+| `login_hook` | `\Friendica\Base\Event\LoginFormEvent` |
+| `logged_in` | `\Friendica\Base\Event\LoggedInEvent` |
+| `authenticate` | `\Friendica\Base\Event\AccountAuthenticateEvent` |
+| `register_form` | `\Friendica\Base\Event\AccountRegisterFormEvent` |
+| `register_post` | `\Friendica\Base\Event\AccountRegisterPostEvent` |
+| `register_account` | `\Friendica\Base\Event\AccountRegisterEvent` |
+| `remove_user` | `\Friendica\Base\Event\AccountRemoveEvent` |
+| `magic_auth_success` | `\Friendica\Base\Event\MagicAuthSuccessEvent` |
+| `zrl_init` | `\Friendica\Base\Event\ZrlInitEvent` |
+| `acl_lookup_end` | `\Friendica\Base\Event\AclLookupEndEvent` |
+| `moderation_users_tabs` | `\Friendica\Base\Event\ModerationUsersTabsEvent` |
+| `load_config` | `\Friendica\Base\Event\ConfigLoadedEvent` |
+| `route_collection` | `\Friendica\Base\Event\CollectRoutesEvent` |
+| `<module>_mod_init` | `\Friendica\Base\Event\ModuleInitEvent` |
+| `<module>_mod_post` | `\Friendica\Base\Event\ModulePostEvent` |
+| `<Module class>_mod_content` | `\Friendica\Base\Event\ModuleContentEvent` |
+| `<module>_post_recipient` | `\Friendica\Base\Event\ModulePostRecipientEvent` |
 
 See the individual event documentation below for the full list.
 
 ## Current Events
 
-### `\Friendica\Event\InitEvent`
+### `\Friendica\Base\Event\InitEvent`
 
 Fired when Friendica is initialized.
 
 **Contained data:** None (notification-only event).
 
-### `\Friendica\Event\HomeInitEvent`
+### `\Friendica\Base\Event\HomeInitEvent`
 
 Fired once the home page is visited.
 
 **Contained data:** None (notification-only event).
 
-### `\Friendica\Event\LoggingOutEvent`
+### `\Friendica\Base\Event\LoggingOutEvent`
 
 Fired when a user is logging out.
 
 **Contained data:** None (notification-only event).
 
-### `\Friendica\Event\WorkerJobStartEvent`
+### `\Friendica\Base\Event\WorkerJobStartEvent`
 
 Fired when the worker is about to execute a queue entry. Long running workers use it to drop per-request caches. There is no legacy hook for this event.
 
 **Contained data:** None (notification-only event).
 
-### `\Friendica\Event\AccountAuthenticateEvent`
+### `\Friendica\Base\Event\AccountAuthenticateEvent`
 
 Fired when a user attempts to login.
 
@@ -172,7 +172,7 @@ Fired when a user attempts to login.
 - `setAuthenticated(bool $authenticated): void` — set to true to authenticate
 - `setUserRecordArray(?array $userRecord): void` — set the user record on success
 
-### `\Friendica\Event\AccountRegisterFormEvent`
+### `\Friendica\Base\Event\AccountRegisterFormEvent`
 
 Fired when the registration form is displayed.
 
@@ -182,7 +182,7 @@ Fired when the registration form is displayed.
 **Modifiable:**
 - `setMarkupTemplate(string $template): void` — change the template markup
 
-### `\Friendica\Event\AccountRegisterPostEvent`
+### `\Friendica\Base\Event\AccountRegisterPostEvent`
 
 Fired when the registration form is submitted.
 
@@ -192,7 +192,7 @@ Fired when the registration form is submitted.
 **Modifiable:**
 - `setPostArray(array $post): void` — change the POST data
 
-### `\Friendica\Event\AccountRegisterEvent`
+### `\Friendica\Base\Event\AccountRegisterEvent`
 
 Fired when a new user account has been registered.
 
@@ -202,7 +202,7 @@ Fired when a new user account has been registered.
 **Modifiable:**
 - `setUserId(int $uid): void` — change the user ID
 
-### `\Friendica\Event\AccountRemoveEvent`
+### `\Friendica\Base\Event\AccountRemoveEvent`
 
 Fired when a user account is being removed.
 
@@ -212,7 +212,7 @@ Fired when a user account is being removed.
 **Modifiable:**
 - `setUserArray(array $user): void` — change the user record
 
-### `\Friendica\Event\AclLookupEndEvent`
+### `\Friendica\Base\Event\AclLookupEndEvent`
 
 Fired after the ACL autocomplete lookup results are collected, to allow addons to add, change or remove the lookup results.
 
@@ -232,7 +232,7 @@ Fired after the ACL autocomplete lookup results are collected, to allow addons t
 - `setCount(int $count): void` — change the number of results returned
 - `setItems(array $items): void` — change the merged lookup results
 
-### `\Friendica\Event\LoggedInEvent`
+### `\Friendica\Base\Event\LoggedInEvent`
 
 Fired when a user has logged in.
 
@@ -242,7 +242,7 @@ Fired when a user has logged in.
 **Modifiable:**
 - `setRecordArray(array $record): void` — change the user record
 
-### `\Friendica\Event\LoginFormEvent`
+### `\Friendica\Base\Event\LoginFormEvent`
 
 Fired when the login form is displayed.
 
@@ -252,7 +252,7 @@ Fired when the login form is displayed.
 **Modifiable:**
 - `setHtml(string $html): void` — change the login form HTML
 
-### `\Friendica\Event\MagicAuthSuccessEvent`
+### `\Friendica\Base\Event\MagicAuthSuccessEvent`
 
 Fired when a magic-auth (OpenWebAuth) was successful.
 
@@ -263,7 +263,7 @@ Fired when a magic-auth (OpenWebAuth) was successful.
 **Modifiable:**
 - `setVisitorArray(array $visitor): void` — change the visitor array
 
-### `\Friendica\Event\ModerationUsersTabsEvent`
+### `\Friendica\Base\Event\ModerationUsersTabsEvent`
 
 Fired when the user tabs of the moderation panel are about to be rendered, to allow addons to add, change or remove tabs.
 
@@ -274,7 +274,7 @@ Fired when the user tabs of the moderation panel are about to be rendered, to al
 **Modifiable:**
 - `setTabsArray(array $tabs): void` — change the list of user tabs
 
-### `\Friendica\Event\ZrlInitEvent`
+### `\Friendica\Base\Event\ZrlInitEvent`
 
 Fired when a ZRL init is triggered.
 
@@ -282,7 +282,7 @@ Fired when a ZRL init is triggered.
 - `getZrlUrl(): string` — the ZRL URL
 - `getUrl(): string` — the command URL
 
-### `\Friendica\Event\AppMenuEvent`
+### `\Friendica\Base\Event\AppMenuEvent`
 
 Fired when the app menu entries are about to be rendered, to allow addons to add menu entries.
 
@@ -292,7 +292,7 @@ Fired when the app menu entries are about to be rendered, to allow addons to add
 **Modifiable:**
 - `setAppMenuArray(array $appMenu): void` — change the list of app menu HTML entries
 
-### `\Friendica\Event\NavInfoEvent`
+### `\Friendica\Base\Event\NavInfoEvent`
 
 Fired when the navigation information for the template is about to be returned, to allow addons to add, change or remove navigation entries.
 
@@ -308,7 +308,7 @@ Fired when the navigation information for the template is about to be returned, 
 - `setSitelocation(string $sitelocation): void` — change the webbie
 - `setUserinfoArray(?array $userinfo): void` — change the user information
 
-### `\Friendica\Event\AddWorkerTaskEvent`
+### `\Friendica\Base\Event\AddWorkerTaskEvent`
 
 Fired before a task is added to the worker queue, to allow addons to prevent it from being executed.
 
@@ -319,7 +319,7 @@ Fired before a task is added to the worker queue, to allow addons to prevent it 
 **Modifiable:**
 - `setRunCmd(bool $runCmd): void` — prevent the worker task from being executed
 
-### `\Friendica\Event\AddonSettingsEvent`
+### `\Friendica\Base\Event\AddonSettingsEvent`
 
 Fired when the addon settings page is shown, to collect the sections of the addons.
 
@@ -330,7 +330,7 @@ Fired when the addon settings page is shown, to collect the sections of the addo
 **Contained data:**
 - `getSections(): array` — the sections collected so far
 
-### `\Friendica\Event\ConnectorSettingsEvent`
+### `\Friendica\Base\Event\ConnectorSettingsEvent`
 
 Fired when the connector settings page is shown, to collect the sections of the connectors (social networks).
 
@@ -340,28 +340,28 @@ Fired when the connector settings page is shown, to collect the sections of the 
 **Contained data:**
 - `getSections(): array` — the sections collected so far
 
-### `\Friendica\Event\AddonSettingsPostEvent`
+### `\Friendica\Base\Event\AddonSettingsPostEvent`
 
 Fired when addon settings are saved, to notify addons about the submitted request data.
 
 **Contained data:**
 - `getRequestArray(): array` — the submitted request data
 
-### `\Friendica\Event\ConnectorSettingsPostEvent`
+### `\Friendica\Base\Event\ConnectorSettingsPostEvent`
 
 Fired when connector settings are saved, to notify addons about the submitted request data.
 
 **Contained data:**
 - `getRequestArray(): array` — the submitted request data
 
-### `\Friendica\Event\DisplaySettingsPostEvent`
+### `\Friendica\Base\Event\DisplaySettingsPostEvent`
 
 Fired when display settings are saved, to notify addons about the submitted request data.
 
 **Contained data:**
 - `getRequestArray(): array` — the submitted request data
 
-### `\Friendica\Event\EmailerSendEvent`
+### `\Friendica\Base\Event\EmailerSendEvent`
 
 Fired before an email is sent, to allow addons to inspect the email data or report it as sent.
 
@@ -376,7 +376,7 @@ Fired before an email is sent, to allow addons to inspect the email data or repo
 - `setToAddress(string $to): void`, `setSubject(string $subject): void`, `setBody(string $body): void`, `setHeaders(string $headers): void`, `setParameters(?string $parameters): void` — change the email before it is sent
 - `setSent(bool $sent): void` — mark the email as sent so that it is not sent again
 
-### `\Friendica\Event\EmailerSendPrepareEvent`
+### `\Friendica\Base\Event\EmailerSendPrepareEvent`
 
 Fired before an email is sent, to allow addons to prepare or replace the email object.
 
@@ -386,7 +386,7 @@ Fired before an email is sent, to allow addons to prepare or replace the email o
 **Modifiable:**
 - `setEmail(?IEmail $email): void` — replace the email object or set it to `null` to prevent sending
 
-### `\Friendica\Event\EmailGetMessageEvent`
+### `\Friendica\Base\Event\EmailGetMessageEvent`
 
 Fired when an email message is fetched from an IMAP mailbox, to allow addons to modify the message data.
 
@@ -400,7 +400,7 @@ Fired when an email message is fetched from an IMAP mailbox, to allow addons to 
 - `setHtml(string $html): void` — change the HTML part of the message
 - `setItemArray(array $item): void` — change the item data of the message
 
-### `\Friendica\Event\EmailGetMessageEndEvent`
+### `\Friendica\Base\Event\EmailGetMessageEndEvent`
 
 Fired when an email message has been fully fetched, to allow addons to modify the final message data.
 
@@ -410,7 +410,7 @@ Fired when an email message has been fully fetched, to allow addons to modify th
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item data of the message
 
-### `\Friendica\Event\GenerateMapEvent`
+### `\Friendica\Base\Event\GenerateMapEvent`
 
 Fired when a map is generated from coordinates, to allow addons to provide the map HTML.
 
@@ -423,7 +423,7 @@ Fired when a map is generated from coordinates, to allow addons to provide the m
 **Modifiable:**
 - `setHtml(string $html): void` — the generated map HTML
 
-### `\Friendica\Event\GenerateNamedMapEvent`
+### `\Friendica\Base\Event\GenerateNamedMapEvent`
 
 Fired when a map is generated from a location name, to allow addons to provide the map HTML.
 
@@ -435,7 +435,7 @@ Fired when a map is generated from a location name, to allow addons to provide t
 **Modifiable:**
 - `setHtml(string $html): void` — the generated map HTML
 
-### `\Friendica\Event\MapGetCoordinatesEvent`
+### `\Friendica\Base\Event\MapGetCoordinatesEvent`
 
 Fired when the coordinates of a location are looked up, to allow addons to provide the coordinates.
 
@@ -448,7 +448,7 @@ Fired when the coordinates of a location are looked up, to allow addons to provi
 - `setLatitude(?string $lat): void` — change the latitude of the location
 - `setLongitude(?string $lon): void` — change the longitude of the location
 
-### `\Friendica\Event\OtherEncapsulateEvent`
+### `\Friendica\Base\Event\OtherEncapsulateEvent`
 
 Fired when a message is encapsulated with an unknown algorithm, to allow addons to provide the encapsulated result.
 
@@ -461,7 +461,7 @@ Fired when a message is encapsulated with an unknown algorithm, to allow addons 
 **Modifiable:**
 - `setResult(array|string $result): void` — change the encapsulated result
 
-### `\Friendica\Event\OtherUnencapsulateEvent`
+### `\Friendica\Base\Event\OtherUnencapsulateEvent`
 
 Fired when a message is unencapsulated with an unknown algorithm, to allow addons to provide the unencapsulated result.
 
@@ -474,7 +474,7 @@ Fired when a message is unencapsulated with an unknown algorithm, to allow addon
 **Modifiable:**
 - `setResult(array|string|false $result): void` — change the unencapsulated result
 
-### `\Friendica\Event\EventCreatedEvent`
+### `\Friendica\Base\Event\EventCreatedEvent`
 
 Fired when a new event has been created, to allow addons to react to the new event.
 
@@ -483,7 +483,7 @@ Fired when a new event has been created, to allow addons to react to the new eve
 
 This is a one-way event, so there is no modifiable data.
 
-### `\Friendica\Event\EventUpdatedEvent`
+### `\Friendica\Base\Event\EventUpdatedEvent`
 
 Fired when an event has been updated, to allow addons to react to the update.
 
@@ -492,7 +492,7 @@ Fired when an event has been updated, to allow addons to react to the update.
 
 This is a one-way event, so there is no modifiable data.
 
-### `\Friendica\Event\HeadEvent`
+### `\Friendica\Base\Event\HeadEvent`
 
 Fired when the head of a page is rendered, to allow addons to add or change the HTML of the head.
 
@@ -502,7 +502,7 @@ Fired when the head of a page is rendered, to allow addons to add or change the 
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the head
 
-### `\Friendica\Event\FooterEvent`
+### `\Friendica\Base\Event\FooterEvent`
 
 Fired when the footer of a page is rendered, to allow addons to add or change the HTML of the footer.
 
@@ -512,7 +512,7 @@ Fired when the footer of a page is rendered, to allow addons to add or change th
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the footer
 
-### `\Friendica\Event\PageHeaderEvent`
+### `\Friendica\Base\Event\PageHeaderEvent`
 
 Fired when the page header is rendered, to allow addons to add or change the HTML of the page header.
 
@@ -522,7 +522,7 @@ Fired when the page header is rendered, to allow addons to add or change the HTM
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the page header
 
-### `\Friendica\Event\PageContentTopEvent`
+### `\Friendica\Base\Event\PageContentTopEvent`
 
 Fired when the content of a page is rendered, to allow addons to add or change the HTML at the top of the content.
 
@@ -532,7 +532,7 @@ Fired when the content of a page is rendered, to allow addons to add or change t
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the top of the content
 
-### `\Friendica\Event\PageEndEvent`
+### `\Friendica\Base\Event\PageEndEvent`
 
 Fired when a page is finished rendering, to allow addons to add or change the HTML at the end of the page.
 
@@ -542,7 +542,7 @@ Fired when a page is finished rendering, to allow addons to add or change the HT
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML at the end of the page
 
-### `\Friendica\Event\ModHomeContentEvent`
+### `\Friendica\Base\Event\ModHomeContentEvent`
 
 Fired when the content of the home page is rendered, to allow addons to add or change the HTML of the home page content.
 
@@ -552,7 +552,7 @@ Fired when the content of the home page is rendered, to allow addons to add or c
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the home page content
 
-### `\Friendica\Event\ModAboutContentEvent`
+### `\Friendica\Base\Event\ModAboutContentEvent`
 
 Fired when the content of the about page is rendered, to allow addons to add or change the HTML of the about page content.
 
@@ -562,7 +562,7 @@ Fired when the content of the about page is rendered, to allow addons to add or 
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the about page content
 
-### `\Friendica\Event\ModProfileContentEvent`
+### `\Friendica\Base\Event\ModProfileContentEvent`
 
 Fired when the content of a profile page is rendered, to allow addons to add or change the HTML of the profile page content.
 
@@ -572,7 +572,7 @@ Fired when the content of a profile page is rendered, to allow addons to add or 
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the profile page content
 
-### `\Friendica\Event\JotToolEvent`
+### `\Friendica\Base\Event\JotToolEvent`
 
 Fired when the composer is rendered, to allow addons to add or change the HTML of the composer tools.
 
@@ -582,7 +582,7 @@ Fired when the composer is rendered, to allow addons to add or change the HTML o
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML of the composer tools
 
-### `\Friendica\Event\ContactBlockEndEvent`
+### `\Friendica\Base\Event\ContactBlockEndEvent`
 
 Fired when a contact block is rendered, to allow addons to add or change the HTML at the end of the contact block.
 
@@ -592,7 +592,7 @@ Fired when a contact block is rendered, to allow addons to add or change the HTM
 **Modifiable:**
 - `setHtml(string $html): void` — change the HTML at the end of the contact block
 
-### `\Friendica\Event\GetSiteInfoEvent`
+### `\Friendica\Base\Event\GetSiteInfoEvent`
 
 Fired after the site information of a URL has been scraped, before it is returned. Addons can add, change or remove parts of the site information.
 
@@ -602,7 +602,7 @@ Fired after the site information of a URL has been scraped, before it is returne
 **Modifiable:**
 - `setSiteInfoArray(array $siteinfo): void` — change the site information
 
-### `\Friendica\Event\GlobalDirUpdateEvent`
+### `\Friendica\Base\Event\GlobalDirUpdateEvent`
 
 Fired before a profile URL is submitted to the global directory. Addons can change the URL or empty it to suppress the submission.
 
@@ -612,7 +612,7 @@ Fired before a profile URL is submitted to the global directory. Addons can chan
 **Modifiable:**
 - `setUrl(string $url): void` — change the profile URL
 
-### `\Friendica\Event\UserExportOptionsEvent`
+### `\Friendica\Base\Event\UserExportOptionsEvent`
 
 Fired when the export options on the "Export personal data" page are collected, to allow addons to add, change or remove options.
 
@@ -622,7 +622,7 @@ Fired when the export options on the "Export personal data" page are collected, 
 **Modifiable:**
 - `setOptionsArray(array $options): void` — change the export options
 
-### `\Friendica\Event\StorageConfigEvent`
+### `\Friendica\Base\Event\StorageConfigEvent`
 
 Fired when the configuration form for a storage backend is requested, to allow addons to provide an `ICanConfigureStorage` instance.
 
@@ -633,7 +633,7 @@ Fired when the configuration form for a storage backend is requested, to allow a
 **Modifiable:**
 - `setConfig(?ICanConfigureStorage $config): void` — provide the backend configuration
 
-### `\Friendica\Event\StorageInstanceEvent`
+### `\Friendica\Base\Event\StorageInstanceEvent`
 
 Fired when a storage backend instance is requested, to allow addons to provide one.
 
@@ -644,7 +644,7 @@ Fired when a storage backend instance is requested, to allow addons to provide o
 **Modifiable:**
 - `setStorage(?ICanReadFromStorage $storage): void` — provide the backend instance
 
-### `\Friendica\Event\DbStructureDefinitionEvent`
+### `\Friendica\Base\Event\DbStructureDefinitionEvent`
 
 Fired after the database structure definition has been loaded, to allow addons to add, change or remove tables.
 
@@ -654,7 +654,7 @@ Fired after the database structure definition has been loaded, to allow addons t
 **Modifiable:**
 - `setDefinitionArray(array $definition): void` — change the database structure definition
 
-### `\Friendica\Event\DbViewDefinitionEvent`
+### `\Friendica\Base\Event\DbViewDefinitionEvent`
 
 Fired after the database view definition has been loaded, to allow addons to add, change or remove views.
 
@@ -664,7 +664,7 @@ Fired after the database view definition has been loaded, to allow addons to add
 **Modifiable:**
 - `setDefinitionArray(array $definition): void` — change the database view definition
 
-### `\Friendica\Event\InsertPostLocalEvent`
+### `\Friendica\Base\Event\InsertPostLocalEvent`
 
 Fired when a local post is being inserted.
 
@@ -674,7 +674,7 @@ Fired when a local post is being inserted.
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record
 
-### `\Friendica\Event\InsertPostLocalStartEvent`
+### `\Friendica\Base\Event\InsertPostLocalStartEvent`
 
 Fired when a local post is being created, before any processing.
 
@@ -684,7 +684,7 @@ Fired when a local post is being created, before any processing.
 **Modifiable:**
 - `setRequestArray(array $request): void` — change the request data
 
-### `\Friendica\Event\InsertPostLocalEndEvent`
+### `\Friendica\Base\Event\InsertPostLocalEndEvent`
 
 Fired after a local post has been inserted.
 
@@ -694,7 +694,7 @@ Fired after a local post has been inserted.
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record
 
-### `\Friendica\Event\InsertPostRemoteEvent`
+### `\Friendica\Base\Event\InsertPostRemoteEvent`
 
 Fired when a remote post is being inserted locally.
 
@@ -704,7 +704,7 @@ Fired when a remote post is being inserted locally.
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record
 
-### `\Friendica\Event\InsertPostRemoteEndEvent`
+### `\Friendica\Base\Event\InsertPostRemoteEndEvent`
 
 Fired after a remote post has been inserted locally.
 
@@ -714,7 +714,7 @@ Fired after a remote post has been inserted locally.
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record
 
-### `\Friendica\Event\PreparePostStartEvent`
+### `\Friendica\Base\Event\PreparePostStartEvent`
 
 Fired before a post is being prepared for display.
 
@@ -724,7 +724,7 @@ Fired before a post is being prepared for display.
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record
 
-### `\Friendica\Event\PreparePostFilterContentEvent`
+### `\Friendica\Base\Event\PreparePostFilterContentEvent`
 
 Fired before content filtering is applied to a post.
 
@@ -738,7 +738,7 @@ Fired before content filtering is applied to a post.
 
 The legacy hook `prepare_body_content_filter` has the same data. The key `uid` is the ID of the local user, `0` for anonymous visitors. It was previously only set by the Mastodon API status factory and is now set by all callers.
 
-### `\Friendica\Event\PreparePostEvent`
+### `\Friendica\Base\Event\PreparePostEvent`
 
 Fired when a post is being prepared for display.
 
@@ -751,7 +751,7 @@ Fired when a post is being prepared for display.
 **Modifiable:**
 - `setHtml(string $html): void` — change the rendered HTML
 
-### `\Friendica\Event\PreparePostEndEvent`
+### `\Friendica\Base\Event\PreparePostEndEvent`
 
 Fired after a post has been prepared for display.
 
@@ -762,7 +762,7 @@ Fired after a post has been prepared for display.
 **Modifiable:**
 - `setHtml(string $html): void` — change the rendered HTML
 
-### `\Friendica\Event\DisplayItemEvent`
+### `\Friendica\Base\Event\DisplayItemEvent`
 
 Fired when formatting a post for display.
 
@@ -773,7 +773,7 @@ Fired when formatting a post for display.
 **Modifiable:**
 - `setTemplateDataArray(array $output): void` — change the template data
 
-### `\Friendica\Event\CacheItemEvent`
+### `\Friendica\Base\Event\CacheItemEvent`
 
 Fired when an item's rendered HTML is being stored in the cache.
 
@@ -786,7 +786,7 @@ Fired when an item's rendered HTML is being stored in the cache.
 - `setRenderedHtml(string $renderedHtml): void` — change the cached HTML
 - `setRenderedHash(string $renderedHash): void` — change the cached hash
 
-### `\Friendica\Event\CheckItemNotificationEvent`
+### `\Friendica\Base\Event\CheckItemNotificationEvent`
 
 Fired when checking item notifications for a user.
 
@@ -797,7 +797,7 @@ Fired when checking item notifications for a user.
 **Modifiable:**
 - `setProfilesArray(array $profiles): void` — change the list of profiles
 
-### `\Friendica\Event\ConversationStartEvent`
+### `\Friendica\Base\Event\ConversationStartEvent`
 
 Fired when rendering a conversation timeline starts.
 
@@ -810,7 +810,7 @@ Fired when rendering a conversation timeline starts.
 **Modifiable:**
 - `setItemsArray(array $items): void` — change the items of the conversation timeline
 
-### `\Friendica\Event\DetectLanguagesEvent`
+### `\Friendica\Base\Event\DetectLanguagesEvent`
 
 Fired after the language detection, to allow alternative language detection methods to modify the result.
 
@@ -823,7 +823,7 @@ Fired after the language detection, to allow alternative language detection meth
 **Modifiable:**
 - `setDetected(array $detected): void` — change the detected language codes
 
-### `\Friendica\Event\FetchItemByLinkEvent`
+### `\Friendica\Base\Event\FetchItemByLinkEvent`
 
 Fired when trying to probe an item from a given URI.
 
@@ -835,7 +835,7 @@ Fired when trying to probe an item from a given URI.
 **Modifiable:**
 - `setItemId(?int $itemId): void` — set the fetched item ID
 
-### `\Friendica\Event\FeatureEnabledEvent`
+### `\Friendica\Base\Event\FeatureEnabledEvent`
 
 Fired when checking whether a feature is enabled for a user, to allow addons to override the result.
 
@@ -847,7 +847,7 @@ Fired when checking whether a feature is enabled for a user, to allow addons to 
 **Modifiable:**
 - `setEnabled(bool $enabled): void` — change whether the feature is considered enabled
 
-### `\Friendica\Event\FeatureGetEvent`
+### `\Friendica\Base\Event\FeatureGetEvent`
 
 Fired when the list of available features for the feature settings is about to be returned.
 
@@ -857,7 +857,7 @@ Fired when the list of available features for the feature settings is about to b
 **Modifiable:**
 - `setFeatures(array $features): void` — change the list of available features
 
-### `\Friendica\Event\FollowContactEvent`
+### `\Friendica\Base\Event\FollowContactEvent`
 
 Fired before adding a new contact for a user, to handle non-native network remote contact (like the AT Protocol).
 
@@ -871,7 +871,7 @@ Fired before adding a new contact for a user, to handle non-native network remot
 - `setContactArray(array $contact): void` — set the contact record
 - `setAborted(): void` — abort the follow process
 
-### `\Friendica\Event\UnfollowContactEvent`
+### `\Friendica\Base\Event\UnfollowContactEvent`
 
 Fired before unfollowing a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
 
@@ -883,7 +883,7 @@ Fired before unfollowing a remote contact for a user, to handle non-native netwo
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the unfollow was successful
 
-### `\Friendica\Event\RevokeFollowContactEvent`
+### `\Friendica\Base\Event\RevokeFollowContactEvent`
 
 Fired before revoking an incoming follow for a user, to handle non-native network remote contact (like the AT Protocol).
 
@@ -895,7 +895,7 @@ Fired before revoking an incoming follow for a user, to handle non-native networ
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the revocation was successful
 
-### `\Friendica\Event\BlockContactEvent`
+### `\Friendica\Base\Event\BlockContactEvent`
 
 Fired before blocking a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
 
@@ -907,7 +907,7 @@ Fired before blocking a remote contact for a user, to handle non-native network 
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the block was successful
 
-### `\Friendica\Event\UnblockContactEvent`
+### `\Friendica\Base\Event\UnblockContactEvent`
 
 Fired before unblocking a remote contact for a user, to handle non-native network remote contact (like the AT Protocol).
 
@@ -919,7 +919,7 @@ Fired before unblocking a remote contact for a user, to handle non-native networ
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the unblock was successful
 
-### `\Friendica\Event\AvatarLookupEvent`
+### `\Friendica\Base\Event\AvatarLookupEvent`
 
 Fired when looking up the avatar for a contact. Can be used by addons to provide an avatar URL (e.g. from a remote service).
 
@@ -933,7 +933,7 @@ Fired when looking up the avatar for a contact. Can be used by addons to provide
 - `setUrl(string $url): void` — set the generated URL of the avatar
 - `setSuccess(bool $success): void` — report whether the lookup succeeded
 
-### `\Friendica\Event\ItemTaggedEvent`
+### `\Friendica\Base\Event\ItemTaggedEvent`
 
 Fired when an item is tagged (e.g. mentioned) by a community owner.
 
@@ -941,7 +941,7 @@ Fired when an item is tagged (e.g. mentioned) by a community owner.
 - `getItemArray(): array` — the tagged item record (read-only)
 - `getUserArray(): array` — the tagging user record (read-only)
 
-### `\Friendica\Event\ItemPhotoMenuEvent`
+### `\Friendica\Base\Event\ItemPhotoMenuEvent`
 
 Fired when building the photo menu of an item.
 
@@ -952,7 +952,7 @@ Fired when building the photo menu of an item.
 **Modifiable:**
 - `setMenuArray(array $menu): void` — change the menu entries
 
-### `\Friendica\Event\DirectoryItemEvent`
+### `\Friendica\Base\Event\DirectoryItemEvent`
 
 Fired when formatting an item for display on the directory page.
 
@@ -963,14 +963,14 @@ Fired when formatting an item for display on the directory page.
 **Modifiable:**
 - `setEntryArray(array $entry): void` — change the directory entry
 
-### `\Friendica\Event\NotifierEndEvent`
+### `\Friendica\Base\Event\NotifierEndEvent`
 
 Fired after the notifier has processed an item.
 
 **Contained data:**
 - `getItemArray(): array` — the processed item record (read-only)
 
-### `\Friendica\Event\NotifierNormalEvent`
+### `\Friendica\Base\Event\NotifierNormalEvent`
 
 Fired when the notifier delivers a normal item. The `HookEventBridge` queues one worker job for each legacy `notifier_normal` hook with the given priority. There is no result to return.
 
@@ -978,11 +978,11 @@ Fired when the notifier delivers a normal item. The `HookEventBridge` queues one
 - `getItemArray(): array` — the item record (read-only)
 - `getPriority(): int` — the worker priority of the running notifier
 
-### `\Friendica\Event\CronEvent`
+### `\Friendica\Base\Event\CronEvent`
 
 Fired by the cron worker. The `HookEventBridge` queues one worker job for each legacy `cron` hook. There is no data and no result.
 
-### `\Friendica\Event\ExpireEvent`
+### `\Friendica\Base\Event\ExpireEvent`
 
 Fired by the expire worker after the items have been expired. The `HookEventBridge` queues one worker job for each legacy `expire` hook. There is no result to return.
 
@@ -990,7 +990,7 @@ Fired by the expire worker after the items have been expired. The `HookEventBrid
 - `getPriority(): int` — the worker priority of the running expiry
 - `getCreated(): string` — the creation date of the running worker job
 
-### `\Friendica\Event\OcrDetectionEvent`
+### `\Friendica\Base\Event\OcrDetectionEvent`
 
 Fired when OCR detection is run on an image.
 
@@ -1001,7 +1001,7 @@ Fired when OCR detection is run on an image.
 **Modifiable:**
 - `setDescription(string $description): void` — set the detected image description
 
-### `\Friendica\Event\NetworkToNameEvent`
+### `\Friendica\Base\Event\NetworkToNameEvent`
 
 Fired when the name of a network is being determined.
 
@@ -1011,14 +1011,14 @@ Fired when the name of a network is being determined.
 **Modifiable:**
 - `setNetworks(array $networks): void` — change the network names
 
-### `\Friendica\Event\NetworkContentStartEvent`
+### `\Friendica\Base\Event\NetworkContentStartEvent`
 
 Fired when the network timeline starts being rendered.
 
 **Contained data:**
 - `getQuery(): string` — the query string of the network timeline URL (read-only)
 
-### `\Friendica\Event\NetworkContentTabsEvent`
+### `\Friendica\Base\Event\NetworkContentTabsEvent`
 
 Fired when the network timeline tabs are being rendered.
 
@@ -1028,7 +1028,7 @@ Fired when the network timeline tabs are being rendered.
 **Modifiable:**
 - `setTabs(array $tabs): void` — change the network tabs
 
-### `\Friendica\Event\ParseLinkEvent`
+### `\Friendica\Base\Event\ParseLinkEvent`
 
 Fired when a link is being parsed.
 
@@ -1040,7 +1040,7 @@ Fired when a link is being parsed.
 **Modifiable:**
 - `setText(?string $text): void` — provide the parsed text
 
-### `\Friendica\Event\PermissionTooltipContentEvent`
+### `\Friendica\Base\Event\PermissionTooltipContentEvent`
 
 Fired before the permission tooltip HTML content is rendered.
 
@@ -1050,7 +1050,7 @@ Fired before the permission tooltip HTML content is rendered.
 **Modifiable:**
 - `setModelArray(array $model): void` — change the model
 
-### `\Friendica\Event\ProbeDetectEvent`
+### `\Friendica\Base\Event\ProbeDetectEvent`
 
 Fired before trying to detect the target network of a URI. If the `result` is set, it is returned immediately.
 
@@ -1063,40 +1063,40 @@ Fired before trying to detect the target network of a URI. If the `result` is se
 **Modifiable:**
 - `setResult(array|false|null $result): void` — report the probe result
 
-### `\Friendica\Event\ProtocolSupportsFollowEvent`
+### `\Friendica\Base\Event\ProtocolSupportsFollowEvent`
 
 Fired to assert whether a connector addon provides follow capabilities.
 
 **Contained data:**
-- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Domain/Contact/Protocol.php` (read-only)
 - `getResult(): ?bool` — `null` by default, `true` if the connector provides follow capabilities
 
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the connector provides follow capabilities
 
-### `\Friendica\Event\ProtocolSupportsProbeEvent`
+### `\Friendica\Base\Event\ProtocolSupportsProbeEvent`
 
 Fired to assert whether a connector addon provides probing for contacts.
 
 **Contained data:**
-- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Domain/Contact/Protocol.php` (read-only)
 - `getResult(): ?bool` — `null` by default, `true` if the connector provides probing capabilities
 
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the connector provides probing capabilities
 
-### `\Friendica\Event\ProtocolSupportsRevokeFollowEvent`
+### `\Friendica\Base\Event\ProtocolSupportsRevokeFollowEvent`
 
 Fired to assert whether a connector addon provides revoking of inbound follows.
 
 **Contained data:**
-- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Core/Protocol.php` (read-only)
+- `getProtocol(): string` — shorthand for the protocol, values are available in `src/Domain/Contact/Protocol.php` (read-only)
 - `getResult(): ?bool` — `null` by default, `true` if the connector provides revoke capabilities
 
 **Modifiable:**
 - `setResult(?bool $result): void` — report whether the connector provides revoke capabilities
 
-### `\Friendica\Event\RenderLocationEvent`
+### `\Friendica\Base\Event\RenderLocationEvent`
 
 Fired when a location is being rendered.
 
@@ -1108,7 +1108,7 @@ Fired when a location is being rendered.
 **Modifiable:**
 - `setHtml(string $html): void` — set the rendered location HTML
 
-### `\Friendica\Event\PageInfoEvent`
+### `\Friendica\Base\Event\PageInfoEvent`
 
 Fired when page info data is being processed.
 
@@ -1118,7 +1118,7 @@ Fired when page info data is being processed.
 **Modifiable:**
 - `setDataArray(array $data): void` — change the page info data
 
-### `\Friendica\Event\SmileyListEvent`
+### `\Friendica\Base\Event\SmileyListEvent`
 
 Fired when the smiley list is being built.
 
@@ -1130,7 +1130,7 @@ Fired when the smiley list is being built.
 - `setTexts(array $texts): void` — change the smiley text codes
 - `setIcons(array $icons): void` — change the smiley HTML icons
 
-### `\Friendica\Event\TemplateVarsEvent`
+### `\Friendica\Base\Event\TemplateVarsEvent`
 
 Fired when template variables are being set.
 
@@ -1141,7 +1141,7 @@ Fired when template variables are being set.
 **Modifiable:**
 - `setVars(array $vars): void` — change the template variables
 
-### `\Friendica\Event\JotNetworksEvent`
+### `\Friendica\Base\Event\JotNetworksEvent`
 
 Fired when the jot networks are being built.
 
@@ -1151,7 +1151,7 @@ Fired when the jot networks are being built.
 **Modifiable:**
 - `setJotnetsFields(array $jotnets_fields): void` — change the jot networks fields
 
-### `\Friendica\Event\BbcodeToHtmlStartEvent`
+### `\Friendica\Base\Event\BbcodeToHtmlStartEvent`
 
 Fired before BBCode is converted to HTML.
 
@@ -1161,7 +1161,7 @@ Fired before BBCode is converted to HTML.
 **Modifiable:**
 - `setBbcode2html(string $bbcode2html): void` — change the BBCode text
 
-### `\Friendica\Event\HtmlToBbcodeEndEvent`
+### `\Friendica\Base\Event\HtmlToBbcodeEndEvent`
 
 Fired after HTML is converted to BBCode.
 
@@ -1171,7 +1171,7 @@ Fired after HTML is converted to BBCode.
 **Modifiable:**
 - `setHtml2bbcode(string $html2bbcode): void` — change the BBCode text
 
-### `\Friendica\Event\BbcodeToMarkdownEndEvent`
+### `\Friendica\Base\Event\BbcodeToMarkdownEndEvent`
 
 Fired after BBCode is converted to Markdown.
 
@@ -1181,7 +1181,7 @@ Fired after BBCode is converted to Markdown.
 **Modifiable:**
 - `setBbcode2markdown(string $bbcode2markdown): void` — change the Markdown text
 
-### `\Friendica\Event\ContactPhotoMenuEvent`
+### `\Friendica\Base\Event\ContactPhotoMenuEvent`
 
 Fired when the contact photo menu is being built.
 
@@ -1192,7 +1192,7 @@ Fired when the contact photo menu is being built.
 **Modifiable:**
 - `setMenu(array $menu): void` — change the menu entries
 
-### `\Friendica\Event\EditContactFormEvent`
+### `\Friendica\Base\Event\EditContactFormEvent`
 
 Fired when the contact edit page is being built.
 
@@ -1203,7 +1203,7 @@ Fired when the contact edit page is being built.
 **Modifiable:**
 - `setOutput(string $output): void` — change the generated HTML
 
-### `\Friendica\Event\EditContactPostEvent`
+### `\Friendica\Base\Event\EditContactPostEvent`
 
 Fired when the contact edit page is being posted.
 
@@ -1213,7 +1213,7 @@ Fired when the contact edit page is being posted.
 **Modifiable:**
 - `setRequestArray(array $request): void` — change the contact edit post data
 
-### `\Friendica\Event\ProfileSidebarEvent`
+### `\Friendica\Base\Event\ProfileSidebarEvent`
 
 Fired when generating the sidebar "short" profile for a page.
 
@@ -1224,7 +1224,7 @@ Fired when generating the sidebar "short" profile for a page.
 **Modifiable:**
 - `setEntry(string $entry): void` — change the generated entry HTML
 
-### `\Friendica\Event\ProfileSidebarStartEvent`
+### `\Friendica\Base\Event\ProfileSidebarStartEvent`
 
 Fired before the profile sidebar entry is being built.
 
@@ -1234,7 +1234,7 @@ Fired before the profile sidebar entry is being built.
 **Modifiable:**
 - `setProfileArray(array $profile): void` — change the profile record
 
-### `\Friendica\Event\ProfileTabsEvent`
+### `\Friendica\Base\Event\ProfileTabsEvent`
 
 Fired when the profile page tabs are being built.
 
@@ -1247,7 +1247,7 @@ Fired when the profile page tabs are being built.
 **Modifiable:**
 - `setTabsArray(array $tabs): void` — change the list of tabs
 
-### `\Friendica\Event\ProfileSettingsFormEvent`
+### `\Friendica\Base\Event\ProfileSettingsFormEvent`
 
 Fired when the profile settings form is being built.
 
@@ -1258,7 +1258,7 @@ Fired when the profile settings form is being built.
 **Modifiable:**
 - `setEntry(string $entry): void` — change the generated entry HTML
 
-### `\Friendica\Event\ProfileSettingsPostEvent`
+### `\Friendica\Base\Event\ProfileSettingsPostEvent`
 
 Fired when the profile settings are being posted.
 
@@ -1268,7 +1268,7 @@ Fired when the profile settings are being posted.
 **Modifiable:**
 - `setRequestArray(array $request): void` — change the profile settings post data
 
-### `\Friendica\Event\EnotifyEvent`
+### `\Friendica\Base\Event\EnotifyEvent`
 
 Fired when a notification is created and an email is sent.
 
@@ -1278,7 +1278,7 @@ Fired when a notification is created and an email is sent.
 **Modifiable:**
 - `setDataArray(array $data): void` — change the notification data
 
-### `\Friendica\Event\EnotifyStoreEvent`
+### `\Friendica\Base\Event\EnotifyStoreEvent`
 
 Fired before a notification entry is stored in the database.
 
@@ -1288,7 +1288,7 @@ Fired before a notification entry is stored in the database.
 **Modifiable:**
 - `setDataArray(array $data): void` — change the notification database fields
 
-### `\Friendica\Event\EnotifyMailEvent`
+### `\Friendica\Base\Event\EnotifyMailEvent`
 
 Fired when a notification email is being sent.
 
@@ -1298,7 +1298,7 @@ Fired when a notification email is being sent.
 **Modifiable:**
 - `setDataArray(array $data): void` — change the notification email data
 
-### `\Friendica\Event\PhotoUploadStartEvent`
+### `\Friendica\Base\Event\PhotoUploadStartEvent`
 
 Fired when a photo is about to be uploaded.
 
@@ -1308,7 +1308,7 @@ Fired when a photo is about to be uploaded.
 **Modifiable:**
 - `setRequestArray(array $request): void` — change the photo upload request data
 
-### `\Friendica\Event\PhotoUploadEvent`
+### `\Friendica\Base\Event\PhotoUploadEvent`
 
 Fired when a photo upload is being processed.
 
@@ -1324,14 +1324,14 @@ Fired when a photo upload is being processed.
 - `setFilesize(int $filesize): void` — change the filesize
 - `setType(string $type): void` — change the MIME type
 
-### `\Friendica\Event\PhotoUploadEndEvent`
+### `\Friendica\Base\Event\PhotoUploadEndEvent`
 
 Fired after a photo upload has been processed.
 
 **Contained data:**
 - `getId(): string` — the resource ID of the uploaded photo, empty string if the upload failed (read-only)
 
-### `\Friendica\Event\PhotoUploadFormEvent`
+### `\Friendica\Base\Event\PhotoUploadFormEvent`
 
 Fired when the photo upload form is being built.
 
@@ -1341,14 +1341,14 @@ Fired when the photo upload form is being built.
 **Modifiable:**
 - `setFormArray(array $form): void` — change the form data
 
-### `\Friendica\Event\ConfigLoadedEvent`
+### `\Friendica\Base\Event\ConfigLoadedEvent`
 
 Fired after the configuration files have been loaded.
 
 **Contained data:**
 - `getConfig(): ConfigFileManager` — the config file manager (read-only)
 
-### `\Friendica\Event\CollectRoutesEvent`
+### `\Friendica\Base\Event\CollectRoutesEvent`
 
 Fired while the router is built. Addons can add their own routes.
 
@@ -1358,7 +1358,7 @@ Fired while the router is built. Addons can add their own routes.
 **Modifiable:**
 - `setRouteCollector(RouteCollector $routeCollector): void` — replace the route collector
 
-### `\Friendica\Event\ModuleInitEvent`
+### `\Friendica\Base\Event\ModuleInitEvent`
 
 Fired before a module initializes and handles the request. The legacy hook name is `<module>_mod_init`.
 
@@ -1366,7 +1366,7 @@ Fired before a module initializes and handles the request. The legacy hook name 
 - `getModuleName(): string` — the short name of the module, e.g. `profile`
 - `getModuleClass(): string` — the module class name
 
-### `\Friendica\Event\ModulePostEvent`
+### `\Friendica\Base\Event\ModulePostEvent`
 
 Fired before a module handles a POST request. The legacy hook name is `<module>_mod_post`.
 
@@ -1378,7 +1378,7 @@ Fired before a module handles a POST request. The legacy hook name is `<module>_
 **Modifiable:**
 - `setPost(array $post): void` — change the POST data the module receives
 
-### `\Friendica\Event\ModuleContentEvent`
+### `\Friendica\Base\Event\ModuleContentEvent`
 
 Fired before the content of a module is rendered. The content of the event is output in front of the module content. The legacy hook name is `<Module class>_mod_content`, with the fully qualified class name of the module.
 
@@ -1390,7 +1390,7 @@ Fired before the content of a module is rendered. The content of the event is ou
 **Modifiable:**
 - `setContent(string $content): void` — change the content
 
-### `\Friendica\Event\ModulePostRecipientEvent`
+### `\Friendica\Base\Event\ModulePostRecipientEvent`
 
 Fired when the recipient selection (ACL) of the post form is rendered. The legacy hook name is `<module>_post_recipient`.
 

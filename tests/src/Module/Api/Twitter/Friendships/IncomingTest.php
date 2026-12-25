@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Module\Api\Twitter\Friendships;
 
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Friendships\Incoming;
+use Friendica\Delivery\Module\Api\Twitter\Friendships\Incoming;
 use Friendica\Test\ApiTestCase;
 
 class IncomingTest extends ApiTestCase

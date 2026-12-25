@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Util;
 
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Event\EventDispatcher;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Event\EventDispatcher;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\EmailerSpy;
 use Friendica\Test\Util\SampleMailBuilder;

@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\HTTPException;
 
-use Friendica\App;
 use Friendica\DI;
-use Friendica\Module\HTTPException\PageNotFound;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Delivery\Module\HTTPException\PageNotFound;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\Request;
 
 final class PageNotFoundTest extends ApiTestCase
 {
@@ -44,7 +44,7 @@ final class PageNotFoundTest extends ApiTestCase
 			$logger,
 			DI::profiler(),
 			new Response(),
-			new App\Request(DI::config(), $server),
+			new Request(DI::config(), $server),
 			[],
 		);
 

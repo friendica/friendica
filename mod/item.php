@@ -17,26 +17,36 @@
  * information.
  */
 
-use Friendica\App\Router;
-use Friendica\BaseModule;
-use Friendica\Content\Conversation\ConversationRenderer;
-use Friendica\Content\Text\BBCode;
-use Friendica\Core\L10n;
-use Friendica\Core\Protocol;
-use Friendica\Core\System;
-use Friendica\Core\Worker;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Delivery\Content\Conversation\ConversationRenderer;
+use Friendica\Delivery\Content\Text\BBCode;
+use Friendica\Base\L10n\L10n;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\System\System;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\InsertPostLocalEvent;
-use Friendica\Event\InsertPostLocalStartEvent;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Model\Post;
-use Friendica\Model\Tag;
-use Friendica\Network\HTTPException;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Base\Event\InsertPostLocalEvent;
+use Friendica\Base\Event\InsertPostLocalStartEvent;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\Post\Tag;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Feature\Tag\Category;
+use Friendica\Feature\Schedule\Delayed;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
+use Friendica\Domain\Post\Media;
+use Friendica\Base\Network\HTTPException\MethodNotAllowedException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Network\HTTPException\OKException;
+use Friendica\Base\Network\HTTPException\UnauthorizedException;
+use Friendica\Domain\Contact\UserContact;
 
 function item_post(): void
 {
@@ -48,7 +58,7 @@ function item_post(): void
 
 	$uid = DI::userSession()->getLocalUserId();
 	if (!$uid) {
-		throw new HTTPException\ForbiddenException();
+		throw new ForbiddenException();
 	}
 
 	if (!empty($_REQUEST['dropitems'])) {
@@ -108,16 +118,16 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 			DI::sysmsg()->addNotice(DI::l10n()->t('Unable to locate original post.'));
 			DI::baseUrl()->redirect($return_path);
 		}
-		throw new HTTPException\NotFoundException(DI::l10n()->t('Unable to locate original post.'));
+		throw new NotFoundException(DI::l10n()->t('Unable to locate original post.'));
 	}
 
 	$post['edit'] = $post;
 	$old_body     = $post['body'];
 	$old_language = $post['language'] ?? '';
 	$sensitive    = $post['sensitive'];
-	$post['file'] = Post\Category::getTextByURIId($post['uri-id'], $post['uid']);
+	$post['file'] = Category::getTextByURIId($post['uri-id'], $post['uid']);
 
-	Post\Media::deleteByURIId($post['uri-id'], [PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_HTML, PostMedia::TYPE_HLS]);
+	Media::deleteByURIId($post['uri-id'], [PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_HTML, PostMedia::TYPE_HLS]);
 	$post = item_process($post, $request, $preview, $return_path);
 
 	$fields = [
@@ -159,7 +169,7 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 		DI::baseUrl()->redirect($return_path);
 	}
 
-	throw new HTTPException\OKException(DI::l10n()->t('Post updated.'));
+	throw new OKException(DI::l10n()->t('Post updated.'));
 }
 
 function item_insert(int $uid, array $request, bool $preview, string $return_path): void
@@ -194,7 +204,7 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 				DI::sysmsg()->addNotice(DI::l10n()->t('Unable to locate original post.'));
 				DI::baseUrl()->redirect($return_path);
 			}
-			throw new HTTPException\NotFoundException(DI::l10n()->t('Unable to locate original post.'));
+			throw new NotFoundException(DI::l10n()->t('Unable to locate original post.'));
 		}
 
 		// When commenting on a public post then store the post for the current user
@@ -228,7 +238,7 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 			DI::baseUrl()->redirect($return_path);
 		}
 
-		throw new HTTPException\InternalServerErrorException(DI::l10n()->t('Item wasn\'t stored.'));
+		throw new InternalServerErrorException(DI::l10n()->t('Item wasn\'t stored.'));
 	}
 
 	$post = Post::selectFirst(Item::ITEM_FIELDLIST, ['id' => $post_id]);
@@ -238,7 +248,7 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 			DI::baseUrl()->redirect($return_path);
 		}
 
-		throw new HTTPException\InternalServerErrorException(DI::l10n()->t('Item couldn\'t be fetched.'));
+		throw new InternalServerErrorException(DI::l10n()->t('Item couldn\'t be fetched.'));
 	}
 
 	$recipients = explode(',', $request['emailcc'] ?? '');
@@ -290,7 +300,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 			DI::baseUrl()->redirect($return_path);
 		}
 
-		throw new HTTPException\BadRequestException(DI::l10n()->t('Empty post discarded.'));
+		throw new BadRequestException(DI::l10n()->t('Empty post discarded.'));
 	}
 
 	// preview mode - prepare the body for display and send it via json
@@ -344,7 +354,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 		unset($post['received']);
 		unset($post['changed']);
 
-		$id = Post\Delayed::add($post['uri'], $post, Worker::PRIORITY_HIGH, Post\Delayed::PREPARED_NO_HOOK, $scheduled_at);
+		$id = Delayed::add($post['uri'], $post, Worker::PRIORITY_HIGH, Delayed::PREPARED_NO_HOOK, $scheduled_at);
 		if ($id && empty($request['scheduled_at'])) {
 			DI::contentItem()->setAutomaticScheduledAt($post['uid'], $scheduled_at);
 		}
@@ -402,7 +412,7 @@ function item_post_return(string $baseurl, string $return_path, array $item = []
 function item_content()
 {
 	if (DI::args()->getMethod() !== Router::POST) {
-		throw new HTTPException\MethodNotAllowedException();
+		throw new MethodNotAllowedException();
 	}
 
 	return '';
@@ -411,7 +421,7 @@ function item_content()
 function item_action(): void
 {
 	if (!DI::userSession()->isAuthenticated()) {
-		throw new HTTPException\UnauthorizedException();
+		throw new UnauthorizedException();
 	}
 
 	BaseModule::checkFormSecurityTokenForbiddenOnError('action');
@@ -419,7 +429,7 @@ function item_action(): void
 	$args = DI::args();
 
 	if (!$args->has(2)) {
-		throw new HTTPException\BadRequestException();
+		throw new BadRequestException();
 	}
 
 	switch ($args->get(1)) {
@@ -440,10 +450,10 @@ function item_action(): void
 		case 'block':
 			$item = Post::selectFirstForUser(DI::userSession()->getLocalUserId(), ['guid', 'author-id', 'parent', 'gravity'], ['id' => $args->get(2)]);
 			if (empty($item['author-id'])) {
-				throw new HTTPException\NotFoundException('Item not found');
+				throw new NotFoundException('Item not found');
 			}
 
-			Contact\User::setBlocked($item['author-id'], DI::userSession()->getLocalUserId(), true);
+			UserContact::setBlocked($item['author-id'], DI::userSession()->getLocalUserId(), true);
 
 			if (DI::mode()->isAjax()) {
 				// ajax return: [<item id>, 0 (no perm) | <owner id>]
@@ -456,10 +466,10 @@ function item_action(): void
 		case 'ignore':
 			$item = Post::selectFirstForUser(DI::userSession()->getLocalUserId(), ['guid', 'author-id', 'parent', 'gravity'], ['id' => $args->get(2)]);
 			if (empty($item['author-id'])) {
-				throw new HTTPException\NotFoundException('Item not found');
+				throw new NotFoundException('Item not found');
 			}
 
-			Contact\User::setIgnored($item['author-id'], DI::userSession()->getLocalUserId(), true);
+			UserContact::setIgnored($item['author-id'], DI::userSession()->getLocalUserId(), true);
 
 			if (DI::mode()->isAjax()) {
 				// ajax return: [<item id>, 0 (no perm) | <owner id>]
@@ -472,10 +482,10 @@ function item_action(): void
 		case 'collapse':
 			$item = Post::selectFirstForUser(DI::userSession()->getLocalUserId(), ['guid', 'author-id', 'parent', 'gravity'], ['id' => $args->get(2)]);
 			if (empty($item['author-id'])) {
-				throw new HTTPException\NotFoundException('Item not found');
+				throw new NotFoundException('Item not found');
 			}
 
-			Contact\User::setCollapsed($item['author-id'], DI::userSession()->getLocalUserId(), true);
+			UserContact::setCollapsed($item['author-id'], DI::userSession()->getLocalUserId(), true);
 
 			if (DI::mode()->isAjax()) {
 				// ajax return: [<item id>, 0 (no perm) | <owner id>]
@@ -491,7 +501,7 @@ function item_action(): void
  * @param int    $id
  * @param string $return
  * @return string
- * @throws HTTPException\InternalServerErrorException
+ * @throws InternalServerErrorException
  */
 function drop_item(int $id, string $return = ''): string
 {

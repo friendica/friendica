@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
 use Friendica\DI;
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Handler\MockHandler;

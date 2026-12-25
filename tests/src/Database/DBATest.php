@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Database;
 
 use Dice\Dice;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;

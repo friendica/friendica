@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\PConfig;
 
-use Friendica\Core\PConfig\Type\JitPConfig;
+use Friendica\Base\PConfig\Type\JitPConfig;
 use Friendica\Test\PConfigTestCase;
 
 class JitPConfigTest extends PConfigTestCase

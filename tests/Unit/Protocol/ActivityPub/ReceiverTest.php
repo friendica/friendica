@@ -9,8 +9,8 @@ namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
 use Dice\Dice;
 use Friendica\DI;
-use Friendica\Protocol\ActivityPub\Receiver;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

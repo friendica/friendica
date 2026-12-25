@@ -7,15 +7,15 @@
 
 namespace Friendica\Test\src\Module;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Cache\Type\DatabaseCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\Lock\Type\DatabaseLock;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\Lock\Type\DatabaseLock;
 use Friendica\DI;
-use Friendica\Module\Special\HTTPException;
-use Friendica\Module\StatsCaching;
+use Friendica\Delivery\Module\Special\HTTPException;
+use Friendica\Delivery\Module\StatsCaching;
 use Friendica\Test\FixtureTestCase;
 use Mockery\MockInterface;
 

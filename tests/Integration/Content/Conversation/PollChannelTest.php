@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Conversation;
 
-use Friendica\Content\Conversation\Entity\Channel as ChannelEntity;
-use Friendica\Content\Conversation\Factory\Channel;
-use Friendica\Model\Post\Engagement;
-use Friendica\Model\Post\Question;
+use Friendica\Feature\Channel\Entity\Channel as ChannelEntity;
+use Friendica\Feature\Channel\Factory\Channel;
+use Friendica\Feature\Channel\Engagement;
+use Friendica\Feature\Poll\Question;
 use Friendica\Test\FixtureTestCase;
 
 class PollChannelTest extends FixtureTestCase

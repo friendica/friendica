@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Core\Logger\Type;
 
-use Friendica\Core\Logger\Type\WorkerLogger;
+use Friendica\Base\Logger\Type\WorkerLogger;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

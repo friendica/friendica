@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\Unit\Console;
 
-use Friendica\App\Mode;
-use Friendica\Console\EJabberdAuthDaemon;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Security\EJabberdAuth;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\EJabberdAuthDaemon;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Feature\Auth\EJabberdAuth;
 use Friendica\Test\ConsoleTestCase;
 use Mockery;
 use Mockery\MockInterface;

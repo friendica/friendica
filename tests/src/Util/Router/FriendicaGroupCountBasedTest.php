@@ -10,9 +10,9 @@ namespace Friendica\Test\src\Util\Router;
 use FastRoute\DataGenerator\GroupCountBased;
 use FastRoute\RouteCollector;
 use FastRoute\RouteParser\Std;
-use Friendica\Module\Special\Options;
+use Friendica\Delivery\Module\Special\Options;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Router\FriendicaGroupCountBased;
+use Friendica\Delivery\Http\Router\FriendicaGroupCountBased;
 
 class FriendicaGroupCountBasedTest extends MockedTestCase
 {

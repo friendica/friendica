@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Protocol;
 
 use Friendica\DI;
-use Friendica\Event\FetchItemByLinkEvent;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Post\LinkResolver;
-use Friendica\Protocol\PostFetcher;
+use Friendica\Base\Event\FetchItemByLinkEvent;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Domain\Post\LinkResolver;
+use Friendica\Delivery\Protocol\PostFetcher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;

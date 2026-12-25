@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Widget;
 
-use Friendica\App\BaseURL;
-use Friendica\Content\Widget\TagCloud;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Core\L10n;
-use Friendica\Database\Database;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Content\Widget\TagCloud;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Database\Database;
 use PHPUnit\Framework\TestCase;
 
 class TagCloudTest extends TestCase

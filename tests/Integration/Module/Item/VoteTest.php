@@ -9,23 +9,24 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Item;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
-use Friendica\Content\Post\PollRenderer;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Delivery\Content\Post\PollRenderer;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Module\Item\Vote;
-use Friendica\Network\HTTPException;
-use Friendica\Post\PollVoting;
-use Friendica\Security\FormSecurityToken;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Delivery\Module\Item\Vote;
+use Friendica\Feature\Poll\PollVoting;
+use Friendica\Base\Session\FormSecurityToken;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\UnprocessableEntityException;
 
 final class VoteTest extends FixtureTestCase
 {
@@ -117,14 +118,14 @@ final class VoteTest extends FixtureTestCase
 		try {
 			$this->vote(['choices' => ['1'], 'form_security_token' => $this->validToken()]);
 			self::fail('The second vote has been accepted');
-		} catch (HTTPException\UnprocessableEntityException) {
+		} catch (UnprocessableEntityException) {
 			self::assertSame([0], $this->ownChoices());
 		}
 	}
 
 	public function testAnonymousRequestIsForbidden(): void
 	{
-		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->expectException(ForbiddenException::class);
 		$this->vote(['choices' => ['0'], 'form_security_token' => $this->validToken()], 0);
 	}
 
@@ -133,14 +134,14 @@ final class VoteTest extends FixtureTestCase
 		try {
 			$this->vote(['choices' => ['0']]);
 			self::fail('The vote has been accepted without a form token');
-		} catch (HTTPException\ForbiddenException) {
+		} catch (ForbiddenException) {
 			self::assertSame([], $this->ownChoices());
 		}
 	}
 
 	public function testFormTokenOfAnotherFormIsForbidden(): void
 	{
-		$this->expectException(HTTPException\ForbiddenException::class);
+		$this->expectException(ForbiddenException::class);
 		$this->vote(['choices' => ['0'], 'form_security_token' => $this->formSecurityToken->create('other_form')]);
 	}
 }

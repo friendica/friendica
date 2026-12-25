@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Model\Circle;
-use Friendica\Util\ACLFormatter;
+use Friendica\Domain\PermissionSet\Circle;
+use Friendica\Domain\PermissionSet\ACLFormatter;
 use PHPUnit\Framework\TestCase;
 
 /**

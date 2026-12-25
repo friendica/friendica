@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookRegistry;
-use Friendica\Core\Theme;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookRegistry;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
-use Friendica\Event\ItemPhotoMenuEvent;
-use Friendica\Module\Admin\Themes\Embed;
-use Friendica\Service\Theme\ThemeFactory;
-use Friendica\Service\Theme\ThemeManager;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Delivery\Module\Admin\Themes\Embed;
+use Friendica\Delivery\Theme\ThemeFactory;
+use Friendica\Delivery\Theme\ThemeManager;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -48,13 +48,13 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->createTheme(self::THEME, <<<'PHP'
 			<?php
 
-			use Friendica\Event\ItemPhotoMenuEvent;
-			use Friendica\Theme\Event\ThemeStartEvent;
-			use Friendica\Theme\InitializesPage;
-			use Friendica\Theme\InstallableTheme;
-			use Friendica\Theme\ProvidesThemeAdminSettings;
-			use Friendica\Theme\ProvidesThemeSettings;
-			use Friendica\Theme\ThemeBootstrap;
+			use Friendica\Base\Event\ItemPhotoMenuEvent;
+			use Friendica\Delivery\Theme\Event\ThemeStartEvent;
+			use Friendica\Delivery\Theme\InitializesPage;
+			use Friendica\Delivery\Theme\InstallableTheme;
+			use Friendica\Delivery\Theme\ProvidesThemeAdminSettings;
+			use Friendica\Delivery\Theme\ProvidesThemeSettings;
+			use Friendica\Delivery\Theme\ThemeBootstrap;
 			use Psr\Log\LoggerInterface;
 
 			return new class () implements ThemeBootstrap, InstallableTheme, InitializesPage, ProvidesThemeSettings, ProvidesThemeAdminSettings {
@@ -121,10 +121,10 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->createTheme(self::DENIED, <<<'PHP'
 			<?php
 
-			use Friendica\Database\Database;
-			use Friendica\Event\ItemPhotoMenuEvent;
-			use Friendica\Theme\Event\ThemeStartEvent;
-			use Friendica\Theme\ThemeBootstrap;
+			use Friendica\Base\Database\Database;
+			use Friendica\Base\Event\ItemPhotoMenuEvent;
+			use Friendica\Delivery\Theme\Event\ThemeStartEvent;
+			use Friendica\Delivery\Theme\ThemeBootstrap;
 
 			return new class () implements ThemeBootstrap {
 				public function getRequiredDependencies(): array
@@ -155,8 +155,8 @@ class ThemeManagerTest extends FixtureTestCase
 		return <<<PHP
 			<?php
 
-			use Friendica\Theme\Event\ThemeStartEvent;
-			use Friendica\Theme\ThemeBootstrap;
+			use Friendica\Delivery\Theme\Event\ThemeStartEvent;
+			use Friendica\Delivery\Theme\ThemeBootstrap;
 
 			return new class () implements ThemeBootstrap {
 				public function getRequiredDependencies(): array
@@ -224,7 +224,7 @@ class ThemeManagerTest extends FixtureTestCase
 
 	private function boot(): void
 	{
-		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher $dispatcher */
 		$dispatcher = DI::eventDispatcher();
 		DI::themeHelper()->bootThemes($dispatcher);
 	}
@@ -327,7 +327,7 @@ class ThemeManagerTest extends FixtureTestCase
 
 	public function testAThemeWithAMissingListenerMethodIsSkippedAsAWhole(): void
 	{
-		$this->createTheme(self::MISSING, $this->bootstrap('[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\', \'other\' => \'missing\']'));
+		$this->createTheme(self::MISSING, $this->bootstrap('[\Friendica\Base\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\', \'other\' => \'missing\']'));
 		$this->allow(self::MISSING);
 		$this->boot();
 		DI::appHelper()->setCurrentTheme(self::MISSING);
@@ -338,7 +338,7 @@ class ThemeManagerTest extends FixtureTestCase
 	public function testAThemeWhoseInitThrowsIsStartedOnlyOnce(): void
 	{
 		$this->createTheme(self::FAILING, $this->bootstrap(
-			'[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
+			'[\Friendica\Base\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
 			"\$GLOBALS['zzbootstraptest']['failing'] = (\$GLOBALS['zzbootstraptest']['failing'] ?? 0) + 1; throw new \\RuntimeException('init failed');",
 		));
 		$this->allow(self::FAILING);
@@ -366,7 +366,7 @@ class ThemeManagerTest extends FixtureTestCase
 	public function testAFailedStartIsNotLoggedForEveryEvent(): void
 	{
 		$this->createTheme(self::FAILING, $this->bootstrap(
-			'[\Friendica\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
+			'[\Friendica\Base\Event\ItemPhotoMenuEvent::NAME => \'onItemPhotoMenu\']',
 			"throw new \\RuntimeException('init failed');",
 		));
 		$this->allow(self::FAILING);
@@ -388,7 +388,7 @@ class ThemeManagerTest extends FixtureTestCase
 			$this->dice->create(Profiler::class),
 			$this->dice->create(HookRegistry::class),
 		);
-		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher $dispatcher */
 		$dispatcher = DI::eventDispatcher();
 		$manager->bootThemes($dispatcher);
 		DI::appHelper()->setCurrentTheme(self::FAILING);
@@ -404,7 +404,7 @@ class ThemeManagerTest extends FixtureTestCase
 	{
 		Theme::install(self::THEME);
 		$this->boot();
-		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher $dispatcher */
 		$dispatcher = DI::eventDispatcher();
 		$dispatcher->addListener(ItemPhotoMenuEvent::NAME, static function (ItemPhotoMenuEvent $event): void {
 			$event->setMenuArray($event->getMenuArray() + ['addon' => 'first']);
@@ -453,9 +453,9 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->createTheme(self::LIST, <<<'PHP'
 			<?php
 
-			use Friendica\Theme\Event\ThemeStartEvent;
-			use Friendica\Theme\ProvidesThemeAdminSettings;
-			use Friendica\Theme\ThemeBootstrap;
+			use Friendica\Delivery\Theme\Event\ThemeStartEvent;
+			use Friendica\Delivery\Theme\ProvidesThemeAdminSettings;
+			use Friendica\Delivery\Theme\ThemeBootstrap;
 
 			return new class () implements ThemeBootstrap, ProvidesThemeAdminSettings {
 				public function getRequiredDependencies(): array
@@ -489,9 +489,9 @@ class ThemeManagerTest extends FixtureTestCase
 		$this->createTheme(self::LIST, <<<'PHP'
 			<?php
 
-			use Friendica\App\Page;
-			use Friendica\Theme\Event\ThemeStartEvent;
-			use Friendica\Theme\ThemeBootstrap;
+			use Friendica\Delivery\Http\Page;
+			use Friendica\Delivery\Theme\Event\ThemeStartEvent;
+			use Friendica\Delivery\Theme\ThemeBootstrap;
 
 			return new class () implements ThemeBootstrap {
 				public function getRequiredDependencies(): array

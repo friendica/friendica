@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Post;
 
-use Friendica\Database\DBA;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Post\Exception\InvalidPollException;
-use Friendica\Post\PollEditing;
-use Friendica\Post\Repository\PollVote;
+use Friendica\Base\Database\DBA;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Domain\Post\Exception\InvalidPollException;
+use Friendica\Feature\Poll\PollEditing;
+use Friendica\Domain\Post\Repository\PollVote;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PollEditingTest extends FixtureTestCase

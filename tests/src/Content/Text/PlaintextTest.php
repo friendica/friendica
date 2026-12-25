@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Content\Text;
 
-use Friendica\Content\Text\BBCode;
-use Friendica\Content\Text\Plaintext;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Delivery\Content\Text\BBCode;
+use Friendica\Delivery\Content\Text\Plaintext;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use Friendica\Test\FixtureTestCase;
 
 class PlaintextTest extends FixtureTestCase

@@ -104,7 +104,7 @@ The template variables a page receives are defined in that PHP file — read it 
 
 ### 2.1 Auto-escaping is ON — rely on it for all normal variables
 
-Friendica sets `escape_html = true` in `src/Render/FriendicaSmarty.php`.
+Friendica sets `escape_html = true` in `src/Base/Render/FriendicaSmarty.php`.
 Every `{{$variable}}` is HTML-escaped automatically.
 This is your primary [XSS](#abbreviations) defense — **for normal HTML text and ordinary HTML attribute values.**
 
@@ -132,7 +132,7 @@ Before passing any external or user-supplied URL to a template:
 
 ```php
 // ✓ Validate in PHP — use the project helper
-use Friendica\Util\Network;
+use Friendica\Base\Util\Network;
 
 if (!Network::isValidHttpUrl($rawUrl)) {
     $rawUrl = '';
@@ -309,7 +309,7 @@ If you choose it, create a path under `css/module/`:
 
 ```php
 use Friendica\App;
-use Friendica\Core\Theme;
+use Friendica\Delivery\Theme\Theme;
 
 // In your module constructor — see first-change.md for the full constructor.
 // BaseSettings and BaseModeration already provide $this->page.
@@ -401,7 +401,7 @@ Wrap your code in an [IIFE](#abbreviations) — the `(function () { ... })()` wr
 Register via injected `App\Page`:
 
 ```php
-use Friendica\Core\Theme;
+use Friendica\Delivery\Theme\Theme;
 
 $script = Theme::getPathForFile('js/module/my-feature/index.js');
 if ($script !== '') {

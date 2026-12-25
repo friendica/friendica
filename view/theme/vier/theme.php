@@ -15,13 +15,14 @@
  * Description: "Vier" is a compact and modern theme. It uses the Remix Icon library: https://remixicon.com
  */
 
-use Friendica\App\Mode;
-use Friendica\Core\Renderer;
-use Friendica\Core\Search;
-use Friendica\Database\DBA;
+use Friendica\Base\App\Mode;
+use Friendica\Base\Render\Renderer;
+use Friendica\Feature\Search\Directory as Search;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Util\Strings;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Base\Util\Strings;
+use Friendica\Domain\Contact\Relation;
 
 /*
  * This script can be included even when the app is in maintenance mode which requires us to avoid any config call
@@ -128,7 +129,7 @@ function vier_community_info(): void
 
 	// community_profiles
 	if ($show_profiles) {
-		$contacts = Contact\Relation::getCachedSuggestions(DI::userSession()->getLocalUserId(), 0, 9);
+		$contacts = Relation::getCachedSuggestions(DI::userSession()->getLocalUserId(), 0, 9);
 
 		$tpl = Renderer::getMarkupTemplate('ch_directory_item.tpl');
 		if (DBA::isResult($contacts)) {
@@ -321,7 +322,7 @@ function vier_community_info(): void
 
 /**
  * @return null
- * @see \Friendica\Core\Theme::getBackgroundColor()
+ * @see \Friendica\Delivery\Theme\Theme::getBackgroundColor()
  * @TODO Implement this function
  */
 function vier_get_background_color()
@@ -331,7 +332,7 @@ function vier_get_background_color()
 
 /**
  * @return null
- * @see \Friendica\Core\Theme::getThemeColor()
+ * @see \Friendica\Delivery\Theme\Theme::getThemeColor()
  * @TODO Implement this function
  */
 function vier_get_theme_color()

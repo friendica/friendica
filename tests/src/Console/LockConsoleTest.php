@@ -7,10 +7,9 @@
 
 namespace Friendica\Test\src\Console;
 
-use Friendica\App;
-use Friendica\App\Mode;
-use Friendica\Console\Lock;
-use Friendica\Core\Lock\Capability\ICanLock;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\Lock;
+use Friendica\Base\Lock\Capability\ICanLock;
 use Friendica\Test\ConsoleTestCase;
 use Mockery;
 use Mockery\MockInterface;
@@ -18,7 +17,7 @@ use Mockery\MockInterface;
 class LockConsoleTest extends ConsoleTestCase
 {
 	/**
-	 * @var App\Mode|MockInterface $appMode
+	 * @var Mode|MockInterface $appMode
 	 */
 	private $appMode;
 
@@ -37,7 +36,7 @@ class LockConsoleTest extends ConsoleTestCase
 			],
 		]);
 
-		$this->appMode = Mockery::mock(App\Mode::class);
+		$this->appMode = Mockery::mock(Mode::class);
 		$this->appMode->shouldReceive('has')
 				->andReturn(true);
 

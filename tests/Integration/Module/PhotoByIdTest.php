@@ -9,17 +9,18 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module;
 
-use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Domain\Post\Entity\PostMedia;
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\Media as TwitterMedia;
-use Friendica\Model\Post;
-use Friendica\Module\Photo;
-use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Post\MediaUrlHash;
+use Friendica\Delivery\Api\Factory\Twitter\Media as TwitterMedia;
+use Friendica\Delivery\Module\Photo;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Domain\Post\MediaUrlHash;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\Proxy;
+use Friendica\Base\Util\Proxy;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Friendica\Domain\Post\Link;
+use Friendica\Domain\Post\Media;
 
 /** By-id photo URLs only work with the hash of the proxied resource URL. */
 class PhotoByIdTest extends ApiTestCase
@@ -77,8 +78,8 @@ class PhotoByIdTest extends ApiTestCase
 
 	public function testMediaUrlsCarryTheHashOfTheResource(): void
 	{
-		$url     = Post\Media::getUrlForId($this->mediaId, self::RESOURCE_URL);
-		$preview = Post\Media::getPreviewUrlForId($this->mediaId, self::RESOURCE_URL, Proxy::SIZE_MEDIUM);
+		$url     = Media::getUrlForId($this->mediaId, self::RESOURCE_URL);
+		$preview = Media::getPreviewUrlForId($this->mediaId, self::RESOURCE_URL, Proxy::SIZE_MEDIUM);
 
 		self::assertStringStartsWith(DI::baseUrl() . '/photo/media/' . $this->mediaId . '?', $url);
 		self::assertStringStartsWith(DI::baseUrl() . '/photo/preview/', $preview);
@@ -102,7 +103,7 @@ class PhotoByIdTest extends ApiTestCase
 	#[DataProvider('linkSizes')]
 	public function testLinkUrlCarriesTheHashOfTheStoredUrl(string $size, string $pixels): void
 	{
-		$url = Post\Link::getByLink(self::URI_ID, self::RESOURCE_URL, $size);
+		$url = Link::getByLink(self::URI_ID, self::RESOURCE_URL, $size);
 
 		self::assertStringStartsWith(DI::baseUrl() . '/photo/link/' . $pixels . $this->linkId . '?', $url);
 		self::assertTrue(MediaUrlHash::isValid(self::RESOURCE_URL, self::hashOf($url)));
@@ -111,7 +112,7 @@ class PhotoByIdTest extends ApiTestCase
 	public function testNewLinkUrlCarriesTheHashOfTheStoredUrl(): void
 	{
 		$resource = 'https://unknown.invalid/image.jpg';
-		$url      = Post\Link::getByLink(self::URI_ID, $resource);
+		$url      = Link::getByLink(self::URI_ID, $resource);
 
 		$link = DI::dba()->selectFirst('post-link', ['id', 'url'], ['uri-id' => self::URI_ID, 'url' => $resource]);
 		self::assertIsArray($link);
@@ -125,7 +126,7 @@ class PhotoByIdTest extends ApiTestCase
 		self::assertTrue(DI::dba()->insert('post-media', ['uri-id' => self::URI_ID, 'url' => $video, 'preview' => self::OTHER_URL, 'type' => PostMedia::TYPE_VIDEO, 'mimetype' => 'video/mp4']));
 		$videoId = (int) DI::dba()->lastInsertId();
 
-		$attachments = array_map(fn (\Friendica\Object\Api\Mastodon\Attachment $attachment): array => $attachment->toArray(), DI::mstdnAttachment()->createFromUriId(self::URI_ID));
+		$attachments = array_map(fn (\Friendica\Delivery\Api\Object\Mastodon\Attachment $attachment): array => $attachment->toArray(), DI::mstdnAttachment()->createFromUriId(self::URI_ID));
 		$mastodon    = array_filter($attachments, fn (array $attachment): bool => (int) $attachment['id'] === $this->mediaId);
 		self::assertCount(1, $mastodon);
 		$attachment = array_values($mastodon)[0];
@@ -134,8 +135,8 @@ class PhotoByIdTest extends ApiTestCase
 
 		$twitter = $this->dice->create(TwitterMedia::class)->createFromUriId(self::URI_ID, '');
 		$urls    = array_column($twitter, 'url');
-		self::assertContains(Post\Media::getUrlForId($this->mediaId, self::RESOURCE_URL), $urls);
-		self::assertContains(Post\Media::getPreviewUrlForId($videoId, $video), $urls);
+		self::assertContains(Media::getUrlForId($this->mediaId, self::RESOURCE_URL), $urls);
+		self::assertContains(Media::getPreviewUrlForId($videoId, $video), $urls);
 
 		$videoAttachment = array_values(array_filter($attachments, fn (array $attachment): bool => (int) $attachment['id'] === $videoId))[0];
 		self::assertTrue(MediaUrlHash::isValid($video, self::hashOf($videoAttachment['preview_url'])));

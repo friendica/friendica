@@ -12,7 +12,7 @@ namespace Friendica\Test\Functional\Util;
 use Friendica\DI;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\ParseUrl;
+use Friendica\Base\Util\ParseUrl;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;

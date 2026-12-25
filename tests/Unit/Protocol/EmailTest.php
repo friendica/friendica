@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Protocol;
 
 use Dice\Dice;
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\DI;
-use Friendica\Protocol\Email;
+use Friendica\Delivery\Protocol\Email;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

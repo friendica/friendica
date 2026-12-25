@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Contact\Introduction\Factory;
 
-use Friendica\Contact\Introduction\Factory\Introduction;
+use Friendica\Feature\Relationship\Introduction\Factory\Introduction;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -56,7 +56,7 @@ class IntroductionTest extends TestCase
 		];
 	}
 
-	public function assertIntro(\Friendica\Contact\Introduction\Entity\Introduction $intro, array $assertion)
+	public function assertIntro(\Friendica\Feature\Relationship\Introduction\Entity\Introduction $intro, array $assertion)
 	{
 		self::assertEquals($intro->id, $assertion['id'] ?? null);
 		self::assertEquals($intro->uid, $assertion['uid'] ?? 0);

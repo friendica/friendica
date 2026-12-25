@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Privacy;
 
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Renderer;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Event\PermissionTooltipContentEvent;
-use Friendica\Model\Item;
-use Friendica\Module\Privacy\PermissionTooltip;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Event\PermissionTooltipContentEvent;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Privacy\PermissionTooltip;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 

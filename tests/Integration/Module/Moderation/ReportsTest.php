@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Moderation;
 
-use Friendica\App\Router;
-use Friendica\BaseModule;
-use Friendica\Core\Renderer;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Moderation\Entity\Report;
-use Friendica\Moderation\Entity\Report\Post as ReportPost;
-use Friendica\Module\Moderation\Reports;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Feature\Moderation\Entity\Report;
+use Friendica\Feature\Moderation\Entity\Report\Post as ReportPost;
+use Friendica\Delivery\Module\Moderation\Reports;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 /**

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Core\Hooks\Repository;
 
-use Friendica\Core\Hooks\Repository\Hook;
-use Friendica\Database\Database;
+use Friendica\Base\Hooks\Repository\Hook;
+use Friendica\Base\Database\Database;
 use Friendica\Test\FixtureTestCase;
 
 class HookTest extends FixtureTestCase

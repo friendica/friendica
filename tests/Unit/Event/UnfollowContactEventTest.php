@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\UnfollowContactEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\UnfollowContactEvent;
 use PHPUnit\Framework\TestCase;
 
 class UnfollowContactEventTest extends TestCase

@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Statuses;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Statuses\Show;
-use Friendica\Network\HTTPException\BadRequestException;
+use Friendica\Delivery\Module\Api\Twitter\Statuses\Show;
+use Friendica\Base\Network\HTTPException\BadRequestException;
 use Friendica\Test\ApiTestCase;
 
 class ShowTest extends ApiTestCase
@@ -56,7 +56,7 @@ class ShowTest extends ApiTestCase
 	public function testApiStatusesShowWithConversation(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		// @phpstan-ignore method.deprecated
 		$response = (new Show(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []))

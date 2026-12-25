@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Util\Database;
 
-use Friendica\Database\Database;
-use Friendica\Database\DatabaseException;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DatabaseException;
 use PDO;
 use PDOException;
 

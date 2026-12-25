@@ -11,7 +11,7 @@ namespace Friendica\Test\Unit\Protocol;
 
 use Dice\Dice;
 use Friendica\DI;
-use Friendica\Protocol\Email;
+use Friendica\Delivery\Protocol\Email;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

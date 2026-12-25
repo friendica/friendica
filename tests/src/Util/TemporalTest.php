@@ -8,9 +8,9 @@
 namespace Friendica\Test\src\Util;
 
 use Friendica\DI;
-use Friendica\Util\Clock\FrozenClock;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Temporal;
+use Friendica\Base\Util\Clock\FrozenClock;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Temporal;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Post\Repository;
 
-use Friendica\Content\Post\Repository\PostCategory;
+use Friendica\Feature\Tag\Repository\PostCategory;
 use Friendica\DI;
-use Friendica\Model\Post\Category;
-use Friendica\Model\Tag;
+use Friendica\Feature\Tag\Category;
+use Friendica\Domain\Post\Tag;
 use Friendica\Test\FixtureTestCase;
 
 /** Renames and deletes folders of a user, based on api.fixture.php. */

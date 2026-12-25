@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Model\Item;
 
-use Friendica\Content\Post\Collection\PostMedias;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\Renderer;
+use Friendica\Domain\Post\Collection\PostMedias;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Network\Entity\MimeType;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Domain\Post\Item;
+use Friendica\Base\Network\Entity\MimeType;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\Uri;
 use ReflectionMethod;

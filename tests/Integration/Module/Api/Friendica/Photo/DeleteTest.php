@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Friendica\Photo;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Module\Api\Friendica\Photo\Delete;
-use Friendica\Network\HTTPException\BadRequestException;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Api\Friendica\Photo\Delete;
+use Friendica\Base\Network\HTTPException\BadRequestException;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;

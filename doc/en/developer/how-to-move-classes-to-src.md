@@ -29,7 +29,7 @@ To declare the namespace, the file `src/Core/Config.php` must start with the fol
 namespace Friendica\Core;
 ````
 
-From now on, the `Config` class can be referred to as `Friendica\Core\Config`, however it isn't very practical, especially when the class was previously used as `Config`.
+From now on, the `Config` class can be referred to as `Friendica\Base\Config`, however it isn't very practical, especially when the class was previously used as `Config`.
 Thankfully, PHP provides namespace shortcuts through `use`.
 
 This language construct just provides a different naming scheme for a namespace or a class, but doesn't trigger the autoload-mechanism on its own.
@@ -37,7 +37,7 @@ Here are the different ways you can use `use`:
 
 ````php
 // No use
-$config = new Friendica\Core\Config();
+$config = new Friendica\Base\Config();
 ````
 ````php
 // Namespace shortcut
@@ -47,13 +47,13 @@ $config = new Core\Config();
 ````
 ````php
 // Class name shortcut
-use Friendica\Core\Config;
+use Friendica\Base\Config;
 
 $config = new Config();
 ````
 ````php
 // Aliasing
-use Friendica\Core\Config as Cfg;
+use Friendica\Base\Config as Cfg;
 
 $config = new Cfg();
 ````
@@ -78,7 +78,7 @@ if (\DBM::is_result($r)) {
 ````php
 namespace Friendica\Core;
 
-use Friendica\Database\DBM;
+use Friendica\Base\Database\DBM;
 
 if (DBM::is_result($r)) {
     ...

@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Worker;
 
 use Dice\Dice;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Event\EventDispatcher;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Event\EventDispatcher;
 use Friendica\DI;
-use Friendica\Event\GlobalDirUpdateEvent;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Worker\Directory;
+use Friendica\Base\Event\GlobalDirUpdateEvent;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Delivery\Worker\Directory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;

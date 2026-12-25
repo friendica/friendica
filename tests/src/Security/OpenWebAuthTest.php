@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Security;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Security\OpenWebAuth;
+use Friendica\Feature\Auth\OpenWebAuth;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Handler\MockHandler;

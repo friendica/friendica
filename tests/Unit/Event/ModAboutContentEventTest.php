@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\ModAboutContentEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\ModAboutContentEvent;
 use PHPUnit\Framework\TestCase;
 
 class ModAboutContentEventTest extends TestCase

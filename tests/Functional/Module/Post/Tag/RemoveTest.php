@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Post\Tag;
 
-use Friendica\App\Arguments;
-use Friendica\App\BaseURL;
-use Friendica\BaseModule;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\DBA;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Tag;
-use Friendica\Module\Post\Tag\Remove;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Domain\Post\Tag;
+use Friendica\Delivery\Module\Post\Tag\Remove;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\NullLogger;

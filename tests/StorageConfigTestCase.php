@@ -7,7 +7,7 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use Friendica\Base\Storage\Capability\ICanConfigureStorage;
 
 abstract class StorageConfigTestCase extends MockedTestCase
 {

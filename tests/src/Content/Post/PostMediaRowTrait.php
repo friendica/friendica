@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Content\Post;
 
-use Friendica\Content\Post\Entity\PostMedia as PostMediaEntity;
+use Friendica\Domain\Post\Entity\PostMedia as PostMediaEntity;
 use Friendica\DI;
 
 /**

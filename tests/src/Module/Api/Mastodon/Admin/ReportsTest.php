@@ -7,22 +7,22 @@
 
 namespace Friendica\Test\src\Module\Api\Mastodon\Admin;
 
-use Friendica\App\Arguments;
-use Friendica\App\BaseURL;
-use Friendica\AppHelper;
-use Friendica\Core\L10n;
-use Friendica\Database\Database;
-use Friendica\Factory\Api\Mastodon\Error as ErrorFactory;
-use Friendica\Factory\Api\Mastodon\Report as MastodonReportFactory;
-use Friendica\Moderation\Factory\Report as ReportFactory;
-use Friendica\Moderation\Factory\Report\Post as ReportPostFactory;
-use Friendica\Moderation\Factory\Report\Rule as ReportRuleFactory;
-use Friendica\Moderation\Entity\Report as ReportEntity;
-use Friendica\Moderation\Repository\Report as ReportRepository;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\Api\Mastodon\Admin\Reports;
-use Friendica\Object\Api\Mastodon\Report as MastodonReport;
-use Friendica\Util\Profiler;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\App\AppHelper;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Database\Database;
+use Friendica\Delivery\Api\Factory\Mastodon\Error as ErrorFactory;
+use Friendica\Delivery\Api\Factory\Mastodon\Report as MastodonReportFactory;
+use Friendica\Feature\Moderation\Factory\Report as ReportFactory;
+use Friendica\Feature\Moderation\Factory\Report\Post as ReportPostFactory;
+use Friendica\Feature\Moderation\Factory\Report\Rule as ReportRuleFactory;
+use Friendica\Feature\Moderation\Entity\Report as ReportEntity;
+use Friendica\Feature\Moderation\Repository\Report as ReportRepository;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\Api\Mastodon\Admin\Reports;
+use Friendica\Delivery\Api\Object\Mastodon\Report as MastodonReport;
+use Friendica\Base\Util\Profiler;
 use Friendica\Test\MockedTestCase;
 use Psr\Log\LoggerInterface;
 

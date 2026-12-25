@@ -8,10 +8,10 @@
 namespace Friendica\Test\src\Core\Hooks\Model;
 
 use Dice\Dice;
-use Friendica\Core\Hooks\Exceptions\HookInstanceException;
-use Friendica\Core\Hooks\Exceptions\HookRegisterArgumentException;
-use Friendica\Core\Hooks\Model\DiceInstanceManager;
-use Friendica\Core\Hooks\Util\StrategiesFileManager;
+use Friendica\Base\Hooks\Exceptions\HookInstanceException;
+use Friendica\Base\Hooks\Exceptions\HookRegisterArgumentException;
+use Friendica\Base\Hooks\Model\DiceInstanceManager;
+use Friendica\Base\Hooks\Util\StrategiesFileManager;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\Hooks\InstanceMocks\FakeInstance;
 use Friendica\Test\Util\Hooks\InstanceMocks\FakeInstanceDecorator;

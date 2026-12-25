@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Object\Api\Mastodon;
 
-use Friendica\Object\Api\Mastodon\Preferences;
+use Friendica\Delivery\Api\Object\Mastodon\Preferences;
 use PHPUnit\Framework\TestCase;
 
 class PreferencesTest extends TestCase

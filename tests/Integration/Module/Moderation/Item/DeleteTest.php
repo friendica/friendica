@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Moderation\Item;
 
-use Friendica\App\Router;
-use Friendica\BaseModule;
+use Friendica\Delivery\Http\Router;
+use Friendica\Delivery\Module\BaseModule;
 use Friendica\DI;
-use Friendica\Module\Moderation\Item\Delete;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Delivery\Module\Moderation\Item\Delete;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

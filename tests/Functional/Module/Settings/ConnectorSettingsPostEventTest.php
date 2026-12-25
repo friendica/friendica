@@ -9,24 +9,26 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Settings;
 
-use Friendica\App;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\Database;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
-use Friendica\Event\ConnectorSettingsPostEvent;
-use Friendica\Module\BaseSettings;
-use Friendica\Module\Response;
-use Friendica\Module\Settings\Connectors;
-use Friendica\Navigation\SystemMessages;
-use Friendica\Network\HTTPException\FoundException;
+use Friendica\Base\Event\ConnectorSettingsPostEvent;
+use Friendica\Delivery\Module\BaseSettings;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Module\Settings\Connectors;
+use Friendica\Delivery\Http\SystemMessages;
+use Friendica\Base\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Http\Page;
 
 final class ConnectorSettingsPostEventTest extends FixtureTestCase
 {
@@ -51,10 +53,10 @@ final class ConnectorSettingsPostEventTest extends FixtureTestCase
 
 	private function module(): Connectors
 	{
-		$baseUrl = $this->createStub(App\BaseURL::class);
+		$baseUrl = $this->createStub(BaseURL::class);
 		$baseUrl->method('redirect')->willThrowException(new FoundException());
 
-		$args = $this->createStub(App\Arguments::class);
+		$args = $this->createStub(Arguments::class);
 		$args->method('getMethod')->willReturn('POST');
 		$args->method('getQueryString')->willReturn('settings/connectors');
 
@@ -65,7 +67,7 @@ final class ConnectorSettingsPostEventTest extends FixtureTestCase
 			$this->dice->create(IManageConfigValues::class),
 			$this->dice->create(EventDispatcherInterface::class),
 			$this->dice->create(IHandleUserSessions::class),
-			$this->dice->create(App\Page::class),
+			$this->dice->create(Page::class),
 			$this->dice->create(L10n::class),
 			$baseUrl,
 			$args,

@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Navigation\Notifications\Repository;
 
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Database\DBA;
-use Friendica\Model\Post\UserNotification;
-use Friendica\Model\Verb;
-use Friendica\Navigation\Notifications\Repository\Notification;
-use Friendica\Protocol\Activity;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Database\DBA;
+use Friendica\Feature\Notification\UserNotification;
+use Friendica\Domain\Post\Verb;
+use Friendica\Feature\Notification\Repository\Notification;
+use Friendica\Base\Activity\Activity;
 use Friendica\Test\FixtureTestCase;
 
 final class NotificationTest extends FixtureTestCase

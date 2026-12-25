@@ -11,8 +11,8 @@
  * Author: Philipp Holzer <admin@philipp.info>
  */
 
-use Friendica\Core\Hook;
-use Friendica\Model\User;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Domain\User\User;
 
 function authtest_install(): void
 {

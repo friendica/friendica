@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Model;
 
-use Friendica\Model\GServer;
+use Friendica\Domain\Server\GServer;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Exception\ConnectException;

@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Module\Api\Friendica\DirectMessages;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Friendica\DirectMessages\Search;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Friendica\DirectMessages\Search;
 use Friendica\Test\ApiTestCase;
 use Psr\Log\NullLogger;
 

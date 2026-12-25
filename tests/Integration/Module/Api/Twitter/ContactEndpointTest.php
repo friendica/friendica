@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter;
 
-use Friendica\Module\Api\Twitter\ContactEndpoint;
-use Friendica\Object\Api\Twitter\User;
+use Friendica\Delivery\Module\Api\Twitter\ContactEndpoint;
+use Friendica\Delivery\Api\Object\Twitter\User;
 use Friendica\Test\ApiTestCase;
 
 final class ContactEndpointTest extends ApiTestCase

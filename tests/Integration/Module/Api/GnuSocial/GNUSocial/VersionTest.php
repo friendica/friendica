@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\GnuSocial\GNUSocial;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\GNUSocial\GNUSocial\Version;
+use Friendica\Delivery\Module\Api\GNUSocial\GNUSocial\Version;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

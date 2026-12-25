@@ -15,8 +15,8 @@
  *
  */
 
-use Friendica\App\Router as R;
-use Friendica\Module;
+use Friendica\Delivery\Http\Router as R;
+use Friendica\Delivery\Module;
 
 $profileRoutes = [
 	''                                                                => [Module\Profile\Index::class,         [R::GET, R::HEAD]],

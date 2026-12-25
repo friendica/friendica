@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Network\HTTPClient\Response;
 
-use Friendica\Network\HTTPClient\Response\CurlResult;
+use Friendica\Base\Network\HTTPClient\Response\CurlResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -20,7 +20,7 @@ class CurlResultTest extends TestCase
 		$body        = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.body');
 
 
-		$curlResult = new \Friendica\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
+		$curlResult = new \Friendica\Base\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
 			'http_code'    => 200,
 			'content_type' => 'text/html; charset=utf-8',
 			'url'          => 'https://test.local',
@@ -45,7 +45,7 @@ class CurlResultTest extends TestCase
 		$body        = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.body');
 
 
-		$curlResult = new \Friendica\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local/test/it', $header . $body, [
+		$curlResult = new \Friendica\Base\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local/test/it', $header . $body, [
 			'http_code'    => 301,
 			'content_type' => 'text/html; charset=utf-8',
 			'url'          => 'https://test.local/test/it',
@@ -69,7 +69,7 @@ class CurlResultTest extends TestCase
 		$body        = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.body');
 
 
-		$curlResult = new \Friendica\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local/test/it', $header . $body, [
+		$curlResult = new \Friendica\Base\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local/test/it', $header . $body, [
 			'http_code'    => 500,
 			'content_type' => 'text/html; charset=utf-8',
 			'url'          => 'https://test.local/test/it',
@@ -116,7 +116,7 @@ class CurlResultTest extends TestCase
 		$header = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.head');
 		$body   = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.body');
 
-		$curlResult = new \Friendica\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
+		$curlResult = new \Friendica\Base\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
 			'http_code'    => 200,
 			'content_type' => 'text/html; charset=utf-8',
 			'url'          => 'https://test.local',
@@ -130,7 +130,7 @@ class CurlResultTest extends TestCase
 		$header = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.head');
 		$body   = file_get_contents(__DIR__ . '/../../../../Fixtures/curl/about.body');
 
-		$curlResult = new \Friendica\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
+		$curlResult = new \Friendica\Base\Network\HTTPClient\Response\CurlResult(new NullLogger(), 'https://test.local', $header . $body, [
 			'http_code'    => 200,
 			'content_type' => 'text/html; charset=utf-8',
 			'url'          => 'https://test.local',

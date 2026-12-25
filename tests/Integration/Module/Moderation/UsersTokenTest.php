@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Moderation;
 
-use Friendica\App\Router;
-use Friendica\Core\Renderer;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Moderation\Users\Active;
-use Friendica\Module\Moderation\Users\Index;
-use Friendica\Network\HTTPException\FoundException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Delivery\Module\Moderation\Users\Active;
+use Friendica\Delivery\Module\Moderation\Users\Index;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

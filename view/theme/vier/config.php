@@ -8,8 +8,8 @@
  *
  */
 
-use Friendica\AppHelper;
-use Friendica\Core\Renderer;
+use Friendica\Base\App\AppHelper;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
 
 require_once __DIR__ . '/theme.php';

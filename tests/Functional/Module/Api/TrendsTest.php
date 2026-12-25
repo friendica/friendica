@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Api;
 
-use Friendica\BaseModule;
-use Friendica\Core\EarlyExitException;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Module\Api\Mastodon\Trends\Links;
-use Friendica\Module\Api\Mastodon\Trends\Statuses;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Api\Mastodon\Trends\Links;
+use Friendica\Delivery\Module\Api\Mastodon\Trends\Statuses;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class TrendsTest extends ApiTestCase

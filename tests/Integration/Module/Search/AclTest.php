@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Search;
 
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Module\Search\Acl;
+use Friendica\Delivery\Module\Search\Acl;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;

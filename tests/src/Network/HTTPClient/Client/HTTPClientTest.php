@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Network\HTTPClient\Client;
 
-use Friendica\Core\System;
+use Friendica\Base\System\System;
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Network\HTTPClient\Factory\HttpClient as HttpClientFactory;
-use Friendica\Util\Network;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientOptions;
+use Friendica\Base\Network\HTTPClient\Factory\HttpClient as HttpClientFactory;
+use Friendica\Base\Util\Network;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Exception\TransferException;

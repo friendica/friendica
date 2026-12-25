@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\NamedEvent;
-use Friendica\Event\PhotoUploadEndEvent;
+use Friendica\Base\Event\NamedEvent;
+use Friendica\Base\Event\PhotoUploadEndEvent;
 use PHPUnit\Framework\TestCase;
 
 class PhotoUploadEndEventTest extends TestCase

@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Profile;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Model\User;
-use Friendica\Module\Profile\Index;
-use Friendica\Network\HTTPException\FoundException;
-use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Domain\User\User;
+use Friendica\Delivery\Module\Profile\Index;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;

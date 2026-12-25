@@ -28,7 +28,7 @@ function doSomething(array $intros)
     }
 }
 
-$intros = \Friendica\Database\DBA::selectToArray('intros', [], ['uid' => Session::getLocalUser()]);
+$intros = \Friendica\Base\Database\DBA::selectToArray('intros', [], ['uid' => Session::getLocalUser()]);
 
 doSomething($intros);
 ```
@@ -63,7 +63,7 @@ class Model
 
     function save()
     {
-        return \Friendica\Database\DBA::update('table', get_object_vars($this), ['id' => $this->id]);
+        return \Friendica\Base\Database\DBA::update('table', get_object_vars($this), ['id' => $this->id]);
     }
 }
 ```
@@ -73,13 +73,13 @@ After:
 class Model
 {
     /**
-     * @var \Friendica\Database\Database
+     * @var \Friendica\Base\Database\Database
      */
     protected $dba;
 
     public $id;
 
-    function __construct(\Friendica\Database\Database $dba)
+    function __construct(\Friendica\Base\Database\Database $dba)
     {
         $this->dba = $dba;
     }
@@ -95,7 +95,7 @@ The main advantage is testability.
 Another one is avoiding dependency circles and avoid implicit initializing.
 In the first example the method `save()` has to be tested with the `DBA::update()` method, which may or may not have dependencies itself.
 
-In the second example we can mock `\Friendica\Database\Database`, e.g. overload the class by replacing its methods by placeholders, which allows us to test only `Model::save()` and nothing else implicitly.
+In the second example we can mock `\Friendica\Base\Database\Database`, e.g. overload the class by replacing its methods by placeholders, which allows us to test only `Model::save()` and nothing else implicitly.
 
 The main drawback is lengthy constructors for dependency-heavy classes.
 To alleviate this issue we are using [DiCe](https://r.je/dice) to simplify the instantiation of the higher level objects Friendica uses.
@@ -123,11 +123,11 @@ After:
 class Factory
 {
     /**
-     * @var \Friendica\Database\Database
+     * @var \Friendica\Base\Database\Database
      */
     protected $dba;
 
-    function __construct(\Friendica\Database\Database $dba)
+    function __construct(\Friendica\Base\Database\Database $dba)
     {
         $this->dba;
     }
@@ -158,13 +158,13 @@ Before:
 class Model
 {
     /**
-     * @var \Friendica\Database\Database
+     * @var \Friendica\Base\Database\Database
      */
     protected $dba;
 
     public $id;
 
-    function __construct(\Friendica\Database\Database $dba)
+    function __construct(\Friendica\Base\Database\Database $dba)
     {
         $this->dba = $dba;
     }
@@ -178,11 +178,11 @@ class Model
 class Factory
 {
     /**
-     * @var \Friendica\Database\Database
+     * @var \Friendica\Base\Database\Database
      */
     protected $dba;
 
-    function __construct(\Friendica\Database\Database $dba)
+    function __construct(\Friendica\Base\Database\Database $dba)
     {
         $this->dba;
     }
@@ -210,11 +210,11 @@ class Model {
 class Repository extends Factory
 {
     /**
-     * @var \Friendica\Database\Database
+     * @var \Friendica\Base\Database\Database
      */
     protected $dba;
 
-    function __construct(\Friendica\Database\Database $dba)
+    function __construct(\Friendica\Base\Database\Database $dba)
     {
         $this->dba;
     }

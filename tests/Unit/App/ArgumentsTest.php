@@ -7,12 +7,13 @@
 
 namespace Friendica\Test\Unit\App;
 
-use Friendica\App;
 use PHPUnit\Framework\TestCase;
+use Friendica\Base\App\Arguments;
+use Friendica\Delivery\Http\Router;
 
 class ArgumentsTest extends TestCase
 {
-	private function assertArguments(array $assert, App\Arguments $arguments)
+	private function assertArguments(array $assert, Arguments $arguments)
 	{
 		self::assertEquals($assert['queryString'], $arguments->getQueryString());
 		self::assertEquals($assert['command'], $arguments->getCommand());
@@ -27,7 +28,7 @@ class ArgumentsTest extends TestCase
 	 */
 	public function testDefault(): void
 	{
-		$arguments = new App\Arguments();
+		$arguments = new Arguments();
 
 		self::assertArguments(
 			[
@@ -35,7 +36,7 @@ class ArgumentsTest extends TestCase
 				'command'     => '',
 				'argv'        => [],
 				'argc'        => 0,
-				'method'      => App\Router::GET,
+				'method'      => Router::GET,
 			],
 			$arguments,
 		);
@@ -56,7 +57,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'profile/test/it',
 					'argv'        => ['profile', 'test', 'it'],
 					'argc'        => 3,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withUnixHomeDir' => [
@@ -71,7 +72,7 @@ class ArgumentsTest extends TestCase
 					'command'     => '~test/it',
 					'argv'        => ['~test', 'it'],
 					'argc'        => 2,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withDiasporaHomeDir' => [
@@ -86,7 +87,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'u/test/it',
 					'argv'        => ['u', 'test', 'it'],
 					'argc'        => 3,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withTrailingSlash' => [
@@ -101,7 +102,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'profile/test/it',
 					'argv'        => ['profile', 'test', 'it'],
 					'argc'        => 3,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withWrongQueryString' => [
@@ -116,7 +117,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'profile/test/it',
 					'argv'        => ['profile', 'test', 'it'],
 					'argc'        => 3,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withMissingPageName' => [
@@ -130,7 +131,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'notvalid/it',
 					'argv'        => ['notvalid', 'it'],
 					'argc'        => 2,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withNothing' => [
@@ -144,7 +145,7 @@ class ArgumentsTest extends TestCase
 					'command'     => '',
 					'argv'        => [],
 					'argc'        => 0,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withFileExtension' => [
@@ -159,13 +160,13 @@ class ArgumentsTest extends TestCase
 					'command'     => 'api/call.json',
 					'argv'        => ['api', 'call.json'],
 					'argc'        => 2,
-					'method'      => App\Router::GET,
+					'method'      => Router::GET,
 				],
 			],
 			'withHTTPMethod' => [
 				'server' => [
 					'QUERY_STRING'   => 'pagename=api/call.json',
-					'REQUEST_METHOD' => App\Router::POST,
+					'REQUEST_METHOD' => Router::POST,
 				],
 				'get' => [
 					'pagename' => 'api/call.json',
@@ -175,7 +176,7 @@ class ArgumentsTest extends TestCase
 					'command'     => 'api/call.json',
 					'argv'        => ['api', 'call.json'],
 					'argc'        => 2,
-					'method'      => App\Router::POST,
+					'method'      => Router::POST,
 				],
 			],
 		];
@@ -187,7 +188,7 @@ class ArgumentsTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataArguments')]
 	public function testDetermine(array $server, array $get, array $expect): void
 	{
-		$arguments = (new App\Arguments())
+		$arguments = (new Arguments())
 			->determine($server, $get);
 
 		self::assertArguments($expect, $arguments);
@@ -199,7 +200,7 @@ class ArgumentsTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataArguments')]
 	public function testGetHas(array $server, array $get, array $expect): void
 	{
-		$arguments = (new App\Arguments())
+		$arguments = (new Arguments())
 			->determine($server, $get);
 
 		for ($i = 0; $i < $arguments->getArgc(); $i++) {
@@ -254,7 +255,7 @@ class ArgumentsTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataStripped')]
 	public function testStrippedQueries(array $server, array $get, string $expect): void
 	{
-		$arguments = (new App\Arguments())->determine($server, $get);
+		$arguments = (new Arguments())->determine($server, $get);
 
 		self::assertEquals($expect, $arguments->getQueryString());
 	}
@@ -264,7 +265,7 @@ class ArgumentsTest extends TestCase
 	 */
 	public function testImmutable(): void
 	{
-		$argument = new App\Arguments();
+		$argument = new Arguments();
 
 		$argNew = $argument->determine([], []);
 

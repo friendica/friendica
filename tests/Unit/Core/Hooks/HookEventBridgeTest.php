@@ -10,131 +10,131 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core\Hooks;
 
 use FastRoute\RouteCollector;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Storage\Capability\ICanConfigureStorage;
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
-use Friendica\Core\Worker;
-use Friendica\Event\AccountAuthenticateEvent;
-use Friendica\Event\AccountRegisterEvent;
-use Friendica\Event\AccountRegisterFormEvent;
-use Friendica\Event\AccountRegisterPostEvent;
-use Friendica\Event\AccountRemoveEvent;
-use Friendica\Event\AclLookupEndEvent;
-use Friendica\Event\AddonSettingsEvent;
-use Friendica\Event\AddonSettingsPostEvent;
-use Friendica\Event\AddWorkerTaskEvent;
-use Friendica\Event\AppMenuEvent;
-use Friendica\Event\AvatarLookupEvent;
-use Friendica\Event\BbcodeToHtmlStartEvent;
-use Friendica\Event\BbcodeToMarkdownEndEvent;
-use Friendica\Event\BlockContactEvent;
-use Friendica\Event\CacheItemEvent;
-use Friendica\Event\CheckItemNotificationEvent;
-use Friendica\Event\ConnectorSettingsEvent;
-use Friendica\Event\ConnectorSettingsPostEvent;
-use Friendica\Event\ContactBlockEndEvent;
-use Friendica\Event\ContactPhotoMenuEvent;
-use Friendica\Event\ConversationStartEvent;
-use Friendica\Event\CronEvent;
-use Friendica\Event\DbStructureDefinitionEvent;
-use Friendica\Event\DbViewDefinitionEvent;
-use Friendica\Event\DetectLanguagesEvent;
-use Friendica\Event\DirectoryItemEvent;
-use Friendica\Event\DisplayItemEvent;
-use Friendica\Event\DisplaySettingsPostEvent;
-use Friendica\Event\EmailGetMessageEvent;
-use Friendica\Event\EmailGetMessageEndEvent;
-use Friendica\Event\EmailerSendEvent;
-use Friendica\Event\EmailerSendPrepareEvent;
-use Friendica\Event\EnotifyEvent;
-use Friendica\Event\EnotifyMailEvent;
-use Friendica\Event\EnotifyStoreEvent;
-use Friendica\Event\EditContactFormEvent;
-use Friendica\Event\EditContactPostEvent;
-use Friendica\Event\EventCreatedEvent;
-use Friendica\Event\EventUpdatedEvent;
-use Friendica\Event\ExpireEvent;
-use Friendica\Event\FetchItemByLinkEvent;
-use Friendica\Event\FeatureEnabledEvent;
-use Friendica\Event\FeatureGetEvent;
-use Friendica\Event\FollowContactEvent;
-use Friendica\Event\FooterEvent;
-use Friendica\Event\GenerateMapEvent;
-use Friendica\Event\GenerateNamedMapEvent;
-use Friendica\Event\GetSiteInfoEvent;
-use Friendica\Object\EMail\IEmail;
-use Friendica\Event\GlobalDirUpdateEvent;
-use Friendica\Event\HeadEvent;
-use Friendica\Event\HtmlToBbcodeEndEvent;
-use Friendica\Event\InsertPostLocalEvent;
-use Friendica\Event\ItemPhotoMenuEvent;
-use Friendica\Event\ItemTaggedEvent;
-use Friendica\Event\LoggedInEvent;
-use Friendica\Event\LoginFormEvent;
-use Friendica\Event\MagicAuthSuccessEvent;
-use Friendica\Event\MapGetCoordinatesEvent;
-use Friendica\Event\ModAboutContentEvent;
-use Friendica\Event\ModerationUsersTabsEvent;
-use Friendica\Event\ModHomeContentEvent;
-use Friendica\Event\ModProfileContentEvent;
-use Friendica\Event\NavInfoEvent;
-use Friendica\Event\NetworkToNameEvent;
-use Friendica\Event\NetworkContentStartEvent;
-use Friendica\Event\NetworkContentTabsEvent;
-use Friendica\Event\CollectRoutesEvent;
-use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Event\HomeInitEvent;
-use Friendica\Event\InitEvent;
-use Friendica\Event\LoggingOutEvent;
-use Friendica\Event\ModuleContentEvent;
-use Friendica\Event\ModuleInitEvent;
-use Friendica\Event\ModulePostEvent;
-use Friendica\Event\NotifierEndEvent;
-use Friendica\Event\NotifierNormalEvent;
-use Friendica\Event\OcrDetectionEvent;
-use Friendica\Event\OtherEncapsulateEvent;
-use Friendica\Event\OtherUnencapsulateEvent;
-use Friendica\Event\PageHeaderEvent;
-use Friendica\Event\PageContentTopEvent;
-use Friendica\Event\PageEndEvent;
-use Friendica\Event\PageInfoEvent;
-use Friendica\Event\ParseLinkEvent;
-use Friendica\Event\PermissionTooltipContentEvent;
-use Friendica\Event\RenderLocationEvent;
-use Friendica\Event\SmileyListEvent;
-use Friendica\Event\StorageConfigEvent;
-use Friendica\Event\StorageInstanceEvent;
-use Friendica\Event\TemplateVarsEvent;
-use Friendica\Event\InsertPostLocalEndEvent;
-use Friendica\Event\InsertPostLocalStartEvent;
-use Friendica\Event\InsertPostRemoteEvent;
-use Friendica\Event\InsertPostRemoteEndEvent;
-use Friendica\Event\JotNetworksEvent;
-use Friendica\Event\JotToolEvent;
-use Friendica\Event\PreparePostEndEvent;
-use Friendica\Event\PreparePostEvent;
-use Friendica\Event\PreparePostFilterContentEvent;
-use Friendica\Event\PreparePostStartEvent;
-use Friendica\Event\PhotoUploadEndEvent;
-use Friendica\Event\PhotoUploadFormEvent;
-use Friendica\Event\ProfileSettingsFormEvent;
-use Friendica\Event\ProfileSettingsPostEvent;
-use Friendica\Event\ProfileSidebarEvent;
-use Friendica\Event\ProfileSidebarStartEvent;
-use Friendica\Event\ProfileTabsEvent;
-use Friendica\Event\ProtocolSupportsFollowEvent;
-use Friendica\Event\ProtocolSupportsProbeEvent;
-use Friendica\Event\ProtocolSupportsRevokeFollowEvent;
-use Friendica\Event\PhotoUploadEvent;
-use Friendica\Event\PhotoUploadStartEvent;
-use Friendica\Event\ProbeDetectEvent;
-use Friendica\Event\ModulePostRecipientEvent;
-use Friendica\Event\ZrlInitEvent;
-use Friendica\Event\UnblockContactEvent;
-use Friendica\Event\UnfollowContactEvent;
-use Friendica\Event\UserExportOptionsEvent;
-use Friendica\Event\RevokeFollowContactEvent;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Storage\Capability\ICanConfigureStorage;
+use Friendica\Base\Storage\Capability\ICanReadFromStorage;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Event\AccountAuthenticateEvent;
+use Friendica\Base\Event\AccountRegisterEvent;
+use Friendica\Base\Event\AccountRegisterFormEvent;
+use Friendica\Base\Event\AccountRegisterPostEvent;
+use Friendica\Base\Event\AccountRemoveEvent;
+use Friendica\Base\Event\AclLookupEndEvent;
+use Friendica\Base\Event\AddonSettingsEvent;
+use Friendica\Base\Event\AddonSettingsPostEvent;
+use Friendica\Base\Event\AddWorkerTaskEvent;
+use Friendica\Base\Event\AppMenuEvent;
+use Friendica\Base\Event\AvatarLookupEvent;
+use Friendica\Base\Event\BbcodeToHtmlStartEvent;
+use Friendica\Base\Event\BbcodeToMarkdownEndEvent;
+use Friendica\Base\Event\BlockContactEvent;
+use Friendica\Base\Event\CacheItemEvent;
+use Friendica\Base\Event\CheckItemNotificationEvent;
+use Friendica\Base\Event\ConnectorSettingsEvent;
+use Friendica\Base\Event\ConnectorSettingsPostEvent;
+use Friendica\Base\Event\ContactBlockEndEvent;
+use Friendica\Base\Event\ContactPhotoMenuEvent;
+use Friendica\Base\Event\ConversationStartEvent;
+use Friendica\Base\Event\CronEvent;
+use Friendica\Base\Event\DbStructureDefinitionEvent;
+use Friendica\Base\Event\DbViewDefinitionEvent;
+use Friendica\Base\Event\DetectLanguagesEvent;
+use Friendica\Base\Event\DirectoryItemEvent;
+use Friendica\Base\Event\DisplayItemEvent;
+use Friendica\Base\Event\DisplaySettingsPostEvent;
+use Friendica\Base\Event\EmailGetMessageEvent;
+use Friendica\Base\Event\EmailGetMessageEndEvent;
+use Friendica\Base\Event\EmailerSendEvent;
+use Friendica\Base\Event\EmailerSendPrepareEvent;
+use Friendica\Base\Event\EnotifyEvent;
+use Friendica\Base\Event\EnotifyMailEvent;
+use Friendica\Base\Event\EnotifyStoreEvent;
+use Friendica\Base\Event\EditContactFormEvent;
+use Friendica\Base\Event\EditContactPostEvent;
+use Friendica\Base\Event\EventCreatedEvent;
+use Friendica\Base\Event\EventUpdatedEvent;
+use Friendica\Base\Event\ExpireEvent;
+use Friendica\Base\Event\FetchItemByLinkEvent;
+use Friendica\Base\Event\FeatureEnabledEvent;
+use Friendica\Base\Event\FeatureGetEvent;
+use Friendica\Base\Event\FollowContactEvent;
+use Friendica\Base\Event\FooterEvent;
+use Friendica\Base\Event\GenerateMapEvent;
+use Friendica\Base\Event\GenerateNamedMapEvent;
+use Friendica\Base\Event\GetSiteInfoEvent;
+use Friendica\Base\Mailer\IEmail;
+use Friendica\Base\Event\GlobalDirUpdateEvent;
+use Friendica\Base\Event\HeadEvent;
+use Friendica\Base\Event\HtmlToBbcodeEndEvent;
+use Friendica\Base\Event\InsertPostLocalEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\ItemTaggedEvent;
+use Friendica\Base\Event\LoggedInEvent;
+use Friendica\Base\Event\LoginFormEvent;
+use Friendica\Base\Event\MagicAuthSuccessEvent;
+use Friendica\Base\Event\MapGetCoordinatesEvent;
+use Friendica\Base\Event\ModAboutContentEvent;
+use Friendica\Base\Event\ModerationUsersTabsEvent;
+use Friendica\Base\Event\ModHomeContentEvent;
+use Friendica\Base\Event\ModProfileContentEvent;
+use Friendica\Base\Event\NavInfoEvent;
+use Friendica\Base\Event\NetworkToNameEvent;
+use Friendica\Base\Event\NetworkContentStartEvent;
+use Friendica\Base\Event\NetworkContentTabsEvent;
+use Friendica\Base\Event\CollectRoutesEvent;
+use Friendica\Base\Event\ConfigLoadedEvent;
+use Friendica\Base\Event\HomeInitEvent;
+use Friendica\Base\Event\InitEvent;
+use Friendica\Base\Event\LoggingOutEvent;
+use Friendica\Base\Event\ModuleContentEvent;
+use Friendica\Base\Event\ModuleInitEvent;
+use Friendica\Base\Event\ModulePostEvent;
+use Friendica\Base\Event\NotifierEndEvent;
+use Friendica\Base\Event\NotifierNormalEvent;
+use Friendica\Base\Event\OcrDetectionEvent;
+use Friendica\Base\Event\OtherEncapsulateEvent;
+use Friendica\Base\Event\OtherUnencapsulateEvent;
+use Friendica\Base\Event\PageHeaderEvent;
+use Friendica\Base\Event\PageContentTopEvent;
+use Friendica\Base\Event\PageEndEvent;
+use Friendica\Base\Event\PageInfoEvent;
+use Friendica\Base\Event\ParseLinkEvent;
+use Friendica\Base\Event\PermissionTooltipContentEvent;
+use Friendica\Base\Event\RenderLocationEvent;
+use Friendica\Base\Event\SmileyListEvent;
+use Friendica\Base\Event\StorageConfigEvent;
+use Friendica\Base\Event\StorageInstanceEvent;
+use Friendica\Base\Event\TemplateVarsEvent;
+use Friendica\Base\Event\InsertPostLocalEndEvent;
+use Friendica\Base\Event\InsertPostLocalStartEvent;
+use Friendica\Base\Event\InsertPostRemoteEvent;
+use Friendica\Base\Event\InsertPostRemoteEndEvent;
+use Friendica\Base\Event\JotNetworksEvent;
+use Friendica\Base\Event\JotToolEvent;
+use Friendica\Base\Event\PreparePostEndEvent;
+use Friendica\Base\Event\PreparePostEvent;
+use Friendica\Base\Event\PreparePostFilterContentEvent;
+use Friendica\Base\Event\PreparePostStartEvent;
+use Friendica\Base\Event\PhotoUploadEndEvent;
+use Friendica\Base\Event\PhotoUploadFormEvent;
+use Friendica\Base\Event\ProfileSettingsFormEvent;
+use Friendica\Base\Event\ProfileSettingsPostEvent;
+use Friendica\Base\Event\ProfileSidebarEvent;
+use Friendica\Base\Event\ProfileSidebarStartEvent;
+use Friendica\Base\Event\ProfileTabsEvent;
+use Friendica\Base\Event\ProtocolSupportsFollowEvent;
+use Friendica\Base\Event\ProtocolSupportsProbeEvent;
+use Friendica\Base\Event\ProtocolSupportsRevokeFollowEvent;
+use Friendica\Base\Event\PhotoUploadEvent;
+use Friendica\Base\Event\PhotoUploadStartEvent;
+use Friendica\Base\Event\ProbeDetectEvent;
+use Friendica\Base\Event\ModulePostRecipientEvent;
+use Friendica\Base\Event\ZrlInitEvent;
+use Friendica\Base\Event\UnblockContactEvent;
+use Friendica\Base\Event\UnfollowContactEvent;
+use Friendica\Base\Event\UserExportOptionsEvent;
+use Friendica\Base\Event\RevokeFollowContactEvent;
 use PHPUnit\Framework\TestCase;
 
 class HookEventBridgeTest extends TestCase
@@ -301,7 +301,7 @@ class HookEventBridgeTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('getNamedEventData')]
 	public function testOnNamedEventCallsHook($name, $expected): void
 	{
-		$event = new class ($name) extends \Friendica\Core\Event\AbstractEvent {
+		$event = new class ($name) extends \Friendica\Base\Event\AbstractEvent {
 			public function __construct(string $name)
 			{
 				parent::__construct($name);
@@ -2931,8 +2931,8 @@ class HookEventBridgeTest extends TestCase
 	public static function getModuleInitEventData(): array
 	{
 		return [
-			'Home'         => ['home_mod_init', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_mod_init', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_mod_init', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_mod_init', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 
@@ -2956,8 +2956,8 @@ class HookEventBridgeTest extends TestCase
 	public static function getModulePostEventData(): array
 	{
 		return [
-			'Home'         => ['home_mod_post', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_mod_post', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_mod_post', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_mod_post', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 
@@ -2981,37 +2981,39 @@ class HookEventBridgeTest extends TestCase
 	public static function getModuleContentEventData(): array
 	{
 		return [
-			'Home'         => ['Friendica\Module\Home_mod_content', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['Friendica\LegacyModule_mod_content', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => [['Friendica\Delivery\Module\Home_mod_content', 'Friendica\Module\Home_mod_content'], 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => [['Friendica\Delivery\Module\LegacyModule_mod_content', 'Friendica\LegacyModule_mod_content'], 'photos', \Friendica\Delivery\Module\LegacyModule::class],
+			'Addon'        => [['Friendica\Addon\Foo\Module\Bar_mod_content'], 'bar', 'Friendica\Addon\Foo\Module\Bar'],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('getModuleContentEventData')]
-	public function testOnModuleContentEventCallsHookWithCorrectValue($expected, $moduleName, $moduleClass): void
+	public function testOnModuleContentEventCallsHookWithCorrectValue(array $expected, $moduleName, $moduleClass): void
 	{
 		$event = new ModuleContentEvent($moduleName, $moduleClass, 'original');
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
-		$reflectionProperty->setValue(null, function (string $name, array $data) use ($expected) {
-			$this->assertSame($expected, $name);
-			$this->assertSame(['content' => 'original'], $data);
-
-			$data['content'] = 'changed';
+		$called = [];
+		$reflectionProperty->setValue(null, function (string $name, array $data) use (&$called) {
+			$called[] = $name;
+			$data['content'] .= '+' . count($called);
 
 			return $data;
 		});
 
 		HookEventBridge::onModuleContentEvent($event);
 
-		$this->assertSame('changed', $event->getContent());
+		$this->assertSame($expected, $called);
+		// Both hooks see the content changed by the previous one.
+		$this->assertSame('original+' . implode('+', range(1, count($expected))), $event->getContent());
 	}
 
 	public static function getModulePostRecipientEventData(): array
 	{
 		return [
-			'Home'         => ['home_post_recipient', 'home', \Friendica\Module\Home::class],
-			'LegacyModule' => ['photos_post_recipient', 'photos', \Friendica\LegacyModule::class],
+			'Home'         => ['home_post_recipient', 'home', \Friendica\Delivery\Module\Home::class],
+			'LegacyModule' => ['photos_post_recipient', 'photos', \Friendica\Delivery\Module\LegacyModule::class],
 		];
 	}
 

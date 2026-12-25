@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
 use Friendica\DI;
-use Friendica\Model\ItemURI;
-use Friendica\Protocol\ActivityPub;
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Protocol\ActivityPub;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\Strings;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;

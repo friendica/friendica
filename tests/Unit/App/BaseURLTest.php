@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\Unit\App;
 
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

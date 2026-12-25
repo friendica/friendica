@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Content\ContactSelector;
-use Friendica\Core\Hook;
-use Friendica\Core\Renderer;
-use Friendica\Core\Theme;
+use Friendica\Delivery\Content\ContactSelector;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Render\Renderer;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
-use Friendica\Module\Admin\Themes\Embed;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Delivery\Module\Admin\Themes\Embed;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 
 /**

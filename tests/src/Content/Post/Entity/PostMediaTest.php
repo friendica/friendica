@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Content\Post\Entity;
 
-use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Domain\Post\Entity\PostMedia;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\src\Content\Post\PostMediaRowTrait;
 

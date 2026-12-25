@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Core\Config;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Config\Model\DatabaseConfig;
-use Friendica\Core\Config\Model\ReadOnlyFileConfig;
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Config\ValueObject\Cache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\Model\DatabaseConfig;
+use Friendica\Base\Config\Model\ReadOnlyFileConfig;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Config\ValueObject\Cache;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 use Friendica\Test\Util\VFSTrait;

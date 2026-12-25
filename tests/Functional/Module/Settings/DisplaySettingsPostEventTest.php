@@ -9,30 +9,32 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Settings;
 
-use Friendica\App;
-use Friendica\Content\Conversation\Factory\Channel as ChannelFactory;
-use Friendica\Content\Conversation\Factory\Community as CommunityFactory;
-use Friendica\Content\Conversation\Factory\Network as NetworkFactory;
-use Friendica\Content\Conversation\Factory\Timeline as TimelineFactory;
-use Friendica\Content\Conversation\Repository\UserDefinedChannel;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\Theme\ThemeHelper;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Feature\Channel\Factory\Channel as ChannelFactory;
+use Friendica\Feature\Channel\Factory\Community as CommunityFactory;
+use Friendica\Feature\Channel\Factory\Network as NetworkFactory;
+use Friendica\Feature\Channel\Factory\Timeline as TimelineFactory;
+use Friendica\Feature\Channel\Repository\UserDefinedChannel;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Delivery\Theme\ThemeHelper;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
 use Friendica\DI;
-use Friendica\Event\DisplaySettingsPostEvent;
-use Friendica\Module\BaseSettings;
-use Friendica\Module\Response;
-use Friendica\Module\Settings\Display;
-use Friendica\Navigation\SystemMessages;
-use Friendica\Network\HTTPException\FoundException;
-use Friendica\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Event\DisplaySettingsPostEvent;
+use Friendica\Delivery\Module\BaseSettings;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Module\Settings\Display;
+use Friendica\Delivery\Http\SystemMessages;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Http\Page;
 
 final class DisplaySettingsPostEventTest extends FixtureTestCase
 {
@@ -57,10 +59,10 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 
 	private function module(): Display
 	{
-		$baseUrl = $this->createStub(App\BaseURL::class);
+		$baseUrl = $this->createStub(BaseURL::class);
 		$baseUrl->method('redirect')->willThrowException(new FoundException());
 
-		$args = $this->createStub(App\Arguments::class);
+		$args = $this->createStub(Arguments::class);
 		$args->method('getMethod')->willReturn('POST');
 		$args->method('getQueryString')->willReturn('settings/display');
 
@@ -76,7 +78,7 @@ final class DisplaySettingsPostEventTest extends FixtureTestCase
 			$this->dice->create(EventDispatcherInterface::class),
 			$this->dice->create(ThemeHelper::class),
 			$this->dice->create(IHandleUserSessions::class),
-			$this->dice->create(App\Page::class),
+			$this->dice->create(Page::class),
 			$this->dice->create(L10n::class),
 			$baseUrl,
 			$args,

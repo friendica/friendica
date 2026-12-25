@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Api\Friendica\DirectMessages;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Friendica\DirectMessages\Search;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Friendica\DirectMessages\Search;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Log\NullLogger;

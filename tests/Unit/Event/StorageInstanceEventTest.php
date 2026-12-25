@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
-use Friendica\Event\StorageInstanceEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Storage\Capability\ICanReadFromStorage;
+use Friendica\Base\Event\StorageInstanceEvent;
 use PHPUnit\Framework\TestCase;
 
 class StorageInstanceEventTest extends TestCase

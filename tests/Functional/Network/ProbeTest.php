@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Network;
 
-use Friendica\Network\Probe;
+use Friendica\Domain\Contact\Probe;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Handler\MockHandler;

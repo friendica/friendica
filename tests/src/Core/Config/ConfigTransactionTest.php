@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Core\Config;
 
-use Friendica\Core\Config\Capability\ISetConfigValuesTransactionally;
-use Friendica\Core\Config\Model\DatabaseConfig;
-use Friendica\Core\Config\Model\ConfigTransaction;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Database\Database;
+use Friendica\Base\Config\Capability\ISetConfigValuesTransactionally;
+use Friendica\Base\Config\Model\DatabaseConfig;
+use Friendica\Base\Config\Model\ConfigTransaction;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Base\Database\Database;
 use Friendica\Test\FixtureTestCase;
 
 class ConfigTransactionTest extends FixtureTestCase

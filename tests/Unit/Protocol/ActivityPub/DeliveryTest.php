@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
 use Dice\Dice;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Protocol\ActivityPub\Delivery;
-use Friendica\Protocol\Delivery as ProtocolDelivery;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Delivery\Protocol\ActivityPub\Delivery;
+use Friendica\Delivery\Protocol\Delivery as ProtocolDelivery;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

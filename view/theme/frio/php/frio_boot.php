@@ -10,7 +10,7 @@
  *
  */
 
-use Friendica\AppHelper;
+use Friendica\Base\App\AppHelper;
 use Friendica\DI;
 
 /**

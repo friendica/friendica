@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Core\Logger\Factory;
 
 use Exception;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Logger\Capability\LogChannel;
-use Friendica\Core\Logger\Factory\DelegatingLoggerFactory;
-use Friendica\Core\Logger\Factory\LoggerFactory;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Logger\Capability\LogChannel;
+use Friendica\Base\Logger\Factory\DelegatingLoggerFactory;
+use Friendica\Base\Logger\Factory\LoggerFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;

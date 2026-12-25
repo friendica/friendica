@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\DisplaySettingsPostEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\DisplaySettingsPostEvent;
 use PHPUnit\Framework\TestCase;
 
 class DisplaySettingsPostEventTest extends TestCase

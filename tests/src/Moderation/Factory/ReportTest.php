@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Moderation\Factory;
 
-use Friendica\Moderation\Collection;
-use Friendica\Moderation\Factory;
-use Friendica\Moderation\Entity;
+use Friendica\Feature\Moderation\Collection;
+use Friendica\Feature\Moderation\Factory;
+use Friendica\Feature\Moderation\Entity;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Clock\FrozenClock;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\Clock\FrozenClock;
+use Friendica\Base\Util\DateTimeFormat;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 

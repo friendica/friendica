@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Post\Entity;
 
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Network\Entity\MimeType;
-use Friendica\Post\MediaUrlHash;
-use Friendica\Util\Proxy;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\Network\Entity\MimeType;
+use Friendica\Domain\Post\MediaUrlHash;
+use Friendica\Base\Util\Proxy;
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\TestCase;
 

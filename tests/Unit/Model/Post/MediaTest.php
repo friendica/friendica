@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Model\Post;
 
-use Friendica\Model\Post\Media;
+use Friendica\Domain\Post\Media;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

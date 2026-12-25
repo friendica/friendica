@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\ItemURI;
-use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\JsonLD;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\JsonLD;
+use Friendica\Base\Util\Strings;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;

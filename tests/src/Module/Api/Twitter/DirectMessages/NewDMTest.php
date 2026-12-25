@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\DirectMessages;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Twitter\DirectMessages\NewDM;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Twitter\DirectMessages\NewDM;
 use Friendica\Test\ApiTestCase;
 
 class NewDMTest extends ApiTestCase

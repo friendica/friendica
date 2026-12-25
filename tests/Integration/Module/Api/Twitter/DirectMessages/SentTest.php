@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\DirectMessages;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Twitter\DirectMessages\Sent;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Twitter\DirectMessages\Sent;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class SentTest extends ApiTestCase

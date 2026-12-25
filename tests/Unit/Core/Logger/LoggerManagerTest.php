@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Logger;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Logger\Capability\LogChannel;
-use Friendica\Core\Logger\Factory\LoggerFactory;
-use Friendica\Core\Logger\LoggerManager;
-use Friendica\Core\Logger\Type\ProfilerLogger;
-use Friendica\Core\Logger\Type\WorkerLogger;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Logger\Capability\LogChannel;
+use Friendica\Base\Logger\Factory\LoggerFactory;
+use Friendica\Base\Logger\LoggerManager;
+use Friendica\Base\Logger\Type\ProfilerLogger;
+use Friendica\Base\Logger\Type\WorkerLogger;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

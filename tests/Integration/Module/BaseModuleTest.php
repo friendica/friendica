@@ -7,17 +7,18 @@
 
 namespace Friendica\Test\Integration\Module;
 
-use Friendica\App;
-use Friendica\BaseModule;
-use Friendica\Core\L10n;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\L10n\L10n;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Util\Profiler;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
 
 class BaseModuleTest extends TestCase
 {
@@ -86,7 +87,7 @@ class BaseModuleTest extends TestCase
 	{
 		$httpMethod = $options['getMethod'] ?? 'GET';
 
-		$args = $this->createMock(App\Arguments::class);
+		$args = $this->createMock(Arguments::class);
 		$args->method('getQueryString')->willReturn('test');
 		$args->method('getModuleName')->willReturn('Test');
 		$args->method('getMethod')->willReturn($httpMethod);
@@ -97,7 +98,7 @@ class BaseModuleTest extends TestCase
 		return $this->getMockBuilder(BaseModule::class)
 			->setConstructorArgs([
 				$this->createStub(L10n::class),
-				$this->createStub(App\BaseURL::class),
+				$this->createStub(BaseURL::class),
 				$args,
 				$this->createStub(LoggerInterface::class),
 				$this->createStub(Profiler::class),

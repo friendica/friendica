@@ -9,20 +9,21 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Module;
 
-use Friendica\App;
-use Friendica\Core\Event\EventDispatcher;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Event\ParseLinkEvent;
-use Friendica\Module\ParseUrl;
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException\BadRequestException;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Util\Profiler;
+use Friendica\Base\Event\EventDispatcher;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Event\ParseLinkEvent;
+use Friendica\Delivery\Module\ParseUrl;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException\BadRequestException;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use Friendica\Base\App\Arguments;
+use Friendica\Base\App\BaseURL;
 
 /**
  * Runs without a database: the text of the `parse_link` hook is the response of the module.
@@ -45,8 +46,8 @@ class ParseUrlTest extends TestCase
 
 		return new ParseUrl(
 			$this->createStub(L10n::class),
-			$this->createStub(App\BaseURL::class),
-			$this->createStub(App\Arguments::class),
+			$this->createStub(BaseURL::class),
+			$this->createStub(Arguments::class),
 			$this->createStub(LoggerInterface::class),
 			$this->createStub(Profiler::class),
 			new Response(),

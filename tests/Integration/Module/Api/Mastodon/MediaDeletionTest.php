@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon;
 
-use Friendica\App\Router;
-use Friendica\Content\Post\Entity\PostMedia;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Storage\Type\Database;
+use Friendica\Delivery\Http\Router;
+use Friendica\Domain\Post\Entity\PostMedia;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Storage\Type\Database;
 use Friendica\DI;
-use Friendica\Model\Attach;
-use Friendica\Model\Item;
-use Friendica\Module\Api\Mastodon\Media;
+use Friendica\Domain\Media\Attach;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Api\Mastodon\Media;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;

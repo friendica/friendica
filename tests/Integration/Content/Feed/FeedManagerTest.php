@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Feed;
 
-use Friendica\Content\Feed\FeedManager;
+use Friendica\Delivery\Content\Feed\FeedManager;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

@@ -9,14 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Model\Item;
 
-use Friendica\Core\Worker;
+use Friendica\Base\Queue\Worker;
 use Friendica\DI;
-use Friendica\Event\InsertPostLocalEndEvent;
-use Friendica\Model\Item;
-use Friendica\Model\Post;
-use Friendica\Model\Tag;
+use Friendica\Base\Event\InsertPostLocalEndEvent;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\Post\Tag;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
+use Friendica\Feature\Schedule\Delayed;
 
 final class TagCloudCacheTest extends FixtureTestCase
 {
@@ -63,7 +64,7 @@ final class TagCloudCacheTest extends FixtureTestCase
 			$filled = DI::cache()->set(self::CACHE_KEY, self::CACHED);
 		});
 
-		$id = Post\Delayed::publish(['uid' => self::UID, 'body' => 'A mirrored post'], Worker::PRIORITY_MEDIUM, ['delayedtest']);
+		$id = Delayed::publish(['uid' => self::UID, 'body' => 'A mirrored post'], Worker::PRIORITY_MEDIUM, ['delayedtest']);
 
 		self::assertTrue($filled);
 		self::assertContains('delayedtest', array_column(Tag::getByURIId(Post::selectFirst(['uri-id'], ['id' => $id])['uri-id'], [Tag::HASHTAG]), 'name'));

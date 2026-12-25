@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Friendica;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Module\Api\Friendica\Notification;
+use Friendica\Delivery\Module\Api\Friendica\Notification;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Temporal;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Temporal;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class NotificationTest extends ApiTestCase

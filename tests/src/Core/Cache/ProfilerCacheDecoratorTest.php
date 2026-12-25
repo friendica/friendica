@@ -7,11 +7,11 @@
 
 namespace Core\Cache;
 
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Cache\Type\ProfilerCacheDecorator;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Cache\Type\ProfilerCacheDecorator;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Test\MemoryCacheTestCase;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 
 class ProfilerCacheDecoratorTest extends MemoryCacheTestCase
 {

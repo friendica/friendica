@@ -194,8 +194,8 @@ The baseline in `.roave-backward-compatibility-check.xml` has two parts:
    constructors of modules and of all other classes that are loaded via DI, and default values of properties.
    Also checks Roave has to skip, because it can't compile `new` in initializers.
    The constructor rules ignore every class except abstract classes (addons call `parent::__construct()`),
-   classes in `Object`, `Entity`, `Collection` and `Event` namespaces, exceptions,
-   and classes addons instantiate with `new` (`Content\Pager`, `Security\OAuth1`).
+   classes in `Object`, `Entity`, `Collection` and `Event` namespaces, value objects like `Image` and `Email`, exceptions,
+   and classes addons instantiate with `new` (`Delivery\Content\Pager`, `Feature\Auth\OAuth1`).
    Add a new abstract class with a constructor to the regexes.
 2. The list of all BC breaks since the current release branch was created.
 
@@ -208,6 +208,7 @@ When the next release branch is created, empty the list in `develop` and create 
 If a fix on the release branch adds an entry, `bin/dev/sync-rc-into-develop.sh` merges it into `develop`, remove it there.
 
 To check the list for completeness, run the workflow "Code Quality" manually with `bc-check-from` set to the first commit of the current cycle, e.g. the merge base of `develop` and the release branch.
+A commit from before the tier namespaces (#15981) gets them first with `bin/dev/tier-namespaces/bc-base.sh`, so the report has the new class names on both sides.
 
 Roave installs the dependencies of both revisions.
 A revision with `gapple/structured-fields` before 2.3.5 makes it abort, because that version maps a `tests/` directory that is missing in the package.
@@ -221,7 +222,7 @@ This will be done in 3 steps to give addon maintainers a chance to adjust their 
 **1. Label deprecation**
 
 If we as the Friendica maintainers decide to remove some functions, classes, interface, etc. we start this by adding a `@deprecated` PHPDoc note on the code.
-For instance the class `Friendica\Module\Example` should be removed, so we add the following note with a possible replacement:
+For instance the class `Friendica\Delivery\Module\Example` should be removed, so we add the following note with a possible replacement:
 
 ```php
 /**
@@ -247,7 +248,7 @@ Hard deprecated code COULD remain longer than 5 months, depending on when a rele
 Addon developer SHOULD NOT consider that they have more than 5 months to adjust their code.
 
 Hard deprecation code means that the code triggers a muted `E_USER_DEPRECATION` error if it is called.
-For instance with the deprecated class `Friendica\Module\Example` the call of every method should trigger an error:
+For instance with the deprecated class `Friendica\Delivery\Module\Example` the call of every method should trigger an error:
 
 ```php
 /**

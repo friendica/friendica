@@ -9,20 +9,20 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\OAuth;
 
-use Friendica\App\Router;
-use Friendica\AppHelper;
-use Friendica\BaseModule;
-use Friendica\Core\Renderer;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\OAuth\Acknowledge;
-use Friendica\Module\OAuth\Authorize;
-use Friendica\Network\HTTPException\ForbiddenException;
-use Friendica\Network\HTTPException\FoundException;
-use Friendica\Network\HTTPException\NotFoundException;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\OAuth\Acknowledge;
+use Friendica\Delivery\Module\OAuth\Authorize;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
+use Friendica\Base\Network\HTTPException\FoundException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class OAuthConsentTest extends FixtureTestCase

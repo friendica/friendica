@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\Storage;
 
-use Friendica\Core\Storage\Type\Database;
+use Friendica\Base\Storage\Type\Database;
 use Friendica\Test\StorageTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 

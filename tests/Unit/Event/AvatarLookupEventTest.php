@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\AvatarLookupEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\AvatarLookupEvent;
 use PHPUnit\Framework\TestCase;
 
 class AvatarLookupEventTest extends TestCase

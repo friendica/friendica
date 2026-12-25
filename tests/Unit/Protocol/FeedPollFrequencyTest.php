@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Protocol;
 
-use Friendica\Protocol\Feed;
+use Friendica\Delivery\Protocol\Feed;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

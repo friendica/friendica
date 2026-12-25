@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Post\Entity;
 
-use Friendica\Content\Post\Entity\FileKind;
-use Friendica\Core\L10n;
-use Friendica\Network\Entity\MimeType;
+use Friendica\Domain\Post\Entity\FileKind;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Network\Entity\MimeType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

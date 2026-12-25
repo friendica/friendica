@@ -10,11 +10,11 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Api;
 
 use Friendica\App;
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\NodeInfo110;
-use Friendica\Module\NodeInfo120;
-use Friendica\Module\NodeInfo210;
+use Friendica\Delivery\Module\NodeInfo110;
+use Friendica\Delivery\Module\NodeInfo120;
+use Friendica\Delivery\Module\NodeInfo210;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

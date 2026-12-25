@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\EmojiReaction;
+use Friendica\Base\Util\EmojiReaction;
 use PHPUnit\Framework\TestCase;
 
 class EmojiReactionTest extends TestCase

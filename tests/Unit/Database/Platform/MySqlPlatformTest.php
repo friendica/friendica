@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Database\Platform;
 
-use Friendica\Database\Platform\MySqlPlatform;
+use Friendica\Base\Database\Platform\MySqlPlatform;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

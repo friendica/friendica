@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Protocol\ATProtocol;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Database\Database;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Protocol\ATProtocol;
-use Friendica\Protocol\ATProtocol\Actor;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Delivery\Protocol\ATProtocol;
+use Friendica\Delivery\Protocol\ATProtocol\Actor;
 use Friendica\Test\MockedTestCase;
 use Psr\Log\NullLogger;
 

@@ -9,16 +9,17 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Database;
 
-use Friendica\Core\Protocol;
-use Friendica\Database\DBA;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Circle;
-use Friendica\Model\Contact;
-use Friendica\Model\Photo;
-use Friendica\Navigation\Notifications\Factory\Introduction;
+use Friendica\Domain\PermissionSet\Circle;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Media\Photo;
+use Friendica\Feature\Notification\Factory\Introduction;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Friendica\Domain\Contact\Relation;
 
 /**
  * Paging, defaults and string comparisons of hand written queries
@@ -42,8 +43,8 @@ final class PortableSqlTest extends FixtureTestCase
 	{
 		$this->insertRelations();
 
-		$all  = array_column(Contact\Relation::$method(9000, [], 0), 'id');
-		$page = array_column(Contact\Relation::$method(9000, [], 2, 1), 'id');
+		$all  = array_column(Relation::$method(9000, [], 0), 'id');
+		$page = array_column(Relation::$method(9000, [], 2, 1), 'id');
 
 		self::assertEqualsCanonicalizing($expected, $all);
 		self::assertSame(array_slice($all, 1, 2), $page);
@@ -53,20 +54,20 @@ final class PortableSqlTest extends FixtureTestCase
 	{
 		$this->insertRelations();
 
-		$all  = array_column(Contact\Relation::listCommon(9001, 9002, [], 0), 'id');
-		$page = array_column(Contact\Relation::listCommon(9001, 9002, [], 5, 0), 'id');
+		$all  = array_column(Relation::listCommon(9001, 9002, [], 0), 'id');
+		$page = array_column(Relation::listCommon(9001, 9002, [], 5, 0), 'id');
 
 		self::assertEquals([9000], $all);
 		self::assertSame($all, $page);
-		self::assertSame([], Contact\Relation::listCommon(9001, 9002, [], 5, 1));
+		self::assertSame([], Relation::listCommon(9001, 9002, [], 5, 1));
 	}
 
 	public function testSuggestionsAreOrderedAndPaged(): void
 	{
 		$this->insertSuggestionRelations();
 
-		self::assertEquals([9102, 9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 0, 3), 'id'));
-		self::assertEquals([9101, 9103], array_column(Contact\Relation::getSuggestions(self::UID, 1, 2), 'id'));
+		self::assertEquals([9102, 9101, 9103], array_column(Relation::getSuggestions(self::UID, 0, 3), 'id'));
+		self::assertEquals([9101, 9103], array_column(Relation::getSuggestions(self::UID, 1, 2), 'id'));
 	}
 
 	public function testCachedSuggestionsIgnoreFollowedContacts(): void
@@ -74,7 +75,7 @@ final class PortableSqlTest extends FixtureTestCase
 		DBA::insert('account-suggestion', ['uri-id' => 20043, 'uid' => self::UID, 'level' => 1]);
 		DBA::insert('account-suggestion', ['uri-id' => 20044, 'uid' => self::UID, 'level' => 1]);
 
-		self::assertEquals([3043], array_column(Contact\Relation::getCachedSuggestions(self::UID), 'id'));
+		self::assertEquals([3043], array_column(Relation::getCachedSuggestions(self::UID), 'id'));
 	}
 
 	public function testBrowsablePhotosAreLimitedToTheNewestTen(): void

@@ -11,18 +11,23 @@ Mandatory (Breaking changes)
 
 This section contains backward compatibility breaks, make sure your code is compatible with these entries before upgrading.
 
+- Old class names work in code, also in type checks and `catch`, see the deprecation of the old class names below. Two cases don't:
+
+   - Comparisons of class name strings never match, e.g. `$event->getModuleClass() === \Friendica\Module\Home::class` or `get_class($object)`.
+   - A rule's `substitutions` don't apply to a constructor parameter typed with an old name, it gets the instance of the new name's rule.
+
 - Removed `\Friendica\Security\ExAuth`, `\Friendica\Util\PidFile` and `\Friendica\App::processEjabberd()`.
 
-   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Console\EJabberdAuthDaemon` with `\Friendica\Security\EJabberdAuth`).
+   The ejabberd external auth now runs as `bin/console.php auth_ejabberd` (`\Friendica\Delivery\Console\EJabberdAuthDaemon` with `\Friendica\Feature\Auth\EJabberdAuth`).
    The config key `jabber.lockpath` is no longer used.
 
 - Removed `\Friendica\Content\Conversation\ActivityFormatter` and `\Friendica\DI::activityFormatter()` without replacement.
 
-   The interactions with a post are shown by the module `\Friendica\Module\Item\Interactions` now.
+   The interactions with a post are shown by the module `\Friendica\Delivery\Module\Item\Interactions` now.
 
 - Removed the module `\Friendica\Module\Profile\Media`.
 
-   The media of a profile are shown by `\Friendica\Module\Profile\Posts` with the filter `media`.
+   The media of a profile are shown by `\Friendica\Delivery\Module\Profile\Posts` with the filter `media`.
 
 - `\Friendica\Content\Post\Repository\PostMedia::getAudioAttachment()` requires the user id as second argument.
 
@@ -60,7 +65,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Database\PostUpdate::VERSION`
    - `\Friendica\App::VERSION` (deprecated, see below)
 
-- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Content\Widget\SidebarMenu`.
+- Modules that inherited the constructor of `\Friendica\BaseModule`, `\Friendica\Module\BaseApi` or `\Friendica\Module\BaseSettings` have their own constructor now, e.g. with a new `\Friendica\Delivery\Content\Widget\SidebarMenu`.
 
    The constructors of the base classes are unchanged. Modules are loaded via DI, don't instantiate them with `new`.
 
@@ -108,7 +113,7 @@ This section contains backward compatibility breaks, make sure your code is comp
 
 - Hook rows registered by a theme with a `bootstrap.php` are ignored.
 
-   A theme with a `bootstrap.php` returns a `\Friendica\Theme\ThemeBootstrap` and is started by the `\Friendica\Service\Theme\ThemeManager`.
+   A theme with a `bootstrap.php` returns a `\Friendica\Delivery\Theme\ThemeBootstrap` and is started by the `\Friendica\Delivery\Theme\ThemeManager`.
    Themes with only a `theme.php` (like `vier`) work as before.
 
 Optional (Deprecations)
@@ -122,7 +127,7 @@ This section contains deprecation notices. This changes will become mandatory in
    All but `frio_install()` still do what they did, `frio_install()` does nothing because `frio` registers no hooks anymore.
    A theme with a `bootstrap.php` listens to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` instead.
 
-- Deprecated `\Friendica\Core\Hook::delete()`, it will be removed in a future release. Use `\Friendica\Core\Hook::unregister()` to remove a hook, there is no replacement for other conditions.
+- Deprecated `\Friendica\Core\Hook::delete()`, it will be removed in a future release. Use `\Friendica\Base\Hooks\Hook::unregister()` to remove a hook, there is no replacement for other conditions.
 
 - Deprecated `\Friendica\App::VERSION` will be removed in a future release. Use `\Friendica\App::version()` instead.
 
@@ -133,3 +138,21 @@ This section contains deprecation notices. This changes will become mandatory in
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
+
+- Deprecated the old class names below `\Friendica\`, they will be removed in a future release. Use the new names in the tier namespaces `Base`, `Domain`, `Feature` and `Delivery`.
+
+   Every class moved, except `\Friendica\App` and `\Friendica\DI`, e.g. `\Friendica\Model\Item` is `\Friendica\Domain\Post\Item` and `\Friendica\Core\Hook` is `\Friendica\Base\Hooks\Hook`.
+   The full list is in `static/legacy-class-map.php`.
+   The dependency injection translates old names, also in an addon's `dependencies.config.php` or `strategies.config.php`; those files trigger a deprecation notice.
+   Only the first use of an old name can trigger a deprecation notice, and only if the class isn't loaded yet.
+   Static classes like `\Friendica\Core\Hook` always trigger it, so don't rely on the notices to find every old name, use the scripts.
+   The scripts in `bin/dev/tier-namespaces/` rename them in an addon:
+
+   ```sh
+   TIERNS_MAP=/tmp/map.json python3 bin/dev/tier-namespaces/map.py <checkout of the last release>
+   php bin/dev/tier-namespaces/rewrite.php . /tmp/map.json addon/<name>
+   ```
+
+- Deprecated the legacy hooks `<old module class>_mod_content`, they will be removed together with the old class names.
+
+   `Friendica\Module\Home_mod_content` is called right after `Friendica\Delivery\Module\Home_mod_content`; register the new name.

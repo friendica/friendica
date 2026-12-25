@@ -9,12 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Protocol\ATProtocol;
 
-use Friendica\Core\Protocol;
-use Friendica\Database\Database;
-use Friendica\Model\Post;
-use Friendica\Protocol\ATProtocol\Processor;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\Database;
+use Friendica\Domain\Post\Post;
+use Friendica\Delivery\Protocol\ATProtocol\Processor;
 use Friendica\Test\FixtureTestCase;
 use stdClass;
+use Friendica\Feature\Reaction\Collection;
 
 class ProcessorTest extends FixtureTestCase
 {
@@ -60,7 +61,7 @@ class ProcessorTest extends FixtureTestCase
 
 	public function testUnpin(): void
 	{
-		Post\Collection::add(self::OWN_POST, Post\Collection::FEATURED, self::OWNER);
+		Collection::add(self::OWN_POST, Collection::FEATURED, self::OWNER);
 
 		$this->processor->updatePinnedPost(self::DID, null);
 
@@ -69,7 +70,7 @@ class ProcessorTest extends FixtureTestCase
 
 	public function testPinOfForeignRepoIsIgnored(): void
 	{
-		Post\Collection::add(self::OWN_POST, Post\Collection::FEATURED, self::OWNER);
+		Collection::add(self::OWN_POST, Collection::FEATURED, self::OWNER);
 
 		$this->processor->updatePinnedPost(self::DID, $this->pinned('at://did:plc:someoneelse/app.bsky.feed.post/own'));
 
@@ -78,7 +79,7 @@ class ProcessorTest extends FixtureTestCase
 
 	public function testPinOfPostByOtherAuthorIsIgnored(): void
 	{
-		Post\Collection::add(self::OWN_POST, Post\Collection::FEATURED, self::OWNER);
+		Collection::add(self::OWN_POST, Collection::FEATURED, self::OWNER);
 
 		$this->processor->updatePinnedPost(self::DID, $this->pinned(self::OTHER_URI));
 
@@ -101,7 +102,7 @@ class ProcessorTest extends FixtureTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataMalformedPin')]
 	public function testMalformedPinRemovesFeatured(stdClass $pinned): void
 	{
-		Post\Collection::add(self::OWN_POST, Post\Collection::FEATURED, self::OWNER);
+		Collection::add(self::OWN_POST, Collection::FEATURED, self::OWNER);
 
 		$this->processor->updatePinnedPost(self::DID, $pinned);
 
@@ -110,7 +111,7 @@ class ProcessorTest extends FixtureTestCase
 
 	public function testUnknownContactKeepsFeatured(): void
 	{
-		Post\Collection::add(self::OWN_POST, Post\Collection::FEATURED, self::OWNER);
+		Collection::add(self::OWN_POST, Collection::FEATURED, self::OWNER);
 
 		$this->processor->updatePinnedPost('did:plc:unknown', null);
 
@@ -124,6 +125,6 @@ class ProcessorTest extends FixtureTestCase
 
 	private function getFeatured(): array
 	{
-		return array_map(intval(...), array_column(Post\Collection::selectToArrayForContact(self::OWNER, Post\Collection::FEATURED, ['uri-id']), 'uri-id'));
+		return array_map(intval(...), array_column(Collection::selectToArrayForContact(self::OWNER, Collection::FEATURED, ['uri-id']), 'uri-id'));
 	}
 }

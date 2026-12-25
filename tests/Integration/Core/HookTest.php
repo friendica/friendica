@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Core;
 
-use Friendica\Core\Hook;
+use Friendica\Base\Hooks\Hook;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

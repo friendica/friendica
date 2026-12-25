@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\Crypto;
+use Friendica\Base\Util\Crypto;
 use phpmock\phpunit\PHPMock;
 use PHPUnit\Framework\TestCase;
 
@@ -19,7 +19,7 @@ class CryptoTest extends TestCase
 
 	public function testRandomDigitsRandomInt(): void
 	{
-		$random_int = $this->getFunctionMock('Friendica\Util', 'random_int');
+		$random_int = $this->getFunctionMock('Friendica\Base\Util', 'random_int');
 		$random_int->expects($this->atLeastOnce())->willReturnCallback(fn ($min, $max): int => 1);
 
 		self::assertSame('1', Crypto::randomDigits(1));

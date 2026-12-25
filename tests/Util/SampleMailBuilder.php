@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Util\EMailer\MailBuilder;
+use Friendica\Base\Mailer\EMailer\MailBuilder;
 
 class SampleMailBuilder extends MailBuilder
 {

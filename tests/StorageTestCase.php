@@ -7,9 +7,9 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
-use Friendica\Core\Storage\Exception\ReferenceStorageException;
+use Friendica\Base\Storage\Capability\ICanReadFromStorage;
+use Friendica\Base\Storage\Capability\ICanWriteToStorage;
+use Friendica\Base\Storage\Exception\ReferenceStorageException;
 
 abstract class StorageTestCase extends MockedTestCase
 {

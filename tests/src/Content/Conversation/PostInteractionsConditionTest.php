@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Content\Conversation;
 
-use Friendica\Content\Conversation\PostInteractions;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Model\Verb;
-use Friendica\Protocol\Activity;
+use Friendica\Delivery\Content\Conversation\PostInteractions;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Domain\Post\Verb;
+use Friendica\Base\Activity\Activity;
 use Friendica\Test\FixtureTestCase;
 use InvalidArgumentException;
 use ReflectionMethod;

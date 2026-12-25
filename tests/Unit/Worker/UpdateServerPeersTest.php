@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Worker;
 
-use Friendica\Worker\UpdateServerPeers;
+use Friendica\Delivery\Worker\UpdateServerPeers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

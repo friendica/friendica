@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Worker;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Worker;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Queue\Worker;
 use Friendica\DI;
-use Friendica\Protocol\Delivery;
+use Friendica\Delivery\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Worker\Cron;
-use Friendica\Worker\Expire;
-use Friendica\Worker\Notifier;
+use Friendica\Delivery\Worker\Cron;
+use Friendica\Delivery\Worker\Expire;
+use Friendica\Delivery\Worker\Notifier;
 
 /**
  * The hooks `cron`, `notifier_normal` and `expire` run in one worker job per hook.
@@ -34,7 +34,7 @@ class ForkedHooksTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);

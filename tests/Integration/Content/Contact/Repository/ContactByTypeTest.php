@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Contact\Repository;
 
-use Friendica\Content\Contact\Repository\ContactByType;
+use Friendica\Domain\Contact\Repository\ContactByType;
 use Friendica\DI;
-use Friendica\Model\Contact;
+use Friendica\Domain\Contact\Contact;
 use Friendica\Test\FixtureTestCase;
 
 class ContactByTypeTest extends FixtureTestCase

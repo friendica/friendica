@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Util;
 
-use Friendica\Core\Event\EventDispatcher;
+use Friendica\Base\Event\EventDispatcher;
 use Friendica\DI;
 
 /**

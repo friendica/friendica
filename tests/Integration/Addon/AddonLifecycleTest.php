@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Addon;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
 use Friendica\DI;
-use Friendica\Event\PageEndEvent;
+use Friendica\Base\Event\PageEndEvent;
 use Friendica\Test\FixtureTestCase;
 
 /**
@@ -32,7 +32,7 @@ class AddonLifecycleTest extends FixtureTestCase
 
 		unset($GLOBALS['zzaddonlifecycle']);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);
@@ -77,7 +77,7 @@ class AddonLifecycleTest extends FixtureTestCase
 
 		$code = str_replace('%addon%', $addon, $code);
 
-		file_put_contents($directory . '/' . $addon . '.php', "<?php\n\n/**\n * Name: $addon\n * Description: For testing purpose only\n * Version: 1.0\n */\n\nuse Friendica\\Core\\Hook;\n\n" . $code . "\n");
+		file_put_contents($directory . '/' . $addon . '.php', "<?php\n\n/**\n * Name: $addon\n * Description: For testing purpose only\n * Version: 1.0\n */\n\nuse Friendica\\Base\\Hooks\\Hook;\n\n" . $code . "\n");
 
 		return $addon;
 	}

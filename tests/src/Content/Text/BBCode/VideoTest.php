@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Content\Text\BBCode;
 
-use Friendica\Content\Text\BBCode\Video;
+use Friendica\Delivery\Content\Text\BBCode\Video;
 use Friendica\Test\MockedTestCase;
 
 class VideoTest extends MockedTestCase

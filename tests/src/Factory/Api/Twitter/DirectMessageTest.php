@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Factory\Api\Twitter;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 

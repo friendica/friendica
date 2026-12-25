@@ -13,7 +13,7 @@
 <?php
 
 use Friendica\DI;
-use Friendica\Model\Profile;
+use Friendica\Domain\User\Profile;
 
 require_once 'view/theme/frio/theme.php';
 require_once 'view/theme/frio/php/frio_boot.php';

@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Module\Api;
 
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Module\Api\Twitter\Search\Tweets;
+use Friendica\Domain\Post\Item;
+use Friendica\Delivery\Module\Api\Twitter\Search\Tweets;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

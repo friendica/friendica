@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Model\Item;
 
-use Friendica\Core\Renderer;
-use Friendica\Model\Item;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Render\Renderer;
+use Friendica\Domain\Post\Item;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 
 class QuestionHideTotalsTest extends FixtureTestCase
 {

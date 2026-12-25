@@ -11,7 +11,7 @@ namespace Friendica\Test;
 
 use DOMElement;
 use DOMXPath;
-use Friendica\Render\FriendicaSmarty;
+use Friendica\Base\Render\FriendicaSmarty;
 use Friendica\Test\Util\Html\Document;
 use Friendica\Test\Util\Html\Invariants;
 use Friendica\Test\Util\Html\Violation;

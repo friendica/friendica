@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Core\Logger;
 
-use Friendica\Core\Logger\Type\ProfilerLogger;
+use Friendica\Base\Logger\Type\ProfilerLogger;
 use Friendica\Test\LoggerDataTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Profiler;
+use Friendica\Base\Util\Profiler;
 use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;

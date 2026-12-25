@@ -7,15 +7,15 @@
 
 namespace Friendica\Test\src\Module\HTTPException;
 
-use Friendica\App;
 use Friendica\DI;
-use Friendica\Module\HTTPException\PageNotFound;
-use Friendica\Module\Response;
-use Friendica\Module\Special\HTTPException as ModuleHTTPException;
-use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Delivery\Module\HTTPException\PageNotFound;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Module\Special\HTTPException as ModuleHTTPException;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 use Friendica\Test\FixtureTestCase;
 use Mockery;
 use Mockery\MockInterface;
+use Friendica\Base\App\Request;
 
 class PageNotFoundTest extends FixtureTestCase
 {
@@ -41,7 +41,7 @@ class PageNotFoundTest extends FixtureTestCase
 			->with(Mockery::type(NotFoundException::class))
 			->andReturn('');
 
-		$request      = new App\Request(DI::config(), $server);
+		$request      = new Request(DI::config(), $server);
 		$pageNotFound = new PageNotFound(
 			DI::l10n(),
 			DI::baseUrl(),

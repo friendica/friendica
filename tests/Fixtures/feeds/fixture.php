@@ -7,8 +7,8 @@
 
 declare(strict_types=1);
 
-use Friendica\Core\Protocol;
-use Friendica\Model\Item;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Post\Item;
 
 /**
  * Posts of the news feed (public contact 3901) and of the audio podcast (public contact 3903) of the media type fixture

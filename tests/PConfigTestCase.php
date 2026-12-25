@@ -7,9 +7,9 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\PConfig\Type\AbstractPConfigValues;
-use Friendica\Core\PConfig\Repository\PConfig as PConfigModel;
-use Friendica\Core\PConfig\ValueObject\Cache;
+use Friendica\Base\PConfig\Type\AbstractPConfigValues;
+use Friendica\Base\PConfig\Repository\PConfig as PConfigModel;
+use Friendica\Base\PConfig\ValueObject\Cache;
 use Mockery;
 use Mockery\MockInterface;
 
@@ -54,7 +54,7 @@ abstract class PConfigTestCase extends MockedTestCase
 	}
 
 	/**
-	 * @return \Friendica\Core\PConfig\Type\AbstractPConfigValues
+	 * @return \Friendica\Base\PConfig\Type\AbstractPConfigValues
 	 */
 	abstract public function getInstance();
 

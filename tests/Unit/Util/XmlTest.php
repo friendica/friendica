@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\XML;
+use Friendica\Base\Util\XML;
 use PHPUnit\Framework\TestCase;
 
 /**

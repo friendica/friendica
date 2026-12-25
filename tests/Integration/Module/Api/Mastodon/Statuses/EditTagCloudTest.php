@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon\Statuses;
 
-use Friendica\App\Router;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Worker;
-use Friendica\Model\Item;
-use Friendica\Model\Post;
-use Friendica\Model\Tag;
-use Friendica\Module\Api\Mastodon\Statuses;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Queue\Worker;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\Post\Tag;
+use Friendica\Delivery\Module\Api\Mastodon\Statuses;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
-use Friendica\Content\Conversation\Repository\UserDefinedChannel;
-use Friendica\Content\Item as ContentItem;
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Client\HttpClient;
-use Friendica\Protocol\ActivityPub\Firehose;
+use Friendica\Feature\Channel\Repository\UserDefinedChannel;
+use Friendica\Delivery\Content\Item as ContentItem;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Client\HttpClient;
+use Friendica\Delivery\Protocol\ActivityPub\Firehose;
 use Friendica\Test\ProtocolTestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
