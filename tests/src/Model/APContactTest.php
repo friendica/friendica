@@ -157,6 +157,23 @@ class APContactTest extends MockedTestCase
 		self::assertSame('', $this->getStoredField(self::REMOTE_URL, 'baseurl'));
 	}
 
+	public function testWebfingerOfTheAliasProvidesAddrAndBaseurl(): void
+	{
+		$alias = 'https://192.0.2.20/@bob';
+
+		$this->serve([
+			self::REMOTE_URL                                                         => $this->getProfile(self::REMOTE_URL, $alias, 'bob-key'),
+			'https://192.0.2.20/.well-known/webfinger?resource=' . urlencode($alias) => [
+				'subject' => 'acct:bob@192.0.2.20',
+				'links'   => [['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::REMOTE_URL]],
+			],
+		]);
+
+		self::assertSame(self::REMOTE_URL, APContact::getByURL(self::REMOTE_URL)['url'] ?? '');
+		self::assertSame('bob@192.0.2.20', $this->getStoredField(self::REMOTE_URL, 'addr'));
+		self::assertSame('https://192.0.2.20', $this->getStoredField(self::REMOTE_URL, 'baseurl'));
+	}
+
 	public function testProfileIsFoundByADifferentAddress(): void
 	{
 		$alias   = 'https://192.0.2.20/@bob';
