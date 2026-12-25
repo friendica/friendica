@@ -37,7 +37,7 @@ final class SavedSearchesTest extends ApiTestCase
 		self::assertIsArray($json);
 		self::assertNotEmpty($json);
 		self::assertEquals(901, $json[0]->id);
-		self::assertEquals(901, $json[0]->id_str);
+		self::assertSame('901', $json[0]->id_str);
 		self::assertEquals('Saved search', $json[0]->name);
 		self::assertEquals('Saved search', $json[0]->query);
 	}

@@ -102,6 +102,8 @@ final class DestroyTest extends ApiTestCase
 		$json = $this->toJson($response);
 
 		self::assertStatus($json);
+		self::assertEquals(20003, $json->id);
+		self::assertFalse($json->favorited);
 	}
 
 	public function testApiFavoritesCreateDestroyWithoutAuthenticatedUser(): void
