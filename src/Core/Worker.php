@@ -1036,7 +1036,8 @@ class Worker
 		$limit -= count($ids);
 
 		// If there is not enough results we check without priority limit
-		if ($limit > 0) {
+		// In maintenance mode only critical jobs are fetched, the other ones have to wait
+		if ($limit > 0 && !DI::config()->get('system', 'maintenance', false)) {
 			$stamp     = (float) microtime(true);
 			$condition = ["`pid` = 0 AND NOT `done` AND `next_try` < ?", DateTimeFormat::utcNow()];
 			$tasks     = DBA::select('workerqueue', ['id', 'command', 'parameter'], $condition, ['limit' => $limit, 'order' => ['priority', 'retrial', 'created']]);
