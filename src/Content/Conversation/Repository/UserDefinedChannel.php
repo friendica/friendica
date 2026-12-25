@@ -187,7 +187,7 @@ class UserDefinedChannel extends BaseRepository
 			return true;
 		}
 
-		return $this->db->select('check-full-text-search', [], ["`pid` = ? AND MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE)", getmypid(), Engagement::escapeKeywords($searchtext)]) !== false;
+		return $this->db->select('check-full-text-search', [], DBA::mergeConditions(['pid' => getmypid()], $this->db->fulltextCondition('searchtext', Engagement::escapeKeywords($searchtext)))) !== false;
 	}
 
 	/**
@@ -524,7 +524,7 @@ class UserDefinedChannel extends BaseRepository
 				$searchterms = $channel->fullTextSearch;
 			}
 
-			$condition = DBA::mergeConditions($condition, ["MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE)", Engagement::escapeKeywords($searchterms)]);
+			$condition = DBA::mergeConditions($condition, $this->db->fulltextCondition('searchtext', Engagement::escapeKeywords($searchterms)));
 		} else {
 			if (!empty($channel->includeTags)) {
 				$search       = explode(',', mb_strtolower($channel->includeTags));

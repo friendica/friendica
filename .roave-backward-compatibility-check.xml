@@ -74,6 +74,7 @@ The baseline has two parts:
 
         <!-- Own implementations of the interface must add the method. -->
         <ignored-regex>#^\[BC\] ADDED\: Method buildGroupConcat\(\) was added to interface Friendica\\Database\\Capability\\IDatabasePlatform$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Method buildFulltextCondition\(\) was added to interface Friendica\\Database\\Capability\\IDatabasePlatform$#</ignored-regex>
 
         <!-- Create Mastodon API objects with the factories in Friendica\Factory\Api\Mastodon. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter note was added to Method __construct\(\) of class Friendica\\Object\\Api\\Mastodon\\Account$#</ignored-regex>

@@ -45,4 +45,12 @@ class MySqlPlatformTest extends TestCase
 			(new MySqlPlatform())->buildGroupConcat('`name`', '|', 50),
 		);
 	}
+
+	public function testFulltextConditionUsesTheBooleanMode(): void
+	{
+		self::assertSame(
+			['MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE)', '+friendica -spam'],
+			(new MySqlPlatform())->buildFulltextCondition('searchtext', '+friendica -spam'),
+		);
+	}
 }

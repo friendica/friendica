@@ -45,6 +45,6 @@ class DisposableFullTextSearch
 	 */
 	public function match(string $needle): bool
 	{
-		return $this->db->exists('check-full-text-search', ["`pid` = ? AND MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE)", $this->identifier, $needle]);
+		return $this->db->exists('check-full-text-search', DBA::mergeConditions(['pid' => $this->identifier], $this->db->fulltextCondition('searchtext', $needle)));
 	}
 }

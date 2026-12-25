@@ -101,11 +101,11 @@ class Content
 	 */
 	public static function getURIIdListBySearch(string $search, int $uid = 0, int $start = 0, int $limit = 100, int $last_uriid = 0, int $first_uriid = 0)
 	{
-		$search = Post\Engagement::escapeKeywords($search);
+		$condition = DI::dba()->fulltextCondition('searchtext', Post\Engagement::escapeKeywords($search));
 		if ($uid != 0) {
-			$condition = ["MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE) AND (NOT `restricted` OR `uri-id` IN (SELECT `uri-id` FROM `post-user` WHERE `uid` = ?))", $search, $uid];
+			$condition = DBA::mergeConditions($condition, ["(NOT `restricted` OR `uri-id` IN (SELECT `uri-id` FROM `post-user` WHERE `uid` = ?))", $uid]);
 		} else {
-			$condition = ["MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE) AND NOT `restricted`", $search];
+			$condition = DBA::mergeConditions($condition, ["NOT `restricted`"]);
 		}
 
 		if (!empty($last_uriid)) {
@@ -134,11 +134,11 @@ class Content
 
 	public static function countBySearch(string $search, int $uid = 0)
 	{
-		$search = Post\Engagement::escapeKeywords($search);
+		$condition = DI::dba()->fulltextCondition('searchtext', Post\Engagement::escapeKeywords($search));
 		if ($uid != 0) {
-			$condition = ["MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE) AND (NOT `restricted` OR `uri-id` IN (SELECT `uri-id` FROM `post-user` WHERE `uid` = ?))", $search, $uid];
+			$condition = DBA::mergeConditions($condition, ["(NOT `restricted` OR `uri-id` IN (SELECT `uri-id` FROM `post-user` WHERE `uid` = ?))", $uid]);
 		} else {
-			$condition = ["MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE) AND NOT `restricted`", $search];
+			$condition = DBA::mergeConditions($condition, ["NOT `restricted`"]);
 		}
 		return DBA::count(SearchIndex::getSearchTable(), $condition);
 	}

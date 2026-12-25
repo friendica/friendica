@@ -41,6 +41,15 @@ interface IDatabasePlatform
 	public function buildGroupConcat(string $column, string $separator, int $limit): string;
 
 	/**
+	 * Builds the condition that searches a column with a FULLTEXT index
+	 *
+	 * @param string $terms Search terms in the boolean mode syntax of MySQL
+	 *
+	 * @return array{0: string, 1: string} Condition and its parameter
+	 */
+	public function buildFulltextCondition(string $column, string $terms): array;
+
+	/**
 	 * Builds a single row insert
 	 *
 	 * @param array<string, mixed> $fields Values keyed by field name
