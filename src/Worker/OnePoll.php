@@ -408,9 +408,14 @@ class OnePoll
 					$datarray['author-link']   = 'mailto:' . $frommail;
 					$datarray['author-avatar'] = $contact['photo'];
 
-					$datarray['owner-name']   = $contact['name'];
-					$datarray['owner-link']   = 'mailto:' . $contact['addr'];
-					$datarray['owner-avatar'] = $contact['photo'];
+					// Like the audience of a group post, the mailing list is the owner of the post, no matter which contact the mail was fetched for
+					$list  = self::getMailingList($importer_uid, Email::getMailingListAddress((string) imap_fetchheader($mbox, $msg_uid, FT_UID)));
+					$owner = $list ?: $contact;
+
+					$datarray['contact-id']   = $owner['id'];
+					$datarray['owner-name']   = $owner['name'];
+					$datarray['owner-link']   = 'mailto:' . $owner['addr'];
+					$datarray['owner-avatar'] = $owner['photo'];
 
 					if (empty($datarray['thr-parent']) || ($datarray['thr-parent'] === $datarray['uri'])) {
 						$datarray['private'] = Item::PRIVATE;
@@ -418,7 +423,7 @@ class OnePoll
 
 					if (!DI::pConfig()->get($importer_uid, 'system', 'allow_public_email_replies')) {
 						$datarray['private']   = Item::PRIVATE;
-						$datarray['allow_cid'] = '<' . $contact['id'] . '>';
+						$datarray['allow_cid'] = '<' . $owner['id'] . '>';
 					}
 
 					$datarray = Email::getMessage($mbox, $msg_uid, (string) $reply, $datarray);
@@ -429,7 +434,12 @@ class OnePoll
 
 					DI::logger()->notice('Mail: Importing ' . $msg_uid . ' for ' . $mailconf['user']);
 
-					Item::insert($datarray);
+					$inserted = Item::insert($datarray);
+
+					// The public contact is created with the first post, so the type is set afterwards
+					if ($inserted && !empty($list) && ($list['contact-type'] != Contact::TYPE_COMMUNITY)) {
+						self::setMailingListType($list);
+					}
 
 					switch ($mailconf['action']) {
 						case 0:
@@ -465,6 +475,51 @@ class OnePoll
 		imap_close($mbox);
 
 		return true;
+	}
+
+	/**
+	 * Fetches the contact of a mailing list that the user is connected with
+	 *
+	 * @param int    $uid  User id
+	 * @param string $addr Address of the mailing list
+	 *
+	 * @return array User contact, empty if the user has no contact for this list
+	 * @throws \Exception
+	 */
+	private static function getMailingList(int $uid, string $addr): array
+	{
+		if ($addr === '') {
+			return [];
+		}
+
+		return DBA::selectFirst('contact', [], [
+			'uid'     => $uid,
+			'network' => Protocol::MAIL,
+			'addr'    => $addr,
+			'rel'     => [Contact::SHARING, Contact::FRIEND],
+			'blocked' => false,
+			'pending' => false,
+			'deleted' => false,
+		]) ?: [];
+	}
+
+	/**
+	 * Turns the contacts of a mailing list into a group
+	 *
+	 * It is a private group, so that posts to the list are only sent to the list and not to the followers of the user.
+	 *
+	 * @param array $contact Contact of the mailing list
+	 *
+	 * @throws \Exception
+	 */
+	private static function setMailingListType(array $contact): void
+	{
+		DI::logger()->info('Mailing list detected', ['id' => $contact['id'], 'uid' => $contact['uid'], 'addr' => $contact['addr']]);
+
+		Contact::update(
+			['contact-type' => Contact::TYPE_COMMUNITY, 'manually-approve' => true, 'forum' => false, 'prv' => true],
+			['nurl' => $contact['nurl'], 'network' => Protocol::MAIL],
+		);
 	}
 
 	private static function removeReply(string $subject): string

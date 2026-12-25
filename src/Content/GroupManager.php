@@ -20,6 +20,7 @@ use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\L10n;
+use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\Worker;
@@ -268,7 +269,23 @@ class GroupManager
 			return $contacts;
 		}
 
-		return array_values(array_filter($contacts, fn (array $contact): bool => strcasecmp(parse_url((string) $contact['url'], PHP_URL_HOST) ?: '', $host) === 0));
+		return array_values(array_filter($contacts, fn (array $contact): bool => strcasecmp($this->getHost($contact), $host) === 0));
+	}
+
+	/**
+	 * Fetches the host name of a group, for mailing lists this is the domain of their address
+	 *
+	 * @param array $contact Contact with url and network fields
+	 *
+	 * @return string
+	 */
+	public function getHost(array $contact): string
+	{
+		if ($contact['network'] === Protocol::MAIL) {
+			return substr((string) strrchr((string) $contact['url'], '@'), 1);
+		}
+
+		return parse_url((string) $contact['url'], PHP_URL_HOST) ?: '';
 	}
 
 	/**

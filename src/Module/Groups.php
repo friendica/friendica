@@ -91,7 +91,7 @@ class Groups extends BaseModule
 		$servers = $this->groupManager->getServers(array_column($contacts, 'gsid'));
 		foreach ($contacts as $contact) {
 			$pid  = $contact['pid'];
-			$host = parse_url((string) $contact['url'], PHP_URL_HOST) ?: '';
+			$host = $this->groupManager->getHost($contact);
 
 			$group = [
 				'id'       => $contact['id'],

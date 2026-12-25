@@ -59,6 +59,16 @@ class ContactByTypeTest extends FixtureTestCase
 		self::assertSame([3909], $pids);
 	}
 
+	public function testGroupsContainMailingListsButNoMailPersons(): void
+	{
+		$pids = $this->getPublicIds($this->dice->create(ContactByType::class)->selectForUser(self::UID, [Contact::TYPE_COMMUNITY], true, true, true));
+
+		self::assertContains(3911, $pids);
+		self::assertContains(3921, $pids);
+		self::assertNotContains(3909, $pids);
+		self::assertNotContains(3923, $pids);
+	}
+
 	public function testPublicContactsAreSelectedByMediaType(): void
 	{
 		$pids = $this->getPublicIds($this->dice->create(ContactByType::class)->selectPublicForUser(self::UID, [3911, 3913], [Contact::TYPE_COMMUNITY], ContactByType::VIDEO_MEDIA_TYPES));

@@ -501,7 +501,8 @@ class Delivery
 			return true;
 		}
 
-		if (!empty($thr_parent['object'])) {
+		// Replies in a mailing list always go to the list, not to the author of the thread parent
+		if (($contact['contact-type'] != Contact::TYPE_COMMUNITY) && !empty($thr_parent['object'])) {
 			$data = json_decode((string) $thr_parent['object'], true);
 			if (!empty($data['reply_to'])) {
 				$addr = $data['reply_to'][0]['mailbox'] . '@' . $data['reply_to'][0]['host'];

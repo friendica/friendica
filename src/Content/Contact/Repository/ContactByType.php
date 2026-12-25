@@ -49,7 +49,7 @@ class ContactByType
 
 		$condition = [
 			'contact-type' => $contactTypes,
-			'network'      => [Protocol::DFRN, Protocol::ACTIVITYPUB],
+			'network'      => $mediaTypes === null ? [Protocol::DFRN, Protocol::ACTIVITYPUB, Protocol::MAIL] : [Protocol::DFRN, Protocol::ACTIVITYPUB],
 			'uid'          => $uid,
 			'blocked'      => false,
 			'pending'      => false,
@@ -57,7 +57,8 @@ class ContactByType
 		];
 
 		if ($mediaTypes === null) {
-			$condition = DBA::mergeConditions($condition, ["`platform` NOT IN (" . implode(', ', array_fill(0, count(self::EXCLUDED_PLATFORMS), '?')) . ")", ...self::EXCLUDED_PLATFORMS]);
+			// Mail contacts have no server and so no platform
+			$condition = DBA::mergeConditions($condition, ["(`platform` NOT IN (" . implode(', ', array_fill(0, count(self::EXCLUDED_PLATFORMS), '?')) . ") OR `network` = ?)", ...[...self::EXCLUDED_PLATFORMS, Protocol::MAIL]]);
 		} else {
 			$condition = DBA::mergeConditions($condition, ['media-type' => $mediaTypes]);
 		}

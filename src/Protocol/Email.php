@@ -208,6 +208,27 @@ class Email
 	}
 
 	/**
+	 * Fetches the posting address of the mailing list that a mail was distributed by
+	 *
+	 * The "List-Id" (RFC 2919) isn't an address, so the address is taken from "List-Post" (RFC 2369).
+	 *
+	 * @param string $header Raw header of the mail
+	 *
+	 * @return string Address of the mailing list, empty if the mail doesn't belong to a list that accepts posts
+	 */
+	public static function getMailingListAddress(string $header): string
+	{
+		// Long header lines are folded
+		$header = preg_replace('/\r?\n[ \t]+/', ' ', $header);
+
+		if (!preg_match('/^List-Id:/mi', $header) || !preg_match('/^List-Post:.*?<mailto:([^>?]+)/mi', $header, $matches)) {
+			return '';
+		}
+
+		return strtolower(trim(rawurldecode($matches[1])));
+	}
+
+	/**
 	 * @param Connection $mbox  mailbox
 	 * @param integer    $uid   user id
 	 * @param string     $reply reply
@@ -493,6 +514,9 @@ class Email
 	/**
 	 * Convert item URI to message id
 	 *
+	 * A message id has to look like "left@right" (RFC 5322), so "https://host/path" is converted to "https!path@host".
+	 * URIs with characters that aren't allowed in a message id are kept unchanged.
+	 *
 	 * @param string $itemUri Item URI
 	 * @return string Message id
 	 */
@@ -502,6 +526,9 @@ class Email
 
 		if (!strpos($itemUri, '@')) {
 			$msgid = preg_replace("/urn:(\S+):(\S+)\.(\S+):(\d+):(\S+)/i", "urn!$1!$4!$5@$2.$3", $itemUri);
+
+			$atom  = "[a-z0-9!#$%&'*+\/=?^_`{|}~-]+";
+			$msgid = preg_replace('/^(https?):\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)*)\/(' . $atom . '(?:\.' . $atom . ')*)$/iD', '$1!$3@$2', $msgid);
 		}
 
 		return $msgid;
@@ -519,6 +546,7 @@ class Email
 
 		if (strpos($msgid, '@')) {
 			$itemUri = preg_replace("/urn!(\S+)!(\d+)!(\S+)@(\S+)\.(\S+)/i", "urn:$1:$4.$5:$2:$3", $msgid);
+			$itemUri = preg_replace('/^(https?)!([^@\s]+)@([^@\s]+)$/iD', '$1://$3/$2', $itemUri);
 		}
 
 		return $itemUri;
