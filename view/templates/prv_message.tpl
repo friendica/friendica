@@ -14,7 +14,7 @@
 {{if $replyto}}<input type="hidden" name="replyto" value="{{$replyto}}" />{{/if}}
 
 <div id="prvmail-to-label">
-{{$to}}<br/>
+<label for="recipient">{{$to}}</label><br/>
 {{if $recipient}}{{$recipient.name}}<input type="hidden" name="recipient" value="{{$recipient.id}}" />{{else}}{{$select nofilter}}{{/if}}<br/>
 <small>{{$to_desc}}</small>
 </div>

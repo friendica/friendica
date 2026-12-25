@@ -52,9 +52,10 @@
 }
 
 .tt-suggestion:hover,
-.tt-suggestion:focus {
+.tt-suggestion:focus,
+.tt-suggestion.tt-cursor {
     color: #ffffff;
     text-decoration: none;
     outline: 0;
-    background-color: #428bca;
+    background-color: #337ab7;
 }
