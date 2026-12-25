@@ -149,12 +149,12 @@ class PollVote
 	public function getVotedPolls(int $authorId, int $start, int $limit, string $before = ''): array
 	{
 		// The options of a multiple choice vote can arrive at different times, the first one counts
-		$having = $before !== '' ? "HAVING `created` < ?" : '';
-		$params = $before !== '' ? [$authorId, $before, $start, $limit] : [$authorId, $start, $limit];
+		$having = $before !== '' ? "HAVING MIN(`created`) < ?" : '';
+		$params = $before !== '' ? [$authorId, $before, $limit, $start] : [$authorId, $limit, $start];
 
 		$votes = $this->database->p(
 			"SELECT `uri-id`, MIN(`created`) AS `created` FROM `post-question-vote` WHERE `author-id` = ?
-				GROUP BY `uri-id` $having ORDER BY `created` DESC LIMIT ?, ?",
+				GROUP BY `uri-id` $having ORDER BY `created` DESC LIMIT ? OFFSET ?",
 			...$params,
 		);
 

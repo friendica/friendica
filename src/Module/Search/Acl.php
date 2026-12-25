@@ -123,12 +123,10 @@ class Acl extends BaseModule
 
 		$this->logger->info('ACL {action} - {subaction} - start', ['module' => 'acl', 'action' => 'content', 'subaction' => 'search', 'search' => $search, 'type' => $type, 'conversation' => $conv_id]);
 
-		$sql_extra        = '';
 		$condition        = ["`uid` = ? AND NOT `deleted` AND NOT `pending` AND NOT `archive`", $this->session->getLocalUserId()];
 		$condition_circle = ["`uid` = ? AND NOT `deleted`", $this->session->getLocalUserId()];
 
 		if ($search != '') {
-			$sql_extra = "AND `name` LIKE '%%" . $this->database->escape($search) . "%%'";
 			$condition = DBA::mergeConditions($condition, ["(`attag` LIKE ? OR `name` LIKE ? OR `nick` LIKE ?)",
 				'%' . $search . '%', '%' . $search . '%', '%' . $search . '%']);
 			$condition_circle = DBA::mergeConditions($condition_circle, ["`name` LIKE ?", '%' . $search . '%']);
@@ -180,19 +178,13 @@ class Acl extends BaseModule
 		if ($type == self::TYPE_MENTION_CONTACT_CIRCLE || $type == self::TYPE_MENTION_CIRCLE) {
 			/// @todo We should cache this query.
 			// This can be done when we can delete cache entries via wildcard
-			$circles = $this->database->toArray($this->database->p(
-				"SELECT `circle`.`id`, `circle`.`name`, GROUP_CONCAT(DISTINCT `circle_member`.`contact-id` SEPARATOR ',') AS uids
-				FROM `group` AS `circle`
-				INNER JOIN `group_member` AS `circle_member` ON `circle_member`.`gid` = `circle`.`id`
-				WHERE NOT `circle`.`deleted` AND `circle`.`uid` = ?
-					$sql_extra
-				GROUP BY `circle`.`name`, `circle`.`id`
-				ORDER BY `circle`.`name`
-				LIMIT ? OFFSET ?",
-				$this->session->getLocalUserId(),
-				$count,
-				$start,
-			));
+			// Circles without members are not offered
+			$circles = $this->database->selectToArray(
+				'group',
+				['id', 'name'],
+				DBA::mergeConditions($condition_circle, ["`id` IN (SELECT `gid` FROM `group_member`)"]),
+				['order' => ['name'], 'limit' => [$start, $count]],
+			);
 
 			foreach ($circles as $circle) {
 				$resultCircles[] = [
@@ -200,7 +192,6 @@ class Acl extends BaseModule
 					'photo' => 'images/twopeople.png',
 					'name'  => htmlspecialchars((string) $circle['name']),
 					'id'    => intval($circle['id']),
-					'uids'  => array_map(intval(...), explode(',', (string) $circle['uids'])),
 					'link'  => '',
 					'group' => '0',
 				];
