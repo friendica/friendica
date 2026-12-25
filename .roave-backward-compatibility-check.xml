@@ -174,5 +174,8 @@ The baseline has two parts:
         <!-- The parameter $gsid accepts null now. -->
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$gsid of Friendica\\Moderation\\Factory\\Report\#createFromReportsRequest\(\) changed from int to int\|null$#</ignored-regex>
 
+        <!-- A match over all cases without a default must handle the new case. -->
+        <ignored-regex>#^\[BC\] ADDED\: Case Friendica\\Core\\Worker\\Enum\\NotifierCommand\:\:Move was added$#</ignored-regex>
+
     </baseline>
 </roave-bc-check>

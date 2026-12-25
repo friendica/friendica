@@ -91,6 +91,10 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Module\Item\Display::getDisplayData()`: `$highlightUriId`
    - `\Friendica\Protocol\ActivityPub::fetchOutbox()`: `$latest`
 
+- The enum `\Friendica\Core\Worker\Enum\NotifierCommand` has the new case `Move`.
+
+   A `match` over all cases without a `default` must handle it.
+
 - `\Friendica\Database\Database::__construct()` takes an `IDatabasePlatform` as fourth parameter.
 
    Get `Database` from the DI container instead of creating it yourself.
