@@ -90,6 +90,22 @@ final class DestroyTest extends ApiTestCase
 		]));
 	}
 
+	public function testApiFavoritesDestroyWithoutPriorFavorite(): void
+	{
+		$request = (new ServerRequest('POST', 'https://friendica.local/api/favorites/destroy.json'))
+			->withParsedBody(['id' => 20003]);
+
+		$response = $this->createModule()->handleRequest($request);
+
+		self::assertEquals(200, $response->getStatusCode());
+
+		$json = $this->toJson($response);
+
+		self::assertStatus($json);
+		self::assertEquals(20003, $json->id);
+		self::assertFalse($json->favorited);
+	}
+
 	public function testApiFavoritesCreateDestroyWithoutAuthenticatedUser(): void
 	{
 		AuthTestConfig::$authenticated = false;

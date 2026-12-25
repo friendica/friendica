@@ -57,7 +57,8 @@ final class MentionsTest extends ApiTestCase
 			'extension' => ICanCreateResponses::TYPE_RSS,
 		]);
 
-		$request = new ServerRequest('GET', 'https://friendica.local/api/statuses/mentions.rss');
+		$request = (new ServerRequest('GET', 'https://friendica.local/api/statuses/mentions.rss'))
+			->withQueryParams(['page' => '-2']);
 
 		$response = $module->handleRequest($request);
 

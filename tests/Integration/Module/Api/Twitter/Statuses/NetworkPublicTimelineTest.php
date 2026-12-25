@@ -66,7 +66,10 @@ final class NetworkPublicTimelineTest extends ApiTestCase
 			'extension' => ICanCreateResponses::TYPE_RSS,
 		]);
 
-		$request = new ServerRequest('GET', 'https://friendica.local/api/statuses/networkpublic_timeline.rss');
+		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+
+		$request = (new ServerRequest('GET', 'https://friendica.local/api/statuses/networkpublic_timeline.rss'))
+			->withQueryParams(['page' => '-2']);
 
 		$response = $module->handleRequest($request);
 
