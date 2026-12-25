@@ -1,0 +1,200 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Test\Functional\Protocol\ActivityPub;
+
+use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Model\APContact;
+use Friendica\Model\ItemURI;
+use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Test\DiceHttpMockHandlerTrait;
+use Friendica\Test\MockedTestCase;
+use Friendica\Util\DateTimeFormat;
+use Friendica\Util\HTTPSignature;
+use Friendica\Util\JsonLD;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Http\Message\RequestInterface;
+
+class PostOriginTest extends MockedTestCase
+{
+	use DiceHttpMockHandlerTrait;
+
+	// IP hosts: the HTTP client drops unresolvable host names before the mock handler.
+	private const AUTHOR = 'https://192.0.2.10/users/alice';
+
+	private const POST = 'https://192.0.2.10/posts/1';
+
+	private const MOVED = 'https://192.0.2.10/moved/1';
+
+	private const OTHER_HOST = 'https://192.0.2.20/documents/1';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->setupHttpMockHandler();
+		DI::config()->set('system', 'block_private_addresses', false);
+	}
+
+	protected function tearDown(): void
+	{
+		$this->tearDownFixtures();
+
+		parent::tearDown();
+	}
+
+	/**
+	 * @param array<string, Response> $responses Response per URL, everything else is answered with 404
+	 */
+	private function serve(array $responses): void
+	{
+		$this->httpRequestHandler->setHandler(static fn (RequestInterface $request): PromiseInterface => Create::promiseFor($responses[(string) $request->getUri()] ?? new Response(404)));
+	}
+
+	/**
+	 * @param array<string, mixed> $document
+	 */
+	private static function document(array $document): Response
+	{
+		return new Response(200, ['Content-Type' => 'application/activity+json'], json_encode(['@context' => 'https://www.w3.org/ns/activitystreams'] + $document));
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private static function note(string $id): array
+	{
+		return ['id' => $id, 'type' => 'Note', 'attributedTo' => self::AUTHOR, 'content' => 'text'];
+	}
+
+	private function isDeletionTrusted(): bool
+	{
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => self::POST . '#delete',
+			'type'     => 'Delete',
+			'actor'    => self::AUTHOR,
+			'to'       => ['https://www.w3.org/ns/activitystreams#Public'],
+			'object'   => ['id' => self::POST, 'type' => 'Tombstone'],
+		]);
+
+		$trustSource = false;
+		Receiver::prepareObjectData($activity, 0, true, $trustSource);
+
+		return $trustSource;
+	}
+
+	/**
+	 * @return array<string, array{int, bool}>
+	 */
+	public static function dataStatus(): array
+	{
+		return [
+			'gone'         => [410, true],
+			'not found'    => [404, true],
+			'unauthorized' => [401, false],
+			'server error' => [503, false],
+		];
+	}
+
+	#[DataProvider('dataStatus')]
+	public function testDeletionDependsOnTheStatusOfThePost(int $status, bool $expected): void
+	{
+		$this->serve([self::POST => new Response($status)]);
+
+		self::assertSame($expected, $this->isDeletionTrusted());
+	}
+
+	public function testDeletionNeedsAnAnswer(): void
+	{
+		$this->httpRequestHandler->setHandler(static fn (RequestInterface $request): PromiseInterface => Create::rejectionFor(new ConnectException('Connection refused', $request)));
+
+		self::assertFalse($this->isDeletionTrusted());
+	}
+
+	public function testTombstoneConfirmsTheDeletion(): void
+	{
+		$this->serve([self::POST => self::document(['id' => self::POST, 'type' => 'Tombstone'])]);
+
+		self::assertTrue($this->isDeletionTrusted());
+	}
+
+	public function testDeletionDependsOnThePostItself(): void
+	{
+		$this->serve([self::POST => self::document(self::note(self::POST))]);
+		DBA::insert('apcontact', [
+			'url'     => self::OTHER_HOST,
+			'uri-id'  => ItemURI::getIdByURI(self::OTHER_HOST),
+			'type'    => 'Person',
+			'alias'   => self::POST,
+			'inbox'   => self::OTHER_HOST . '/inbox',
+			'pubkey'  => 'key',
+			'updated' => DateTimeFormat::utcNow(),
+		]);
+
+		self::assertFalse($this->isDeletionTrusted());
+	}
+
+	public function testStatusOfAPrivatePostDoesNotConfirmTheDeletion(): void
+	{
+		$post = DBA::selectFirst('post-user', ['uri-id'], []);
+		DBA::update('item-uri', ['uri' => self::POST], ['id' => $post['uri-id']]);
+		DBA::update('post-user', ['private' => 1, 'deleted' => false], ['uri-id' => $post['uri-id']]);
+		$this->serve([]);
+
+		self::assertFalse($this->isDeletionTrusted());
+	}
+
+	public function testRedirectedDocumentHasToFitItsHost(): void
+	{
+		$this->serve([
+			self::MOVED      => new Response(302, ['Location' => self::OTHER_HOST]),
+			self::OTHER_HOST => self::document(self::note(self::MOVED)),
+		]);
+
+		self::assertSame([], HTTPSignature::fetch(self::MOVED));
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function dataRedirect(): array
+	{
+		return [
+			'same host'                         => [self::POST, self::POST],
+			'document of the other host itself' => [self::OTHER_HOST, self::OTHER_HOST],
+		];
+	}
+
+	#[DataProvider('dataRedirect')]
+	public function testRegularRedirectIsFollowed(string $target, string $id): void
+	{
+		$this->serve([
+			self::MOVED => new Response(302, ['Location' => $target]),
+			$target     => self::document(self::note($id)),
+		]);
+
+		self::assertSame($id, HTTPSignature::fetch(self::MOVED)['id'] ?? null);
+	}
+
+	public function testRedirectedActorHasToFitItsHost(): void
+	{
+		$this->serve([
+			self::MOVED      => new Response(302, ['Location' => self::OTHER_HOST]),
+			self::OTHER_HOST => self::document(['id' => self::MOVED, 'type' => 'Person', 'preferredUsername' => 'alice', 'inbox' => self::OTHER_HOST . '/inbox']),
+		]);
+
+		self::assertSame([], APContact::getByURL(self::MOVED));
+	}
+}

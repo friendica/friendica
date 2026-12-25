@@ -542,7 +542,32 @@ class HTTPSignature
 			return [];
 		}
 
+		if (!self::isDeliveredByOrigin($curlResult, $content)) {
+			return [];
+		}
+
 		return $content;
+	}
+
+	/**
+	 * Checks if a redirected document was delivered by the host of its id
+	 *
+	 * @param array<mixed> $document
+	 */
+	public static function isDeliveredByOrigin(ICanHandleHttpResponses $result, array $document): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		$id   = JsonLD::fetchElement(JsonLD::compact($document), '@id');
+		$host = strtolower((string) parse_url($result->getRedirectUrl(), PHP_URL_HOST));
+		if (empty($id) || (strtolower((string) parse_url((string) $id, PHP_URL_HOST)) === $host)) {
+			return true;
+		}
+
+		DI::logger()->notice('The document was delivered by a different host', ['url' => $result->getUrl(), 'redirect' => $result->getRedirectUrl(), 'id' => $id]);
+		return false;
 	}
 
 	/**
@@ -1646,6 +1671,10 @@ class HTTPSignature
 
 		$data = json_decode($curlResult->getBodyString(), true);
 		if (empty($data) || !is_array($data)) {
+			return [];
+		}
+
+		if (!self::isDeliveredByOrigin($curlResult, $data)) {
 			return [];
 		}
 

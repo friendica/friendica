@@ -1843,6 +1843,10 @@ class Processor
 
 		$object = json_decode($body, true);
 
+		if (is_array($object) && !HTTPSignature::isDeliveredByOrigin($curlResult, $object)) {
+			return null;
+		}
+
 		if (!empty($object)) {
 			$object = self::refetchObjectOnHostDifference($object, $url);
 		}
