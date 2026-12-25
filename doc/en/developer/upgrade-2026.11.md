@@ -90,7 +90,8 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Model\Post\Content::getURIIdListBySearch()` and `\Friendica\Model\Tag::getURIIdListByTag()`: `$first_uriid`
    - `\Friendica\Module\Item\Display::getDisplayData()`: `$highlightUriId`
    - `\Friendica\Protocol\ActivityPub::fetchOutbox()`: `$latest`
-   - `\Friendica\Database\Database::insert()`: `$conflictFields`
+   - `\Friendica\Database\DBA::insert()` and `\Friendica\Database\Database::insert()`: `$conflictFields`
+   - `\Friendica\Database\Capability\IDatabasePlatform::buildInsert()`: `$conflictTarget`
 
 - `\Friendica\Database\Database::__construct()` takes an `IDatabasePlatform` as fourth parameter.
 
