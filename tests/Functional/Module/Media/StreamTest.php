@@ -12,6 +12,7 @@ namespace Friendica\Test\Functional\Module\Media;
 use Friendica\App\Arguments;
 use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\EarlyExitException;
+use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -21,6 +22,7 @@ use Friendica\Module\Response as ModuleResponse;
 use Friendica\Network\HTTPException\BadGatewayException;
 use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Network\HTTPException\TooManyRequestsException;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use GuzzleHttp\Handler\MockHandler;
@@ -40,6 +42,9 @@ final class StreamTest extends MockedTestCase
 
 	// An IP literal from TEST-NET-2 needs no DNS entry
 	private const URL = 'https://198.51.100.1/attach/1';
+
+	/** @var array<string, true> Locks of the running transfers */
+	private array $locks = [];
 
 	protected function setUp(): void
 	{
@@ -129,6 +134,29 @@ final class StreamTest extends MockedTestCase
 		$this->stream($this->insertMedia());
 	}
 
+	/** Slow remote servers could otherwise occupy all PHP processes of this server. */
+	public function testRunningTransfersAreLimitedPerUser(): void
+	{
+		$mock    = $this->mockRemote(...array_fill(0, 5, new Response(200, ['Content-Type' => 'video/mp4'], 'content')));
+		$mediaId = $this->insertMedia();
+
+		for ($i = 0; $i < 3; $i++) {
+			self::assertSame(200, $this->stream($mediaId)->getStatusCode());
+		}
+
+		try {
+			$this->stream($mediaId);
+			self::fail('The fourth transfer should be rejected');
+		} catch (TooManyRequestsException) {
+			self::assertCount(2, $mock, 'The remote server was requested');
+		}
+
+		DBA::insert('user', ['uid' => self::RECIPIENT + 1, 'nickname' => 'other']);
+		DBA::update('post-user', ['uid' => self::RECIPIENT + 1], ['uri-id' => self::URI_ID, 'uid' => self::RECIPIENT]);
+
+		self::assertSame(200, $this->stream($mediaId, self::RECIPIENT + 1)->getStatusCode());
+	}
+
 	private function assertNotRequested(string $expectedException, int $mediaId, int $uid = self::RECIPIENT): void
 	{
 		$mock = $this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4'], 'content'));
@@ -167,7 +195,16 @@ final class StreamTest extends MockedTestCase
 		$args->method('getMethod')->willReturn('GET');
 		$args->method('getQueryString')->willReturn('media/stream/' . $mediaId);
 
-		$module = new Stream($session, DI::postMediaRepository(), DI::l10n(), DI::baseUrl(), $args, new NullLogger(), DI::profiler(), new ModuleResponse(), DI::eventDispatcher(), [], ['id' => (string) $mediaId]);
+		$lock = $this->createStub(ICanLock::class);
+		$lock->method('acquire')->willReturnCallback(function (string $key): bool {
+			if (isset($this->locks[$key])) {
+				return false;
+			}
+
+			return $this->locks[$key] = true;
+		});
+
+		$module = new Stream($session, DI::postMediaRepository(), $lock, DI::l10n(), DI::baseUrl(), $args, new NullLogger(), DI::profiler(), new ModuleResponse(), DI::eventDispatcher(), [], ['id' => (string) $mediaId]);
 
 		try {
 			$module->handleRequest($this->createStub(ServerRequestInterface::class));

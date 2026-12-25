@@ -14,8 +14,10 @@ use Friendica\App\BaseURL;
 use Friendica\BaseModule;
 use Friendica\Content\Post\Entity\PostMedia as PostMediaEntity;
 use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
+use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\L10n;
+use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
@@ -25,6 +27,7 @@ use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPException\BadGatewayException;
 use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Network\HTTPException\TooManyRequestsException;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\Profiler;
 use GuzzleHttp\Psr7\Response as PsrResponse;
@@ -38,9 +41,13 @@ use Psr\Log\LoggerInterface;
  */
 final class Stream extends BaseModule
 {
+	/** A slow remote server keeps a PHP process busy for the whole transfer, the other requests need processes as well */
+	private const MAX_TRANSFERS_PER_USER = 3;
+
 	public function __construct(
 		private readonly IHandleUserSessions $userSession,
 		private readonly PostMediaRepository $postMediaRepository,
+		private readonly ICanLock $lock,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -67,6 +74,8 @@ final class Stream extends BaseModule
 			|| !Post::exists(['uri-id' => $media->uriId, 'uid' => $uid, 'private' => Item::PRIVATE])) {
 			throw new NotFoundException();
 		}
+
+		$this->reserveTransfer($uid);
 
 		// The transfer can take minutes, a locked session would block all other requests of the user
 		session_write_close();
@@ -100,5 +109,24 @@ final class Stream extends BaseModule
 		}
 
 		throw new EarlyExitException(new PsrResponse(200, $headers, $result->getBodyStream()));
+	}
+
+	/**
+	 * @throws TooManyRequestsException When the user already has the maximum number of running transfers
+	 */
+	private function reserveTransfer(int $uid): void
+	{
+		for ($slot = 1; $slot <= self::MAX_TRANSFERS_PER_USER; $slot++) {
+			$key = 'media-stream-' . $uid . '-' . $slot;
+
+			if ($this->lock->acquire($key, 0, Duration::HOUR)) {
+				// PHP ends the script when the browser closes the connection, only shutdown functions still run then
+				register_shutdown_function(fn (): bool => $this->lock->release($key));
+				return;
+			}
+		}
+
+		$this->logger->info('Too many running transfers', ['uid' => $uid]);
+		throw new TooManyRequestsException();
 	}
 }
