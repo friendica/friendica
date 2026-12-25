@@ -1,0 +1,180 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Test\Functional\Module\Media;
+
+use Friendica\App\Arguments;
+use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\EarlyExitException;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Model\Item;
+use Friendica\Module\Media\Stream;
+use Friendica\Module\Response as ModuleResponse;
+use Friendica\Network\HTTPException\BadGatewayException;
+use Friendica\Network\HTTPException\ForbiddenException;
+use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Test\DiceHttpMockHandlerTrait;
+use Friendica\Test\MockedTestCase;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\RequestOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\NullLogger;
+
+final class StreamTest extends MockedTestCase
+{
+	use DiceHttpMockHandlerTrait;
+
+	private const RECIPIENT = 1042;
+	private const URI_ID    = 20003;
+
+	// An IP literal from TEST-NET-2 needs no DNS entry
+	private const URL = 'https://198.51.100.1/attach/1';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->setupHttpMockHandler();
+
+		DI::config()->set('system', 'block_private_addresses', false);
+		DBA::update('post-user', ['private' => Item::PRIVATE], ['uri-id' => self::URI_ID, 'uid' => self::RECIPIENT]);
+	}
+
+	protected function tearDown(): void
+	{
+		$this->tearDownHandler();
+
+		parent::tearDown();
+	}
+
+	public function testRecipientGetsTheFile(): void
+	{
+		$mock = $this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4', 'Content-Length' => '7', 'Set-Cookie' => 'a=b'], 'content'));
+
+		$response = $this->stream($this->insertMedia());
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame([
+			'Content-Type'           => ['video/mp4'],
+			'X-Content-Type-Options' => ['nosniff'],
+			'Content-Length'         => ['7'],
+		], $response->getHeaders());
+		self::assertSame('content', (string) $response->getBody());
+
+		$request = $mock->getLastRequest();
+		self::assertNotNull($request);
+		self::assertSame(self::URL, (string) $request->getUri());
+		self::assertStringContainsString('/profile/selfcontact', $request->getHeaderLine('Signature'));
+		self::assertTrue($mock->getLastOptions()[RequestOptions::STREAM]);
+	}
+
+	public function testAnonymousVisitorIsRejected(): void
+	{
+		$this->assertNotRequested(ForbiddenException::class, $this->insertMedia(), 0);
+	}
+
+	public function testUserWithoutThePostIsRejected(): void
+	{
+		$this->assertNotRequested(NotFoundException::class, $this->insertMedia(), self::RECIPIENT + 1);
+	}
+
+	public function testUnknownMediaIsRejected(): void
+	{
+		$this->assertNotRequested(NotFoundException::class, 0);
+	}
+
+	/** The browser loads public files directly, this server must not become a proxy for them. */
+	public function testPublicPostIsRejected(): void
+	{
+		DBA::update('post-user', ['private' => Item::PUBLIC], ['uri-id' => self::URI_ID, 'uid' => self::RECIPIENT]);
+
+		$this->assertNotRequested(NotFoundException::class, $this->insertMedia());
+	}
+
+	public function testOtherMediaTypeIsRejected(): void
+	{
+		$this->assertNotRequested(NotFoundException::class, $this->insertMedia(PostMedia::TYPE_HTML));
+	}
+
+	public static function unusableResponseProvider(): array
+	{
+		return [
+			'denied'       => [403, 'video/mp4'],
+			'html'         => [200, 'text/html'],
+			'svg'          => [200, 'image/svg+xml'],
+			'without type' => [200, null],
+		];
+	}
+
+	/** Active content would run with the origin of this server. */
+	#[DataProvider('unusableResponseProvider')]
+	public function testUnusableResponseIsNotDelivered(int $status, ?string $contentType): void
+	{
+		// The request is repeated with other signatures when it is denied
+		$this->mockRemote(...array_fill(0, 3, new Response($status, $contentType === null ? [] : ['Content-Type' => $contentType], '<script>')));
+
+		$this->expectException(BadGatewayException::class);
+
+		$this->stream($this->insertMedia());
+	}
+
+	private function assertNotRequested(string $expectedException, int $mediaId, int $uid = self::RECIPIENT): void
+	{
+		$mock = $this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4'], 'content'));
+
+		try {
+			$this->stream($mediaId, $uid);
+			self::fail('Expected ' . $expectedException);
+		} catch (ForbiddenException|NotFoundException $e) {
+			self::assertInstanceOf($expectedException, $e);
+		}
+
+		self::assertCount(1, $mock, 'The remote server was requested');
+	}
+
+	private function mockRemote(Response ...$responses): MockHandler
+	{
+		$mock = new MockHandler($responses);
+		$this->httpRequestHandler->setHandler($mock);
+
+		return $mock;
+	}
+
+	private function insertMedia(int $type = PostMedia::TYPE_VIDEO): int
+	{
+		DBA::insert('post-media', ['uri-id' => self::URI_ID, 'type' => $type, 'url' => self::URL]);
+
+		return (int) DBA::lastInsertId();
+	}
+
+	private function stream(int $mediaId, int $uid = self::RECIPIENT): ResponseInterface
+	{
+		$session = $this->createStub(IHandleUserSessions::class);
+		$session->method('getLocalUserId')->willReturn($uid ?: false);
+
+		$args = $this->createStub(Arguments::class);
+		$args->method('getMethod')->willReturn('GET');
+		$args->method('getQueryString')->willReturn('media/stream/' . $mediaId);
+
+		$module = new Stream($session, DI::postMediaRepository(), DI::l10n(), DI::baseUrl(), $args, new NullLogger(), DI::profiler(), new ModuleResponse(), DI::eventDispatcher(), [], ['id' => (string) $mediaId]);
+
+		try {
+			$module->handleRequest($this->createStub(ServerRequestInterface::class));
+		} catch (EarlyExitException $e) {
+			return $e->getResponse();
+		}
+
+		self::fail('The module returned no file');
+	}
+}

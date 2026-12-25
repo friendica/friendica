@@ -37,14 +37,40 @@ final readonly class AddressPinningMiddleware
 				return Create::rejectionFor(new RequestException('Target is not allowed: ' . $uri, $request));
 			}
 
-			// A proxy resolves the target itself, curl only connects to the proxy.
-			// Streamed requests use Guzzle's stream handler without curl, only the check above applies to them.
+			// A proxy resolves the target itself, the client only connects to the proxy.
 			if ($addresses !== null && empty($options[RequestOptions::PROXY])) {
-				$options['curl'][CURLOPT_RESOLVE] ??= [];
-				$options['curl'][CURLOPT_RESOLVE][] = Network::getCurlResolveEntry($uri, $addresses);
+				// Same condition as in Guzzle's handler selection
+				if (!empty($options[RequestOptions::STREAM]) && ini_get('allow_url_fopen')) {
+					[$request, $options] = self::pinStream($request, $options, $addresses[0]);
+				} else {
+					$options['curl'][CURLOPT_RESOLVE] ??= [];
+					$options['curl'][CURLOPT_RESOLVE][] = Network::getCurlResolveEntry($uri, $addresses);
+				}
 			}
 
 			return $handler($request, $options);
 		};
+	}
+
+	/**
+	 * Guzzle's stream handler resolves the host on its own and offers no pinning.
+	 *
+	 * With HTTPS the certificate check rejects every other server before the request is sent.
+	 * Plain HTTP has no such check, so the request goes directly to the checked address and keeps its Host header.
+	 *
+	 * @return array{0: RequestInterface, 1: array}
+	 */
+	private static function pinStream(RequestInterface $request, array $options, string $address): array
+	{
+		$uri = $request->getUri();
+
+		if ($uri->getScheme() === 'https') {
+			$options[RequestOptions::VERIFY] = ($options[RequestOptions::VERIFY] ?? true) ?: true;
+			return [$request, $options];
+		}
+
+		$host = str_contains($address, ':') ? '[' . $address . ']' : $address;
+
+		return [$request->withUri($uri->withHost($host), true), $options];
 	}
 }

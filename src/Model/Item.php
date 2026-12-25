@@ -3003,7 +3003,7 @@ class Item
 			$item['body'] = preg_replace("#\s*\[attachment .*?].*?\[/attachment]\s*#ism", "\n", (string) $item['body']);
 		}
 
-		$fields = ['uri-id', 'uri', 'body', 'title', 'author-name', 'author-link', 'author-avatar', 'author-gsid', 'guid', 'created', 'plink', 'network', 'has-media', 'quote-uri-id', 'post-type'];
+		$fields = ['uri-id', 'uri', 'body', 'title', 'author-name', 'author-link', 'author-avatar', 'author-gsid', 'author-network', 'guid', 'created', 'plink', 'network', 'private', 'has-media', 'quote-uri-id', 'post-type'];
 
 		$shared_uri_id      = 0;
 		$shared_links       = [];
@@ -3188,7 +3188,7 @@ class Item
 			$s .= $shared_html;
 		}
 
-		$s = DI::postMediaRepository()->addEmbed($s, $uid, $item['uri-id'], $uid != 0);
+		$s = DI::postMediaRepository()->addEmbed($s, $uid, $item['uri-id'], $uid != 0, self::getMediaAuthorUrl($item, $uid));
 
 		$s = HTML::applyContentFilter($s, $filter_reasons);
 
@@ -3406,6 +3406,20 @@ class Item
 	}
 
 	/**
+	 * Get the author profile when audio and video files of the item are only accessible to the authenticated viewer
+	 *
+	 * @return string Empty for public posts, anonymous viewers and authors on other systems than Friendica
+	 */
+	private static function getMediaAuthorUrl(array $item, int $uid): string
+	{
+		if ($uid === 0 || ($item['private'] ?? self::PUBLIC) != self::PRIVATE || ($item['author-network'] ?? '') != Protocol::DFRN) {
+			return '';
+		}
+
+		return $item['author-link'] ?? '';
+	}
+
+	/**
 	 * Add visual attachments to the content
 	 *
 	 * @param PostMedias $PostMedias
@@ -3443,14 +3457,14 @@ class Item
 			}
 
 			if (in_array($PostMedia->type, [PostMedia::TYPE_VIDEO, PostMedia::TYPE_HLS])) {
-				$media = DI::postMediaRepository()->getVideoAttachment($PostMedia, $uid);
+				$media = DI::postMediaRepository()->getVideoAttachment($PostMedia, $uid, self::getMediaAuthorUrl($item, $uid));
 				if (($item['post-type'] ?? null) == Item::PT_VIDEO) {
 					$leading .= $media;
 				} else {
 					$trailing .= $media;
 				}
 			} elseif ($PostMedia->type == PostMedia::TYPE_AUDIO) {
-				$media = DI::postMediaRepository()->getAudioAttachment($PostMedia);
+				$media = DI::postMediaRepository()->getAudioAttachment($PostMedia, self::getMediaAuthorUrl($item, $uid));
 				if (($item['post-type'] ?? null) == Item::PT_AUDIO) {
 					$leading .= $media;
 				} else {
