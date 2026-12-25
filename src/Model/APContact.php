@@ -170,6 +170,14 @@ class APContact
 			return $fetched_contact;
 		} elseif (isset($apcontact['url'])) {
 			$url = $apcontact['url'];
+
+			// The handle and the addresses of an actor are taken from its own host
+			if (Network::isValidHttpUrl($url) && (parse_url($url, PHP_URL_HOST) !== parse_url($apcontact['baseurl'], PHP_URL_HOST))) {
+				$apcontact = self::fetchWebfingerData($url);
+				if (($apcontact['url'] ?? '') !== $url) {
+					$apcontact = [];
+				}
+			}
 		}
 
 		$apcontact['addr'] ??= '';
@@ -299,11 +307,11 @@ class APContact
 			$heights    = JsonLD::fetchElementArray($compacted, 'as:icon', 'as:height');
 			$widths     = JsonLD::fetchElementArray($compacted, 'as:icon', 'as:width');
 			if (is_array($photo) && is_array($heights) && is_array($widths)) {
-				foreach ($photo as $key => $url) {
+				foreach ($photo as $key => $icon) {
 					$height = $heights[$key]['@value'] ?? 0;
 					$width  = $widths[$key]['@value']  ?? 0;
 					if (($width >= $prevwidth) || ($height >= $prevheight)) {
-						$apcontact['photo'] = $url['@id'];
+						$apcontact['photo'] = $icon['@id'];
 					}
 					$prevwidth  = $width;
 					$prevheight = $height;

@@ -72,7 +72,7 @@ class HTTPSignatureTest extends TestCase
 		return openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048]))['key'];
 	}
 
-	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false, string $error = '', string $code = ''): ICanHandleHttpResponses
+	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false, string $error = '', string $code = '', bool $redirected = false): ICanHandleHttpResponses
 	{
 		$response = $this->createMock(ICanHandleHttpResponses::class);
 		$response->method('isGone')->willReturn($gone);
@@ -81,6 +81,7 @@ class HTTPSignatureTest extends TestCase
 		$response->method('getContentType')->willReturn($contentType);
 		$response->method('getBodyString')->willReturn($body);
 		$response->method('getError')->willReturn($error);
+		$response->method('isRedirectUrl')->willReturn($redirected);
 
 		return $response;
 	}
@@ -125,6 +126,45 @@ class HTTPSignatureTest extends TestCase
 
 		self::assertSame(self::ACTOR, $key['url']);
 		self::assertSame(trim($pem), $key['pubkey']);
+	}
+
+	/**
+	 * GoToSocial rejects unsigned requests for the actor, so its key document has to be sufficient.
+	 */
+	public function testKeyPathDoesNotNeedTheActor(): void
+	{
+		$pem = self::publicKey();
+		$this->httpClient->expects(self::once())->method('get')->with(self::ACTOR . '/main-key')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, $pem)));
+
+		self::assertSame(trim($pem), $this->fetchUnsignedKey(self::ACTOR . '/main-key', false)['pubkey']);
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function dataOtherAddress(): array
+	{
+		return [
+			'other path'             => ['https://remote.example/keys/1'],
+			'other path below actor' => [self::ACTOR . '/keys/1'],
+			'dot segments'           => [self::ACTOR . '/../../main-key'],
+			'other scheme'           => ['http://remote.example/users/alice'],
+		];
+	}
+
+	#[DataProvider('dataOtherAddress')]
+	public function testDocumentWithOtherAddressIsNotUsedDirectly(string $url): void
+	{
+		$this->httpClient->expects(self::once())->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey())));
+
+		self::assertSame([], $this->fetchUnsignedKey($url, false));
+	}
+
+	public function testRedirectedKeyPathIsNotUsedDirectly(): void
+	{
+		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey()), redirected: true));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '/main-key', false));
 	}
 
 	public function testGoneReturnsTombstone(): void
