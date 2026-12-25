@@ -9,18 +9,17 @@
 	<p>{{$l10n.description}}</p>
 
 	<form action="" method="post">
+		<input type="hidden" name="uri-ids" value="">
 		<table class="table-striped table-condensed">
 {{foreach $threads as $thread}}
 			<tr>
 				<td>
-					<div id="tread-wrapper-{{$thread.id}}" class="tread-wrapper panel toplevel_item">
-    {{foreach $thread.items as $item}}
-                        {{include file="{{$item.template}}"}}
-    {{/foreach}}
+					<div id="tread-wrapper-{{$thread.uriid}}" class="tread-wrapper panel toplevel_item">
+						{{include file="{{$thread.template}}" item=$thread}}
 					</div>
 				</td>
 				<td>
-					<input type="checkbox" name="uri-ids[]" value="{{$thread.items[0].uriid}}">
+					<input type="checkbox" name="uri-ids[]" value="{{$thread.uriid}}" aria-label="{{$l10n.page}}: {{$thread.localtime}}">
 				</td>
 			</tr>
 {{/foreach}}

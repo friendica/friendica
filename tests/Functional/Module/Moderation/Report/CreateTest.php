@@ -1,0 +1,148 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Test\Functional\Module\Moderation\Report;
+
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
+use Friendica\App\Router;
+use Friendica\Core\Renderer;
+use Friendica\DI;
+use Friendica\Moderation\Entity\Report;
+use Friendica\Module\Moderation\Report\Create;
+use Friendica\Network\HTTPException\FoundException;
+use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Test\FixtureTestCase;
+use GuzzleHttp\Psr7\ServerRequest;
+
+final class CreateTest extends FixtureTestCase
+{
+	private const UID           = 1042; // Local user from api.fixture.php
+	private const CONTACT_ID    = 3043; // othercontact (public), its server is unknown
+	private const OWN_POST      = 20003; // Post by the reported contact
+	private const FOREIGN_POST  = 20006; // Post by friendcontact
+	private const EMPTY_URI_IDS = '<input type="hidden" name="uri-ids" value="">';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
+
+		DI::session()->set('authenticated', true);
+		DI::session()->set('uid', self::UID);
+	}
+
+	protected function tearDown(): void
+	{
+		DI::session()->clear();
+
+		parent::tearDown();
+	}
+
+	public function testCategoryPageHasNoPreselection(): void
+	{
+		$page = $this->show(['cid' => self::CONTACT_ID]);
+
+		self::assertStringContainsString('name="category"', $page);
+		self::assertStringNotContainsString('checked', $page);
+	}
+
+	public function testPostPickerListsThePostsOfTheContact(): void
+	{
+		$page = $this->show(['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER]);
+
+		self::assertStringContainsString('name="uri-ids[]" value="' . self::OWN_POST . '"', $page);
+		self::assertStringNotContainsString('name="uri-ids[]" value="' . self::FOREIGN_POST . '"', $page);
+	}
+
+	public function testPickedPostsReachTheSummary(): void
+	{
+		$query = $this->submit(['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER, 'uri-ids' => [self::OWN_POST]]);
+
+		self::assertStringContainsString('name="uri-ids" value="' . self::OWN_POST . '"', $this->summary($query));
+	}
+
+	public function testPostsAreOptional(): void
+	{
+		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER];
+		self::assertStringContainsString(self::EMPTY_URI_IDS, $this->show($request));
+
+		$query = $this->submit($request + ['uri-ids' => '']);
+
+		self::assertStringContainsString(self::EMPTY_URI_IDS, $this->summary($query));
+	}
+
+	public function testReportOfContactWithUnknownServerIsSaved(): void
+	{
+		$this->submit([
+			'cid'           => self::CONTACT_ID,
+			'category'      => Report::CATEGORY_SPAM,
+			'uri-ids'       => (string) self::OWN_POST,
+			'report_create' => '',
+		]);
+
+		$report = DI::dba()->selectFirst('report', ['id', 'uid', 'gsid', 'category-id'], ['cid' => self::CONTACT_ID]);
+		self::assertIsArray($report);
+		self::assertSame(self::UID, $report['uid']);
+		self::assertNull($report['gsid']);
+		self::assertSame(Report::CATEGORY_SPAM, $report['category-id']);
+		self::assertTrue(DI::dba()->exists('report-post', ['rid' => $report['id'], 'uri-id' => self::OWN_POST]));
+	}
+
+	private function summary(array $query): string
+	{
+		$page = $this->show($query);
+		self::assertStringContainsString('name="report_create"', $page);
+
+		return $page;
+	}
+
+	private function show(array $query): string
+	{
+		$response = $this->module(Router::GET)->handleRequest((new ServerRequest('GET', 'https://friendica.local/moderation/report/create'))->withQueryParams($query));
+
+		return (string) $response->getBody();
+	}
+
+	/**
+	 * @return array<string, mixed> The query parameters of the page the form redirected to
+	 */
+	private function submit(array $body): array
+	{
+		try {
+			$this->module(Router::POST)->handleRequest((new ServerRequest('POST', 'https://friendica.local/moderation/report/create'))->withParsedBody($body));
+		} catch (FoundException $redirect) {
+			parse_str((string) parse_url($redirect->getMessage(), PHP_URL_QUERY), $query);
+			return $query;
+		}
+
+		self::fail('The form did not redirect');
+	}
+
+	/**
+	 * Creates the module with a base URL whose redirect() throws a FoundException with the target as message
+	 */
+	private function module(string $method): Create
+	{
+		$baseUrl = $this->createStub(BaseURL::class);
+		$baseUrl->method('redirect')->willReturnCallback(function (string $to): never {
+			throw new FoundException($to);
+		});
+
+		$args = $this->createStub(Arguments::class);
+		$args->method('getMethod')->willReturn($method);
+		$args->method('getCommand')->willReturn('moderation/report/create');
+		$args->method('getQueryString')->willReturn('moderation/report/create');
+		$args->method('getModuleName')->willReturn('moderation');
+
+		// Without the rule, the second call would return the module of the first request.
+		return $this->dice->addRule(Create::class, ['shared' => false])->create(Create::class, [$baseUrl, $args, [], []]);
+	}
+}
