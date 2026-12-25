@@ -39,6 +39,8 @@ deptrac:
               - type: directory
                 value: src/Service/Theme/.*
               - type: directory
+                value: src/Service/Addon/.*
+              - type: directory
                 value: src/App/.*
               - type: directory
                 value: src/Capabilities/.*
