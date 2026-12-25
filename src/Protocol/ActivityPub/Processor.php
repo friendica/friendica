@@ -732,6 +732,10 @@ class Processor
 
 		if (isset($activity['receiver_urls']) && isset($activity['receiver_urls']['as:audience']) && is_array($activity['receiver_urls']['as:audience'])) {
 			foreach ($activity['receiver_urls']['as:audience'] as $audience) {
+				if ($audience === ActivityPub::PUBLIC_COLLECTION) {
+					continue;
+				}
+
 				$actor = APContact::getByURL($audience);
 				if (($actor['type'] ?? 'Person') == 'Group') {
 					DI::logger()->debug('Group post detected via audience.', ['audience' => $audience, 'actor' => $activity['actor'], 'author' => $activity['author']]);
@@ -1291,7 +1295,7 @@ class Processor
 
 		if (!empty($item['author-id']) && ($item['author-id'] == $item['owner-id'])) {
 			foreach (Tag::getFromBody($item['body'], Tag::TAG_CHARACTER[Tag::EXCLUSIVE_MENTION]) as $tag) {
-				$actor = APContact::getByURL($tag[2], false);
+				$actor = APContact::getByURL($tag[2]);
 				if (($actor['type'] ?? 'Person') == 'Group') {
 					DI::logger()->debug('Group post detected via exclusive mention.', ['mention' => $actor['url'], 'actor' => $activity['actor'], 'author' => $activity['author']]);
 					$item['isGroup']    = true;
