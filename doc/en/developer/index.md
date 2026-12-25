@@ -186,7 +186,7 @@ A release is stable once its git tag is set.
 
 - Before the tag of a release, a BC break MAY happen without a deprecation.
   This is the normal way of working, the team might reconsider it if someone asks for it.
-- Every BC break MUST be listed with its replacement in `doc/en/developer/upgrade-<release>.md`.
+- Every BC break MUST be listed in `doc/en/developer/upgrade-<release>.md`, with its replacement if there is one.
   The file can contain more than that.
 - After the tag, patch releases MUST NOT break BC.
   The exception is a security vulnerability or a bug that can't be fixed without a break, which MUST be listed in the upgrade file as well.
