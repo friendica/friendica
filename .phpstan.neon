@@ -21,6 +21,7 @@ parameters:
         - src/
         - static/
         - tests/
+        - view/theme/frio/src/
 
     scanDirectories:
         - mod
