@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC0-1.0
 
 # Runs the tests once with coverage and uploads the result to Codecov.
-# The tests of .phpunit.yml run on every PHP version without coverage, so they don't differ from this run.
+# The tests of .phpunit.yml run without coverage, with the same command on every PHP version.
 # The PHP version of the coverage is set here, independent of that matrix.
 matrix:
   include:
