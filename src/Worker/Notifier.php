@@ -637,6 +637,11 @@ class Notifier
 		DBA::close($contacts_stmt);
 
 		foreach ($inboxes as $inbox => $receivers) {
+			// RemoveUser still needs the local copies to send the deletions of the posts, ExpireAndRemoveUsers removes them later.
+			if (DI::baseUrl()->isLocalUrl($inbox)) {
+				continue;
+			}
+
 			DI::logger()->info('Account removal via ActivityPub', ['uid' => $self_user_id, 'inbox' => $inbox]);
 			Worker::add(
 				['priority' => Worker::PRIORITY_NEGLIGIBLE, 'created' => $created, 'dont_fork' => true],

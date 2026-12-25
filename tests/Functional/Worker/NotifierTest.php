@@ -24,22 +24,24 @@ final class NotifierTest extends FixtureTestCase
 {
 	private const UID = 1042;
 
-	private function createContact(string $name, int $relation): void
+	private function createContact(string $name, int $relation, string $host = ''): void
 	{
-		$url    = 'https://' . $name . '.example/users/' . $name;
+		$host   = $host ?: 'https://' . $name . '.example';
+		$url    = $host . '/profile/' . $name;
 		$uri_id = ItemURI::insert(['uri' => $url]);
 		$fields = ['uri-id' => $uri_id, 'url' => $url, 'nurl' => Strings::normaliseLink($url), 'nick' => $name, 'name' => $name, 'network' => Protocol::ACTIVITYPUB, 'pending' => false, 'blocked' => false, 'created' => DateTimeFormat::utcNow()];
 
 		DBA::insert('contact', $fields + ['uid' => 0]);
 		DBA::insert('contact', $fields + ['uid' => self::UID, 'rel' => $relation]);
-		DBA::insert('apcontact', ['url' => $url, 'uri-id' => $uri_id, 'type' => 'Person', 'inbox' => 'https://' . $name . '.example/inbox', 'updated' => DateTimeFormat::utcNow(), 'pubkey' => 'key']);
+		DBA::insert('apcontact', ['url' => $url, 'uri-id' => $uri_id, 'type' => 'Person', 'inbox' => $host . '/inbox', 'updated' => DateTimeFormat::utcNow(), 'pubkey' => 'key']);
 	}
 
-	public function testAccountRemovalIsQueuedForFollowers(): void
+	public function testAccountRemovalIsQueuedForRemoteFollowers(): void
 	{
 		$this->createContact('follower', Contact::FOLLOWER);
 		$this->createContact('friend', Contact::FRIEND);
 		$this->createContact('sharing', Contact::SHARING);
+		$this->createContact('local', Contact::FOLLOWER, (string) DI::baseUrl());
 
 		DI::appHelper()->setQueue(['created' => DateTimeFormat::utcNow(), 'priority' => 20]);
 		Notifier::execute(Delivery::REMOVAL, self::UID);
