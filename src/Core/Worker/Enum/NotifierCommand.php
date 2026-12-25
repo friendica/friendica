@@ -22,4 +22,5 @@ enum NotifierCommand: string
 	case Post          = 'wall-new';
 	case Removal       = 'removeme';
 	case ProfileUpdate = 'profileupdate';
+	case Move          = 'move';
 }

@@ -180,6 +180,13 @@ class BaseSettings extends BaseModule
 		];
 
 		$tabs[] = [
+			'label'     => $this->t('Move to a new account'),
+			'url'       => 'settings/move',
+			'selected'  => ($this instanceof Settings\MoveAccount) ? 'active' : '',
+			'accesskey' => '',
+		];
+
+		$tabs[] = [
 			'label'     => $this->t('Remove account'),
 			'url'       => 'settings/removeme',
 			'selected'  => ($this instanceof Settings\RemoveMe) ? 'active' : '',

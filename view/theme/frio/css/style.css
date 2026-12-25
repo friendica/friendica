@@ -1536,6 +1536,9 @@ aside .vcard .p-addr {
 	padding-bottom: 7px;
 	overflow-wrap: break-word;
 }
+aside .vcard .moved-to {
+	overflow-wrap: break-word;
+}
 aside .vcard .title {
 	margin-top: 10px;
 	text-align: left;

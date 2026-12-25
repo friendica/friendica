@@ -19,3 +19,20 @@ If your contacts are running on an updated server, your details on their side wi
 ## Diaspora contacts
 
 Newer Diaspora servers are able to process "account migration" messages.
+
+# Moving your followers to Mastodon or another server
+
+If you leave Friendica, or you want to start with a fresh account elsewhere, you can take your followers with you.
+This works with every server that supports the ActivityPub "Move" activity, like Mastodon.
+
+* Create the new account.
+* Add your Friendica address as an alias in the settings of the new account. On Mastodon this is "Preferences" -> "Account" -> "Moving from a different account".
+* Go to "Settings" -> "[Move to a new account](../settings/move)" on Friendica.
+* Enter the address of your new account and your password, then click on "Move followers".
+
+The servers of your followers then let them follow the new account, and your Friendica profile links to it.
+Your posts and the accounts you follow are not moved.
+You can export the accounts you follow under "Settings" -> "[Export personal data](../settings/userexport)" and import the file on the new server.
+Diaspora doesn't support this, so your followers there have to follow the new account themselves.
+
+You can remove the redirect on the same page, but followers who already moved will not come back.

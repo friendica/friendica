@@ -88,6 +88,9 @@ class Notifier
 			$recipients[] = $suggest->cid;
 		} elseif ($cmd == Delivery::REMOVAL) {
 			return self::notifySelfRemoval($target_id, $appHelper->getQueueValue('priority'), $appHelper->getQueueValue('created'));
+		} elseif ($cmd == Delivery::MOVE) {
+			self::queueForInboxes($cmd, $target_id, ActivityPub\Transmitter::fetchTargetInboxesforUser($target_id), Worker::PRIORITY_MEDIUM, $appHelper->getQueueValue('created'));
+			return;
 		} elseif ($cmd == Delivery::RELOCATION) {
 			$uid = $target_id;
 
@@ -628,27 +631,43 @@ class Notifier
 			return false;
 		}
 
+		// The contacts are removed below, so the inboxes have to be fetched before.
+		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
+
 		while ($contact = DBA::fetch($contacts_stmt)) {
 			Contact::terminateFriendship($contact);
 		}
 		DBA::close($contacts_stmt);
 
-		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
+		// RemoveUser still needs the local copies to send the deletions of the posts, ExpireAndRemoveUsers removes them later.
+		$remote_inboxes = array_filter($inboxes, static fn (string $inbox): bool => !DI::baseUrl()->isLocalUrl($inbox), ARRAY_FILTER_USE_KEY);
+
+		self::queueForInboxes(Delivery::REMOVAL, $self_user_id, $remote_inboxes, Worker::PRIORITY_NEGLIGIBLE, $created);
+
+		return true;
+	}
+
+	/**
+	 * Queue a command that involves no post for the given ActivityPub inboxes.
+	 *
+	 * @param array<string, int[]> $inboxes The contact ids of the receivers, indexed by their inbox
+	 * @param string               $created The date the Notifier queue item was created on
+	 */
+	private static function queueForInboxes(string $cmd, int $uid, array $inboxes, int $priority, string $created): void
+	{
 		foreach ($inboxes as $inbox => $receivers) {
-			DI::logger()->info('Account removal via ActivityPub', ['uid' => $self_user_id, 'inbox' => $inbox]);
+			DI::logger()->info('Delivery via ActivityPub', ['cmd' => $cmd, 'uid' => $uid, 'inbox' => $inbox]);
 			Worker::add(
-				['priority' => Worker::PRIORITY_NEGLIGIBLE, 'created' => $created, 'dont_fork' => true],
+				['priority' => $priority, 'created' => $created, 'dont_fork' => true],
 				'APDelivery',
-				Delivery::REMOVAL,
+				$cmd,
 				0,
 				$inbox,
-				$self_user_id,
+				$uid,
 				$receivers,
 			);
 			Worker::coolDown();
 		}
-
-		return true;
 	}
 
 	/**
