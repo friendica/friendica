@@ -11,15 +11,24 @@ namespace Friendica\Test\Functional\Module;
 
 use Friendica\BaseModule;
 use Friendica\Core\Renderer;
+use Friendica\Core\Storage\Capability\ICanWriteToStorage;
+use Friendica\Core\Storage\Exception\StorageException;
+use Friendica\Core\Storage\Type\Filesystem;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Contact;
 use Friendica\Model\Register as RegisterModel;
 use Friendica\Model\User;
 use Friendica\Module\Register;
+use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Network\HTTPClient\Response\CurlResult;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Object\EMail\IEmail;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Test\Util\OfflineHttpClient;
 use Friendica\Util\Emailer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
@@ -101,6 +110,8 @@ final class RegisterApprovalTest extends FixtureTestCase
 	#[DataProvider('unstorableNotes')]
 	public function testUserIsDeletedWhenTheNoteCannotBeStored(string $note): void
 	{
+		$this->serveDefaultAvatar();
+
 		$this->register(['permonlybox' => $note]);
 
 		self::assertFalse(DBA::exists('user', ['nickname' => self::NICKNAME]));
@@ -114,8 +125,59 @@ final class RegisterApprovalTest extends FixtureTestCase
 		self::assertCount(1, $this->adminMails());
 	}
 
+	public function testAvatarIsStored(): void
+	{
+		$this->serveDefaultAvatar();
+
+		$this->register(['permonlybox' => self::NOTE]);
+
+		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
+		self::assertSame(3, DBA::count('photo', ['uid' => $uid, 'profile' => true]));
+	}
+
+	public function testRegistrationIsPendingWhenTheAvatarCannotBeStored(): void
+	{
+		$this->serveDefaultAvatar();
+		$this->useStorage(Filesystem::class, $this->root->url() . '/missing');
+
+		$this->register(['permonlybox' => self::NOTE]);
+
+		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
+		self::assertSame(self::NOTE, RegisterModel::getPendingForUser($uid)['note']);
+		self::assertSame(0, DBA::count('photo', ['uid' => $uid]));
+		self::assertCount(1, $this->adminMails());
+	}
+
+	public function testIncompleteAvatarIsNotUsed(): void
+	{
+		$storage = new class ($this->root->url()) extends Filesystem {
+			private bool $full = false;
+
+			public function put(string $data, string $reference = ''): string
+			{
+				if ($this->full) {
+					throw new StorageException('No space left');
+				}
+				$this->full = true;
+
+				return parent::put($data, $reference);
+			}
+		};
+		$this->serveDefaultAvatar();
+		$this->useStorage($storage::class, $this->root->url());
+
+		$this->register(['permonlybox' => self::NOTE]);
+
+		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
+		self::assertSame(self::NOTE, RegisterModel::getPendingForUser($uid)['note']);
+		self::assertSame(1, DBA::count('photo', ['uid' => $uid]));
+		self::assertFalse(DBA::exists('photo', ['uid' => $uid, 'profile' => true]));
+	}
+
 	public function testDenyDeletesUserAndRegistration(): void
 	{
+		$this->serveDefaultAvatar();
+
 		$this->register(['permonlybox' => self::NOTE]);
 		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
 
@@ -123,6 +185,28 @@ final class RegisterApprovalTest extends FixtureTestCase
 
 		self::assertFalse(DBA::exists('user', ['uid' => $uid]));
 		self::assertFalse(DBA::exists('register', ['uid' => $uid]));
+	}
+
+	private function serveDefaultAvatar(): void
+	{
+		$client = new class (DI::logger()) extends OfflineHttpClient {
+			public function get(string $url, string $accept_content = HttpClientAccept::DEFAULT, array $opts = []): ICanHandleHttpResponses
+			{
+				$image = (string) file_get_contents(dirname(__DIR__, 3) . Contact::DEFAULT_AVATAR_PHOTO);
+
+				return new CurlResult(DI::logger(), $url, "HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\n\r\n" . $image, ['http_code' => 200, 'content_type' => 'image/jpeg']);
+			}
+		};
+
+		$this->dice = $this->dice->addRule(ICanSendHttpRequests::class, ['instanceOf' => $client::class, 'shared' => true, 'call' => null]);
+		DI::init($this->dice);
+	}
+
+	/** @param class-string<ICanWriteToStorage> $class */
+	private function useStorage(string $class, string $path): void
+	{
+		$this->dice = $this->dice->addRule(ICanWriteToStorage::class, ['instanceOf' => $class, 'constructParams' => [$path], 'shared' => true, 'call' => null]);
+		DI::init($this->dice);
 	}
 
 	private function register(array $note): void

@@ -14,6 +14,7 @@ use Friendica\Content\Pager;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Search;
+use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
@@ -1561,25 +1562,31 @@ class User
 				// Not using Photo::PROFILE_PHOTOS here, so that it is discovered as translatable string
 				$profile_album = DI::l10n()->t('Profile Photos');
 
-				$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 4);
+				try {
+					$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 4);
 
-				if ($r === false) {
-					$photo_failure = true;
-				}
+					if ($r === false) {
+						$photo_failure = true;
+					}
 
-				$image->scaleDown(80);
+					$image->scaleDown(80);
 
-				$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 5);
+					$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 5);
 
-				if ($r === false) {
-					$photo_failure = true;
-				}
+					if ($r === false) {
+						$photo_failure = true;
+					}
 
-				$image->scaleDown(48);
+					$image->scaleDown(48);
 
-				$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 6);
+					$r = Photo::store($image, $uid, 0, $resource_id, $filename, $profile_album, 6);
 
-				if ($r === false) {
+					if ($r === false) {
+						$photo_failure = true;
+					}
+				} catch (StorageException $exception) {
+					// The user already exists here, a missing avatar must not abort the registration
+					DI::logger()->error('Avatar of the new user could not be stored', ['uid' => $uid, 'exception' => $exception]);
 					$photo_failure = true;
 				}
 
