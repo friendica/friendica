@@ -18,10 +18,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class JotNetworksEvent extends AbstractEvent
+final class JotNetworksEvent extends AbstractEvent implements \Friendica\Contracts\Event\JotNetworksEvent
 {
-	public const NAME = 'friendica.data.jot_networks';
-
 	/**
 	 * @internal
 	 *
