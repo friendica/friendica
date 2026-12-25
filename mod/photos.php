@@ -361,14 +361,11 @@ function photos_content()
 	}
 
 	// Setup permissions structures
-	$can_post       = false;
-	$visitor        = 0;
-	$contact        = null;
-	$remote_contact = false;
-	$contact_id     = 0;
-	$edit           = '';
-	$drop           = '';
-	$download       = '';
+	$can_post = false;
+	$visitor  = 0;
+	$edit     = '';
+	$drop     = '';
+	$download = '';
 
 	$owner_uid = $user['uid'];
 
@@ -381,25 +378,9 @@ function photos_content()
 		$contact    = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
 
 		if (DBA::isResult($contact)) {
-			$can_post       = true;
-			$remote_contact = true;
-			$visitor        = $contact_id;
+			$can_post = true;
+			$visitor  = $contact_id;
 		}
-	}
-
-	// perhaps they're visiting - but not a community page, so they wouldn't have write access
-	if (!empty(DI::userSession()->getRemoteContactID($owner_uid)) && !$visitor) {
-		$contact_id = DI::userSession()->getRemoteContactID($owner_uid);
-
-		$contact = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
-
-		$remote_contact = DBA::isResult($contact);
-	}
-
-	if (!$remote_contact && DI::userSession()->getLocalUserId()) {
-		$contact_id = $_SESSION['cid'];
-
-		$contact = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
 	}
 
 	if ($user['hidewall'] && !DI::userSession()->isAuthenticated()) {
