@@ -261,4 +261,4 @@ Deprecated code on other branches like `develop` or RC branches could be removed
 This is not a BC break as long as the release will be published 5 months after the hard deprecation.
 
 An undocumented BC break before the tag is a bug and is added to the upgrade file.
-A BC break in a patch release that isn't covered by the exception above, or the removal of hard deprecated code earlier than 5 months, is a bug and might be reverted in the next patch release.
+A BC break in a patch release that isn't covered by the exception above, or the removal of hard deprecated code earlier than 5 months, is a bug and SHOULD be reverted in the next patch release.
