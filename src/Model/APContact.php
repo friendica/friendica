@@ -225,7 +225,7 @@ class APContact
 
 				if (!$failed && ($curlResult->getReturnCode() == 410)) {
 					$data = ['@context' => ActivityPub::CONTEXT, 'id' => $url, 'type' => 'Tombstone'];
-				} elseif (!$failed && !HTTPSignature::isValidContentType($curlResult->getContentType(), $url)) {
+				} elseif (!$failed && (!HTTPSignature::isValidContentType($curlResult->getContentType(), $url) || !HTTPSignature::isDeliveredByOrigin($curlResult, $data))) {
 					$failed = true;
 				}
 			} catch (\Exception $exception) {

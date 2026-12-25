@@ -323,14 +323,38 @@ class Receiver
 		}
 
 		// The profile is also empty when the remote system can't be reached at the moment
+		return self::isObjectGone($url);
+	}
+
+	/**
+	 * Checks if the remote system confirms that the post no longer exists
+	 */
+	private static function isPostGone(string $url): bool
+	{
+		// The remote system also answers with "not found" when we aren't allowed to see the post
+		if (Post::exists(['uri' => $url, 'private' => Item::PRIVATE])) {
+			return false;
+		}
+
+		return self::isObjectGone($url);
+	}
+
+	private static function isObjectGone(string $url): bool
+	{
 		try {
-			$return_code = (int) HTTPSignature::fetchRaw($url)->getReturnCode();
+			$result = HTTPSignature::fetchRaw($url);
 		} catch (\Exception $exception) {
 			DI::logger()->notice('Error fetching url', ['url' => $url, 'exception' => $exception]);
 			return false;
 		}
 
-		return in_array($return_code, [404, 410]);
+		if (in_array((int) $result->getReturnCode(), [404, 410])) {
+			return true;
+		}
+
+		$object = $result->isSuccess() ? json_decode($result->getBodyString(), true) : null;
+
+		return is_array($object) && (JsonLD::fetchElement(JsonLD::compact($object), '@type') === 'as:Tombstone');
 	}
 
 	/**
@@ -520,10 +544,7 @@ class Receiver
 
 			if (!$trust_source && ($type == 'as:Delete') && in_array($object_data['object_type'], array_merge(['as:Tombstone', ''], self::CONTENT_TYPES))
 				&& !DI::baseUrl()->isLocalUrl((string) $object_data['object_id'])) {
-				$trust_source = Processor::isActivityGone($object_data['object_id']);
-				if (!$trust_source) {
-					$trust_source = !empty(APContact::getByURL($object_data['object_id'], false));
-				}
+				$trust_source = self::isPostGone((string) $object_data['object_id']);
 			}
 		}
 
