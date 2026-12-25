@@ -24,7 +24,7 @@ use ResourceBundle;
  * Provide Language, Translation, and Localization functions to the application
  * Localization can be referred to by the numeronym L10N (as in: "L", followed by ten more letters, and then "N").
  */
-class L10n
+class L10n implements \Friendica\Contracts\Service\L10n
 {
 	/** @var string The default language */
 	public const DEFAULT = 'en';

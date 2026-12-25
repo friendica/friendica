@@ -48,7 +48,7 @@ class Details extends BaseAdmin
 
 		$addon = Strings::sanitizeFilePathItem($this->parameters['addon']);
 
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !DI::addonHelper()->isBootstrapAddon($addon)) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Addon not found.'));
 			$addonHelper->uninstallAddon($addon);
 			DI::baseUrl()->redirect('admin/addons');
@@ -89,7 +89,10 @@ class Details extends BaseAdmin
 
 		$admin_form = '';
 		if (in_array($addon, $addons_admin)) {
-			require_once "addon/$addon/$addon.php";
+			// an addon with a bootstrap.php has no admin page yet
+			if (is_file("addon/$addon/$addon.php")) {
+				require_once "addon/$addon/$addon.php";
+			}
 			$func = $addon . '_addon_admin';
 			$func($admin_form);
 		}

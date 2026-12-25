@@ -1,0 +1,24 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Friendica\Contracts\Service;
+
+/**
+ * The configuration of the users
+ *
+ * @internal Proof of concept, no BC promise yet
+ */
+interface PersonalConfig
+{
+	public function get(int $uid, string $cat, string $key, $default_value = null, bool $refresh = false);
+
+	public function set(int $uid, string $cat, string $key, $value): bool;
+
+	public function delete(int $uid, string $cat, string $key): bool;
+}

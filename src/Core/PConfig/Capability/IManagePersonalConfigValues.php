@@ -12,7 +12,7 @@ use Friendica\Core\PConfig\ValueObject;
 /**
  * Interface for accessing user specific configurations
  */
-interface IManagePersonalConfigValues
+interface IManagePersonalConfigValues extends \Friendica\Contracts\Service\PersonalConfig
 {
 	/**
 	 * Loads all configuration values of a user's config family into a cached storage.

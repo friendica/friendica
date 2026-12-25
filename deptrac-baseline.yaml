@@ -1048,6 +1048,8 @@ deptrac:
       - Friendica\DI
     Friendica\Worker\AddContact:
       - Friendica\DI
+    Friendica\Worker\AddonJob:
+      - Friendica\DI
     Friendica\Worker\BulkDelivery:
       - Friendica\DI
     Friendica\Worker\CheckRelMeProfileLink:

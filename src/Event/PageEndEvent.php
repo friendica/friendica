@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class PageEndEvent extends AbstractEvent
+final class PageEndEvent extends AbstractEvent implements \Friendica\Contracts\Event\PageEndEvent
 {
-	public const NAME = 'friendica.html.page_end';
-
 	/**
 	 * @internal
 	 */
