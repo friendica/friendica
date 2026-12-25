@@ -95,6 +95,8 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Get `Database` from the DI container instead of creating it yourself.
 
+- `\Friendica\Database\Capability\IDatabasePlatform` has the new method `buildGroupConcat()`, own implementations must add it.
+
 - Removed the file `view/theme/frio/config.php`.
 
    The theme `frio` is a bootstrap theme now (`view/theme/frio/bootstrap.php`, class `\FriendicaThemes\Frio\FrioTheme`) and listens to events instead of registering hooks.
