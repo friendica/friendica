@@ -17,7 +17,10 @@ use Friendica\Test\MockedTestCase;
 use Friendica\Util\DateTimeFormat;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Message\RequestInterface;
 
 class APContactTest extends MockedTestCase
 {
@@ -102,5 +105,43 @@ class APContactTest extends MockedTestCase
 
 		self::assertSame([], APContact::getByURL($remoteUrl));
 		self::assertFalse(DBA::exists('apcontact', ['url' => $localUrl]));
+	}
+
+	public function testGeneratorWithoutUrlKeepsBaseurlFromWebfinger(): void
+	{
+		$baseurl = 'https://192.0.2.10';
+
+		DBA::insert('gserver', ['url' => $baseurl, 'nurl' => 'http://192.0.2.10']);
+		$gsid = DBA::lastInsertId();
+
+		$webfinger = json_encode([
+			'subject' => 'acct:alice@192.0.2.10',
+			'links'   => [
+				['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::URL],
+			],
+		]);
+
+		// Bonfire sends a generator without a url
+		$profile = json_encode([
+			'@context'          => 'https://www.w3.org/ns/activitystreams',
+			'id'                => self::URL,
+			'url'               => self::URL,
+			'type'              => 'Group',
+			'preferredUsername' => 'alice',
+			'inbox'             => self::URL . '/inbox',
+			'generator'         => ['type' => 'Application', 'name' => 'Bonfire'],
+		]);
+
+		$this->httpRequestHandler->setHandler(static fn (RequestInterface $request): PromiseInterface => Create::promiseFor(match ($request->getUri()->getPath()) {
+			'/.well-known/webfinger' => new Response(200, ['Content-Type' => 'application/jrd+json'], $webfinger),
+			'/users/alice'           => new Response(200, ['Content-Type' => 'application/activity+json'], $profile),
+			default                  => new Response(404),
+		}));
+
+		$apcontact = APContact::getByURL(self::URL);
+
+		self::assertSame('Bonfire', $apcontact['generator']);
+		self::assertSame($baseurl, $apcontact['baseurl']);
+		self::assertEquals($gsid, $apcontact['gsid']);
 	}
 }
