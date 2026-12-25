@@ -31,6 +31,16 @@ interface IDatabasePlatform
 	public function buildRandomOrder(): string;
 
 	/**
+	 * Builds the aggregate that joins the first values of a group
+	 *
+	 * Separators inside of the values are replaced by a space.
+	 *
+	 * @param string $column    Quoted column
+	 * @param string $separator Becomes part of the statement, must be valid UTF-8 without quotes and backslashes
+	 */
+	public function buildGroupConcat(string $column, string $separator, int $limit): string;
+
+	/**
 	 * Builds a single row insert
 	 *
 	 * @param array<string, mixed> $fields Values keyed by field name
