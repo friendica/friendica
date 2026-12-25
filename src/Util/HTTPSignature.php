@@ -76,6 +76,11 @@ class HTTPSignature
 	 */
 	private const KEY_PENDING_TTL = 2 * Duration::MINUTE;
 
+	/**
+	 * Maximum number of covered components over all signature labels, more are rejected
+	 */
+	private const RFC9421_MAX_COMPONENTS = 50;
+
 	// See draft-cavage-http-signatures-08
 	/**
 	 * Verifies a magic request
@@ -896,6 +901,7 @@ class HTTPSignature
 		];
 
 		// The signature label is not fixed, so every entry is a verification candidate.
+		$componentCount = 0;
 		foreach ($input as $label => $parameters) {
 			if (!$parameters instanceof InnerList) {
 				continue;
@@ -910,6 +916,13 @@ class HTTPSignature
 			$names = [];
 			foreach ($parameters->getValue() as $item) {
 				$names[] = strtolower((string) $item->getValue());
+			}
+
+			// Every component parses its header again, so their number is limited over all labels
+			$componentCount += count($names);
+			if ($componentCount > self::RFC9421_MAX_COMPONENTS) {
+				DI::logger()->info('Too many covered components', ['count' => $componentCount]);
+				return false;
 			}
 
 			$params  = $parameters->getParameters();
@@ -1015,6 +1028,7 @@ class HTTPSignature
 	public static function rfc9421SignatureBase(array $components, string $params, array $context, array $headers, ?array $request = null): ?string
 	{
 		$base = '';
+		$seen = [];
 		foreach ($components as $component) {
 			if (!$component instanceof StructuredFieldsItem) {
 				$component = new StructuredFieldsItem(strtolower((string) $component));
@@ -1047,6 +1061,12 @@ class HTTPSignature
 			} catch (\Throwable) {
 				return null;
 			}
+
+			// Each component identifier must occur only once (RFC 9421, section 2.5)
+			if (isset($seen[$identifier])) {
+				return null;
+			}
+			$seen[$identifier] = true;
 
 			$base .= $identifier . ': ' . $value . "\n";
 		}
@@ -1108,7 +1128,8 @@ class HTTPSignature
 		$value = implode(', ', $lines);
 
 		if (isset($flags['key'])) {
-			return self::rfc9421DictionaryMember($value, (string) $flags['key']);
+			// The parser can return a Date here, which cannot be cast to a string
+			return is_string($flags['key']) ? self::rfc9421DictionaryMember($value, $flags['key']) : null;
 		}
 
 		if (isset($flags['sf'])) {
@@ -1196,16 +1217,17 @@ class HTTPSignature
 	/**
 	 * Serializes a structured field the way RFC 8941 defines it ("sf" parameter)
 	 *
-	 * The type of the field is not known here. A dictionary, a list and an item are tried
-	 * in turn, which gives the same result whenever more than one of them can parse the value.
+	 * The type of the field is not known here. A list, a dictionary and an item are tried
+	 * in turn. The list comes first, since a dictionary drops repeated members and would
+	 * change the value, while a real dictionary cannot be parsed as a list.
 	 *
 	 * @return string|null null when the value is no structured field or serializes to nothing
 	 */
 	private static function rfc9421Reserialize(string $value): ?string
 	{
 		$serializers = [
-			fn (): string => Serializer::serializeDictionary(Parser::parseDictionary($value)),
 			fn (): string => Serializer::serializeList(Parser::parseList($value)),
+			fn (): string => Serializer::serializeDictionary(Parser::parseDictionary($value)),
 			function () use ($value) {
 				$item = Parser::parseItem($value);
 				return Serializer::serializeItem($item->getValue(), $item->getParameters());
