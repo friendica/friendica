@@ -258,7 +258,8 @@ class Create extends BaseModule
 			];
 
 			if (empty($contact['network']) || in_array($contact['network'], Protocol::FEDERATED)) {
-				$condition = DBA::mergeConditions($condition, ['(`uid` = 0 OR (`uid` = ? AND NOT `global`))', DI::userSession()->getLocalUserId()]);
+				$condition = DBA::mergeConditions($condition, ['(`uid` = 0 OR (`uid` = ? AND (NOT `global` OR `private` = ?)))', DI::userSession()->getLocalUserId(), Item::PRIVATE]);
+				$condition = Post::excludePrivateCopies($condition);
 			} else {
 				$condition['uid'] = DI::userSession()->getLocalUserId();
 			}

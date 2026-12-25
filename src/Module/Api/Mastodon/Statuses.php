@@ -328,7 +328,7 @@ class Statuses extends BaseApi
 		}
 
 		if ($request['quote_id']) {
-			if (!Post::exists(['uri-id' => $request['quote_id'], 'uid' => [0, $uid]])) {
+			if (!Post::exists(Post::excludePrivateCopies(['uri-id' => $request['quote_id'], 'uid' => [0, $uid]]))) {
 				throw new HTTPException\NotFoundException('Item with URI ID ' . $request['quote_id'] . ' not found for user ' . $uid . '.');
 			}
 			$item['quote-uri-id'] = $request['quote_id'];
