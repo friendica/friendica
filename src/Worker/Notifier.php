@@ -639,7 +639,10 @@ class Notifier
 		}
 		DBA::close($contacts_stmt);
 
-		self::queueForInboxes(Delivery::REMOVAL, $self_user_id, $inboxes, Worker::PRIORITY_NEGLIGIBLE, $created);
+		// RemoveUser still needs the local copies to send the deletions of the posts, ExpireAndRemoveUsers removes them later.
+		$remote_inboxes = array_filter($inboxes, static fn (string $inbox): bool => !DI::baseUrl()->isLocalUrl($inbox), ARRAY_FILTER_USE_KEY);
+
+		self::queueForInboxes(Delivery::REMOVAL, $self_user_id, $remote_inboxes, Worker::PRIORITY_NEGLIGIBLE, $created);
 
 		return true;
 	}
