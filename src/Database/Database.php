@@ -939,14 +939,15 @@ class Database
 	/**
 	 * Insert a row into a table. Field value objects will be cast as string.
 	 *
-	 * @param string $table          Table name in format [schema.]table
-	 * @param array  $param          parameter array
-	 * @param int    $duplicate_mode What to do on a duplicated entry
+	 * @param string   $table          Table name in format [schema.]table
+	 * @param array    $param          parameter array
+	 * @param int      $duplicate_mode What to do on a duplicated entry
+	 * @param string[] $conflictFields With INSERT_UPDATE: fields of the unique key whose duplicate turns the insert into an update, needed when the table has more than one unique key
 	 *
 	 * @return boolean was the insert successful?
 	 * @throws \Exception
 	 */
-	public function insert(string $table, array $param, int $duplicate_mode = self::INSERT_DEFAULT): bool
+	public function insert(string $table, array $param, int $duplicate_mode = self::INSERT_DEFAULT, array $conflictFields = []): bool
 	{
 		if (empty($table) || empty($param)) {
 			$this->logger->info('Table and fields have to be set');
@@ -957,7 +958,9 @@ class Database
 
 		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
 
-		[$sql, $values] = $this->platform->buildInsert($table, $param, $mode);
+		$conflictTarget = ($mode === InsertMode::Update) ? $this->conflictTarget($table, $conflictFields) : [];
+
+		[$sql, $values] = $this->platform->buildInsert($table, $param, $mode, $conflictTarget);
 
 		$result = $this->e($sql, $values);
 		if (!$result || ($mode !== InsertMode::Ignore)) {
@@ -969,6 +972,67 @@ class Database
 		}
 
 		return $this->affectedRows() != 0;
+	}
+
+	/**
+	 * Finds the unique key that decides whether an insert becomes an update
+	 *
+	 * @param string[] $conflictFields Fields given by the caller, empty for the only unique key
+	 *
+	 * @return string[] Columns of that key as in the table definition, including prefix lengths
+	 */
+	private function conflictTarget(string $table, array $conflictFields): array
+	{
+		$keys = [];
+		foreach ($this->dbaDefinition->getAll()[$table]['indexes'] ?? [] as $name => $columns) {
+			if ($name === 'PRIMARY') {
+				$keys[] = $columns;
+			} elseif (($columns[0] ?? '') === 'UNIQUE') {
+				$keys[] = array_slice($columns, 1);
+			}
+		}
+
+		// Tables outside the definition, e.g. with a schema prefix, aren't checked
+		if (empty($keys)) {
+			return $conflictFields;
+		}
+
+		if (empty($conflictFields)) {
+			if (count($keys) === 1) {
+				return $keys[0];
+			}
+
+			$this->rejectConflictFields($table, $conflictFields);
+			return [];
+		}
+
+		$wanted = $conflictFields;
+		sort($wanted);
+		foreach ($keys as $key) {
+			$fields = array_map(fn (string $column): string => preg_replace('/\(\d+\)$/', '', $column), $key);
+			sort($fields);
+			if ($fields === $wanted) {
+				return $key;
+			}
+		}
+
+		$this->rejectConflictFields($table, $conflictFields);
+		return $conflictFields;
+	}
+
+	/**
+	 * @param string[] $conflictFields
+	 *
+	 * @throws InvalidArgumentException in test mode
+	 */
+	private function rejectConflictFields(string $table, array $conflictFields): void
+	{
+		$message = 'An insert with INSERT_UPDATE into this table needs the fields of exactly one of its unique keys';
+		if ($this->testmode) {
+			throw new InvalidArgumentException($message . ': ' . $table . ' (' . implode(', ', $conflictFields) . ')');
+		}
+
+		$this->logger->warning($message, ['table' => $table, 'fields' => $conflictFields, 'callstack' => System::callstack(20)]);
 	}
 
 	/**

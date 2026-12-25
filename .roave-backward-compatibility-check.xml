@@ -58,6 +58,10 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] ADDED\: Parameter first_uriid was added to Method getURIIdListByTag\(\) of class Friendica\\Model\\Tag$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter highlightUriId was added to Method getDisplayData\(\) of class Friendica\\Module\\Item\\Display$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter latest was added to Method fetchOutbox\(\) of class Friendica\\Protocol\\ActivityPub$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conflictFields was added to Method insert\(\) of class Friendica\\Database\\DBA$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conflictFields was added to Method insert\(\) of class Friendica\\Database\\Database$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conflictTarget was added to Method buildInsert\(\) of class Friendica\\Database\\Capability\\IDatabasePlatform$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter conflictTarget was added to Method buildInsert\(\) of class Friendica\\Database\\Platform\\MySqlPlatform$#</ignored-regex>
 
         <!-- Pass the user id as the new second argument. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter uid was added to Method getAudioAttachment\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>

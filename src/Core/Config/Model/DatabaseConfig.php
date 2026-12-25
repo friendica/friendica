@@ -80,7 +80,7 @@ class DatabaseConfig implements IManageConfigValues
 		$value = SerializeUtil::maybeUnserialize($value);
 
 		$this->cache->set($cat, $key, $value, Cache::SOURCE_DATA);
-		return $this->database->insert('config', ['cat' => $cat, 'k' => $key, 'v' => serialize($value)], Database::INSERT_UPDATE);
+		return $this->database->insert('config', ['cat' => $cat, 'k' => $key, 'v' => serialize($value)], Database::INSERT_UPDATE, ['cat', 'k']);
 	}
 
 	/** {@inheritDoc} */

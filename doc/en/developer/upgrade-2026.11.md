@@ -90,6 +90,8 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Model\Post\Content::getURIIdListBySearch()` and `\Friendica\Model\Tag::getURIIdListByTag()`: `$first_uriid`
    - `\Friendica\Module\Item\Display::getDisplayData()`: `$highlightUriId`
    - `\Friendica\Protocol\ActivityPub::fetchOutbox()`: `$latest`
+   - `\Friendica\Database\DBA::insert()` and `\Friendica\Database\Database::insert()`: `$conflictFields`
+   - `\Friendica\Database\Capability\IDatabasePlatform::buildInsert()`: `$conflictTarget`
 
 - `\Friendica\Database\Database::__construct()` takes an `IDatabasePlatform` as fourth parameter.
 
@@ -131,5 +133,13 @@ This section contains deprecation notices. This changes will become mandatory in
    In templates use `{{$VERSION}}` instead of `{{constant('\Friendica\App::VERSION')}}`.
 
 - Deprecated `bin/auth_ejabberd.php` will be removed in a future release. Use `bin/console.php auth_ejabberd` instead.
+
+- `\Friendica\Database\DBA::insert()` with `Database::INSERT_UPDATE` into a table with more than one unique key needs the fields of one of them as fourth argument.
+
+   Without them the insert still works on MySQL, but logs a warning, and throws in the test mode.
+
+   ```php
+   DBA::insert('config', $fields, Database::INSERT_UPDATE, ['cat', 'k']);
+   ```
 
 - Deprecated the MySQLi database driver and the config key `database.disable_pdo`, both will be removed in a future release. Use the PDO MySQL extension (`pdo_mysql`).
