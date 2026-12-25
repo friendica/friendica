@@ -119,22 +119,22 @@ class Create extends BaseModule
 			}
 
 			$this->systemMessages->addInfo($this->t('The moderation report has been submitted.'));
-			$this->baseUrl->redirect($this->getReturnPath($request));
+			$this->baseUrl->redirect($this->getReturnPath($request, $this->getDefaultReturnPath()));
 		}
 
 		$this->baseUrl->redirect($this->args->getCommand() . '?' . http_build_query($report));
 	}
 
-	private function getReturnPath(array $request): string
+	private function getReturnPath(array $request, string $default): string
 	{
 		$return = trim((string) ($request['return'] ?? ''));
 		if ($return === '') {
-			return 'moderation/reports';
+			return $default;
 		}
 
 		if (!empty(parse_url($return, PHP_URL_SCHEME))) {
 			if (!$this->baseUrl->isLocalUrl($return)) {
-				return 'moderation/reports';
+				return $default;
 			}
 
 			$path     = parse_url($return, PHP_URL_PATH);
@@ -184,6 +184,14 @@ class Create extends BaseModule
 		}
 
 		return $this->summary($request);
+	}
+
+	/**
+	 * Only moderators can open the list of reports, and not while they manage another account.
+	 */
+	private function getDefaultReturnPath(): string
+	{
+		return $this->session->isModerator() && !$this->session->getSubManagedUserId() ? 'moderation/reports' : 'network';
 	}
 
 	private function pickContact(array $request): string

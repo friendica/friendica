@@ -96,6 +96,36 @@ final class CreateTest extends FixtureTestCase
 		self::assertTrue(DI::dba()->exists('report-post', ['rid' => $report['id'], 'uri-id' => self::OWN_POST]));
 	}
 
+	public function testUserReturnsToTheNetworkPageAfterTheReport(): void
+	{
+		self::assertSame('network', $this->report());
+	}
+
+	public function testUserReturnsToTheNetworkPageInsteadOfAForeignPage(): void
+	{
+		self::assertSame('network', $this->report(['return' => 'https://foreign.example/page']));
+	}
+
+	public function testUserReturnsToTheGivenPageAfterTheReport(): void
+	{
+		self::assertSame('display/1?page=2', $this->report(['return' => 'display/1?page=2']));
+	}
+
+	public function testModeratorReturnsToTheListOfReports(): void
+	{
+		DI::config()->set('system', 'moderator_users', (string) self::UID);
+
+		self::assertSame('moderation/reports', $this->report());
+	}
+
+	public function testModeratorWithAManagedAccountReturnsToTheNetworkPage(): void
+	{
+		DI::config()->set('system', 'moderator_users', (string) self::UID);
+		DI::session()->set('submanage', self::UID);
+
+		self::assertSame('network', $this->report());
+	}
+
 	private function summary(array $query): string
 	{
 		$page = $this->show($query);
@@ -112,15 +142,34 @@ final class CreateTest extends FixtureTestCase
 	}
 
 	/**
+	 * @return string The page the user returns to after the report
+	 */
+	private function report(array $body = []): string
+	{
+		return $this->getRedirect($body + [
+			'cid'           => self::CONTACT_ID,
+			'category'      => Report::CATEGORY_SPAM,
+			'uri-ids'       => '',
+			'report_create' => '',
+		]);
+	}
+
+	/**
 	 * @return array<string, mixed> The query parameters of the page the form redirected to
 	 */
 	private function submit(array $body): array
 	{
+		parse_str((string) parse_url($this->getRedirect($body), PHP_URL_QUERY), $query);
+
+		return $query;
+	}
+
+	private function getRedirect(array $body): string
+	{
 		try {
 			$this->module(Router::POST)->handleRequest((new ServerRequest('POST', 'https://friendica.local/moderation/report/create'))->withParsedBody($body));
 		} catch (FoundException $redirect) {
-			parse_str((string) parse_url($redirect->getMessage(), PHP_URL_QUERY), $query);
-			return $query;
+			return $redirect->getMessage();
 		}
 
 		self::fail('The form did not redirect');
