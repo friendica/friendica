@@ -73,17 +73,6 @@ class MemcachedCache extends AbstractCache implements ICanCacheInMemory
 	}
 
 	/**
-	 * Memcached doesn't allow whitespace, control characters and more than 250 bytes in keys
-	 *
-	 * @param string $key
-	 * @return string
-	 */
-	protected function getCacheKey(string $key): string
-	{
-		return preg_replace('/[\x00-\x20\x7F]/', '_', $this->shortenKey(parent::getCacheKey($key), 250));
-	}
-
-	/**
 	 * (@inheritdoc)
 	 */
 	public function getAllKeys(?string $prefix = null): array
