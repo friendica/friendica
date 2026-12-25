@@ -84,6 +84,12 @@ class APContact
 			if (!empty($link['template']) && ($link['rel'] == ActivityNamespace::OSTATUSSUB)) {
 				$data['subscribe'] = $link['template'];
 			} elseif (!empty($link['href']) && !empty($link['type']) && ($link['rel'] == 'self') && in_array($link['type'], ['application/activity+json', 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"'])) {
+				// The webfinger must not name an actor on a host other than the one that served it
+				$source_host = strtolower((string) parse_url((string) $webfinger['baseurl'], PHP_URL_HOST));
+				if ($source_host !== '' && strtolower((string) parse_url((string) $link['href'], PHP_URL_HOST)) !== $source_host) {
+					DI::logger()->notice('Webfinger self link points to a different host', ['addr' => $addr, 'baseurl' => $webfinger['baseurl'], 'href' => $link['href']]);
+					continue;
+				}
 				$data['url'] = $link['href'];
 			} elseif (!empty($link['href']) && !empty($link['type']) && ($link['rel'] == ActivityNamespace::WEBFINGERPROFILE) && ($link['type'] == 'text/html')) {
 				$data['alias'] = $link['href'];
