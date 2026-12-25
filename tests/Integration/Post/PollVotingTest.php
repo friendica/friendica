@@ -9,19 +9,19 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Post;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Post;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\UserNotification;
-use Friendica\Post\Exception\InvalidVoteException;
-use Friendica\Post\Exception\PollNotFoundException;
-use Friendica\Post\PollVoting;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Post;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Feature\Notification\UserNotification;
+use Friendica\Domain\Post\Exception\InvalidVoteException;
+use Friendica\Domain\Post\Exception\PollNotFoundException;
+use Friendica\Feature\Poll\PollVoting;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\UpdatePoll;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\UpdatePoll;
 
 final class PollVotingTest extends FixtureTestCase
 {
@@ -168,7 +168,7 @@ final class PollVotingTest extends FixtureTestCase
 
 		$notifications = DBA::selectToArray('notification', ['uid'], ['type' => UserNotification::TYPE_POLL, 'target-uri-id' => self::URI_ID]);
 		self::assertSame([self::UID], array_map(intval(...), array_column($notifications, 'uid')));
-		self::assertSame(0, DBA::count('workerqueue', ['command' => 'Notifier', 'parameter' => json_encode([\Friendica\Protocol\Delivery::POST, self::URI_ID, self::UID]), 'done' => false]));
+		self::assertSame(0, DBA::count('workerqueue', ['command' => 'Notifier', 'parameter' => json_encode([\Friendica\Delivery\Protocol\Delivery::POST, self::URI_ID, self::UID]), 'done' => false]));
 	}
 
 	public function testVoteStoresThePublicPostForTheUser(): void

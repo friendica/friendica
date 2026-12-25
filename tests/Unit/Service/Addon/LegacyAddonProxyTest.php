@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Service\Addon;
 
-use Friendica\Service\Addon\LegacyAddonProxy;
+use Friendica\Base\Addon\LegacyAddonProxy;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamWrapper;
 use PHPUnit\Framework\TestCase;

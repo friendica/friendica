@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit;
 
 use Friendica\App;
-use Friendica\Core\Container;
+use Friendica\Container;
 use PHPUnit\Framework\TestCase;
 
 class AppTest extends TestCase

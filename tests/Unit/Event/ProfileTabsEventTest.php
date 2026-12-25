@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\ProfileTabsEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\ProfileTabsEvent;
 use PHPUnit\Framework\TestCase;
 
 class ProfileTabsEventTest extends TestCase

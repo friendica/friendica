@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Hooks;
 
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Event\AvatarLookupEvent;
-use Friendica\Event\BlockContactEvent;
-use Friendica\Event\RevokeFollowContactEvent;
-use Friendica\Event\UnblockContactEvent;
-use Friendica\Event\UnfollowContactEvent;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Event\AvatarLookupEvent;
+use Friendica\Base\Event\BlockContactEvent;
+use Friendica\Base\Event\RevokeFollowContactEvent;
+use Friendica\Base\Event\UnblockContactEvent;
+use Friendica\Base\Event\UnfollowContactEvent;
 use PHPUnit\Framework\TestCase;
 
 /**

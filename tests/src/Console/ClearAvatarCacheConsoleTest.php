@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace Friendica\Test\src\Console;
 
 use Dice\Dice;
-use Friendica\Console\ClearAvatarCache;
-use Friendica\Core\L10n;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Console\ClearAvatarCache;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;
 use Friendica\Test\Util\Intercept;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use Mockery;
 
 class ClearAvatarCacheConsoleTest extends DatabaseTestCase

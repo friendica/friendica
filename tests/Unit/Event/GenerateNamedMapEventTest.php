@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\GenerateNamedMapEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\GenerateNamedMapEvent;
 use PHPUnit\Framework\TestCase;
 
 class GenerateNamedMapEventTest extends TestCase

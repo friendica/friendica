@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
-use Friendica\Core\Protocol;
-use Friendica\Database\DBA;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Protocol\ActivityPub\Processor;
-use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\JsonLD;
+use Friendica\Base\Util\JsonLD;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ReceiverTest extends FixtureTestCase

@@ -11,7 +11,7 @@ namespace Friendica\Test\Unit\Worker;
 
 use Dice\Dice;
 use Friendica\DI;
-use Friendica\Worker\UpdateGServer;
+use Friendica\Delivery\Worker\UpdateGServer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

@@ -8,15 +8,15 @@
 namespace Friendica\Test\Unit\App;
 
 use FastRoute\RouteCollector;
-use Friendica\App\Arguments;
-use Friendica\App\Router;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\Lock\Capability\ICanLock;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\App\Arguments;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Lock\Capability\ICanLock;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -199,7 +199,7 @@ class RouterTest extends TestCase
 		);
 
 		$routes = [
-			'/test' => ['Friendica\Module\Test', [Router::GET]],
+			'/test' => ['Friendica\Delivery\Module\Test', [Router::GET]],
 		];
 
 		$result = $router->loadRoutes($routes);
@@ -258,7 +258,7 @@ class RouterTest extends TestCase
 
 		$routes = [
 			'/api' => [
-				'/test' => ['Friendica\Module\Api\Test', [Router::GET]],
+				'/test' => ['Friendica\Delivery\Module\Api\Test', [Router::GET]],
 			],
 		];
 
@@ -290,7 +290,7 @@ class RouterTest extends TestCase
 		);
 
 		$routes = [
-			'/test' => ['Friendica\Module\Test', [Router::GET, Router::POST, Router::PUT]],
+			'/test' => ['Friendica\Delivery\Module\Test', [Router::GET, Router::POST, Router::PUT]],
 		];
 
 		$result = $router->loadRoutes($routes);
@@ -321,7 +321,7 @@ class RouterTest extends TestCase
 		);
 
 		$routes = [
-			'/test' => ['Friendica\Module\Test', [Router::POST]],
+			'/test' => ['Friendica\Delivery\Module\Test', [Router::POST]],
 		];
 
 		$result = $router->loadRoutes($routes);
@@ -346,9 +346,9 @@ class RouterTest extends TestCase
 	public static function headRoutes(): array
 	{
 		return [
-			'HEAD route registered' => ['HEAD', [Router::GET, Router::HEAD], 'HEAD', 'Friendica\Module\WithHead'],
-			'GET-only route'        => ['HEAD', [Router::GET], 'GET', 'Friendica\Module\WithHead'],
-			'GET on HEAD route'     => ['GET', [Router::GET, Router::HEAD], 'GET', 'Friendica\Module\WithHead'],
+			'HEAD route registered' => ['HEAD', [Router::GET, Router::HEAD], 'HEAD', 'Friendica\Delivery\Module\WithHead'],
+			'GET-only route'        => ['HEAD', [Router::GET], 'GET', 'Friendica\Delivery\Module\WithHead'],
+			'GET on HEAD route'     => ['GET', [Router::GET, Router::HEAD], 'GET', 'Friendica\Delivery\Module\WithHead'],
 		];
 	}
 

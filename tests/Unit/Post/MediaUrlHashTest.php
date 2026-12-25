@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Post;
 
-use Friendica\Post\MediaUrlHash;
+use Friendica\Domain\Post\MediaUrlHash;
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\TestCase;
 

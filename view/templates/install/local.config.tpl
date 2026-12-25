@@ -24,7 +24,7 @@ return [
 		'php_path' => '{{$phppath|escape:'quotes' nofilter}}',
 		'admin_email' => '{{$adminmail|escape:'quotes' nofilter}}',
 		'sitename' => 'Friendica Social Network',
-		'register_policy' => \Friendica\Module\Register::OPEN,
+		'register_policy' => \Friendica\Delivery\Module\Register::OPEN,
 		'max_import_size' => 200000,
 	],
 	'system' => [

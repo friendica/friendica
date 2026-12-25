@@ -13,7 +13,7 @@ class ItemTestDice
 
 	public function create($class)
 	{
-		if ($class === \Friendica\Util\Profiler::class) {
+		if ($class === \Friendica\Base\Util\Profiler::class) {
 			return $this->profiler;
 		}
 
@@ -21,15 +21,15 @@ class ItemTestDice
 			return $this->eventDispatcher;
 		}
 
-		if ($class === \Friendica\Core\Config\Capability\IManageConfigValues::class) {
+		if ($class === \Friendica\Base\Config\Capability\IManageConfigValues::class) {
 			return $this->config;
 		}
 
-		if ($class === \Friendica\Core\L10n::class) {
+		if ($class === \Friendica\Base\L10n\L10n::class) {
 			return $this->l10n;
 		}
 
-		if ($class === \Friendica\App\BaseURL::class) {
+		if ($class === \Friendica\Base\App\BaseURL::class) {
 			return $this->baseUrl;
 		}
 

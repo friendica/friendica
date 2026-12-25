@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Factory\Api\Twitter;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\User;
-use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Delivery\Api\Factory\Twitter\User;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 

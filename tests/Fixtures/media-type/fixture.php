@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-use Friendica\Core\Protocol;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
 
 /**
  * Feeds and channels with different media types for the user 1042 of the API fixture.

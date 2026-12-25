@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\src\Model;
 
 use Friendica\DI;
-use Friendica\Model\Contact\User;
-use Friendica\Model\Post;
+use Friendica\Domain\Contact\UserContact as User;
+use Friendica\Domain\Post\Post;
 use Friendica\Test\FixtureTestCase;
 
 class PostBlockedThreadTest extends FixtureTestCase

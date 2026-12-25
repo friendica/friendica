@@ -8,10 +8,10 @@
 namespace Friendica\Test\src\Core\Lock;
 
 use Exception;
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Cache\Type\RedisCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Lock\Type\CacheLock;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Cache\Type\RedisCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Lock\Type\CacheLock;
 use Friendica\Test\CacheLockTestCase;
 use Mockery;
 

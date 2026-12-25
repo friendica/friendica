@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Model\Item;
 
-use Friendica\Core\Renderer;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 
 class QuestionRenderTest extends FixtureTestCase

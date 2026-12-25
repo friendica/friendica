@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Protocol\ActivityPub;
 
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Database\DBA;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\ItemURI;
-use Friendica\Protocol\ActivityPub\Processor;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Strings;
 
 class ProcessorListenTest extends FixtureTestCase
 {

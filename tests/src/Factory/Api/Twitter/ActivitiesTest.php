@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Factory\Api\Twitter;
 
 use Friendica\DI;
-use Friendica\Factory\Api\Friendica\Activities;
+use Friendica\Delivery\Api\Factory\Friendica\Activities;
 use Friendica\Test\FixtureTestCase;
 
 class ActivitiesTest extends FixtureTestCase

@@ -51,7 +51,7 @@ function frio_install(): void {}
 /**
  * @param array<string, mixed> $data The data of the hook
  *
- * @deprecated 2026.11 Listen to \Friendica\Event\PreparePostEndEvent
+ * @deprecated 2026.11 Listen to \Friendica\Base\Event\PreparePostEndEvent
  */
 function frio_item_photo_links(array &$data): void
 {
@@ -62,7 +62,7 @@ function frio_item_photo_links(array &$data): void
 /**
  * @param array<string, mixed> $data The data of the hook
  *
- * @deprecated 2026.11 Listen to \Friendica\Event\ItemPhotoMenuEvent
+ * @deprecated 2026.11 Listen to \Friendica\Base\Event\ItemPhotoMenuEvent
  */
 function frio_item_photo_menu(array &$data): void
 {
@@ -73,7 +73,7 @@ function frio_item_photo_menu(array &$data): void
 /**
  * @param array<string, mixed> $data The data of the hook
  *
- * @deprecated 2026.11 Listen to \Friendica\Event\ContactPhotoMenuEvent
+ * @deprecated 2026.11 Listen to \Friendica\Base\Event\ContactPhotoMenuEvent
  */
 function frio_contact_photo_menu(array &$data): void
 {
@@ -84,7 +84,7 @@ function frio_contact_photo_menu(array &$data): void
 /**
  * @param array<string, mixed> $data The data of the hook
  *
- * @deprecated 2026.11 Listen to \Friendica\Event\NavInfoEvent
+ * @deprecated 2026.11 Listen to \Friendica\Base\Event\NavInfoEvent
  */
 function frio_remote_nav(array &$data): void
 {
@@ -95,7 +95,7 @@ function frio_remote_nav(array &$data): void
 /**
  * @param array<string, mixed> $data The data of the hook
  *
- * @deprecated 2026.11 Listen to \Friendica\Event\DisplayItemEvent
+ * @deprecated 2026.11 Listen to \Friendica\Base\Event\DisplayItemEvent
  */
 function frio_display_item(array &$data): void
 {

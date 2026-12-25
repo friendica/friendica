@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Theme;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core\PConfig;
 
-use Friendica\Core\PConfig\Type\PreloadPConfig;
+use Friendica\Base\PConfig\Type\PreloadPConfig;
 use Friendica\Test\PConfigTestCase;
 
 class PreloadPConfigTest extends PConfigTestCase

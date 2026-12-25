@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Core\Storage;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\Storage\Capability\ICanConfigureStorage;
-use Friendica\Core\Storage\Type\FilesystemConfig;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Storage\Capability\ICanConfigureStorage;
+use Friendica\Base\Storage\Type\FilesystemConfig;
 use Friendica\Test\StorageConfigTestCase;
 use Friendica\Test\Util\VFSTrait;
 use Mockery\MockInterface;

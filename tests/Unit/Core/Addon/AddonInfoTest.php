@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Addon;
 
-use Friendica\Core\Addon\AddonInfo;
+use Friendica\Base\Addon\AddonInfo;
 use PHPUnit\Framework\TestCase;
 
 class AddonInfoTest extends TestCase

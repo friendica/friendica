@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Contact;
 
-use Friendica\BaseModule;
-use Friendica\Content\Contact\FollowTargetCheck;
-use Friendica\Core\EarlyExitException;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Delivery\Content\Contact\FollowTargetCheck;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Module\Contact\Follow;
-use Friendica\Network\HTTPException\ForbiddenException;
+use Friendica\Delivery\Module\Contact\Follow;
+use Friendica\Base\Network\HTTPException\ForbiddenException;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;

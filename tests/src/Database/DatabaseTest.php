@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\src\Database;
 
-use Friendica\Core\Config\Util\ConfigFileManager;
-use Friendica\Core\Config\ValueObject\Cache;
+use Friendica\Base\Config\Util\ConfigFileManager;
+use Friendica\Base\Config\ValueObject\Cache;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 

@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Cache\Type\ArrayCache;
-use Friendica\Core\Cache\Type\DatabaseCache;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\Lock\Type\DatabaseLock;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Cache\Type\ArrayCache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\Lock\Type\DatabaseLock;
 use Friendica\DI;
-use Friendica\Module\StatsCaching;
+use Friendica\Delivery\Module\StatsCaching;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 
@@ -31,7 +31,7 @@ final class StatsCachingTest extends ApiTestCase
 
 		$module = new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock, []);
 
-		$this->expectException(\Friendica\Network\HTTPException\NotFoundException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\NotFoundException::class);
 
 		$module->handleRequest(new ServerRequest('GET', 'https://friendica.local/stats/caching'));
 	}
@@ -104,7 +104,7 @@ final class StatsCachingTest extends ApiTestCase
 
 		$module = new StatsCaching(DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], $config, $cache, $lock, []);
 
-		$this->expectException(\Friendica\Network\HTTPException\NotFoundException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\NotFoundException::class);
 
 		$module->handleRequest((new ServerRequest('GET', 'https://friendica.local/stats/caching'))->withQueryParams(['key' => 'wrong-key']));
 	}

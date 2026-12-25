@@ -8,14 +8,14 @@
 namespace Friendica\Test;
 
 use Exception;
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
 
 abstract class MemoryCacheTestCase extends CacheTestCase
 {
-	/** @var \Friendica\Core\Cache\Capability\ICanCacheInMemory */
+	/** @var \Friendica\Base\Cache\Capability\ICanCacheInMemory */
 	protected $instance; // @phpstan-ignore property.phpDocType
 
-	/** @var \Friendica\Core\Cache\Capability\ICanCacheInMemory */
+	/** @var \Friendica\Base\Cache\Capability\ICanCacheInMemory */
 	protected $cache; // @phpstan-ignore property.phpDocType
 
 	protected function setUp(): void

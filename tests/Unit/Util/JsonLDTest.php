@@ -8,16 +8,16 @@
 namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Enum\Duration;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Enum\Duration;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\DI;
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Protocol\ActivityPub;
-use Friendica\Util\BasePath;
-use Friendica\Util\JsonLD;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientOptions;
+use Friendica\Delivery\Protocol\ActivityPub;
+use Friendica\Base\Util\BasePath;
+use Friendica\Base\Util\JsonLD;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

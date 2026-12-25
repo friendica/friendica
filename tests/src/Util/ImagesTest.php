@@ -10,7 +10,7 @@ namespace Friendica\Test\src\Util;
 use Friendica\DI;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Images;
+use Friendica\Base\Util\Images;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 

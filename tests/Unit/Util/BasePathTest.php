@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\BasePath;
+use Friendica\Base\Util\BasePath;
 use PHPUnit\Framework\TestCase;
 
 class BasePathTest extends TestCase

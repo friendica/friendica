@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Navigation\Notifications\Entity;
 
-use Friendica\Navigation\Notifications\Entity\Notify;
+use Friendica\Feature\Notification\Entity\Notify;
 use Friendica\Test\FixtureTestCase;
 
 class NotifyTest extends FixtureTestCase

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\JotToolEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\JotToolEvent;
 use PHPUnit\Framework\TestCase;
 
 class JotToolEventTest extends TestCase

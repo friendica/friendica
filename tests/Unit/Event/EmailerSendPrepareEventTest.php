@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Event\EmailerSendPrepareEvent;
-use Friendica\Object\EMail\IEmail;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Event\EmailerSendPrepareEvent;
+use Friendica\Base\Mailer\IEmail;
 use Friendica\Test\Util\SampleMailBuilder;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
@@ -27,11 +27,11 @@ class EmailerSendPrepareEventTest extends TestCase
 
 	private function createEmail(): IEmail
 	{
-		$l10n    = \Mockery::mock(\Friendica\Core\L10n::class);
-		$baseUrl = \Mockery::mock(\Friendica\App\BaseURL::class);
+		$l10n    = \Mockery::mock(\Friendica\Base\L10n\L10n::class);
+		$baseUrl = \Mockery::mock(\Friendica\Base\App\BaseURL::class);
 		$baseUrl->shouldReceive('getHost')->andReturn('friendica.local');
 		$baseUrl->shouldReceive('__toString')->andReturn('http://friendica.local');
-		$config = \Mockery::mock(\Friendica\Core\Config\Capability\IManageConfigValues::class);
+		$config = \Mockery::mock(\Friendica\Base\Config\Capability\IManageConfigValues::class);
 		$config->shouldReceive('get')->withArgs(['config', 'sitename', 'Friendica Social Network'])->andReturn('Friendica Social Network');
 
 		$builder = new SampleMailBuilder($l10n, $baseUrl, $config, new \Psr\Log\NullLogger());

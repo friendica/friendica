@@ -9,18 +9,20 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
-use Friendica\Model\Item;
-use Friendica\Model\Post;
-use Friendica\Module\Api\ApiResponse;
-use Friendica\Module\Api\Mastodon\Statuses;
-use Friendica\Module\Response;
-use Friendica\Protocol\ActivityPub\Transmitter;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Post;
+use Friendica\Delivery\Module\Api\ApiResponse;
+use Friendica\Delivery\Module\Api\Mastodon\Statuses;
+use Friendica\Delivery\Module\Response;
+use Friendica\Delivery\Protocol\ActivityPub\Transmitter;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
 
 final class StatusesPollTest extends ApiTestCase
 {
@@ -134,8 +136,8 @@ final class StatusesPollTest extends ApiTestCase
 		$response = $this->put($id, ['status' => 'Which one? (typo fixed)']);
 
 		self::assertSame(200, $response->getStatusCode());
-		self::assertSame([], Post\QuestionOption::getByURIId($id));
-		self::assertSame([], Post\Question::getByURIId($id));
+		self::assertSame([], QuestionOption::getByURIId($id));
+		self::assertSame([], Question::getByURIId($id));
 		self::assertNull($this->toJson($response)->poll);
 	}
 
@@ -176,6 +178,6 @@ final class StatusesPollTest extends ApiTestCase
 		]);
 
 		self::assertSame(422, $response->getStatusCode());
-		self::assertSame(['Tacos', 'Pizza'], array_column(Post\QuestionOption::getByURIId($id), 'name'));
+		self::assertSame(['Tacos', 'Pizza'], array_column(QuestionOption::getByURIId($id), 'name'));
 	}
 }

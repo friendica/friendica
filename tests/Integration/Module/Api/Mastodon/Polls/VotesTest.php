@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon\Polls;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Module\Api\Mastodon\Polls\Votes;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Delivery\Module\Api\Mastodon\Polls\Votes;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;
 

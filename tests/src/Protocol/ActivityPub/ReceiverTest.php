@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Protocol\ActivityPub;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Protocol\ActivityPub\Processor;
-use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\JsonLD;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\JsonLD;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ReceiverTest extends FixtureTestCase

@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content;
 
-use Friendica\Content\VideoManager;
-use Friendica\Core\Protocol;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
+use Friendica\Delivery\Content\VideoManager;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

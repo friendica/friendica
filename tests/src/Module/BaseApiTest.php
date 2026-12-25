@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Module;
 
-use Friendica\Module\BaseApi;
+use Friendica\Delivery\Module\BaseApi;
 use Friendica\Test\ApiTestCase;
 
 class BaseApiTest extends ApiTestCase

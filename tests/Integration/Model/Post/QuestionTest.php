@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Model\Post;
 
-use Friendica\Database\DBA;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Post\PollEditing;
-use Friendica\Protocol\ActivityPub\Processor;
-use Friendica\Protocol\ActivityPub\Receiver;
-use Friendica\Protocol\ActivityPub\Transmitter;
+use Friendica\Base\Database\DBA;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Feature\Poll\PollEditing;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
+use Friendica\Delivery\Protocol\ActivityPub\Transmitter;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class QuestionTest extends FixtureTestCase

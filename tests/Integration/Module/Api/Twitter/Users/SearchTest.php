@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Users;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Users\Search;
-use Friendica\Network\HTTPException\BadRequestException;
+use Friendica\Delivery\Module\Api\Twitter\Users\Search;
+use Friendica\Base\Network\HTTPException\BadRequestException;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 
@@ -21,7 +21,7 @@ final class SearchTest extends ApiTestCase
 {
 	public function testApiUsersSearch(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$module = new Search(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []);
 
@@ -39,7 +39,7 @@ final class SearchTest extends ApiTestCase
 
 	public function testApiUsersSearchWithXml(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$module = new Search(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], [
 			'extension' => ICanCreateResponses::TYPE_XML,

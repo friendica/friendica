@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace Friendica\Test\src\Contact;
 
 use Dice\Dice;
-use Friendica\Contact\Avatar;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Domain\Contact\Avatar;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Object\Image;
+use Friendica\Base\Image\Image;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\ExpireAvatarCache;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\ExpireAvatarCache;
 
 class AvatarTest extends DatabaseTestCase
 {

@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Followers;
 
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Followers\Lists;
+use Friendica\Delivery\Module\Api\Twitter\Followers\Lists;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;

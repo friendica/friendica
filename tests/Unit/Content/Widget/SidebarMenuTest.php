@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Content\Widget;
 
 use Dice\Dice;
-use Friendica\AppHelper;
-use Friendica\Content\Feature;
-use Friendica\Content\Widget\SidebarMenu;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Content\Feature;
+use Friendica\Delivery\Content\Widget\SidebarMenu;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\DI;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

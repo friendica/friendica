@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Settings;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Event\UserExportOptionsEvent;
-use Friendica\Module\Settings\UserExport;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Event\UserExportOptionsEvent;
+use Friendica\Delivery\Module\Settings\UserExport;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 

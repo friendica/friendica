@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Database;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Database\Definition\ViewDefinition;
-use Friendica\Database\Platform\MySqlPlatform;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Base\Database\Definition\ViewDefinition;
+use Friendica\Base\Database\Platform\MySqlPlatform;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

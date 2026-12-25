@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Settings;
 
-use Friendica\App\Router;
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Renderer;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Event\AddonSettingsEvent;
-use Friendica\Event\ConnectorSettingsEvent;
-use Friendica\Module\Settings\Addons;
-use Friendica\Module\Settings\Connectors;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Event\AddonSettingsEvent;
+use Friendica\Base\Event\ConnectorSettingsEvent;
+use Friendica\Delivery\Module\Settings\Addons;
+use Friendica\Delivery\Module\Settings\Connectors;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -43,7 +43,7 @@ class AddonSettingsPanelsTest extends FixtureTestCase
 		DI::userSession()->set('uid', self::USER_ID);
 		$this->useHttpMethod(Router::GET);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);

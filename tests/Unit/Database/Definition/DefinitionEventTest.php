@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Database\Definition;
 
 use Dice\Dice;
-use Friendica\Core\Event\EventDispatcher;
-use Friendica\Database\Definition\DbaDefinition;
-use Friendica\Database\Definition\ViewDefinition;
+use Friendica\Base\Event\EventDispatcher;
+use Friendica\Base\Database\Definition\DbaDefinition;
+use Friendica\Base\Database\Definition\ViewDefinition;
 use Friendica\DI;
-use Friendica\Event\DbStructureDefinitionEvent;
-use Friendica\Event\DbViewDefinitionEvent;
+use Friendica\Base\Event\DbStructureDefinitionEvent;
+use Friendica\Base\Event\DbViewDefinitionEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

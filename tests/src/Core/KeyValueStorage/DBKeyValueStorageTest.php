@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Core\KeyValueStorage;
 
-use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
-use Friendica\Core\KeyValueStorage\Type\DBKeyValueStorage;
-use Friendica\Database\Database;
+use Friendica\Base\KeyValueStorage\Capability\IManageKeyValuePairs;
+use Friendica\Base\KeyValueStorage\Type\DBKeyValueStorage;
+use Friendica\Base\Database\Database;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 

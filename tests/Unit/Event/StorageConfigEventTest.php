@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Core\Event\AbstractEvent;
-use Friendica\Core\Storage\Capability\ICanConfigureStorage;
-use Friendica\Event\StorageConfigEvent;
+use Friendica\Base\Event\AbstractEvent;
+use Friendica\Base\Storage\Capability\ICanConfigureStorage;
+use Friendica\Base\Event\StorageConfigEvent;
 use PHPUnit\Framework\TestCase;
 
 class StorageConfigEventTest extends TestCase

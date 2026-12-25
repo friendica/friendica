@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Core\Theme;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

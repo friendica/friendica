@@ -7,15 +7,15 @@
 
 namespace Friendica\Test;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
 use Friendica\DI;
-use Friendica\Module\Special\HTTPException;
-use Friendica\Security\Authentication;
-use Friendica\Security\BasicAuth;
+use Friendica\Delivery\Module\Special\HTTPException;
+use Friendica\Feature\Auth\Authentication;
+use Friendica\Feature\Auth\BasicAuth;
 use Friendica\Test\Util\AuthenticationDouble;
 use Friendica\Test\Util\AuthTestConfig;
 use Psr\Http\Message\ResponseInterface;
@@ -162,7 +162,7 @@ abstract class ApiTestCase extends FixtureTestCase
 		;
 		DI::init($this->dice);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {

@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Account;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Account\RateLimitStatus;
+use Friendica\Delivery\Module\Api\Twitter\Account\RateLimitStatus;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

@@ -9,16 +9,16 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Cache\Factory;
 
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Cache\Exception\InvalidCacheDriverException;
-use Friendica\Core\Cache\Factory\Cache;
-use Friendica\Core\Cache\Type\APCuCache;
-use Friendica\Core\Cache\Type\DatabaseCache;
-use Friendica\Core\Cache\Type\ProfilerCacheDecorator;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hooks\Capability\ICanCreateInstances;
-use Friendica\Util\Profiler;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Cache\Exception\InvalidCacheDriverException;
+use Friendica\Base\Cache\Factory\Cache;
+use Friendica\Base\Cache\Type\APCuCache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Cache\Type\ProfilerCacheDecorator;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Hooks\Capability\ICanCreateInstances;
+use Friendica\Base\Util\Profiler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;

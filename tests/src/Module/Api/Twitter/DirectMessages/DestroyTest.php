@@ -7,10 +7,10 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\DirectMessages;
 
-use Friendica\App\Router;
-use Friendica\Database\DBA;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\DirectMessages\Destroy;
+use Friendica\Delivery\Module\Api\Twitter\DirectMessages\Destroy;
 use Friendica\Test\ApiTestCase;
 
 class DestroyTest extends ApiTestCase
@@ -29,7 +29,7 @@ class DestroyTest extends ApiTestCase
 	 */
 	public function testApiDirectMessagesDestroy(): void
 	{
-		$this->expectException(\Friendica\Network\HTTPException\BadRequestException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\BadRequestException::class);
 
 		// @phpstan-ignore method.deprecated
 		(new Destroy(DI::dba(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['extension' => 'json']))
@@ -62,7 +62,7 @@ class DestroyTest extends ApiTestCase
 	 */
 	public function testApiDirectMessagesDestroyWithId(): void
 	{
-		$this->expectException(\Friendica\Network\HTTPException\BadRequestException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\BadRequestException::class);
 
 		// @phpstan-ignore method.deprecated
 		(new Destroy(DI::dba(), DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['extension' => 'json']))

@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon\Accounts;
 
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Module\Api\Mastodon\Accounts\Statuses;
+use Friendica\Delivery\Module\Api\Mastodon\Accounts\Statuses;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

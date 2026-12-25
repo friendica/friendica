@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Content\Text;
 
 use Exception;
-use Friendica\Content\Text\Markdown;
+use Friendica\Delivery\Content\Text\Markdown;
 use Friendica\Test\FixtureTestCase;
 
 class MarkdownTest extends FixtureTestCase

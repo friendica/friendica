@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Worker;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
-use Friendica\Moderation\Entity\Report as ReportEntity;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Database\Database;
+use Friendica\Feature\Moderation\Entity\Report as ReportEntity;
 use Friendica\Test\MockedTestCase;
-use Friendica\Worker\ExpireReports;
+use Friendica\Delivery\Worker\ExpireReports;
 use Psr\Log\LoggerInterface;
 
 class ExpireReportsTest extends MockedTestCase

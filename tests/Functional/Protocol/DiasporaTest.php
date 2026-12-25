@@ -9,23 +9,23 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Protocol;
 
-use Friendica\Core\Protocol;
-use Friendica\Database\DBA;
+use Friendica\Domain\Contact\Protocol;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Model\Post;
-use Friendica\Model\Tag;
-use Friendica\Model\User;
-use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
-use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPClient\Response\GuzzleResponse;
-use Friendica\Protocol\Diaspora;
-use Friendica\Protocol\Relay;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\Post\Tag;
+use Friendica\Domain\User\User;
+use Friendica\Base\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Base\Network\HTTPClient\Capability\ICanHandleHttpResponses;
+use Friendica\Base\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Base\Network\HTTPClient\Response\GuzzleResponse;
+use Friendica\Delivery\Protocol\Diaspora;
+use Friendica\Delivery\Protocol\Relay;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\Response;
 
 class DiasporaTest extends FixtureTestCase

@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Model;
 
-use Friendica\Model\Tag;
+use Friendica\Domain\Post\Tag;
 use PHPUnit\Framework\TestCase;
 
 class TagTest extends TestCase

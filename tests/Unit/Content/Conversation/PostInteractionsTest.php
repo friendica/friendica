@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Conversation;
 
-use Friendica\Content\Conversation\PostInteractions;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Delivery\Content\Conversation\PostInteractions;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 

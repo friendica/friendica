@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Contact\Repository;
 
-use Friendica\Content\Contact\Repository\OwnerThreads;
+use Friendica\Domain\Contact\Repository\OwnerThreads;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

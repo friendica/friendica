@@ -9,25 +9,26 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Protocol\ActivityPub;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Model\ItemURI;
-use Friendica\Factory\Api\Mastodon\Notification as MstdnNotificationFactory;
-use Friendica\Model\Post;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\UserNotification;
-use Friendica\Object\Api\Mastodon\Notification as MstdnNotification;
-use Friendica\Protocol\ActivityPub\Processor;
-use Friendica\Protocol\ActivityPub\Receiver;
-use Friendica\Protocol\ActivityPub\Transmitter;
-use Friendica\Protocol\Delivery;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Delivery\Api\Factory\Mastodon\Notification as MstdnNotificationFactory;
+use Friendica\Domain\Post\Post;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Feature\Notification\UserNotification;
+use Friendica\Delivery\Api\Object\Mastodon\Notification as MstdnNotification;
+use Friendica\Delivery\Protocol\ActivityPub\Processor;
+use Friendica\Delivery\Protocol\ActivityPub\Receiver;
+use Friendica\Delivery\Protocol\ActivityPub\Transmitter;
+use Friendica\Delivery\Protocol\Delivery;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Strings;
-use Friendica\Worker\UpdatePoll;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Strings;
+use Friendica\Delivery\Worker\UpdatePoll;
+use Friendica\Domain\Contact\UserContact;
 
 class ProcessorVoteTest extends FixtureTestCase
 {
@@ -386,7 +387,7 @@ class ProcessorVoteTest extends FixtureTestCase
 		$voter = $this->createVoter();
 		Processor::storeVote($this->vote($voter, 'Pizza'));
 
-		Contact\User::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
+		UserContact::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
 
 		self::assertArrayNotHasKey($voter . '/inbox', $this->voterInboxes());
 	}
@@ -451,7 +452,7 @@ class ProcessorVoteTest extends FixtureTestCase
 	{
 		$this->createQuestion();
 		$voter = $this->createContact();
-		Contact\User::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
+		UserContact::setBlocked(Contact::getIdForURL($voter, 0, false), self::UID, true, true);
 
 		Processor::storeVote($this->vote($voter, 'Pizza'));
 

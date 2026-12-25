@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Core;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Worker;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Queue\Worker;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;

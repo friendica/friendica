@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Content\Text;
 
 use Exception;
-use Friendica\Content\Text\HTML;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Delivery\Content\Text\HTML;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\UriInterface;

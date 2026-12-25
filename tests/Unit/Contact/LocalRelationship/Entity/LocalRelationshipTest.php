@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Contact\LocalRelationship\Entity;
 
-use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
-use Friendica\Model\Contact;
+use Friendica\Domain\Contact\LocalRelationship\Entity\LocalRelationship;
+use Friendica\Domain\Contact\Contact;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

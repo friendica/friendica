@@ -31,7 +31,7 @@ Route parameters such as `{nickname}` are available as `$this->parameters['nickn
 If you are fixing a visual issue, the template is usually in `view/templates/` with the same path as the module:
 
 ```
-src/Module/Settings/Server/Index.php   →  view/templates/settings/server/index.tpl
+src/Delivery/Module/Settings/Server/Index.php   →  view/templates/settings/server/index.tpl
 ```
 
 ---
@@ -87,17 +87,17 @@ Replace the illustrative `WidgetService` with your own before using it.
 
 declare(strict_types=1);
 
-namespace Friendica\Module\Example;
+namespace Friendica\Delivery\Module\Example;
 
 use Friendica\App;
-use Friendica\BaseModule;
-use Friendica\Core\L10n;
-use Friendica\Core\Renderer;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Delivery\Module\BaseModule;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Session\Capability\IHandleUserSessions;
 use Friendica\Example\Service\WidgetService;  // illustrative — your own service class
-use Friendica\Module\Response;
-use Friendica\Network\HTTPException;
-use Friendica\Util\Profiler;
+use Friendica\Delivery\Module\Response;
+use Friendica\Base\Network\HTTPException;
+use Friendica\Base\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
@@ -501,9 +501,9 @@ Several predate the current guidelines and use `DI::`, `$_REQUEST`, or `DBA::` d
 
 | What to study                 | File                                                             | What to take from it                                | What to ignore                                                                                                                                                                        |
 |-------------------------------|------------------------------------------------------------------|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Repository injection          | `src/Module/Settings/Server/Index.php`                           | How to inject and call a repository                 | Auth — `post()` has no explicit login check; it relies on `checkFormSecurityToken` redirect + `getLocalUserId()` inside repository calls; see [Step 5](#auth) for the correct pattern |
-| Admin access + CSRF sequence  | `src/Module/Admin/Logs/Settings.php`                             | The `checkAdminAccess()` + CSRF + redirect sequence | Uses `DI::` and missing return types                                                                                                                                                  |
-| Route and template wiring     | `src/Module/Profile/Schedule.php`                                | How routes map to modules and templates             | Uses `DI::`, `$_REQUEST`, `DBA::` — do not copy request or DB patterns                                                                                                                |
+| Repository injection          | `src/Delivery/Module/Settings/Server/Index.php`                           | How to inject and call a repository                 | Auth — `post()` has no explicit login check; it relies on `checkFormSecurityToken` redirect + `getLocalUserId()` inside repository calls; see [Step 5](#auth) for the correct pattern |
+| Admin access + CSRF sequence  | `src/Delivery/Module/Admin/Logs/Settings.php`                             | The `checkAdminAccess()` + CSRF + redirect sequence | Uses `DI::` and missing return types                                                                                                                                                  |
+| Route and template wiring     | `src/Delivery/Module/Profile/Schedule.php`                                | How routes map to modules and templates             | Uses `DI::`, `$_REQUEST`, `DBA::` — do not copy request or DB patterns                                                                                                                |
 | Entity / Factory / Repository | `src/Navigation/Notifications/`                                  | Modern DDD pattern                                  | Predates the `declare(strict_types=1)` rule ([Architecture §4.4](php-architecture)) — new classes still require it                                                                    |
 | Unit test structure           | `tests/Unit/Contact/FriendSuggest/Factory/FriendSuggestTest.php` | Test isolation and data-provider structure          | `dataCreate()` predates the return-type rule                                                                                                                                          |
 

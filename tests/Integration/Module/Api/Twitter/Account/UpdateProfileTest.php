@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Account;
 
-use Friendica\App\Router;
+use Friendica\Delivery\Http\Router;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Account\UpdateProfile;
+use Friendica\Delivery\Module\Api\Twitter\Account\UpdateProfile;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

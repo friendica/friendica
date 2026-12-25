@@ -7,15 +7,15 @@
 
 namespace Friendica\Test\src\Factory\Api\Twitter;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Factory\Api\Friendica\Activities;
-use Friendica\Factory\Api\Twitter\Attachment;
-use Friendica\Factory\Api\Twitter\Hashtag;
-use Friendica\Factory\Api\Twitter\Media;
-use Friendica\Factory\Api\Twitter\Mention;
-use Friendica\Factory\Api\Twitter\Status;
-use Friendica\Factory\Api\Twitter\Url;
+use Friendica\Delivery\Api\Factory\Friendica\Activities;
+use Friendica\Delivery\Api\Factory\Twitter\Attachment;
+use Friendica\Delivery\Api\Factory\Twitter\Hashtag;
+use Friendica\Delivery\Api\Factory\Twitter\Media;
+use Friendica\Delivery\Api\Factory\Twitter\Mention;
+use Friendica\Delivery\Api\Factory\Twitter\Status;
+use Friendica\Delivery\Api\Factory\Twitter\Url;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\FixtureTestCase;
 
@@ -126,7 +126,7 @@ class StatusTest extends FixtureTestCase
 	public function testApiFormatItems(): void
 	{
 		// @todo: This call is needed for this test
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$posts = DI::dba()->selectToArray('post-view', ['uri-id']);
 		foreach ($posts as $item) {

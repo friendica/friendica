@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content;
 
-use Friendica\Content\Feed\FeedManager;
-use Friendica\Content\VideoManager;
+use Friendica\Delivery\Content\Feed\FeedManager;
+use Friendica\Delivery\Content\VideoManager;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

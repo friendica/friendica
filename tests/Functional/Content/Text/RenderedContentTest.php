@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Content\Text;
 
-use Friendica\Content\Text\BBCode;
-use Friendica\Content\Text\RenderedContent;
-use Friendica\Content\Text\Repository\RenderedContent as RenderedContentRepository;
-use Friendica\Core\L10n;
+use Friendica\Delivery\Content\Text\BBCode;
+use Friendica\Delivery\Content\Text\RenderedContent;
+use Friendica\Delivery\Content\Text\Repository\RenderedContent as RenderedContentRepository;
+use Friendica\Base\L10n\L10n;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\ExpireRenderedContent;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\ExpireRenderedContent;
 use PHPUnit\Framework\MockObject\Stub;
 
 class RenderedContentTest extends FixtureTestCase

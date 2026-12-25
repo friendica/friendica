@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Console;
 
-use Friendica\Console\AutomaticInstallation;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Core\Installer;
-use Friendica\Core\L10n;
-use Friendica\Database\Database;
+use Friendica\Delivery\Console\AutomaticInstallation;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Config\ValueObject\Cache;
+use Friendica\Delivery\Maintenance\Installer;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
 use Friendica\Test\ConsoleTestCase;
 use org\bovigo\vfs\vfsStream;
@@ -23,12 +23,12 @@ class AutomaticInstallationConsoleTest extends ConsoleTestCase
 	private Cache $configCache;
 
 	/**
-	 * @var \PHPUnit\Framework\MockObject\MockObject&\Friendica\Core\Config\Capability\IManageConfigValues
+	 * @var \PHPUnit\Framework\MockObject\MockObject&\Friendica\Base\Config\Capability\IManageConfigValues
 	 */
 	private \PHPUnit\Framework\MockObject\MockObject $configMock;
 
 	/**
-	 * @var \PHPUnit\Framework\MockObject\Stub&\Friendica\Database\Database
+	 * @var \PHPUnit\Framework\MockObject\Stub&\Friendica\Base\Database\Database
 	 */
 	private \PHPUnit\Framework\MockObject\Stub $dba;
 
@@ -38,7 +38,7 @@ class AutomaticInstallationConsoleTest extends ConsoleTestCase
 	private \PHPUnit\Framework\MockObject\MockObject $dice;
 
 	/**
-	 * @var \PHPUnit\Framework\MockObject\MockObject&\Friendica\Core\Installer
+	 * @var \PHPUnit\Framework\MockObject\MockObject&\Friendica\Delivery\Maintenance\Installer
 	 */
 	private \PHPUnit\Framework\MockObject\MockObject $installerMock;
 
@@ -96,9 +96,9 @@ class AutomaticInstallationConsoleTest extends ConsoleTestCase
 		$this->dice = $this->getMockBuilder(\Dice\Dice::class)
 			->onlyMethods(['create'])
 			->getMock();
-		$themeHelperMock = $this->createStub(\Friendica\Core\Theme\ThemeHelper::class);
+		$themeHelperMock = $this->createStub(\Friendica\Delivery\Theme\ThemeHelper::class);
 		$this->dice->method('create')
-			->willReturnCallback(fn (string $name): \PHPUnit\Framework\MockObject\Stub => $name === \Friendica\Core\Theme\ThemeHelper::class ? $themeHelperMock : $l10nMock);
+			->willReturnCallback(fn (string $name): \PHPUnit\Framework\MockObject\Stub => $name === \Friendica\Delivery\Theme\ThemeHelper::class ? $themeHelperMock : $l10nMock);
 
 		DI::init($this->dice, true);
 
@@ -324,7 +324,7 @@ return [
 		'admin_email' => '{$conf('config', 'admin_email')}',
 		'hostname' => '{$conf('config', 'hostname')}',
 		'sitename' => 'Friendica Social Network',
-		'register_policy' => \Friendica\Module\Register::OPEN,
+		'register_policy' => \Friendica\Delivery\Module\Register::OPEN,
 		'register_text' => '',
 	],
 	'system' => [

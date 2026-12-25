@@ -1,0 +1,95 @@
+<?php
+
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+namespace Friendica\Domain\User\Session;
+
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\App\Mode;
+use Friendica\Base\Cache\Factory\Cache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Session\Capability\IHandleSessions;
+use Friendica\Base\Session\Handler\Cache as CacheHandler;
+use Friendica\Base\Session\Handler\Database as DatabaseHandler;
+use Friendica\Base\Session\Type\Memory;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Util\Profiler;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Factory for creating a valid Session for this run
+ */
+class SessionFactory
+{
+	/** @var string The plain, PHP internal session management */
+	public const HANDLER_NATIVE = 'native';
+	/** @var string Using the database for session management */
+	public const HANDLER_DATABASE = 'database';
+	/** @var string Using the cache for session management */
+	public const HANDLER_CACHE = 'cache';
+
+	public const HANDLER_DEFAULT = self::HANDLER_DATABASE;
+
+	/**
+	 * @param Mode                $mode
+	 * @param BaseURL             $baseURL
+	 * @param IManageConfigValues $config
+	 * @param Database            $dba
+	 * @param Cache               $cacheFactory
+	 * @param LoggerInterface     $logger
+	 * @param Profiler            $profiler
+	 * @param array               $server
+	 * @return IHandleSessions
+	 */
+	public function create(Mode $mode, BaseURL $baseURL, IManageConfigValues $config, Database $dba, Cache $cacheFactory, LoggerInterface $logger, Profiler $profiler, array $server = []): IHandleSessions
+	{
+		$profiler->startRecording('session');
+		$session_handler = $config->get('system', 'session_handler', self::HANDLER_DEFAULT);
+
+		if ($mode->isInstall() || $mode->isBackend()) {
+			$session = new Memory();
+			$profiler->stopRecording();
+			return $session;
+		}
+
+		try {
+			switch ($session_handler) {
+				case self::HANDLER_DATABASE:
+					$handler = new DatabaseHandler($dba, $logger, $server);
+					break;
+				case self::HANDLER_CACHE:
+					$cache = $cacheFactory->createDistributed();
+
+					// In case we're using the db as cache driver, use the native db session, not the cache
+					if ($config->get('system', 'cache_driver') === DatabaseCache::NAME) {
+						$handler = new DatabaseHandler($dba, $logger, $server);
+					} else {
+						$handler = new CacheHandler($cache, $logger);
+					}
+					break;
+				default:
+					$handler = null;
+			}
+		} catch (Throwable $e) {
+			$logger->notice('Unable to create session', ['mode' => $mode, 'session_handler' => $session_handler, 'exception' => $e]);
+			$session = new Memory();
+			$profiler->stopRecording();
+			return $session;
+		}
+
+		try {
+			$session = new Native($baseURL, $handler);
+		} catch (Throwable $e) {
+			$logger->notice('Unable to create session', ['mode' => $mode, 'session_handler' => $session_handler, 'exception' => $e]);
+			$session = new Memory();
+		}
+
+		$profiler->stopRecording();
+		return $session;
+	}
+}

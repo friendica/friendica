@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Module\Api\Friendica;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\Friendica\Notification;
+use Friendica\Delivery\Module\Api\Friendica\Notification;
 use Friendica\Test\ApiTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Util\Temporal;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Base\Util\Temporal;
 
 class NotificationTest extends ApiTestCase
 {

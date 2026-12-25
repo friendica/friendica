@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Theme;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
-use Friendica\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
 use Friendica\Test\FixtureTestCase;
 
 /**
@@ -31,7 +31,7 @@ class LegacyThemeTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);
@@ -48,7 +48,7 @@ class LegacyThemeTest extends FixtureTestCase
 			 * Author: Somebody <https://example.test/somebody>
 			 * Features: compose_page
 			 */
-			use Friendica\Core\Hook;
+			use Friendica\Base\Hooks\Hook;
 			use Friendica\DI;
 
 			function zzlegacytest_install(): void

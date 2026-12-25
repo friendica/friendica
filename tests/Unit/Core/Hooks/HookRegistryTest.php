@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Hooks;
 
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Hooks\HookRegistry;
-use Friendica\Core\Hooks\Repository\Hook;
-use Friendica\Database\Database;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Hooks\HookRegistry;
+use Friendica\Base\Hooks\Repository\Hook;
+use Friendica\Base\Database\Database;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Service\Theme;
 
-use Friendica\AppHelper;
-use Friendica\Service\Theme\LegacyThemeProxy;
+use Friendica\Base\App\AppHelper;
+use Friendica\Delivery\Theme\LegacyThemeProxy;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;

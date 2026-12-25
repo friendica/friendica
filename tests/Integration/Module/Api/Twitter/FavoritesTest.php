@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter;
 
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Renderer;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Favorites;
+use Friendica\Delivery\Module\Api\Twitter\Favorites;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -22,7 +22,7 @@ final class FavoritesTest extends ApiTestCase
 {
 	public function testApiFavorites(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$module = $this->createModule();
 
@@ -44,7 +44,7 @@ final class FavoritesTest extends ApiTestCase
 
 	public function testApiFavoritesWithRss(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$module = new Favorites(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], [
 			'extension' => ICanCreateResponses::TYPE_RSS,

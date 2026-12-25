@@ -7,13 +7,13 @@
 
 namespace Friendica\Test\src\Content\Text;
 
-use Friendica\Content\Text\BBCode;
-use Friendica\Content\Text\HTML;
-use Friendica\Core\Renderer;
+use Friendica\Delivery\Content\Text\BBCode;
+use Friendica\Delivery\Content\Text\HTML;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Base\Network\HTTPException\InternalServerErrorException;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\Strings;
+use Friendica\Base\Util\Strings;
 
 class BBCodeTest extends FixtureTestCase
 {
@@ -713,7 +713,7 @@ Lucas: For the right price, yes.[/share]',
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataShareModes')]
 	public function testShareKeepsRelativeLinks(int $simpleHtml): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$text = "[share author='Author' profile='https://domain.tld/profile/author' link='https://domain.tld/display/abc123' posted='2026-01-01 00:00:00' guid='abc123']Shared body[/share]";
 
@@ -736,7 +736,7 @@ Lucas: For the right price, yes.[/share]',
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataShareUnsafeLinks')]
 	public function testShareDropsUnsafeLinks(int $simpleHtml): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$text = "[share author='Author' profile='javascript:alert(1)' link='javascript:alert(2)' posted='2026-01-01 00:00:00' guid='abc123']Shared body[/share]";
 
@@ -877,7 +877,7 @@ Lucas: For the right price, yes.[/share]',
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataConvertAttachment')]
 	public function testConvertAttachment(string $expected, array $data): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$actual = BBCode::convertAttachment('', BBCode::INTERNAL, $data, 0, BBCode::PREVIEW_LARGE, true);
 
@@ -902,7 +902,7 @@ Lucas: For the right price, yes.[/share]',
 	#[\PHPUnit\Framework\Attributes\DataProvider('datasetMentionsToNicknames')]
 	public function testsetMentionsToNicknames(string $expected, string $text): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$actual = BBCode::setMentionsToNicknames($text);
 

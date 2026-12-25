@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Model;
 
-use Friendica\Core\Protocol;
+use Friendica\Domain\Contact\Protocol;
 use Friendica\DI;
-use Friendica\Model\Contact\User;
-use Friendica\Model\ItemHelper;
-use Friendica\Protocol\Activity;
+use Friendica\Domain\Contact\UserContact as User;
+use Friendica\Domain\Post\ItemHelper;
+use Friendica\Base\Activity\Activity;
 use Friendica\Test\FixtureTestCase;
 
 class ItemHelperTest extends FixtureTestCase

@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\Core\Hook;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Theme;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Delivery\Theme\Theme;
 use Friendica\DI;
-use Friendica\Event\ContactPhotoMenuEvent;
-use Friendica\Event\DisplayItemEvent;
-use Friendica\Event\ItemPhotoMenuEvent;
-use Friendica\Event\NavInfoEvent;
-use Friendica\Event\PreparePostEndEvent;
+use Friendica\Base\Event\ContactPhotoMenuEvent;
+use Friendica\Base\Event\DisplayItemEvent;
+use Friendica\Base\Event\ItemPhotoMenuEvent;
+use Friendica\Base\Event\NavInfoEvent;
+use Friendica\Base\Event\PreparePostEndEvent;
 use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -36,7 +36,7 @@ class FrioHooksTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $method) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $method]);

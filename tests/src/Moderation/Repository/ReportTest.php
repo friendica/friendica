@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Moderation\Repository;
 
-use Friendica\Database\Database;
-use Friendica\Moderation\Entity;
-use Friendica\Moderation\Factory;
-use Friendica\Moderation\Repository\Report as ReportRepository;
+use Friendica\Base\Database\Database;
+use Friendica\Feature\Moderation\Entity;
+use Friendica\Feature\Moderation\Factory;
+use Friendica\Feature\Moderation\Repository\Report as ReportRepository;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\Clock\FrozenClock;
+use Friendica\Base\Util\Clock\FrozenClock;
 use Psr\Log\NullLogger;
 
 class ReportTest extends MockedTestCase

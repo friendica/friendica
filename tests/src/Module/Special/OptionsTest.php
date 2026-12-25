@@ -7,11 +7,11 @@
 
 namespace Friendica\Test\src\Module\Special;
 
-use Friendica\App\Router;
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Special\HTTPException;
-use Friendica\Module\Special\Options;
+use Friendica\Delivery\Module\Special\HTTPException;
+use Friendica\Delivery\Module\Special\Options;
 use Friendica\Test\FixtureTestCase;
 use Mockery\MockInterface;
 

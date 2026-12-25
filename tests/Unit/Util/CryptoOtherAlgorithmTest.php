@@ -10,11 +10,11 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
-use Friendica\Core\Event\EventDispatcher;
+use Friendica\Base\Event\EventDispatcher;
 use Friendica\DI;
-use Friendica\Event\OtherEncapsulateEvent;
-use Friendica\Event\OtherUnencapsulateEvent;
-use Friendica\Util\Crypto;
+use Friendica\Base\Event\OtherEncapsulateEvent;
+use Friendica\Base\Event\OtherUnencapsulateEvent;
+use Friendica\Base\Util\Crypto;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;

@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\DirectMessages;
 
-use Friendica\App\Router;
-use Friendica\Capabilities\ICanCreateResponses;
-use Friendica\Core\EarlyExitException;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\Capabilities\ICanCreateResponses;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Factory\Api\Twitter\DirectMessage;
-use Friendica\Module\Api\Twitter\DirectMessages\NewDM;
+use Friendica\Delivery\Api\Factory\Twitter\DirectMessage;
+use Friendica\Delivery\Module\Api\Twitter\DirectMessages\NewDM;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 
 final class NewDMTest extends ApiTestCase

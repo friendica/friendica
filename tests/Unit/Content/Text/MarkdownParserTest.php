@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Text;
 
-use Friendica\Content\Text\MarkdownParser;
+use Friendica\Delivery\Content\Text\MarkdownParser;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 use UnexpectedValueException;

@@ -7,12 +7,12 @@
 
 namespace Friendica\Test\src\Model;
 
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
-use Friendica\Model\Item;
-use Friendica\Model\Post;
-use Friendica\Model\Tag;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Database\DBA;
+use Friendica\Domain\Post\Item;
+use Friendica\Domain\Post\Post;
+use Friendica\Domain\Post\Tag;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 
 class ItemTest extends FixtureTestCase

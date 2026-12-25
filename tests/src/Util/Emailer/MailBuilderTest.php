@@ -7,15 +7,15 @@
 
 namespace Friendica\Test\src\Util\Emailer;
 
-use Friendica\App\BaseURL;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Network\HTTPException\UnprocessableEntityException;
-use Friendica\Object\EMail\IEmail;
+use Friendica\Base\App\BaseURL;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Network\HTTPException\UnprocessableEntityException;
+use Friendica\Base\Mailer\IEmail;
 use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\SampleMailBuilder;
 use Friendica\Test\Util\VFSTrait;
-use Friendica\Util\EMailer\MailBuilder;
+use Friendica\Base\Mailer\EMailer\MailBuilder;
 use Mockery\MockInterface;
 use Psr\Log\NullLogger;
 

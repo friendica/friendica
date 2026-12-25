@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Moderation;
 
-use Friendica\Core\Renderer;
-use Friendica\Event\ModerationUsersTabsEvent;
-use Friendica\Module\Moderation\Users\Active;
-use Friendica\Render\FriendicaSmartyEngine;
+use Friendica\Base\Render\Renderer;
+use Friendica\Base\Event\ModerationUsersTabsEvent;
+use Friendica\Delivery\Module\Moderation\Users\Active;
+use Friendica\Base\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 

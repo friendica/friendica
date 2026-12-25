@@ -7,15 +7,15 @@
 
 namespace Friendica\Test\src\Profile\ProfileField\Entity;
 
-use Friendica\Profile\ProfileField\Entity\ProfileField;
-use Friendica\Profile\ProfileField\Exception\ProfileFieldNotFoundException;
-use Friendica\Profile\ProfileField\Exception\UnexpectedPermissionSetException;
-use Friendica\Profile\ProfileField\Factory\ProfileField as ProfileFieldFactory;
-use Friendica\Security\PermissionSet\Repository\PermissionSet as PermissionSetRepository;
-use Friendica\Security\PermissionSet\Factory\PermissionSet as PermissionSetFactory;
+use Friendica\Feature\Profile\ProfileField\Entity\ProfileField;
+use Friendica\Feature\Profile\ProfileField\Exception\ProfileFieldNotFoundException;
+use Friendica\Feature\Profile\ProfileField\Exception\UnexpectedPermissionSetException;
+use Friendica\Feature\Profile\ProfileField\Factory\ProfileField as ProfileFieldFactory;
+use Friendica\Domain\PermissionSet\Repository\PermissionSet as PermissionSetRepository;
+use Friendica\Domain\PermissionSet\Factory\PermissionSet as PermissionSetFactory;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\ACLFormatter;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Domain\PermissionSet\ACLFormatter;
+use Friendica\Base\Util\DateTimeFormat;
 use Mockery\MockInterface;
 use Psr\Log\NullLogger;
 

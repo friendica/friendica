@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Content\Contact;
 
-use Friendica\Content\Contact\Repository\OwnerThreads;
-use Friendica\Content\Contact\Service\OwnerThreadSeen;
+use Friendica\Domain\Contact\Repository\OwnerThreads;
+use Friendica\Delivery\Content\Contact\Service\OwnerThreadSeen;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
 

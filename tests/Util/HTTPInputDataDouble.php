@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Util;
 
-use Friendica\Util\HTTPInputData;
+use Friendica\Base\Util\HTTPInputData;
 
 /**
  * This class is used to enable testability for HTTPInputData

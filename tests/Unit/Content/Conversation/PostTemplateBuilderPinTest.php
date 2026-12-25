@@ -9,18 +9,18 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\Conversation;
 
-use Friendica\App;
-use Friendica\App\BaseURL;
-use Friendica\Content\Conversation\PostTemplateBuilder;
-use Friendica\Content\Item as ContentItem;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\L10n;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Model\Item as ItemModel;
+use Friendica\Base\App\BaseURL;
+use Friendica\Delivery\Content\Conversation\PostTemplateBuilder;
+use Friendica\Delivery\Content\Item as ContentItem;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Domain\Post\Item as ItemModel;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
+use Friendica\Base\App\Arguments;
 
 /**
  * The "Pin" / "Unpin" entry of the post menu.
@@ -39,7 +39,7 @@ class PostTemplateBuilderPinTest extends TestCase
 		return new PostTemplateBuilder(
 			$l10n,
 			$this->createStub(IManageConfigValues::class),
-			$this->createStub(App\Arguments::class),
+			$this->createStub(Arguments::class),
 			$this->createStub(BaseURL::class),
 			$this->createStub(IManagePersonalConfigValues::class),
 			$this->createStub(EventDispatcherInterface::class),

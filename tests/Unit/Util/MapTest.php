@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Util;
 
 use Dice\Dice;
-use Friendica\Core\Event\EventDispatcher;
+use Friendica\Base\Event\EventDispatcher;
 use Friendica\DI;
-use Friendica\Event\GenerateMapEvent;
-use Friendica\Event\GenerateNamedMapEvent;
-use Friendica\Event\MapGetCoordinatesEvent;
-use Friendica\Util\Map;
+use Friendica\Base\Event\GenerateMapEvent;
+use Friendica\Base\Event\GenerateNamedMapEvent;
+use Friendica\Base\Event\MapGetCoordinatesEvent;
+use Friendica\Base\Util\Map;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

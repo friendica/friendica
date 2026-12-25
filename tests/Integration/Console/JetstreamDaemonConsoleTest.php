@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Console;
 
-use Friendica\App\Mode;
-use Friendica\Console\JetstreamDaemon;
-use Friendica\Core\Addon\AddonHelper;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
-use Friendica\Protocol\ATProtocol\Jetstream;
-use Friendica\System\Daemon as SysDaemon;
+use Friendica\Base\App\Mode;
+use Friendica\Delivery\Console\JetstreamDaemon;
+use Friendica\Base\Addon\AddonHelper;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\KeyValueStorage\Capability\IManageKeyValuePairs;
+use Friendica\Delivery\Protocol\ATProtocol\Jetstream;
+use Friendica\Base\System\Daemon as SysDaemon;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\Intercept;
 use PHPUnit\Framework\Attributes\DataProvider;

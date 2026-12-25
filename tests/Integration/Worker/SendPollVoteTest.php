@@ -9,17 +9,17 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Worker;
 
-use Friendica\Database\DBA;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\ItemURI;
-use Friendica\Model\Post\Question;
-use Friendica\Model\Post\QuestionOption;
-use Friendica\Model\Post\UserNotification;
+use Friendica\Domain\Contact\Contact;
+use Friendica\Domain\Post\ItemURI;
+use Friendica\Feature\Poll\Question;
+use Friendica\Feature\Poll\QuestionOption;
+use Friendica\Feature\Notification\UserNotification;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
-use Friendica\Util\DateTimeFormat;
-use Friendica\Worker\SendPollVote;
+use Friendica\Base\Util\DateTimeFormat;
+use Friendica\Delivery\Worker\SendPollVote;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;

@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Util\Network;
+use Friendica\Base\Util\Network;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

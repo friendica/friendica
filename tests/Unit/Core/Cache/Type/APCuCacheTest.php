@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Cache\Type;
 
-use Friendica\Core\Cache\Exception\InvalidCacheDriverException;
-use Friendica\Core\Cache\Type\APCuCache;
+use Friendica\Base\Cache\Exception\InvalidCacheDriverException;
+use Friendica\Base\Cache\Type\APCuCache;
 use phpmock\phpunit\PHPMock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -25,7 +25,7 @@ class APCuCacheTest extends TestCase
 {
 	use PHPMock;
 
-	private const NAMESPACE = 'Friendica\Core\Cache\Type';
+	private const NAMESPACE = 'Friendica\Base\Cache\Type';
 
 	/**
 	 * @param array<string, string|false> $ini

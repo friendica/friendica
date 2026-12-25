@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Worker;
 
-use Friendica\Core\Worker\Cron;
+use Friendica\Base\Queue\Cron;
 use Friendica\DI;
-use Friendica\Model\ItemURI;
+use Friendica\Domain\Post\ItemURI;
 use Friendica\Test\FixtureTestCase;
 
 final class CronDeliveryTest extends FixtureTestCase

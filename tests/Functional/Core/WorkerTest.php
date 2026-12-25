@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Core;
 
-use Friendica\Core\Worker;
-use Friendica\Database\DBA;
+use Friendica\Base\Queue\Worker;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Util\DateTimeFormat;
+use Friendica\Base\Util\DateTimeFormat;
 
 class WorkerTest extends FixtureTestCase
 {

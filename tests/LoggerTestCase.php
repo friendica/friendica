@@ -7,8 +7,8 @@
 
 namespace Friendica\Test;
 
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Logger\Util\Introspection;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Logger\Util\Introspection;
 use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;

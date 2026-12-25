@@ -24,7 +24,7 @@ return [
 		// Be certain to create your own personal account before setting CLOSED.
 		// APPROVE requires you set system.admin_email to the email address of an
 		// already registered person who can authorize and/or approve/deny the request.
-		'register_policy' => \Friendica\Module\Register::CLOSED,
+		'register_policy' => \Friendica\Delivery\Module\Register::CLOSED,
 
 		// register_text (String)
 		// Will be displayed prominently on the registration page.
@@ -147,7 +147,7 @@ return [
 		// FETCH_REPLIES_NONE        = 1; // Do not fetch any missing replies
 		// FETCH_REPLIES_FOLLOWED    = 2; // Fetch only replies to posts from followed accounts
 		// FETCH_REPLIES_INTERACTION = 2; // Fetch only replies to posts with local interaction (likes, shares, replies
-		'fetch_replies' => \Friendica\Protocol\ActivityPub\Processor::FETCH_REPLIES_ALL,
+		'fetch_replies' => \Friendica\Delivery\Protocol\ActivityPub\Processor::FETCH_REPLIES_ALL,
 
 		// compute_circle_counts (Boolean)
 		// Compute contact circle level when counting unseen network posts.

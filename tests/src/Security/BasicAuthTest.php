@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Security;
 
-use Friendica\Security\BasicAuth;
+use Friendica\Feature\Auth\BasicAuth;
 use Friendica\Test\ApiTestCase;
 
 class BasicAuthTest extends ApiTestCase
@@ -66,7 +66,7 @@ class BasicAuthTest extends ApiTestCase
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');
 		/*
 		BasicAuth::setCurrentUserID();
-		$this->expectException(\Friendica\Network\HTTPException\UnauthorizedException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\UnauthorizedException::class);
 		BasicAuth::getCurrentUserID(true);
 		*/
 	}
@@ -80,7 +80,7 @@ class BasicAuthTest extends ApiTestCase
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');
 		/*
 		BasicAuth::setCurrentUserID();
-		$this->expectException(\Friendica\Network\HTTPException\UnauthorizedException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\UnauthorizedException::class);
 		$_SERVER['PHP_AUTH_USER'] = 'user@server';
 		BasicAuth::getCurrentUserID(true);
 		*/
@@ -106,7 +106,7 @@ class BasicAuthTest extends ApiTestCase
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');
 		/*
 		BasicAuth::setCurrentUserID();
-		$this->expectException(\Friendica\Network\HTTPException\UnauthorizedException::class);
+		$this->expectException(\Friendica\Base\Network\HTTPException\UnauthorizedException::class);
 		$_SERVER['REDIRECT_REMOTE_USER'] = '123456dXNlcjpwYXNzd29yZA==';
 		BasicAuth::getCurrentUserID(true);
 		*/

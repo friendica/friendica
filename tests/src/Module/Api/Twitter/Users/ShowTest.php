@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\src\Module\Api\Twitter\Users;
 
-use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Base\Capabilities\ICanCreateResponses;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Users\Show;
+use Friendica\Delivery\Module\Api\Twitter\Users\Show;
 use Friendica\Test\ApiTestCase;
 
 class ShowTest extends ApiTestCase

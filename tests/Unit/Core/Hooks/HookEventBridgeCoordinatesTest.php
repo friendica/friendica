@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Hooks;
 
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Event\MapGetCoordinatesEvent;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Event\MapGetCoordinatesEvent;
 use PHPUnit\Framework\TestCase;
 
 /**

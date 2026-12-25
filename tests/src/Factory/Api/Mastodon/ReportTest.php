@@ -7,17 +7,17 @@
 
 namespace Friendica\Test\src\Factory\Api\Mastodon;
 
-use Friendica\Database\Database;
-use Friendica\Factory\Api\Mastodon\Account;
-use Friendica\Factory\Api\Mastodon\Report;
-use Friendica\Factory\Api\Mastodon\Status;
-use Friendica\Moderation\Collection\Report\Posts;
-use Friendica\Moderation\Collection\Report\Rules;
-use Friendica\Moderation\Entity\Report as ReportEntity;
-use Friendica\Moderation\Entity\Report\Post as ReportPost;
-use Friendica\Moderation\Entity\Report\Rule as ReportRule;
-use Friendica\Object\Api\Mastodon\Account as MstdnAccount;
-use Friendica\Object\Api\Mastodon\Status as MstdnStatus;
+use Friendica\Base\Database\Database;
+use Friendica\Delivery\Api\Factory\Mastodon\Account;
+use Friendica\Delivery\Api\Factory\Mastodon\Report;
+use Friendica\Delivery\Api\Factory\Mastodon\Status;
+use Friendica\Feature\Moderation\Collection\Report\Posts;
+use Friendica\Feature\Moderation\Collection\Report\Rules;
+use Friendica\Feature\Moderation\Entity\Report as ReportEntity;
+use Friendica\Feature\Moderation\Entity\Report\Post as ReportPost;
+use Friendica\Feature\Moderation\Entity\Report\Rule as ReportRule;
+use Friendica\Delivery\Api\Object\Mastodon\Account as MstdnAccount;
+use Friendica\Delivery\Api\Object\Mastodon\Status as MstdnStatus;
 use Friendica\Test\MockedTestCase;
 use Psr\Log\LoggerInterface;
 

@@ -7,9 +7,10 @@
 
 namespace Friendica\Test\src\Protocol;
 
-use Friendica\Protocol\Activity;
-use Friendica\Protocol\ActivityNamespace;
+use Friendica\Base\Activity\Activity;
+use Friendica\Base\Activity\ActivityNamespace;
 use Friendica\Test\MockedTestCase;
+use Friendica\Base\Activity\ObjectType;
 
 class ActivityTest extends MockedTestCase
 {
@@ -22,13 +23,13 @@ class ActivityTest extends MockedTestCase
 				'assert'   => true,
 			],
 			'simple' => [
-				'haystack' => Activity\ObjectType::TAGTERM,
-				'needle'   => Activity\ObjectType::TAGTERM,
+				'haystack' => ObjectType::TAGTERM,
+				'needle'   => ObjectType::TAGTERM,
 				'assert'   => true,
 			],
 			'withNamespace' => [
 				'haystack' => 'tagterm',
-				'needle'   => ActivityNamespace::ACTIVITY_SCHEMA . Activity\ObjectType::TAGTERM,
+				'needle'   => ActivityNamespace::ACTIVITY_SCHEMA . ObjectType::TAGTERM,
 				'assert'   => true,
 			],
 			'invalidSimple' => [
@@ -38,12 +39,12 @@ class ActivityTest extends MockedTestCase
 			],
 			'invalidWithOutNamespace' => [
 				'haystack' => 'tagterm',
-				'needle'   => Activity\ObjectType::TAGTERM,
+				'needle'   => ObjectType::TAGTERM,
 				'assert'   => false,
 			],
 			'withSubPath' => [
 				'haystack' => 'tagterm',
-				'needle'   => ActivityNamespace::ACTIVITY_SCHEMA . '/bla/' . Activity\ObjectType::TAGTERM,
+				'needle'   => ActivityNamespace::ACTIVITY_SCHEMA . '/bla/' . ObjectType::TAGTERM,
 				'assert'   => true,
 			],
 		];
@@ -65,6 +66,6 @@ class ActivityTest extends MockedTestCase
 		$activity = new Activity();
 
 		self::assertTrue($activity->isHidden(Activity::LIKE));
-		self::assertFalse($activity->isHidden(Activity\ObjectType::BOOKMARK));
+		self::assertFalse($activity->isHidden(ObjectType::BOOKMARK));
 	}
 }

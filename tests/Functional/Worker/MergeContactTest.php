@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Worker;
 
 use Dice\Dice;
-use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
-use Friendica\Database\Database;
-use Friendica\Database\DBA;
+use Friendica\Domain\Contact\LocalRelationship\Entity\LocalRelationship;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Database\DBA;
 use Friendica\DI;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\Database\StaticDatabase;
-use Friendica\Worker\MergeContact;
+use Friendica\Delivery\Worker\MergeContact;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class MergeContactTest extends DatabaseTestCase

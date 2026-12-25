@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\src\Core;
 
-use Friendica\Core\ACL;
+use Friendica\Domain\PermissionSet\ACL;
 use Friendica\Test\FixtureTestCase;
 
 class ACLTest extends FixtureTestCase

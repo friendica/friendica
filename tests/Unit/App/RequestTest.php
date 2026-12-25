@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\App;
 
-use Friendica\App\Request;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\App\Request;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use PHPUnit\Framework\TestCase;
 
 class RequestTest extends TestCase

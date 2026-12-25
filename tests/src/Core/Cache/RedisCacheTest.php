@@ -8,8 +8,8 @@
 namespace Friendica\Test\src\Core\Cache;
 
 use Exception;
-use Friendica\Core\Cache\Type\RedisCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Base\Cache\Type\RedisCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
 use Friendica\Test\MemoryCacheTestCase;
 use Mockery;
 

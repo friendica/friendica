@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Twitter\Users;
 
-use Friendica\Core\Renderer;
+use Friendica\Base\Render\Renderer;
 use Friendica\DI;
-use Friendica\Module\Api\Twitter\Users\Lookup;
-use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Delivery\Module\Api\Twitter\Users\Lookup;
+use Friendica\Base\Network\HTTPException\NotFoundException;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 
@@ -31,7 +31,7 @@ final class LookupTest extends ApiTestCase
 
 	public function testApiUsersLookupWithUserId(): void
 	{
-		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+		Renderer::registerTemplateEngine(\Friendica\Base\Render\FriendicaSmartyEngine::class);
 
 		$module = new Lookup(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []);
 

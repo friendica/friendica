@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
-use Friendica\App\Mode;
+use Friendica\Base\App\Mode;
 use Friendica\DI;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Theme\Event\ThemeStartEvent;
+use Friendica\Delivery\Theme\Event\ThemeStartEvent;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -28,7 +28,7 @@ class FrioPageInitTest extends FixtureTestCase
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $id === Mode::class ? $mode : $this->dice->create($id));
 
-		/** @var \Friendica\Theme\ThemeBootstrap&\Friendica\Theme\InitializesPage $theme */
+		/** @var \Friendica\Delivery\Theme\ThemeBootstrap&\Friendica\Delivery\Theme\InitializesPage $theme */
 		$theme = require 'view/theme/frio/bootstrap.php';
 		$theme->initTheme(new ThemeStartEvent($container));
 		$theme->initPage();

@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Hooks;
 
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Event\AddWorkerTaskEvent;
-use Friendica\Event\FeatureEnabledEvent;
-use Friendica\Event\GlobalDirUpdateEvent;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Event\AddWorkerTaskEvent;
+use Friendica\Base\Event\FeatureEnabledEvent;
+use Friendica\Base\Event\GlobalDirUpdateEvent;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Api\GnuSocial\GNUSocial;
 
 use Friendica\DI;
-use Friendica\Module\Api\GNUSocial\GNUSocial\Config;
+use Friendica\Delivery\Module\Api\GNUSocial\GNUSocial\Config;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 

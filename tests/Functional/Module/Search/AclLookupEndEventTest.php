@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Search;
 
-use Friendica\Core\EarlyExitException;
+use Friendica\Base\App\EarlyExitException;
 use Friendica\DI;
-use Friendica\Event\AclLookupEndEvent;
-use Friendica\Module\Search\Acl;
-use Friendica\Network\HTTPException\UnauthorizedException;
+use Friendica\Base\Event\AclLookupEndEvent;
+use Friendica\Delivery\Module\Search\Acl;
+use Friendica\Base\Network\HTTPException\UnauthorizedException;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 

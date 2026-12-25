@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Module\Api\Mastodon\Statuses;
 
-use Friendica\App\Router;
-use Friendica\Core\EarlyExitException;
-use Friendica\Core\Protocol;
+use Friendica\Delivery\Http\Router;
+use Friendica\Base\App\EarlyExitException;
+use Friendica\Domain\Contact\Protocol;
 use Friendica\DI;
-use Friendica\Module\Api\Mastodon\Statuses\Unreblog;
+use Friendica\Delivery\Module\Api\Mastodon\Statuses\Unreblog;
 use Friendica\Test\ApiTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;

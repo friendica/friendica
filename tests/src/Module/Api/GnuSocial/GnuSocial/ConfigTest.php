@@ -8,7 +8,7 @@
 namespace Friendica\Test\src\Module\Api\GnuSocial\GnuSocial;
 
 use Friendica\DI;
-use Friendica\Module\Api\GNUSocial\GNUSocial\Config;
+use Friendica\Delivery\Module\Api\GNUSocial\GNUSocial\Config;
 use Friendica\Test\ApiTestCase;
 
 class ConfigTest extends ApiTestCase

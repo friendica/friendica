@@ -8,24 +8,24 @@
 namespace Friendica\Test\src\Core\Storage\Repository;
 
 use Dice\Dice;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hook;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleSessions;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Hooks\Hook;
+use Friendica\Base\L10n\L10n;
+use Friendica\Base\Session\Capability\IHandleSessions;
 use Mockery\MockInterface;
-use Friendica\Core\Session\Type\Memory;
-use Friendica\Core\Storage\Exception\InvalidClassStorageException;
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
-use Friendica\Core\Storage\Exception\StorageException;
-use Friendica\Core\Storage\Repository\StorageManager;
-use Friendica\Core\Storage\Type\Filesystem;
-use Friendica\Core\Storage\Type\SystemResource;
-use Friendica\Database\Database;
+use Friendica\Base\Session\Type\Memory;
+use Friendica\Base\Storage\Exception\InvalidClassStorageException;
+use Friendica\Base\Storage\Capability\ICanReadFromStorage;
+use Friendica\Base\Storage\Capability\ICanWriteToStorage;
+use Friendica\Base\Storage\Exception\StorageException;
+use Friendica\Base\Storage\Repository\StorageManager;
+use Friendica\Base\Storage\Type\Filesystem;
+use Friendica\Base\Storage\Type\SystemResource;
+use Friendica\Base\Database\Database;
 use Friendica\DI;
-use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Storage\Type;
+use Friendica\Base\Config\Factory\Config;
+use Friendica\Base\Hooks\HookEventBridge;
+use Friendica\Base\Storage\Type;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 use Friendica\Test\Util\Database\StaticDatabase;
@@ -65,7 +65,7 @@ class StorageManagerTest extends DatabaseTestCase
 		);
 		$configCache = $configFactory->createCache($configFileManager);
 
-		$this->config = new \Friendica\Core\Config\Model\DatabaseConfig($this->database, $configCache);
+		$this->config = new \Friendica\Base\Config\Model\DatabaseConfig($this->database, $configCache);
 		$this->config->set('storage', 'name', 'Database');
 		$this->config->set('storage', 'filesystem_path', $this->root->getChild(Type\FilesystemConfig::DEFAULT_BASE_FOLDER)
 																	->url());
@@ -311,7 +311,7 @@ class StorageManagerTest extends DatabaseTestCase
 			->addRule(IHandleSessions::class, ['instanceOf' => Memory::class, 'shared' => true, 'call' => null]);
 		DI::init($dice);
 
-		/** @var \Friendica\Core\Event\EventDispatcher */
+		/** @var \Friendica\Base\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {

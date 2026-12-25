@@ -9,19 +9,19 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core\Lock\Factory;
 
-use Friendica\Core\Cache\Capability\ICanCache;
-use Friendica\Core\Cache\Capability\ICanCacheInMemory;
-use Friendica\Core\Cache\Exception\InvalidCacheDriverException;
-use Friendica\Core\Cache\Factory\Cache;
-use Friendica\Core\Cache\Type\APCuCache;
-use Friendica\Core\Cache\Type\DatabaseCache;
-use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Core\Hooks\Capability\ICanCreateInstances;
-use Friendica\Core\Lock\Factory\Lock;
-use Friendica\Core\Lock\Type\CacheLock;
-use Friendica\Core\Lock\Type\DatabaseLock;
-use Friendica\Database\Database;
-use Friendica\Util\Profiler;
+use Friendica\Base\Cache\Capability\ICanCache;
+use Friendica\Base\Cache\Capability\ICanCacheInMemory;
+use Friendica\Base\Cache\Exception\InvalidCacheDriverException;
+use Friendica\Base\Cache\Factory\Cache;
+use Friendica\Base\Cache\Type\APCuCache;
+use Friendica\Base\Cache\Type\DatabaseCache;
+use Friendica\Base\Config\Capability\IManageConfigValues;
+use Friendica\Base\Hooks\Capability\ICanCreateInstances;
+use Friendica\Base\Lock\Factory\Lock;
+use Friendica\Base\Lock\Type\CacheLock;
+use Friendica\Base\Lock\Type\DatabaseLock;
+use Friendica\Base\Database\Database;
+use Friendica\Base\Util\Profiler;
 use phpmock\phpunit\PHPMock;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +42,7 @@ class LockTest extends TestCase
 		(new \ReflectionProperty(Cache::class, 'unavailable'))->setValue(null, []);
 
 		// No semaphores, so the auto driver has to choose between cache and database locking
-		$this->getFunctionMock('Friendica\Core\Lock\Factory', 'function_exists')
+		$this->getFunctionMock('Friendica\Base\Lock\Factory', 'function_exists')
 			->expects(self::any())
 			->willReturnCallback(fn (string $function): bool => $function !== 'sem_get' && \function_exists($function));
 	}

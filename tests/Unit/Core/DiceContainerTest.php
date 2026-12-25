@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Core;
 
-use Friendica\Core\Container;
-use Friendica\Core\DiceContainer;
+use Friendica\Container;
+use Friendica\DiceContainer;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Object\Log;
 
-use Friendica\Object\Log\ParsedLogLine;
+use Friendica\Base\Logger\Parsed\ParsedLogLine;
 use PHPUnit\Framework\TestCase;
 
 /**
