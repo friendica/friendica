@@ -84,6 +84,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    Callers need no change, but overriding methods must add the new parameter:
 
    - `\Friendica\Content\Item::expandTags()` and `finalizePost()`: `$groupPost`
+   - `\Friendica\Core\ACL::getFullSelectorHTML()`: `$enabled_connectors`
    - `\Friendica\Model\Contact::getPostsFromId()`: `$only_quotes`
    - `\Friendica\Model\Contact::getThreadsFromId()`: `$only_original`
    - `\Friendica\Model\Item::performActivity()`: `$reaction`

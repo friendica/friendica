@@ -166,6 +166,40 @@ class Delayed
 	}
 
 	/**
+	 * Fetch the parameters of a scheduled post that the user can edit in the composer.
+	 * Only top-level posts from the web composer qualify, API and feed posts carry data the composer can't show.
+	 * Group editor posts are excluded too, the composer can't send them as group posts.
+	 *
+	 * @return array parameters as returned by getParametersForid(), empty if not editable
+	 */
+	public static function getEditableForUser(int $id, int $uid): array
+	{
+		$parameters = self::getParametersForid($id);
+		if (empty($parameters) || (int) $parameters['parameters']['uid'] !== $uid) {
+			return [];
+		}
+
+		if (!self::isEditable($parameters)) {
+			return [];
+		}
+
+		return $parameters;
+	}
+
+	/**
+	 * Whether the parameters returned by getParametersForid() belong to a post the composer can edit.
+	 */
+	public static function isEditable(array $parameters): bool
+	{
+		return (int) $parameters['unprepared'] === self::PREPARED_NO_HOOK
+			&& isset($parameters['item']['gravity'])
+			&& (int) $parameters['item']['gravity'] === Item::GRAVITY_PARENT
+			&& empty($parameters['item']['audience'])
+			&& empty($parameters['attachments'])
+			&& empty($parameters['taglist']);
+	}
+
+	/**
 	 * Publish a delayed post
 	 *
 	 * @param array  $item
