@@ -33,6 +33,10 @@ class ProcessorTest extends FixtureTestCase
 	// Public contact without followers in the fixture
 	private const AUTHOR_ID = 43;
 
+	private const UID = 1042;
+
+	private const FRIEND_URL = 'https://friendica.local/profile/friendcontact';
+
 	public function testUnsolicitedMessageKeepsItemUriInUseByParallelInsert(): void
 	{
 		DI::config()->set('system', 'relay_scope', Relay::SCOPE_NONE);
@@ -86,6 +90,63 @@ class ProcessorTest extends FixtureTestCase
 		]);
 
 		self::assertSame($before, DBA::selectFirst('post-content', $fields, $condition));
+	}
+
+	public function testPrivateReplyToUnlistedPostStaysPrivate(): void
+	{
+		$parent = 'https://friendica.local/objects/unlisted-parent';
+		$reply  = 'https://friendica.local/objects/private-reply';
+
+		$this->receiveNote($parent, $parent, [0 => 0, self::UID => self::UID], true);
+		$this->receiveNote($reply, $parent, [self::UID => self::UID], false);
+
+		$private = static fn (string $uri): array => array_column(
+			Post::selectToArray(['uid', 'private'], ['uri' => $uri]),
+			'private',
+			'uid',
+		);
+
+		self::assertEquals([0 => Item::UNLISTED, self::UID => Item::UNLISTED], $private($parent));
+		self::assertEquals([0 => Item::PRIVATE, self::UID => Item::PRIVATE], $private($reply));
+	}
+
+	/**
+	 * @param array<int, int> $receiver
+	 */
+	private function receiveNote(string $uri, string $replyTo, array $receiver, bool $unlisted): void
+	{
+		$activity = [
+			'type'                  => 'as:Create',
+			'id'                    => $uri,
+			'reply-to-id'           => $replyTo,
+			'author'                => self::FRIEND_URL,
+			'actor'                 => self::FRIEND_URL,
+			'receiver'              => $receiver,
+			'reception_type'        => array_fill_keys($receiver, Receiver::TARGET_TO),
+			'unlisted'              => $unlisted,
+			'object_type'           => 'as:Note',
+			'published'             => DateTimeFormat::utcNow(),
+			'updated'               => DateTimeFormat::utcNow(),
+			'sensitive'             => false,
+			'sc:identifier'         => '',
+			'diaspora:guid'         => '',
+			'name'                  => '',
+			'summary'               => '',
+			'content'               => 'Text of ' . $uri,
+			'source'                => null,
+			'tags'                  => [],
+			'attachments'           => [],
+			'emojis'                => [],
+			'languages'             => [],
+			'transmitted-languages' => [],
+			'location'              => null,
+			'latitude'              => null,
+			'longitude'             => null,
+			'generator'             => null,
+			'completion-mode'       => Receiver::COMPLETION_NONE,
+		];
+
+		Processor::postItem($activity, Processor::createItem($activity, false));
 	}
 
 	public static function dataTagger(): array
