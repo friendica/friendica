@@ -139,9 +139,13 @@ class Tag
 			DI::logger()->debug('Got id for contact', ['cid' => $cid, 'url' => $url]);
 
 			if (empty($cid)) {
-				$tag = DBA::selectFirst('tag', ['name', 'type'], ['url' => $url]);
+				$tag = DBA::selectFirst('tag', ['id', 'name', 'type'], ['url' => $url]);
 				if (!empty($tag)) {
-					if ($tag['name'] != substr($name, 0, 96)) {
+					// A federated category id is a shared tag row keyed by url. A mention (or a to/cc id)
+					// with the same url must not rename the category, so the name update is skipped
+					// when a post-tag of type category already uses this tag.
+					$usedAsCategory = DBA::exists('post-tag', ['type' => self::CATEGORY, 'tid' => $tag['id']]);
+					if (!$usedAsCategory && ($tag['name'] != substr($name, 0, 96))) {
 						DBA::update('tag', ['name' => substr($name, 0, 96)], ['url' => $url, 'type' => $tag['type']]);
 					}
 					if (!empty($target) && ($tag['type'] != $target)) {

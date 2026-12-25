@@ -320,8 +320,8 @@ as the value of $top_child_total (this is done at the end of this file)
 			{{/foreach}}
 
 			{{foreach $item.federated_categories as $cat}}
-				<span class="tag category label border border-info" title="{{$item.txt_federated_category}}">
-					<a href="{{$cat.url}}" target="_blank" rel="noopener noreferrer">{{$cat.name}}</a>
+				<span class="tag category label border border-info">
+					<a href="{{$cat.url}}" target="_blank" rel="noopener noreferrer" title="{{$item.txt_federated_category}}">{{$cat.name}}</a>
 				</span>
 			{{/foreach}}
 			</div>
