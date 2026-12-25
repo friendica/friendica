@@ -7,7 +7,6 @@
 
 namespace Friendica\Core;
 
-use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Util\Strings;
 
@@ -40,12 +39,10 @@ class Hook
 	public static function loadHooks()
 	{
 		self::$hooks = [];
-		$stmt        = DBA::select('hook', ['hook', 'file', 'function'], [], ['order' => ['priority' => 'desc', 'file']]);
 
-		while ($hook = DBA::fetch($stmt)) {
+		foreach (DI::hookRegistry()->all() as $hook) {
 			self::add($hook['hook'], $hook['file'], $hook['function']);
 		}
-		DBA::close($stmt);
 	}
 
 	/**
@@ -82,12 +79,7 @@ class Hook
 	{
 		$file = str_replace(DI::appHelper()->getBasePath() . DIRECTORY_SEPARATOR, '', $file);
 
-		$condition = ['hook' => $hook, 'file' => $file, 'function' => $function];
-		if (DBA::exists('hook', $condition)) {
-			return true;
-		}
-
-		return self::insert(['hook' => $hook, 'file' => $file, 'function' => $function, 'priority' => $priority]);
+		return DI::hookRegistry()->register($hook, $file, $function, $priority);
 	}
 
 	/**
@@ -104,12 +96,9 @@ class Hook
 		$relative_file = str_replace(DI::appHelper()->getBasePath() . DIRECTORY_SEPARATOR, '', $file);
 
 		// This here is only needed for fixing a problem that existed on the develop branch
-		$condition = ['hook' => $hook, 'file' => $file, 'function' => $function];
-		self::delete($condition);
+		DI::hookRegistry()->unregister($hook, $file, $function);
 
-		$condition = ['hook' => $hook, 'file' => $relative_file, 'function' => $function];
-
-		return self::delete($condition);
+		return DI::hookRegistry()->unregister($hook, $relative_file, $function);
 	}
 
 	/**
@@ -222,8 +211,7 @@ class Hook
 
 		if (!$exists) {
 			// remove orphan hooks
-			$condition = ['hook' => $name, 'file' => $hook[0], 'function' => $hook[1]];
-			self::delete($condition);
+			DI::hookRegistry()->unregister($name, $hook[0], $hook[1]);
 		}
 	}
 
@@ -252,40 +240,14 @@ class Hook
 	/**
 	 * Deletes one or more hook records
 	 *
-	 * We have to clear the cached routerDispatchData because addons can provide routes
-	 *
 	 * @param array $condition
 	 * @return bool
 	 * @throws \Exception
+	 *
+	 * @deprecated 2026.11 Use unregister() to remove a hook
 	 */
 	public static function delete(array $condition): bool
 	{
-		$result = DBA::delete('hook', $condition);
-
-		if ($result) {
-			DI::cache()->delete('routerDispatchData');
-		}
-
-		return $result;
-	}
-
-	/**
-	 * Inserts a hook record
-	 *
-	 * We have to clear the cached routerDispatchData because addons can provide routes
-	 *
-	 * @param array $condition
-	 * @return bool
-	 * @throws \Exception
-	 */
-	private static function insert(array $condition): bool
-	{
-		$result = DBA::insert('hook', $condition);
-
-		if ($result) {
-			DI::cache()->delete('routerDispatchData');
-		}
-
-		return $result;
+		return DI::hookRegistry()->delete($condition);
 	}
 }

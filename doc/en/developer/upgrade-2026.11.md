@@ -122,6 +122,8 @@ This section contains deprecation notices. This changes will become mandatory in
    All but `frio_install()` still do what they did, `frio_install()` does nothing because `frio` registers no hooks anymore.
    A theme with a `bootstrap.php` listens to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` instead.
 
+- Deprecated `\Friendica\Core\Hook::delete()`, it will be removed in a future release. Use `\Friendica\Core\Hook::unregister()` to remove a hook, there is no replacement for other conditions.
+
 - Deprecated `\Friendica\App::VERSION` will be removed in a future release. Use `\Friendica\App::version()` instead.
 
    The `VERSION` file is the only source of the version now.

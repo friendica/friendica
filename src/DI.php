@@ -9,6 +9,7 @@ namespace Friendica;
 
 use Dice\Dice;
 use Friendica\Core\Addon\AddonHelper;
+use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Logger\Capability\ICheckLoggerSettings;
 use Friendica\Core\Logger\LoggerManager;
@@ -249,6 +250,14 @@ abstract class DI
 	public static function storageManager(): Core\Storage\Repository\StorageManager
 	{
 		return self::$dice->create(Core\Storage\Repository\StorageManager::class);
+	}
+
+	/**
+	 * @internal Addons use `Friendica\Core\Hook`
+	 */
+	public static function hookRegistry(): HookRegistry
+	{
+		return self::$dice->create(HookRegistry::class);
 	}
 
 	public static function addonHelper(): AddonHelper

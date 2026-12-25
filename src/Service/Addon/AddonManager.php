@@ -13,9 +13,8 @@ use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
-use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Database\Database;
+use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
@@ -32,9 +31,8 @@ final class AddonManager implements AddonHelper
 
 	public function __construct(
 		private readonly AddonFactory $factory,
-		private readonly Database $database,
+		private readonly HookRegistry $hookRegistry,
 		private readonly IManageConfigValues $config,
-		private readonly ICanCache $cache,
 		private readonly LoggerInterface $logger,
 		private readonly Profiler $profiler,
 	) {}
@@ -168,15 +166,7 @@ final class AddonManager implements AddonHelper
 		$addon->uninstall();
 
 		// Remove registered hooks for the addon
-		// @todo Move the query into a repository, see https://github.com/friendica/friendica/issues/16697
-		// Handles both relative and absolute file paths
-		$condition = ['`file` LIKE ?', "%/$addonId/$addonId.php"];
-
-		$result = $this->database->delete('hook', $condition);
-
-		if ($result) {
-			$this->cache->delete('routerDispatchData');
-		}
+		$this->hookRegistry->deleteByAddon($addonId);
 
 		$this->addons = array_values(array_diff($this->addons, [$addonId]));
 	}
