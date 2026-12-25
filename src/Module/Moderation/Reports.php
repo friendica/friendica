@@ -173,12 +173,6 @@ class Reports extends BaseModeration
 		$reportSql = "SELECT
 	`report`.`id`, `report`.`cid`, `report`.`comment`, `report`.`forward`, `report`.`created`, `report`.`reporter-id`,
 	`report`.`category-id`, `report`.`status`, `report`.`resolution`, `report`.`assigned-uid`, `report`.`last-editor-uid`,
-	(
-		SELECT GROUP_CONCAT(`report-rule`.`text` ORDER BY `report-rule`.`line-id` SEPARATOR '\n')
-		FROM `report-rule`
-		WHERE `report-rule`.`rid` = `report`.`id`
-		GROUP BY `report-rule`.`rid`
-	) AS `rules`,
 	`contact`.`micro`, `contact`.`name`, `contact`.`nick`, `contact`.`url`, `contact`.`addr`,
 	`reporter`.`id` AS `reporter_cid`, `reporter`.`name` AS `reporter_name`, `reporter`.`nick` AS `reporter_nick`, `reporter`.`addr` AS `reporter_addr`
 FROM report

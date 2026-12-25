@@ -78,10 +78,10 @@ class Listen
 		$listens = $this->database->p(
 			"SELECT `listen-track`.`artist`, `listen-track`.`title`, `listen-track`.`album`, `listen-track`.`length`, `listen`.`created`
 				FROM `listen` INNER JOIN `listen-track` ON `listen-track`.`id` = `listen`.`track-id`
-				WHERE `listen`.`author-id` = ? ORDER BY `listen`.`created` DESC LIMIT ?, ?",
+				WHERE `listen`.`author-id` = ? ORDER BY `listen`.`created` DESC LIMIT ? OFFSET ?",
 			$authorId,
-			$start,
 			$limit,
+			$start,
 		);
 
 		$tracks = [];

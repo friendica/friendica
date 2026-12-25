@@ -48,6 +48,44 @@ final class AclTest extends FixtureTestCase
 		// Circles without members are not listed
 		DBA::insert('group_member', ['gid' => 702, 'contact-id' => 3043], Database::INSERT_IGNORE);
 
+		self::assertSame($expected, $this->searchCircles($paging));
+	}
+
+	/**
+	 * @return array<string, array{string, string[]}>
+	 */
+	public static function dataSearch(): array
+	{
+		return [
+			'part of the name' => ['VISIBLE', ['Visible list']],
+			'no match'         => ['unknown', []],
+			'quote'            => ["list' OR '1'='1", []],
+		];
+	}
+
+	/**
+	 * @param string[] $expected
+	 */
+	#[DataProvider('dataSearch')]
+	public function testCirclesAreSearchedByName(string $search, array $expected): void
+	{
+		self::assertSame($expected, $this->searchCircles(['search' => $search]));
+	}
+
+	public function testCirclesWithoutMembersAreNotListed(): void
+	{
+		DBA::delete('group_member', ['gid' => 702]);
+
+		self::assertSame(['Visible list'], $this->searchCircles([]));
+	}
+
+	/**
+	 * @param array<string, string> $query
+	 *
+	 * @return string[] Names of the found circles
+	 */
+	private function searchCircles(array $query): array
+	{
 		$session = $this->createStub(IHandleUserSessions::class);
 		$session->method('getLocalUserId')->willReturn(self::UID);
 
@@ -57,7 +95,7 @@ final class AclTest extends FixtureTestCase
 		$module = new Acl(DI::dba(), $session, $eventDispatcher, DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), []);
 
 		$request = (new ServerRequest('GET', 'https://friendica.local/search/acl'))
-			->withQueryParams(['type' => Acl::TYPE_MENTION_CIRCLE] + $paging);
+			->withQueryParams(['type' => Acl::TYPE_MENTION_CIRCLE] + $query);
 
 		try {
 			$module->handleRequest($request);
@@ -65,7 +103,7 @@ final class AclTest extends FixtureTestCase
 		} catch (EarlyExitException $e) { // @phpstan-ignore catch.neverThrown
 			$json = json_decode((string) $e->getResponse()->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-			self::assertSame($expected, array_column($json['items'], 'name'));
+			return array_column($json['items'], 'name');
 		}
 	}
 }

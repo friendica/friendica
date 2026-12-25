@@ -196,12 +196,11 @@ class GServer
 	{
 		$likePattern = 'http://' . strtr($pattern, ['_' => '\_', '%' => '\%', '?' => '_', '*' => '%']);
 
-		// The SUBSTRING_INDEX returns everything before the eventual third /, which effectively trims an
-		// eventual server path and keep only the server domain which we're matching against the pattern.
+		// The pattern is only matched against the server domain, so everything after the "/" behind "http://" is cut off.
 		$sql = "SELECT `gserver`.*, COUNT(*) AS `contacts`
 			FROM `gserver`
 			LEFT JOIN `contact` ON `gserver`.`id` = `contact`.`gsid`
-			WHERE SUBSTRING_INDEX(`gserver`.`nurl`, '/', 3) LIKE ?
+			WHERE SUBSTRING(`gserver`.`nurl`, 1, 6 + POSITION('/' IN CONCAT(SUBSTRING(`gserver`.`nurl`, 8), '/'))) LIKE ?
 			AND NOT `gserver`.`failed`
 			GROUP BY `gserver`.`id`";
 

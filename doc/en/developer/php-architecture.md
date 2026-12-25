@@ -801,6 +801,25 @@ After any of the above:
 1. Increment `DB_UPDATE_VERSION` in `static/dbstructure.config.php` — the migration function/method name must match that number.
 2. Regenerate the committed `database.sql` with `composer run db:update-structure`.
 
+### 10.6 Write portable SQL
+
+Friendica is preparing the support of PostgreSQL ([#16459](https://github.com/friendica/friendica/issues/16459)), so new SQL MUST NOT use syntax that only MySQL and MariaDB understand.
+Prefer the methods of `Database`, they already build the SQL of the server in use.
+
+| ✗ MySQL only                          | ✓ Portable                                      |
+|---------------------------------------|-------------------------------------------------|
+| `LIMIT ?, ?` (offset, count)          | `LIMIT ? OFFSET ?` (count, offset)              |
+| `IFNULL(a, b)`                        | `COALESCE(a, b)`                                |
+| `IF(a, b, c)`                         | `CASE WHEN a THEN b ELSE c END`                 |
+| `UTC_TIMESTAMP()`                     | a bound value from `DateTimeFormat`             |
+| `"text"`                              | `'text'`                                        |
+| `HAVING` on the alias of an aggregate | the aggregate itself, like `HAVING MIN(a) < ?`  |
+| `ORDER BY RAND()`                     | `['order' => ['RAND()']]` or `shuffle()` in PHP |
+| `GROUP_CONCAT()`                      | a second query                                  |
+
+This also applies to `update_<version>()` and `PostUpdate`.
+If there is no portable form, the SQL belongs into `IDatabasePlatform`.
+
 ## 11. Interface Naming
 
 The `I` convention is used in Capability namespaces:
