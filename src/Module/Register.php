@@ -211,7 +211,7 @@ class Register extends BaseModule
 		$o = Renderer::replaceMacros($tpl, [
 			'$notices'               => $notices,
 			'$invitations'           => DI::config()->get('system', 'invitation_only'),
-			'$permonly'              => self::getPolicy() === self::APPROVE,
+			'$permonly'              => !$this->session->getLocalUserId() && self::getPolicy() === self::APPROVE,
 			'$permonlybox'           => ['permonlybox', DI::l10n()->t('Note for the admin'), '', DI::l10n()->t('Leave a message for the admin, why you want to join this node'), DI::l10n()->t('Required')],
 			'$invite_desc'           => DI::l10n()->t('Membership on this site is by invitation only.'),
 			'$invite_label'          => DI::l10n()->t('Your invitation code: '),
@@ -274,6 +274,20 @@ class Register extends BaseModule
 		$additional_account = false;
 		$regdata            = ['type' => $post['register_type'], 'nickname' => $post['nickname'], 'username' => $post['username']];
 
+		// Same limits as in content(), since the registration policy no longer stops additional accounts
+		if (DI::userSession()->getLocalUserId()) {
+			if (DI::config()->get('system', 'block_extended_register')) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
+				return;
+			}
+
+			$user = DBA::selectFirst('user', ['parent-uid'], ['uid' => DI::userSession()->getLocalUserId()]);
+			if (!empty($user['parent-uid'])) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Only parent users can create additional accounts.'));
+				return;
+			}
+		}
+
 		if (!DI::userSession()->getLocalUserId() && !empty($post['parent_password'])) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 			return;
@@ -311,7 +325,8 @@ class Register extends BaseModule
 
 			case self::CLOSED:
 			default:
-				if (!$this->session->isSiteAdmin()) {
+				// Logged in users may add accounts even when the registration is closed
+				if (!$additional_account && !$this->session->isSiteAdmin()) {
 					DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 					return;
 				}
@@ -397,7 +412,7 @@ class Register extends BaseModule
 
 		$base_url = (string) DI::baseUrl();
 
-		if ($netpublish && self::getPolicy() !== self::APPROVE) {
+		if ($netpublish && ($additional_account || self::getPolicy() !== self::APPROVE)) {
 			$url = $base_url . '/profile/' . $user['nickname'];
 			Worker::add(Worker::PRIORITY_LOW, 'Directory', $url);
 		}
