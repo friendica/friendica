@@ -1699,10 +1699,6 @@ class User
 	 *
 	 * @param string $hash The hash of the pending user
 	 *
-	 * This does not have to go through user_remove() and save the nickname
-	 * permanently against re-registration, as the person was not yet
-	 * allowed to have friends on this system
-	 *
 	 * @return bool True, if the deny was successful
 	 * @throws Exception
 	 */
@@ -1718,11 +1714,23 @@ class User
 			return false;
 		}
 
-		// Delete the avatar
-		Photo::delete(['uid' => $register['uid']]);
-
-		return DBA::delete('user', ['uid' => $register['uid']])
+		return self::deleteUnapproved($register['uid'])
 			&& Register::deleteByHash($register['hash']);
+	}
+
+	/**
+	 * Deletes a user whose registration was not approved
+	 *
+	 * This does not have to go through User::remove() and save the nickname permanently against re-registration, as the person was not yet allowed to have friends on this system.
+	 *
+	 * @throws Exception
+	 */
+	public static function deleteUnapproved(int $uid): bool
+	{
+		// Delete the avatar
+		Photo::delete(['uid' => $uid]);
+
+		return DBA::delete('user', ['uid' => $uid]);
 	}
 
 	/**
