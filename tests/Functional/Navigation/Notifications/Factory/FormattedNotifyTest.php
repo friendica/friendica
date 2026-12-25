@@ -100,22 +100,23 @@ final class FormattedNotifyTest extends FixtureTestCase
 	}
 
 	/**
-	 * @return array<string, array{gravity: int, body: string, text: string}>
+	 * @return array<string, array{gravity: int, title: string, body: string, text: string}>
 	 */
 	public static function dataQuotes(): array
 	{
 		return [
-			'quote post'         => ['gravity' => Item::GRAVITY_PARENT, 'body' => 'My quote', 'text' => "Self contact quoted othercontact's post"],
-			'quote in a comment' => ['gravity' => Item::GRAVITY_COMMENT, 'body' => 'My quote', 'text' => "Self contact quoted othercontact's post"],
-			'quote without text' => ['gravity' => Item::GRAVITY_PARENT, 'body' => '', 'text' => "Self contact shared othercontact's post"],
+			'quote post'            => ['gravity' => Item::GRAVITY_PARENT, 'title' => '', 'body' => 'My quote', 'text' => "Self contact quoted othercontact's post"],
+			'quote in a comment'    => ['gravity' => Item::GRAVITY_COMMENT, 'title' => '', 'body' => 'My quote', 'text' => "Self contact quoted othercontact's post"],
+			'quote with only title' => ['gravity' => Item::GRAVITY_PARENT, 'title' => 'My title', 'body' => '', 'text' => "Self contact quoted othercontact's post"],
+			'quote without text'    => ['gravity' => Item::GRAVITY_PARENT, 'title' => '', 'body' => '', 'text' => "Self contact shared othercontact's post"],
 		];
 	}
 
 	#[DataProvider('dataQuotes')]
-	public function testQuoteNamesTheQuotedAuthor(int $gravity, string $body, string $text): void
+	public function testQuoteNamesTheQuotedAuthor(int $gravity, string $title, string $body, string $text): void
 	{
 		$uriId = $this->insertItem(Activity::POST, $gravity, true);
-		DBA::insert('post-content', ['uri-id' => $uriId, 'body' => $body]);
+		DBA::insert('post-content', ['uri-id' => $uriId, 'title' => $title, 'body' => $body]);
 		DBA::insert('post-quote', ['uri-id' => $uriId, 'quote-uri-id' => self::QUOTED_URI_ID]);
 
 		self::assertSame([['share', $text]], $this->simplify($this->factory()->getHomeList()));

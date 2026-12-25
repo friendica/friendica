@@ -281,7 +281,7 @@ class FormattedNotify extends BaseFactory
 
 		$fields = ['id', 'parent', 'verb', 'author-name', 'unseen', 'author-link', 'author-avatar', 'contact-avatar',
 			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity',
-			'quote-uri-id', 'body'];
+			'quote-uri-id', 'title', 'body'];
 		$params = ['order' => ['received' => true], 'limit' => [$start, $limit]];
 
 		$formattedNotifications = new FormattedNotifies();
@@ -347,8 +347,8 @@ class FormattedNotify extends BaseFactory
 
 		if ($item['quote-author-name'] !== '') {
 			$item['label'] = 'share';
-			// Quotes without an own text are reshares, e.g. from Diaspora.
-			$item['text'] = (($item['body'] ?? '') === '')
+			// Quotes without an own title or text are reshares, e.g. from Diaspora.
+			$item['text'] = ($item['title'] . $item['body'] === '')
 				? $this->l10n->t("%s shared %s's post", $item['author-name'], $item['quote-author-name'])
 				: $this->l10n->t("%s quoted %s's post", $item['author-name'], $item['quote-author-name']);
 		} elseif ($item['gravity'] == Item::GRAVITY_PARENT) {
