@@ -218,7 +218,7 @@ As long as the code that is labeled with `@deprecated` is used inside Friendica 
 **2. Hard deprecation**
 
 If the deprecated code is no longer used inside Friendica or the official addons it SHOULD be hard deprecated.
-The code MUST NOT be deleted.
+Once it is hard deprecated, the code MUST NOT be deleted right away.
 Starting from the next release, it MUST stay for at least 5 months.
 Hard deprecated code COULD remain longer than 5 months, depending on when a release appears.
 Addon developers SHOULD NOT consider that they have more than 5 months to adjust their code.
