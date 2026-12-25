@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 09:56+0000\n"
+"POT-Creation-Date: 2026-12-25 15:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: src/Module/Settings/ContactImport.php:45
 #: src/Module/Settings/ContactImport.php:110
 #: src/Module/Settings/Delegation.php:103 src/Module/Settings/Display.php:93
-#: src/Module/Settings/Display.php:264
+#: src/Module/Settings/Display.php:264 src/Module/Settings/MoveAccount.php:44
 #: src/Module/Settings/Profile/Photo/Crop.php:177
 #: src/Module/Settings/Profile/Photo/Index.php:95
 #: src/Module/Settings/RemoveMe.php:93 src/Module/Settings/UserExport.php:73
@@ -698,7 +698,7 @@ msgstr ""
 msgid "Following"
 msgstr ""
 
-#: src/BaseModule.php:558 src/Content/Widget.php:274 src/Model/User.php:1506
+#: src/BaseModule.php:558 src/Content/Widget.php:274 src/Model/User.php:1517
 #: src/Module/Contact.php:421
 msgid "Friends"
 msgstr ""
@@ -862,7 +862,7 @@ msgstr ""
 msgid "Enter user nickname: "
 msgstr ""
 
-#: src/Console/User.php:144 src/Model/User.php:916
+#: src/Console/User.php:144 src/Model/User.php:927
 #: src/Module/Api/Twitter/ContactEndpoint.php:72
 #: src/Module/Moderation/Users/Active.php:137
 #: src/Module/Moderation/Users/Blocked.php:136
@@ -1035,7 +1035,7 @@ msgstr ""
 
 #: src/Content/Contact/OwnerLink.php:76 src/Content/Widget/VCard.php:132
 #: src/Model/Contact.php:1361 src/Model/Contact.php:1373
-#: src/Model/Profile.php:478
+#: src/Model/Profile.php:482
 msgid "Unfollow"
 msgstr ""
 
@@ -2066,7 +2066,7 @@ msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:211 src/Content/Item.php:434
 #: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1371
-#: src/Model/Profile.php:482 src/Module/Admin/Logs/View.php:109
+#: src/Model/Profile.php:486 src/Module/Admin/Logs/View.php:109
 #: src/Module/Post/Edit.php:198
 msgid "Message"
 msgstr ""
@@ -2123,7 +2123,7 @@ msgstr ""
 msgid "Add categories to your posts"
 msgstr ""
 
-#: src/Content/Feature.php:155 src/Model/Profile.php:815
+#: src/Content/Feature.php:155 src/Model/Profile.php:819
 #: src/Module/Admin/Summary.php:228 src/Module/Item/Compose.php:168
 #: src/Module/Moderation/Report/Create.php:286
 #: src/Module/Moderation/Summary.php:60
@@ -2152,7 +2152,7 @@ msgstr ""
 #: src/Content/Feature.php:162 src/Content/GroupManager.php:117
 #: src/Content/Nav.php:246 src/Content/Nav.php:278
 #: src/Content/Text/HTML.php:896 src/Content/Widget.php:547
-#: src/Model/User.php:1520 src/Module/Groups.php:131
+#: src/Model/User.php:1531 src/Module/Groups.php:131
 msgid "Groups"
 msgstr ""
 
@@ -2374,7 +2374,7 @@ msgstr ""
 #: src/Content/Item.php:433 src/Content/Nav.php:304 src/Model/Contact.php:1359
 #: src/Model/Contact.php:1370 src/Module/Admin/Addons/Details.php:140
 #: src/Module/Admin/Themes/Details.php:81 src/Module/BaseAdmin.php:89
-#: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
+#: src/Module/BaseSettings.php:198 src/Module/Welcome.php:39
 #: view/theme/frio/src/FrioTheme.php:307
 msgid "Settings"
 msgstr ""
@@ -3088,13 +3088,13 @@ msgid "View Contacts"
 msgstr ""
 
 #: src/Content/Widget/Hovercard.php:59 src/Content/Widget/VCard.php:115
-#: src/Model/Profile.php:462 src/Module/Admin/Roles.php:135
+#: src/Model/Profile.php:464 src/Module/Admin/Roles.php:135
 #: src/Module/Contact.php:640
 msgid "Administrator"
 msgstr ""
 
 #: src/Content/Widget/Hovercard.php:61 src/Content/Widget/VCard.php:117
-#: src/Model/Profile.php:464 src/Module/Admin/Roles.php:136
+#: src/Model/Profile.php:466 src/Module/Admin/Roles.php:136
 #: src/Module/Contact.php:642 src/Module/Moderation/Users/Active.php:96
 #: src/Module/Moderation/Users/Blocked.php:96
 #: src/Module/Moderation/Users/Index.php:105
@@ -3148,12 +3148,12 @@ msgstr ""
 msgid "Location:"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:126 src/Model/Profile.php:491
+#: src/Content/Widget/VCard.php:126 src/Model/Profile.php:495
 #: src/Module/Notifications/Introductions.php:201
 msgid "Network:"
 msgstr ""
 
-#: src/Content/Widget/VCard.php:130 src/Model/Profile.php:476
+#: src/Content/Widget/VCard.php:130 src/Model/Profile.php:480
 msgid "Follow"
 msgstr ""
 
@@ -4111,248 +4111,252 @@ msgstr ""
 msgid "Joined:"
 msgstr ""
 
-#: src/Model/Profile.php:469
+#: src/Model/Profile.php:468 src/Module/Settings/MoveAccount.php:85
+msgid "This account has moved to:"
+msgstr ""
+
+#: src/Model/Profile.php:473
 msgid "Edit profile"
 msgstr ""
 
-#: src/Model/Profile.php:480
+#: src/Model/Profile.php:484
 msgid "Atom feed"
 msgstr ""
 
-#: src/Model/Profile.php:489 src/Module/Profile/Profile.php:269
+#: src/Model/Profile.php:493 src/Module/Profile/Profile.php:269
 msgid "This website has been verified to belong to the same person."
 msgstr ""
 
-#: src/Model/Profile.php:604 src/Model/Profile.php:681
+#: src/Model/Profile.php:608 src/Model/Profile.php:685
 msgid "[today]"
 msgstr ""
 
-#: src/Model/Profile.php:613
+#: src/Model/Profile.php:617
 msgid "Birthday Reminders"
 msgstr ""
 
-#: src/Model/Profile.php:614
+#: src/Model/Profile.php:618
 msgid "Birthdays this week:"
 msgstr ""
 
-#: src/Model/Profile.php:694
+#: src/Model/Profile.php:698
 msgid "Event Reminders"
 msgstr ""
 
-#: src/Model/Profile.php:695
+#: src/Model/Profile.php:699
 msgid "Upcoming events the next 7 days:"
 msgstr ""
 
-#: src/Model/Profile.php:805
+#: src/Model/Profile.php:809
 msgid "Hometown:"
 msgstr ""
 
-#: src/Model/Profile.php:806
+#: src/Model/Profile.php:810
 msgid "Marital Status:"
 msgstr ""
 
-#: src/Model/Profile.php:807
+#: src/Model/Profile.php:811
 msgid "With:"
 msgstr ""
 
-#: src/Model/Profile.php:808
+#: src/Model/Profile.php:812
 msgid "Since:"
 msgstr ""
 
-#: src/Model/Profile.php:809
+#: src/Model/Profile.php:813
 msgid "Sexual Preference:"
 msgstr ""
 
-#: src/Model/Profile.php:810
+#: src/Model/Profile.php:814
 msgid "Political Views:"
 msgstr ""
 
-#: src/Model/Profile.php:811
+#: src/Model/Profile.php:815
 msgid "Religious Views:"
 msgstr ""
 
-#: src/Model/Profile.php:812
+#: src/Model/Profile.php:816
 msgid "Likes:"
 msgstr ""
 
-#: src/Model/Profile.php:813
+#: src/Model/Profile.php:817
 msgid "Dislikes:"
 msgstr ""
 
-#: src/Model/Profile.php:814
+#: src/Model/Profile.php:818
 msgid "Title/Description:"
 msgstr ""
 
-#: src/Model/Profile.php:816
+#: src/Model/Profile.php:820
 msgid "Musical interests"
 msgstr ""
 
-#: src/Model/Profile.php:817
+#: src/Model/Profile.php:821
 msgid "Books, literature"
 msgstr ""
 
-#: src/Model/Profile.php:818
+#: src/Model/Profile.php:822
 msgid "Television"
 msgstr ""
 
-#: src/Model/Profile.php:819
+#: src/Model/Profile.php:823
 msgid "Film/dance/culture/entertainment"
 msgstr ""
 
-#: src/Model/Profile.php:820
+#: src/Model/Profile.php:824
 msgid "Hobbies/Interests"
 msgstr ""
 
-#: src/Model/Profile.php:821
+#: src/Model/Profile.php:825
 msgid "Love/romance"
 msgstr ""
 
-#: src/Model/Profile.php:822
+#: src/Model/Profile.php:826
 msgid "Work/employment"
 msgstr ""
 
-#: src/Model/Profile.php:823
+#: src/Model/Profile.php:827
 msgid "School/education"
 msgstr ""
 
-#: src/Model/Profile.php:824
+#: src/Model/Profile.php:828
 msgid "Contact information and Social Networks"
 msgstr ""
 
-#: src/Model/Profile.php:872
+#: src/Model/Profile.php:876
 #, php-format
 msgid "Responsible account: %s"
 msgstr ""
 
-#: src/Model/User.php:287 src/Model/User.php:1440
+#: src/Model/User.php:290 src/Model/User.php:1451
 msgid "SERIOUS ERROR: Generation of security keys failed."
 msgstr ""
 
-#: src/Model/User.php:825 src/Model/User.php:855
+#: src/Model/User.php:836 src/Model/User.php:866
 msgid "Login failed"
 msgstr ""
 
-#: src/Model/User.php:888
+#: src/Model/User.php:899
 msgid "Not enough information to authenticate"
 msgstr ""
 
-#: src/Model/User.php:997
+#: src/Model/User.php:1008
 msgid "Password can't be empty"
 msgstr ""
 
-#: src/Model/User.php:1040
+#: src/Model/User.php:1051
 msgid "Empty passwords are not allowed."
 msgstr ""
 
-#: src/Model/User.php:1044
+#: src/Model/User.php:1055
 msgid "The new password has been exposed in a public data dump, please choose another."
 msgstr ""
 
-#: src/Model/User.php:1049
+#: src/Model/User.php:1060
 msgid "The password length is limited to 72 characters."
 msgstr ""
 
-#: src/Model/User.php:1053
+#: src/Model/User.php:1064
 msgid "The password can't contain white spaces nor accentuated letters"
 msgstr ""
 
-#: src/Model/User.php:1320
+#: src/Model/User.php:1331
 msgid "Passwords do not match. Password unchanged."
 msgstr ""
 
-#: src/Model/User.php:1329
+#: src/Model/User.php:1340
 msgid "An invitation is required."
 msgstr ""
 
-#: src/Model/User.php:1333
+#: src/Model/User.php:1344
 msgid "Invitation could not be verified."
 msgstr ""
 
-#: src/Model/User.php:1341
+#: src/Model/User.php:1352
 msgid "Invalid OpenID url"
 msgstr ""
 
-#: src/Model/User.php:1355 src/Security/Authentication.php:214
+#: src/Model/User.php:1366 src/Security/Authentication.php:214
 msgid "We encountered a problem while logging in with the OpenID you provided. Please check the correct spelling of the ID."
 msgstr ""
 
-#: src/Model/User.php:1355 src/Security/Authentication.php:214
+#: src/Model/User.php:1366 src/Security/Authentication.php:214
 msgid "The error message was:"
 msgstr ""
 
-#: src/Model/User.php:1361
+#: src/Model/User.php:1372
 msgid "Please enter the required information."
 msgstr ""
 
-#: src/Model/User.php:1375
+#: src/Model/User.php:1386
 #, php-format
 msgid "system.username_min_length (%s) and system.username_max_length (%s) are excluding each other, swapping values."
 msgstr ""
 
-#: src/Model/User.php:1382
+#: src/Model/User.php:1393
 #, php-format
 msgid "Username should be at least %s character."
 msgid_plural "Username should be at least %s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/User.php:1386
+#: src/Model/User.php:1397
 #, php-format
 msgid "Username should be at most %s character."
 msgid_plural "Username should be at most %s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/User.php:1394
+#: src/Model/User.php:1405
 msgid "That doesn't appear to be your full (First Last) name."
 msgstr ""
 
-#: src/Model/User.php:1399
+#: src/Model/User.php:1410
 msgid "This email address cannot be used for a registration on this site."
 msgstr ""
 
-#: src/Model/User.php:1403
+#: src/Model/User.php:1414
 msgid "Not a valid email address."
 msgstr ""
 
-#: src/Model/User.php:1406
+#: src/Model/User.php:1417
 msgid "The nickname was blocked from registration by the nodes admin."
 msgstr ""
 
-#: src/Model/User.php:1410 src/Model/User.php:1416
+#: src/Model/User.php:1421 src/Model/User.php:1427
 #: src/Module/User/Import.php:222
 msgid "Cannot use that email."
 msgstr ""
 
-#: src/Model/User.php:1422
+#: src/Model/User.php:1433
 msgid "Your nickname can only contain a-z, 0-9 and _."
 msgstr ""
 
-#: src/Model/User.php:1430 src/Model/User.php:1480
+#: src/Model/User.php:1441 src/Model/User.php:1491
 msgid "Nickname is already registered. Please choose another."
 msgstr ""
 
-#: src/Model/User.php:1467 src/Model/User.php:1471
+#: src/Model/User.php:1478 src/Model/User.php:1482
 msgid "An error occurred during registration. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1494
+#: src/Model/User.php:1505
 msgid "An error occurred creating your default profile. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1501
+#: src/Model/User.php:1512
 msgid "An error occurred creating your self contact. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1510
+#: src/Model/User.php:1521
 msgid "An error occurred creating your default contact circle. Please try again."
 msgstr ""
 
-#: src/Model/User.php:1558
+#: src/Model/User.php:1569
 msgid "Profile Photos"
 msgstr ""
 
-#: src/Model/User.php:1750
+#: src/Model/User.php:1761
 #, php-format
 msgid ""
 "\n"
@@ -4360,7 +4364,7 @@ msgid ""
 "\t\t\tthe administrator of %2$s has set up an account for you."
 msgstr ""
 
-#: src/Model/User.php:1753
+#: src/Model/User.php:1764
 #, php-format
 msgid ""
 "\n"
@@ -4391,12 +4395,12 @@ msgid ""
 "\t\tThank you and welcome to %4$s."
 msgstr ""
 
-#: src/Model/User.php:1785 src/Model/User.php:1892
+#: src/Model/User.php:1796 src/Model/User.php:1903
 #, php-format
 msgid "Registration details for %s"
 msgstr ""
 
-#: src/Model/User.php:1805
+#: src/Model/User.php:1816
 #, php-format
 msgid ""
 "\n"
@@ -4411,12 +4415,12 @@ msgid ""
 "\t\t"
 msgstr ""
 
-#: src/Model/User.php:1824
+#: src/Model/User.php:1835
 #, php-format
 msgid "Registration at %s"
 msgstr ""
 
-#: src/Model/User.php:1848
+#: src/Model/User.php:1859
 #, php-format
 msgid ""
 "\n"
@@ -4425,7 +4429,7 @@ msgid ""
 "\t\t\t"
 msgstr ""
 
-#: src/Model/User.php:1856
+#: src/Model/User.php:1867
 #, php-format
 msgid ""
 "\n"
@@ -4456,7 +4460,7 @@ msgid ""
 "\t\t\tThank you and welcome to %2$s."
 msgstr ""
 
-#: src/Model/User.php:1919
+#: src/Model/User.php:1930
 msgid "User with delegates can't be removed, please remove delegate users first"
 msgstr ""
 
@@ -6678,7 +6682,11 @@ msgstr ""
 msgid "Export personal data"
 msgstr ""
 
-#: src/Module/BaseSettings.php:183
+#: src/Module/BaseSettings.php:183 src/Module/Settings/MoveAccount.php:82
+msgid "Move to a new account"
+msgstr ""
+
+#: src/Module/BaseSettings.php:190
 msgid "Remove account"
 msgstr ""
 
@@ -6762,6 +6770,8 @@ msgstr ""
 #: src/Module/Security/ResetPassword.php:103
 #: src/Module/Security/TwoFactor/Verify.php:85
 #: src/Module/Settings/Channels.php:184 src/Module/Settings/Channels.php:217
+#: src/Module/Settings/MoveAccount.php:92
+#: src/Module/Settings/MoveAccount.php:93
 #: src/Module/Settings/TwoFactor/Index.php:149
 #: src/Module/Settings/TwoFactor/Verify.php:149
 msgid "Required"
@@ -12335,6 +12345,58 @@ msgstr ""
 msgid "Additional Features"
 msgstr ""
 
+#: src/Module/Settings/MoveAccount.php:51
+msgid "The redirect has been removed."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:64
+msgid "Your followers are being moved to your new account. This can take some time."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:69
+msgid "The new account could not be found."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:70
+msgid "The new account has no alias for this account. Please create it there first, then try again."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:86
+msgid "You can remove the redirect from your profile. Followers who already moved will not come back."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:87
+msgid "Remove redirect"
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:88
+msgid "Move your followers to a new account on Mastodon or another compatible server. Your profile will then link to the new account."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:89
+msgid "Your posts and the accounts you follow are not moved. Followers on Diaspora have to follow your new account themselves."
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:90
+msgid "First create an alias for this account in the settings of your new account:"
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:92
+msgid "Address of your new account"
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:92
+msgid "For example user@example.com"
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:93 src/Module/Settings/RemoveMe.php:110
+msgid "Please enter your password for verification:"
+msgstr ""
+
+#: src/Module/Settings/MoveAccount.php:94
+msgid "Move followers"
+msgstr ""
+
 #: src/Module/Settings/OAuth.php:55
 msgid "Connected Apps"
 msgstr ""
@@ -12614,10 +12676,6 @@ msgstr ""
 
 #: src/Module/Settings/RemoveMe.php:105
 msgid "This will completely remove your account. Once this has been done it is not recoverable."
-msgstr ""
-
-#: src/Module/Settings/RemoveMe.php:110
-msgid "Please enter your password for verification:"
 msgstr ""
 
 #: src/Module/Settings/Server/Action.php:35
@@ -13894,7 +13952,7 @@ msgstr ""
 msgid "Chat"
 msgstr ""
 
-#: src/Protocol/Delivery.php:528
+#: src/Protocol/Delivery.php:529
 msgid "(no subject)"
 msgstr ""
 
