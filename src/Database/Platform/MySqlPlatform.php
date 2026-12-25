@@ -36,6 +36,11 @@ class MySqlPlatform implements IDatabasePlatform
 		return 'RAND()';
 	}
 
+	public function buildFulltextCondition(string $column, string $terms): array
+	{
+		return ['MATCH (' . DBA::quoteIdentifier($column) . ') AGAINST (? IN BOOLEAN MODE)', $terms];
+	}
+
 	public function buildInsert(string $table, array $fields, InsertMode $mode): array
 	{
 		$sql = 'INSERT ';

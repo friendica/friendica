@@ -70,6 +70,9 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Default parameter value for parameter \$notifyNewPosts of Friendica\\Contact\\LocalRelationship\\Entity\\LocalRelationship\#__construct\(\) changed from false to 0$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$notifyNewPosts of Friendica\\Contact\\LocalRelationship\\Entity\\LocalRelationship\#__construct\(\) changed from bool to a non\-contravariant int$#</ignored-regex>
 
+        <!-- Own implementations of the interface must add the method. -->
+        <ignored-regex>#^\[BC\] ADDED\: Method buildFulltextCondition\(\) was added to interface Friendica\\Database\\Capability\\IDatabasePlatform$#</ignored-regex>
+
         <!-- Create Mastodon API objects with the factories in Friendica\Factory\Api\Mastodon. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter note was added to Method __construct\(\) of class Friendica\\Object\\Api\\Mastodon\\Account$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Object\\Api\\Mastodon\\Account\#__construct\(\) increased from 4 to 5$#</ignored-regex>

@@ -37,4 +37,12 @@ class MySqlPlatformTest extends TestCase
 		self::assertSame($deadlock, $platform->isDeadlock($sqlState, $errorCode));
 		self::assertSame($connectionLost, $platform->isConnectionLost($sqlState, $errorCode));
 	}
+
+	public function testFulltextConditionUsesTheBooleanMode(): void
+	{
+		self::assertSame(
+			['MATCH (`searchtext`) AGAINST (? IN BOOLEAN MODE)', '+friendica -spam'],
+			(new MySqlPlatform())->buildFulltextCondition('searchtext', '+friendica -spam'),
+		);
+	}
 }
