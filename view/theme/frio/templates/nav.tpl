@@ -4,7 +4,7 @@
   *
   * SPDX-License-Identifier: AGPL-3.0-or-later
   *}}
-{{* we have modified the navmenu (look at function frio_remote_nav() ) to have remote links. *}}
+{{* we have modified the navmenu (look at FrioTheme::onNavInfo() ) to have remote links. *}}
 {{if $userinfo}}
 	<nav id="topbar-first" class="topbar" role="menubar">
 		<div class="container-fluid">
