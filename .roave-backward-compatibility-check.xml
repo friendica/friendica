@@ -51,6 +51,7 @@ The baseline has two parts:
         <!-- New optional parameters: callers need no change, overriding methods must add the parameter. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method expandTags\(\) of class Friendica\\Content\\Item$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method finalizePost\(\) of class Friendica\\Content\\Item$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter enabled_connectors was added to Method getFullSelectorHTML\(\) of class Friendica\\Core\\ACL$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter only_quotes was added to Method getPostsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter only_original was added to Method getThreadsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter reaction was added to Method performActivity\(\) of class Friendica\\Model\\Item$#</ignored-regex>
@@ -161,6 +162,25 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to response$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to server$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 8 of Friendica\\BaseModule\#__construct\(\) changed name from eventDispatcher to parameters$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter appHelper was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseModule\#__construct\(\) increased from 7 to 9$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\AppHelper$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$baseUrl of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\BaseURL to a non\-contravariant Psr\\EventDispatcher\\EventDispatcherInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$args of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\App\\Arguments to a non\-contravariant Friendica\\Core\\L10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$logger of Friendica\\BaseModule\#__construct\(\) changed from Psr\\Log\\LoggerInterface to a non\-contravariant Friendica\\App\\BaseURL$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$profiler of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Util\\Profiler to a non\-contravariant Friendica\\App\\Arguments$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$response of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Module\\Response to a non\-contravariant Psr\\Log\\LoggerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\Util\\Profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$parameters of Friendica\\BaseModule\#__construct\(\) changed from array to a non\-contravariant Friendica\\Module\\Response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to appHelper$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\BaseModule\#__construct\(\) changed name from baseUrl to eventDispatcher$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 2 of Friendica\\BaseModule\#__construct\(\) changed name from args to l10n$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 3 of Friendica\\BaseModule\#__construct\(\) changed name from logger to baseUrl$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 4 of Friendica\\BaseModule\#__construct\(\) changed name from profiler to args$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 5 of Friendica\\BaseModule\#__construct\(\) changed name from response to logger$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 6 of Friendica\\BaseModule\#__construct\(\) changed name from server to profiler$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to response$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 8 of Friendica\\BaseModule\#__construct\(\) changed name from eventDispatcher to server$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\BaseFactory\#__construct\(\) increased from 1 to 2$#</ignored-regex>
 
         <!-- Use OAuth::getTokenForUser() and check the result instead. -->
