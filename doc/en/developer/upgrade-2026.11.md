@@ -95,10 +95,32 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Get `Database` from the DI container instead of creating it yourself.
 
+- Removed the file `view/theme/frio/config.php`.
+
+   The theme `frio` is a bootstrap theme now (`view/theme/frio/bootstrap.php`, class `\FriendicaThemes\Frio\FrioTheme`) and listens to events instead of registering hooks.
+   Its hook functions are deprecated, see below. Listen to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` to change what `frio` changes.
+   The schemes in `view/theme/frio/scheme/` and the constants `FRIO_*` in `view/theme/frio/theme.php` are unchanged.
+
+   With `config.php` its functions `theme_content()`, `theme_post()`, `theme_admin()`, `theme_admin_post()` and `frio_form()` are gone too.
+   A child theme that loads this file or calls one of the functions above ends in a fatal error.
+   A child theme without settings of its own still gets the user settings of `frio`.
+   `\Friendica\Core\Theme::getConfigFile()` returns `null` for `frio` and its child themes without a `config.php`.
+
+- Hook rows registered by a theme with a `bootstrap.php` are ignored.
+
+   A theme with a `bootstrap.php` returns a `\Friendica\Theme\ThemeBootstrap` and is started by the `\Friendica\Service\Theme\ThemeManager`.
+   Themes with only a `theme.php` (like `vier`) work as before.
+
 Optional (Deprecations)
 -----------------------
 
 This section contains deprecation notices. This changes will become mandatory in a future release.
+
+- Deprecated the functions `frio_init()`, `frio_install()`, `frio_item_photo_links()`, `frio_item_photo_menu()`, `frio_contact_photo_menu()`, `frio_remote_nav()` and `frio_display_item()` in `view/theme/frio/theme.php`, they will be removed in a future release.
+
+   A child theme with only a `theme.php` can keep calling them from its own hooks, it has to load `view/theme/frio/theme.php` as before.
+   All but `frio_install()` still do what they did, `frio_install()` does nothing because `frio` registers no hooks anymore.
+   A theme with a `bootstrap.php` listens to the events `ContactPhotoMenuEvent`, `DisplayItemEvent`, `ItemPhotoMenuEvent`, `NavInfoEvent` and `PreparePostEndEvent` instead.
 
 - Deprecated `\Friendica\App::VERSION` will be removed in a future release. Use `\Friendica\App::version()` instead.
 

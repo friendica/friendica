@@ -22,9 +22,9 @@ use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * What the theme frio does with the events that its hooks are called for.
+ * What the theme frio does with the events it listens to.
  *
- * Pins down the behaviour before the hooks are replaced by listeners of the theme.
+ * The behaviour stays the same as before the hooks of the theme were replaced by the listeners of its bootstrap.
  */
 class FrioHooksTest extends FixtureTestCase
 {
@@ -44,6 +44,7 @@ class FrioHooksTest extends FixtureTestCase
 
 		Theme::install('frio');
 		Hook::loadHooks();
+		DI::themeHelper()->bootThemes($eventDispatcher);
 		DI::appHelper()->setCurrentTheme('frio');
 	}
 
@@ -60,29 +61,43 @@ class FrioHooksTest extends FixtureTestCase
 		DI::userSession()->set('uid', self::USER_ID);
 	}
 
-	public function testInstallRegistersTheHooksOfTheTheme(): void
+	public function testInstallRegistersNoHooksForTheTheme(): void
 	{
-		$rows = DI::dba()->selectToArray('hook', ['hook', 'function'], ['file' => self::THEME_FILE]);
-
-		$hooks = array_column($rows, 'function', 'hook');
-		ksort($hooks);
-
-		$this->assertSame([
-			'contact_photo_menu' => 'frio_contact_photo_menu',
-			'display_item'       => 'frio_display_item',
-			'item_photo_menu'    => 'frio_item_photo_menu',
-			'nav_info'           => 'frio_remote_nav',
-			'prepare_body_final' => 'frio_item_photo_links',
-		], $hooks);
+		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
 		$this->assertContains('frio', Theme::getAllowedList());
 	}
 
-	public function testUninstallRemovesTheHooksOfTheTheme(): void
+	public function testUninstallRemovesTheTheme(): void
 	{
 		Theme::uninstall('frio');
 
 		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
 		$this->assertNotContains('frio', Theme::getAllowedList());
+	}
+
+	public function testInstallRemovesRowsOfAnOlderHookBasedVersion(): void
+	{
+		Hook::register('item_photo_menu', self::THEME_FILE, 'frio_item_photo_menu');
+
+		Theme::install('frio');
+
+		$this->assertSame([], DI::dba()->selectToArray('hook', ['hook'], ['file' => self::THEME_FILE]));
+	}
+
+	public function testStaleHookRowsOfTheThemeAreNotCalled(): void
+	{
+		Hook::register('item_photo_menu', self::THEME_FILE, 'zzfrio_stale_hook');
+		Hook::loadHooks();
+
+		if (!function_exists('zzfrio_stale_hook')) {
+			eval('function zzfrio_stale_hook(&$data) { $data["menu"]["stale"] = "called"; }');
+		}
+
+		$event = DI::eventDispatcher()->dispatch(new ItemPhotoMenuEvent(['id' => 1], ['profile' => 'profile/nick']));
+
+		$this->assertSame(['profile' => 'profile/nick'], $event->getMenuArray());
+
+		Hook::delete(['file' => self::THEME_FILE]);
 	}
 
 	public function testItemPhotoMenuOpensTheMessageInAModal(): void
@@ -229,6 +244,66 @@ class FrioHooksTest extends FixtureTestCase
 
 		$this->assertSame([], $output['follow_thread']);
 		$this->assertSame([], $output['complete_thread']);
+	}
+
+	public function testNavInfoLinksAGuestBackToTheirInstance(): void
+	{
+		DI::dba()->update('contact', ['baseurl' => 'https://home.example.test'], ['id' => 3049]);
+		DI::userSession()->set('authenticated', true);
+		DI::userSession()->set('visitor_id', 3049);
+
+		$nav = DI::eventDispatcher()->dispatch(new NavInfoEvent('banner', [], 'site', null))->getNavArray();
+
+		$this->assertSame('https://home.example.test', $nav['back'][0]);
+		$this->assertSame('https://home.example.test/network', $nav['network'][0]);
+		$this->assertSame('https://home.example.test/settings', $nav['settings'][0]);
+		$this->assertStringStartsWith('https://home.example.test/profile/', $nav['usermenu'][0][0]);
+	}
+
+	public function testNavInfoLinksAVisitorBackToTheirInstance(): void
+	{
+		DI::dba()->update('contact', ['baseurl' => 'https://home.example.test'], ['id' => 3049]);
+		$url = DI::dba()->selectFirst('contact', ['url'], ['id' => 3049])['url'];
+		DI::userSession()->set('my_url', $url);
+
+		$event = DI::eventDispatcher()->dispatch(new NavInfoEvent('banner', [], 'site', null));
+
+		$this->assertSame('Visitor', $event->getNavArray()['remote']);
+		$this->assertSame('https://home.example.test/contact', $event->getNavArray()['contacts'][0]);
+		$this->assertSame('Remote user', $event->getUserinfoArray()['name']);
+	}
+
+	/**
+	 * A child theme with its own hooks may still call the functions frio had
+	 */
+	public function testTheDeprecatedHookFunctionsDoTheSameAsTheListeners(): void
+	{
+		require_once 'view/theme/frio/theme.php';
+		DI::appHelper()->setCurrentTheme('zzfriochild');
+		$this->logIn();
+
+		// called by name, static analysis would report the deprecation
+		$call = static function (string $function, array $data): array {
+			$function($data);
+
+			return $data;
+		};
+
+		$photos = $call('frio_item_photo_links', ['html' => '<a href="https://example.test/photos/nick/image/abc123">x</a>']);
+		$this->assertSame('<a href="https://example.test/photo/abc123">x</a>', $photos['html']);
+
+		$menu = $call('frio_item_photo_menu', ['menu' => ['pm' => 'message/new/42']]);
+		$this->assertSame("javascript:addToModal('message/new/42'); return false;", $menu['menu']['pm']);
+
+		$contact = $call('frio_contact_photo_menu', ['contact' => ['id' => 42, 'network' => 'dfrn'], 'menu' => ['pm' => ['Message', 'message/new/42', false]]]);
+		$this->assertSame('modal', $contact['menu']['pm'][3]);
+
+		$nav = $call('frio_remote_nav', ['banner' => 'banner', 'nav' => ['nav' => 1], 'sitelocation' => 'site']);
+		$this->assertSame(['nav' => 1], $nav['nav']);
+		$this->assertStringContainsString('/profile/', $nav['userinfo']['link'][0]);
+
+		$item = $call('frio_display_item', ['item' => ['id' => 5, 'uri-id' => 55, 'gravity' => 0, 'network' => 'apub', 'uid' => 0, 'self' => false, 'mention' => false], 'output' => []]);
+		$this->assertSame('follow_thread', $item['output']['follow_thread']['menu']);
 	}
 
 	public function testTheHooksOfFrioDoNothingWhenAnotherThemeIsInUse(): void

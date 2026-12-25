@@ -14,19 +14,10 @@
  * Features: compose_page, advanced_composer
  */
 
-use Friendica\App\Mode;
-use Friendica\App\Page;
-use Friendica\AppHelper;
-use Friendica\Content\Text\Plaintext;
-use Friendica\Core\Hook;
-use Friendica\Core\Protocol;
-use Friendica\Core\Renderer;
-use Friendica\Database\DBA;
-use Friendica\DI;
-use Friendica\Model\Contact;
-use Friendica\Model\Item;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
+/*
+ * The theme is started by its bootstrap.php. This file keeps the description of the theme, the constants that
+ * style.php and php/scheme.php need and the deprecated functions below.
+ */
 
 const FRIO_SCHEME_ACCENT_BLUE   = '#1e87c2';
 const FRIO_SCHEME_ACCENT_RED    = '#b50404';
@@ -38,238 +29,76 @@ const FRIO_DEFAULT_SCHEME = 'light';
 const FRIO_CUSTOM_SCHEME  = '---';
 
 /*
- * This script can be included even when the app is in maintenance mode which requires us to avoid any config call
+ * The functions below are only here for child themes that call them. frio itself listens to events now.
  */
 
-function frio_init(AppHelper $appHelper, IManagePersonalConfigValues $pConfig, IHandleUserSessions $userSession, Page $page, Mode $mode): void
+/**
+ * @deprecated 2026.11 The page is prepared by \FriendicaThemes\Frio\FrioTheme::initPage()
+ */
+function frio_init(): void
 {
-	global $frio;
-	$frio = 'view/theme/frio';
-
-	Renderer::setActiveTemplateEngine('smarty3');
-
-	// if the device is a mobile device set js is_mobile
-	// variable so the js scripts can use this information
-	if ($mode->isMobile()) {
-		$page['htmlhead'] .= <<< EOT
-			<script type="text/javascript">
-				var is_mobile = 1;
-			</script>
-EOT;
-	}
-}
-
-function frio_install(): void
-{
-	Hook::register('prepare_body_final', 'view/theme/frio/theme.php', 'frio_item_photo_links');
-	Hook::register('item_photo_menu', 'view/theme/frio/theme.php', 'frio_item_photo_menu');
-	Hook::register('contact_photo_menu', 'view/theme/frio/theme.php', 'frio_contact_photo_menu');
-	Hook::register('nav_info', 'view/theme/frio/theme.php', 'frio_remote_nav');
-	Hook::register('display_item', 'view/theme/frio/theme.php', 'frio_display_item');
-
-	DI::logger()->info('installed theme frio');
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::preparePage();
 }
 
 /**
- * Replace friendica photo links hook
+ * Does nothing, frio registers no hooks anymore
  *
- *  This function does replace the links to photos
- *  of other friendica users. Original the photos are
- *  linked to the photo page. Now they will linked directly
- *  to the photo file. This function is necessary to use colorbox
- *  in the network stream
- *
- * @param array $body_info The item and its html output
+ * @deprecated 2026.11
  */
-function frio_item_photo_links(&$body_info): void
+function frio_install(): void {}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\PreparePostEndEvent
+ */
+function frio_item_photo_links(array &$data): void
 {
-	$occurence = 0;
-	$p         = Plaintext::getBoundariesPosition($body_info['html'], '<a', '>');
-	while ($p !== false && ($occurence++ < 500)) {
-		$link    = substr((string) $body_info['html'], $p['start'], $p['end'] - $p['start']);
-		$matches = [];
-
-		preg_match('/\/photos\/[\w]+\/image\/([\w]+)/', $link, $matches);
-		if ($matches) {
-			// Replace the link for the photo's page with a direct link to the photo itself
-			$newlink = str_replace($matches[0], "/photo/{$matches[1]}", $link);
-
-			// Add a "quiet" parameter to any redir links to prevent the "XX welcomes YY" info boxes
-			$newlink = preg_replace('#href="([^"]+)/contact/redir/(\d+)&url=([^"]+)"#', 'href="$1/contact/redir/$2&quiet=1&url=$3"', $newlink);
-
-			// Having any arguments to the link for Colorbox causes it to fetch base64 code instead of the image
-			$newlink = preg_replace('/\/[?&]zrl=([^&"]+)/', '', (string) $newlink);
-
-			$body_info['html'] = str_replace($link, $newlink, $body_info['html']);
-		}
-
-		$p = Plaintext::getBoundariesPosition($body_info['html'], '<a', '>', $occurence);
-	}
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::itemPhotoLinks($data);
 }
 
 /**
- * Replace links of the item_photo_menu hook
+ * @param array<string, mixed> $data The data of the hook
  *
- *  This function replaces the original message links
- *  to call the addToModal javascript function so this pages can
- *  be loaded in a bootstrap modal
- *
- * @param array $arr Contains item data and the original photo_menu
+ * @deprecated 2026.11 Listen to \Friendica\Event\ItemPhotoMenuEvent
  */
-function frio_item_photo_menu(&$arr): void
+function frio_item_photo_menu(array &$data): void
 {
-	foreach ($arr['menu'] as $k => $v) {
-		if (str_starts_with((string) $v, 'message/new/')) {
-			$v               = 'javascript:addToModal(\'' . $v . '\'); return false;';
-			$arr['menu'][$k] = $v;
-		}
-	}
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::itemPhotoMenu($data);
 }
 
 /**
- * Replace links of the contact_photo_menu
+ * @param array<string, mixed> $data The data of the hook
  *
- *  This function replaces the original message link
- *  to call the addToModal javascript function so this pages can
- *  be loaded in a bootstrap modal
- *  Additionally the profile, status and photo page links  will be changed
- *  to don't open in a new tab if the contact is a friendica contact.
- *
- * @param array $args Contains contact data and the original photo_menu
+ * @deprecated 2026.11 Listen to \Friendica\Event\ContactPhotoMenuEvent
  */
-function frio_contact_photo_menu(&$args): void
+function frio_contact_photo_menu(array &$data): void
 {
-	$cid = $args['contact']['id'];
-
-	if (!empty($args['menu']['pm'])) {
-		$pmlink = $args['menu']['pm'][1];
-	} else {
-		$pmlink = '';
-	}
-
-	// Set the indicator for opening the status, profile and photo pages
-	// in a new tab to false if the contact a dfrn (friendica) contact
-	// We do this because we can go back on foreign friendica pages through
-	// friendicas "magic-link" which indicates a friendica user on foreign
-	// friendica servers as remote user or visitor
-	//
-	// The value for opening in a new tab is e.g. when
-	// $args['menu']['status'][2] is true. If the value of the [2] key is true
-	// and if it's a friendica contact we set it to false
-	foreach ($args['menu'] as $k => $v) {
-		if ($k === 'status' || $k === 'profile' || $k === 'photos') {
-			$v[2]                = (($args['contact']['network'] === 'dfrn') ? false : true);
-			$args['menu'][$k][2] = $v[2];
-		}
-	}
-
-	// Add to pm link a new key with the value 'modal'.
-	// Later we can make conditions in the corresponding templates (e.g.
-	// contact/entry.tpl)
-	if (str_contains((string) $pmlink, 'message/new/' . $cid)) {
-		$args['menu']['pm'][3] = 'modal';
-	}
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::contactPhotoMenu($data);
 }
 
 /**
- * Construct remote nav menu
+ * @param array<string, mixed> $data The data of the hook
  *
- *  It creates a remote baseurl form $_SESSION for remote users and friendica
- *  visitors. This url will be added to some of the nav links. With this behaviour
- *  the user will come back to her/his own pages on his/her friendica server.
- *  Not all possible links are available (notifications, administrator, manage,
- *  notes aren't available because we have no way the check remote permissions)..
- *  Some links will point to the local pages because the user would expect
- *  local page (these pages are: search, community, help, apps, directory).
- *
- * @param array $nav_info The original nav info array: nav, banner, userinfo, sitelocation
- * @throws Exception
+ * @deprecated 2026.11 Listen to \Friendica\Event\NavInfoEvent
  */
-function frio_remote_nav(array &$nav_info): void
+function frio_remote_nav(array &$data): void
 {
-	if (DI::mode()->has(Mode::MAINTENANCEDISABLED)) {
-		// get the homelink from $_SESSION
-		$homelink = DI::userSession()->getMyUrl();
-		if (!$homelink) {
-			$homelink = DI::session()->get('visitor_home', '');
-		}
-
-		// since $userinfo isn't available for the hook we write it to the nav array
-		// this isn't optimal because the contact query will be done now twice
-		$fields = ['id', 'url', 'avatar', 'micro', 'name', 'nick', 'baseurl', 'updated'];
-		if (DI::userSession()->isAuthenticated()) {
-			$remoteUser = Contact::selectFirst($fields, ['uid' => DI::userSession()->getLocalUserId(), 'self' => true]);
-		} elseif (!DI::userSession()->getLocalUserId() && DI::userSession()->getRemoteUserId()) {
-			$remoteUser                = Contact::getById(DI::userSession()->getRemoteUserId(), $fields);
-			$nav_info['nav']['remote'] = DI::l10n()->t('Guest');
-		} elseif (DI::userSession()->getMyUrl()) {
-			$remoteUser                = Contact::getByURL($homelink, null, $fields);
-			$nav_info['nav']['remote'] = DI::l10n()->t('Visitor');
-		} else {
-			$remoteUser = null;
-		}
-
-		if (DBA::isResult($remoteUser)) {
-			$server_url           = $remoteUser['baseurl'];
-			$nav_info['userinfo'] = [
-				'icon' => Contact::getMicro($remoteUser),
-				'name' => $remoteUser['name'],
-				'link' => [$server_url . '/profile/' . $remoteUser['nick'] . '/conversations', DI::l10n()->t('Profile'), '', DI::l10n()->t('My profile')],
-			];
-		}
-
-		if (!DI::userSession()->getLocalUserId() && !empty($server_url) && !is_null($remoteUser)) {
-			// user menu
-			$nav_info['nav']['usermenu'][] = [$server_url . '/profile/' . $remoteUser['nick'] . '/photos', DI::l10n()->t('Photos'), '', DI::l10n()->t('My photos')];
-			$nav_info['nav']['usermenu'][] = [$server_url . '/calendar/', DI::l10n()->t('Calendar'), '', DI::l10n()->t('Your calendar')];
-
-			// navbar links
-			// "Back" is exclusively visible when remote visiting another instance
-			$nav_info['nav']['back']     = [$server_url, DI::l10n()->t('Back home'), '', DI::l10n()->t('Back to my instance')];
-			$nav_info['nav']['network']  = [$server_url . '/network', DI::l10n()->t('Home'), '', DI::l10n()->t('Home')];
-			$nav_info['nav']['calendar'] = [$server_url . '/calendar', DI::l10n()->t('Calendar'), '', DI::l10n()->t('Calendar')];
-			$nav_info['nav']['messages'] = [$server_url . '/message', DI::l10n()->t('Messages'), '', DI::l10n()->t('Messages')];
-			$nav_info['nav']['settings'] = [$server_url . '/settings', DI::l10n()->t('Settings'), '', DI::l10n()->t('Settings')];
-			$nav_info['nav']['contacts'] = [$server_url . '/contact', DI::l10n()->t('Contacts'), '', DI::l10n()->t('Manage/edit friends and contacts')];
-			$nav_info['nav']['sitename'] = DI::config()->get('config', 'sitename');
-		}
-	}
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::remoteNav($data);
 }
 
-function frio_display_item(&$arr): void
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\DisplayItemEvent
+ */
+function frio_display_item(array &$data): void
 {
-	// Add follow to the item menu
-	$followThread = [];
-	if (
-		DI::userSession()->getLocalUserId()
-		&& in_array($arr['item']['uid'], [0, DI::userSession()->getLocalUserId()])
-		&& $arr['item']['gravity'] == Item::GRAVITY_PARENT
-		&& !$arr['item']['self']
-		&& !$arr['item']['mention']
-	) {
-		$followThread = [
-			'menu'   => 'follow_thread',
-			'title'  => DI::l10n()->t('Turn on notifications for this post'),
-			'action' => 'doFollowThread(' . $arr['item']['id'] . ');',
-			'href'   => '#',
-		];
-	}
-	$arr['output']['follow_thread'] = $followThread;
-
-	$completeThread = [];
-	if (
-		DI::userSession()->getLocalUserId()
-		&& in_array($arr['item']['uid'], [0, DI::userSession()->getLocalUserId()])
-		&& $arr['item']['network'] == Protocol::ACTIVITYPUB
-		&& $arr['item']['gravity'] == Item::GRAVITY_PARENT
-		&& !$arr['item']['self']
-	) {
-		$completeThread = [
-			'menu'   => 'complete_thread',
-			'title'  => DI::l10n()->t('Fetch more replies'),
-			'action' => 'doCompleteThread(' . $arr['item']['uri-id'] . ');',
-			'href'   => '#',
-		];
-	}
-	$arr['output']['complete_thread'] = $completeThread;
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::displayItem($data);
 }
