@@ -325,6 +325,11 @@ class Notifier
 			} else {
 				$networks = [Protocol::DFRN, Protocol::MAIL];
 			}
+
+			// Mails can't be updated, they would be sent again
+			if (!$call_connectors) {
+				$networks = array_diff($networks, [Protocol::MAIL]);
+			}
 		} else {
 			$public_message = false;
 		}
