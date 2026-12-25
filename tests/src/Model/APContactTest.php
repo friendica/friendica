@@ -112,13 +112,23 @@ class APContactTest extends MockedTestCase
 	public function testRemoteProfileCannotClaimAForeignUrl(): void
 	{
 		$this->serve([
-			self::REMOTE_URL => $this->getProfile(self::URL, self::URL, 'attacker-key'),
-			self::URL        => $this->getProfile(self::URL, self::URL, 'alice-key'),
+			self::REMOTE_URL                                                                   => $this->getProfile(self::URL, self::URL, 'attacker-key'),
+			self::URL                                                                          => $this->getProfile(self::URL, self::URL, 'alice-key'),
+			'https://192.0.2.20/.well-known/webfinger?resource=' . urlencode(self::REMOTE_URL) => [
+				'subject' => 'acct:bob@192.0.2.20',
+				'links'   => [
+					['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::REMOTE_URL],
+					['rel' => 'http://ostatus.org/schema/1.0/subscribe', 'template' => 'https://192.0.2.20/follow?url={uri}'],
+					['rel' => 'http://webfinger.net/rel/profile-page', 'type' => 'text/html', 'href' => 'https://192.0.2.20/@bob'],
+				],
+			],
 		]);
 
 		APContact::getByURL(self::REMOTE_URL);
 
-		self::assertSame('alice-key', $this->getStoredKey(self::URL));
+		self::assertSame('alice-key', $this->getStoredField(self::URL, 'pubkey'));
+		self::assertSame('', $this->getStoredField(self::URL, 'alias'));
+		self::assertSame('', $this->getStoredField(self::URL, 'subscribe'));
 	}
 
 	public function testUnconfirmedForeignUrlIsRejected(): void
@@ -126,7 +136,7 @@ class APContactTest extends MockedTestCase
 		$this->serve([self::REMOTE_URL => $this->getProfile(self::URL, self::URL, 'attacker-key')]);
 
 		self::assertSame([], APContact::getByURL(self::REMOTE_URL));
-		self::assertSame('key', $this->getStoredKey(self::URL));
+		self::assertSame('key', $this->getStoredField(self::URL, 'pubkey'));
 	}
 
 	public function testWebfingerOfTheAliasCannotChangeTheUrl(): void
@@ -142,7 +152,9 @@ class APContactTest extends MockedTestCase
 		]);
 
 		self::assertSame(self::REMOTE_URL, APContact::getByURL(self::REMOTE_URL)['url'] ?? '');
-		self::assertSame('key', $this->getStoredKey(self::URL));
+		self::assertSame('key', $this->getStoredField(self::URL, 'pubkey'));
+		self::assertSame('', $this->getStoredField(self::REMOTE_URL, 'addr'));
+		self::assertSame('', $this->getStoredField(self::REMOTE_URL, 'baseurl'));
 	}
 
 	public function testProfileIsFoundByADifferentAddress(): void
@@ -153,7 +165,7 @@ class APContactTest extends MockedTestCase
 		$this->serve([$alias => $profile, self::REMOTE_URL => $profile]);
 
 		self::assertSame(self::REMOTE_URL, APContact::getByURL($alias)['url'] ?? '');
-		self::assertSame('bob-key', $this->getStoredKey(self::REMOTE_URL));
+		self::assertSame('bob-key', $this->getStoredField(self::REMOTE_URL, 'pubkey'));
 	}
 
 	/**
@@ -186,8 +198,8 @@ class APContactTest extends MockedTestCase
 		];
 	}
 
-	private function getStoredKey(string $url): string
+	private function getStoredField(string $url, string $field): string
 	{
-		return DBA::selectFirst('apcontact', ['pubkey'], ['url' => $url])['pubkey'] ?? '';
+		return DBA::selectFirst('apcontact', [$field], ['url' => $url])[$field] ?? '';
 	}
 }
