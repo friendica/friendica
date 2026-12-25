@@ -246,6 +246,66 @@ class FrioHooksTest extends FixtureTestCase
 		$this->assertSame([], $output['complete_thread']);
 	}
 
+	public function testNavInfoLinksAGuestBackToTheirInstance(): void
+	{
+		DI::dba()->update('contact', ['baseurl' => 'https://home.example.test'], ['id' => 3049]);
+		DI::userSession()->set('authenticated', true);
+		DI::userSession()->set('visitor_id', 3049);
+
+		$nav = DI::eventDispatcher()->dispatch(new NavInfoEvent('banner', [], 'site', null))->getNavArray();
+
+		$this->assertSame('https://home.example.test', $nav['back'][0]);
+		$this->assertSame('https://home.example.test/network', $nav['network'][0]);
+		$this->assertSame('https://home.example.test/settings', $nav['settings'][0]);
+		$this->assertStringStartsWith('https://home.example.test/profile/', $nav['usermenu'][0][0]);
+	}
+
+	public function testNavInfoLinksAVisitorBackToTheirInstance(): void
+	{
+		DI::dba()->update('contact', ['baseurl' => 'https://home.example.test'], ['id' => 3049]);
+		$url = DI::dba()->selectFirst('contact', ['url'], ['id' => 3049])['url'];
+		DI::userSession()->set('my_url', $url);
+
+		$event = DI::eventDispatcher()->dispatch(new NavInfoEvent('banner', [], 'site', null));
+
+		$this->assertSame('Visitor', $event->getNavArray()['remote']);
+		$this->assertSame('https://home.example.test/contact', $event->getNavArray()['contacts'][0]);
+		$this->assertSame('Remote user', $event->getUserinfoArray()['name']);
+	}
+
+	/**
+	 * A child theme with its own hooks may still call the functions frio had
+	 */
+	public function testTheDeprecatedHookFunctionsDoTheSameAsTheListeners(): void
+	{
+		require_once 'view/theme/frio/theme.php';
+		DI::appHelper()->setCurrentTheme('zzfriochild');
+		$this->logIn();
+
+		// called by name, static analysis would report the deprecation
+		$call = static function (string $function, array $data): array {
+			$function($data);
+
+			return $data;
+		};
+
+		$photos = $call('frio_item_photo_links', ['html' => '<a href="https://example.test/photos/nick/image/abc123">x</a>']);
+		$this->assertSame('<a href="https://example.test/photo/abc123">x</a>', $photos['html']);
+
+		$menu = $call('frio_item_photo_menu', ['menu' => ['pm' => 'message/new/42']]);
+		$this->assertSame("javascript:addToModal('message/new/42'); return false;", $menu['menu']['pm']);
+
+		$contact = $call('frio_contact_photo_menu', ['contact' => ['id' => 42, 'network' => 'dfrn'], 'menu' => ['pm' => ['Message', 'message/new/42', false]]]);
+		$this->assertSame('modal', $contact['menu']['pm'][3]);
+
+		$nav = $call('frio_remote_nav', ['banner' => 'banner', 'nav' => ['nav' => 1], 'sitelocation' => 'site']);
+		$this->assertSame(['nav' => 1], $nav['nav']);
+		$this->assertStringContainsString('/profile/', $nav['userinfo']['link'][0]);
+
+		$item = $call('frio_display_item', ['item' => ['id' => 5, 'uri-id' => 55, 'gravity' => 0, 'network' => 'apub', 'uid' => 0, 'self' => false, 'mention' => false], 'output' => []]);
+		$this->assertSame('follow_thread', $item['output']['follow_thread']['menu']);
+	}
+
 	public function testTheHooksOfFrioDoNothingWhenAnotherThemeIsInUse(): void
 	{
 		DI::appHelper()->setCurrentTheme('vier');

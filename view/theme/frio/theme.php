@@ -28,16 +28,77 @@ const FRIO_SCHEME_ACCENT_PINK   = '#d900a9';
 const FRIO_DEFAULT_SCHEME = 'light';
 const FRIO_CUSTOM_SCHEME  = '---';
 
-/**
- * Does nothing, it is only here so that child themes calling it don't end in a fatal error
- *
- * @deprecated 2026.11 The page is prepared by \FriendicaThemes\Frio\FrioTheme::initPage()
+/*
+ * The functions below are only here for child themes that call them. frio itself listens to events now.
  */
-function frio_init(): void {}
 
 /**
- * Does nothing, it is only here so that child themes calling it don't end in a fatal error
+ * @deprecated 2026.11 The page is prepared by \FriendicaThemes\Frio\FrioTheme::initPage()
+ */
+function frio_init(): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::preparePage();
+}
+
+/**
+ * Does nothing, frio registers no hooks anymore
  *
- * @deprecated 2026.11 frio registers no hooks anymore
+ * @deprecated 2026.11
  */
 function frio_install(): void {}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\PreparePostEndEvent
+ */
+function frio_item_photo_links(array &$data): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::itemPhotoLinks($data);
+}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\ItemPhotoMenuEvent
+ */
+function frio_item_photo_menu(array &$data): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::itemPhotoMenu($data);
+}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\ContactPhotoMenuEvent
+ */
+function frio_contact_photo_menu(array &$data): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::contactPhotoMenu($data);
+}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\NavInfoEvent
+ */
+function frio_remote_nav(array &$data): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::remoteNav($data);
+}
+
+/**
+ * @param array<string, mixed> $data The data of the hook
+ *
+ * @deprecated 2026.11 Listen to \Friendica\Event\DisplayItemEvent
+ */
+function frio_display_item(array &$data): void
+{
+	require_once __DIR__ . '/src/DeprecatedHooks.php';
+	\FriendicaThemes\Frio\DeprecatedHooks::displayItem($data);
+}

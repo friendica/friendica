@@ -196,6 +196,13 @@ class FrioSettingsTest extends FixtureTestCase
 			$this->assertTrue(DI::themeHelper()->saveSettings('zzfriochild', $request));
 			$this->assertSame('#112233', DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
 
+			// The button of the settings page is named after the theme in use
+			DI::appHelper()->setCurrentTheme('zzfriochild');
+			$request = ['zzfriochild-settings-submit' => '1', 'frio_nav_bg' => '#445566'];
+			DI::themeHelper()->saveSettings('zzfriochild', $request);
+			$this->assertSame('#445566', DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
+			DI::appHelper()->setCurrentTheme('frio');
+
 			// The settings for the site are not inherited
 			$this->assertFalse(DI::themeHelper()->hasAdminSettings('zzfriochild'));
 		} finally {
@@ -219,11 +226,16 @@ class FrioSettingsTest extends FixtureTestCase
 		require_once 'view/theme/frio/theme.php';
 
 		// called by name, static analysis would report the deprecation
+		unset($GLOBALS['frio']);
+
 		foreach (['frio_init', 'frio_install'] as $function) {
 			$this->assertIsCallable($function, $function);
 
 			call_user_func($function);
 		}
+
+		global $frio;
+		$this->assertSame('view/theme/frio', $frio);
 	}
 
 	public function testFrioAndVierProvideNoColors(): void
