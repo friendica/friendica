@@ -214,6 +214,29 @@ abstract class CacheTestCase extends MockedTestCase
 		self::assertEquals('value', $this->instance->get('key space'));
 	}
 
+	public function testControlCharactersInKey(): void
+	{
+		self::assertTrue($this->instance->set("key\nwith\tcontrol", 'value'));
+		self::assertEquals('value', $this->instance->get("key\nwith\tcontrol"));
+	}
+
+	public function testOverlongKeys(): void
+	{
+		$key1 = 'long:https://friendica.local/' . str_repeat('ä', 500) . '1';
+		$key2 = 'long:https://friendica.local/' . str_repeat('ä', 500) . '2';
+
+		self::assertNull($this->instance->get($key1));
+
+		self::assertTrue($this->instance->set($key1, 'value1'));
+		self::assertTrue($this->instance->set($key2, 'value2'));
+		self::assertEquals('value1', $this->instance->get($key1));
+		self::assertEquals('value2', $this->instance->get($key2));
+
+		self::assertTrue($this->instance->delete($key1));
+		self::assertNull($this->instance->get($key1));
+		self::assertEquals('value2', $this->instance->get($key2));
+	}
+
 	public function testGetName(): void
 	{
 		if (defined($this->instance::class . '::NAME')) {

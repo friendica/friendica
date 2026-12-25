@@ -26,6 +26,18 @@ class DatabaseCache extends AbstractCache implements ICanCache
 	}
 
 	/**
+	 * The table is only used by this node, so there is no prefix.
+	 * The length is limited by the field "k" of the table "cache".
+	 *
+	 * @param string $key
+	 * @return string
+	 */
+	protected function getCacheKey(string $key): string
+	{
+		return $this->shortenKey($key, 255);
+	}
+
+	/**
 	 * (@inheritdoc)
 	 *
 	 * @throws CachePersistenceException
@@ -65,7 +77,7 @@ class DatabaseCache extends AbstractCache implements ICanCache
 	{
 		try {
 			$cache = $this->dba->selectFirst('cache', ['v'], [
-				'`k` = ? AND (`expires` >= ? OR `expires` = -1)', $key, DateTimeFormat::utcNow(),
+				'`k` = ? AND (`expires` >= ? OR `expires` = -1)', $this->getCacheKey($key), DateTimeFormat::utcNow(),
 			]);
 
 			if ($this->dba->isResult($cache)) {
@@ -106,7 +118,7 @@ class DatabaseCache extends AbstractCache implements ICanCache
 				];
 			}
 
-			return $this->dba->update('cache', $fields, ['k' => $key], true);
+			return $this->dba->update('cache', $fields, ['k' => $this->getCacheKey($key)], true);
 		} catch (\Exception $exception) {
 			throw new CachePersistenceException(sprintf('Cannot set cache entry with key %s', $key), $exception);
 		}
@@ -118,7 +130,7 @@ class DatabaseCache extends AbstractCache implements ICanCache
 	public function delete(string $key): bool
 	{
 		try {
-			return $this->dba->delete('cache', ['k' => $key]);
+			return $this->dba->delete('cache', ['k' => $this->getCacheKey($key)]);
 		} catch (\Exception $exception) {
 			throw new CachePersistenceException(sprintf('Cannot delete cache entry with key %s', $key), $exception);
 		}
