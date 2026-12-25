@@ -252,7 +252,7 @@ In the example the code was hard deprecated with release `2025.05`, so it COULD 
 
 **3. Code Removing**
 
-We promise BC for deprecated code for at least 5 months, starting from the release the deprecation was announced.
+We promise BC for hard deprecated code for at least 5 months, starting from the release the hard deprecation was announced.
 After this time the deprecated code COULD be removed within the next release.
 
 A hard deprecation is a promise: the code stays for at least 5 months, even though removing code without a deprecation is allowed.
