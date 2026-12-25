@@ -94,9 +94,7 @@ class HookTest extends FixtureTestCase
 		Hook::register(self::NAME, self::FILE, 'first');
 		$this->rememberRoutes();
 
-		// called by name, static analysis would report the deprecation
-		$delete = 'delete';
-		$this->assertTrue(Hook::$delete(['`file` LIKE ?', 'addon/zzhooktest/%']));
+		$this->assertTrue(Hook::delete(['`file` LIKE ?', 'addon/zzhooktest/%'])); // @phpstan-ignore staticMethod.deprecated (testing the deprecated method itself)
 
 		$this->assertSame([], $this->rows());
 		$this->assertFalse($this->routesAreRemembered());
