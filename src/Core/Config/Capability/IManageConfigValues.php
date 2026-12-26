@@ -7,13 +7,14 @@
 
 namespace Friendica\Core\Config\Capability;
 
+use Friendica\Contracts\Service\Config;
 use Friendica\Core\Config\Exception\ConfigPersistenceException;
 use Friendica\Core\Config\ValueObject\Cache;
 
 /**
  * Interface for accessing system-wide configurations
  */
-interface IManageConfigValues
+interface IManageConfigValues extends Config
 {
 	/**
 	 * Reloads all configuration values from the persistence layer
