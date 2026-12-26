@@ -65,7 +65,11 @@ class PermissionTooltip extends BaseModule
 		$condition = ['id' => $referenceId, 'uid' => [0, $this->session->getLocalUserId()]];
 		if ($type == 'item') {
 			$fields = ['uid', 'psid', 'private', 'uri-id', 'origin', 'network'];
-			$model  = Model\Post::selectFirst($fields, $condition, ['order' => ['uid' => true]]);
+			$model  = Model\Post::selectFirst($fields, Model\Post::excludePrivateCopies($condition), ['order' => ['uid' => true]]);
+
+			if (!$this->dba->isResult($model)) {
+				throw new HttpException\NotFoundException($this->t('Model not found'));
+			}
 
 			if ($model['origin'] || ($model['network'] != Protocol::ACTIVITYPUB)) {
 				$permissionSet      = $this->permissionSet->selectOneById($model['psid'], $model['uid']);
