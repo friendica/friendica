@@ -18,7 +18,7 @@ use Friendica\Test\Util\Hooks\InstanceMocks\FakeInstanceDecorator;
 use Friendica\Test\Util\Hooks\InstanceMocks\IAmADecoratedInterface;
 use Mockery\MockInterface;
 
-class InstanceManagerTest extends MockedTestCase
+class DiceInstanceManagerTest extends MockedTestCase
 {
 	/** @var StrategiesFileManager|MockInterface */
 	protected $hookFileManager;

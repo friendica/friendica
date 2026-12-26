@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\Unit\Core\Config\Cache;
+namespace Friendica\Test\Unit\Core\Config\ValueObject;
 
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Test\MockedTestCase;
