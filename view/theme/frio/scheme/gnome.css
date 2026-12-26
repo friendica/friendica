@@ -539,6 +539,15 @@ code {
   }
 }
 
+.tt-menu {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+.tt-suggestion {
+  color: var(--text-primary);
+}
+
 .table-striped {
   > tbody > tr:nth-of-type(2n+1) {
     background-color: var(--bg-tertiary);

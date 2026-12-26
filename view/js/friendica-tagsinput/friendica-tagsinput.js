@@ -70,6 +70,13 @@
 
     this.$element.before(this.$container);
 
+    // The original element is hidden, so its labels have to name the visible input
+    this.$labels = $(element.id ? element.labels : []);
+    if (this.$labels.length) {
+      this.$input.attr('id', element.id + '-tagsinput');
+      this.$labels.attr('for', element.id + '-tagsinput');
+    }
+
     this.build(options);
     this.isInit = false;
   }
@@ -536,6 +543,7 @@
       self.$container.off('click', '[role=remove]');
 
       self.$container.remove();
+      self.$labels.attr('for', self.$element.attr('id'));
       self.$element.removeData('tagsinput');
       self.$element.show();
     },
