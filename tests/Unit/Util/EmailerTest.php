@@ -15,10 +15,9 @@ use Friendica\Core\Event\EventDispatcher;
 use Friendica\Event\EmailerSendEvent;
 use Friendica\Event\EmailerSendPrepareEvent;
 use Friendica\Object\EMail\IEmail;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\EmailerSpy;
 use Friendica\Test\Util\SampleMailBuilder;
-use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
@@ -30,7 +29,7 @@ use Psr\Log\NullLogger;
  *
  * @see https://github.com/friendica/friendica/issues/15998
  */
-class EmailerTest extends MockedTestCase
+class EmailerTest extends TestCase
 {
 	private EventDispatcher $eventDispatcher;
 
@@ -125,11 +124,7 @@ class EmailerTest extends MockedTestCase
 
 	public function testSendPassesHeadersAndBodyToMail(): void
 	{
-		[$config, $pConfig, $l10n, $baseUrl] = $this->createMailDependencies();
-
-		$pConfig->shouldReceive('get')->withArgs(['1', 'system', 'email_textonly'])->andReturn(false)->once();
-
-		$builder = new SampleMailBuilder($l10n, $baseUrl, $config, new NullLogger());
+		$builder = $this->createBuilder();
 
 		$testEmail = $builder
 			->withRecipient('recipient@friendica.local')
@@ -139,7 +134,7 @@ class EmailerTest extends MockedTestCase
 			->addHeader('Message-ID', 'first Id')
 			->build(true);
 
-		$emailer = new EmailerSpy($config, $pConfig, $baseUrl, new NullLogger(), $l10n, new EventDispatcher());
+		$emailer = $this->createEmailer($this->createPConfigExpectingTextOnlyLookup());
 
 		self::assertTrue($emailer->send($testEmail));
 
@@ -160,11 +155,7 @@ class EmailerTest extends MockedTestCase
 
 	public function testTwoMessageIds(): void
 	{
-		[$config, $pConfig, $l10n, $baseUrl] = $this->createMailDependencies();
-
-		$pConfig->shouldReceive('get')->withArgs(['1', 'system', 'email_textonly'])->andReturn(false)->once();
-
-		$builder = new SampleMailBuilder($l10n, $baseUrl, $config, new NullLogger());
+		$builder = $this->createBuilder();
 
 		$testEmail = $builder
 			->withRecipient('recipient@friendica.local')
@@ -175,7 +166,7 @@ class EmailerTest extends MockedTestCase
 			->addHeader('Message-Id', 'second Id')
 			->build(true);
 
-		$emailer = new EmailerSpy($config, $pConfig, $baseUrl, new NullLogger(), $l10n, new EventDispatcher());
+		$emailer = $this->createEmailer($this->createPConfigExpectingTextOnlyLookup());
 
 		// even in case there are two message ids, send the mail anyway
 		self::assertTrue($emailer->send($testEmail));
@@ -185,7 +176,24 @@ class EmailerTest extends MockedTestCase
 		self::assertArrayHasKey('Message-Id', $testEmail->getAdditionalMailHeader());
 	}
 
-	private function createEmailer(): EmailerSpy
+	private function createEmailer(?IManagePersonalConfigValues $pConfig = null): EmailerSpy
+	{
+		return new EmailerSpy(
+			$this->createConfig(),
+			$pConfig ?? $this->createStub(IManagePersonalConfigValues::class),
+			$this->createBaseUrl(),
+			new NullLogger(),
+			$this->createStub(L10n::class),
+			$this->eventDispatcher,
+		);
+	}
+
+	private function createBuilder(): SampleMailBuilder
+	{
+		return new SampleMailBuilder($this->createStub(L10n::class), $this->createBaseUrl(), $this->createConfig(), new NullLogger());
+	}
+
+	private function createConfig(): IManageConfigValues
 	{
 		$config = $this->createStub(IManageConfigValues::class);
 		$config->method('get')->willReturnCallback(fn (string $cat, string $key): string|true => match ([$cat, $key]) {
@@ -194,17 +202,24 @@ class EmailerTest extends MockedTestCase
 			default                    => true,
 		});
 
+		return $config;
+	}
+
+	private function createBaseUrl(): BaseURL
+	{
 		$baseUrl = $this->createStub(BaseURL::class);
 		$baseUrl->method('getHost')->willReturn('friendica.local');
+		$baseUrl->method('__toString')->willReturn('http://friendica.local');
 
-		return new EmailerSpy(
-			$config,
-			$this->createStub(IManagePersonalConfigValues::class),
-			$baseUrl,
-			new NullLogger(),
-			$this->createStub(L10n::class),
-			$this->eventDispatcher,
-		);
+		return $baseUrl;
+	}
+
+	private function createPConfigExpectingTextOnlyLookup(): IManagePersonalConfigValues
+	{
+		$pConfig = $this->createMock(IManagePersonalConfigValues::class);
+		$pConfig->expects(self::once())->method('get')->with(1, 'system', 'email_textonly')->willReturn(false);
+
+		return $pConfig;
 	}
 
 	private function createEmail(): IEmail
@@ -220,24 +235,5 @@ class EmailerTest extends MockedTestCase
 		$email->method('getAdditionalMailHeaderString')->willReturn('');
 
 		return $email;
-	}
-
-	/**
-	 * @return array{IManageConfigValues&MockInterface, IManagePersonalConfigValues&MockInterface, L10n&MockInterface, BaseURL&MockInterface}
-	 */
-	private function createMailDependencies(): array
-	{
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')->withArgs(['config', 'sender_email'])->andReturn('test@friendica.local')->once();
-		$config->shouldReceive('get')->withArgs(['config', 'sitename', 'Friendica Social Network'])->andReturn('Friendica Social Network')->once();
-		$config->shouldReceive('get')->withArgs(['system', 'sendmail_params', true])->andReturn(true);
-
-		$pConfig = \Mockery::mock(IManagePersonalConfigValues::class);
-		$l10n    = \Mockery::mock(L10n::class);
-		$baseUrl = \Mockery::mock(BaseURL::class);
-		$baseUrl->shouldReceive('getHost')->andReturn('friendica.local');
-		$baseUrl->shouldReceive('__toString')->andReturn('http://friendica.local');
-
-		return [$config, $pConfig, $l10n, $baseUrl];
 	}
 }
