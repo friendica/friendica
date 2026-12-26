@@ -3,7 +3,7 @@ If you get lost, you can [click this link](help/user/quick-start/groups-and-page
 
 On this page, you'll find a collection of groups.
 Groups are not real people.
-Connecting to them is similar to "liking" something on Facebook, or signing up for a new group.
+Connecting to them is similar to "liking" something on Facebook, or joining a community on Lemmy.
 You don't have to feel awkward about introducing yourself to a new person, because they're not people!
 
 When you connect to a group, all messages to that group will start appearing in your network tab.

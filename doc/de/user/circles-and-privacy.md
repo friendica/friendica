@@ -2,6 +2,8 @@
 
 Circles sind nur eine Ansammlung von Freunden.
 Aber Friendica nutzt diese, um sehr mächtige Features zur Verfügung zu stellen.
+Circles sortieren nur deine eigenen Kontakte.
+Um mit anderen über ein Thema zu diskutieren, siehe [Gruppen](help/user/accounts-groups-pages).
 
 **Circles erstellen**
 
