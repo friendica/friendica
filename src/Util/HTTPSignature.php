@@ -57,6 +57,11 @@ class HTTPSignature
 	private const SLOW_HOST_CACHE_PREFIX = 'httpsignature:slow-host:';
 
 	/**
+	 * Path below the actor under which GoToSocial serves the key
+	 */
+	private const KEY_PATH = '/main-key';
+
+	/**
 	 * Seconds a failed key request has to take until the host counts as slow, the connect timeout of the HTTP client
 	 */
 	private const SLOW_HOST_SECONDS = 10;
@@ -537,7 +542,32 @@ class HTTPSignature
 			return [];
 		}
 
+		if (!self::isDeliveredByOrigin($curlResult, $content)) {
+			return [];
+		}
+
 		return $content;
+	}
+
+	/**
+	 * Checks if a redirected document was delivered by the host of its id
+	 *
+	 * @param array<mixed> $document
+	 */
+	public static function isDeliveredByOrigin(ICanHandleHttpResponses $result, array $document): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		$id   = JsonLD::fetchElement(JsonLD::compact($document), '@id');
+		$host = strtolower((string) parse_url($result->getRedirectUrl(), PHP_URL_HOST));
+		if (empty($id) || (strtolower((string) parse_url((string) $id, PHP_URL_HOST)) === $host)) {
+			return true;
+		}
+
+		DI::logger()->notice('The document was delivered by a different host', ['url' => $result->getUrl(), 'redirect' => $result->getRedirectUrl(), 'id' => $id]);
+		return false;
 	}
 
 	/**
@@ -1644,6 +1674,10 @@ class HTTPSignature
 			return [];
 		}
 
+		if (!self::isDeliveredByOrigin($curlResult, $data)) {
+			return [];
+		}
+
 		$compacted = JsonLD::compact($data);
 		if (empty($compacted['@id'])) {
 			return [];
@@ -1664,6 +1698,17 @@ class HTTPSignature
 		if (parse_url((string) $actor, PHP_URL_HOST) !== parse_url($url, PHP_URL_HOST)) {
 			DI::logger()->notice('The actor of the key is on a different host', ['url' => $url, 'actor' => $actor]);
 			return [];
+		}
+
+		// GoToSocial only answers unsigned requests on the path of the key, all other keys are taken from the actor itself.
+		$address = explode('#', $url, 2)[0];
+		if (!in_array($actor, [$url, $address], true) && ($curlResult->isRedirectUrl() || ($address !== $actor . self::KEY_PATH))) {
+			if (!$follow_owner) {
+				DI::logger()->notice('The key document belongs to a different actor', ['url' => $url, 'actor' => $actor]);
+				return [];
+			}
+			DI::logger()->info('Taking key from the actor of the document', ['url' => $url, 'actor' => $actor]);
+			return self::getKey($actor, false);
 		}
 
 		$pubkey = APContact::getPublicKey($compacted);
