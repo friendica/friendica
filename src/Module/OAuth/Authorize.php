@@ -39,18 +39,18 @@ class Authorize extends BaseApi
 		], $request);
 
 		if ($request['response_type'] != 'code') {
-			$this->logger->warning('Unsupported or missing response type', ['request' => $request]);
+			$this->logger->warning('Unsupported or missing response type', ['client_id' => $request['client_id'], 'response_type' => $request['response_type']]);
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Unsupported or missing response type')));
 		}
 
 		if (empty($request['client_id']) || empty($request['redirect_uri'])) {
-			$this->logger->warning('Incomplete request data', ['request' => $request]);
+			$this->logger->warning('Incomplete request data', ['client_id' => $request['client_id'], 'redirect_uri' => $request['redirect_uri']]);
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Incomplete request data')));
 		}
 
 		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
 		if (empty($application)) {
-			$this->logger->warning('An application could not be fetched.', ['request' => $request]);
+			$this->logger->warning('An application could not be fetched.', ['client_id' => $request['client_id'], 'redirect_uri' => $request['redirect_uri']]);
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 

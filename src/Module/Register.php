@@ -324,7 +324,7 @@ class Register extends BaseModule
 
 		// Is there text in the tar pit?
 		if (!empty($post['email'])) {
-			$this->logger->info('Tar pit', $post);
+			$this->logger->info('Tar pit', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('You have entered too much information.'));
 
 			DI::baseUrl()->redirect('register/');
@@ -349,7 +349,7 @@ class Register extends BaseModule
 		}
 
 		if ($post['email'] != $post['repeat']) {
-			$this->logger->info('Mail mismatch', $post);
+			$this->logger->info('Mail mismatch', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('Please enter the identical mail address in the second field.'));
 
 			DI::baseUrl()->redirect('register?' . http_build_query($regdata));
