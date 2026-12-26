@@ -8,9 +8,9 @@
 namespace Friendica\Test\Unit\Content\Text\BBCode;
 
 use Friendica\Content\Text\BBCode\Video;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 
-class VideoTest extends MockedTestCase
+class VideoTest extends TestCase
 {
 	public static function dataVideo()
 	{

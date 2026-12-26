@@ -11,10 +11,10 @@ use FastRoute\DataGenerator\GroupCountBased;
 use FastRoute\RouteCollector;
 use FastRoute\RouteParser\Std;
 use Friendica\Module\Special\Options;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\Router\FriendicaGroupCountBased;
 
-class FriendicaGroupCountBasedTest extends MockedTestCase
+class FriendicaGroupCountBasedTest extends TestCase
 {
 	public function testOptions(): void
 	{

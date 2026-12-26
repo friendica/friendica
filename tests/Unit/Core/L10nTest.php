@@ -12,10 +12,10 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Database\Database;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\Clock\FrozenClock;
 
-class L10nTest extends MockedTestCase
+class L10nTest extends TestCase
 {
 	public static function dataDetectLanguage()
 	{

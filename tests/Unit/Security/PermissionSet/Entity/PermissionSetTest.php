@@ -8,9 +8,9 @@
 namespace Friendica\Test\Unit\Security\PermissionSet\Entity;
 
 use Friendica\Security\PermissionSet\Entity\PermissionSet;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 
-class PermissionSetTest extends MockedTestCase
+class PermissionSetTest extends TestCase
 {
 	public static function dateAllowedContacts()
 	{

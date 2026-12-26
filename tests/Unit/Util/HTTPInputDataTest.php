@@ -7,7 +7,7 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Test\Util\HTTPInputDataDouble;
 
 /**
@@ -15,7 +15,7 @@ use Friendica\Test\Util\HTTPInputDataDouble;
  *
  * @see	HTTPInputData
  */
-class HTTPInputDataTest extends MockedTestCase
+class HTTPInputDataTest extends TestCase
 {
 	/**
 	 * Returns the data stream for the unit test

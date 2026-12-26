@@ -9,9 +9,9 @@ namespace Friendica\Test\Unit\Core\Session\Model;
 
 use Friendica\Core\Session\Model\UserSession;
 use Friendica\Core\Session\Type\ArraySession;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 
-class UserSessionTest extends MockedTestCase
+class UserSessionTest extends TestCase
 {
 	public static function dataLocalUserId()
 	{

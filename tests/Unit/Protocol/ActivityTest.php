@@ -9,9 +9,9 @@ namespace Friendica\Test\Unit\Protocol;
 
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityNamespace;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 
-class ActivityTest extends MockedTestCase
+class ActivityTest extends TestCase
 {
 	public static function dataMatch()
 	{

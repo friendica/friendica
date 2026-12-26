@@ -8,12 +8,12 @@
 namespace Friendica\Test\Unit\Security\TwoFactor\Factory;
 
 use Friendica\Security\TwoFactor\Factory\TrustedBrowser;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
 use Psr\Log\NullLogger;
 
-class TrustedBrowserTest extends MockedTestCase
+class TrustedBrowserTest extends TestCase
 {
 	public function testCreateFromTableRowSuccess(): void
 	{

@@ -10,11 +10,11 @@ namespace Friendica\Test\Unit\Worker;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
 use Friendica\Moderation\Entity\Report as ReportEntity;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Worker\ExpireReports;
 use Psr\Log\LoggerInterface;
 
-class ExpireReportsTest extends MockedTestCase
+class ExpireReportsTest extends TestCase
 {
 	public function testCleanupExpiredReportsDeletesClosedAndOpenReports(): void
 	{

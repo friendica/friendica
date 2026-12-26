@@ -8,11 +8,11 @@
 namespace Friendica\Test\Unit\Security\PermissionSet\Factory;
 
 use Friendica\Security\PermissionSet\Factory\PermissionSet;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\ACLFormatter;
 use Psr\Log\NullLogger;
 
-class PermissionSetTest extends MockedTestCase
+class PermissionSetTest extends TestCase
 {
 	/** @var PermissionSet */
 	protected $permissionSet;

@@ -9,12 +9,12 @@ namespace Friendica\Test\Unit\Core\Config\Util;
 
 use Friendica\Core\Config\Factory\Config;
 use Friendica\Core\Config\ValueObject\Cache;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Test\Util\VFSTrait;
 use Friendica\Core\Config\Util\ConfigFileManager;
 use org\bovigo\vfs\vfsStream;
 
-class ConfigFileManagerTest extends MockedTestCase
+class ConfigFileManagerTest extends TestCase
 {
 	use VFSTrait;
 

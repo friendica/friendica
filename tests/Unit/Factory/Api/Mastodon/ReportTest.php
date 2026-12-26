@@ -156,7 +156,7 @@ class ReportTest extends TestCase
 
 		$result = $factory->createFromReportEntity($report)->toArray();
 
-		self::assertEqualsCanonicalizing([[11, 0], [21, 0]], $contactLookups);
+		self::assertSame([[11, 0], [21, 0]], $contactLookups);
 		self::assertSame('43', $result['id']);
 		self::assertFalse($result['action_taken']);
 		self::assertNull($result['action_taken_at']);

@@ -40,6 +40,7 @@ class ProfilerLoggerTest extends TestCase
 
 		$this->logger->expects(self::once())->method($function)->with($message, $context);
 		$this->profiler->expects(self::once())->method('startRecording')->with('file');
+		$this->profiler->expects(self::once())->method('stopRecording');
 		$logger->$function($message, $context);
 	}
 
@@ -52,6 +53,7 @@ class ProfilerLoggerTest extends TestCase
 
 		$this->logger->expects(self::once())->method('log')->with(LogLevel::WARNING, 'test', ['a' => 'context']);
 		$this->profiler->expects(self::once())->method('startRecording')->with('file');
+		$this->profiler->expects(self::once())->method('stopRecording');
 
 		$logger->log(LogLevel::WARNING, 'test', ['a' => 'context']);
 	}

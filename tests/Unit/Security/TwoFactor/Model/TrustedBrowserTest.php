@@ -8,11 +8,11 @@
 namespace Friendica\Test\Unit\Security\TwoFactor\Model;
 
 use Friendica\Security\TwoFactor\Model\TrustedBrowser;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
 
-class TrustedBrowserTest extends MockedTestCase
+class TrustedBrowserTest extends TestCase
 {
 	public function test__construct(): void
 	{

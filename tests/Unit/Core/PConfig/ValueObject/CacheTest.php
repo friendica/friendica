@@ -7,9 +7,9 @@
 
 namespace Friendica\Test\Unit\Core\PConfig\ValueObject;
 
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 
-class CacheTest extends MockedTestCase
+class CacheTest extends TestCase
 {
 	public static function dataTests()
 	{

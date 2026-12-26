@@ -174,7 +174,7 @@ class StrategiesFileManagerTest extends TestCase
 		$hookFileManager->loadConfig();
 		$hookFileManager->setupStrategies($instanceManager);
 
-		self::assertEqualsCanonicalizing($assertStrategies, $registered);
+		self::assertSame($assertStrategies, $registered);
 	}
 
 	/**

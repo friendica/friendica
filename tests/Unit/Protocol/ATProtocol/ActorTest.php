@@ -13,10 +13,10 @@ use Friendica\Database\Database;
 use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Protocol\ATProtocol;
 use Friendica\Protocol\ATProtocol\Actor;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-class ActorTest extends MockedTestCase
+class ActorTest extends TestCase
 {
 	public static function dataGetProfileLink(): array
 	{

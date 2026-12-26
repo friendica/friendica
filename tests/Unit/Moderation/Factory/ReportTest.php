@@ -10,13 +10,13 @@ namespace Friendica\Test\Unit\Moderation\Factory;
 use Friendica\Moderation\Collection;
 use Friendica\Moderation\Factory;
 use Friendica\Moderation\Entity;
-use Friendica\Test\MockedTestCase;
+use PHPUnit\Framework\TestCase;
 use Friendica\Util\Clock\FrozenClock;
 use Friendica\Util\DateTimeFormat;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 
-class ReportTest extends MockedTestCase
+class ReportTest extends TestCase
 {
 	public static function dataCreateFromTableRow(): array
 	{
