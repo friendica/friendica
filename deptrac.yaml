@@ -29,6 +29,13 @@ deptrac:
               - type: classLike
                 value: ^Friendica\\(App|DI|Core\\Console)$
 
+        # --- Contracts --------------------------------------------------------
+        # What addons and themes may depend on. Depends on nothing, every tier may use it.
+        - name: Contracts
+          collectors:
+              - type: directory
+                value: src/Contracts/.*
+
         # --- Tier 0: Base -----------------------------------------------------
         # Plumbing and framework primitives. Uses nothing above.
         - name: Base
@@ -179,15 +186,21 @@ deptrac:
             - Feature/User
             - Domain
             - Base
+            - Contracts
 
-        Base: ~
+        Contracts: ~
+
+        Base:
+            - Contracts
 
         Domain:
             - Base
+            - Contracts
 
         Feature/Channel: &feature
             - Domain
             - Base
+            - Contracts
         Feature/Contact: *feature
         Feature/Listen: *feature
         Feature/Moderation: *feature
@@ -209,3 +222,4 @@ deptrac:
             - Feature/User
             - Domain
             - Base
+            - Contracts

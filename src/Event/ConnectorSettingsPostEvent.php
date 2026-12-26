@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class ConnectorSettingsPostEvent extends AbstractEvent
+final class ConnectorSettingsPostEvent extends AbstractEvent implements \Friendica\Contracts\Event\ConnectorSettingsPostEvent
 {
-	public const NAME = 'friendica.data.connector_settings_post';
-
 	/**
 	 * @internal
 	 *
@@ -31,9 +29,6 @@ final class ConnectorSettingsPostEvent extends AbstractEvent
 		parent::__construct(self::NAME);
 	}
 
-	/**
-	 * @return array The submitted request data
-	 */
 	public function getRequestArray(): array
 	{
 		return $this->request;

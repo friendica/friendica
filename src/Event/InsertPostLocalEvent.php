@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class InsertPostLocalEvent extends AbstractEvent
+final class InsertPostLocalEvent extends AbstractEvent implements \Friendica\Contracts\Event\InsertPostLocalEvent
 {
-	public const NAME = 'friendica.data.insert_post_local';
-
 	/**
 	 * @internal
 	 *

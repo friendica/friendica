@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class AddonSettingsPostEvent extends AbstractEvent
+final class AddonSettingsPostEvent extends AbstractEvent implements \Friendica\Contracts\Event\AddonSettingsPostEvent
 {
-	public const NAME = 'friendica.data.addon_settings_post';
-
 	/**
 	 * @internal
 	 *
@@ -31,9 +29,6 @@ final class AddonSettingsPostEvent extends AbstractEvent
 		parent::__construct(self::NAME);
 	}
 
-	/**
-	 * @return array The submitted request data
-	 */
 	public function getRequestArray(): array
 	{
 		return $this->request;

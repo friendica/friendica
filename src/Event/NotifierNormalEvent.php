@@ -18,10 +18,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class NotifierNormalEvent extends AbstractEvent
+final class NotifierNormalEvent extends AbstractEvent implements \Friendica\Contracts\Event\NotifierNormalEvent
 {
-	public const NAME = 'friendica.data.notifier_normal';
-
 	/**
 	 * @internal
 	 *
@@ -35,7 +33,6 @@ final class NotifierNormalEvent extends AbstractEvent
 		parent::__construct(self::NAME);
 	}
 
-	/** @return array<string, mixed> */
 	public function getItemArray(): array
 	{
 		return $this->item;
