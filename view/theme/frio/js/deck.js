@@ -10,9 +10,8 @@
 // With SPA navigation the page containers are swapped without a page load, so the
 // #deck-host element the columns were built in is replaced by a fresh empty one
 // (e.g. when the home link leads to /deck while already on /deck). The deck is
-// therefore rebuilt on every "spa:navigate" event, and the listeners of the previous
-// instance are removed before, same as when this script runs again after leaving
-// and re-entering /deck.
+// therefore rebuilt after every navigation that brings a new one, and the listeners of
+// the previous instance are removed before.
 (function () {
 	"use strict";
 
@@ -428,38 +427,21 @@
 		};
 	}
 
-	/**
-	 * Builds the deck in the current #deck-host element, unless it already has one.
-	 * A previous instance is torn down first, so its listeners don't run twice.
-	 */
-	function initDeck() {
+	// Bound to "body", so it also runs after leaving the deck and removes the listeners there.
+	window.onDocumentReady("body", function initDeck() {
 		const host = document.getElementById("deck-host");
-		if (!host || host.dataset.deckBuilt) {
+		if (host && host.dataset.deckBuilt) {
 			return;
 		}
 
-		if (typeof window.__deckTeardown === "function") {
-			window.__deckTeardown();
-		}
-		window.__deckTeardown = buildDeck(host);
-		host.dataset.deckBuilt = "1";
-	}
-
-	// Full page load, or this script freshly loaded by the SPA navigation.
-	initDeck();
-
-	// SPA navigation: rebuild the deck in a swapped-in #deck-host element, and
-	// tear the listeners down when the navigation left the deck page.
-	if (window.__deckSpaNavigate) {
-		window.removeEventListener("spa:navigate", window.__deckSpaNavigate);
-	}
-	window.__deckSpaNavigate = function () {
-		if (document.getElementById("deck-host")) {
-			initDeck();
-		} else if (typeof window.__deckTeardown === "function") {
+		if (window.__deckTeardown) {
 			window.__deckTeardown();
 			window.__deckTeardown = null;
 		}
-	};
-	window.addEventListener("spa:navigate", window.__deckSpaNavigate);
+
+		if (host) {
+			window.__deckTeardown = buildDeck(host);
+			host.dataset.deckBuilt = "1";
+		}
+	});
 })();
