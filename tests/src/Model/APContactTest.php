@@ -29,6 +29,8 @@ class APContactTest extends MockedTestCase
 	// IP host: the HTTP client drops unresolvable host names before the mock handler.
 	private const URL = 'https://192.0.2.10/users/alice';
 
+	private const REMOTE_URL = 'https://192.0.2.20/users/bob';
+
 	/** @var array<int, array<string, mixed>> */
 	private array $requests = [];
 
@@ -143,5 +145,116 @@ class APContactTest extends MockedTestCase
 		self::assertSame('Bonfire', $apcontact['generator']);
 		self::assertSame($baseurl, $apcontact['baseurl']);
 		self::assertEquals($gsid, $apcontact['gsid']);
+	}
+
+	public function testRemoteProfileCannotClaimAForeignUrl(): void
+	{
+		$this->serve([
+			self::REMOTE_URL                                                                   => $this->getProfile(self::URL, self::URL, 'attacker-key'),
+			self::URL                                                                          => $this->getProfile(self::URL, self::URL, 'alice-key'),
+			'https://192.0.2.20/.well-known/webfinger?resource=' . urlencode(self::REMOTE_URL) => [
+				'subject' => 'acct:bob@192.0.2.20',
+				'links'   => [
+					['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::REMOTE_URL],
+					['rel' => 'http://ostatus.org/schema/1.0/subscribe', 'template' => 'https://192.0.2.20/follow?url={uri}'],
+					['rel' => 'http://webfinger.net/rel/profile-page', 'type' => 'text/html', 'href' => 'https://192.0.2.20/@bob'],
+				],
+			],
+		]);
+
+		APContact::getByURL(self::REMOTE_URL);
+
+		self::assertSame('alice-key', $this->getStoredField(self::URL, 'pubkey'));
+		self::assertSame('', $this->getStoredField(self::URL, 'alias'));
+		self::assertSame('', $this->getStoredField(self::URL, 'subscribe'));
+	}
+
+	public function testUnconfirmedForeignUrlIsRejected(): void
+	{
+		$this->serve([self::REMOTE_URL => $this->getProfile(self::URL, self::URL, 'attacker-key')]);
+
+		self::assertSame([], APContact::getByURL(self::REMOTE_URL));
+		self::assertSame('key', $this->getStoredField(self::URL, 'pubkey'));
+	}
+
+	public function testWebfingerOfTheAliasCannotChangeTheUrl(): void
+	{
+		$alias = 'https://192.0.2.20/@bob';
+
+		$this->serve([
+			self::REMOTE_URL                                                         => $this->getProfile(self::REMOTE_URL, $alias, 'bob-key'),
+			'https://192.0.2.20/.well-known/webfinger?resource=' . urlencode($alias) => [
+				'subject' => 'acct:bob@192.0.2.20',
+				'links'   => [['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::URL]],
+			],
+		]);
+
+		self::assertSame(self::REMOTE_URL, APContact::getByURL(self::REMOTE_URL)['url'] ?? '');
+		self::assertSame('key', $this->getStoredField(self::URL, 'pubkey'));
+		self::assertSame('', $this->getStoredField(self::REMOTE_URL, 'addr'));
+		self::assertSame('', $this->getStoredField(self::REMOTE_URL, 'baseurl'));
+	}
+
+	public function testWebfingerOfTheAliasProvidesAddrAndBaseurl(): void
+	{
+		$alias = 'https://192.0.2.20/@bob';
+
+		$this->serve([
+			self::REMOTE_URL                                                         => $this->getProfile(self::REMOTE_URL, $alias, 'bob-key'),
+			'https://192.0.2.20/.well-known/webfinger?resource=' . urlencode($alias) => [
+				'subject' => 'acct:bob@192.0.2.20',
+				'links'   => [['rel' => 'self', 'type' => 'application/activity+json', 'href' => self::REMOTE_URL]],
+			],
+		]);
+
+		self::assertSame(self::REMOTE_URL, APContact::getByURL(self::REMOTE_URL)['url'] ?? '');
+		self::assertSame('bob@192.0.2.20', $this->getStoredField(self::REMOTE_URL, 'addr'));
+		self::assertSame('https://192.0.2.20', $this->getStoredField(self::REMOTE_URL, 'baseurl'));
+	}
+
+	public function testProfileIsFoundByADifferentAddress(): void
+	{
+		$alias   = 'https://192.0.2.20/@bob';
+		$profile = $this->getProfile(self::REMOTE_URL, $alias, 'bob-key');
+
+		$this->serve([$alias => $profile, self::REMOTE_URL => $profile]);
+
+		self::assertSame(self::REMOTE_URL, APContact::getByURL($alias)['url'] ?? '');
+		self::assertSame('bob-key', $this->getStoredField(self::REMOTE_URL, 'pubkey'));
+	}
+
+	/**
+	 * @param array<string, array<string, mixed>> $documents Documents by their address, everything else is a 404
+	 */
+	private function serve(array $documents): void
+	{
+		$this->httpRequestHandler->setHandler(static function (RequestInterface $request) use ($documents): PromiseInterface {
+			$document = $documents[(string) $request->getUri()] ?? null;
+
+			return Create::promiseFor($document === null
+				? new Response(404)
+				: new Response(200, ['Content-Type' => 'application/activity+json'], json_encode($document)));
+		});
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function getProfile(string $id, string $url, string $key): array
+	{
+		return [
+			'@context'          => ['https://www.w3.org/ns/activitystreams', 'https://w3id.org/security/v1'],
+			'id'                => $id,
+			'url'               => $url,
+			'type'              => 'Person',
+			'preferredUsername' => 'bob',
+			'inbox'             => self::REMOTE_URL . '/inbox',
+			'publicKey'         => ['id' => $id . '#main-key', 'owner' => $id, 'publicKeyPem' => $key],
+		];
+	}
+
+	private function getStoredField(string $url, string $field): string
+	{
+		return DBA::selectFirst('apcontact', [$field], ['url' => $url])[$field] ?? '';
 	}
 }

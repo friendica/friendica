@@ -45,6 +45,28 @@ abstract class AbstractCache implements ICanCache
 	}
 
 	/**
+	 * Shortens a key that is too long for the cache backend
+	 *
+	 * The beginning is kept, so that the key can still be found by its prefix.
+	 * A shortened key isn't changed when it is passed again.
+	 *
+	 * @param string $key       The key
+	 * @param int    $maxLength The maximum key length of the backend in bytes
+	 *
+	 * @return string
+	 */
+	protected function shortenKey(string $key, int $maxLength): string
+	{
+		if (strlen($key) <= $maxLength) {
+			return $key;
+		}
+
+		$suffix = ':' . hash('sha256', $key);
+
+		return mb_strcut($key, 0, $maxLength - strlen($suffix), 'UTF-8') . $suffix;
+	}
+
+	/**
 	 * @param string[] $keys A list of cached keys
 	 *
 	 * @return string[] A list of original keys
