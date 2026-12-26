@@ -114,6 +114,15 @@ class ForkedHooksTest extends FixtureTestCase
 		self::assertSame(self::POST_URI_ID, (int) $jobs[0]['parameter'][2]['uri-id']);
 	}
 
+	public function testNotifierWithoutConnectorsQueuesNoHookJob(): void
+	{
+		$this->registerHook('notifier_normal', 'forktest_notifier');
+
+		Notifier::execute(Delivery::POST, self::POST_URI_ID, self::USER_ID, false);
+
+		self::assertSame([], $this->jobs('ForkHook'));
+	}
+
 	public function testHookForkCanPreventTheNotifierJob(): void
 	{
 		$this->registerHook('notifier_normal', 'forktest_notifier');

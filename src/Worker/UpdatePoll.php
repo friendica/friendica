@@ -50,7 +50,8 @@ class UpdatePoll
 			return;
 		}
 
-		Worker::add(Worker::PRIORITY_HIGH, 'Notifier', Delivery::POST, $uri_id, (int) $post['uid']);
+		// The connectors can't update the counts, they would export the poll as a new post again
+		Worker::add(Worker::PRIORITY_HIGH, 'Notifier', Delivery::POST, $uri_id, (int) $post['uid'], false);
 	}
 
 	/**
