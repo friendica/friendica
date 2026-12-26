@@ -47,6 +47,7 @@ class JsonLD
 		'https://schema.org/docs/jsonldcontext.json#'  => 'schemaorg.jsonld',
 		'https://gotosocial.org/ns'                    => 'gotosocial.jsonld',
 		'https://purl.archive.org/miscellany'          => 'miscellany.jsonld',
+		'https://w3id.org/fep/2fa1'                    => 'fep-2fa1.jsonld',
 	];
 
 	/** Accept header for remote @context documents. */
@@ -291,6 +292,7 @@ class JsonLD
 			'quote'     => 'https://w3id.org/fep/044f#',
 			'gts'       => 'https://gotosocial.org/ns#',
 			'fw'        => 'https://funkwhale.audio/ns#',
+			'skos'      => 'http://www.w3.org/2004/02/skos/core#',
 		];
 
 		$orig_json = $json;

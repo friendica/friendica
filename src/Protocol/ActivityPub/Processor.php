@@ -1309,6 +1309,20 @@ class Processor
 		self::storeFromBody($item);
 		self::storeTags($item['uri-id'], $activity['tags']);
 
+		$post_host = strtolower((string) parse_url($item['uri'], PHP_URL_HOST));
+
+		// Activities that had been queued before an update don't contain these fields
+		foreach ($activity['categories'] ?? [] as $category) {
+			Tag::store($item['uri-id'], Tag::CATEGORY, $category['name'], $category['id']);
+
+			// The relations apply to all posts with this category, so only the server of the category is allowed to define them
+			if (strtolower((string) parse_url($category['id'], PHP_URL_HOST)) === $post_host) {
+				Tag::storeCategoryRelations($category['name'], $category['id'], $category['relations'] ?? []);
+			} else {
+				DI::logger()->debug('Category belongs to a different host, relations are ignored', ['uri' => $item['uri'], 'category' => $category]);
+			}
+		}
+
 		self::storeReceivers($item['uri-id'], $activity['receiver_urls'] ?? []);
 
 		if (!empty($activity['interaction'])) {

@@ -2415,7 +2415,7 @@ code > .hl-main {
 	display: flex;
 }
 
-.tag bdi a, .tag:has(.filerm) a:first-child, a.tag {
+.tag bdi a, .tag.category a:first-child, .tag.folder a:first-child, a.tag {
 	display: inline-block;
 	padding: 6px 10px;
 }

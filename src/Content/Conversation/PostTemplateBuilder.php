@@ -179,6 +179,11 @@ final class PostTemplateBuilder
 			[$categories, $folders] = $this->item->determineCategoriesTerms($item, $this->uid);
 		}
 
+		$federatedCategories = $item['federated_categories'];
+		if ($federatedCategories && !Feature::isEnabled($this->uid, Feature::FEDERATED_CATEGORIES)) {
+			$federatedCategories = [];
+		}
+
 		if (!empty($item['body']) && !empty($item['content-warning']) && $this->item->redundantSummary($item['body'], $item['content-warning'])) {
 			$item['content-warning'] = '';
 		}
@@ -318,6 +323,8 @@ final class PostTemplateBuilder
 			'has_cats'               => (count($categories) ? 'true' : ''),
 			'has_folders'            => (count($folders) ? 'true' : ''),
 			'categories'             => $categories,
+			'federated_categories'   => $federatedCategories,
+			'txt_federated_category' => $this->l10n->t('Category assigned by the author'),
 			'folders'                => $folders,
 			'body_html'              => $bodyHtml,
 			'text'                   => strip_tags($bodyHtml),

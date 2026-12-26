@@ -71,6 +71,12 @@ class Receiver
 	public const COMPLETION_ASYNC    = 5;
 	public const COMPLETION_REPLIES  = 6;
 
+	/** Maximum number of federated categories that are processed per post */
+	private const MAX_CATEGORIES = 20;
+
+	/** Maximum number of targets that are processed per category and type of relation */
+	private const MAX_CATEGORY_RELATIONS = 10;
+
 	/**
 	 * Checks incoming message from the inbox
 	 *
@@ -1773,6 +1779,101 @@ class Receiver
 	}
 
 	/**
+	 * Convert federated categories from JSON-LD format into a simplified format
+	 *
+	 * @see https://codeberg.org/fediverse/fep/src/branch/main/fep/2fa1/fep-2fa1.md
+	 *
+	 * @param array $tags      Tags in JSON-LD format
+	 * @param array $languages Languages of the post, used to select the name of the category
+	 *
+	 * @return array with the id, the name and the relations of the categories
+	 */
+	private static function processCategories(array $tags, array $languages): array
+	{
+		$categories = [];
+
+		foreach ($tags as $tag) {
+			if (!is_array($tag) || !in_array('skos:Concept', (array) ($tag['@type'] ?? []), true)) {
+				continue;
+			}
+
+			$id   = JsonLD::fetchElement($tag, '@id');
+			$name = self::getCategoryName($tag, $languages);
+			if (!is_string($id) || !Network::isValidHttpUrl($id) || strlen($id) > Tag::MAX_URL_LENGTH || $name === '') {
+				DI::logger()->debug('Invalid category', ['category' => $tag]);
+				continue;
+			}
+
+			$categories[$id] = ['id' => $id, 'name' => $name, 'relations' => self::getCategoryRelations($tag, $id)];
+			if (count($categories) >= self::MAX_CATEGORIES) {
+				break;
+			}
+		}
+
+		return array_values($categories);
+	}
+
+	/**
+	 * Fetch the name of a category, preferably in one of the given languages
+	 *
+	 * @param array $category  Category in JSON-LD format
+	 * @param array $languages Preferred languages
+	 *
+	 * @return string name or empty string
+	 */
+	private static function getCategoryName(array $category, array $languages): string
+	{
+		// The name is mapped to "skos:prefLabel" by the context of the FEP, but it stays "as:name" when "Category" is defined inline
+		$labels = JsonLD::fetchElementArray($category, 'skos:prefLabel') ?? JsonLD::fetchElementArray($category, 'as:name') ?? [];
+
+		$names = [];
+		foreach ($labels as $label) {
+			if (!is_array($label)) {
+				$label = ['@value' => $label];
+			}
+
+			$name = $label['@value'] ?? '';
+			if (is_string($name) && trim($name) !== '') {
+				$names[$label['@language'] ?? ''] ??= trim($name);
+			}
+		}
+
+		foreach ($languages as $language) {
+			if (isset($names[$language])) {
+				return $names[$language];
+			}
+		}
+
+		return (string) reset($names);
+	}
+
+	/**
+	 * Fetch the relations of a category to other categories or schemes
+	 *
+	 * @param array  $category Category in JSON-LD format
+	 * @param string $id       Id of the category
+	 *
+	 * @return array lists of target urls per transmitted type of relation
+	 */
+	private static function getCategoryRelations(array $category, string $id): array
+	{
+		$relations = [];
+
+		foreach (array_keys(Tag::RELATIONS) as $relation) {
+			$targets = JsonLD::fetchElementArray($category, 'skos:' . $relation, '@id');
+			if ($targets === null) {
+				continue;
+			}
+
+			$targets = array_filter($targets, fn ($target): bool => is_string($target) && $target !== $id && Network::isValidHttpUrl($target) && strlen($target) <= Tag::MAX_URL_LENGTH);
+
+			$relations[$relation] = array_slice(array_values(array_unique($targets)), 0, self::MAX_CATEGORY_RELATIONS);
+		}
+
+		return $relations;
+	}
+
+	/**
 	 * Convert emojis from JSON-LD format into a simplified format
 	 *
 	 * @param array $emojis
@@ -2377,6 +2478,7 @@ class Receiver
 		$object_data['emojis']                = self::processEmojis(JsonLD::fetchElementArray($object, 'as:tag', null, '@type', 'toot:Emoji') ?? []);
 		$object_data['languages']             = self::processLanguages(JsonLD::fetchElementArray($object, 'sc:inLanguage') ?? []);
 		$object_data['transmitted-languages'] = Processor::getPostLanguages($object);
+		$object_data['categories']            = self::processCategories(JsonLD::fetchElementArray($object, 'as:tag') ?? [], $object_data['transmitted-languages']);
 		$object_data['generator']             = JsonLD::fetchElement($object, 'as:generator', 'as:name', '@type', 'as:Application');
 		$object_data['generator']             = JsonLD::fetchElement($object_data, 'generator', '@value');
 		$object_data['alternate-url']         = JsonLD::fetchElement($object, 'as:url', '@id');
