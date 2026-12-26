@@ -341,8 +341,9 @@ final readonly class ItemHelper
 		 * If the parent is private, force privacy for the entire conversation
 		 * This differs from the above settings as it subtly allows comments from
 		 * email correspondents to be private even if the overall thread is not.
+		 * A private reply must never inherit the wider visibility of an unlisted parent.
 		 */
-		if (!$defined_permissions && $toplevel_parent['private']) {
+		if (!$defined_permissions && $toplevel_parent['private'] && ($item['private'] !== Item::PRIVATE)) {
 			$item['private'] = $toplevel_parent['private'];
 		}
 
