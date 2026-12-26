@@ -223,10 +223,10 @@ parameters:
 			path: tests/Unit/Core/Logger/Factory/SyslogLoggerFactoryTest.php
 
 		-
-			message: '#^Parameter \#3 \$assertion of method Friendica\\Test\\src\\Console\\AutomaticInstallationConsoleTest\:\:assertConfigEntry\(\) expects array\|null, string given\.$#'
+			message: '#^Parameter \#3 \$assertion of method Friendica\\Test\\Unit\\Console\\AutomaticInstallationTest\:\:assertConfigEntry\(\) expects array\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: tests/src/Console/AutomaticInstallationConsoleTest.php
+			path: tests/Unit/Console/AutomaticInstallationTest.php
 
 		-
 			message: '#^Parameter \#1 \$fixture of method Friendica\\Test\\src\\Core\\Config\\ConfigTest\:\:loadDirectFixture\(\) expects array\<array\<string\>\>, array\<string, array\<int, array\<string, string\>\>\> given\.$#'

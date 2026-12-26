@@ -5,51 +5,37 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Console;
+namespace Friendica\Test\Unit\Console;
 
 use Friendica\App;
-use Friendica\App\Mode;
 use Friendica\Console\Lock;
 use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Test\ConsoleTestCase;
-use Mockery;
-use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 
-class LockConsoleTest extends ConsoleTestCase
+class LockTest extends ConsoleTestCase
 {
-	/**
-	 * @var App\Mode|MockInterface $appMode
-	 */
-	private $appMode;
+	private App\Mode $appMode;
 
-	/**
-	 * @var ICanLock|MockInterface
-	 */
-	private $lockMock;
+	private ICanLock&MockObject $lockMock;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
-		Mockery::getConfiguration()->setConstantsMap([
-			Mode::class => [
-				'DBCONFIGAVAILABLE' => 0,
-			],
-		]);
+		$appMode = $this->createStub(App\Mode::class);
+		$appMode->method('has')->willReturn(true);
+		$this->appMode = $appMode;
 
-		$this->appMode = Mockery::mock(App\Mode::class);
-		$this->appMode->shouldReceive('has')
-				->andReturn(true);
-
-		$this->lockMock = Mockery::mock(ICanLock::class);
+		// Without return value generation a call that no test expects fails the test
+		$this->lockMock = $this->getMockBuilder(ICanLock::class)
+			->disableAutoReturnValueGeneration()
+			->getMock();
 	}
 
 	public function testList(): void
 	{
-		$this->lockMock
-			->shouldReceive('getLocks')
-			->andReturn(['test', 'test2'])
-			->once();
+		$this->lockMock->expects(self::once())->method('getLocks')->willReturn(['test', 'test2']);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'list');
@@ -59,11 +45,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testListPrefix(): void
 	{
-		$this->lockMock
-			->shouldReceive('getLocks')
-			->with('test')
-			->andReturn(['test', 'test2'])
-			->once();
+		$this->lockMock->expects(self::once())->method('getLocks')->with('test')->willReturn(['test', 'test2']);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'list');
@@ -74,11 +56,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testDelLock(): void
 	{
-		$this->lockMock
-			->shouldReceive('release')
-			->with('test', true)
-			->andReturn(true)
-			->once();
+		$this->lockMock->expects(self::once())->method('release')->with('test', true)->willReturn(true);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'del');
@@ -89,11 +67,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testDelUnknownLock(): void
 	{
-		$this->lockMock
-			->shouldReceive('release')
-			->with('test', true)
-			->andReturn(false)
-			->once();
+		$this->lockMock->expects(self::once())->method('release')->with('test', true)->willReturn(false);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'del');
@@ -104,16 +78,8 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testSetLock(): void
 	{
-		$this->lockMock
-			->shouldReceive('isLocked')
-			->with('test')
-			->andReturn(false)
-			->once();
-		$this->lockMock
-			->shouldReceive('acquire')
-			->with('test')
-			->andReturn(true)
-			->once();
+		$this->lockMock->expects(self::once())->method('isLocked')->with('test')->willReturn(false);
+		$this->lockMock->expects(self::once())->method('acquire')->with('test')->willReturn(true);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'set');
@@ -124,11 +90,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testSetLockIsLocked(): void
 	{
-		$this->lockMock
-			->shouldReceive('isLocked')
-			->with('test')
-			->andReturn(true)
-			->once();
+		$this->lockMock->expects(self::once())->method('isLocked')->with('test')->willReturn(true);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'set');
@@ -139,16 +101,8 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testSetLockNotWorking(): void
 	{
-		$this->lockMock
-			->shouldReceive('isLocked')
-			->with('test')
-			->andReturn(false)
-			->once();
-		$this->lockMock
-			->shouldReceive('acquire')
-			->with('test')
-			->andReturn(false)
-			->once();
+		$this->lockMock->expects(self::once())->method('isLocked')->with('test')->willReturn(false);
+		$this->lockMock->expects(self::once())->method('acquire')->with('test')->willReturn(false);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'set');
@@ -159,10 +113,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testReleaseAll(): void
 	{
-		$this->lockMock
-			->shouldReceive('releaseAll')
-			->andReturn(true)
-			->once();
+		$this->lockMock->expects(self::once())->method('releaseAll')->willReturn(true);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'clear');
@@ -172,10 +123,7 @@ class LockConsoleTest extends ConsoleTestCase
 
 	public function testReleaseAllFailed(): void
 	{
-		$this->lockMock
-			->shouldReceive('releaseAll')
-			->andReturn(false)
-			->once();
+		$this->lockMock->expects(self::once())->method('releaseAll')->willReturn(false);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'clear');

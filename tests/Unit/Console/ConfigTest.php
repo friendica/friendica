@@ -5,51 +5,32 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Console;
+namespace Friendica\Test\Unit\Console;
 
-use Friendica\App\Mode;
 use Friendica\Console\Config;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Test\ConsoleTestCase;
-use Mockery;
-use Mockery\LegacyMockInterface;
-use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 
-class ConfigConsoleTest extends ConsoleTestCase
+class ConfigTest extends ConsoleTestCase
 {
-	/** @var IManageConfigValues|LegacyMockInterface|MockInterface */
-	private $configMock;
+	private IManageConfigValues&MockObject $configMock;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
-		Mockery::getConfiguration()->setConstantsMap([
-			Mode::class => [
-				'DBCONFIGAVAILABLE' => 0,
-			],
-		]);
-
-		$this->configMock = Mockery::mock(IManageConfigValues::class);
+		// Without return value generation a call that no test expects fails the test
+		$this->configMock = $this->getMockBuilder(IManageConfigValues::class)
+			->disableAutoReturnValueGeneration()
+			->getMock();
 	}
 
 	public function testSetGetKeyValue(): void
 	{
-		$this->configMock
-			->shouldReceive('set')
-			->with('config', 'test', 'now')
-			->andReturn(true)
-			->once();
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn('old')
-			->twice();
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn('now')
-			->once();
+		$this->configMock->expects(self::once())->method('set')->with('config', 'test', 'now')->willReturn(true);
+		$this->configMock->expects(self::exactly(5))->method('get')->with('config', 'test')
+			->willReturnOnConsecutiveCalls('old', 'old', 'now', 'now', null);
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -58,23 +39,11 @@ class ConfigConsoleTest extends ConsoleTestCase
 		$txt = $this->dumpExecute($console);
 		self::assertEquals("config.test <= now\n", $txt);
 
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn('now')
-			->once();
-
 		$console = new Config($this->configMock, [$this->consoleArgv]);
 		$console->setArgument(0, 'config');
 		$console->setArgument(1, 'test');
 		$txt = $this->dumpExecute($console);
 		self::assertEquals("config.test => now\n", $txt);
-
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn(null)
-			->once();
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -86,11 +55,7 @@ class ConfigConsoleTest extends ConsoleTestCase
 	public function testSetArrayValue(): void
 	{
 		$testArray = [1, 2, 3];
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn($testArray)
-			->once();
+		$this->configMock->expects(self::once())->method('get')->with('config', 'test')->willReturn($testArray);
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -103,11 +68,7 @@ class ConfigConsoleTest extends ConsoleTestCase
 
 	public function testSetExistingValue(): void
 	{
-		$this->configMock
-			->shouldReceive('get')
-			->with('config', 'test')
-			->andReturn('now')
-			->twice();
+		$this->configMock->expects(self::exactly(2))->method('get')->with('config', 'test')->willReturn('now');
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -133,11 +94,7 @@ class ConfigConsoleTest extends ConsoleTestCase
 
 	public function testVerbose(): void
 	{
-		$this->configMock
-			->shouldReceive('get')
-			->with('test', 'it')
-			->andReturn('now')
-			->once();
+		$this->configMock->expects(self::once())->method('get')->with('test', 'it')->willReturn('now');
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'test');
 		$console->setArgument(1, 'it');
@@ -162,16 +119,8 @@ CONF;
 
 	public function testUnableToSet(): void
 	{
-		$this->configMock
-			->shouldReceive('set')
-			->with('test', 'it', 'now')
-			->andReturn(false)
-			->once();
-		$this->configMock
-			->shouldReceive('get')
-			->with('test', 'it')
-			->andReturn(null)
-			->twice();
+		$this->configMock->expects(self::once())->method('set')->with('test', 'it', 'now')->willReturn(false);
+		$this->configMock->expects(self::exactly(2))->method('get')->with('test', 'it')->willReturn(null);
 		$console = new Config($this->configMock, [$this->consoleArgv]);
 		$console->setArgument(0, 'test');
 		$console->setArgument(1, 'it');

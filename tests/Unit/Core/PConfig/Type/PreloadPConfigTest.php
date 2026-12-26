@@ -5,7 +5,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\PConfig;
+namespace Friendica\Test\Unit\Core\PConfig\Type;
 
 use Friendica\Core\PConfig\Type\PreloadPConfig;
 use Friendica\Test\PConfigTestCase;
@@ -20,14 +20,8 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataConfigLoad')]
 	public function testLoad(int $uid, array $data, array $possibleCats, array $load): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(true)
-						  ->once();
-
-		$this->configModel->shouldReceive('load')
-						  ->with($uid)
-						  ->andReturn($data)
-						  ->once();
+		$this->expectIsConnected(true, 1);
+		$this->expectModelCalls('load', [[[$uid], $data]]);
 
 		parent::testLoad($uid, $data, $possibleCats, $load);
 
@@ -40,14 +34,8 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataDoubleLoad')]
 	public function testCacheLoadDouble(int $uid, array $data1, array $data2, array $expect): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(true)
-						  ->once();
-
-		$this->configModel->shouldReceive('load')
-						  ->with($uid)
-						  ->andReturn($data1)
-						  ->once();
+		$this->expectIsConnected(true, 1);
+		$this->expectModelCalls('load', [[[$uid], $data1]]);
 
 		parent::testCacheLoadDouble($uid, $data1, $data2, $expect);
 
@@ -60,9 +48,7 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testSetGetWithoutDB(int $uid, $data): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(false)
-						  ->times(3);
+		$this->expectIsConnected(false, 3);
 
 		parent::testSetGetWithoutDB($uid, $data);
 	}
@@ -70,14 +56,8 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testSetGetWithDB(int $uid, $data): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(true)
-						  ->twice();
-
-		$this->configModel->shouldReceive('load')
-						  ->with($uid)
-						  ->andReturn(['config' => []])
-						  ->once();
+		$this->expectIsConnected(true, 2);
+		$this->expectModelCalls('load', [[[$uid], ['config' => []]]]);
 
 		parent::testSetGetWithDB($uid, $data);
 	}
@@ -85,21 +65,11 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testGetWithRefresh(int $uid, $data): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(true)
-						  ->times(2);
-
+		$this->expectIsConnected(true, 2);
 		// constructor loading
-		$this->configModel->shouldReceive('load')
-						  ->with($uid)
-						  ->andReturn(['config' => []])
-						  ->once();
-
+		$this->expectModelCalls('load', [[[$uid], ['config' => []]]]);
 		// mocking one get
-		$this->configModel->shouldReceive('get')
-						  ->with($uid, 'test', 'it')
-						  ->andReturn($data)
-						  ->once();
+		$this->expectModelCalls('get', [[[$uid, 'test', 'it'], $data]]);
 
 		parent::testGetWithRefresh($uid, $data);
 	}
@@ -107,24 +77,16 @@ class PreloadPConfigTest extends PConfigTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testDeleteWithoutDB(int $uid, $data): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(false)
-						  ->times(4);
+		$this->expectIsConnected(false, 4);
 
 		parent::testDeleteWithoutDB($uid, $data);
 	}
 
 	public function testDeleteWithDB(): void
 	{
-		$this->configModel->shouldReceive('isConnected')
-						  ->andReturn(true)
-						  ->times(5);
-
+		$this->expectIsConnected(true, 5);
 		// constructor loading
-		$this->configModel->shouldReceive('load')
-						  ->with(1042)
-						  ->andReturn(['config' => []])
-						  ->once();
+		$this->expectModelCalls('load', [[[1042], ['config' => []]]]);
 
 		parent::testDeleteWithDB();
 	}
