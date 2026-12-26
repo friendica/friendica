@@ -76,7 +76,7 @@ class ExpirePosts
 	 */
 	private static function deleteExpiredOriginPosts()
 	{
-		$limit = DI::config()->get('system', 'dbclean-expire-limit');
+		$limit = (int) DI::config()->get('system', 'dbclean-expire-limit');
 		if (empty($limit)) {
 			return;
 		}
@@ -88,6 +88,7 @@ class ExpirePosts
 		do {
 			++$pass;
 			$rows           = DBA::select('post-user', ['uri-id', 'uid'], $condition, ['limit' => $limit]);
+			$total          = DBA::numRows($rows);
 			$affected_count = 0;
 			while ($row = Post::fetch($rows)) {
 				DI::logger()->info('Delete expired item', ['pass' => $pass, 'uri-id' => $row['uri-id']]);
@@ -99,7 +100,8 @@ class ExpirePosts
 			DBA::close($rows);
 			DBA::commit();
 			DI::logger()->notice('Delete expired posts - done', ['pass' => $pass, 'rows' => $affected_count]);
-		} while ($affected_count);
+			// When less than the limit had been found, a further pass wouldn't find anything new
+		} while ($affected_count && ($total >= $limit));
 	}
 
 	/**
@@ -314,7 +316,7 @@ class ExpirePosts
 	 */
 	private static function deleteExpiredExternalPosts()
 	{
-		$limit = DI::config()->get('system', 'dbclean-expire-limit');
+		$limit = (int) DI::config()->get('system', 'dbclean-expire-limit');
 		if (empty($limit)) {
 			return;
 		}
@@ -351,7 +353,8 @@ class ExpirePosts
 			$pass = 0;
 			do {
 				++$pass;
-				$uris = DBA::select('post-thread', ['uri-id'], $condition, ['limit' => $limit]);
+				$uris  = DBA::select('post-thread', ['uri-id'], $condition, ['limit' => $limit]);
+				$total = DBA::numRows($uris);
 
 				DI::logger()->notice('Start deleting expired threads', ['pass' => $pass]);
 				$affected_count = 0;
@@ -363,7 +366,8 @@ class ExpirePosts
 				DBA::close($uris);
 				DBA::commit();
 				DI::logger()->notice('Deleted expired threads', ['pass' => $pass, 'rows' => $affected_count]);
-			} while ($affected_count);
+				// When less than the limit had been found, a further pass wouldn't find anything new
+			} while ($affected_count && ($total >= $limit));
 		}
 
 		if (!empty($expire_days_unclaimed)) {
@@ -397,7 +401,8 @@ class ExpirePosts
 				DBA::close($uris);
 				DBA::commit();
 				DI::logger()->notice('Deleted unclaimed public items', ['pass' => $pass, 'rows' => $affected_count]);
-			} while ($affected_count);
+				// When less than the limit had been found, a further pass wouldn't find anything new
+			} while ($affected_count && ($total >= $limit));
 		}
 	}
 

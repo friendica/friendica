@@ -148,6 +148,23 @@ class ExpirePostsTest extends DatabaseTestCase
 		self::assertTrue(DBA::exists('listen', ['uri-id' => 9013]));
 	}
 
+	/**
+	 * More expired threads than the limit need several passes.
+	 */
+	public function testAllExpiredThreadsAreDeletedWithSmallLimit(): void
+	{
+		DI::config()->set('system', 'dbclean-expire-limit', 2);
+		for ($id = 9020; $id < 9025; $id++) {
+			$this->insertThread($id, $id + 100, false);
+			$this->insertUnclaimed($id + 10, $id + 200, false);
+		}
+
+		DBA::e('SET FOREIGN_KEY_CHECKS = 1');
+		$this->runExpiry();
+
+		self::assertSame(0, DBA::count('item-uri', ["`id` BETWEEN ? AND ?", 9020, 9034]));
+	}
+
 	private function runExpiry(): void
 	{
 		$method = new \ReflectionMethod(ExpirePosts::class, 'deleteExpiredExternalPosts');

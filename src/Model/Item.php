@@ -2418,6 +2418,11 @@ class Item
 
 		if ($expire_network_only) {
 			$condition[0] .= " AND NOT `wall`";
+		} else {
+			// Both values are listed, so that the database can use the index on "uid", "wall" and "received"
+			$condition[0] .= " AND `wall` IN (?, ?)";
+			$condition[] = false;
+			$condition[] = true;
 		}
 
 		if ($network != "") {
