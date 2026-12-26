@@ -482,6 +482,10 @@ window.onDocumentReady('body', function() {
 			updateCounter(type, number);
 		});
 
+		// The entries for videos and feeds are in the user menu on small screens, so the menu button shows their sum
+		const menuCount = (parseInt(data['videos-new'], 10) || 0) + (parseInt(data['feeds-new'], 10) || 0);
+		updateCounter('user-menu', menuCount < 1000 ? menuCount : '999+');
+
 		/* NOTE: frio does not have intro-update-li or mail-update-li */
 		var intro = data['intro'];
 		if (intro == 0) {
@@ -1270,13 +1274,16 @@ function updateCounter(type, counter) {
 		return;
 	}
 
+	// The class is used for counters that are shown in more than one place, like the navbar and the user menu
+	const $counters = $('#' + type + '-update, .' + type + '-update');
+
 	if (counter == 0) {
 		counter = '';
-		$('#' + type + '-update').removeClass('show');
+		$counters.removeClass('show');
 	} else {
-		$('#' + type + '-update').addClass('show');
+		$counters.addClass('show');
 	}
-	$('#' + type + '-update').text(counter);
+	$counters.text(counter);
 }
 
 function updateItem(itemNo, guid) {
