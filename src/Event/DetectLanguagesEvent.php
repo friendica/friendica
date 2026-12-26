@@ -17,10 +17,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class DetectLanguagesEvent extends AbstractEvent
+final class DetectLanguagesEvent extends AbstractEvent implements \Friendica\Contracts\Event\DetectLanguagesEvent
 {
-	public const NAME = 'friendica.data.detect_languages';
-
 	/**
 	 * @internal
 	 */

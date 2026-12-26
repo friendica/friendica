@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class AddonSettingsEvent extends AbstractEvent
+final class AddonSettingsEvent extends AbstractEvent implements \Friendica\Contracts\Event\AddonSettingsEvent
 {
-	public const NAME = 'friendica.data.addon_settings';
-
 	/** @var list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, ?string>|null}> */
 	private array $sections = [];
 

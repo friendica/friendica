@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class ConnectorSettingsPostEvent extends AbstractEvent
+final class ConnectorSettingsPostEvent extends AbstractEvent implements \Friendica\Contracts\Event\ConnectorSettingsPostEvent
 {
-	public const NAME = 'friendica.data.connector_settings_post';
-
 	/**
 	 * @internal
 	 *

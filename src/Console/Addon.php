@@ -140,7 +140,7 @@ HELP;
 		$addonname = $this->getArgument(1);
 
 		$addon = Strings::sanitizeFilePathItem($addonname);
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !$this->addonHelper->isBootstrapAddon($addon)) {
 			throw new RuntimeException($this->l10n->t('Addon not found'));
 		}
 
@@ -164,7 +164,7 @@ HELP;
 		$addonname = $this->getArgument(1);
 
 		$addon = Strings::sanitizeFilePathItem($addonname);
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !$this->addonHelper->isBootstrapAddon($addon)) {
 			throw new RuntimeException($this->l10n->t('Addon not found'));
 		}
 

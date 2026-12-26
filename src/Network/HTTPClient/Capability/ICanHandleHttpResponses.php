@@ -13,7 +13,7 @@ use Psr\Http\Message\StreamInterface;
 /**
  * Temporary class to map Friendica used variables based on PSR-7 HTTPResponse
  */
-interface ICanHandleHttpResponses
+interface ICanHandleHttpResponses extends \Friendica\Contracts\Service\HttpResponse
 {
 	/**
 	 * Gets the Return Code
