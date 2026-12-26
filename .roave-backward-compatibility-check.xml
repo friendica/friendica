@@ -59,6 +59,7 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] ADDED\: Parameter highlightUriId was added to Method getDisplayData\(\) of class Friendica\\Module\\Item\\Display$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter latest was added to Method fetchOutbox\(\) of class Friendica\\Protocol\\ActivityPub$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter call_connectors was added to Method execute\(\) of class Friendica\\Worker\\Notifier$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter request was added to Method rfc9421SignatureBase\(\) of class Friendica\\Util\\HTTPSignature$#</ignored-regex>
 
         <!-- Pass the user id as the new second argument. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter uid was added to Method getAudioAttachment\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
