@@ -233,6 +233,8 @@ The composition root (`DI`, `App`, `Core\Console`) may use every tier, but nothi
 it depends on nothing and every tier may use it. It holds only interfaces, enums and `final readonly` value objects,
 enforced by `tests/Unit/Architecture/ContractsTest.php`. `Friendica\Contracts\Event` gets an interface for each event as
 addons need it, the event class implements it and the interface defines its `NAME`.
+`Friendica\Contracts\Service` holds what addons call: the core class or interface implements it and may offer more,
+deprecated parameters stay out of the contract.
 
 **Frozen folders:** `src/Object/`, `src/Factory/` and `src/Collection/` may shrink, never grow.
 New factories, collections and typed objects go next to their feature (`src/<Feature>/Factory/`, …), enforced by `tests/Unit/Architecture/FrozenNamespaceTest.php`.
