@@ -22,7 +22,21 @@
 				<button type="submit" name="importcontact-submit" class="btn btn-primary"
 					value="{{$submit}}">{{$submit}}</button>
 			</div>
+		</form>
+
+		<h2>{{$blocklist_title}}</h2>
+		<form action="settings/importcontacts" method="post" autocomplete="off" class="panel"
+			enctype="multipart/form-data">
+			<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
+			<input type="hidden" name="MAX_FILE_SIZE" value="{{$importcontact_maxsize}}">
+			<div class="panel-body">
+				<p>{{$blocklist_text}}</p>
+				{{include file="field_input.tpl" field=$blocklist_file}}
+				{{include file="field_select.tpl" field=$blocklist_action}}
+			</div>
+			<div class="panel-footer">
+				<button type="submit" name="importblocklist-submit" class="btn btn-primary" value="1">{{$blocklist_button}}</button>
+			</div>
+		</form>
 	</div>
-	</form>
-</div>
 </div>

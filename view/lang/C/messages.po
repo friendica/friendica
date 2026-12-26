@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 09:56+0000\n"
+"POT-Creation-Date: 2026-12-25 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,8 +75,8 @@ msgstr ""
 #: src/Module/Search/Directory.php:23 src/Module/Search/SavedList.php:57
 #: src/Module/Settings/Account.php:36 src/Module/Settings/Account.php:345
 #: src/Module/Settings/Channels.php:54 src/Module/Settings/Channels.php:135
-#: src/Module/Settings/ContactImport.php:45
-#: src/Module/Settings/ContactImport.php:110
+#: src/Module/Settings/ContactImport.php:47
+#: src/Module/Settings/ContactImport.php:114
 #: src/Module/Settings/Delegation.php:103 src/Module/Settings/Display.php:93
 #: src/Module/Settings/Display.php:264
 #: src/Module/Settings/Profile/Photo/Crop.php:177
@@ -4544,7 +4544,7 @@ msgstr ""
 #: src/Module/Admin/Themes/Index.php:105 src/Module/Admin/Tos.php:72
 #: src/Module/Settings/Addons.php:70 src/Module/Settings/Connectors.php:154
 #: src/Module/Settings/Connectors.php:251
-#: src/Module/Settings/ContactImport.php:118
+#: src/Module/Settings/ContactImport.php:122
 #: src/Module/Settings/Delegation.php:171 src/Module/Settings/Display.php:507
 #: src/Module/Settings/Features.php:82
 #: src/Module/Settings/Profile/Index.php:265
@@ -6682,7 +6682,7 @@ msgstr ""
 
 #: src/Module/BaseSettings.php:169
 #: src/Module/Moderation/Blocklist/Contact/Import.php:108
-#: src/Module/Settings/ContactImport.php:117
+#: src/Module/Settings/ContactImport.php:121
 msgid "Import Contacts"
 msgstr ""
 
@@ -6774,6 +6774,7 @@ msgstr ""
 #: src/Module/Security/ResetPassword.php:103
 #: src/Module/Security/TwoFactor/Verify.php:85
 #: src/Module/Settings/Channels.php:184 src/Module/Settings/Channels.php:217
+#: src/Module/Settings/ContactImport.php:131
 #: src/Module/Settings/TwoFactor/Index.php:149
 #: src/Module/Settings/TwoFactor/Verify.php:149
 msgid "Required"
@@ -7067,6 +7068,7 @@ msgstr ""
 #: src/Module/Moderation/Blocklist/Contact.php:108
 #: src/Module/Moderation/Users/Active.php:93
 #: src/Module/Moderation/Users/Index.php:101
+#: src/Module/Settings/ContactImport.php:133
 msgid "Block"
 msgstr ""
 
@@ -7080,6 +7082,7 @@ msgstr ""
 #: src/Module/Contact.php:466 src/Module/Contact/Profile.php:542
 #: src/Module/Notifications/Introductions.php:130
 #: src/Module/Notifications/Introductions.php:206
+#: src/Module/Settings/ContactImport.php:134
 msgid "Ignore"
 msgstr ""
 
@@ -11860,30 +11863,70 @@ msgstr ""
 msgid "Move to folder:"
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:55
-#: src/Module/Settings/ContactImport.php:98
+#: src/Module/Settings/ContactImport.php:57
+#: src/Module/Settings/ContactImport.php:100
 msgid "Importing Contacts done"
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:63
+#: src/Module/Settings/ContactImport.php:65
 msgid "Contact CSV file upload error"
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:120
+#: src/Module/Settings/ContactImport.php:124
 msgid "Upload a CSV file that contains the handle of your followed accounts in the first column you exported from the old account. Your contacts will be added in the background. This can take some time."
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:121
+#: src/Module/Settings/ContactImport.php:125
 msgid "Upload File"
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:123
+#: src/Module/Settings/ContactImport.php:127
 msgid "Your legacy ActivityPub/GNU Social account"
 msgstr ""
 
-#: src/Module/Settings/ContactImport.php:123
+#: src/Module/Settings/ContactImport.php:127
 msgid "If you enter your old account name from an ActivityPub based system or your GNU Social/Statusnet account name here (in the format user@domain.tld), your contacts will be added in the background. This can take some time."
 msgstr ""
+
+#: src/Module/Settings/ContactImport.php:128
+#: src/Module/Settings/ContactImport.php:130
+msgid "Import Blocklist"
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:129
+msgid "Upload a CSV file with the accounts you blocked or muted on another server, e.g. exported from Mastodon. The accounts will be processed in the background. This can take some time."
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:131
+msgid "Blocklist CSV file"
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:131
+msgid "The first column has to contain the handle or the URL of the account."
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:132
+msgid "What to do with these accounts"
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:132
+msgid "Blocking an account also ends an existing contact relationship with it."
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:154
+msgid "Blocklist CSV file upload error"
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:169
+msgid "No valid accounts found in the CSV file."
+msgstr ""
+
+#: src/Module/Settings/ContactImport.php:178
+#, php-format
+msgid "%d account of the blocklist will be processed in the background."
+msgid_plural "%d accounts of the blocklist will be processed in the background."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Module/Settings/Delegation.php:48 src/Module/Settings/Delegation.php:70
 msgid "Delegated administrators can view but not change delegation permissions."
