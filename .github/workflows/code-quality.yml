@@ -136,7 +136,11 @@ jobs:
           ln -s "$PWD/vendor" "$RUNNER_TEMP/base/vendor"
           analyse() {
             (cd "$1" && cp "$RUNNER_TEMP/deptrac.yaml" deptrac.yaml && php -d memory_limit=1G vendor/bin/deptrac analyse --no-progress --formatter=json --output="$2" > /dev/null || true)
-            jq -r '.files[].messages[] | select(.type == "error") | .message' "$2" | sort -u
+            # Deptrac reports BaseModule's use of DI again for each subclass, so every new module would fail.
+            # BaseModule no longer uses DI on develop, so only its own violations count.
+            jq -r '.files | to_entries[] | (.key | endswith("/src/BaseModule.php")) as $base | .value.messages[]
+              | select(.type == "error") | .message
+              | select(($base | not) or startswith("Friendica\\BaseModule "))' "$2" | sort -u
           }
           analyse "$RUNNER_TEMP/base" "$RUNNER_TEMP/base.json" > "$RUNNER_TEMP/base.txt"
           analyse "$PWD" "$RUNNER_TEMP/head.json" > "$RUNNER_TEMP/head.txt"

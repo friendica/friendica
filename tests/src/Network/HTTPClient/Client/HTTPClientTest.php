@@ -303,6 +303,35 @@ class HTTPClientTest extends MockedTestCase
 		self::assertSame([[]], $pins->getArrayCopy());
 	}
 
+	public static function streamedRequestProvider(): array
+	{
+		return [
+			// Plain HTTP connects to the checked address
+			'http' => ['http://mastodon.social/video.mp4', '#^http://([0-9.]+|\[[0-9a-f:]+\])/video\.mp4$#', false],
+			// The certificate check only accepts the requested host
+			'https' => ['https://mastodon.social/video.mp4', '#^https://mastodon\.social/video\.mp4$#', true],
+		];
+	}
+
+	/** Guzzle's stream handler ignores the curl options, so the pinning has to work without them. */
+	#[DataProvider('streamedRequestProvider')]
+	public function testStreamedRequestOnlyReachesTheCheckedHost(string $url, string $expectedUri, bool $expectedVerify): void
+	{
+		DI::config()->set('system', 'verifyssl', false);
+
+		$mock = new MockHandler([new Response(200)]);
+		$this->httpRequestHandler->setHandler($mock);
+
+		self::assertTrue(DI::httpClient()->get($url, HttpClientAccept::DEFAULT, [HttpClientOptions::STREAM => true])->isSuccess());
+
+		$request = $mock->getLastRequest();
+		self::assertNotNull($request);
+		self::assertMatchesRegularExpression($expectedUri, (string) $request->getUri());
+		self::assertSame('mastodon.social', $request->getHeaderLine('Host'));
+		self::assertSame($expectedVerify, $mock->getLastOptions()[RequestOptions::VERIFY]);
+		self::assertArrayNotHasKey('curl', $mock->getLastOptions());
+	}
+
 	/** Private targets stay blocked when a proxy is configured. */
 	public function testPrivateTargetIsNotRequestedThroughProxy(): void
 	{
