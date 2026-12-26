@@ -17,10 +17,10 @@ class BaseCollectionTest extends TestCase
 {
 	public function testChunk(): void
 	{
-		$entity1 = \Mockery::mock(BaseEntity::class);
-		$entity2 = \Mockery::mock(BaseEntity::class);
-		$entity3 = \Mockery::mock(BaseEntity::class);
-		$entity4 = \Mockery::mock(BaseEntity::class);
+		$entity1 = $this->createStub(BaseEntity::class);
+		$entity2 = $this->createStub(BaseEntity::class);
+		$entity3 = $this->createStub(BaseEntity::class);
+		$entity4 = $this->createStub(BaseEntity::class);
 
 		$collection = new BaseCollection([$entity1, $entity2]);
 
@@ -44,7 +44,7 @@ class BaseCollectionTest extends TestCase
 	{
 		$this->expectException(\RangeException::class);
 
-		$entity1 = \Mockery::mock(BaseEntity::class);
+		$entity1 = $this->createStub(BaseEntity::class);
 
 		$collection = new BaseCollection([$entity1]);
 

@@ -11,15 +11,13 @@ use Friendica\App\BaseURL;
 use Friendica\App\Request;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Model\User\Cookie;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\StaticCookie;
-use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\TestCase;
 
-class CookieTest extends MockedTestCase
+class CookieTest extends TestCase
 {
-	/** @var MockInterface|IManageConfigValues */
-	private $config;
-	/** @var MockInterface|BaseURL */
+	/** @var BaseURL&Stub */
 	private $baseUrl;
 
 	public const SERVER_ARRAY = ['REMOTE_ADDR' => '1.2.3.4'];
@@ -30,8 +28,8 @@ class CookieTest extends MockedTestCase
 
 		parent::setUp();
 
-		$this->config  = \Mockery::mock(IManageConfigValues::class);
-		$this->baseUrl = \Mockery::mock(BaseURL::class);
+		$this->baseUrl = $this->createStub(BaseURL::class);
+		$this->baseUrl->method('getScheme')->willReturn('https');
 	}
 
 	protected function tearDown(): void
@@ -41,19 +39,30 @@ class CookieTest extends MockedTestCase
 		parent::tearDown();
 	}
 
+	private function createConfig(int|string $privateKey, int|string $lifetime = '7'): IManageConfigValues
+	{
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturnCallback(fn (string $cat, string $key): int|string => match ([$cat, $key]) {
+			['system', 'site_prvkey']          => $privateKey,
+			['system', 'auth_cookie_lifetime'] => $lifetime,
+			['proxy', 'trusted_proxies']       => '',
+			['proxy', 'forwarded_for_headers'] => Request::DEFAULT_FORWARD_FOR_HEADER,
+			default                            => self::fail('Unexpected call'),
+		});
+
+		return $config;
+	}
+
 	/**
 	 * Test if we can create a basic cookie instance
 	 */
 	public function testInstance(): void
 	{
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn('1235')->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn('7')->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
+		$config = $this->createConfig('1235');
 
-		$request = new Request($this->config, static::SERVER_ARRAY);
+		$request = new Request($config, static::SERVER_ARRAY);
 
-		$cookie = new Cookie($request, $this->config, $this->baseUrl);
+		$cookie = new Cookie($request, $config, $this->baseUrl);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 	}
 
@@ -112,14 +121,11 @@ class CookieTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataGet')]
 	public function testGet(array $cookieData, bool $hasValues, $uid, $hash, $ip): void
 	{
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn('1235')->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn('7')->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
+		$config = $this->createConfig('1235');
 
-		$request = new Request($this->config, static::SERVER_ARRAY);
+		$request = new Request($config, static::SERVER_ARRAY);
 
-		$cookie = new Cookie($request, $this->config, $this->baseUrl, $cookieData);
+		$cookie = new Cookie($request, $config, $this->baseUrl, $cookieData);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
 		if (isset($uid)) {
@@ -172,14 +178,11 @@ class CookieTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataCheck')]
 	public function testCheck(string $serverPrivateKey, string $userPrivateKey, string $password, string $assertHash, bool $assertTrue): void
 	{
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn($serverPrivateKey)->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn('7')->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
+		$config = $this->createConfig($serverPrivateKey);
 
-		$request = new Request($this->config, static::SERVER_ARRAY);
+		$request = new Request($config, static::SERVER_ARRAY);
 
-		$cookie = new Cookie($request, $this->config, $this->baseUrl);
+		$cookie = new Cookie($request, $config, $this->baseUrl);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
 		self::assertEquals($assertTrue, $cookie->comparePrivateDataHash($assertHash, $password, $userPrivateKey));
@@ -232,16 +235,11 @@ class CookieTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataSet')]
 	public function testSet($serverKey, $uid, $password, $privateKey, $assertHash, $remoteIp, $serverArray): void
 	{
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn($serverKey)->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn(Cookie::DEFAULT_EXPIRE)->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
-		$this->config->shouldReceive('get')->with('proxy', 'forwarded_for_headers')->andReturn(Request::DEFAULT_FORWARD_FOR_HEADER);
+		$config = $this->createConfig($serverKey, Cookie::DEFAULT_EXPIRE);
 
+		$request = new Request($config, $serverArray);
 
-		$request = new Request($this->config, $serverArray);
-
-		$cookie = new StaticCookie($request, $this->config, $this->baseUrl);
+		$cookie = new StaticCookie($request, $config, $this->baseUrl);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
 		$cookie->setMultiple([
@@ -258,15 +256,11 @@ class CookieTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataSet')]
 	public function testDoubleSet($serverKey, $uid, $password, $privateKey, $assertHash, $remoteIp, $serverArray): void
 	{
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn($serverKey)->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn(Cookie::DEFAULT_EXPIRE)->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
-		$this->config->shouldReceive('get')->with('proxy', 'forwarded_for_headers')->andReturn(Request::DEFAULT_FORWARD_FOR_HEADER);
+		$config = $this->createConfig($serverKey, Cookie::DEFAULT_EXPIRE);
 
-		$request = new Request($this->config, $serverArray);
+		$request = new Request($config, $serverArray);
 
-		$cookie = new StaticCookie($request, $this->config, $this->baseUrl, $serverArray);
+		$cookie = new StaticCookie($request, $config, $this->baseUrl, $serverArray);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
 		$cookie->set('uid', $uid);
@@ -284,14 +278,11 @@ class CookieTest extends MockedTestCase
 			Cookie::NAME => 'test',
 		];
 
-		$this->baseUrl->shouldReceive('getScheme')->andReturn('https')->once();
-		$this->config->shouldReceive('get')->with('system', 'site_prvkey')->andReturn(24)->once();
-		$this->config->shouldReceive('get')->with('system', 'auth_cookie_lifetime', Cookie::DEFAULT_EXPIRE)->andReturn(Cookie::DEFAULT_EXPIRE)->once();
-		$this->config->shouldReceive('get')->with('proxy', 'trusted_proxies', '')->andReturn('')->once();
+		$config = $this->createConfig(24, Cookie::DEFAULT_EXPIRE);
 
-		$request = new Request($this->config, static::SERVER_ARRAY);
+		$request = new Request($config, static::SERVER_ARRAY);
 
-		$cookie = new StaticCookie($request, $this->config, $this->baseUrl);
+		$cookie = new StaticCookie($request, $config, $this->baseUrl);
 		self::assertInstanceOf(Cookie::class, $cookie); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
 		self::assertEquals('test', StaticCookie::$_COOKIE[Cookie::NAME]);

@@ -10,22 +10,22 @@ namespace Friendica\Test\Unit\Util\EMailer;
 use Friendica\App\BaseURL;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
-use Friendica\Test\MockedTestCase;
-use Mockery\MockInterface;
 use Friendica\Test\Util\VFSTrait;
 use Friendica\Util\EMailer\MailBuilder;
 use Friendica\Util\EMailer\SystemMailBuilder;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\TestCase;
 
-class SystemMailBuilderTest extends MockedTestCase
+class SystemMailBuilderTest extends TestCase
 {
 	use VFSTrait;
 
-	/** @var IManageConfigValues|MockInterface */
+	/** @var IManageConfigValues&Stub */
 	private $config;
-	/** @var L10n|MockInterface */
+	/** @var L10n&Stub */
 	private $l10n;
-	/** @var BaseURL|MockInterface */
+	/** @var BaseURL&Stub */
 	private $baseUrl;
 
 	protected function setUp(): void
@@ -34,13 +34,16 @@ class SystemMailBuilderTest extends MockedTestCase
 
 		$this->setUpVfsDir();
 
-		$this->config = \Mockery::mock(IManageConfigValues::class);
-		$this->config->shouldReceive('get')->with('config', 'admin_name')->andReturn('Admin');
-		$this->l10n = \Mockery::mock(L10n::class);
-		$this->l10n->shouldReceive('t')->andReturnUsing(fn ($msg) => $msg);
-		$this->baseUrl = \Mockery::mock(BaseURL::class);
-		$this->baseUrl->shouldReceive('getHost')->andReturn('friendica.local');
-		$this->baseUrl->shouldReceive('__toString')->andReturn('http://friendica.local');
+		$this->config = $this->createStub(IManageConfigValues::class);
+		$this->config->method('get')->willReturnCallback(fn (string $cat, string $key): string => match ([$cat, $key]) {
+			['config', 'admin_name'] => 'Admin',
+			default                  => self::fail('Unexpected call'),
+		});
+		$this->l10n = $this->createStub(L10n::class);
+		$this->l10n->method('t')->willReturnArgument(0);
+		$this->baseUrl = $this->createStub(BaseURL::class);
+		$this->baseUrl->method('getHost')->willReturn('friendica.local');
+		$this->baseUrl->method('__toString')->willReturn('http://friendica.local');
 	}
 
 	/**

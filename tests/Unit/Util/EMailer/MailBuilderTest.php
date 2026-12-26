@@ -12,26 +12,26 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Network\HTTPException\UnprocessableEntityException;
 use Friendica\Object\EMail\IEmail;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\SampleMailBuilder;
 use Friendica\Test\Util\VFSTrait;
 use Friendica\Util\EMailer\MailBuilder;
-use Mockery\MockInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\TestCase;
 
 /**
  * This class tests the "MailBuilder" (@see MailBuilder )
  * Since it's an abstract class and every extended class of it has dependencies, we use a "SampleMailBuilder" (@see SampleMailBuilder ) to make this class work
  */
-class MailBuilderTest extends MockedTestCase
+class MailBuilderTest extends TestCase
 {
 	use VFSTrait;
 
-	/** @var IManageConfigValues|MockInterface */
+	/** @var IManageConfigValues&Stub */
 	private $config;
-	/** @var L10n|MockInterface */
+	/** @var L10n&Stub */
 	private $l10n;
-	/** @var BaseURL|MockInterface */
+	/** @var BaseURL&Stub */
 	private $baseUrl;
 
 	/** @var array */
@@ -43,11 +43,11 @@ class MailBuilderTest extends MockedTestCase
 
 		$this->setUpVfsDir();
 
-		$this->config  = \Mockery::mock(IManageConfigValues::class);
-		$this->l10n    = \Mockery::mock(L10n::class);
-		$this->baseUrl = \Mockery::mock(BaseURL::class);
-		$this->baseUrl->shouldReceive('getHost')->andReturn('friendica.local');
-		$this->baseUrl->shouldReceive('__toString')->andReturn('http://friendica.local');
+		$this->config  = $this->createStub(IManageConfigValues::class);
+		$this->l10n    = $this->createStub(L10n::class);
+		$this->baseUrl = $this->createStub(BaseURL::class);
+		$this->baseUrl->method('getHost')->willReturn('friendica.local');
+		$this->baseUrl->method('__toString')->willReturn('http://friendica.local');
 
 		$this->defaultHeaders = [];
 	}

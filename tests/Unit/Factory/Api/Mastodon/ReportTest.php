@@ -18,17 +18,17 @@ use Friendica\Moderation\Entity\Report\Post as ReportPost;
 use Friendica\Moderation\Entity\Report\Rule as ReportRule;
 use Friendica\Object\Api\Mastodon\Account as MstdnAccount;
 use Friendica\Object\Api\Mastodon\Status as MstdnStatus;
-use Friendica\Test\MockedTestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\TestCase;
 
-class ReportTest extends MockedTestCase
+class ReportTest extends TestCase
 {
 	public function testCreateFromReportEntityMapsFields(): void
 	{
-		$logger         = \Mockery::mock(LoggerInterface::class);
-		$database       = \Mockery::mock(Database::class);
-		$accountFactory = \Mockery::mock(Account::class);
-		$statusFactory  = \Mockery::mock(Status::class);
+		$logger         = $this->createStub(LoggerInterface::class);
+		$database       = $this->createMock(Database::class);
+		$accountFactory = $this->createMock(Account::class);
+		$statusFactory  = $this->createMock(Status::class);
 
 		$factory = new Report($logger, $database, $accountFactory, $statusFactory);
 
@@ -56,29 +56,39 @@ class ReportTest extends MockedTestCase
 			id: 42,
 		);
 
-		$reporterAccount = \Mockery::mock(MstdnAccount::class);
-		$reporterAccount->shouldReceive('toArray')->once()->andReturn(['id' => 'acc-10']);
-		$targetAccount = \Mockery::mock(MstdnAccount::class);
-		$targetAccount->shouldReceive('toArray')->once()->andReturn(['id' => 'acc-20']);
+		$reporterAccount = $this->createMock(MstdnAccount::class);
+		$reporterAccount->expects(self::once())->method('toArray')->willReturn(['id' => 'acc-10']);
+		$targetAccount = $this->createMock(MstdnAccount::class);
+		$targetAccount->expects(self::once())->method('toArray')->willReturn(['id' => 'acc-20']);
 
-		$accountFactory->shouldReceive('createFromContactId')->with(10, 99)->once()->andReturn($reporterAccount);
-		$accountFactory->shouldReceive('createFromContactId')->with(20, 99)->once()->andReturn($targetAccount);
+		$accountFactory->expects(self::exactly(2))->method('createFromContactId')->willReturnCallback(
+			fn (int $contactId, int $uid): \PHPUnit\Framework\MockObject\MockObject => match ([$contactId, $uid]) {
+				[10, 99] => $reporterAccount,
+				[20, 99] => $targetAccount,
+				default  => self::fail('Unexpected call'),
+			},
+		);
 
-		$database->shouldReceive('selectToArray')->with('report-post', ['uri-id'], ['rid' => 42])->once()->andReturn([
-			['uri-id' => 1001],
-			['uri-id' => 1002],
-		]);
-		$database->shouldReceive('selectToArray')->with('report-rule', ['line-id', 'text'], ['rid' => 42])->once()->andReturn([
-			['line-id' => 7, 'text' => 'Be kind'],
-		]);
+		$database->expects(self::exactly(2))->method('selectToArray')->willReturnCallback(
+			fn (string $table, array $fields, array $condition): array => match ([$table, $fields, $condition]) {
+				['report-post', ['uri-id'], ['rid' => 42]]          => [['uri-id' => 1001], ['uri-id' => 1002]],
+				['report-rule', ['line-id', 'text'], ['rid' => 42]] => [['line-id' => 7, 'text' => 'Be kind']],
+				default                                             => self::fail('Unexpected call'),
+			},
+		);
 
-		$statusA = \Mockery::mock(MstdnStatus::class);
-		$statusA->shouldReceive('toArray')->once()->andReturn(['id' => 'status-1001']);
-		$statusB = \Mockery::mock(MstdnStatus::class);
-		$statusB->shouldReceive('toArray')->once()->andReturn(['id' => 'status-1002']);
+		$statusA = $this->createMock(MstdnStatus::class);
+		$statusA->expects(self::once())->method('toArray')->willReturn(['id' => 'status-1001']);
+		$statusB = $this->createMock(MstdnStatus::class);
+		$statusB->expects(self::once())->method('toArray')->willReturn(['id' => 'status-1002']);
 
-		$statusFactory->shouldReceive('createFromUriId')->with(1001, 99)->once()->andReturn($statusA);
-		$statusFactory->shouldReceive('createFromUriId')->with(1002, 99)->once()->andReturn($statusB);
+		$statusFactory->expects(self::exactly(2))->method('createFromUriId')->willReturnCallback(
+			fn (int $uriId, int $uid): \PHPUnit\Framework\MockObject\MockObject => match ([$uriId, $uid]) {
+				[1001, 99] => $statusA,
+				[1002, 99] => $statusB,
+				default    => self::fail('Unexpected call'),
+			},
+		);
 
 		$result = $factory->createFromReportEntity($report)->toArray();
 
@@ -98,10 +108,10 @@ class ReportTest extends MockedTestCase
 
 	public function testCreateFromReportEntitySkipsBrokenDependencies(): void
 	{
-		$logger         = \Mockery::mock(LoggerInterface::class);
-		$database       = \Mockery::mock(Database::class);
-		$accountFactory = \Mockery::mock(Account::class);
-		$statusFactory  = \Mockery::mock(Status::class);
+		$logger         = $this->createStub(LoggerInterface::class);
+		$database       = $this->createMock(Database::class);
+		$accountFactory = $this->createMock(Account::class);
+		$statusFactory  = $this->createMock(Status::class);
 
 		$factory = new Report($logger, $database, $accountFactory, $statusFactory);
 
@@ -125,18 +135,28 @@ class ReportTest extends MockedTestCase
 			id: 43,
 		);
 
-		$accountFactory->shouldReceive('createFromContactId')->with(11, 0)->once()->andThrow(new \RuntimeException('missing'));
-		$accountFactory->shouldReceive('createFromContactId')->with(21, 0)->once()->andThrow(new \RuntimeException('missing'));
+		$contactLookups = [];
+		$accountFactory->expects(self::exactly(2))->method('createFromContactId')->willReturnCallback(
+			function (int $contactId, int $uid) use (&$contactLookups): never {
+				$contactLookups[] = [$contactId, $uid];
 
-		$database->shouldReceive('selectToArray')->with('report-post', ['uri-id'], ['rid' => 43])->once()->andReturn([
-			['uri-id' => 2001],
-		]);
-		$database->shouldReceive('selectToArray')->with('report-rule', ['line-id', 'text'], ['rid' => 43])->once()->andReturn([]);
+				throw new \RuntimeException('missing');
+			},
+		);
 
-		$statusFactory->shouldReceive('createFromUriId')->with(2001, 0)->once()->andThrow(new \RuntimeException('status failed'));
+		$database->expects(self::exactly(2))->method('selectToArray')->willReturnCallback(
+			fn (string $table, array $fields, array $condition): array => match ([$table, $fields, $condition]) {
+				['report-post', ['uri-id'], ['rid' => 43]]          => [['uri-id' => 2001]],
+				['report-rule', ['line-id', 'text'], ['rid' => 43]] => [],
+				default                                             => self::fail('Unexpected call'),
+			},
+		);
+
+		$statusFactory->expects(self::once())->method('createFromUriId')->with(2001, 0)->willThrowException(new \RuntimeException('status failed'));
 
 		$result = $factory->createFromReportEntity($report)->toArray();
 
+		self::assertEqualsCanonicalizing([[11, 0], [21, 0]], $contactLookups);
 		self::assertSame('43', $result['id']);
 		self::assertFalse($result['action_taken']);
 		self::assertNull($result['action_taken_at']);

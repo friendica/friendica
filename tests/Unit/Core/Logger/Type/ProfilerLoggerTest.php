@@ -9,61 +9,49 @@ namespace Friendica\Test\Unit\Core\Logger\Type;
 
 use Friendica\Core\Logger\Type\ProfilerLogger;
 use Friendica\Test\LoggerDataTrait;
-use Friendica\Test\MockedTestCase;
 use Friendica\Util\Profiler;
-use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
 
-class ProfilerLoggerTest extends MockedTestCase
+class ProfilerLoggerTest extends TestCase
 {
 	use LoggerDataTrait;
 
-	/**
-	 * @var LoggerInterface|MockInterface
-	 */
-	private $logger;
-	/**
-	 * @var Profiler|MockInterface
-	 */
-	private $profiler;
+	private LoggerInterface&MockObject $logger;
+	private Profiler&MockObject $profiler;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
-		$this->logger   = \Mockery::mock(LoggerInterface::class);
-		$this->profiler = \Mockery::mock(Profiler::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
+		$this->profiler = $this->createMock(Profiler::class);
 	}
 
 	/**
 	 * Test if the profiler is profiling data
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
-	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testProfiling($function, $message, array $context): void
 	{
 		$logger = new ProfilerLogger($this->logger, $this->profiler);
 
-		$this->logger->shouldReceive($function)->with($message, $context)->once();
-		$this->profiler->shouldReceive('startRecording')->with('file')->once();
-		$this->profiler->shouldReceive('stopRecording');
-		$this->profiler->shouldReceive('saveTimestamp');
+		$this->logger->expects(self::once())->method($function)->with($message, $context);
+		$this->profiler->expects(self::once())->method('startRecording')->with('file');
 		$logger->$function($message, $context);
 	}
 
 	/**
 	 * Test the log() function
 	 */
-	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testProfilingLog(): void
 	{
 		$logger = new ProfilerLogger($this->logger, $this->profiler);
 
-		$this->logger->shouldReceive('log')->with(LogLevel::WARNING, 'test', ['a' => 'context'])->once();
-		$this->profiler->shouldReceive('startRecording')->with('file')->once();
-		$this->profiler->shouldReceive('stopRecording');
-		$this->profiler->shouldReceive('saveTimestamp');
+		$this->logger->expects(self::once())->method('log')->with(LogLevel::WARNING, 'test', ['a' => 'context']);
+		$this->profiler->expects(self::once())->method('startRecording')->with('file');
 
 		$logger->log(LogLevel::WARNING, 'test', ['a' => 'context']);
 	}

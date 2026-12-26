@@ -11,13 +11,13 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Hooks\Capability\ICanRegisterStrategies;
 use Friendica\Core\Hooks\Exceptions\HookConfigException;
 use Friendica\Core\Hooks\Util\StrategiesFileManager;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\VFSTrait;
 use org\bovigo\vfs\vfsStream;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\TestCase;
 
-class StrategiesFileManagerTest extends MockedTestCase
+class StrategiesFileManagerTest extends TestCase
 {
 	use VFSTrait;
 
@@ -156,20 +156,25 @@ class StrategiesFileManagerTest extends MockedTestCase
 			->withContent($addonContent)
 			->at($this->root);
 
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')->andReturn(['testaddon' => ['admin' => false]])->once();
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects(self::once())->method('get')->willReturn(['testaddon' => ['admin' => false]]);
 
 		$hookFileManager = new StrategiesFileManager($this->root->url(), $config);
 
-		$instanceManager = \Mockery::mock(ICanRegisterStrategies::class);
-		foreach ($assertStrategies as $assertStrategy) {
-			$instanceManager->shouldReceive('registerStrategy')->withArgs($assertStrategy)->once();
-		}
+		$registered      = [];
+		$instanceManager = $this->createStub(ICanRegisterStrategies::class);
+		$instanceManager->method('registerStrategy')->willReturnCallback(
+			function (string ...$strategy) use (&$registered, $instanceManager): ICanRegisterStrategies {
+				$registered[] = $strategy;
+
+				return $instanceManager;
+			},
+		);
 
 		$hookFileManager->loadConfig();
 		$hookFileManager->setupStrategies($instanceManager);
 
-		self::expectNotToPerformAssertions();
+		self::assertEqualsCanonicalizing($assertStrategies, $registered);
 	}
 
 	/**
@@ -177,8 +182,7 @@ class StrategiesFileManagerTest extends MockedTestCase
 	 */
 	public function testMissingStrategiesFile(): void
 	{
-		$config          = \Mockery::mock(IManageConfigValues::class);
-		$instanceManager = \Mockery::mock(ICanRegisterStrategies::class);
+		$config          = $this->createStub(IManageConfigValues::class);
 		$hookFileManager = new StrategiesFileManager($this->root->url(), $config);
 
 		self::expectException(HookConfigException::class);
@@ -195,8 +199,7 @@ class StrategiesFileManagerTest extends MockedTestCase
 	 */
 	public function testWrongStrategiesFile(): void
 	{
-		$config          = \Mockery::mock(IManageConfigValues::class);
-		$instanceManager = \Mockery::mock(ICanRegisterStrategies::class);
+		$config          = $this->createStub(IManageConfigValues::class);
 		$hookFileManager = new StrategiesFileManager($this->root->url(), $config);
 
 		vfsStream::newFile(StrategiesFileManager::STATIC_DIR . '/' . StrategiesFileManager::CONFIG_NAME . '.config.php')

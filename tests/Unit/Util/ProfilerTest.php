@@ -8,35 +8,19 @@
 namespace Friendica\Test\Unit\Util;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Test\MockedTestCase;
 use Friendica\Util\Profiler;
-use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\TestCase;
 
-class ProfilerTest extends MockedTestCase
+class ProfilerTest extends TestCase
 {
-	/**
-	 * @var LoggerInterface|MockInterface
-	 */
-	private $logger;
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		$this->logger = \Mockery::mock(LoggerInterface::class);
-	}
-
 	/**
 	 * Test the Profiler setup
 	 */
 	public function testSetUp(): void
 	{
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')
-					->withAnyArgs()
-					->andReturn(true)
-					->twice();
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects(self::exactly(2))->method('get')->willReturn(true);
 		$profiler = new Profiler($config);
 
 		self::assertInstanceOf(Profiler::class, $profiler); // @phpstan-ignore staticMethod.alreadyNarrowedType
@@ -109,11 +93,8 @@ class ProfilerTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataPerformance')]
 	public function testSaveTimestamp($timestamp, $name, array $functions): void
 	{
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')
-					->withAnyArgs()
-					->andReturn(true)
-					->twice();
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(true);
 
 		$profiler = new Profiler($config);
 
@@ -130,11 +111,8 @@ class ProfilerTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataPerformance')]
 	public function testReset($timestamp, $name, array $functions): void
 	{
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')
-					->withAnyArgs()
-					->andReturn(true)
-					->twice();
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(true);
 
 		$profiler = new Profiler($config);
 
@@ -185,19 +163,16 @@ class ProfilerTest extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataBig')]
 	public function testSaveLog($data): void
 	{
-		$this->logger
-			->shouldReceive('info')
-			->with('test', \Mockery::any())
-			->once();
-		$this->logger
-			->shouldReceive('info')
-			->once();
+		$messages = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::exactly(2))->method('info')->willReturnCallback(
+			function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			},
+		);
 
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')
-					->withAnyArgs()
-					->andReturn(true)
-					->twice();
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(true);
 
 		$profiler = new Profiler($config);
 
@@ -207,7 +182,9 @@ class ProfilerTest extends MockedTestCase
 			}
 		}
 
-		$profiler->saveLog($this->logger, 'test');
+		$profiler->saveLog($logger, 'test');
+
+		self::assertContains('test', $messages);
 
 		$output = $profiler->getRendertimeString();
 
