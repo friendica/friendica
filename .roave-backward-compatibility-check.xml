@@ -255,6 +255,7 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Attachment\\Browser\#\$session changed from having no type to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\Module\\Media\\Attachment\\Browser\#\$appHelper changed from having no type to Friendica\\AppHelper$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$session of Friendica\\App\\Page\#run\(\) changed from Friendica\\Core\\Session\\Model\\UserSession to Friendica\\Core\\Session\\Capability\\IHandleUserSessions$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$gsid of Friendica\\Moderation\\Factory\\Report\#createFromReportsRequest\(\) changed from int to int\|null$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Type of property Friendica\\App\\Router\#\$routeCollector changed from having no type to FastRoute\\RouteCollector\|null$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Object\\Email\#__toString\(\) changed from no type to string$#</ignored-regex>
         <!-- The value of these constants changed, see upgrade-2026.08.md. Use App::version() instead of App::VERSION. -->
