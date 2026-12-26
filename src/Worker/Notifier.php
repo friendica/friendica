@@ -628,13 +628,20 @@ class Notifier
 			return false;
 		}
 
+		// The contacts are removed below, so the inboxes have to be fetched before.
+		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
+
 		while ($contact = DBA::fetch($contacts_stmt)) {
 			Contact::terminateFriendship($contact);
 		}
 		DBA::close($contacts_stmt);
 
-		$inboxes = ActivityPub\Transmitter::fetchTargetInboxesforUser($self_user_id);
 		foreach ($inboxes as $inbox => $receivers) {
+			// RemoveUser still needs the local copies to send the deletions of the posts, ExpireAndRemoveUsers removes them later.
+			if (DI::baseUrl()->isLocalUrl($inbox)) {
+				continue;
+			}
+
 			DI::logger()->info('Account removal via ActivityPub', ['uid' => $self_user_id, 'inbox' => $inbox]);
 			Worker::add(
 				['priority' => Worker::PRIORITY_NEGLIGIBLE, 'created' => $created, 'dont_fork' => true],

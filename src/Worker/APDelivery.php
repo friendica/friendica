@@ -18,7 +18,7 @@ class APDelivery
 	/**
 	 * Delivers ActivityPub messages
 	 *
-	 * @param string  $cmd       One of the Worker\Delivery constant values
+	 * @param string  $cmd       One of the Worker\Delivery constant values, empty for the bulk delivery of all queued posts of the inbox
 	 * @param integer $item_id   0 if no item is involved (like Delivery::REMOVAL and Delivery::PROFILEUPDATE)
 	 * @param string  $inbox     The URL of the recipient profile
 	 * @param integer $uid       The ID of the user who triggered this delivery
@@ -51,7 +51,8 @@ class APDelivery
 
 		DI::logger()->debug('Invoked', ['cmd' => $cmd, 'inbox' => $inbox, 'id' => $item_id, 'uri-id' => $uri_id, 'uid' => $uid]);
 
-		if (empty($uri_id)) {
+		// Don't check for the uri-id here, profile updates and removals have none.
+		if ($cmd === '') {
 			$result  = ActivityPub\Delivery::deliver($inbox);
 			$success = $result['success'];
 			$drop    = false;
