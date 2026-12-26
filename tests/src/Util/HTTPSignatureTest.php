@@ -279,6 +279,57 @@ G1vVmRgkLDqhc4+r3wDz3qy6JpV7tg==
 	}
 
 	/**
+	 * Each component identifier must occur only once (RFC 9421, section 2.5).
+	 * The same header with different parameters is still allowed, see the structured fields test.
+	 */
+	public function testRfc9421SignatureBaseRejectsRepeatedIdentifiers(): void
+	{
+		$context = ['method' => 'GET', 'scheme' => 'https', 'authority' => 'example.com', 'target' => '/'];
+		$headers = ['example-dict' => 'a=1, b=2'];
+
+		self::assertNull(HTTPSignature::rfc9421SignatureBase($this->components('"example-dict" "example-dict"'), '("x")', $context, $headers));
+		self::assertNull(HTTPSignature::rfc9421SignatureBase($this->components('"example-dict";key="a" "example-dict";key="a"'), '("x")', $context, $headers));
+	}
+
+	public function testRfc9421SignatureBaseRejectsNonStringKeyParameter(): void
+	{
+		$context = ['method' => 'GET', 'scheme' => 'https', 'authority' => 'example.com', 'target' => '/'];
+		$headers = ['example-dict' => 'a=1, b=2'];
+
+		// A "key" parameter that the parser returns as a Date cannot be cast to a string
+		self::assertNull(HTTPSignature::rfc9421SignatureBase($this->components('"example-dict";key=@1'), '("x")', $context, $headers));
+	}
+
+	public function testRfc9421SignatureBaseSfKeepsRepeatedListMembers(): void
+	{
+		$context = ['method' => 'GET', 'scheme' => 'https', 'authority' => 'example.com', 'target' => '/'];
+		$headers = ['example-list' => 'gzip;q=1, gzip;q=2'];
+
+		// A list keeps repeated members, while a dictionary would drop them
+		$base = HTTPSignature::rfc9421SignatureBase($this->components('"example-list";sf'), '("x")', $context, $headers);
+
+		self::assertStringContainsString('gzip;q=1', (string) $base);
+		self::assertStringContainsString('gzip;q=2', (string) $base);
+	}
+
+	public function testRfc9421VerificationRejectsExcessiveComponents(): void
+	{
+		$components = implode(' ', array_map(fn (int $i): string => '"x' . $i . '"', range(1, 60)));
+		$http_headers = [
+			'HTTP_SIGNATURE_INPUT' => 'sig1=(' . $components . ');keyid="test"',
+			'HTTP_SIGNATURE'       => 'sig1=:AAAA:',
+			'REQUEST_METHOD'       => 'GET',
+			'REQUEST_URI'          => '/',
+		];
+
+		// More than 50 covered components are rejected before the signature base is built,
+		// so no key is fetched for such a request
+		$result = (new \ReflectionMethod(HTTPSignature::class, 'getSignerRfc9421'))->invoke(null, '', $http_headers);
+
+		self::assertFalse($result);
+	}
+
+	/**
 	 * Query parameters from RFC 9421, section 2.2.8
 	 */
 	public function testRfc9421SignatureBaseQueryParam(): void
