@@ -322,8 +322,8 @@ class Worker
 	{
 		$mypid = getmypid();
 
-		// Quit when in maintenance
-		if (DI::config()->get('system', 'maintenance', false)) {
+		// Quit when in maintenance, except for critical tasks
+		if (DI::config()->get('system', 'maintenance', false) && ($queue['priority'] != self::PRIORITY_CRITICAL)) {
 			DI::logger()->notice('Maintenance mode - quit process', ['pid' => $mypid]);
 			return false;
 		}
@@ -938,6 +938,11 @@ class Worker
 	 */
 	private static function nextPriority()
 	{
+		if (DI::config()->get('system', 'maintenance', false)) {
+			DI::logger()->notice('Maintenance mode - only fetch critical queue jobs');
+			return self::PRIORITY_CRITICAL;
+		}
+
 		$waiting    = [];
 		$priorities = [self::PRIORITY_CRITICAL, self::PRIORITY_HIGH, self::PRIORITY_MEDIUM, self::PRIORITY_LOW, self::PRIORITY_NEGLIGIBLE];
 		foreach ($priorities as $priority) {
@@ -1031,7 +1036,8 @@ class Worker
 		$limit -= count($ids);
 
 		// If there is not enough results we check without priority limit
-		if ($limit > 0) {
+		// In maintenance mode only critical jobs are fetched, the other ones have to wait
+		if ($limit > 0 && !DI::config()->get('system', 'maintenance', false)) {
 			$stamp     = (float) microtime(true);
 			$condition = ["`pid` = 0 AND NOT `done` AND `next_try` < ?", DateTimeFormat::utcNow()];
 			$tasks     = DBA::select('workerqueue', ['id', 'command', 'parameter'], $condition, ['limit' => $limit, 'order' => ['priority', 'retrial', 'created']]);
