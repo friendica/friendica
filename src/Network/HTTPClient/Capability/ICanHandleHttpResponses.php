@@ -7,13 +7,14 @@
 
 namespace Friendica\Network\HTTPClient\Capability;
 
+use Friendica\Contracts\Service\HttpResponse;
 use Psr\Http\Message\MessageInterface;
 use Psr\Http\Message\StreamInterface;
 
 /**
  * Temporary class to map Friendica used variables based on PSR-7 HTTPResponse
  */
-interface ICanHandleHttpResponses
+interface ICanHandleHttpResponses extends HttpResponse
 {
 	/**
 	 * Gets the Return Code

@@ -7,6 +7,7 @@
 
 namespace Friendica\App;
 
+use Friendica\Contracts\Service\BaseUrl as BaseUrlContract;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\System;
 use Friendica\Util\Strings;
@@ -20,7 +21,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A class which checks and contains the basic environment for the BaseURL (url)
  */
-class BaseURL extends Uri implements UriInterface
+class BaseURL extends Uri implements UriInterface, BaseUrlContract
 {
 	public function __construct(IManageConfigValues $config, LoggerInterface $logger, array $server = [])
 	{

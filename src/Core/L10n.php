@@ -7,6 +7,7 @@
 
 namespace Friendica\Core;
 
+use Friendica\Contracts\Service\L10n as L10nContract;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -24,7 +25,7 @@ use ResourceBundle;
  * Provide Language, Translation, and Localization functions to the application
  * Localization can be referred to by the numeronym L10N (as in: "L", followed by ten more letters, and then "N").
  */
-class L10n
+class L10n implements L10nContract
 {
 	/** @var string The default language */
 	public const DEFAULT = 'en';
@@ -614,7 +615,7 @@ class L10n
 	 * Return a list of supported languages with their two byte language codes.
 	 *
 	 * @param bool $international If set to true, additionally the international language name is returned as well.
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public function getLanguageCodes(bool $international = false, bool $sentence_start_capitalization = false): array
 	{
