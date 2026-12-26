@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 09:56+0000\n"
+"POT-Creation-Date: 2026-12-25 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12599,7 +12599,7 @@ msgstr ""
 
 #: src/Module/Settings/RemoveMe.php:65
 #: src/Navigation/Notifications/Repository/Notify.php:472
-#: src/Navigation/Notifications/Repository/Notify.php:496
+#: src/Navigation/Notifications/Repository/Notify.php:495
 msgid "[Friendica System Notify]"
 msgstr ""
 
@@ -13572,7 +13572,7 @@ msgid "Your vote in a poll from %1$s could not be delivered. Please vote again."
 msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:219
-#: src/Navigation/Notifications/Repository/Notify.php:780
+#: src/Navigation/Notifications/Repository/Notify.php:778
 msgid "[Friendica:Notify]"
 msgstr ""
 
@@ -13616,7 +13616,7 @@ msgid "%1$s commented on their %2$s %3$s"
 msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:335
-#: src/Navigation/Notifications/Repository/Notify.php:817
+#: src/Navigation/Notifications/Repository/Notify.php:815
 #, php-format
 msgid "%1$s Comment to conversation #%2$d by %3$s"
 msgstr ""
@@ -13628,7 +13628,7 @@ msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:341
 #: src/Navigation/Notifications/Repository/Notify.php:357
-#: src/Navigation/Notifications/Repository/Notify.php:843
+#: src/Navigation/Notifications/Repository/Notify.php:841
 #, php-format
 msgid "Please visit %s to view and/or reply to the conversation."
 msgstr ""
@@ -13781,61 +13781,54 @@ msgid "You've received a [url=%1$s]registration request[/url] from %2$s."
 msgstr ""
 
 #: src/Navigation/Notifications/Repository/Notify.php:482
-#, php-format
-msgid ""
-"Display Name: %s\n"
-"URL: %s\n"
-"Username: %s (%s)"
-msgstr ""
-
-#: src/Navigation/Notifications/Repository/Notify.php:489
-#, php-format
-msgid "Please visit %s to approve or reject the request."
-msgstr ""
-
-#: src/Navigation/Notifications/Repository/Notify.php:496
-msgid "new registration"
-msgstr ""
-
-#: src/Navigation/Notifications/Repository/Notify.php:498
-#, php-format
-msgid "You've received a new registration from '%1$s' at %2$s"
-msgstr ""
-
-#: src/Navigation/Notifications/Repository/Notify.php:500
-#, php-format
-msgid "You've received a [url=%1$s]new registration[/url] from %2$s."
-msgstr ""
-
-#: src/Navigation/Notifications/Repository/Notify.php:506
+#: src/Navigation/Notifications/Repository/Notify.php:505
 #, php-format
 msgid ""
 "Display name: %s\n"
 "URL: %s\n"
-"Username: %s (%s)"
+"Username: %s"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:513
+#: src/Navigation/Notifications/Repository/Notify.php:488
+#, php-format
+msgid "Please visit %s to approve or reject the request."
+msgstr ""
+
+#: src/Navigation/Notifications/Repository/Notify.php:495
+msgid "new registration"
+msgstr ""
+
+#: src/Navigation/Notifications/Repository/Notify.php:497
+#, php-format
+msgid "You've received a new registration from '%1$s' at %2$s"
+msgstr ""
+
+#: src/Navigation/Notifications/Repository/Notify.php:499
+#, php-format
+msgid "You've received a [url=%1$s]new registration[/url] from %2$s."
+msgstr ""
+
+#: src/Navigation/Notifications/Repository/Notify.php:511
 #, php-format
 msgid "Please visit %s to have a look at the new registration."
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:811
+#: src/Navigation/Notifications/Repository/Notify.php:809
 #, php-format
 msgid "%s %s tagged you"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:814
+#: src/Navigation/Notifications/Repository/Notify.php:812
 #, php-format
 msgid "%s %s shared a new post"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:822
+#: src/Navigation/Notifications/Repository/Notify.php:820
 #, php-format
 msgid "%1$s %2$s liked your post #%3$d"
 msgstr ""
 
-#: src/Navigation/Notifications/Repository/Notify.php:825
+#: src/Navigation/Notifications/Repository/Notify.php:823
 #, php-format
 msgid "%1$s %2$s liked your comment on #%3$d"
 msgstr ""
