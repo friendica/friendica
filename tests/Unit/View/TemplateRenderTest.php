@@ -186,4 +186,21 @@ class TemplateRenderTest extends TemplateTestCase
 		self::assertSame([], $this->elements($html, '//b'));
 		self::assertStringContainsString($text, $this->element($html, '//a')->textContent);
 	}
+
+	/**
+	 * A child theme inherits both the template and the settings of frio, which are saved when it finds this name.
+	 */
+	public function testThemeSettingsOfFrioAreSubmittedWithTheNameFrioChecks(): void
+	{
+		$html = $this->renderTemplate('settings/display.tpl', [
+			'$theme'        => ['theme', 'Theme', 'childoffrio', '', ['childoffrio' => 'Child of frio'], true],
+			'$mobile_theme' => ['mobile_theme', 'Mobile theme', '', '', [], false],
+			'$submit'       => 'Save',
+		]);
+
+		self::assertSame(
+			'frio-settings-submit',
+			$this->element($html, '//*[@id="theme-settings-content"]//button[@type="submit"]')->getAttribute('name'),
+		);
+	}
 }

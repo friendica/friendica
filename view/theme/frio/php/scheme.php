@@ -30,9 +30,8 @@ require_once 'view/theme/frio/theme.php';
 
 function get_scheme_info($scheme)
 {
-	$theme     = DI::appHelper()->getCurrentTheme();
-	$themepath = 'view/theme/' . $theme . '/';
-	$scheme    = Strings::sanitizeFilePathItem($scheme) ?: FRIO_DEFAULT_SCHEME;
+	$scheme = Strings::sanitizeFilePathItem($scheme) ?: FRIO_DEFAULT_SCHEME;
+	$file   = 'view/theme/frio/scheme/' . $scheme . '.php';
 
 	$info = [
 		'name'        => $scheme,
@@ -43,11 +42,11 @@ function get_scheme_info($scheme)
 		'accented'    => false,
 	];
 
-	if (!is_file($themepath . 'scheme/' . $scheme . '.php')) {
+	if (!is_file($file)) {
 		return $info;
 	}
 
-	$f = file_get_contents($themepath . 'scheme/' . $scheme . '.php');
+	$f = file_get_contents($file);
 
 	$r = preg_match('|/\*.*\*/|msU', $f, $m);
 
