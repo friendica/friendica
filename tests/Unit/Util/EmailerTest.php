@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2024, the Friendica project
-// SPDX-FileCopyrightText: 2010-2024 the Friendica project
+// Copyright (C) 2010-2026, the Friendica project
+// SPDX-FileCopyrightText: 2010-2026 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -16,6 +16,7 @@ use Friendica\Event\EmailerSendEvent;
 use Friendica\Event\EmailerSendPrepareEvent;
 use Friendica\Object\EMail\IEmail;
 use Friendica\Test\Util\EmailerSpy;
+use Friendica\Test\Util\SampleMailBuilder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -121,7 +122,78 @@ class EmailerTest extends TestCase
 		self::assertSame('recipient@friendica.local', EmailerSpy::$MAIL_DATA['to']);
 	}
 
-	private function createEmailer(): EmailerSpy
+	public function testSendPassesHeadersAndBodyToMail(): void
+	{
+		$builder = $this->createBuilder();
+
+		$testEmail = $builder
+			->withRecipient('recipient@friendica.local')
+			->withMessage('Test Subject', "Test Message<b>Bold</b>", 'Test Text')
+			->withSender('Sender', 'sender@friendica.local')
+			->forUser(['uid' => 1])
+			->addHeader('Message-ID', 'first Id')
+			->build(true);
+
+		$emailer = $this->createEmailer($this->createPConfigExpectingTextOnlyLookup());
+
+		self::assertTrue($emailer->send($testEmail));
+
+		self::assertStringContainsString("X-Friendica-Host: friendica.local", EmailerSpy::$MAIL_DATA['headers']);
+		self::assertStringContainsString("X-Friendica-Platform: Friendica", EmailerSpy::$MAIL_DATA['headers']);
+		self::assertStringContainsString("List-ID: <notification.friendica.local>", EmailerSpy::$MAIL_DATA['headers']);
+		self::assertStringContainsString("List-Archive: <http://friendica.local/notifications/system>", EmailerSpy::$MAIL_DATA['headers']);
+		self::assertStringContainsString("Reply-To: Sender <sender@friendica.local>", EmailerSpy::$MAIL_DATA['headers']);
+		self::assertStringContainsString("MIME-Version: 1.0", EmailerSpy::$MAIL_DATA['headers']);
+		// Base64 "Test Text"
+		self::assertStringContainsString(chunk_split(base64_encode('Test Text')), EmailerSpy::$MAIL_DATA['body']);
+		// Base64 "Test Message<b>Bold</b>"
+		self::assertStringContainsString(chunk_split(base64_encode("Test Message<b>Bold</b>")), EmailerSpy::$MAIL_DATA['body']);
+		self::assertEquals("Test Subject", EmailerSpy::$MAIL_DATA['subject']);
+		self::assertEquals("recipient@friendica.local", EmailerSpy::$MAIL_DATA['to']);
+		self::assertEquals("-f sender@friendica.local", EmailerSpy::$MAIL_DATA['parameters']);
+	}
+
+	public function testTwoMessageIds(): void
+	{
+		$builder = $this->createBuilder();
+
+		$testEmail = $builder
+			->withRecipient('recipient@friendica.local')
+			->withMessage('Test Subject', "Test Message<b>Bold</b>", 'Test Text')
+			->withSender('Sender', 'sender@friendica.loca')
+			->forUser(['uid' => 1])
+			->addHeader('Message-ID', 'first Id')
+			->addHeader('Message-Id', 'second Id')
+			->build(true);
+
+		$emailer = $this->createEmailer($this->createPConfigExpectingTextOnlyLookup());
+
+		// even in case there are two message ids, send the mail anyway
+		self::assertTrue($emailer->send($testEmail));
+
+		// check case sensitive key problem
+		self::assertArrayHasKey('Message-ID', $testEmail->getAdditionalMailHeader());
+		self::assertArrayHasKey('Message-Id', $testEmail->getAdditionalMailHeader());
+	}
+
+	private function createEmailer(?IManagePersonalConfigValues $pConfig = null): EmailerSpy
+	{
+		return new EmailerSpy(
+			$this->createConfig(),
+			$pConfig ?? $this->createStub(IManagePersonalConfigValues::class),
+			$this->createBaseUrl(),
+			new NullLogger(),
+			$this->createStub(L10n::class),
+			$this->eventDispatcher,
+		);
+	}
+
+	private function createBuilder(): SampleMailBuilder
+	{
+		return new SampleMailBuilder($this->createStub(L10n::class), $this->createBaseUrl(), $this->createConfig(), new NullLogger());
+	}
+
+	private function createConfig(): IManageConfigValues
 	{
 		$config = $this->createStub(IManageConfigValues::class);
 		$config->method('get')->willReturnCallback(fn (string $cat, string $key): string|true => match ([$cat, $key]) {
@@ -130,17 +202,24 @@ class EmailerTest extends TestCase
 			default                    => true,
 		});
 
+		return $config;
+	}
+
+	private function createBaseUrl(): BaseURL
+	{
 		$baseUrl = $this->createStub(BaseURL::class);
 		$baseUrl->method('getHost')->willReturn('friendica.local');
+		$baseUrl->method('__toString')->willReturn('http://friendica.local');
 
-		return new EmailerSpy(
-			$config,
-			$this->createStub(IManagePersonalConfigValues::class),
-			$baseUrl,
-			new NullLogger(),
-			$this->createStub(L10n::class),
-			$this->eventDispatcher,
-		);
+		return $baseUrl;
+	}
+
+	private function createPConfigExpectingTextOnlyLookup(): IManagePersonalConfigValues
+	{
+		$pConfig = $this->createMock(IManagePersonalConfigValues::class);
+		$pConfig->expects(self::once())->method('get')->with(1, 'system', 'email_textonly')->willReturn(false);
+
+		return $pConfig;
 	}
 
 	private function createEmail(): IEmail
