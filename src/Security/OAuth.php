@@ -85,7 +85,7 @@ class OAuth
 
 		$token = DBA::selectFirst('application-view', ['uid', 'id', 'name', 'website', 'created_at', 'read', 'write', 'follow', 'push'], $condition);
 		if (!DBA::isResult($token)) {
-			DI::logger()->notice('Token not found', $condition);
+			DI::logger()->notice('Token not found');
 			return [];
 		}
 		DI::logger()->debug('Token found', $token);
@@ -125,7 +125,7 @@ class OAuth
 
 		$application = DBA::selectFirst('application', [], $condition);
 		if (!DBA::isResult($application)) {
-			DI::logger()->warning('Application not found', $condition);
+			DI::logger()->warning('Application not found', ['client_id' => $client_id, 'redirect_uri' => $redirect_uri]);
 			return [];
 		}
 
