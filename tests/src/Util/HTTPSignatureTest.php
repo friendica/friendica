@@ -8,6 +8,8 @@
 namespace Friendica\Test\src\Util;
 
 use Dice\Dice;
+use Friendica\App\BaseURL;
+use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Util\HTTPSignature;
 use gapple\StructuredFields\Parser;
@@ -24,8 +26,13 @@ class HTTPSignatureTest extends TestCase
 	{
 		parent::setUp();
 
-		// The verification code logs its decisions, so a logger has to be available
-		DI::init((new Dice())->addRule(LoggerInterface::class, ['instanceOf' => NullLogger::class, 'shared' => true]), true);
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn('https://example.com');
+
+		// The verification code logs its decisions and needs the base URL
+		DI::init((new Dice())
+			->addRule(LoggerInterface::class, ['instanceOf' => NullLogger::class, 'shared' => true])
+			->addRule(BaseURL::class, ['constructParams' => [$config], 'shared' => true]), true);
 	}
 
 	public static function dataParseSigned()
@@ -314,7 +321,7 @@ G1vVmRgkLDqhc4+r3wDz3qy6JpV7tg==
 
 	public function testRfc9421VerificationRejectsExcessiveComponents(): void
 	{
-		$components = implode(' ', array_map(fn (int $i): string => '"x' . $i . '"', range(1, 60)));
+		$components   = implode(' ', array_map(fn (int $i): string => '"x' . $i . '"', range(1, 60)));
 		$http_headers = [
 			'HTTP_SIGNATURE_INPUT' => 'sig1=(' . $components . ');keyid="test"',
 			'HTTP_SIGNATURE'       => 'sig1=:AAAA:',
