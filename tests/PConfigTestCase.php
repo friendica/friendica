@@ -71,7 +71,7 @@ abstract class PConfigTestCase extends TestCase
 		$this->configModel->expects(self::exactly(count($calls)))->method($method)->willReturnCallback(
 			function (mixed ...$arguments) use ($method, &$calls): mixed {
 				[$expected, $result] = array_shift($calls);
-				self::assertEquals($expected, array_slice($arguments, 0, count($expected)), 'Arguments of ' . $method . '()');
+				self::assertSame($expected, $arguments, 'Arguments of ' . $method . '()');
 
 				return $result;
 			},

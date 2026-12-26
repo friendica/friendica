@@ -5,6 +5,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+declare(strict_types=1);
+
 namespace Friendica\Test\Unit\Core\Cache\Type;
 
 use Friendica\Core\Cache\Type\ArrayCache;

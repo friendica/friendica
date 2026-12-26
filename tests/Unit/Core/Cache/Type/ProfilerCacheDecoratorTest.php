@@ -5,6 +5,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+declare(strict_types=1);
+
 namespace Friendica\Test\Unit\Core\Cache\Type;
 
 use Friendica\Core\Cache\Type\ArrayCache;
@@ -17,11 +19,15 @@ class ProfilerCacheDecoratorTest extends MemoryCacheTestCase
 {
 	protected function getInstance()
 	{
+		$reads  = [['system', 'profiler'], ['rendertime', 'callstack']];
 		$config = $this->createMock(IManageConfigValues::class);
 		$config->expects(self::exactly(2))->method('get')->willReturnCallback(
-			fn (string $cat, string $key): bool => match ([$cat, $key]) {
-				['system', 'profiler'], ['rendertime', 'callstack'] => false,
-				default                                             => self::fail('Unexpected call'),
+			function (string $cat, string $key) use (&$reads): bool {
+				if ([$cat, $key] !== array_shift($reads)) {
+					self::fail('Unexpected call');
+				}
+
+				return false;
 			},
 		);
 
