@@ -91,6 +91,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - `\Friendica\Module\Item\Display::getDisplayData()`: `$highlightUriId`
    - `\Friendica\Protocol\ActivityPub::fetchOutbox()`: `$latest`
    - `\Friendica\Worker\Notifier::execute()`: `$call_connectors`
+   - `\Friendica\Util\HTTPSignature::rfc9421SignatureBase()`: `$request`
 
 - `\Friendica\Database\Database::__construct()` takes an `IDatabasePlatform` as fourth parameter.
 
