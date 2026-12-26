@@ -207,25 +207,56 @@ class Tag
 			return;
 		}
 
+		$target_ids = self::getCategoryTargetIds(array_unique(array_merge(...array_values($relations))));
+
+		// The same category can exist with several names, outdated relations have to be removed from all of them
+		$existing = DBA::selectToArray('tag-relation', ['tid', 'type', 'target-tid'], ["`tid` IN (SELECT `id` FROM `tag` WHERE `url` = ?)", $url]);
+
 		foreach ($relations as $relation => $targets) {
-			$type = self::RELATIONS[$relation];
+			$type   = self::RELATIONS[$relation];
+			$wanted = array_values(array_intersect_key($target_ids, array_flip($targets)));
+			$stored = [];
 
-			// Targets are mostly only known by their url, so they are always stored without a name
-			$target_ids = array_filter(array_map(fn (string $target): int => self::getID('', $target), $targets));
+			foreach ($existing as $row) {
+				if ($row['type'] !== $type) {
+					continue;
+				}
 
-			// The same category can exist with several names, outdated relations have to be removed from all of them
-			$condition = ["`type` = ? AND `tid` IN (SELECT `id` FROM `tag` WHERE `url` = ?)", $type, $url];
-			if ($target_ids) {
-				$condition = DBA::mergeConditions($condition, array_merge(["NOT `target-tid` IN (" . substr(str_repeat('?, ', count($target_ids)), 0, -2) . ")"], $target_ids));
+				if (!in_array($row['target-tid'], $wanted, true)) {
+					DBA::delete('tag-relation', $row);
+				} elseif ($row['tid'] === $tid) {
+					$stored[] = $row['target-tid'];
+				}
 			}
-			DBA::delete('tag-relation', $condition);
 
-			foreach ($target_ids as $target_id) {
+			foreach (array_diff($wanted, $stored) as $target_id) {
 				DBA::insert('tag-relation', ['tid' => $tid, 'type' => $type, 'target-tid' => $target_id], Database::INSERT_IGNORE);
 			}
 		}
 
 		DI::logger()->debug('Stored category relations', ['tag-id' => $tid, 'url' => $url, 'relations' => $relations]);
+	}
+
+	/**
+	 * Get the tag ids for the targets of category relations, missing ones are created
+	 *
+	 * Targets are mostly only known by their url, so they are always stored without a name.
+	 *
+	 * @param string[] $urls
+	 * @return array<string, int> Tag ids with the url as key
+	 */
+	private static function getCategoryTargetIds(array $urls): array
+	{
+		if (!$urls) {
+			return [];
+		}
+
+		$ids = array_column(DBA::selectToArray('tag', ['id', 'url'], ['name' => '', 'url' => $urls]), 'id', 'url');
+		foreach (array_diff($urls, array_keys($ids)) as $url) {
+			$ids[$url] = self::getID('', $url);
+		}
+
+		return array_filter($ids);
 	}
 
 	/**

@@ -68,6 +68,18 @@ class TagCategoryTest extends FixtureTestCase
 		self::assertSame([], $this->getTargets('broader'));
 	}
 
+	public function testTheSameTargetCanBeUsedByDifferentRelations(): void
+	{
+		$relations = ['exactMatch' => ['https://other.example/1'], 'closeMatch' => ['https://other.example/1', 'https://other.example/2']];
+
+		Tag::storeCategoryRelations('Science', self::CATEGORY, $relations);
+		Tag::storeCategoryRelations('Science', self::CATEGORY, $relations);
+
+		self::assertSame(['https://other.example/1'], $this->getTargets('exactMatch'));
+		self::assertSame(['https://other.example/1', 'https://other.example/2'], $this->getTargets('closeMatch'));
+		self::assertSame(3, DBA::count('tag-relation'));
+	}
+
 	public function testOutdatedRelationsAreRemovedAfterRenaming(): void
 	{
 		Tag::storeCategoryRelations('Science', self::CATEGORY, ['broader' => ['https://blog.example/?term_id=1']]);
