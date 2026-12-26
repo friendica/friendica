@@ -488,6 +488,11 @@ aside .help-aside-wrapper h1 {
   clear: both;
 }
 
+#about_blocklist {
+  height: clamp(150px, 30vh, 600px);
+  overflow: scroll;
+}
+
 .p-addr {
   clear: both;
 }
