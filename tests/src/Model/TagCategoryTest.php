@@ -34,6 +34,17 @@ class TagCategoryTest extends FixtureTestCase
 		self::assertSame([], Category::getArrayByURIId(self::URI_ID, 0));
 	}
 
+	public function testMentionDoesNotRenameFederatedCategory(): void
+	{
+		Tag::store(self::URI_ID, Tag::CATEGORY, 'Science', self::CATEGORY);
+		$categoryId = DBA::selectFirst('tag', ['id'], ['url' => self::CATEGORY, 'name' => 'Science'])['id'];
+
+		// A mention (or a to/cc id) whose href is the category id must not rename the shared tag row
+		Tag::store(self::URI_ID, Tag::MENTION, 'Hacked', self::CATEGORY);
+
+		self::assertSame('Science', DBA::selectFirst('tag', ['name'], ['id' => $categoryId])['name']);
+	}
+
 	public function testLongNameIsNotCutInsideOfACharacter(): void
 	{
 		Tag::store(self::URI_ID, Tag::CATEGORY, 'a' . str_repeat('ä', 60), 'https://blog.example/?term_id=20');
