@@ -155,7 +155,7 @@ class WorkerTest extends FixtureTestCase
 		DI::config()->set('system', 'maintenance', true);
 		DI::config()->set('system', 'worker_fetch_limit', 2);
 
-		$lowId      = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
+		$lowId       = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
 		$secondLowId = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
 
 		$this->findWorkerProcesses();
