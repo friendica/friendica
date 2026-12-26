@@ -308,6 +308,32 @@ class Receiver
 	}
 
 	/**
+	 * Checks if the remote system confirms that the account no longer exists
+	 */
+	private static function isAccountGone(string $url): bool
+	{
+		// The status of an alias or another spelling says nothing about the account itself
+		if ((APContact::getByURL($url, false)['url'] ?? '') !== $url) {
+			return false;
+		}
+
+		$apcontact = APContact::getByURL($url, true);
+		if (!empty($apcontact)) {
+			return ($apcontact['type'] == 'Tombstone') || (bool) $apcontact['suspended'];
+		}
+
+		// The profile is also empty when the remote system can't be reached at the moment
+		try {
+			$return_code = (int) HTTPSignature::fetchRaw($url)->getReturnCode();
+		} catch (\Exception $exception) {
+			DI::logger()->notice('Error fetching url', ['url' => $url, 'exception' => $exception]);
+			return false;
+		}
+
+		return in_array($return_code, [404, 410]);
+	}
+
+	/**
 	 * Prepare the object array
 	 *
 	 * @param array   $activity       Array with activity data
@@ -434,8 +460,7 @@ class Receiver
 			$object_data['object_object'] = JsonLD::fetchElement($activity['as:object'], 'as:object');
 			$object_data['object_type']   = JsonLD::fetchElement($activity['as:object'], '@type');
 			if (!$trust_source && ($type == 'as:Delete')) {
-				$apcontact    = APContact::getByURL($object_data['object_id'], true);
-				$trust_source = empty($apcontact) || ($apcontact['type'] == 'Tombstone') || $apcontact['suspended'];
+				$trust_source = self::isAccountGone((string) $object_data['object_id']);
 			}
 		} elseif (in_array($type, ['as:Create', 'as:Update', 'as:Invite']) || strpos((string) $type, '#emojiReaction')) {
 			// Fetch the content only on activities where this matters
