@@ -12,10 +12,10 @@ namespace Friendica\Test\Integration\Core\KeyValueStorage\Type;
 use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
 use Friendica\Core\KeyValueStorage\Type\DBKeyValueStorage;
 use Friendica\Database\Database;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
+use PHPUnit\Framework\TestCase;
 
-class DBKeyValueStorageTest extends MockedTestCase
+class DBKeyValueStorageTest extends TestCase
 {
 	use CreateDatabaseTrait;
 
@@ -162,14 +162,18 @@ class DBKeyValueStorageTest extends MockedTestCase
 	{
 		$calls = [];
 
-		$database = \Mockery::mock(Database::class);
-		$database->shouldReceive('update')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, \Mockery::type('array'), ['k' => 'counter'])->andReturnUsing(function () use (&$calls) {
+		// Without return value generation a call that the test does not expect fails it
+		$database = $this->getMockBuilder(Database::class)
+			->disableOriginalConstructor()
+			->disableAutoReturnValueGeneration()
+			->getMock();
+		$database->method('update')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, self::isArray(), ['k' => 'counter'], [], [])->willReturnCallback(function () use (&$calls): bool {
 			$calls[] = 'update';
 			return true;
 		});
-		$database->shouldReceive('affectedRows')->andReturn(0, 1);
+		$database->expects(self::exactly(2))->method('affectedRows')->willReturnOnConsecutiveCalls(0, 1);
 		// The insert is ignored, because another process created the key after the first update
-		$database->shouldReceive('insert')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, \Mockery::type('array'), Database::INSERT_IGNORE)->andReturnUsing(function () use (&$calls) {
+		$database->method('insert')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, self::isArray(), Database::INSERT_IGNORE)->willReturnCallback(function () use (&$calls): bool {
 			$calls[] = 'insert';
 			return false;
 		});
