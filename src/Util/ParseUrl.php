@@ -1525,6 +1525,9 @@ class ParseUrl
 			DI::logger()->debug('Found oEmbed JSON from Embera', ['url' => $url]);
 		}
 
+		// All used fields are plain values, servers sometimes send lists or objects instead
+		$data = array_filter($data, is_scalar(...));
+
 		if (!isset($data['type']) || !isset($data['provider_url'])) {
 			return [];
 		}
