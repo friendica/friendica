@@ -668,6 +668,23 @@ class Receiver
 	}
 
 	/**
+	 * Check if the activity deletes a post that we neither have stored nor are about to process
+	 *
+	 * @param array $object_data
+	 * @return boolean
+	 */
+	private static function isDeletionOfUnknownPost(array $object_data): bool
+	{
+		if (($object_data['type'] !== 'as:Delete') || !in_array($object_data['object_type'], array_merge(['as:Tombstone'], self::CONTENT_TYPES), true)) {
+			return false;
+		}
+
+		// The queue is checked first, since a post is stored before its queue entry is removed
+		return !DBA::exists('inbox-entry', ["`object-id` = ? AND `type` != ?", $object_data['object_id'], 'as:Delete'])
+			&& !Post::exists(['uri' => $object_data['object_id']]);
+	}
+
+	/**
 	 * Processes the activity object
 	 *
 	 * @param array      $activity     Array with activity data
@@ -828,6 +845,11 @@ class Receiver
 			}
 		} elseif (($type == 'as:Create') && $trust_source && !self::hasArrived($object_data['object_id'])) {
 			self::addArrivedId($object_data['object_id']);
+		}
+
+		if ($trust_source && self::isDeletionOfUnknownPost($object_data)) {
+			DI::logger()->info('The deleted post is unknown, the activity is ignored.', ['id' => $object_data['object_id'], 'actor' => $actor]);
+			return true;
 		}
 
 		$object_data['children']  = $activity['children']  ?? [];

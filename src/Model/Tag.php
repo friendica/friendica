@@ -144,8 +144,8 @@ class Tag
 					// A federated category id is a shared tag row keyed by url. A mention (or a to/cc id)
 					// with the same url must not rename the category, so the name update is skipped
 					// when a post-tag of type category already uses this tag.
-					$usedAsCategory = DBA::exists('post-tag', ['type' => self::CATEGORY, 'tid' => $tag['id']]);
-					if (!$usedAsCategory && ($tag['name'] != substr($name, 0, 96))) {
+					// The names are compared first, since the query is slow for tags with many posts like "as:Public".
+					if (($tag['name'] != substr($name, 0, 96)) && !DBA::exists('post-tag', ['type' => self::CATEGORY, 'tid' => $tag['id']])) {
 						DBA::update('tag', ['name' => substr($name, 0, 96)], ['url' => $url, 'type' => $tag['type']]);
 					}
 					if (!empty($target) && ($tag['type'] != $target)) {

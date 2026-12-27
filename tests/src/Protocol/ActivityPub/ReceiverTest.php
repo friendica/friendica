@@ -210,6 +210,46 @@ class ReceiverTest extends FixtureTestCase
 		self::assertFalse($trustSource);
 	}
 
+	public static function dataDeletion(): array
+	{
+		return [
+			'known-post'   => ['https://friendica.local/objects/1', false, true],
+			'queued-post'  => ['https://friendica.local/objects/unknown', true, true],
+			'unknown-post' => ['https://friendica.local/objects/unknown', false, false],
+		];
+	}
+
+	#[DataProvider('dataDeletion')]
+	public function testDeletionOfUnknownPostIsNotQueued(string $objectId, bool $queued, bool $expected): void
+	{
+		$actor = 'https://friendica.local/profile/selfcontact';
+
+		DI::config()->set('system', 'decoupled_receiver', true);
+		DI::config()->set('system', 'worker_dont_fork', true);
+
+		if ($queued) {
+			DBA::insert('inbox-entry', [
+				'activity-id' => $objectId . '#create',
+				'object-id'   => $objectId,
+				'type'        => 'as:Create',
+				'object-type' => 'as:Note',
+				'received'    => DateTimeFormat::utcNow(),
+			]);
+		}
+
+		$activity = JsonLD::compact([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => $objectId . '#delete',
+			'type'     => 'Delete',
+			'actor'    => $actor,
+			'object'   => ['id' => $objectId, 'type' => 'Tombstone'],
+		]);
+
+		Receiver::processActivity($activity, '', 0, true, true, [$actor], $actor);
+
+		self::assertSame($expected, DBA::exists('inbox-entry', ['activity-id' => $objectId . '#delete']));
+	}
+
 	public function testPleromaListenIsPrepared(): void
 	{
 		$activity = JsonLD::compact(json_decode(file_get_contents(__DIR__ . '/../../../Fixtures/jsonld/input/pleroma-listen.json'), true));
