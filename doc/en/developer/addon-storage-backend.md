@@ -355,15 +355,15 @@ function samplestorage_storage_config(AppHelper $appHelper, array &$data)
 
 ```php
 use Friendica\Core\Storage\Capability\ICanWriteToStorage;
-use Friendica\Test\src\Core\Storage\StorageTest;
+use Friendica\Test\StorageTestCase;
 
-class SampleStorageTest extends StorageTest
+class SampleStorageTest extends StorageTestCase
 {
 	// returns an instance of your newly created storage class
 	protected function getInstance()
 	{
 		// create a new SampleStorageBackend instance with all it's dependencies
-		// Have a look at DatabaseStorageTest or FilesystemStorageTest for further insights
+		// Have a look at DatabaseStorageTest or FilesystemTest for further insights
 		return new SampleStorageBackend();
 	}
 

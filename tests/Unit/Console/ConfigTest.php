@@ -31,7 +31,7 @@ class ConfigTest extends ConsoleTestCase
 	public function testSetGetKeyValue(): void
 	{
 		$this->configMock->expects(self::once())->method('set')->with('config', 'test', 'now')->willReturn(true);
-		$this->configMock->expects(self::exactly(5))->method('get')->with('config', 'test')
+		$this->configMock->expects(self::exactly(5))->method('get')->with('config', 'test', null)
 			->willReturnOnConsecutiveCalls('old', 'old', 'now', 'now', null);
 
 		$console = new Config($this->configMock, $this->consoleArgv);
@@ -57,7 +57,7 @@ class ConfigTest extends ConsoleTestCase
 	public function testSetArrayValue(): void
 	{
 		$testArray = [1, 2, 3];
-		$this->configMock->expects(self::once())->method('get')->with('config', 'test')->willReturn($testArray);
+		$this->configMock->expects(self::once())->method('get')->with('config', 'test', null)->willReturn($testArray);
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -70,7 +70,7 @@ class ConfigTest extends ConsoleTestCase
 
 	public function testSetExistingValue(): void
 	{
-		$this->configMock->expects(self::exactly(2))->method('get')->with('config', 'test')->willReturn('now');
+		$this->configMock->expects(self::exactly(2))->method('get')->with('config', 'test', null)->willReturn('now');
 
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'config');
@@ -96,7 +96,7 @@ class ConfigTest extends ConsoleTestCase
 
 	public function testVerbose(): void
 	{
-		$this->configMock->expects(self::once())->method('get')->with('test', 'it')->willReturn('now');
+		$this->configMock->expects(self::once())->method('get')->with('test', 'it', null)->willReturn('now');
 		$console = new Config($this->configMock, $this->consoleArgv);
 		$console->setArgument(0, 'test');
 		$console->setArgument(1, 'it');
@@ -122,7 +122,7 @@ CONF;
 	public function testUnableToSet(): void
 	{
 		$this->configMock->expects(self::once())->method('set')->with('test', 'it', 'now')->willReturn(false);
-		$this->configMock->expects(self::exactly(2))->method('get')->with('test', 'it')->willReturn(null);
+		$this->configMock->expects(self::exactly(2))->method('get')->with('test', 'it', null)->willReturn(null);
 		$console = new Config($this->configMock, [$this->consoleArgv]);
 		$console->setArgument(0, 'test');
 		$console->setArgument(1, 'it');

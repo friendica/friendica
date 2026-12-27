@@ -11,6 +11,7 @@ namespace Friendica\Test\Unit\Console;
 
 use Friendica\App;
 use Friendica\Console\Lock;
+use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Test\ConsoleTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,7 +82,7 @@ class LockTest extends ConsoleTestCase
 	public function testSetLock(): void
 	{
 		$this->lockMock->expects(self::once())->method('isLocked')->with('test')->willReturn(false);
-		$this->lockMock->expects(self::once())->method('acquire')->with('test')->willReturn(true);
+		$this->lockMock->expects(self::once())->method('acquire')->with('test', 120, Duration::FIVE_MINUTES)->willReturn(true);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'set');
@@ -104,7 +105,7 @@ class LockTest extends ConsoleTestCase
 	public function testSetLockNotWorking(): void
 	{
 		$this->lockMock->expects(self::once())->method('isLocked')->with('test')->willReturn(false);
-		$this->lockMock->expects(self::once())->method('acquire')->with('test')->willReturn(false);
+		$this->lockMock->expects(self::once())->method('acquire')->with('test', 120, Duration::FIVE_MINUTES)->willReturn(false);
 
 		$console = new Lock($this->appMode, $this->lockMock, $this->consoleArgv);
 		$console->setArgument(0, 'set');
