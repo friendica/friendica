@@ -1168,9 +1168,10 @@ class ParseUrl
 				}
 			}
 		} elseif (!empty($jsonld['keywords'])) {
-			$content = JsonLD::fetchElementArray($jsonld, 'keywords');
-			if (is_array($content) && !empty($content)) {
-				$jsonldinfo['keywords'] = $content;
+			// A keyword is either a text or an object with a name
+			$content = array_filter(JsonLD::fetchElementArray($jsonld, 'keywords', 'name') ?? [], is_string(...));
+			if (!empty($content)) {
+				$jsonldinfo['keywords'] = array_values(array_unique($content));
 			}
 		}
 
