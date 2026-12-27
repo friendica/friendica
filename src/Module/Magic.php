@@ -78,7 +78,8 @@ class Magic extends BaseModule
 
 		$target = $dest ?: $addr;
 
-		$contact = Contact::getByURL($addr ?: $dest);
+		// Anonymous visitors only get a local lookup, they are redirected to the destination anyway
+		$contact = Contact::getByURL($addr ?: $dest, $this->userSession->getLocalUserId() ? null : false);
 		if ($contact === [] && $owa === 0) {
 			$this->logger->info('No contact record found, no oWA, redirecting to destination.', ['request' => $request, 'server' => $_SERVER, 'dest' => $dest]);
 			$this->appHelper->redirect($dest);

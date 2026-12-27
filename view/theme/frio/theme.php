@@ -202,7 +202,7 @@ function frio_remote_nav(array &$nav_info): void
 			$remoteUser                = Contact::getById(DI::userSession()->getRemoteUserId(), $fields);
 			$nav_info['nav']['remote'] = DI::l10n()->t('Guest');
 		} elseif (DI::userSession()->getMyUrl()) {
-			$remoteUser                = Contact::getByURL($homelink, null, $fields);
+			$remoteUser                = Contact::getByURL($homelink, false, $fields);
 			$nav_info['nav']['remote'] = DI::l10n()->t('Visitor');
 		} else {
 			$remoteUser = null;

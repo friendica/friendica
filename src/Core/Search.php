@@ -50,7 +50,8 @@ class Search
 			return $emptyResultList;
 		}
 
-		$user_data = Contact::getByURL($user);
+		// Anonymous visitors only get a local lookup
+		$user_data = Contact::getByURL($user, DI::userSession()->getLocalUserId() ? null : false);
 		if (empty($user_data)) {
 			return $emptyResultList;
 		}
