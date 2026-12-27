@@ -10,11 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
+ * Fired when a page is finished rendering, to allow addons to add or change the HTML at the end of the page.
+ *
  * @internal Proof of concept, no BC promise yet
  */
 interface PageEndEvent
 {
-	public const NAME = 'friendica.html.page_end';
+	final public const NAME = 'friendica.html.page_end';
 
 	public function getHtml(): string;
 

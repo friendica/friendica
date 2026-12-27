@@ -1363,20 +1363,20 @@ class HookEventBridgeTest extends TestCase
 
 	public function testOnJotNetworksEventCallsHookWithCorrectValue(): void
 	{
-		$event = new JotNetworksEvent([['type' => 'checkbox']]);
+		$event = new JotNetworksEvent([['type' => 'checkbox', 'field' => ['a']]]);
 
 		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
 
 		$reflectionProperty->setValue(null, function (string $name, array $data): array {
 			$this->assertSame('jot_networks', $name);
-			$this->assertSame([['type' => 'checkbox']], $data);
+			$this->assertSame([['type' => 'checkbox', 'field' => ['a']]], $data);
 
-			return [['type' => 'checkbox'], ['type' => 'text']];
+			return [['type' => 'checkbox', 'field' => ['a']], ['type' => 'select', 'field' => ['b']]];
 		});
 
 		HookEventBridge::onJotNetworksEvent($event);
 
-		$this->assertSame([['type' => 'checkbox'], ['type' => 'text']], $event->getJotnetsFields());
+		$this->assertSame([['type' => 'checkbox', 'field' => ['a']], ['type' => 'select', 'field' => ['b']]], $event->getJotnetsFields());
 	}
 
 	public function testOnPhotoUploadEndEventCallsHookWithCorrectValue(): void
@@ -3248,7 +3248,7 @@ class HookEventBridgeTest extends TestCase
 			'BbcodeToMarkdownEnd' => [fn (): BbcodeToMarkdownEndEvent => new BbcodeToMarkdownEndEvent('original'), 'onBbcodeToMarkdownEndEvent', 'getBbcode2markdown'],
 			'NetworkToName'       => [fn (): NetworkToNameEvent => new NetworkToNameEvent(['a' => 'b']), 'onNetworkToNameEvent', 'getNetworks'],
 			'PageInfo'            => [fn (): PageInfoEvent => new PageInfoEvent(['a' => 1]), 'onPageInfoEvent', 'getDataArray'],
-			'JotNetworks'         => [fn (): JotNetworksEvent => new JotNetworksEvent([['type' => 'checkbox']]), 'onJotNetworksEvent', 'getJotnetsFields'],
+			'JotNetworks'         => [fn (): JotNetworksEvent => new JotNetworksEvent([['type' => 'checkbox', 'field' => []]]), 'onJotNetworksEvent', 'getJotnetsFields'],
 		];
 
 		$data = [];

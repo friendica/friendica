@@ -10,11 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
+ * Fired when the addon settings page is shown, to collect the sections of the addons
+ *
  * @internal Proof of concept, no BC promise yet
  */
 interface AddonSettingsEvent
 {
-	public const NAME = 'friendica.data.addon_settings';
+	final public const NAME = 'friendica.data.addon_settings';
 
 	/**
 	 * Adds a section with a form. Saving it dispatches the AddonSettingsPostEvent.
@@ -29,9 +31,4 @@ interface AddonSettingsEvent
 	 * Adds a link to a settings page of the addon
 	 */
 	public function addLink(string $addon, string $title, string $href): void;
-
-	/**
-	 * @return list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, ?string>|null}>
-	 */
-	public function getSections(): array;
 }

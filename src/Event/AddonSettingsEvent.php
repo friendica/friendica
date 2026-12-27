@@ -12,8 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired when the addon settings page is shown, to collect the sections of the addons
- *
  * @internal
  */
 final class AddonSettingsEvent extends AbstractEvent implements \Friendica\Contracts\Event\AddonSettingsEvent
@@ -39,6 +37,7 @@ final class AddonSettingsEvent extends AbstractEvent implements \Friendica\Contr
 		$this->sections[] = ['addon' => $addon, 'title' => $title, 'href' => $href];
 	}
 
+	/** @return list<array{addon: string, title: string, href: string}|array{addon: string, title: string, html: string, submit: string|array<string, ?string>|null}> */
 	public function getSections(): array
 	{
 		return $this->sections;

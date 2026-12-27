@@ -12,8 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Event is emitted once the home page is visited.
- *
  * @internal
  */
 final class HomeInitEvent extends AbstractEvent implements \Friendica\Contracts\Event\HomeInitEvent

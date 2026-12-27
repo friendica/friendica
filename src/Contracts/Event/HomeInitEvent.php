@@ -10,9 +10,11 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
+ * Event is emitted once the home page is visited.
+ *
  * @internal Proof of concept, no BC promise yet
  */
 interface HomeInitEvent
 {
-	public const NAME = 'friendica.home_init';
+	final public const NAME = 'friendica.home_init';
 }

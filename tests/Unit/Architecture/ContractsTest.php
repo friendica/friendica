@@ -52,6 +52,27 @@ class ContractsTest extends TestCase
 		);
 	}
 
+	/**
+	 * Deptrac only knows the classes in src/, it doesn't report third party classes
+	 *
+	 * @param class-string $contract
+	 */
+	#[DataProvider('dataContracts')]
+	public function testAContractUsesNoThirdPartyClass(string $contract): void
+	{
+		$foreign = [];
+
+		foreach (\PhpToken::tokenize((string) file_get_contents((string) (new ReflectionClass($contract))->getFileName())) as $token) {
+			$name = ltrim($token->text, '\\');
+
+			if ($token->is([T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) && str_contains($name, '\\') && !preg_match('/^(Friendica\\\\Contracts|Psr)(\\\\|$)/', $name)) {
+				$foreign[] = $name;
+			}
+		}
+
+		$this->assertSame([], $foreign, $contract);
+	}
+
 	/** @return array<string, array{0: class-string}> */
 	public static function dataEventContracts(): array
 	{
@@ -65,7 +86,5 @@ class ContractsTest extends TestCase
 		$event = 'Friendica\\Event\\' . substr($contract, strlen(self::EVENTS));
 
 		$this->assertTrue(is_subclass_of($event, $contract), $event);
-		// The name is defined by the contract only, so the two can't drift apart
-		$this->assertSame($contract, (new ReflectionClass($event))->getReflectionConstant('NAME')->getDeclaringClass()->getName());
 	}
 }

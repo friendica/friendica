@@ -10,18 +10,21 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
+ * Fired after the language detection, to allow alternative language detection
+ * methods to modify the result.
+ *
  * @internal Proof of concept, no BC promise yet
  */
 interface DetectLanguagesEvent
 {
-	public const NAME = 'friendica.data.detect_languages';
+	final public const NAME = 'friendica.data.detect_languages';
 
 	public function getText(): string;
 
-	/** @return array<string, float> language code => probability */
+	/** @return array<string, int|float> language code => probability */
 	public function getDetected(): array;
 
-	/** @param array<string, float> $detected language code => probability */
+	/** @param array<string, int|float> $detected language code => probability */
 	public function setDetected(array $detected): void;
 
 	public function getUriId(): int;

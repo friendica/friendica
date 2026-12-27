@@ -10,13 +10,15 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
- * @internal Proof of concept, no BC promise yet
+ * Event is emitted when a local post is being inserted.
  *
  * The post is handed over as the array of its fields, a value object is still missing
+ *
+ * @internal Proof of concept, no BC promise yet
  */
 interface InsertPostLocalEvent
 {
-	public const NAME = 'friendica.data.insert_post_local';
+	final public const NAME = 'friendica.data.insert_post_local';
 
 	/** @return array<string, mixed> the fields of the post */
 	public function getItemArray(): array;

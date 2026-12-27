@@ -10,11 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Event;
 
 /**
+ * Fired when the social network settings page is shown, to collect the sections of the connectors
+ *
  * @internal Proof of concept, no BC promise yet
  */
 interface ConnectorSettingsEvent
 {
-	public const NAME = 'friendica.data.connector_settings';
+	final public const NAME = 'friendica.data.connector_settings';
 
 	/**
 	 * Adds a section with a form. Saving it dispatches the ConnectorSettingsPostEvent.
@@ -26,9 +28,4 @@ interface ConnectorSettingsEvent
 	 *                                                     null for the default button, '' for none
 	 */
 	public function addPanel(string $connector, string $title, string $html = '', string $image = '', bool $enabled = true, string|array|null $submit = null): void;
-
-	/**
-	 * @return list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, ?string>|null}>
-	 */
-	public function getSections(): array;
 }

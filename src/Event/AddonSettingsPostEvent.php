@@ -12,8 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired when addon settings are saved, to notify addons about the submitted request data.
- *
  * @internal
  */
 final class AddonSettingsPostEvent extends AbstractEvent implements \Friendica\Contracts\Event\AddonSettingsPostEvent

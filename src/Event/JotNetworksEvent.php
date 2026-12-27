@@ -12,10 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * This event is fired when the jot networks are being built.
- *
- * Can be used by addons to modify the jot networks fields.
- *
  * @internal
  */
 final class JotNetworksEvent extends AbstractEvent implements \Friendica\Contracts\Event\JotNetworksEvent
@@ -23,7 +19,7 @@ final class JotNetworksEvent extends AbstractEvent implements \Friendica\Contrac
 	/**
 	 * @internal
 	 *
-	 * @param array<int, array{type: string, field?: array<mixed>}> $jotnets_fields
+	 * @param array<int, array{type: 'checkbox'|'select', field: array<int, mixed>}> $jotnets_fields
 	 */
 	public function __construct(
 		private array $jotnets_fields,

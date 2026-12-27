@@ -12,8 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired when the social network settings page is shown, to collect the sections of the connectors
- *
  * @internal
  */
 final class ConnectorSettingsEvent extends AbstractEvent implements \Friendica\Contracts\Event\ConnectorSettingsEvent
@@ -34,6 +32,7 @@ final class ConnectorSettingsEvent extends AbstractEvent implements \Friendica\C
 		$this->sections[] = ['connector' => $connector, 'title' => $title, 'html' => $html, 'image' => $image, 'enabled' => $enabled, 'submit' => $submit];
 	}
 
+	/** @return list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, ?string>|null}> */
 	public function getSections(): array
 	{
 		return $this->sections;

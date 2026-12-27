@@ -6,9 +6,9 @@ Friendica uses the PSR-14 EventDispatcher for extensibility. Addons and themes c
 
 ## Contracts
 
-Some events have an interface of the same name in `Friendica\Contracts\Event`. Addons that are meant to depend on
-`Friendica\Contracts` only subscribe with its `NAME` and type their listener with it.
-The interfaces are `@internal` for now, there are no such addons in a release yet.
+Some events have an interface of the same name in `Friendica\Contracts\Event`.
+Addons and themes that should depend on nothing but `Friendica\Contracts` take the `NAME` from the interface and type their listener with it.
+The interfaces are `@internal` for now, there are no such addons or themes in a release yet.
 
 ## Migrating from Hooks
 

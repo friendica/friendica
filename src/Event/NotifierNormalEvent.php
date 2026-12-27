@@ -12,10 +12,6 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired when the notifier distributes an item, so it can be published to other networks
- *
- * Listeners only check whether the item concerns them and queue their own worker job for the delivery.
- *
  * @internal
  */
 final class NotifierNormalEvent extends AbstractEvent implements \Friendica\Contracts\Event\NotifierNormalEvent
