@@ -46,11 +46,13 @@ class SaveTag extends BaseModule
 		$this->logger->info('filer', ['tag' => $term, 'item' => $item_id]);
 
 		if ($item_id && strlen($term)) {
+			$uid  = DI::userSession()->getLocalUserId();
 			$item = Model\Post::selectFirst(['uri-id'], ['id' => $item_id]);
-			if (!DBA::isResult($item)) {
+			// The id can belong to the copy of another user, e.g. on a profile page, so access is checked by uri-id.
+			if (!DBA::isResult($item) || !Model\Post::exists(Model\Post::excludePrivateCopies(['uri-id' => $item['uri-id'], 'uid' => [0, $uid]]))) {
 				throw new HTTPException\NotFoundException();
 			}
-			Model\Post\Category::storeFileByURIId($item['uri-id'], DI::userSession()->getLocalUserId(), Model\Post\Category::FILE, $term);
+			Model\Post\Category::storeFileByURIId($item['uri-id'], $uid, Model\Post\Category::FILE, $term);
 		}
 	}
 

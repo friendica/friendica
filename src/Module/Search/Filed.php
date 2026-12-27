@@ -102,7 +102,7 @@ class Filed extends BaseSearch
 		if (count($posts) == 0) {
 			return '';
 		}
-		$item_condition = ['uid' => [0, DI::userSession()->getLocalUserId()], 'uri-id' => $posts];
+		$item_condition = Post::excludePrivateCopies(['uid' => [0, DI::userSession()->getLocalUserId()], 'uri-id' => $posts]);
 		$item_params    = ['order' => ['uri-id' => true, 'uid' => true]];
 
 		$items = Post::toArray(Post::selectForUser(DI::userSession()->getLocalUserId(), Item::DISPLAY_FIELDLIST, $item_condition, $item_params));
