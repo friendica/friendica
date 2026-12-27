@@ -110,8 +110,9 @@ class BaseSearch extends BaseModule
 	 */
 	protected static function printResult(ResultList $results, Pager $pager, string $header = ''): string
 	{
-		$filtered = 0;
-		$entries  = [];
+		$filtered          = 0;
+		$entries           = [];
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
 		foreach ($results->getResults() as $result) {
 			// in case the result is a contact result, add a contact-specific entry
 			if ($result instanceof ContactResult) {
@@ -122,7 +123,7 @@ class BaseSearch extends BaseModule
 
 				$contact = Model\Contact::getByURLForUser($result->getUrl(), DI::userSession()->getLocalUserId());
 				if (!empty($contact)) {
-					$entries[] = Contact::getContactTemplateVars($contact);
+					$entries[] = Contact::getContactTemplateVars($contact, $formSecurityToken);
 				}
 			}
 		}

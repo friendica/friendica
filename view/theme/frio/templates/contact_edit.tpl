@@ -16,6 +16,7 @@
 
 		<div id="contact-edit-content-wrapper">
 			<form action="contact/{{$contact_id}}" method="post">
+				<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 
 				{{* This is the Action menu where contact related actions like 'ignore', 'hide' can be performed *}}
 				<ul id="contact-edit-actions" class="nav nav-pills preferences">

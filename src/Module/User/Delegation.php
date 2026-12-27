@@ -58,6 +58,8 @@ class Delegation extends BaseModule
 			return;
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('delegation', 'delegation');
+
 		$uid         = $this->session->getLocalUserId();
 		$orig_record = User::getById($this->session->getLocalUserId());
 
@@ -170,6 +172,8 @@ class Delegation extends BaseModule
 			],
 
 			'$identities' => $identities,
+
+			'$form_security_token' => self::getFormSecurityToken('delegation'),
 		]);
 	}
 }

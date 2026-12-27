@@ -346,13 +346,16 @@ class Circle extends BaseModule
 		}
 
 		if (DBA::isResult($contacts)) {
+			// The photo menu is only shown on the page without a circle
+			$formSecurityToken = $nocircle ? BaseModule::getFormSecurityToken('contact_action') : '';
+
 			// Format the data of the contacts who aren't in the contact circle
 			foreach ($contacts as $member) {
 				if (!self::matchRelation($relation, $member['rel'])) {
 					continue;
 				}
 				if (!in_array($member['id'], $preselected)) {
-					$entry          = Contact::getContactTemplateVars($member);
+					$entry          = Contact::getContactTemplateVars($member, $formSecurityToken);
 					$entry['label'] = 'contacts';
 					if (!$nocircle) {
 						$entry['photo_menu'] = [];

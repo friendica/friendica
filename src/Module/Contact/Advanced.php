@@ -51,6 +51,8 @@ class Advanced extends BaseModule
 	{
 		$cid = $this->parameters['id'];
 
+		self::checkFormSecurityTokenRedirectOnError('contact/' . $cid . '/advanced', 'contact_action');
+
 		$contact = Model\Contact::selectFirst([], ['id' => $cid, 'uid' => DI::userSession()->getLocalUserId()]);
 		if (empty($contact)) {
 			throw new BadRequestException($this->t('Contact not found.'));
@@ -116,6 +118,8 @@ class Advanced extends BaseModule
 			'$return'     => $this->t('Return to contact editor'),
 			'$contact_id' => $contact['id'],
 			'$lbl_submit' => $this->t('Submit'),
+
+			'$form_security_token' => self::getFormSecurityToken('contact_action'),
 
 			'$name' => ['name', $this->t('Name'), $contact['name'], '', '', $readonly],
 			'$nick' => ['nick', $this->t('Account username'), $contact['nick'], '', '', 'readonly'],

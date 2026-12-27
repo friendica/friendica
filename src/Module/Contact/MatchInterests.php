@@ -163,6 +163,8 @@ class MatchInterests extends BaseModule
 			return $entries;
 		}
 
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
+
 		foreach ($jsonResult->results as $profile) {
 			if (!$profile) {
 				continue;
@@ -176,7 +178,7 @@ class MatchInterests extends BaseModule
 
 			$contact = Contact::getByURLForUser($profile->url, $this->session->getLocalUserId());
 			if (!empty($contact)) {
-				$entries[$contact['id']] = ModuleContact::getContactTemplateVars($contact);
+				$entries[$contact['id']] = ModuleContact::getContactTemplateVars($contact, $formSecurityToken);
 			}
 
 			if (count($entries) == $limit) {

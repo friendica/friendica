@@ -10,6 +10,7 @@
 <div id="photos-usage-message">{{$usage}}</div>
 
 <form action="profile/{{$nickname}}/photos" enctype="multipart/form-data" method="post" name="photos-upload-form" id="photos-upload-form">
+	<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 {{if $is_album_context}}
 	<input type="hidden" id="photos-upload-album-select" name="album" value="{{$preselected_album}}" />
 {{else}}

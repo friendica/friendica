@@ -25,6 +25,8 @@ class FollowConfirm extends BaseModule
 			return;
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('notifications/intros', 'contact_action');
+
 		$intro_id = intval($_POST['intro_id'] ?? 0);
 		$duplex   = (bool) intval($_POST['duplex'] ?? 0);
 		$hidden   = (bool) intval($_POST['hidden'] ?? 0);

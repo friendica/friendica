@@ -9,6 +9,7 @@ namespace Friendica\Model;
 
 use Friendica\App\Mode;
 use Friendica\AppHelper;
+use Friendica\BaseModule;
 use Friendica\Content\Feature;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Widget\ContactBlock;
@@ -327,10 +328,12 @@ class Profile
 					$follow_link = 'profile/' . $profile['nickname'] . '/remote_follow';
 				}
 			} else {
+				// Visitors from other servers get the confirmation form of their own server
+				$token_param = DI::userSession()->getLocalUserId() ? '&t=' . BaseModule::getFormSecurityToken('contact_action') : '';
 				if ($visitor_is_following) {
-					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1';
+					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1' . $token_param;
 				} else {
-					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1';
+					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1' . $token_param;
 				}
 			}
 

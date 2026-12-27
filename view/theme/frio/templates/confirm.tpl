@@ -6,6 +6,7 @@
   *}}
 
 <form action="{{$confirm_url}}" id="confirm-form" method="{{$method}}" class="generic-page-wrapper">
+	{{if $form_security_token}}<input type="hidden" name="form_security_token" value="{{$form_security_token}}">{{/if}}
 	<div id="confirm-message">{{$l10n.message}}</div>
 
 	<div class="form-group pull-right settings-submit-wrapper">

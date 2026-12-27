@@ -7,6 +7,7 @@
 
 namespace Friendica\Content\Widget;
 
+use Friendica\BaseModule;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Protocol;
@@ -82,10 +83,12 @@ class VCard
 			}
 
 			if (!$hide_follow && empty($contact['self']) && Protocol::supportsFollow($contact['network'])) {
+				$form_security_token = BaseModule::getFormSecurityToken('contact_action');
+
 				if (in_array($rel, [Contact::SHARING, Contact::FRIEND])) {
-					$unfollow_link = 'contact/unfollow?url=' . urlencode($contact_url) . '&auto=1';
+					$unfollow_link = 'contact/unfollow?url=' . urlencode($contact_url) . '&auto=1&t=' . $form_security_token;
 				} elseif (!$pending) {
-					$follow_link = 'contact/follow?binurl=' . bin2hex($contact_url) . '&auto=1';
+					$follow_link = 'contact/follow?binurl=' . bin2hex($contact_url) . '&auto=1&t=' . $form_security_token;
 				}
 			}
 

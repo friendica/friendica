@@ -13,12 +13,14 @@
   <div class="intro-note">{{$note}}</div>
   <div class="intro-wrapper-end"></div>
   <form class="intro-form" action="notification/{{$intro_id}}" method="post">
+    <input type="hidden" name="form_security_token" value="{{$form_security_token}}">
     <button class="intro-submit-ignore" type="submit" name="submit" value="ignore">{{$ignore}}</button>
     <button class="intro-submit-discard" type="submit" name="submit" value="discard">{{$discard}}</button>
   </form>
   <div class="intro-form-end"></div>
 
   <form class="intro-approve-form" action="{{$action}}" method="post">
+    <input type="hidden" name="form_security_token" value="{{$form_security_token}}">
     <input type="hidden" name="url" value="{{$url}}">
     <input type="hidden" name="dfrn-url" value="{{$dfrn_url}}">
     <input type="hidden" name="intro_id" value="{{$intro_id}}">

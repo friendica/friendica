@@ -123,15 +123,17 @@ class Contacts extends BaseModule
 
 		$tabs = self::getContactFilterTabs('contact/' . $cid, $type, true);
 
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
+
 		// Contact list is obtained from the visited contact, but the contact display is visitor dependent
 		$contacts = array_map(
-			function ($contact) {
+			function ($contact) use ($formSecurityToken) {
 				$contact = Model\Contact::selectFirst(
 					[],
 					['uri-id' => $contact['uri-id'], 'uid' => [0, $this->userSession->getLocalUserId()]],
 					['order' => ['uid' => 'DESC']],
 				);
-				return Module\Contact::getContactTemplateVars($contact);
+				return Module\Contact::getContactTemplateVars($contact, $formSecurityToken);
 			},
 			$friends,
 		);

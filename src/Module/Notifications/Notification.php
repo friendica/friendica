@@ -75,6 +75,8 @@ class Notification extends BaseModule
 		$request_id = $this->parameters['id'] ?? false;
 
 		if ($request_id) {
+			self::checkFormSecurityTokenRedirectOnError('notifications/intros', 'contact_action');
+
 			$intro = $this->introductionRepo->selectOneById($request_id, DI::userSession()->getLocalUserId());
 
 			switch ($_POST['submit']) {

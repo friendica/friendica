@@ -320,14 +320,15 @@ class Contact extends BaseModule
 
 		$pager = new Pager(DI::l10n(), DI::args()->getQueryString());
 
-		$contacts = [];
+		$contacts          = [];
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
 
 		$stmt = DBA::select('contact', [], $condition, ['order' => ['name'], 'limit' => [$pager->getStart(), $pager->getItemsPerPage()]]);
 
 		while ($contact = DBA::fetch($stmt)) {
 			$contact['blocked']  = Model\Contact\User::isBlocked($contact['id'], DI::userSession()->getLocalUserId());
 			$contact['readonly'] = Model\Contact\User::isIgnored($contact['id'], DI::userSession()->getLocalUserId());
-			$contacts[]          = self::getContactTemplateVars($contact);
+			$contacts[]          = self::getContactTemplateVars($contact, $formSecurityToken);
 		}
 		DBA::close($stmt);
 
@@ -550,12 +551,13 @@ class Contact extends BaseModule
 	/**
 	 * Return the fields for the contact template
 	 *
-	 * @param array $contact Contact array
+	 * @param array  $contact           Contact array
+	 * @param string $formSecurityToken Token of type "contact_action" for the links in the photo menu
 	 * @return array Template fields
 	 * @throws InternalServerErrorException
 	 * @throws \ImagickException
 	 */
-	public static function getContactTemplateVars(array $contact): array
+	public static function getContactTemplateVars(array $contact, string $formSecurityToken = ''): array
 	{
 		$alt_text = '';
 
@@ -619,7 +621,7 @@ class Contact extends BaseModule
 			'moderator_title'   => DI::l10n()->t('Moderator'),
 			'url'               => $url,
 			'img_hover'         => DI::l10n()->t('Visit %s\'s profile [%s]', $contact['name'], $contact['url']),
-			'photo_menu'        => Model\Contact::photoMenu($contact, DI::userSession()->getLocalUserId()),
+			'photo_menu'        => Model\Contact::photoMenu($contact, DI::userSession()->getLocalUserId(), $formSecurityToken),
 			'thumb'             => Model\Contact::getThumb($contact, true),
 			'alt_text'          => $alt_text,
 			'name'              => $contact['name'],

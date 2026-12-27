@@ -7,6 +7,7 @@
 
 <center>
 <form action="{{$confirm_url}}" id="confirm-form" method="{{$method}}">
+	{{if $form_security_token}}<input type="hidden" name="form_security_token" value="{{$form_security_token}}">{{/if}}
 
 	<h3 id="confirm-message">{{$l10n.message}}</h3>
 

@@ -48,6 +48,7 @@
 			{{* On mobile touch devices we use buttons for approve, ignore && discard to have a better UX *}}
 			{{if $is_mobile}}
 			<form class="intro-form" action="notification/{{$intro_id}}" method="post">
+				<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 				<button class="btn btn-small btn-primary" type="button" onclick="addElmToModal('#intro-approve-wrapper-{{$intro_id}}');"><i class="ri ri-check-line" aria-hidden="true"></i> {{$approve}}</button>
 				{{if $discard}}
 					<button class="btn btn-small btn-warning intro-submit-discard" type="submit" name="submit" value="discard"><i class="ri ri-delete-bin-line" aria-hidden="true"></i> {{$discard}}</button>
@@ -59,6 +60,7 @@
 			<div class="intro-actions nav-pills">
 				<button class="btn-link intro-action-link" onclick="addElmToModal('#intro-approve-wrapper-{{$intro_id}}');" aria-label="{{$approve}}" title="{{$approve}}" data-toggle="tooltip"><i class="ri ri-check-line" aria-hidden="true"></i></button>
 				<form class="intro-form" action="notification/{{$intro_id}}" method="post">
+					<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 					<button class="btn-link intro-submit-ignore intro-action-link" type="submit" name="submit" value="ignore" aria-label="{{$ignore}}" title="{{$ignore}}" data-toggle="tooltip"><i class="ri ri-forbid-2-line" aria-hidden="true"></i></button>
 					{{if $discard}}<button class="btn-link intro-submit-discard intro-action-link" type="submit" name="submit" value="discard" aria-label="{{$discard}}" title="{{$discard}}" data-toggle="tooltip"><i class="ri ri-delete-bin-line" aria-hidden="true"></i></button>{{/if}}
 				</form>
@@ -71,6 +73,7 @@
 		<template id="intro-approve-wrapper-{{$intro_id}}" style="display: none;">
 			<h3 class="heading">{{$fullname}}{{if $addr}}&nbsp;({{$addr}}){{/if}}</h3>
 			<form class="intro-approve-form" {{if $request}}action="{{$request}}" method="get"{{else}}action="{{$action}}" method="post"{{/if}}>
+				<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 				{{if $type != "friend_suggestion"}}
 				<div role="radiogroup" aria-labelledby="connection_type">
 					<label id="connection_type">{{$lbl_connection_type}}</label>

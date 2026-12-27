@@ -73,6 +73,8 @@ class Photos extends \Friendica\Module\BaseProfile
 			throw new HTTPException\ForbiddenException($this->t('Permission denied.'));
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('profile/' . $this->owner['nickname'] . '/photos', 'photos');
+
 		$str_contact_allow = isset($request['contact_allow']) ? $this->aclFormatter->toString($request['contact_allow']) : $this->owner['allow_cid'] ?? '';
 		$str_circle_allow  = isset($request['circle_allow'])  ? $this->aclFormatter->toString($request['circle_allow'])  : $this->owner['allow_gid'] ?? '';
 		$str_contact_deny  = isset($request['contact_deny'])  ? $this->aclFormatter->toString($request['contact_deny'])  : $this->owner['deny_cid']  ?? '';

@@ -87,15 +87,17 @@ class Contacts extends Module\BaseProfile
 
 		$params = ['order' => ['name' => false], 'limit' => [$pager->getStart(), $pager->getItemsPerPage()]];
 
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
+
 		// Contact list is obtained from the visited profile user, but the contact display is visitor dependent
 		$contacts = array_map(
-			function ($contact) {
+			function ($contact) use ($formSecurityToken) {
 				$contact = Model\Contact::selectFirst(
 					[],
 					['uri-id' => $contact['uri-id'], 'uid' => [0, $this->userSession->getLocalUserId()]],
 					['order' => ['uid' => 'DESC']],
 				);
-				return $contact ? Module\Contact::getContactTemplateVars($contact) : null;
+				return $contact ? Module\Contact::getContactTemplateVars($contact, $formSecurityToken) : null;
 			},
 			Model\Contact::selectToArray(['uri-id'], $condition, $params),
 		);

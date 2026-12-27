@@ -82,6 +82,8 @@ class Profile extends BaseModule
 			return;
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('contact/' . $contact_id, 'contact_action');
+
 		$request = $this->eventDispatcher->dispatch(
 			new ArrayFilterEvent(ArrayFilterEvent::EDIT_CONTACT_POST, $request),
 		)->getArray();
@@ -432,6 +434,7 @@ class Profile extends BaseModule
 			'$about_label'               => $this->t('About:'),
 			'$keywords'                  => $contact['keywords'],
 			'$keywords_label'            => $this->t('Tags:'),
+			'$form_security_token'       => self::getFormSecurityToken('contact_action'),
 			'$contact_action_button'     => $this->t('Actions'),
 			'$contact_actions'           => $contact_actions,
 			'$contact_status'            => $this->t('Status'),
@@ -487,7 +490,7 @@ class Profile extends BaseModule
 		if ($localRelationship->rel & ContactModel::SHARING) {
 			$contact_actions['unfollow'] = [
 				'label' => $this->t('Unfollow'),
-				'url'   => 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1',
+				'url'   => 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1&t=' . $formSecurityToken,
 				'title' => '',
 				'sel'   => '',
 				'id'    => 'unfollow',
@@ -495,7 +498,7 @@ class Profile extends BaseModule
 		} else {
 			$contact_actions['follow'] = [
 				'label' => $this->t('Follow'),
-				'url'   => 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1',
+				'url'   => 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1&t=' . $formSecurityToken,
 				'title' => '',
 				'sel'   => '',
 				'id'    => 'follow',
