@@ -478,7 +478,7 @@ class Register extends BaseModule
 				if ($res) {
 					DI::sysmsg()->addInfo(DI::l10n()->t('Registration successful. Please check your email for further instructions.'));
 					if (DI::config()->get('system', 'register_notification')) {
-						$this->sendNotification($user, 'SYSTEM_REGISTER_NEW');
+						$this->sendNotification($user, 'SYSTEM_REGISTER_NEW', '/moderation/users');
 					}
 					DI::baseUrl()->redirect();
 				} else {
@@ -493,7 +493,7 @@ class Register extends BaseModule
 			} else {
 				DI::sysmsg()->addInfo(DI::l10n()->t('Registration successful.'));
 				if (DI::config()->get('system', 'register_notification')) {
-					$this->sendNotification($user, 'SYSTEM_REGISTER_NEW');
+					$this->sendNotification($user, 'SYSTEM_REGISTER_NEW', '/moderation/users');
 				}
 				DI::baseUrl()->redirect();
 			}
@@ -514,7 +514,7 @@ class Register extends BaseModule
 			}
 
 			// send notification to the admin
-			$this->sendNotification($user, 'SYSTEM_REGISTER_REQUEST');
+			$this->sendNotification($user, 'SYSTEM_REGISTER_REQUEST', '/moderation/users/pending');
 
 			// send notification to the user, that the registration is pending
 			Model\User::sendRegisterPendingEmail(
@@ -529,18 +529,17 @@ class Register extends BaseModule
 		}
 	}
 
-	private function sendNotification(array $user, string $event)
+	private function sendNotification(array $user, string $event, string $path): void
 	{
 		foreach (User::getAdminListForEmailing(['uid', 'language', 'email']) as $admin) {
 			DI::notify()->createFromArray([
 				'type'                      => Model\Notification\Type::SYSTEM,
 				'event'                     => $event,
 				'uid'                       => $admin['uid'],
-				'link'                      => DI::baseUrl() . '/moderation/users/',
+				'link'                      => DI::baseUrl() . $path,
 				'source_name'               => $user['username'],
-				'source_mail'               => $user['email'],
 				'source_nick'               => $user['nickname'],
-				'source_link'               => DI::baseUrl() . '/moderation/users/',
+				'source_link'               => DI::baseUrl() . $path,
 				'source_photo'              => User::getAvatarUrl($user, Proxy::SIZE_THUMB),
 				'show_in_notification_page' => false,
 			]);

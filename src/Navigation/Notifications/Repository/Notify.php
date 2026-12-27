@@ -207,7 +207,7 @@ class Notify extends BaseRepository
 	 *
 	 * @param array $params Array with the elements:
 	 *                      type, event, otype, activity, verb, uid, cid, item, link,
-	 *                      source_name, source_mail, source_nick, source_link, source_photo,
+	 *                      source_name, source_nick, source_link, source_photo,
 	 *                      show_in_notification_page
 	 *
 	 * @return bool
@@ -479,10 +479,9 @@ class Notify extends BaseRepository
 						);
 
 						$body = $l10n->t(
-							"Display Name: %s\nURL: %s\nUsername: %s (%s)",
+							"Display name: %s\nURL: %s\nUsername: %s",
 							$params['source_name'],
 							$siteurl,
-							$params['source_mail'],
 							$params['source_nick'],
 						);
 
@@ -503,10 +502,9 @@ class Notify extends BaseRepository
 						);
 
 						$body = $l10n->t(
-							"Display name: %s\nURL: %s\nUsername: %s (%s)",
+							"Display name: %s\nURL: %s\nUsername: %s",
 							$params['source_name'],
 							$siteurl,
-							$params['source_mail'],
 							$params['source_nick'],
 						);
 
