@@ -27,7 +27,7 @@ class Dislike extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 
-		$item = Post::selectFirstForUser($uid, ['id'], ['uri-id' => $this->parameters['id'], 'uid' => [$uid, 0]]);
+		$item = Post::selectFirstForUser($uid, ['id'], Post::excludePrivateCopies(['uri-id' => $this->parameters['id'], 'uid' => [$uid, 0]]));
 		if (!DBA::isResult($item)) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
