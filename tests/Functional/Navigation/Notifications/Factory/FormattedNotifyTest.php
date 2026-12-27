@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Navigation\Notifications\Factory;
 
 use Friendica\BaseCollection;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\DBA;
@@ -120,6 +121,24 @@ final class FormattedNotifyTest extends FixtureTestCase
 		DBA::insert('post-quote', ['uri-id' => $uriId, 'quote-uri-id' => self::QUOTED_URI_ID]);
 
 		self::assertSame([['share', $text]], $this->simplify($this->factory()->getHomeList()));
+	}
+
+	public function testQuoteWithOnlyAnImageIsAQuote(): void
+	{
+		$uriId = $this->insertItem(Activity::POST, Item::GRAVITY_PARENT, true);
+		DBA::insert('post-content', ['uri-id' => $uriId, 'title' => '', 'body' => '']);
+		DBA::insert('post-quote', ['uri-id' => $uriId, 'quote-uri-id' => self::QUOTED_URI_ID]);
+		DBA::insert('post-media', ['uri-id' => $uriId, 'url' => 'https://friendica.local/image.png', 'type' => PostMedia::TYPE_IMAGE]);
+
+		self::assertSame([['share', "Self contact quoted othercontact's post"]], $this->simplify($this->factory()->getHomeList()));
+	}
+
+	public function testReshareOfACommentNamesTheAuthorOfTheComment(): void
+	{
+		$uriId = $this->insertItem(Activity::ANNOUNCE, Item::GRAVITY_ACTIVITY, false);
+		DBA::update('post-user', ['thr-parent-id' => self::QUOTED_URI_ID], ['uri-id' => $uriId]);
+
+		self::assertSame([['share', "Self contact shared othercontact's post"]], $this->simplify($this->factory()->getNetworkList()));
 	}
 
 	public function testQuoteOfAMissingPostFallsBackToThePostText(): void

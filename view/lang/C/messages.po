@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:59+0100\n"
+"POT-Creation-Date: 2026-12-27 10:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8039,11 +8039,11 @@ msgstr ""
 msgid "Reset my password"
 msgstr ""
 
-#: src/Module/Maintenance.php:34 src/Module/Maintenance.php:39
+#: src/Module/Maintenance.php:33 src/Module/Maintenance.php:38
 msgid "System down for maintenance"
 msgstr ""
 
-#: src/Module/Maintenance.php:40
+#: src/Module/Maintenance.php:39
 msgid "This Friendica node is currently in maintenance mode, either automatically because it is self-updating or manually by the node administrator. This condition should be temporary, please come back in a few minutes."
 msgstr ""
 
@@ -12341,7 +12341,7 @@ msgid "%s may attending %s's event"
 msgstr ""
 
 #: src/Navigation/Notifications/Factory/FormattedNotify.php:125
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:352
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:354
 #, php-format
 msgid "%s shared %s's post"
 msgstr ""
@@ -12351,17 +12351,17 @@ msgstr ""
 msgid "%s is now friends with %s"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:353
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:355
 #, php-format
 msgid "%s quoted %s's post"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:355
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:357
 #, php-format
 msgid "%s created a new post"
 msgstr ""
 
-#: src/Navigation/Notifications/Factory/FormattedNotify.php:357
+#: src/Navigation/Notifications/Factory/FormattedNotify.php:359
 #, php-format
 msgid "%s commented on %s's post"
 msgstr ""

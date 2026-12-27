@@ -122,7 +122,7 @@ class FormattedNotify extends BaseFactory
 					$this->baseUrl . '/display/' . $formattedItem['parent-guid'],
 					$formattedItem['author-avatar'],
 					$formattedItem['author-link'],
-					$this->l10n->t("%s shared %s's post", $formattedItem['author-name'], $formattedItem['parent-author-name']),
+					$this->l10n->t("%s shared %s's post", $formattedItem['author-name'], $formattedItem['shared-author-name']),
 					$formattedItem['when'],
 					$formattedItem['ago'],
 					$formattedItem['seen'],
@@ -281,17 +281,18 @@ class FormattedNotify extends BaseFactory
 
 		$fields = ['id', 'parent', 'verb', 'author-name', 'unseen', 'author-link', 'author-avatar', 'contact-avatar',
 			'network', 'created', 'object', 'parent-author-name', 'parent-author-link', 'parent-guid', 'gravity',
-			'quote-uri-id', 'title', 'body'];
+			'quote-uri-id', 'thr-parent-id', 'title', 'body', 'has-media'];
 		$params = ['order' => ['received' => true], 'limit' => [$start, $limit]];
 
 		$formattedNotifications = new FormattedNotifies();
 
 		try {
 			$userPosts     = Post::toArray(Post::selectForUser($uid, $fields, $condition, $params));
-			$quotedAuthors = $this->getQuotedAuthors($userPosts, $uid);
+			$sharedAuthors = $this->getSharedAuthors($userPosts, $uid);
 
 			foreach ($userPosts as $userPost) {
-				$userPost['quote-author-name'] = $quotedAuthors[$userPost['quote-uri-id'] ?? 0] ?? '';
+				$userPost['quote-author-name']  = $sharedAuthors[$userPost['quote-uri-id'] ?? 0]  ?? '';
+				$userPost['shared-author-name'] = $sharedAuthors[$userPost['thr-parent-id'] ?? 0] ?? $userPost['parent-author-name'];
 
 				$formattedNotifications[] = $this->createFromFormattedItem($this->formatItem($userPost));
 			}
@@ -303,20 +304,21 @@ class FormattedNotify extends BaseFactory
 	}
 
 	/**
-	 * Get the author names of all posts that are quoted by the given items
+	 * Get the author names of all posts that are quoted or shared by the given items
 	 *
-	 * @return array<int, string> Author names, indexed by the uri-id of the quoted post
+	 * @return array<int, string> Author names, indexed by the uri-id of the quoted or shared post
 	 */
-	private function getQuotedAuthors(array $items, int $uid): array
+	private function getSharedAuthors(array $items, int $uid): array
 	{
-		$quoteUriIds = array_filter(array_column($items, 'quote-uri-id'));
-		if (!$quoteUriIds) {
+		$shares = array_filter($items, static fn (array $item): bool => $item['verb'] === Activity::ANNOUNCE);
+		$uriIds = array_filter(array_merge(array_column($items, 'quote-uri-id'), array_column($shares, 'thr-parent-id')));
+		if (!$uriIds) {
 			return [];
 		}
 
-		$quotedPosts = Post::selectToArray(['uri-id', 'author-name'], ['uri-id' => array_unique($quoteUriIds), 'uid' => [0, $uid]]);
+		$posts = Post::selectToArray(['uri-id', 'author-name'], ['uri-id' => array_unique($uriIds), 'uid' => [0, $uid]]);
 
-		return array_column($quotedPosts, 'author-name', 'uri-id');
+		return array_column($posts, 'author-name', 'uri-id');
 	}
 
 	/**
@@ -347,8 +349,8 @@ class FormattedNotify extends BaseFactory
 
 		if ($item['quote-author-name'] !== '') {
 			$item['label'] = 'share';
-			// Quotes without an own title or text are reshares, e.g. from Diaspora.
-			$item['text'] = ($item['title'] . $item['body'] === '')
+			// Quotes without an own title, text or media are reshares, e.g. from Diaspora.
+			$item['text'] = ($item['title'] . $item['body'] === '' && !$item['has-media'])
 				? $this->l10n->t("%s shared %s's post", $item['author-name'], $item['quote-author-name'])
 				: $this->l10n->t("%s quoted %s's post", $item['author-name'], $item['quote-author-name']);
 		} elseif ($item['gravity'] == Item::GRAVITY_PARENT) {
