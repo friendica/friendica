@@ -2510,6 +2510,12 @@ class Processor
 			return;
 		}
 
+		if (!self::hasAlias($activity['target_id'], $activity['object_id'])) {
+			DI::logger()->notice('The new account has no alias for the old one', ['actor' => $activity['actor'], 'target' => $activity['target_id']]);
+			Queue::remove($activity);
+			return;
+		}
+
 		$contacts = DBA::select('contact', ['uid', 'url'], ["`uri-id` = ? AND `uid` != ? AND `rel` IN (?, ?)", $from['uri-id'], 0, Contact::FRIEND, Contact::SHARING]);
 		while ($from_contact = DBA::fetch($contacts)) {
 			$result = Contact::createFromProbeForUser($from_contact['uid'], $activity['target_id']);
@@ -2517,6 +2523,19 @@ class Processor
 		}
 		DBA::close($contacts);
 		Queue::remove($activity);
+	}
+
+	/**
+	 * Check if an account names another account as its alias
+	 * The account is always fetched from its server, since the alias is usually created right before a move.
+	 */
+	private static function hasAlias(string $url, string $alias): bool
+	{
+		$data  = HTTPSignature::fetch($url);
+		$actor = $data === [] ? [] : JsonLD::compact($data);
+
+		return ($actor['@id'] ?? '') === $url
+			&& in_array($alias, JsonLD::fetchElementArray($actor, 'as:alsoKnownAs', '@id') ?? [], true);
 	}
 
 	/**
