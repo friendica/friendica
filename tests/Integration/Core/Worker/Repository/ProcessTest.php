@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Worker\Repository;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Core\Worker\Repository;
 
 use Friendica\Core\Worker\Factory;
 use Friendica\Core\Worker\Repository;

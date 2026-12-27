@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Profile\ProfileField\Repository;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Profile\ProfileField\Repository;
 
 use Friendica\Profile\ProfileField\Collection\ProfileFields;
 use Friendica\Profile\ProfileField\Repository\ProfileField as ProfileFieldRepository;
