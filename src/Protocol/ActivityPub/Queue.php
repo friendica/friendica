@@ -87,6 +87,18 @@ class Queue
 	}
 
 	/**
+	 * Checks if an activity with the given url, or one for the object with that url, is waiting in the queue.
+	 * Deletions are not considered.
+	 *
+	 * @param string $url
+	 * @return boolean
+	 */
+	public static function isPending(string $url): bool
+	{
+		return DBA::exists('inbox-entry', ["(`object-id` = ? OR `activity-id` = ?) AND `type` != ?", $url, $url, 'as:Delete']);
+	}
+
+	/**
 	 * Remove activity from the queue
 	 *
 	 * @param array $activity
