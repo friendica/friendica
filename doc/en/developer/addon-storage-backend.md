@@ -363,7 +363,8 @@ class SampleStorageTest extends StorageTestCase
 	protected function getInstance()
 	{
 		// create a new SampleStorageBackend instance with all it's dependencies
-		// Have a look at DatabaseStorageTest or FilesystemTest for further insights
+		// Have a look at tests/Integration/Core/Storage/Type/DatabaseTest.php or
+		// tests/Unit/Core/Storage/Type/FilesystemTest.php for further insights
 		return new SampleStorageBackend();
 	}
 
