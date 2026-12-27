@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\src\Protocol\ActivityPub;
 
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Protocol\ActivityPub\Processor;
@@ -212,42 +213,66 @@ class ReceiverTest extends FixtureTestCase
 
 	public static function dataDeletion(): array
 	{
+		$known   = 'https://friendica.local/objects/1';
+		$unknown = 'https://friendica.local/objects/unknown';
+		// This has to differ from the unknown post, since "arrived-activity" is a memory table that isn't rolled back
+		$arrived = 'https://friendica.local/objects/arrived';
+
+		$post  = ['activity-id' => $unknown . '#create', 'object-id' => $unknown, 'type' => 'as:Create', 'object-type' => 'as:Note'];
+		$boost = ['activity-id' => $unknown, 'object-id' => $known, 'type' => 'as:Announce', 'object-type' => 'as:Note'];
+
 		return [
-			'known-post'   => ['https://friendica.local/objects/1', false, true],
-			'queued-post'  => ['https://friendica.local/objects/unknown', true, true],
-			'unknown-post' => ['https://friendica.local/objects/unknown', false, false],
+			'known-post'       => [['id' => $known, 'type' => 'Tombstone'], [], true],
+			'known-post-url'   => [$known, [], true],
+			'queued-post'      => [['id' => $unknown, 'type' => 'Tombstone'], ['inbox-entry' => $post], true],
+			'queued-boost'     => [['id' => $unknown, 'type' => 'Tombstone'], ['inbox-entry' => $boost], true],
+			'arrived-post'     => [['id' => $arrived, 'type' => 'Tombstone'], ['arrived-activity' => ['object-id' => $arrived]], true],
+			'unknown-post'     => [['id' => $unknown, 'type' => 'Tombstone'], [], false],
+			'unknown-post-url' => [$unknown, [], false],
 		];
 	}
 
 	#[DataProvider('dataDeletion')]
-	public function testDeletionOfUnknownPostIsNotQueued(string $objectId, bool $queued, bool $expected): void
+	public function testDeletionOfUnknownPostIsNotQueued(array|string $object, array $rows, bool $expected): void
+	{
+		$actor    = 'https://friendica.local/profile/selfcontact';
+		$objectId = is_array($object) ? $object['id'] : $object;
+
+		foreach ($rows as $table => $fields) {
+			DBA::insert($table, $fields + ['received' => DateTimeFormat::utcNow()], Database::INSERT_IGNORE);
+		}
+
+		// The origin doesn't provide the object anymore
+		DI::cache()->set(Processor::CACHEKEY_FETCH_ACTIVITY . '0:' . hash('sha256', $objectId), []);
+
+		self::processDeletion($objectId . '#delete', $actor, $object);
+
+		self::assertSame($expected, DBA::exists('inbox-entry', ['activity-id' => $objectId . '#delete']));
+	}
+
+	public function testDeletionOfAccountIsQueued(): void
 	{
 		$actor = 'https://friendica.local/profile/selfcontact';
 
+		self::processDeletion($actor . '#delete', $actor, $actor);
+
+		self::assertTrue(DBA::exists('inbox-entry', ['activity-id' => $actor . '#delete', 'object-type' => 'as:Person']));
+	}
+
+	private static function processDeletion(string $id, string $actor, array|string $object): void
+	{
 		DI::config()->set('system', 'decoupled_receiver', true);
 		DI::config()->set('system', 'worker_dont_fork', true);
 
-		if ($queued) {
-			DBA::insert('inbox-entry', [
-				'activity-id' => $objectId . '#create',
-				'object-id'   => $objectId,
-				'type'        => 'as:Create',
-				'object-type' => 'as:Note',
-				'received'    => DateTimeFormat::utcNow(),
-			]);
-		}
-
 		$activity = JsonLD::compact([
 			'@context' => 'https://www.w3.org/ns/activitystreams',
-			'id'       => $objectId . '#delete',
+			'id'       => $id,
 			'type'     => 'Delete',
 			'actor'    => $actor,
-			'object'   => ['id' => $objectId, 'type' => 'Tombstone'],
+			'object'   => $object,
 		]);
 
 		Receiver::processActivity($activity, '', 0, true, true, [$actor], $actor);
-
-		self::assertSame($expected, DBA::exists('inbox-entry', ['activity-id' => $objectId . '#delete']));
 	}
 
 	public function testPleromaListenIsPrepared(): void

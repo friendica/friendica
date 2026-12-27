@@ -675,12 +675,15 @@ class Receiver
 	 */
 	private static function isDeletionOfUnknownPost(array $object_data): bool
 	{
-		if (($object_data['type'] !== 'as:Delete') || !in_array($object_data['object_type'], array_merge(['as:Tombstone'], self::CONTENT_TYPES), true)) {
+		// The type is empty when the object is only given as URL and we don't know it
+		if (($object_data['type'] !== 'as:Delete') || !in_array((string) $object_data['object_type'], array_merge(['as:Tombstone', ''], self::CONTENT_TYPES), true)) {
 			return false;
 		}
 
 		// The queue is checked first, since a post is stored before its queue entry is removed
-		return !DBA::exists('inbox-entry', ["`object-id` = ? AND `type` != ?", $object_data['object_id'], 'as:Delete'])
+		// Posts that are fetched directly are not queued, but they are marked as arrived.
+		return !Queue::isPending($object_data['object_id'])
+			&& !self::hasArrived($object_data['object_id'])
 			&& !Post::exists(['uri' => $object_data['object_id']]);
 	}
 
