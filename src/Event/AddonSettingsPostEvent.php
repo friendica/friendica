@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class AddonSettingsPostEvent extends AbstractEvent
+final class AddonSettingsPostEvent extends AbstractEvent implements \Friendica\Contracts\Event\AddonSettingsPostEvent
 {
-	public const NAME = 'friendica.data.addon_settings_post';
-
 	/**
 	 * @internal
 	 *

@@ -13,7 +13,7 @@ use Friendica\Core\Config\ValueObject\Cache;
 /**
  * Interface for accessing system-wide configurations
  */
-interface IManageConfigValues
+interface IManageConfigValues extends \Friendica\Contracts\Service\Config
 {
 	/**
 	 * Reloads all configuration values from the persistence layer

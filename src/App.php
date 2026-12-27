@@ -323,6 +323,14 @@ class App
 		$eventDispatcher->addListener(WorkerJobStartEvent::NAME, ContactUser::resetIsBlockedCache(...));
 	}
 
+	private function bootAddons(AddonHelper $addonHelper): void
+	{
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
+
+		$addonHelper->bootAddons($this->container, $eventDispatcher);
+	}
+
 	private function bootThemes(): void
 	{
 		/** @var \Friendica\Core\Event\EventDispatcher */
@@ -370,6 +378,7 @@ class App
 
 		if ($mode->has(Mode::DBAVAILABLE)) {
 			Core\Hook::loadHooks();
+			$this->bootAddons($addonHelper);
 			$this->bootThemes();
 			$loader = (new Config())->createConfigFileManager($appHelper->getBasePath(), $addonHelper->getAddonPath(), $serverParams);
 

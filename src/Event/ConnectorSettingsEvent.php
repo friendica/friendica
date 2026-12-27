@@ -16,10 +16,8 @@ use Friendica\Core\Event\AbstractEvent;
  *
  * @internal
  */
-final class ConnectorSettingsEvent extends AbstractEvent
+final class ConnectorSettingsEvent extends AbstractEvent implements \Friendica\Contracts\Event\ConnectorSettingsEvent
 {
-	public const NAME = 'friendica.data.connector_settings';
-
 	/** @var list<array{connector: string, title: string, html: string, image: string, enabled: bool, submit: string|array<string, ?string>|null}> */
 	private array $sections = [];
 

@@ -10,7 +10,7 @@ namespace Friendica\Core\Session\Capability;
 /**
  * This interface handles UserSessions, which is directly extended from the global Session interface
  */
-interface IHandleUserSessions extends IHandleSessions
+interface IHandleUserSessions extends IHandleSessions, \Friendica\Contracts\Service\UserSession
 {
 	/**
 	 * Returns the user id of locally logged-in user or false.

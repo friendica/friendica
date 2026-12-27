@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A class which checks and contains the basic environment for the BaseURL (url)
  */
-class BaseURL extends Uri implements UriInterface
+class BaseURL extends Uri implements UriInterface, \Friendica\Contracts\Service\BaseUrl
 {
 	public function __construct(IManageConfigValues $config, LoggerInterface $logger, array $server = [])
 	{

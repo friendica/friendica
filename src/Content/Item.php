@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A content helper class for displaying items
  */
-class Item
+class Item implements \Friendica\Contracts\Service\ContentItem
 {
 	/** @var LoggerInterface */
 	protected $logger;

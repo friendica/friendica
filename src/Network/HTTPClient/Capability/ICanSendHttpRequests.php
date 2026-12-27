@@ -13,7 +13,7 @@ use GuzzleHttp\Exception\TransferException;
 /**
  * Interface for calling HTTP requests and returning their responses
  */
-interface ICanSendHttpRequests
+interface ICanSendHttpRequests extends \Friendica\Contracts\Service\HttpClient
 {
 	/**
 	 * Fetches the content of an URL

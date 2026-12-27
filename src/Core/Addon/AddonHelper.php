@@ -16,6 +16,14 @@ use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
  */
 interface AddonHelper
 {
+	/** Whether the addon has a bootstrap.php and listens to events */
+	public function isBootstrapAddon(string $addonId): bool;
+
+	public function bootAddons(\Friendica\Core\Container $container, \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher): void;
+
+	/** @param list<mixed> $args */
+	public function runJob(string $addonId, string $job, array $args): void;
+
 	/**
 	 * Returns the absolute path to the addon folder
 	 *
