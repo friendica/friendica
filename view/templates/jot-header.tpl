@@ -103,7 +103,7 @@ function enableOnUser(){
 					}
 				}
 			});
-			$.post('item', { dropitems: checkedstr }, function(data) {
+			$.post('item', { dropitems: checkedstr, form_security_token: getActionToken() }, function(data) {
 				window.location.reload();
 			});
 		}

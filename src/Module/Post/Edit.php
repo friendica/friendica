@@ -179,6 +179,7 @@ class Edit extends BaseModule
 			'$jotplugins'          => $jotplugins,
 			'$cancel'              => $this->t('Cancel'),
 			'$rand_num'            => Crypto::randomDigits(12),
+			'$form_security_token' => self::getFormSecurityToken('action'),
 
 			// Formatting button labels
 			'$edbold'   => $this->t('Bold'),

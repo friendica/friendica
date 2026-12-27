@@ -93,6 +93,36 @@ class ItemTest extends ApiTestCase
 		}
 	}
 
+	public static function dataItemPostWithoutAValidToken(): iterable
+	{
+		yield 'new post' => [['body' => 'Without token']];
+		yield 'preview' => [['body' => 'Without token', 'preview' => '1']];
+		yield 'edit' => [['post_id' => 1501, 'body' => 'Without token']];
+		yield 'delete' => [['dropitems' => '1501']];
+		yield 'wrong token' => [['body' => 'Without token', 'form_security_token' => time() . '.0123456789abcdef']];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataItemPostWithoutAValidToken')]
+	public function testItemPostWithoutAValidTokenIsForbidden(array $request): void
+	{
+		$_REQUEST = $request + ['return' => 'network'];
+
+		// A processed request would send its response and end the test run.
+		$this->mockRedirectHeader()->expects(self::never());
+
+		try {
+			item_post();
+			self::fail('Expected a ForbiddenException');
+		} catch (HTTPException\ForbiddenException) {
+			// expected
+		} finally {
+			$_REQUEST = [];
+		}
+
+		self::assertFalse(DBA::isResult(Post::selectFirst(['id'], ['uid' => 1042, 'body' => 'Without token'])));
+		self::assertTrue($this->isVisibleForUser(1501));
+	}
+
 	public function testItemPostDuplicateSubmissionShortCircuitsBeforeDispatch(): void
 	{
 		DI::session()->set('post-random', 'same-token');
@@ -105,6 +135,7 @@ class ItemTest extends ApiTestCase
 			'body'           => 'This must never be stored',
 			'return'         => 'network',
 		];
+		$this->setActionToken();
 
 		try {
 			item_post();
@@ -125,6 +156,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with(self::stringStartsWith('Location: https://friendica.local/network'));
 
 		$_REQUEST = ['body' => 'Posted via item_post() dispatch', 'return' => 'network'];
+		$this->setActionToken();
 
 		try {
 			item_post();
@@ -143,6 +175,7 @@ class ItemTest extends ApiTestCase
 	public function testItemPostFailsOwnershipTestWhenPostIdGiven(): void
 	{
 		$_REQUEST = ['post_id' => 1502, 'body' => 'Edited via item_post() dispatch'];
+		$this->setActionToken();
 
 		self::expectException(HTTPException\NotFoundException::class);
 
@@ -155,6 +188,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		$_REQUEST = ['post_id' => 1501, 'body' => 'Edited via item_post() dispatch', 'return' => 'network'];
+		$this->setActionToken();
 
 		try {
 			item_post();
@@ -177,6 +211,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with(self::stringStartsWith('Location: https://friendica.local/network'));
 
 		$_REQUEST = ['body' => 'Posted via compose', 'return' => 'network'];
+		$this->setActionToken();
 
 		try {
 			item_post();

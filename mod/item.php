@@ -49,6 +49,8 @@ function item_post(): void
 		throw new HTTPException\ForbiddenException();
 	}
 
+	BaseModule::checkFormSecurityTokenForbiddenOnError('action');
+
 	if (!empty($_REQUEST['dropitems'])) {
 		item_drop($uid, $_REQUEST['dropitems']);
 	}

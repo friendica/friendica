@@ -61,6 +61,11 @@
 
 			// Clear the form after a short delay to let browser autofill complete
 			setTimeout(function () {
+				// The server sent the text back, so the post was not saved
+				if ($textarea && $textarea.length && $textarea.get(0).defaultValue !== "") {
+					return;
+				}
+
 				if ($textarea && $textarea.length) {
 					$textarea.val("");
 					updateCharacterCounter(0);

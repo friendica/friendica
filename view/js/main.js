@@ -762,6 +762,7 @@ function NavUpdate() {
 				if (data.result) {
 					if (data.result.token) {
 						actionToken = data.result.token;
+						$('input.action-token').val(actionToken);
 					}
 
 					if (force_update) {
@@ -1233,7 +1234,7 @@ function post_comment(id) {
 	$('body').css('cursor', 'wait');
 	$.post(
 		"item",
-		$("#comment-edit-form-" + id).serialize()
+		$("#comment-edit-form-" + id).serialize() + '&form_security_token=' + encodeURIComponent(getActionToken())
 	)
 		.done(function(data) {
 			showProcessing();
@@ -1268,7 +1269,7 @@ function preview_comment(id) {
 	$("#comment-edit-preview-" + id).show();
 	$.post(
 		"item",
-		$("#comment-edit-form-" + id).serialize() + '&preview=1'
+		$("#comment-edit-form-" + id).serialize() + '&preview=1&form_security_token=' + encodeURIComponent(getActionToken())
 	)
 		.done(function(data) {
 			showProcessing();
