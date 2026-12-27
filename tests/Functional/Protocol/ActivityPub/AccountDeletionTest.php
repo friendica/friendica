@@ -97,6 +97,28 @@ class AccountDeletionTest extends MockedTestCase
 		self::assertSame($expected, $this->isDeletionTrusted());
 	}
 
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function dataGoneBody(): array
+	{
+		return [
+			'text' => ['gone'],
+			'json' => ['{"error":"Gone"}'],
+		];
+	}
+
+	#[DataProvider('dataGoneBody')]
+	public function testDeletionIsNotConfirmedByAnotherHost(string $body): void
+	{
+		$this->httpRequestHandler->setHandler(static fn (RequestInterface $request): PromiseInterface => Create::promiseFor((string) $request->getUri() === self::ACTOR
+			? new Response(302, ['Location' => 'https://192.0.2.20/'])
+			: new Response(410, [], $body)));
+
+		self::assertFalse($this->isDeletionTrusted());
+		self::assertSame('Person', DBA::selectFirst('apcontact', ['type'], ['url' => self::ACTOR])['type']);
+	}
+
 	public function testStatusOfAnAliasDoesNotConfirmTheDeletion(): void
 	{
 		$this->httpRequestHandler->setHandler(static fn (): PromiseInterface => Create::promiseFor(new Response(404)));

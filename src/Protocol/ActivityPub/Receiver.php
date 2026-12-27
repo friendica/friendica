@@ -348,6 +348,11 @@ class Receiver
 			return false;
 		}
 
+		// Another host can't confirm the deletion
+		if (!HTTPSignature::isAnsweredByHost($result, $url)) {
+			return false;
+		}
+
 		if (in_array((int) $result->getReturnCode(), [404, 410], true)) {
 			return true;
 		}

@@ -17,6 +17,8 @@ use Friendica\Util\Profiler;
 use GuzzleHttp;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\RedirectMiddleware;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -77,6 +79,12 @@ class HttpClient extends BaseFactory
 		// Pushed last, so it runs below the redirect middleware and checks every hop
 		$handlerStack->remove('address_pinning');
 		$handlerStack->push(new Client\AddressPinningMiddleware($logger), 'address_pinning');
+
+		// The redirect middleware appends the values of the remote server to its own history, so they are removed on every hop
+		$handlerStack->remove('redirect_history');
+		$handlerStack->push(Middleware::mapResponse(static fn (ResponseInterface $response): ResponseInterface => $response
+			->withoutHeader(RedirectMiddleware::HISTORY_HEADER)
+			->withoutHeader(RedirectMiddleware::STATUS_HISTORY_HEADER)), 'redirect_history');
 
 		$guzzle = new GuzzleHttp\Client([
 			RequestOptions::ALLOW_REDIRECTS => [

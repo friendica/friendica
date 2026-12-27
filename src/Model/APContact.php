@@ -243,7 +243,8 @@ class APContact
 				}
 
 				if (!$failed && ($curlResult->getReturnCode() == 410)) {
-					$data = ['@context' => ActivityPub::CONTEXT, 'id' => $url, 'type' => 'Tombstone'];
+					$data   = ['@context' => ActivityPub::CONTEXT, 'id' => $url, 'type' => 'Tombstone'];
+					$failed = !HTTPSignature::isAnsweredByHost($curlResult, $url);
 				} elseif (!$failed && (!HTTPSignature::isValidContentType($curlResult->getContentType(), $url) || !HTTPSignature::isDeliveredByOrigin($curlResult, $data))) {
 					$failed = true;
 				}

@@ -13,6 +13,7 @@ use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\APContact;
 use Friendica\Model\ItemURI;
+use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
@@ -23,6 +24,7 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\RedirectMiddleware;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
 
@@ -156,11 +158,58 @@ class PostOriginTest extends MockedTestCase
 		self::assertFalse($this->isDeletionTrusted());
 	}
 
+	/**
+	 * @return array<string, array{string, Response, bool}>
+	 */
+	public static function dataRedirectedDeletion(): array
+	{
+		return [
+			'same host, gone'               => [self::MOVED, new Response(410), true],
+			'other host, gone'              => [self::OTHER_HOST, new Response(410), false],
+			'other host, not found'         => [self::OTHER_HOST, new Response(404), false],
+			'other host, own tombstone'     => [self::OTHER_HOST, self::document(['id' => self::OTHER_HOST, 'type' => 'Tombstone']), false],
+			'other host, tombstone of post' => [self::OTHER_HOST, self::document(['id' => self::POST, 'type' => 'Tombstone']), false],
+			'other host, tombstone, no id'  => [self::OTHER_HOST, self::document(['type' => 'Tombstone']), false],
+		];
+	}
+
+	#[DataProvider('dataRedirectedDeletion')]
+	public function testDeletionIsOnlyConfirmedByTheHostOfThePost(string $target, Response $response, bool $expected): void
+	{
+		$this->serve([
+			self::POST => new Response(302, ['Location' => $target]),
+			$target    => $response,
+		]);
+
+		self::assertSame($expected, $this->isDeletionTrusted());
+	}
+
 	public function testRedirectedDocumentHasToFitItsHost(): void
 	{
 		$this->serve([
 			self::MOVED      => new Response(302, ['Location' => self::OTHER_HOST]),
 			self::OTHER_HOST => self::document(self::note(self::MOVED)),
+		]);
+
+		self::assertSame([], HTTPSignature::fetch(self::MOVED));
+	}
+
+	public function testRedirectedMissingActivityHasToFitItsHost(): void
+	{
+		$this->serve([
+			self::MOVED      => new Response(302, ['Location' => self::OTHER_HOST]),
+			self::OTHER_HOST => self::document(self::note(self::MOVED) + ['to' => ['https://www.w3.org/ns/activitystreams#Public']]),
+		]);
+
+		self::assertNull(Processor::fetchMissingActivity(self::MOVED));
+	}
+
+	public function testRemoteServerCannotClaimAnotherRedirectTarget(): void
+	{
+		$document = self::document(self::note(self::MOVED))->withHeader(RedirectMiddleware::HISTORY_HEADER, self::POST);
+		$this->serve([
+			self::MOVED      => new Response(302, ['Location' => self::OTHER_HOST]),
+			self::OTHER_HOST => $document,
 		]);
 
 		self::assertSame([], HTTPSignature::fetch(self::MOVED));
