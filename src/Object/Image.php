@@ -563,6 +563,9 @@ class Image implements \Stringable
 	/**
 	 * Scales image to square
 	 *
+	 * Images that aren't square are cropped to their center. Images with a transparent background
+	 * are mostly logos, they are padded instead so that nothing is cut off.
+	 *
 	 * @param integer $dim Dimension
 	 * @return mixed
 	 */
@@ -572,7 +575,74 @@ class Image implements \Stringable
 			return false;
 		}
 
+		$width  = $this->getWidth();
+		$height = $this->getHeight();
+		if (($width !== $height) && $this->hasTransparentBackground()) {
+			$this->padToSquare();
+		} elseif ($width !== $height) {
+			$size = min($width, $height);
+			$this->crop($size, intdiv($width - $size, 2), intdiv($height - $size, 2), $size, $size);
+		}
+
 		return $this->scale($dim, $dim);
+	}
+
+	/**
+	 * Checks if all corners of the image are fully transparent
+	 *
+	 * @return bool
+	 */
+	private function hasTransparentBackground(): bool
+	{
+		if ($this->isImagick()) {
+			$this->image->setFirstIterator();
+		}
+
+		foreach ([0, $this->width - 1] as $x) {
+			foreach ([0, $this->height - 1] as $y) {
+				if ($this->isImagick()) {
+					$transparent = $this->image->getImagePixelColor($x, $y)->getColorValue(Imagick::COLOR_ALPHA) == 0;
+				} else {
+					$transparent = imagecolorsforindex($this->image, imagecolorat($this->image, $x, $y))['alpha'] === 127;
+				}
+
+				if (!$transparent) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Centers the image on a transparent square
+	 */
+	private function padToSquare(): void
+	{
+		$size = max($this->width, $this->height);
+		$x    = intdiv($size - $this->width, 2);
+		$y    = intdiv($size - $this->height, 2);
+
+		if ($this->isImagick()) {
+			$this->image->setFirstIterator();
+			do {
+				$this->image->setImageBackgroundColor(new ImagickPixel('transparent'));
+				$this->image->extentImage($size, $size, -$x, -$y);
+				$this->image->setImagePage(0, 0, 0, 0);
+			} while ($this->image->nextImage());
+		} else {
+			$dest = imagecreatetruecolor($size, $size);
+			imagealphablending($dest, false);
+			imagesavealpha($dest, true);
+			imagefill($dest, 0, 0, imagecolorallocatealpha($dest, 0, 0, 0, 127));
+			imagecopy($dest, $this->image, $x, $y, 0, 0, $this->width, $this->height);
+
+			$this->image = $dest;
+		}
+
+		$this->width  = $size;
+		$this->height = $size;
 	}
 
 	/**
@@ -731,6 +801,10 @@ class Image implements \Stringable
 				 */
 				$this->image->setImagePage(0, 0, 0, 0);
 			} while ($this->image->nextImage());
+
+			$this->width  = $this->image->getImageWidth();
+			$this->height = $this->image->getImageHeight();
+
 			return $this->scaleDown($max);
 		}
 

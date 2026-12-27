@@ -288,6 +288,14 @@ class Feed
 			}
 		}
 
+		// Many feeds contain no image or a broken one, the preview image of the linked page is used then
+		if ($dryRun && !$youtube && Network::isValidHttpUrl($author['author-link'] ?? '') && !self::hasUsableAvatar($author['author-avatar'] ?? '')) {
+			$page = ParseUrl::getSiteinfoCached($author['author-link']);
+
+			DI::logger()->debug('Fetched feed avatar from the linked page', ['url' => $author['author-link'], 'feed-avatar' => $author['author-avatar'] ?? '', 'page-avatar' => $page['images'][0]['src'] ?? '']);
+			$author['author-avatar'] = $page['images'][0]['src'] ?? $author['author-avatar'] ?? '';
+		}
+
 		if (!$dryRun) {
 			$author['author-link'] = $contact['url'];
 
@@ -385,6 +393,22 @@ class Feed
 		}
 
 		return ['header' => $author, 'items' => $items, 'media-type' => $mediaType];
+	}
+
+	/**
+	 * Checks if the image of the feed can be fetched
+	 *
+	 * @param string $avatar Image URL from the feed
+	 * @return bool
+	 */
+	private static function hasUsableAvatar(string $avatar): bool
+	{
+		if ($avatar === '') {
+			return false;
+		}
+
+		// Relative links are completed later by the probing, they can't be checked here
+		return !Network::isValidHttpUrl($avatar) || !empty(Images::getInfoFromURLCached($avatar));
 	}
 
 	private static function getTitleFromItemOrEntry(array $item, DOMXPath $xpath, string $atomns, ?DOMNode $entry): string

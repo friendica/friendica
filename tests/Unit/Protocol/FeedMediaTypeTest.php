@@ -12,6 +12,7 @@ namespace Friendica\Test\Unit\Protocol;
 use Dice\Dice;
 use Friendica\App\BaseURL;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Model\Item;
@@ -41,6 +42,10 @@ class FeedMediaTypeTest extends TestCase
 		// Media data isn't fetched, the requests fail
 		$httpClient = $this->createStub(ICanSendHttpRequests::class);
 
+		// The image of the feed is valid, so the linked page isn't fetched
+		$cache = $this->createStub(ICanCache::class);
+		$cache->method('get')->willReturn([300, 300, 'mime' => 'image/png']);
+
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
 			LoggerInterface::class          => new NullLogger(),
@@ -50,6 +55,7 @@ class FeedMediaTypeTest extends TestCase
 			Profiler::class                 => $this->createStub(Profiler::class),
 			EventDispatcherInterface::class => $eventDispatcher,
 			ICanSendHttpRequests::class     => $httpClient,
+			ICanCache::class                => $cache,
 			default                         => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
 		});
 
@@ -58,7 +64,7 @@ class FeedMediaTypeTest extends TestCase
 
 	private static function rss(string $namespaces, string ...$items): string
 	{
-		return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" ' . $namespaces . '><channel><title>Feed</title><link>https://feed.example/</link>'
+		return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" ' . $namespaces . '><channel><title>Feed</title><link>https://feed.example/</link><image><url>https://feed.example/logo.png</url></image>'
 			. implode('', array_map(fn (string $item): string => '<item><title>Entry</title>' . $item . '</item>', $items))
 			. '</channel></rss>';
 	}
