@@ -83,36 +83,42 @@ Die Tabelle zeigt, wer Deinen Beitrag erhält:
 
 | Gruppentyp | Erwähnung | Berechtigungen Deines Beitrags | Gruppenmitglieder | Deine Folgenden | Alle anderen |
 |---|---|---|---|---|---|
-| Öffentlich, auch beschränkt | `!` | Beliebig | Ja | Nein | Können ihn lesen |
+| Öffentlich, auch beschränkt | `!` | Beliebig, wird zu ungelistet | Ja | Nein | Können ihn lesen |
 | Öffentlich, auch beschränkt | `@` | Öffentlich | Ja | Ja | Können ihn lesen |
 | Öffentlich, auch beschränkt | `@` | Begrenzt | Nein | Nur die ausgewählten | Nein |
-| Privat | `!` oder `@` | Beliebig | Ja | Nein | Nein |
+| Privat | `!` oder `@` | Beliebig, wird auf die Mitglieder begrenzt | Ja | Nein | Nein |
 
-Für einen Beitrag an eine private Gruppe musst Du die Berechtigungen nicht ändern.
-Friendica beschränkt den Beitrag für Dich auf die Gruppenmitglieder.
+Friendica überschreibt die gewählten Berechtigungen, wenn Du eine private Gruppe oder eine öffentliche Gruppe mit `!` erwähnst.
+Ein Beitrag an eine private Gruppe ist immer auf die Gruppenmitglieder begrenzt.
+Ein Beitrag mit `!` an eine öffentliche Gruppe ist immer ungelistet, auch wenn Du begrenzte Berechtigungen gewählt hast.
 Es reicht nicht, die Gruppe in den Berechtigungen auszuwählen, die Erwähnung ist immer nötig.
 
 Ein Beitrag mit `!` an eine öffentliche Gruppe ist nicht geheim.
-Deine Folgenden erhalten ihn nicht, aber er ist auf Deinem Profil und auf der Seite der Gruppe sichtbar.
+Deine Folgenden erhalten ihn nicht, aber alle können ihn auf Deinem Profil und auf der Seite der Gruppe lesen.
 
 Nutze `!` nur für eine Gruppe pro Beitrag, denn ein Beitrag kann nur zu einer Gruppe gehören.
 
 ### Kommentare
 
 Die Gruppe gibt auch Kommentare zu ihren Beiträgen weiter, Du musst die Gruppe nicht noch einmal erwähnen.
-Wenn Du eine Gruppe in einem Kommentar erwähnst, wird die Unterhaltung nicht an diese Gruppe geschickt.
+Nur eine Erwähnung im ersten Beitrag zählt.
+Wenn Du eine Friendica-Gruppe erst in einem Kommentar erwähnst, kommt die Unterhaltung nicht in diese Gruppe.
 
 ### Eine private Gruppe als Gruppenchat nutzen
 
 Eine private Gruppe ähnelt einem Gruppenchat, weil nur die Mitglieder die Beiträge und Kommentare sehen können.
 Es gibt aber keinen Live-Chat, und die Beiträge sind nicht Ende-zu-Ende-verschlüsselt.
-Um nur wenige Personen zu erreichen, kannst Du sie stattdessen mit `@!` erwähnen, siehe [Tags und Erwähnungen](help/user/tags-and-mentions).
 Für echte Live-Chats siehe [Chats](help/user/chats).
 
 ### Gruppen und andere Netzwerke
 
-Gruppen nutzen das ActivityPub-Protokoll, daher braucht man keinen Friendica-Account, um mitzumachen.
+Gruppen nutzen das ActivityPub-Protokoll, daher funktionieren sie auch zwischen verschiedenen Netzwerken.
+
+Personen in anderen Netzwerken können eine Friendica-Gruppe ohne Friendica-Account nutzen:
 
 * **Mastodon**: Folge der Gruppe und erwähne sie mit `@fahrrad@forum.example` in einem öffentlichen Beitrag. Mastodon kennt die Erwähnung mit `!` nicht. Die Beiträge der Gruppe erscheinen als geteilte Beiträge.
-* **Lemmy**: Friendica-Gruppen und Lemmy-Communitys funktionieren gleich. Du kannst einer Lemmy-Community von Friendica aus folgen und mit `!` in ihr schreiben.
-* **Diaspora**: Gruppen werden nicht unterstützt.
+* **Diaspora**: Nicht möglich, Friendica-Gruppen unterstützen das Diaspora-Protokoll nicht.
+
+Gruppen in anderen Netzwerken kannst Du mit Deinem Friendica-Account nutzen:
+
+* **Lemmy**: Folge der Community wie jedem anderen Account und erwähne sie mit `!` in einem neuen Beitrag.

@@ -83,36 +83,42 @@ The table shows who receives your post:
 
 | Group type | Mention | Your post permissions | Group members | Your followers | Everybody else |
 |---|---|---|---|---|---|
-| Public, also restricted | `!` | Any | Yes | No | Can read it |
+| Public, also restricted | `!` | Any, changed to unlisted | Yes | No | Can read it |
 | Public, also restricted | `@` | Public | Yes | Yes | Can read it |
 | Public, also restricted | `@` | Limited | No | Only those you selected | No |
-| Private | `!` or `@` | Any | Yes | No | No |
+| Private | `!` or `@` | Any, changed to group members only | Yes | No | No |
 
-You don't have to change the permissions to post to a private group.
-Friendica limits the post to the group members for you.
+Friendica overwrites the permissions you selected when you mention a private group, or a public group with `!`.
+A post to a private group is always limited to the group members.
+A `!` post to a public group is always unlisted, even if you selected limited permissions.
 It isn't enough to select the group in the permissions, the mention is always needed.
 
 A `!` post to a public group is not a secret.
-Your followers don't get it, but it is visible on your profile and on the page of the group.
+Your followers don't get it, but everybody can read it on your profile and on the page of the group.
 
 Use `!` for only one group per post, because a post can only belong to one group.
 
 ### Comments
 
 The group passes on comments to its posts as well, you don't have to mention the group again.
-Mentioning a group in a comment doesn't send the conversation to that group.
+Only a mention in the first post counts.
+Mentioning a Friendica group in a later comment doesn't bring the conversation to that group.
 
 ### Using a private group as a group chat
 
 A private group is similar to a group chat, because only the members can see the posts and comments.
 But there is no live chat, and the posts are not end-to-end encrypted.
-To reach only a few people, you can mention them with `@!` instead, see [Tags and mentions](help/user/tags-and-mentions).
 For real live chats see [Chats](help/user/chats).
 
 ### Groups and other networks
 
-Groups use the ActivityPub protocol, so people don't need a Friendica account to take part.
+Groups use the ActivityPub protocol, so they also work between different networks.
+
+People on other networks can use a Friendica group without a Friendica account:
 
 * **Mastodon**: Follow the group and mention it with `@bicycle@forum.example` in a public post. Mastodon doesn't know the `!` mention. The posts of the group appear as boosts.
-* **Lemmy**: Friendica groups and Lemmy communities work the same way. You can follow a Lemmy community from Friendica and post to it with the `!` mention.
-* **Diaspora**: Groups are not supported.
+* **Diaspora**: Not possible, Friendica groups don't support the Diaspora protocol.
+
+You can use groups on other networks with your Friendica account:
+
+* **Lemmy**: Follow the community like any other account and mention it with `!` in a new post.
