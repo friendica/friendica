@@ -2043,6 +2043,7 @@ class Processor
 		foreach ($replies as $reply) {
 			$id = '';
 
+			// Only the id of an embedded reply is used, the reply itself is always fetched
 			if (is_array($reply)) {
 				$ldobject = JsonLD::compact($reply);
 				$id       = JsonLD::fetchElement($ldobject, '@id');
@@ -2051,12 +2052,6 @@ class Processor
 				}
 				if (!empty($child['children']) && in_array($id, $child['children'])) {
 					DI::logger()->debug('Replies id is already in the list of children', ['depth' => count($child['children']), 'children' => $child['children'], 'id' => $id]);
-					continue;
-				}
-				if (parse_url((string) $id, PHP_URL_HOST) == parse_url($url, PHP_URL_HOST)) {
-					DI::logger()->debug('Incluced activity will be processed', ['replies' => $url, 'id' => $id]);
-					self::processActivity($reply, $id, $child, '', Receiver::COMPLETION_REPLIES);
-					++$fetched;
 					continue;
 				}
 			} elseif (is_string($reply)) {
