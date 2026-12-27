@@ -75,11 +75,11 @@ final class VisitorLookupTest extends MockedTestCase
 	public static function dataLookup(): array
 	{
 		return [
-			'acctlink'       => [fn (string $url) => self::request(Acctlink::class, ['addr' => $url])],
-			'magic, address' => [fn (string $url) => self::request(Magic::class, ['addr' => $url, 'dest' => $url])],
-			'magic, target'  => [fn (string $url) => self::request(Magic::class, ['dest' => $url])],
-			'search'         => [fn (string $url) => self::request(Index::class, ['q' => $url])],
-			'contact search' => [fn (string $url) => Search::getContactsFromProbe($url)],
+			'acctlink'       => [fn (string $url): mixed => self::request(Acctlink::class, ['addr' => $url])],
+			'magic, address' => [fn (string $url): mixed => self::request(Magic::class, ['addr' => $url, 'dest' => $url])],
+			'magic, target'  => [fn (string $url): mixed => self::request(Magic::class, ['dest' => $url])],
+			'search'         => [fn (string $url): mixed => self::request(Index::class, ['q' => $url])],
+			'contact search' => [fn (string $url): mixed => Search::getContactsFromProbe($url)],
 		];
 	}
 
