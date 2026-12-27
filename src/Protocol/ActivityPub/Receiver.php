@@ -319,7 +319,7 @@ class Receiver
 
 		$apcontact = APContact::getByURL($url, true);
 		if (!empty($apcontact)) {
-			return ($apcontact['type'] == 'Tombstone') || (bool) $apcontact['suspended'];
+			return ($apcontact['type'] === 'Tombstone') || (bool) $apcontact['suspended'];
 		}
 
 		// The profile is also empty when the remote system can't be reached at the moment
@@ -330,7 +330,7 @@ class Receiver
 			return false;
 		}
 
-		return in_array($return_code, [404, 410]);
+		return in_array($return_code, [404, 410], true);
 	}
 
 	/**
