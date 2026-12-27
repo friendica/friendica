@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Protocol\ActivityPub;
 
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\ItemURI;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Queue;
 use Friendica\Protocol\ActivityPub\Receiver;
@@ -60,14 +62,14 @@ class PostDeletionTest extends MockedTestCase
 	}
 
 	/**
-	 * @param array<string, string>|string $object
+	 * @param array<string, mixed>|string $object
 	 */
-	private static function receiveDeletion(string $actor, array|string $object): void
+	private static function receive(string $type, string $actor, array|string $object): void
 	{
 		$activity = JsonLD::compact([
 			'@context' => 'https://www.w3.org/ns/activitystreams',
-			'id'       => 'https://friendica.local/activities/delete/1',
-			'type'     => 'Delete',
+			'id'       => 'https://friendica.local/activities/received/1',
+			'type'     => $type,
 			'actor'    => $actor,
 			'object'   => $object,
 		]);
@@ -92,7 +94,7 @@ class PostDeletionTest extends MockedTestCase
 			DBA::update($table, ['owner-id' => 3048], ['uri-id' => 20003]); // selfcontact (public)
 		}
 
-		self::receiveDeletion($actor, ['id' => 'https://friendica.local/objects/3', 'type' => 'Tombstone']);
+		self::receive('Delete', $actor, ['id' => 'https://friendica.local/objects/3', 'type' => 'Tombstone']);
 
 		self::assertSame(!$expected, DBA::exists('post-user', ['uri-id' => 20003, 'deleted' => false]));
 	}
@@ -128,9 +130,68 @@ class PostDeletionTest extends MockedTestCase
 			'reply-to-id' => 'https://198.51.100.3/objects/parent',
 		], 'as:Create', 0, '', true, true);
 
-		self::receiveDeletion($actor, $object);
+		self::receive('Delete', $actor, $object);
 
 		self::assertSame(!$expected, DBA::exists('inbox-entry', ['activity-id' => self::BOOST]));
+	}
+
+	public static function dataUndoneActivity(): array
+	{
+		return [
+			'like'     => ['Like', self::NOTE, self::AUTHOR, false, true],
+			'boost'    => ['Announce', self::NOTE, self::AUTHOR, false, true],
+			'follow'   => ['Follow', self::GROUP, self::AUTHOR, false, true],
+			'block'    => ['Block', self::GROUP, self::AUTHOR, false, true],
+			'url-only' => ['Like', self::NOTE, self::AUTHOR, true, true],
+			'somebody' => ['Like', self::NOTE, self::SOMEBODY, false, false],
+		];
+	}
+
+	#[DataProvider('dataUndoneActivity')]
+	public function testUndoRemovesTheWaitingActivityOfItsActor(string $type, string $object, string $actor, bool $urlOnly, bool $expected): void
+	{
+		DBA::insert('apcontact', ['url' => self::GROUP, 'uri-id' => ItemURI::getIdByURI(self::GROUP), 'type' => 'Person'], Database::INSERT_IGNORE);
+
+		Queue::add([
+			'id'          => self::BOOST,
+			'object_id'   => $object,
+			'object_type' => 'as:Note',
+			'actor'       => self::AUTHOR,
+		], 'as:' . $type, 0, '', true, true);
+
+		self::receive('Undo', $actor, $urlOnly ? self::BOOST : ['id' => self::BOOST, 'type' => $type, 'actor' => self::AUTHOR, 'object' => $object]);
+
+		self::assertSame(!$expected, DBA::exists('inbox-entry', ['activity-id' => self::BOOST]));
+	}
+
+	public static function dataWaitingActivityOfAccount(): array
+	{
+		$local = 'https://friendica.local/activities/2';
+
+		return [
+			'own-post'      => [self::AUTHOR, $local, 'https://friendica.local/objects/new', self::AUTHOR, self::AUTHOR, true],
+			'own-boost'     => [self::AUTHOR, $local, self::NOTE, self::AUTHOR, self::AUTHOR, true],
+			'sent-by-group' => [self::AUTHOR, self::BOOST, 'https://friendica.local/objects/new', self::GROUP, self::AUTHOR, true],
+			'other-account' => [self::AUTHOR, $local, 'https://friendica.local/objects/new', self::SOMEBODY, self::SOMEBODY, false],
+			'by-somebody'   => [self::SOMEBODY, $local, 'https://friendica.local/objects/new', self::AUTHOR, self::AUTHOR, false],
+		];
+	}
+
+	#[DataProvider('dataWaitingActivityOfAccount')]
+	public function testAccountDeletionRemovesItsWaitingActivities(string $actor, string $id, string $object, string $waitingActor, string $waitingAuthor, bool $expected): void
+	{
+		Queue::add([
+			'id'          => $id,
+			'object_id'   => $object,
+			'object_type' => 'as:Note',
+			'actor'       => $waitingActor,
+			'author'      => $waitingAuthor,
+			'content'     => 'A post that mentions ' . self::AUTHOR,
+		], 'as:Create', 0, '', true, true);
+
+		self::receive('Delete', $actor, ['id' => self::AUTHOR, 'type' => 'Person']);
+
+		self::assertSame(!$expected, DBA::exists('inbox-entry', ['activity-id' => $id]));
 	}
 
 	public static function dataStatus(): array

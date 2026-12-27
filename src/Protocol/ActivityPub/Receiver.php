@@ -1096,6 +1096,9 @@ class Receiver
 				} else {
 					return false;
 				}
+
+				// The undone activity can still wait in the queue
+				Queue::removeByActor($object_data['object_id'], $object_data['actor']);
 				break;
 
 			case 'as:View':

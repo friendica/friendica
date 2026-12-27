@@ -2482,6 +2482,7 @@ class Processor
 		DBA::close($contacts);
 
 		DI::logger()->info('Deleted contact', ['object' => $activity['object_id']]);
+		Queue::removeAllByActor($activity['actor']);
 		Queue::remove($activity);
 	}
 
