@@ -672,6 +672,11 @@ class Image implements \Stringable
 				 */
 				$this->image->setImagePage(0, 0, 0, 0);
 			} while ($this->image->nextImage());
+
+			// The scaling has to start from the size of the selection
+			$this->width  = $this->image->getImageWidth();
+			$this->height = $this->image->getImageHeight();
+
 			return $this->scaleDown($max);
 		}
 
