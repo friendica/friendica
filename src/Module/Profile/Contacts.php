@@ -41,7 +41,7 @@ class Contacts extends Module\BaseProfile
 		$nickname = $this->parameters['nickname'];
 		$type     = $this->parameters['type'] ?? 'all';
 
-		$profile = Model\Profile::load($this->appHelper, $nickname);
+		$profile = Model\Profile::load($this->appHelper, $nickname, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (empty($profile)) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}

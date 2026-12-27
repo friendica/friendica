@@ -207,7 +207,7 @@ class Display extends BaseModule
 		}
 
 		if ($this->baseUrl->isLocalUrl($author['url'])) {
-			Profile::load($this->appHelper, $author['nick'], false);
+			Profile::load($this->appHelper, $author['nick'], false, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		} else {
 			$this->page['aside'] = Widget\VCard::getHTML($author);
 		}

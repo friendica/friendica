@@ -59,7 +59,7 @@ class Photos extends \Friendica\Module\BaseProfile
 	) {
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
-		$owner = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false);
+		$owner = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (!$owner || $owner['account_removed'] || $owner['account_expired']) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}

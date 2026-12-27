@@ -28,7 +28,7 @@ class Restricted extends BaseModule
 
 	protected function content(array $request = []): string
 	{
-		$profile = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false);
+		$profile = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (!$profile) {
 			throw new HTTPException\NotFoundException($this->t('Profile not found.'));
 		}

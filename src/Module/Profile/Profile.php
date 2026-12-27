@@ -145,7 +145,7 @@ class Profile extends BaseProfile
 			}
 		}
 
-		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname'], true, $view_as_contact_id);
+		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname'], true, $view_as_contact_id, self::getFormSecurityToken('contact_action'));
 		if (!$profile) {
 			throw new HTTPException\NotFoundException($this->t('Profile not found.'));
 		}

@@ -43,7 +43,7 @@ class Common extends BaseProfile
 
 		$nickname = $this->parameters['nickname'];
 
-		$profile = Profile::load($this->appHelper, $nickname);
+		$profile = Profile::load($this->appHelper, $nickname, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (empty($profile)) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}

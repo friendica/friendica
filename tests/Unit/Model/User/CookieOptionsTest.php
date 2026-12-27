@@ -12,6 +12,7 @@ namespace Friendica\Test\Unit\Model\User;
 use Friendica\App\BaseURL;
 use Friendica\App\Request;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Model\User;
 use Friendica\Model\User\Cookie;
 use phpmock\phpunit\PHPMock;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class CookieOptionsTest extends TestCase
 	public function testCookieIsLimitedToTheOwnSite(): void
 	{
 		$options = [];
-		$this->getFunctionMock('Friendica\Model\User', 'setcookie')->expects(self::exactly(2))
+		$this->getFunctionMock(User::class, 'setcookie')->expects(self::exactly(2))
 			->willReturnCallback(function (string $name, string $value, array $sent) use (&$options): bool {
 				$options[] = $sent;
 				return true;

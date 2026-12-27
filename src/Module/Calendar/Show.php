@@ -58,7 +58,7 @@ class Show extends BaseModule
 			throw new HTTPException\UnauthorizedException();
 		}
 
-		$owner = Profile::load($this->appHelper, $nickname, false);
+		$owner = Profile::load($this->appHelper, $nickname, false, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (!$owner || $owner['account_expired'] || $owner['account_removed']) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}

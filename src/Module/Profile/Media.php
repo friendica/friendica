@@ -40,7 +40,7 @@ class Media extends BaseProfile
 
 	protected function content(array $request = []): string
 	{
-		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname']);
+		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname'], formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (empty($profile)) {
 			throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
 		}

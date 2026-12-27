@@ -21,6 +21,8 @@ use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Photo;
+use Friendica\Model\Profile;
+use Friendica\Model\User;
 use Friendica\Module\Contact\Advanced;
 use Friendica\Module\Contact\Follow;
 use Friendica\Module\Contact\Profile as ContactProfile;
@@ -35,8 +37,10 @@ use Friendica\Module\User\Delegation;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\Strings;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * A form that changes data is only processed with a valid form security token
@@ -219,6 +223,21 @@ final class FormSecurityTokenTest extends FixtureTestCase
 		self::assertStringNotContainsString('auto', Contact::photoMenu($stranger, self::UID)['follow'][1]);
 	}
 
+	public function testProfileSidebarOnlySkipsTheConfirmationWithAToken(): void
+	{
+		DI::session()->set('my_url', 'https://friendica.local/profile/selfcontact');
+
+		$profile = ['uid' => 0, 'nurl' => Strings::normaliseLink(self::FRIEND_URL)] + User::getOwnerDataById(self::UID);
+		$profile = ['url' => self::FRIEND_URL, 'uri-id' => Contact::getById(self::FRIEND_PUBLIC, ['uri-id'])['uri-id']] + $profile;
+
+		self::assertStringContainsString('&amp;auto=1&amp;t=token', Profile::getVCardHtml($profile, false, false, formSecurityToken: 'token'));
+		self::assertStringNotContainsString('&amp;t=', Profile::getVCardHtml($profile, false, false));
+
+		// A visitor from another server is sent to that server
+		DI::session()->remove('uid');
+		self::assertStringNotContainsString('&amp;t=', Profile::getVCardHtml($profile, false, false, formSecurityToken: 'token'));
+	}
+
 	public function testUnfollowLinkWithoutAValidTokenShowsTheForm(): void
 	{
 		$page = $this->show(Unfollow::class, 'contact/unfollow', [], ['url' => self::FRIEND_URL, 'auto' => '1']);
@@ -231,7 +250,7 @@ final class FormSecurityTokenTest extends FixtureTestCase
 	{
 		$query = ['url' => self::FRIEND_URL, 'auto' => '1', 't' => BaseModule::getFormSecurityToken('contact_action')];
 
-		self::assertSame('contact/' . self::FRIEND_PUBLIC, $this->request('contact/unfollow', '', fn () => $this->show(Unfollow::class, 'contact/unfollow', [], $query), ['t' => $query['t']]));
+		self::assertSame('contact/' . self::FRIEND_PUBLIC, $this->request('contact/unfollow', '', fn (): string => $this->show(Unfollow::class, 'contact/unfollow', [], $query), ['t' => $query['t']]));
 		self::assertSame(Contact::FOLLOWER, self::getFriendRelation());
 	}
 
@@ -285,7 +304,7 @@ final class FormSecurityTokenTest extends FixtureTestCase
 		copy('images/friendica-32.png', $file);
 		$_FILES['userfile'] = ['tmp_name' => $file, 'name' => 'photo.png', 'size' => filesize($file), 'type' => 'image/png', 'error' => UPLOAD_ERR_OK];
 
-		return $this->request($path, $token, fn () => $this->module($class, Router::POST, $path, $parameters)
+		return $this->request($path, $token, fn (): ResponseInterface => $this->module($class, Router::POST, $path, $parameters)
 			->handleRequest((new ServerRequest('POST', 'https://friendica.local/' . $path))->withParsedBody($body)), $body);
 	}
 
