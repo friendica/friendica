@@ -101,6 +101,27 @@ class Queue
 	}
 
 	/**
+	 * Remove the waiting activities with the given url, or for the object with that url, that belong to the given actor
+	 */
+	public static function removeByActor(string $url, string $actor): void
+	{
+		$ids     = [];
+		$entries = DBA::select('inbox-entry', ['id', 'activity'], ["`object-id` = ? OR `activity-id` = ?", $url, $url]);
+		while ($entry = DBA::fetch($entries)) {
+			$activity = json_decode((string) $entry['activity'], true);
+			if (in_array($actor, [$activity['actor'] ?? '', $activity['author'] ?? ''], true)) {
+				$ids[] = $entry['id'];
+			}
+		}
+		DBA::close($entries);
+
+		if ($ids !== []) {
+			DI::logger()->info('Remove waiting activities', ['url' => $url, 'actor' => $actor, 'ids' => $ids]);
+			DBA::delete('inbox-entry', ['id' => $ids]);
+		}
+	}
+
+	/**
 	 * Delete all entries that wait for the given parent, together with their children
 	 *
 	 * @param string $uri URI of the parent

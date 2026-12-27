@@ -982,7 +982,8 @@ class Receiver
 				} elseif (in_array($object_data['object_type'], self::ACCOUNT_TYPES)) {
 					ActivityPub\Processor::deletePerson($object_data);
 				} elseif ($object_data['object_type'] == '') {
-					// The object type couldn't be determined. Most likely we don't have it here. We ignore this activity.
+					// The object type couldn't be determined. Most likely we don't have it here, but it can still wait in the queue.
+					Queue::removeByActor($object_data['object_id'], $object_data['actor']);
 					Queue::remove($object_data);
 				} else {
 					return false;
