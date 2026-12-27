@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Storage;
+declare(strict_types=1);
+
+namespace Friendica\Test\Unit\Core\Storage\Type;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
@@ -13,10 +15,9 @@ use Friendica\Core\Storage\Capability\ICanConfigureStorage;
 use Friendica\Core\Storage\Type\FilesystemConfig;
 use Friendica\Test\StorageConfigTestCase;
 use Friendica\Test\Util\VFSTrait;
-use Mockery\MockInterface;
 use org\bovigo\vfs\vfsStream;
 
-class FilesystemStorageConfigTest extends StorageConfigTestCase
+class FilesystemConfigTest extends StorageConfigTestCase
 {
 	use VFSTrait;
 
@@ -31,12 +32,12 @@ class FilesystemStorageConfigTest extends StorageConfigTestCase
 
 	protected function getInstance()
 	{
-		/** @var L10n&MockInterface $l10n */
-		$l10n   = \Mockery::mock(L10n::class)->makePartial();
-		$config = \Mockery::mock(IManageConfigValues::class);
-		$config->shouldReceive('get')
-					 ->with('storage', 'filesystem_path', FilesystemConfig::DEFAULT_BASE_FOLDER)
-					 ->andReturn($this->root->getChild('storage')->url());
+		$l10n = $this->createStub(L10n::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects(self::atLeastOnce())->method('get')
+			->with('storage', 'filesystem_path', FilesystemConfig::DEFAULT_BASE_FOLDER)
+			->willReturn($this->root->getChild('storage')->url());
 
 		return new FilesystemConfig($config, $l10n);
 	}

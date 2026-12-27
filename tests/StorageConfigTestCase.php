@@ -8,8 +8,9 @@
 namespace Friendica\Test;
 
 use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use PHPUnit\Framework\TestCase;
 
-abstract class StorageConfigTestCase extends MockedTestCase
+abstract class StorageConfigTestCase extends TestCase
 {
 	/** @return ICanConfigureStorage */
 	abstract protected function getInstance();

@@ -217,7 +217,7 @@ class EmailerTest extends TestCase
 	private function createPConfigExpectingTextOnlyLookup(): IManagePersonalConfigValues
 	{
 		$pConfig = $this->createMock(IManagePersonalConfigValues::class);
-		$pConfig->expects(self::once())->method('get')->with(1, 'system', 'email_textonly')->willReturn(false);
+		$pConfig->expects(self::once())->method('get')->with(1, 'system', 'email_textonly', null)->willReturn(false);
 
 		return $pConfig;
 	}

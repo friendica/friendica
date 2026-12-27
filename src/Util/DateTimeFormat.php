@@ -167,7 +167,7 @@ class DateTimeFormat
 	 * Note: This method isn't meant to sanitize valid date/time strings, for example it will mangle relative date
 	 * strings like "now - 3 days".
 	 *
-	 * @see \Friendica\Test\src\Util\DateTimeFormatTest::dataFix() for a list of examples handled by this method.
+	 * @see \Friendica\Test\Unit\Util\DateTimeFormatTest::dataFix() for a list of examples handled by this method.
 	 * @param string $dateString
 	 * @return string
 	 */

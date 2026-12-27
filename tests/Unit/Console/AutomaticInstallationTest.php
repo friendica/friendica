@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Console;
+declare(strict_types=1);
+
+namespace Friendica\Test\Unit\Console;
 
 use Friendica\Console\AutomaticInstallation;
 use Friendica\Core\Config\Capability\IManageConfigValues;
@@ -18,7 +20,7 @@ use Friendica\Test\ConsoleTestCase;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 
-class AutomaticInstallationConsoleTest extends ConsoleTestCase
+class AutomaticInstallationTest extends ConsoleTestCase
 {
 	private Cache $configCache;
 

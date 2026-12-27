@@ -5,14 +5,16 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Lock;
+declare(strict_types=1);
+
+namespace Friendica\Test\Unit\Core\Lock\Type;
 
 use Friendica\Core\Cache\Capability\ICanCacheInMemory;
 use Friendica\Core\Cache\Type\ArrayCache;
 use Friendica\Core\Lock\Type\CacheLock;
 use Friendica\Test\CacheLockTestCase;
 
-class ArrayCacheLockTest extends CacheLockTestCase
+class CacheLockTest extends CacheLockTestCase
 {
 	private CacheLock $lock;
 	private ArrayCache $cache;
