@@ -291,6 +291,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 		$post['quote-uri-id']       = Item::getQuoteUriId($post['body'], $post['uid']);
 		$post['body']               = BBCode::removeSharedData(Item::setHashtags($post['body']));
 		$post['writable']           = true;
+		$post['mention']            = false;
 		$post['sensitive']          = false;
 		$post['post-reason']        = Item::PR_LOCAL;
 		$post['owner-contact-type'] = Contact::TYPE_PERSON;
