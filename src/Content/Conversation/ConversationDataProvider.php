@@ -649,7 +649,7 @@ final readonly class ConversationDataProvider
 		$condition = DBA::mergeConditions(array_merge(['parent-uri-id' => $uriIds, 'gravity' => [ItemModel::GRAVITY_ACTIVITY, ItemModel::GRAVITY_COMMENT], 'verb' => $verbs], $targetCondition), ["NOT `deleted`"]);
 		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
 		$separator = chr(255) . chr(255) . chr(255);
-		$sql       = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, GROUP_CONCAT(REPLACE(`author-name`, '" . $separator . "', ' ') SEPARATOR '" . $separator . "' LIMIT 50) AS `title` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, `body`, `gravity`, `private`";
+		$sql       = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, COUNT(*) AS `total`, GROUP_CONCAT(REPLACE(`author-name`, '" . $separator . "', ' ') SEPARATOR '" . $separator . "' LIMIT 50) AS `title` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, `body`, `gravity`, `private`";
 
 		$rows = DBA::p($sql, $condition);
 		while ($row = DBA::fetch($rows)) {
@@ -665,15 +665,15 @@ final readonly class ConversationDataProvider
 			$names                                          = explode($separator, (string) $row['title']);
 			$emojis[$row['thr-parent-id']][$emoji]['title'] = array_unique(array_merge($emojis[$row['thr-parent-id']][$emoji]['title'], $names));
 			if ($row['private'] === ItemModel::PRIVATE) {
-				$emojis[$row['thr-parent-id']][$emoji]['total'] += count($names);
+				$emojis[$row['thr-parent-id']][$emoji]['total'] += (int) $row['total'];
 			}
-			$emojis[$row['thr-parent-id']][$emoji]['count'] += count($names);
+			$emojis[$row['thr-parent-id']][$emoji]['count'] += (int) $row['total'];
 		}
 		DBA::close($rows);
 
 		foreach ($emojis as $uriId => $row) {
 			foreach ($row as $emoji => $value) {
-				if (($value['count'] < $value['total']) && ($value['count'] < 50)) {
+				if ($value['count'] < $value['total']) {
 					$emojis[$uriId][$emoji]['total'] = $value['count'];
 				}
 				if ($emojis[$uriId][$emoji]['total'] === 0) {
