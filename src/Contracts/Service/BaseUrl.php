@@ -10,19 +10,21 @@ declare(strict_types=1);
 namespace Friendica\Contracts\Service;
 
 /**
- * The address of the node, as a string its whole URL
+ * The address of the node. As a string it is the whole base URL.
  *
  * @internal Proof of concept, no BC promise yet
  */
 interface BaseUrl extends \Stringable
 {
+	/**
+	 * @return string the host name of the node, without scheme and path
+	 */
 	public function getHost(): string;
 
 	/**
-	 * Sends the visitor to another page and ends the request
+	 * Sends the visitor to another page of this node and ends the request
 	 *
-	 * @param string $toUrl Path or URL on this node
-	 * @param bool   $ssl   Whether to force HTTPS
+	 * @param string $toUrl path below the base URL, a URL with a scheme throws an exception
 	 */
-	public function redirect(string $toUrl = '', bool $ssl = false): never;
+	public function redirect(string $toUrl = ''): never;
 }

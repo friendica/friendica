@@ -17,10 +17,12 @@ namespace Friendica\Contracts\Service;
 interface ContentItem
 {
 	/**
-	 * Adds the block of the shared post
+	 * Returns the body of the post with the block of the shared post, or the unchanged body if it shares none
 	 *
-	 * @param array<string, mixed> $item the post
-	 * @param string               $body text to add to instead of the body of the post
+	 * The post is handed over as the array of its fields, a value object is still missing. "uri-id", "uid",
+	 * "quote-uri-id" and "body" are read.
+	 *
+	 * @param array<string, mixed> $item the fields of the post
 	 */
-	public function addSharedPost(array $item, string $body = ''): string;
+	public function addSharedPost(array $item): string;
 }

@@ -16,10 +16,13 @@ namespace Friendica\Contracts\Service;
  */
 interface HttpResponse
 {
+	/**
+	 * @return bool whether the request was successful
+	 */
 	public function isSuccess(): bool;
 
 	/**
-	 * @return string
+	 * @return string the body of the answer
 	 */
 	public function getBodyString();
 }

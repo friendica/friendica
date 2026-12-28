@@ -17,9 +17,9 @@ namespace Friendica\Contracts\Service;
 interface HttpClient
 {
 	/**
-	 * @param mixed                $params  POST variables, an array is sent as form parameters
-	 * @param array<string, mixed> $headers
-	 * @param int                  $timeout in seconds, 0 for the default of the node
+	 * @param array<string, mixed>|string    $params  POST variables, an array is sent as form parameters, a string as the body
+	 * @param array<string, string|string[]> $headers
+	 * @param int                            $timeout in seconds, 0 for the default of the node
 	 */
 	public function post(string $url, $params, array $headers = [], int $timeout = 0): HttpResponse;
 }

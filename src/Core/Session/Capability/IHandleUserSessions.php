@@ -17,7 +17,7 @@ interface IHandleUserSessions extends IHandleSessions, UserSession
 	/**
 	 * Returns the user id of locally logged-in user or false.
 	 *
-	 * @return int|bool user id or false
+	 * @return int|false user id or false
 	 */
 	public function getLocalUserId();
 

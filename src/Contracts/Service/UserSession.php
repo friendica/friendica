@@ -17,7 +17,7 @@ namespace Friendica\Contracts\Service;
 interface UserSession
 {
 	/**
-	 * @return int|bool the user id, false if nobody is logged in
+	 * @return int|false the user id, false if nobody is logged in
 	 */
 	public function getLocalUserId();
 }

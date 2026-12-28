@@ -25,8 +25,13 @@ interface Config
 
 	/**
 	 * @param mixed $value no booleans, store 0 or 1
+	 *
+	 * @return bool whether the value was saved
 	 */
 	public function set(string $cat, string $key, $value): bool;
 
+	/**
+	 * @return bool whether the value was removed
+	 */
 	public function delete(string $cat, string $key): bool;
 }

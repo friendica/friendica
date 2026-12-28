@@ -17,14 +17,21 @@ namespace Friendica\Contracts\Service;
 interface PersonalConfig
 {
 	/**
+	 * @param int $uid ID of the user, there are no values for 0
+	 *
 	 * @return mixed the value, null if there is none
 	 */
 	public function get(int $uid, string $cat, string $key);
 
 	/**
 	 * @param mixed $value no booleans, store 0 or 1
+	 *
+	 * @return bool whether the value was saved
 	 */
 	public function set(int $uid, string $cat, string $key, $value): bool;
 
+	/**
+	 * @return bool whether the value was removed
+	 */
 	public function delete(int $uid, string $cat, string $key): bool;
 }
