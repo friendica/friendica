@@ -22,7 +22,8 @@ interface BaseUrl extends \Stringable
 	public function getHost(): string;
 
 	/**
-	 * Sends the visitor to another page of this node and ends the request
+	 * Sends the visitor to another page of this node and ends the request by throwing an exception.
+	 * Let it pass through: catching it, for example with catch (\Throwable), swallows the redirect.
 	 *
 	 * @param string $toUrl path below the base URL, a URL with a scheme throws an exception
 	 */

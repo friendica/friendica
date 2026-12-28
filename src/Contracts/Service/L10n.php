@@ -24,8 +24,8 @@ interface L10n
 	public function t(string $s, ...$vars): string;
 
 	/**
-	 * Brings a language code into the form of ISO 639-1: "en-gb" becomes "en" and some old codes their successors.
-	 * Other codes, like the three letter ones, are returned unchanged.
+	 * Brings a language code into the form of ISO 639-1: "en-gb" becomes "en", the Norwegian "nb" and "nn" become "no"
+	 * and some old codes their successors. Other codes, like the three letter ones, are returned unchanged.
 	 */
 	public function toISO6391(string $code): string;
 
