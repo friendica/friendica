@@ -25,10 +25,12 @@ use Friendica\Module\Register;
 use Friendica\Network\HTTPException\ForbiddenException;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\UnauthorizedException;
+use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Security\BasicAuth;
 use Friendica\Security\OAuth;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\RecordingLogger;
+use Friendica\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -104,6 +106,64 @@ final class CredentialLoggingTest extends FixtureTestCase
 		$this->call(DI::getDice()->create(Register::class, [$_SERVER, []]), 'post', FoundException::class);
 
 		$this->assertLoggedWithoutSecret($message);
+	}
+
+	public function testRegistrationWithoutRecordForApproval(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::APPROVE);
+		DI::config()->set('config', 'admin_email', 'admin@friendica.local');
+		DI::dba()->insert('user', ['username' => 'Admin', 'nickname' => 'loggingadmin', 'email' => 'admin@friendica.local', 'verified' => true, 'login_date' => DateTimeFormat::utcNow()]);
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('register');
+		$_POST                           = [
+			'register_type' => '',
+			'username'      => 'New Comer',
+			'nickname'      => 'newcomer',
+			'field1'        => 'newcomer@example.org',
+			'repeat'        => 'newcomer@example.org',
+			'email'         => '',
+			'password1'     => self::SECRET,
+			'confirm'       => self::SECRET,
+			'permonlybox'   => ['not a text'],
+		];
+
+		$this->call(DI::getDice()->create(Register::class, [$_SERVER, []]), 'post', FoundException::class);
+
+		$user = DI::dba()->selectFirst('user', ['uid'], ['nickname' => 'newcomer']);
+		self::assertSame(['uid' => $user['uid']], $this->contextOf('Unable to create a `register` record.'));
+	}
+
+	public static function invalidInboxSignatures(): array
+	{
+		$invalid = 'Invalid HTTP signature, message will not be trusted.';
+		$actor   = 'https://friendica.local/profile/selfcontact';
+
+		return [
+			'no signature'         => [[], ['No signature header', $invalid]],
+			'no key id'            => [['HTTP_SIGNATURE' => 'algorithm="rsa-sha256",headers="date",signature="AAAA"'], ['No keyId', $invalid]],
+			'missing signed field' => [['HTTP_SIGNATURE' => 'keyId="' . $actor . '",algorithm="rsa-sha256",headers="x-missing",signature="AAAA"'], ['Requested header field not found', $invalid]],
+		];
+	}
+
+	#[DataProvider('invalidInboxSignatures')]
+	public function testInvalidInboxSignature(array $signature, array $messages): void
+	{
+		DI::dba()->update('apcontact', ['updated' => DateTimeFormat::utcNow()], ['url' => 'https://friendica.local/profile/selfcontact']);
+
+		$body = json_encode([
+			'@context' => 'https://www.w3.org/ns/activitystreams',
+			'id'       => 'https://friendica.local/activities/1',
+			'type'     => 'Undo',
+			'actor'    => 'https://friendica.local/profile/selfcontact',
+			'object'   => ['id' => 'https://friendica.local/activities/2', 'type' => 'Like'],
+		], JSON_THROW_ON_ERROR);
+		$server = $signature + ['HTTP_USER_AGENT' => 'Remote', 'HTTP_COOKIE' => 'PHPSESSID=' . self::SECRET, 'MYSQL_PASSWORD' => self::SECRET];
+
+		Receiver::processInbox($body, $server, 0);
+
+		foreach ($messages as $message) {
+			$this->assertLoggedWithoutSecret($message);
+		}
+		self::assertSame('Remote', $this->contextOf(end($messages))['agent']);
 	}
 
 	public function testExpiredFormTokenWithRedirect(): void

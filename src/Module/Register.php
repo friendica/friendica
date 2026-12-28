@@ -497,7 +497,7 @@ class Register extends BaseModule
 			try {
 				Model\Register::createForApproval($user['uid'], DI::config()->get('system', 'language'), $_POST['permonlybox']);
 			} catch (\Throwable) {
-				$this->logger->error('Unable to create a `register` record.', ['user' => $user]);
+				$this->logger->error('Unable to create a `register` record.', ['uid' => $user['uid']]);
 				DI::sysmsg()->addNotice(DI::l10n()->t('An internal error occured.')
 					. DI::l10n()->t('Your registration can not be processed.'));
 				$this->baseUrl->redirect('register');
