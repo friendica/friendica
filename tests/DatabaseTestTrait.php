@@ -8,6 +8,7 @@
 namespace Friendica\Test;
 
 use Friendica\Database\Database;
+use Friendica\Model\Verb;
 use Friendica\Test\Util\Database\StaticDatabase;
 
 /**
@@ -24,6 +25,8 @@ trait DatabaseTestTrait
 		StaticDatabase::getGlobConnection()->rollback();
 		// Start the first, outer transaction
 		StaticDatabase::getGlobConnection()->beginTransaction();
+		// The rollback removed the verbs that earlier tests inserted, so their cached ids are invalid
+		Verb::$verbs = [];
 	}
 
 	protected function tearDownDb()

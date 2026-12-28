@@ -46,7 +46,7 @@ parameters:
 
         # Deprecated since 2022.05: Notify -> Notification, FormattedNotify -> FormattedNotification
         -
-            message: '#deprecated class Friendica\\Navigation\\Notifications\\(?:Repository\\Notify|Entity\\Notify|Factory\\Notify|Factory\\FormattedNotify|ValueObject\\FormattedNotify)#'
+            message: '#deprecated class Friendica\\Navigation\\Notifications\\(?:Repository\\Notify|Entity\\Notify|Factory\\Notify|Factory\\FormattedNotify|ValueObject\\FormattedNotify|Collection\\FormattedNotifies)#'
             paths:
                 - src/DI.php
                 - src/Model/Contact.php
@@ -68,6 +68,8 @@ parameters:
                 - src/Navigation/Notifications/Factory/FormattedNavNotification.php
                 - src/Object/Api/Friendica/Notification.php
                 - src/Protocol/DFRN.php
+                - tests/Functional/Module/Notifications/NotificationsTest.php
+                - tests/Functional/Navigation/Notifications/Factory/FormattedNotifyTest.php
 
         # Deprecated run() calls in tests are preserved for BC promise and
         # will be replaced by handleRequest() tests in the future
