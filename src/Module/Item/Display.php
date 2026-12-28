@@ -333,7 +333,7 @@ class Display extends BaseModule
 
 		// Limit the description to 160 characters
 		if (strlen($description) > 160) {
-			$description = substr($description, 0, 157) . '...';
+			$description = mb_strcut($description, 0, 157) . '...';
 		}
 
 		$description = htmlspecialchars($description, ENT_COMPAT, 'UTF-8', true); // allow double encoding here
