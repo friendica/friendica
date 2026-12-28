@@ -51,7 +51,7 @@ class ConversationDataProviderTest extends FixtureTestCase
 	}
 
 	/**
-	 * Old entries in post-counts can contain private activities as well
+	 * Old entries in post-counts can be too high, for example because they contain private activities
 	 */
 	#[DataProvider('dataLikes')]
 	public function testOutdatedCountIsCorrected(int $public, int $private): void
@@ -59,7 +59,7 @@ class ConversationDataProviderTest extends FixtureTestCase
 		$this->addLikes($public, Item::PUBLIC);
 		$this->addLikes($private, Item::PRIVATE);
 		Post\Counts::updateForPost(self::URI_ID, self::URI_ID);
-		DBA::update('post-counts', ['count' => $public + $private], ['uri-id' => self::URI_ID, 'vid' => Verb::getID(Activity::LIKE)]);
+		DBA::update('post-counts', ['count' => $public + $private + 1], ['uri-id' => self::URI_ID, 'vid' => Verb::getID(Activity::LIKE)]);
 
 		self::assertSame($public + $private, $this->getDisplayedLikes());
 	}
