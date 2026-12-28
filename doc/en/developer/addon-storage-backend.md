@@ -1,28 +1,28 @@
 # Friendica storage backend addon development
 
 Storage backends can be added via addons.
-A storage backend is implemented as a class, and the plugin register the class to make it available to the system.
+A storage backend is implemented as a class, and the plugin registers the class to make it available to the system.
 
 ## The Storage Backend Class
 
-The class must live in `Friendica\Addon\youraddonname` namespace, where `youraddonname` the folder name of your addon.
+The class must live in `Friendica\Addon\youraddonname` namespace, where `youraddonname` is the folder name of your addon.
 
 There are two different interfaces you need to implement.
 
 ### `ICanWriteToStorage`
 
-The class must implement `Friendica\Core\Storage\Capability\ICanWriteToStorage` interface. All method in the interface must be implemented:
+The class must implement `Friendica\Core\Storage\Capability\ICanWriteToStorage` interface. All methods in the interface must be implemented:
 
 ```php
 namespace Friendica\Core\Storage\Capability\ICanWriteToStorage;
 
 interface ICanWriteToStorage
 {
-	public function get(string $reference);
-	public function put(string $data, string $reference = '');
+	public function get(string $reference): string;
+	public function put(string $data, string $reference = ''): string;
 	public function delete(string $reference);
-	public function __toString();
-	public static function getName();
+	public function __toString(): string;
+	public static function getName(): string;
 }
 ```
 
@@ -42,8 +42,8 @@ namespace Friendica\Core\Storage\Capability\ICanConfigureStorage;
 
 interface ICanConfigureStorage
 {
-	public function getOptions();
-	public function saveOptions(array $data);
+	public function getOptions(): array;
+	public function saveOptions(array $data): array;
 }
 ```
 
@@ -116,21 +116,23 @@ This is necessary because it isn't always clear, if you need further constructio
 
 Each new Storage class should be added to the test-environment at the [integration storage tests](https://github.com/friendica/friendica/tree/develop/tests/Integration/Core/Storage/Type/) or the [unit storage tests](https://github.com/friendica/friendica/tree/develop/tests/Unit/Core/Storage/Type/).
 
-Add a new test class which's naming convention is `StorageClassTest`, which extend the `StorageTestCase` (`tests/StorageTestCase.php`).
-
-Override the two necessary instances:
+Add a test class named `StorageClassTest` which extends `StorageTestCase` (`tests/StorageTestCase.php`), and implement:
 
 ```php
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
+// returns an instance of your newly created storage class
+abstract protected function getInstance();
+```
 
-abstract class StorageTest
-{
-	// returns an instance of your newly created storage class
-	abstract protected function getInstance();
+If your storage has options, add a second test class which extends `StorageConfigTestCase` (`tests/StorageConfigTestCase.php`), and implement:
 
-	// Assertion for the option array you return for your new StorageClass
-	abstract protected function assertOption(ICanWriteToStorage $storage);
-}
+```php
+use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+
+// returns an instance of your newly created configuration class
+abstract protected function getInstance();
+
+// Assertion for the option array you return for your new configuration class
+abstract protected function assertOption(ICanConfigureStorage $storage);
 ```
 
 ## Exception handling
@@ -139,7 +141,7 @@ There are two intended types of exceptions for storages
 
 ### `ReferenceStorageException`
 
-This storage exception should be used in case the caller tries to use an invalid references.
+This storage exception should be used in case the caller tries to use an invalid reference.
 This could happen in case the caller tries to delete or update an unknown reference.
 The implementation of the storage backend must not ignore invalid references.
 
@@ -170,7 +172,7 @@ class ExampleStorage implements ICanWriteToStorage
 
 ## Example
 
-Here is a hypothetical addon which register a useless storage backend.
+Here is a hypothetical addon which registers a useless storage backend.
 Let's call it `samplestorage`.
 
 This backend will discard all data we try to save and will return always the same image when we ask for some data.
@@ -206,14 +208,14 @@ class SampleStorageBackend implements ICanWriteToStorage
 		$this->filename = $filename;
 	}
 
-	public function get(string $reference)
+	public function get(string $reference): string
 	{
 		// we return always the same image data. Which file we load is defined by
 		// a config key
 		return file_get_contents($this->filename);
 	}
 
-	public function put(string $data, string $reference = '')
+	public function put(string $data, string $reference = ''): string
 	{
 		if ($reference === '') {
 			$reference = 'sample';
@@ -228,12 +230,12 @@ class SampleStorageBackend implements ICanWriteToStorage
 		return true;
 	}
 
-	public function __toString()
+	public function __toString(): string
 	{
 		return self::NAME;
 	}
 
-	public static function getName()
+	public static function getName(): string
 	{
 		return self::NAME;
 	}
@@ -273,7 +275,7 @@ class SampleStorageBackendConfig implements ICanConfigureStorage
 		return $this->config->get('storage', 'samplestorage', 'sample.jpg');
 	}
 
-	public function getOptions()
+	public function getOptions(): array
 	{
 		$filename = $this->config->get('storage', 'samplestorage', 'sample.jpg');
 		return [
@@ -287,7 +289,7 @@ class SampleStorageBackendConfig implements ICanConfigureStorage
 		];
 	}
 
-	public function saveOptions(array $data)
+	public function saveOptions(array $data): array
 	{
 		// the keys in $data are the same keys we defined in getOptions()
 		$newfilename = trim($data['filename']);
@@ -297,7 +299,7 @@ class SampleStorageBackendConfig implements ICanConfigureStorage
 		if (!file_exists($newfilename)) {
 			// in case of error we return an array with
 			// ['optionname' => 'error message']
-			return ['filename' => 'The file doesn\'t exists'];
+			return ['filename' => 'The file doesn\'t exist'];
 		}
 
 		$this->config->set('storage', 'samplestorage', $newfilename);
@@ -324,6 +326,7 @@ The file is `addon/samplestorage/samplestorage.php`
 
 use Friendica\Addon\samplestorage\SampleStorageBackend;
 use Friendica\Addon\samplestorage\SampleStorageBackendConfig;
+use Friendica\Core\Hook;
 use Friendica\DI;
 
 function samplestorage_install()
@@ -333,50 +336,85 @@ function samplestorage_install()
 	DI::storageManager()->register(SampleStorageBackend::class);
 }
 
-function samplestorage_storage_uninstall()
+function samplestorage_uninstall()
 {
 	DI::storageManager()->unregister(SampleStorageBackend::class);
 }
 
-function samplestorage_storage_instance(AppHelper $appHelper, array &$data)
+function samplestorage_storage_instance(array &$data)
 {
-	$config          = new SampleStorageBackendConfig(DI::l10n(), DI::config());
-	$data['storage'] = new SampleStorageBackendConfig($config->getFileName());
+	if ($data['name'] == SampleStorageBackend::getName()) {
+		$config          = new SampleStorageBackendConfig(DI::config(), DI::l10n());
+		$data['storage'] = new SampleStorageBackend($config->getFileName());
+	}
 }
 
-function samplestorage_storage_config(AppHelper $appHelper, array &$data)
+function samplestorage_storage_config(array &$data)
 {
-	$data['storage_config'] = new SampleStorageBackendConfig(DI::l10n(), DI::config());
+	if ($data['name'] == SampleStorageBackend::getName()) {
+		$data['storage_config'] = new SampleStorageBackendConfig(DI::config(), DI::l10n());
+	}
 }
 
 ```
 
-**Theoretically - until tests for Addons are enabled too - create a test class with the name `addon/tests/SampleStorageTest.php`:
+**Theoretically** - until tests for addons are enabled too - create the test classes in `addon/samplestorage/tests/`.
+
+The file `SampleStorageBackendTest.php` tests the backend.
+As the sample backend discards all data, some of the inherited tests fail for it; a real backend has to pass all of them.
 
 ```php
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
+<?php
+
+use Friendica\Addon\samplestorage\SampleStorageBackend;
 use Friendica\Test\StorageTestCase;
 
-class SampleStorageTest extends StorageTestCase
+class SampleStorageBackendTest extends StorageTestCase
 {
 	// returns an instance of your newly created storage class
 	protected function getInstance()
 	{
-		// create a new SampleStorageBackend instance with all it's dependencies
+		// create a new SampleStorageBackend instance with all its dependencies
 		// Have a look at tests/Integration/Core/Storage/Type/DatabaseTest.php or
 		// tests/Unit/Core/Storage/Type/FilesystemTest.php for further insights
-		return new SampleStorageBackend();
+		return new SampleStorageBackend('sample.jpg');
+	}
+}
+```
+
+The file `SampleStorageBackendConfigTest.php` tests the options:
+
+```php
+<?php
+
+use Friendica\Addon\samplestorage\SampleStorageBackendConfig;
+use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\L10n;
+use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use Friendica\Test\StorageConfigTestCase;
+
+class SampleStorageBackendConfigTest extends StorageConfigTestCase
+{
+	// returns an instance of your newly created configuration class
+	protected function getInstance()
+	{
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn('sample.jpg');
+		$l10n = $this->createStub(L10n::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new SampleStorageBackendConfig($config, $l10n);
 	}
 
-	// Assertion for the option array you return for your new StorageClass
-	protected function assertOption(ICanWriteToStorage $storage)
+	// Assertion for the option array you return for your new configuration class
+	protected function assertOption(ICanConfigureStorage $storage)
 	{
-		$this->assertEquals([
+		self::assertEquals([
 			'filename' => [
 				'input',
 				'The file to return',
 				'sample.jpg',
-				'Enter the path to a file'
+				'Enter the path to a file',
 			],
 		], $storage->getOptions());
 	}
