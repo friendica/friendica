@@ -9,7 +9,7 @@ namespace Friendica\Module\Moderation\Report;
 
 use Friendica\App;
 use Friendica\BaseModule;
-use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Content\Conversation\ConversationDataProvider;
 use Friendica\Content\Pager;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
@@ -47,7 +47,7 @@ class Create extends BaseModule
 		private readonly UserSession $session,
 		private App\Page $page,
 		private readonly SystemMessages $systemMessages,
-		private readonly ConversationRenderer $conversationRenderer,
+		private readonly ConversationDataProvider $conversationDataProvider,
 		L10n $l10n,
 		App\BaseURL $baseUrl,
 		App\Arguments $args,
@@ -72,6 +72,11 @@ class Create extends BaseModule
 			if (isset($request[$key])) {
 				$report[$key] = $request[$key];
 			}
+		}
+
+		// Browsers don't send unchecked checkboxes, without the empty value the user would return to the post picker.
+		if (isset($request['posts_picked'])) {
+			$report['uri-ids'] ??= '';
 		}
 
 		if (isset($request['url'])) {
@@ -119,22 +124,22 @@ class Create extends BaseModule
 			}
 
 			$this->systemMessages->addInfo($this->t('The moderation report has been submitted.'));
-			$this->baseUrl->redirect($this->getReturnPath($request));
+			$this->baseUrl->redirect($this->getReturnPath($request, $this->getDefaultReturnPath()));
 		}
 
 		$this->baseUrl->redirect($this->args->getCommand() . '?' . http_build_query($report));
 	}
 
-	private function getReturnPath(array $request): string
+	private function getReturnPath(array $request, string $default): string
 	{
 		$return = trim((string) ($request['return'] ?? ''));
 		if ($return === '') {
-			return 'moderation/reports';
+			return $default;
 		}
 
 		if (!empty(parse_url($return, PHP_URL_SCHEME))) {
 			if (!$this->baseUrl->isLocalUrl($return)) {
-				return 'moderation/reports';
+				return $default;
 			}
 
 			$path     = parse_url($return, PHP_URL_PATH);
@@ -186,6 +191,14 @@ class Create extends BaseModule
 		return $this->summary($request);
 	}
 
+	/**
+	 * Only moderators can open the list of reports, and not while they manage another account.
+	 */
+	private function getDefaultReturnPath(): string
+	{
+		return $this->session->isModerator() && !$this->session->getSubManagedUserId() ? 'moderation/reports' : 'network';
+	}
+
 	private function pickContact(array $request): string
 	{
 		$tpl = Renderer::getMarkupTemplate('moderation/report/create/pick_contact.tpl');
@@ -203,6 +216,8 @@ class Create extends BaseModule
 
 	private function pickCategory(array $request): string
 	{
+		$request['category'] ??= 0;
+
 		$tpl = Renderer::getMarkupTemplate('moderation/report/create/pick_category.tpl');
 		return Renderer::replaceMacros($tpl, [
 			'$l10n' => [
@@ -286,7 +301,7 @@ class Create extends BaseModule
 			$fields = array_merge(Item::DISPLAY_FIELDLIST, ['featured']);
 			$items  = Post::toArray(Post::selectForUser(DI::userSession()->getLocalUserId(), $fields, $condition, $params));
 
-			$threads = $this->conversationRenderer->renderFlat($items, ConversationRenderer::MODE_CONTACT_POSTS, false, DI::userSession()->getLocalUserId());
+			$threads = $this->conversationDataProvider->getFlatTemplateData($items, DI::userSession()->getLocalUserId(), false);
 		}
 
 		$tpl = Renderer::getMarkupTemplate('moderation/report/create/pick_posts.tpl');
@@ -300,6 +315,16 @@ class Create extends BaseModule
 
 			'$threads' => $threads,
 		]);
+	}
+
+	/**
+	 * The value is an empty string when no post was picked.
+	 *
+	 * @return array<int|string>
+	 */
+	private function getPickedUriIds(array $request): array
+	{
+		return array_filter((array) ($request['uri-ids'] ?? []), fn (mixed $uriId): bool => $uriId !== '');
 	}
 
 	private function summary(array $request): string
@@ -326,7 +351,7 @@ class Create extends BaseModule
 			'$cid'      => $request['cid'],
 			'$category' => $request['category'],
 			'$ruleIds'  => implode(',', $request['rule-ids'] ?? []),
-			'$uriIds'   => implode(',', $request['uri-ids'] ?? []),
+			'$uriIds'   => implode(',', $this->getPickedUriIds($request)),
 			'$return'   => $request['return'] ?? '',
 
 			'$nothing'  => ['contact_action', $this->t('Nothing'), self::CONTACT_ACTION_NONE, '', true],
@@ -370,7 +395,7 @@ class Create extends BaseModule
 			'$category' => $this->reportUtil->getReportCategoryName($request['category'] ?? 0),
 			'$rules'    => $rules ?? [],
 			'$comment'  => BBCode::convertForUriId($contact['uri-id'] ?? 0, $this->session->get('report_comment') ?? '', BBCode::EXTERNAL),
-			'$posts'    => count($request['uri-ids'] ?? []),
+			'$posts'    => count($this->getPickedUriIds($request)),
 		]);
 	}
 }

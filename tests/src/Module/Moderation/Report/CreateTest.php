@@ -88,6 +88,6 @@ class CreateTest extends MockedTestCase
 	{
 		$method = new \ReflectionMethod($module, 'getReturnPath');
 
-		return $method->invoke($module, $request);
+		return $method->invoke($module, $request, 'moderation/reports');
 	}
 }

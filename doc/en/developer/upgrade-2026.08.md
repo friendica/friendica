@@ -262,6 +262,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    - The log methods of `\Friendica\Core\Logger\Type\AbstractLogger`, `ProfilerLogger` and `WorkerLogger` require `string|\Stringable $message`, as in PSR-3.
    - The exit methods of `\Friendica\Core\System`, `\Friendica\Module\BaseApi::logAndJsonError()` and the `rawContent()`, `get()` or `post()` methods of 20 modules return `never`.
    - `\Friendica\App\Page::run()` accepts `\Friendica\Core\Session\Capability\IHandleUserSessions` instead of `\Friendica\Core\Session\Model\UserSession`.
+   - The parameter `$gsid` of `\Friendica\Moderation\Factory\Report::createFromReportsRequest()` accepts `null`.
    - Further types in `\Friendica\App\Router`, `\Friendica\Core\Config\Model\ReadOnlyFileConfig`, `\Friendica\Core\PConfig\Util\ValueConversion`, `\Friendica\Object\Email`, `\Friendica\Security\OAuth1`, `\Friendica\Util\Crypto`, `\Friendica\Util\Temporal`, `\Friendica\Util\XML` and the media browser modules.
 
    `.roave-backward-compatibility-check.xml` lists every single change.

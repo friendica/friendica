@@ -13,7 +13,7 @@ use Friendica\Moderation\Collection;
  * @property-read int                     $id
  * @property-read int                     $reporterCid
  * @property-read int                     $cid
- * @property-read int                     $gsid
+ * @property-read int|null                $gsid
  * @property-read string                  $comment
  * @property-read string                  $publicRemarks
  * @property-read string                  $privateRemarks
@@ -58,8 +58,8 @@ final class Report extends \Friendica\BaseEntity
 		protected int $reporterCid,
 		/** @var int ID of the contact being reported */
 		protected int $cid,
-		/** @var int ID of the gserver of the contact being reported */
-		protected int $gsid,
+		/** @var int|null ID of the gserver of the contact being reported */
+		protected ?int $gsid,
 		/** @var \DateTimeImmutable When the report was created */
 		protected \DateTimeImmutable $created,
 		/** @var int One of CATEGORY_* */
