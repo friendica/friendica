@@ -1013,13 +1013,15 @@ class ParseUrl
 	 */
 	private static function parseJsonLdProfilePage(array $siteinfo, array $jsonld): array
 	{
-		if (isset($jsonld['dateCreated'])) {
+		if (is_string($jsonld['dateCreated'] ?? null)) {
 			$siteinfo['atprotocol']['created'] = DateTimeFormat::utc($jsonld['dateCreated']);
 		}
 		if (!isset($jsonld['mainEntity']) || !is_array($jsonld['mainEntity'])) {
 			return $siteinfo;
 		}
-		$main = $jsonld['mainEntity'];
+
+		// All used fields are texts, pages can send lists or objects instead
+		$main = array_filter($jsonld['mainEntity'], is_string(...));
 		if (!isset($main['@type']) || $main['@type'] !== 'Person') {
 			return $siteinfo;
 		}
