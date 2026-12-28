@@ -32,6 +32,9 @@ use Psr\Log\LoggerInterface;
  */
 class Register extends BaseModule
 {
+	/** Size of the field register.note */
+	private const MAX_NOTE_BYTES = 65535;
+
 	public const CLOSED  = 0;
 	public const APPROVE = 1;
 	public const OPEN    = 2;
@@ -366,6 +369,8 @@ class Register extends BaseModule
 			DI::baseUrl()->redirect('register?' . http_build_query($regdata));
 		}
 
+		$note = is_string($post['permonlybox'] ?? null) ? trim($post['permonlybox']) : '';
+
 		if (!$additional_account && self::getPolicy() === self::APPROVE) {
 			if (!User::getAdminEmailList()) {
 				$this->logger->critical('Registration policy is set to APPROVE but no admin email address has been set in config.admin_email');
@@ -374,11 +379,17 @@ class Register extends BaseModule
 			}
 
 			// Check if the note to the admin is actually filled out
-			if (empty($_POST['permonlybox'])) {
+			if ($note === '') {
 				DI::sysmsg()->addNotice(DI::l10n()->t('You have to leave a request note for the admin.')
 					. DI::l10n()->t('Your registration can not be processed.'));
 
 				DI::baseUrl()->redirect('register');
+			}
+
+			if (strlen($note) > self::MAX_NOTE_BYTES || !mb_check_encoding($note, 'UTF-8')) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Your request note is too long or contains invalid characters.'));
+
+				DI::baseUrl()->redirect('register?' . http_build_query($regdata));
 			}
 		}
 
@@ -495,9 +506,11 @@ class Register extends BaseModule
 			}
 		} elseif (self::getPolicy() === self::APPROVE) {
 			try {
-				Model\Register::createForApproval($user['uid'], DI::config()->get('system', 'language'), $_POST['permonlybox']);
-			} catch (\Throwable) {
-				$this->logger->error('Unable to create a `register` record.', ['user' => $user]);
+				Model\Register::createForApproval($user['uid'], DI::config()->get('system', 'language'), $note);
+			} catch (\Throwable $exception) {
+				$this->logger->error('Unable to create a `register` record.', ['uid' => $user['uid'], 'nickname' => $user['nickname'], 'exception' => $exception]);
+				// Without the record the admin would never get to know about this user
+				User::deleteUnapproved($user['uid']);
 				DI::sysmsg()->addNotice(DI::l10n()->t('An internal error occured.')
 					. DI::l10n()->t('Your registration can not be processed.'));
 				$this->baseUrl->redirect('register');

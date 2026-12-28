@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 22:37+0100\n"
+"POT-Creation-Date: 2026-12-28 20:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,8 +61,8 @@ msgstr ""
 #: src/Module/Notifications/Notification.php:103 src/Module/Post/Edit.php:85
 #: src/Module/Profile/Common.php:52 src/Module/Profile/Contacts.php:52
 #: src/Module/Profile/Photos.php:73 src/Module/Profile/Schedule.php:27
-#: src/Module/Profile/Schedule.php:44 src/Module/Register.php:77
-#: src/Module/Register.php:278 src/Module/Register.php:315
+#: src/Module/Profile/Schedule.php:44 src/Module/Register.php:80
+#: src/Module/Register.php:281 src/Module/Register.php:318
 #: src/Module/Search/Directory.php:23 src/Module/Settings/Account.php:35
 #: src/Module/Settings/Account.php:339 src/Module/Settings/Channels.php:54
 #: src/Module/Settings/Channels.php:135
@@ -236,7 +236,7 @@ msgstr[1] ""
 #: src/Module/Profile/Contacts.php:38 src/Module/Profile/Contacts.php:46
 #: src/Module/Profile/Conversations.php:56 src/Module/Profile/Media.php:45
 #: src/Module/Profile/Photos.php:64 src/Module/Profile/RemoteFollow.php:47
-#: src/Module/Register.php:336
+#: src/Module/Register.php:339
 msgid "User not found."
 msgstr ""
 
@@ -2294,7 +2294,7 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: src/Content/Nav.php:220 src/Module/Register.php:219
+#: src/Content/Nav.php:220 src/Module/Register.php:222
 #: src/Module/Security/Login.php:123
 msgid "Create an account"
 msgstr ""
@@ -2377,7 +2377,7 @@ msgid "Information about this friendica instance"
 msgstr ""
 
 #: src/Content/Nav.php:266 src/Module/Admin/Tos.php:64
-#: src/Module/BaseAdmin.php:81 src/Module/Register.php:243
+#: src/Module/BaseAdmin.php:81 src/Module/Register.php:246
 #: src/Module/Tos.php:78
 msgid "Terms of Service"
 msgstr ""
@@ -4000,7 +4000,7 @@ msgstr ""
 msgid "Profile Photos"
 msgstr ""
 
-#: src/Model/User.php:1760
+#: src/Model/User.php:1774
 #, php-format
 msgid ""
 "\n"
@@ -4008,7 +4008,7 @@ msgid ""
 "\t\t\tthe administrator of %2$s has set up an account for you."
 msgstr ""
 
-#: src/Model/User.php:1763
+#: src/Model/User.php:1777
 #, php-format
 msgid ""
 "\n"
@@ -4039,12 +4039,12 @@ msgid ""
 "\t\tThank you and welcome to %4$s."
 msgstr ""
 
-#: src/Model/User.php:1795 src/Model/User.php:1902
+#: src/Model/User.php:1809 src/Model/User.php:1916
 #, php-format
 msgid "Registration details for %s"
 msgstr ""
 
-#: src/Model/User.php:1815
+#: src/Model/User.php:1829
 #, php-format
 msgid ""
 "\n"
@@ -4059,12 +4059,12 @@ msgid ""
 "\t\t"
 msgstr ""
 
-#: src/Model/User.php:1834
+#: src/Model/User.php:1848
 #, php-format
 msgid "Registration at %s"
 msgstr ""
 
-#: src/Model/User.php:1858
+#: src/Model/User.php:1872
 #, php-format
 msgid ""
 "\n"
@@ -4073,7 +4073,7 @@ msgid ""
 "\t\t\t"
 msgstr ""
 
-#: src/Model/User.php:1866
+#: src/Model/User.php:1880
 #, php-format
 msgid ""
 "\n"
@@ -4104,7 +4104,7 @@ msgid ""
 "\t\t\tThank you and welcome to %2$s."
 msgstr ""
 
-#: src/Model/User.php:1929
+#: src/Model/User.php:1943
 msgid "User with delegates can't be removed, please remove delegate users first"
 msgstr ""
 
@@ -4256,7 +4256,7 @@ msgstr ""
 
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:66 src/Module/Register.php:138
+#: src/Module/OAuth/Acknowledge.php:66 src/Module/Register.php:141
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
@@ -4264,7 +4264,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:65 src/Module/Register.php:137
+#: src/Module/OAuth/Acknowledge.php:65 src/Module/Register.php:140
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "Yes"
 msgstr ""
@@ -6328,7 +6328,7 @@ msgstr ""
 #: src/Module/Moderation/Blocklist/Server/Index.php:76
 #: src/Module/Moderation/Blocklist/Server/Index.php:109
 #: src/Module/Moderation/Blocklist/Server/Index.php:110
-#: src/Module/Moderation/Item/Delete.php:53 src/Module/Register.php:215
+#: src/Module/Moderation/Item/Delete.php:53 src/Module/Register.php:218
 #: src/Module/Security/ResetPassword.php:102
 #: src/Module/Security/ResetPassword.php:103
 #: src/Module/Security/TwoFactor/Verify.php:85
@@ -8039,11 +8039,11 @@ msgstr ""
 msgid "Reset my password"
 msgstr ""
 
-#: src/Module/Maintenance.php:34 src/Module/Maintenance.php:39
+#: src/Module/Maintenance.php:33 src/Module/Maintenance.php:38
 msgid "System down for maintenance"
 msgstr ""
 
-#: src/Module/Maintenance.php:40
+#: src/Module/Maintenance.php:39
 msgid "This Friendica node is currently in maintenance mode, either automatically because it is self-updating or manually by the node administrator. This condition should be temporary, please come back in a few minutes."
 msgstr ""
 
@@ -8143,8 +8143,8 @@ msgstr ""
 msgid "Soapbox Page"
 msgstr ""
 
-#: src/Module/Moderation/BaseUsers.php:136 src/Module/Register.php:151
-#: src/Module/Register.php:162 src/Module/Settings/Account.php:447
+#: src/Module/Moderation/BaseUsers.php:136 src/Module/Register.php:154
+#: src/Module/Register.php:165 src/Module/Settings/Account.php:447
 msgid "Public Group"
 msgstr ""
 
@@ -8156,8 +8156,8 @@ msgstr ""
 msgid "Automatic Friend Page"
 msgstr ""
 
-#: src/Module/Moderation/BaseUsers.php:139 src/Module/Register.php:153
-#: src/Module/Register.php:164
+#: src/Module/Moderation/BaseUsers.php:139 src/Module/Register.php:156
+#: src/Module/Register.php:167
 msgid "Private Group"
 msgstr ""
 
@@ -8172,7 +8172,7 @@ msgid "Organisation Page"
 msgstr ""
 
 #: src/Module/Moderation/BaseUsers.php:144 src/Module/Moderation/Summary.php:39
-#: src/Module/Register.php:150 src/Module/Register.php:171
+#: src/Module/Register.php:153 src/Module/Register.php:174
 #: src/Module/Settings/Account.php:418
 msgid "News Page"
 msgstr ""
@@ -9746,227 +9746,231 @@ msgstr ""
 msgid "Remove post"
 msgstr ""
 
-#: src/Module/Register.php:84
+#: src/Module/Register.php:87
 msgid "Only parent users can create additional accounts."
 msgstr ""
 
-#: src/Module/Register.php:92
+#: src/Module/Register.php:95
 msgid "Registration Closed"
 msgstr ""
 
-#: src/Module/Register.php:93
+#: src/Module/Register.php:96
 msgid "Registration is currently closed on this node."
 msgstr ""
 
-#: src/Module/Register.php:94
+#: src/Module/Register.php:97
 msgid "The administrators have decided to limit new registrations. This could be temporary or permanent."
 msgstr ""
 
-#: src/Module/Register.php:95
+#: src/Module/Register.php:98
 #, php-format
 msgid "You can find other open Friendica servers at %s where you can register."
 msgstr ""
 
-#: src/Module/Register.php:104 src/Module/User/Import.php:90
+#: src/Module/Register.php:107 src/Module/User/Import.php:90
 msgid "This site has exceeded the number of allowed daily account registrations. Please try again tomorrow."
 msgstr ""
 
-#: src/Module/Register.php:123
+#: src/Module/Register.php:126
 msgid "You may (optionally) fill in this form via OpenID by supplying your OpenID and clicking \"Register\"."
 msgstr ""
 
-#: src/Module/Register.php:124
+#: src/Module/Register.php:127
 msgid "If you are not familiar with OpenID, please leave that field blank and fill in the rest of the items."
 msgstr ""
 
-#: src/Module/Register.php:125
+#: src/Module/Register.php:128
 msgid "Your OpenID (optional): "
 msgstr ""
 
-#: src/Module/Register.php:134
+#: src/Module/Register.php:137
 msgid "Include your profile in member directory?"
 msgstr ""
 
-#: src/Module/Register.php:142
+#: src/Module/Register.php:145
 msgid "Create Account"
 msgstr ""
 
-#: src/Module/Register.php:146 src/Module/Register.php:177
+#: src/Module/Register.php:149 src/Module/Register.php:180
 msgid "Personal (standard account)"
 msgstr ""
 
-#: src/Module/Register.php:147
+#: src/Module/Register.php:150
 msgid "Soap-Box (auto-approve Follow requests)"
 msgstr ""
 
-#: src/Module/Register.php:148
+#: src/Module/Register.php:151
 msgid "Love-All (auto-approve Friend requests)"
 msgstr ""
 
-#: src/Module/Register.php:149 src/Module/Register.php:170
+#: src/Module/Register.php:152 src/Module/Register.php:173
 msgid "Organization Page"
 msgstr ""
 
-#: src/Module/Register.php:152 src/Module/Register.php:163
+#: src/Module/Register.php:155 src/Module/Register.php:166
 msgid "Restricted Group"
 msgstr ""
 
-#: src/Module/Register.php:166
+#: src/Module/Register.php:169
 msgid "Create Group"
 msgstr ""
 
-#: src/Module/Register.php:173
+#: src/Module/Register.php:176
 msgid "Create Page"
 msgstr ""
 
-#: src/Module/Register.php:178
+#: src/Module/Register.php:181
 msgid "Personal Soap-Box (auto-approve Follow requests)"
 msgstr ""
 
-#: src/Module/Register.php:179
+#: src/Module/Register.php:182
 msgid "Personal Love-All (auto-approve Friend requests)"
 msgstr ""
 
-#: src/Module/Register.php:188
+#: src/Module/Register.php:191
 msgid "Account type:"
 msgstr ""
 
-#: src/Module/Register.php:190
+#: src/Module/Register.php:193
 msgid "You can change the account type later."
 msgstr ""
 
-#: src/Module/Register.php:190
+#: src/Module/Register.php:193
 msgid "(Account type help)"
 msgstr ""
 
-#: src/Module/Register.php:215
+#: src/Module/Register.php:218
 msgid "Note for the admin"
 msgstr ""
 
-#: src/Module/Register.php:215
+#: src/Module/Register.php:218
 msgid "Leave a message for the admin, why you want to join this node"
 msgstr ""
 
-#: src/Module/Register.php:216
+#: src/Module/Register.php:219
 msgid "Membership on this site is by invitation only."
 msgstr ""
 
-#: src/Module/Register.php:217
+#: src/Module/Register.php:220
 msgid "Your invitation code: "
 msgstr ""
 
-#: src/Module/Register.php:225
+#: src/Module/Register.php:228
 msgid "Your Display Name (as you would like it to be displayed on this system):"
 msgstr ""
 
-#: src/Module/Register.php:226
+#: src/Module/Register.php:229
 msgid "Your Email Address (initial information will be sent there, so this must be a valid address):"
 msgstr ""
 
-#: src/Module/Register.php:227
+#: src/Module/Register.php:230
 msgid "Please repeat your e-mail address:"
 msgstr ""
 
-#: src/Module/Register.php:229 src/Module/Security/PasswordTooLong.php:79
+#: src/Module/Register.php:232 src/Module/Security/PasswordTooLong.php:79
 #: src/Module/Security/ResetPassword.php:102
 #: src/Module/Settings/Account.php:519
 msgid "New Password:"
 msgstr ""
 
-#: src/Module/Register.php:229
+#: src/Module/Register.php:232
 msgid "Leave empty for an auto generated password."
 msgstr ""
 
-#: src/Module/Register.php:230 src/Module/Security/PasswordTooLong.php:80
+#: src/Module/Register.php:233 src/Module/Security/PasswordTooLong.php:80
 #: src/Module/Security/ResetPassword.php:103
 #: src/Module/Settings/Account.php:520
 msgid "Confirm:"
 msgstr ""
 
-#: src/Module/Register.php:231
+#: src/Module/Register.php:234
 #, php-format
 msgid "Usernames must begin with a text character. Your handle on this site will then be \"<strong>username@%s</strong>\"."
 msgstr ""
 
-#: src/Module/Register.php:232
+#: src/Module/Register.php:235
 msgid "Choose a username: "
 msgstr ""
 
-#: src/Module/Register.php:240 src/Module/User/Import.php:96
+#: src/Module/Register.php:243 src/Module/User/Import.php:96
 msgid "Import"
 msgstr ""
 
-#: src/Module/Register.php:241
+#: src/Module/Register.php:244
 msgid "Import your profile to this friendica instance"
 msgstr ""
 
-#: src/Module/Register.php:248
+#: src/Module/Register.php:251
 msgid "Note: This node explicitly contains adult content"
 msgstr ""
 
-#: src/Module/Register.php:250 src/Module/Settings/Delegation.php:159
+#: src/Module/Register.php:253 src/Module/Settings/Delegation.php:159
 msgid "Parent Password:"
 msgstr ""
 
-#: src/Module/Register.php:250 src/Module/Settings/Delegation.php:159
+#: src/Module/Register.php:253 src/Module/Settings/Delegation.php:159
 msgid "Please enter the password of the parent account to legitimize your request."
 msgstr ""
 
-#: src/Module/Register.php:284
+#: src/Module/Register.php:287
 msgid "Password doesn't match."
 msgstr ""
 
-#: src/Module/Register.php:289
+#: src/Module/Register.php:292
 msgid "Please enter your password."
 msgstr ""
 
-#: src/Module/Register.php:328
+#: src/Module/Register.php:331
 msgid "You have entered too much information."
 msgstr ""
 
-#: src/Module/Register.php:353
+#: src/Module/Register.php:356
 msgid "Please enter the identical mail address in the second field."
 msgstr ""
 
-#: src/Module/Register.php:361
+#: src/Module/Register.php:364
 msgid "Username cannot start with a digit."
 msgstr ""
 
-#: src/Module/Register.php:363
+#: src/Module/Register.php:366
 msgid "Usernames can only contain US-ASCII characters."
 msgstr ""
 
-#: src/Module/Register.php:372 src/Module/Register.php:379
-#: src/Module/Register.php:502
+#: src/Module/Register.php:377 src/Module/Register.php:384
+#: src/Module/Register.php:515
 msgid "Your registration can not be processed."
 msgstr ""
 
-#: src/Module/Register.php:378
+#: src/Module/Register.php:383
 msgid "You have to leave a request note for the admin."
 msgstr ""
 
-#: src/Module/Register.php:450
+#: src/Module/Register.php:390
+msgid "Your request note is too long or contains invalid characters."
+msgstr ""
+
+#: src/Module/Register.php:461
 msgid "The additional account was created."
 msgstr ""
 
-#: src/Module/Register.php:475
+#: src/Module/Register.php:486
 msgid "Registration successful. Please check your email for further instructions."
 msgstr ""
 
-#: src/Module/Register.php:483
+#: src/Module/Register.php:494
 #, php-format
 msgid "Failed to send email message. Here your accout details:<br> login: %s<br> password: %s<br><br>You can change your password after login."
 msgstr ""
 
-#: src/Module/Register.php:490
+#: src/Module/Register.php:501
 msgid "Registration successful."
 msgstr ""
 
-#: src/Module/Register.php:501
+#: src/Module/Register.php:514
 msgid "An internal error occured."
 msgstr ""
 
-#: src/Module/Register.php:523
+#: src/Module/Register.php:536
 msgid "Your registration is pending approval by the site owner."
 msgstr ""
 
