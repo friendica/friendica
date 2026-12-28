@@ -1057,7 +1057,11 @@ nav.navbar .nav > li > button:focus,
 }
 /* The Top Nav Bar user menu */
 #topbar-first .account .user-title {
+	max-width: 110px;
+	overflow: hidden;
 	text-align: right;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 #topbar-first .account .user-title span {
 	color: $nav_icon_color;

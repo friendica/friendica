@@ -57,10 +57,26 @@ class NavTemplateTest extends TemplateTestCase
 		return array_map(fn (DOMElement $link): string => $link->getAttribute('href'), $this->elements($html, $query));
 	}
 
+	/**
+	 * Read from the template, so that the tests also cover entries that are added later.
+	 *
+	 * @return string[]
+	 */
+	private function navbarEntries(): array
+	{
+		$template = (string) file_get_contents($this->basePath() . '/view/theme/frio/templates/nav.tpl');
+		preg_match_all('/{{if \$nav\.(\w+)}}\s*(?:<!--.*?-->\s*)?<li\b[^>]*\bnav-segment\b/', $template, $matches);
+
+		self::assertContains('network', $matches[1]);
+
+		// "back" is only shown to visitors, "channel" is never shown
+		return array_diff($matches[1], ['back', 'channel']);
+	}
+
 	private function renderNav(): string
 	{
 		$nav = [];
-		foreach (['network', 'groups', 'videos', 'feeds', 'community', 'calendar', 'contacts', 'messages', 'notifications', 'settings'] as $name) {
+		foreach ($this->navbarEntries() as $name) {
 			$nav[$name] = [$name, $name, '', $name];
 		}
 		foreach (['all', 'mark', 'pause', 'resume'] as $action) {

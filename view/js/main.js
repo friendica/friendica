@@ -483,8 +483,9 @@ window.onDocumentReady('body', function() {
 		});
 
 		// The entries for videos and feeds are in the user menu on small screens, so the menu button shows their sum
+		// "999+" is parsed as 999, so this value has to be shown as "999+" as well
 		const menuCount = (parseInt(data['videos-new'], 10) || 0) + (parseInt(data['feeds-new'], 10) || 0);
-		updateCounter('user-menu', menuCount < 1000 ? menuCount : '999+');
+		updateCounter('user-menu', menuCount < 999 ? menuCount : '999+');
 
 		/* NOTE: frio does not have intro-update-li or mail-update-li */
 		var intro = data['intro'];
