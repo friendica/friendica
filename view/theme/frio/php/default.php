@@ -63,7 +63,7 @@ if ($scheme != FRIO_CUSTOM_SCHEME) {
 
 $nav_bg ??= DI::pConfig()->get($uid, 'frio', 'nav_bg', DI::config()->get('frio', 'nav_bg', '#708fa0'));
 
-echo '<meta name="theme-color" content="' . $nav_bg . '" />';
+echo '<meta name="theme-color" content="' . htmlspecialchars((string) $nav_bg, ENT_COMPAT, 'UTF-8', true) . '" />';
 ?>
 	</head>
 
