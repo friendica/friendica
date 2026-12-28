@@ -758,7 +758,7 @@ class Item
 	public function getSharedPost(array $item, array $fields = []): array
 	{
 		if (!empty($item['quote-uri-id']) && ($item['quote-uri-id'] != $item['uri-id'])) {
-			$shared = Post::selectFirst($fields, ['uri-id' => $item['quote-uri-id'], 'uid' => [0, $item['uid'] ?? 0]]);
+			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $item['quote-uri-id'], 'uid' => [0, $item['uid'] ?? 0]]));
 			if (is_array($shared)) {
 				return [
 					'comment' => BBCode::removeSharedData($item['body'] ?? ''),
@@ -769,7 +769,7 @@ class Item
 
 		$attributes = BBCode::fetchShareAttributes($item['body'] ?? '');
 		if (!empty($attributes)) {
-			$shared = Post::selectFirst($fields, ['guid' => $attributes['guid'], 'uid' => [0, $item['uid'] ?? 0]]);
+			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['guid' => $attributes['guid'], 'uid' => [0, $item['uid'] ?? 0]]));
 			if (is_array($shared)) {
 				return [
 					'comment' => $attributes['comment'],

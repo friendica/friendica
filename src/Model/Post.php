@@ -103,6 +103,17 @@ class Post
 	}
 
 	/**
+	 * Excludes the shared copies (uid = 0) of private posts from a condition.
+	 *
+	 * Private comments in public threads are stored with uid = 0 as well.
+	 * Only users with their own copy may read them.
+	 */
+	public static function excludePrivateCopies(array $condition): array
+	{
+		return DBA::mergeConditions($condition, ["(`uid` != ? OR `private` != ?)", 0, Item::PRIVATE]);
+	}
+
+	/**
 	 * Check if post-user-view records exists
 	 *
 	 * @param array $condition array of fields for condition
@@ -233,6 +244,7 @@ class Post
 	 */
 	public static function selectOriginal(array $fields = [], array $condition = [], array $params = [])
 	{
+		$condition       = self::excludePrivateCopies($condition);
 		$original_fields = $fields;
 		$remove          = [];
 		if (!empty($fields)) {
@@ -255,7 +267,7 @@ class Post
 			return $result;
 		}
 
-		return self::selectFirst($original_fields, ['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']]], $params);
+		return self::selectFirst($original_fields, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']]]), $params);
 	}
 
 	/**
@@ -618,6 +630,7 @@ class Post
 	 */
 	public static function selectOriginalForUser(int $uid, array $selected = [], array $condition = [], array $params = [])
 	{
+		$condition         = self::excludePrivateCopies($condition);
 		$original_selected = $selected;
 		$remove            = [];
 		if (!empty($selected)) {
@@ -640,7 +653,7 @@ class Post
 			return $result;
 		}
 
-		return self::selectFirstForUser($uid, $original_selected, ['uri-id' => $result['thr-parent-id'], 'uid' => [0, $uid]], $params);
+		return self::selectFirstForUser($uid, $original_selected, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $uid]]), $params);
 	}
 
 	/**

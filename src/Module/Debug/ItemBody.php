@@ -36,7 +36,7 @@ class ItemBody extends BaseModule
 
 		$itemId = intval($this->parameters['item']);
 
-		$item = Post::selectFirst(['body'], ['uid' => [0, DI::userSession()->getLocalUserId()], 'uri-id' => $itemId]);
+		$item = Post::selectFirst(['body'], Post::excludePrivateCopies(['uid' => [0, DI::userSession()->getLocalUserId()], 'uri-id' => $itemId]));
 
 		if (empty($item)) {
 			throw new NotFoundException(DI::l10n()->t('Item not found.'));

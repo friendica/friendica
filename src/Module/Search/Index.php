@@ -180,8 +180,8 @@ class Index extends BaseSearch
 		}
 
 		if (!empty($uriids)) {
-			$condition = ["(`uid` = ? OR (`uid` = ? AND NOT `global`))", 0, DI::userSession()->getLocalUserId()];
-			$condition = DBA::mergeConditions($condition, ['uri-id' => $uriids]);
+			$condition = ["(`uid` = ? OR (`uid` = ? AND (NOT `global` OR `private` = ?)))", 0, DI::userSession()->getLocalUserId(), Item::PRIVATE];
+			$condition = Post::excludePrivateCopies(DBA::mergeConditions($condition, ['uri-id' => $uriids]));
 			$params    = ['order' => ['uri-id' => true]];
 			$items     = Post::toArray(Post::selectForUser(DI::userSession()->getLocalUserId(), Item::DISPLAY_FIELDLIST, $condition, $params));
 		}

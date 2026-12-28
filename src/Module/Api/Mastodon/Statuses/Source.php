@@ -31,7 +31,7 @@ class Source extends BaseApi
 
 		$id = $this->parameters['id'];
 
-		if (!Post::exists(['uri-id' => $id, 'uid' => [0, $uid]])) {
+		if (!Post::exists(Post::excludePrivateCopies(['uri-id' => $id, 'uid' => [0, $uid]]))) {
 			throw new HTTPException\NotFoundException('Item with URI ID ' . $id . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
 

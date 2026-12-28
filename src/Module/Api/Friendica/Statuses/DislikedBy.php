@@ -30,7 +30,7 @@ class DislikedBy extends BaseApi
 		}
 
 		$id = $this->parameters['id'];
-		if (!Post::exists(['uri-id' => $id, 'uid' => [0, $uid]])) {
+		if (!Post::exists(Post::excludePrivateCopies(['uri-id' => $id, 'uid' => [0, $uid]]))) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 

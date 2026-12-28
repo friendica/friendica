@@ -39,8 +39,8 @@ class UserTimeline extends BaseApi
 
 		$start = max(0, ($page - 1) * $count);
 
-		$condition = ["(`uid` = ? OR (`uid` = ? AND NOT `global`)) AND `gravity` IN (?, ?) AND `uri-id` > ? AND `author-id` = ?",
-			0, $uid, Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT, $since_id, $cid];
+		$condition = ["(`uid` = ? OR (`uid` = ? AND (NOT `global` OR `private` = ?))) AND `gravity` IN (?, ?) AND `uri-id` > ? AND `author-id` = ?",
+			0, $uid, Item::PRIVATE, Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT, $since_id, $cid];
 
 		if ($exclude_replies) {
 			$condition[0] .= ' AND `gravity` = ?';
@@ -57,7 +57,7 @@ class UserTimeline extends BaseApi
 			$condition[] = $max_id;
 		}
 		$params   = ['order' => ['uri-id' => true], 'limit' => [$start, $count]];
-		$statuses = Post::selectForUser($uid, [], $condition, $params);
+		$statuses = Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
