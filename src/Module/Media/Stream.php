@@ -12,7 +12,6 @@ namespace Friendica\Module\Media;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
-use Friendica\Content\Post\Entity\PostMedia as PostMediaEntity;
 use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\EarlyExitException;
@@ -70,8 +69,9 @@ final class Stream extends BaseModule
 
 		$media = $this->postMediaRepository->selectById((int) ($this->parameters['id'] ?? 0));
 
-		if (!in_array($media->type, [PostMediaEntity::TYPE_AUDIO, PostMediaEntity::TYPE_VIDEO], true)
-			|| !Post::exists(['uri-id' => $media->uriId, 'uid' => $uid, 'private' => Item::PRIVATE])) {
+		// Same rule as for the player, otherwise the signature of the viewer could be sent to any other server
+		$item = Post::selectFirst(['private', 'author-network', 'author-link'], ['uri-id' => $media->uriId, 'uid' => $uid]);
+		if (!$item || !$this->postMediaRepository->isStreamed($media, Item::getMediaAuthorUrl($item, $uid))) {
 			throw new NotFoundException();
 		}
 

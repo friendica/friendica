@@ -3410,7 +3410,7 @@ class Item
 	 *
 	 * @return string Empty for public posts, anonymous viewers and authors on other systems than Friendica
 	 */
-	private static function getMediaAuthorUrl(array $item, int $uid): string
+	public static function getMediaAuthorUrl(array $item, int $uid): string
 	{
 		if ($uid === 0 || ($item['private'] ?? self::PUBLIC) != self::PRIVATE || ($item['author-network'] ?? '') != Protocol::DFRN) {
 			return '';

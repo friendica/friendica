@@ -13,6 +13,7 @@ use Friendica\App\Arguments;
 use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\Lock\Capability\ICanLock;
+use Friendica\Core\Protocol;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -39,6 +40,7 @@ final class StreamTest extends MockedTestCase
 
 	private const RECIPIENT = 1042;
 	private const URI_ID    = 20003;
+	private const AUTHOR_ID = 3043;
 
 	// An IP literal from TEST-NET-2 needs no DNS entry
 	private const URL = 'https://198.51.100.1/attach/1';
@@ -54,6 +56,7 @@ final class StreamTest extends MockedTestCase
 
 		DI::config()->set('system', 'block_private_addresses', false);
 		DBA::update('post-user', ['private' => Item::PRIVATE], ['uri-id' => self::URI_ID, 'uid' => self::RECIPIENT]);
+		DBA::update('contact', ['url' => 'https://198.51.100.1/profile/other'], ['id' => self::AUTHOR_ID]);
 	}
 
 	protected function tearDown(): void
@@ -110,6 +113,19 @@ final class StreamTest extends MockedTestCase
 	public function testOtherMediaTypeIsRejected(): void
 	{
 		$this->assertNotRequested(NotFoundException::class, $this->insertMedia(PostMedia::TYPE_HTML));
+	}
+
+	/** The signature of the viewer must only be sent to the server of the author. */
+	public function testFileOnAnotherServerIsRejected(): void
+	{
+		$this->assertNotRequested(NotFoundException::class, $this->insertMedia(url: 'https://203.0.113.1/clip.mp4'));
+	}
+
+	public function testAuthorOnAnotherSystemIsRejected(): void
+	{
+		DBA::update('contact', ['network' => Protocol::ACTIVITYPUB], ['id' => self::AUTHOR_ID]);
+
+		$this->assertNotRequested(NotFoundException::class, $this->insertMedia());
 	}
 
 	public static function unusableResponseProvider(): array
@@ -179,9 +195,9 @@ final class StreamTest extends MockedTestCase
 		return $mock;
 	}
 
-	private function insertMedia(int $type = PostMedia::TYPE_VIDEO): int
+	private function insertMedia(int $type = PostMedia::TYPE_VIDEO, string $url = self::URL): int
 	{
-		DBA::insert('post-media', ['uri-id' => self::URI_ID, 'type' => $type, 'url' => self::URL]);
+		DBA::insert('post-media', ['uri-id' => self::URI_ID, 'type' => $type, 'url' => $url]);
 
 		return (int) DBA::lastInsertId();
 	}

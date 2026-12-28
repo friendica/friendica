@@ -683,7 +683,7 @@ class PostMedia extends BaseRepository
 	 * @param PostMediaEntity $postMedia Media entity to play
 	 * @param string $authorUrl Author profile of a restricted remote post, empty when no authentication is needed
 	 */
-	private function isStreamed(PostMediaEntity $postMedia, string $authorUrl): bool
+	public function isStreamed(PostMediaEntity $postMedia, string $authorUrl): bool
 	{
 		// Media that is not stored yet has no id
 		if ($authorUrl === '' || !$postMedia->id || !in_array($postMedia->type, [PostMediaEntity::TYPE_AUDIO, PostMediaEntity::TYPE_VIDEO], true)) {
