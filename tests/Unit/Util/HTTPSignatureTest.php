@@ -216,6 +216,13 @@ class HTTPSignatureTest extends TestCase
 		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
 	}
 
+	public function testDocumentRedirectedToAnotherHostIsRejected(): void
+	{
+		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey()), redirectUrl: 'https://other.example.com/'));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR));
+	}
+
 	public function testActorWithoutKeyReturnsNothing(): void
 	{
 		$document = json_encode([

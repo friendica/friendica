@@ -21,6 +21,7 @@ use Friendica\Util\DateTimeFormat;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\JsonLD;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
@@ -148,14 +149,28 @@ class PostOriginTest extends MockedTestCase
 		self::assertFalse($this->isDeletionTrusted());
 	}
 
-	public function testStatusOfAPrivatePostDoesNotConfirmTheDeletion(): void
+	/**
+	 * @return array<string, array{Response, bool}>
+	 */
+	public static function dataPrivatePost(): array
+	{
+		return [
+			'not found, could be hidden from us' => [new Response(404), false],
+			'gone'                               => [new Response(410), true],
+			'tombstone'                          => [self::document(['id' => self::POST, 'type' => 'Tombstone']), true],
+			'online'                             => [self::document(self::note(self::POST)), false],
+		];
+	}
+
+	#[DataProvider('dataPrivatePost')]
+	public function testDeletionOfAPrivatePostNeedsAnExplicitAnswer(Response $response, bool $expected): void
 	{
 		$post = DBA::selectFirst('post-user', ['uri-id'], []);
 		DBA::update('item-uri', ['uri' => self::POST], ['id' => $post['uri-id']]);
 		DBA::update('post-user', ['private' => 1, 'deleted' => false], ['uri-id' => $post['uri-id']]);
-		$this->serve([]);
+		$this->serve([self::POST => $response]);
 
-		self::assertFalse($this->isDeletionTrusted());
+		self::assertSame($expected, $this->isDeletionTrusted());
 	}
 
 	/**
@@ -182,6 +197,40 @@ class PostOriginTest extends MockedTestCase
 		]);
 
 		self::assertSame($expected, $this->isDeletionTrusted());
+	}
+
+	/**
+	 * The other host announces a longer body than it sends, Guzzle then loses the redirect history.
+	 */
+	private function serveCutOffRedirect(string $url, Response $response): void
+	{
+		$this->httpRequestHandler->setHandler(static fn (RequestInterface $request): PromiseInterface => (string) $request->getUri() === $url
+			? Create::promiseFor(new Response(302, ['Location' => self::OTHER_HOST]))
+			: Create::rejectionFor(new RequestException('cURL error 18: transfer closed with outstanding read data remaining', $request, $response, null, ['errno' => CURLE_PARTIAL_FILE])));
+	}
+
+	public function testCutOffRedirectDoesNotConfirmTheDeletion(): void
+	{
+		$this->serveCutOffRedirect(self::POST, self::document(['id' => self::POST, 'type' => 'Tombstone']));
+
+		self::assertFalse($this->isDeletionTrusted());
+	}
+
+	public function testCutOffRedirectedDocumentIsRejected(): void
+	{
+		$this->serveCutOffRedirect(self::MOVED, self::document(self::note(self::MOVED)));
+
+		self::assertSame([], HTTPSignature::fetch(self::MOVED));
+	}
+
+	public function testRedirectedDocumentNeedsAnId(): void
+	{
+		$this->serve([
+			self::MOVED => new Response(302, ['Location' => self::POST]),
+			self::POST  => self::document(['type' => 'Note', 'attributedTo' => self::AUTHOR, 'content' => 'text']),
+		]);
+
+		self::assertSame([], HTTPSignature::fetch(self::MOVED));
 	}
 
 	public function testRedirectedDocumentHasToFitItsHost(): void

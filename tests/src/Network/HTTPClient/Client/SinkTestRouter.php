@@ -90,6 +90,10 @@ switch (parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH)) {
 		flush();
 		exit;
 
+	case '/redirect-cut':
+		header('Location: /og-cut', true, 302);
+		break;
+
 	case '/redirect-image':
 		header('Location: /image', true, 302);
 		break;

@@ -331,15 +331,16 @@ class Receiver
 	 */
 	private static function isPostGone(string $url): bool
 	{
-		// The remote system also answers with "not found" when we aren't allowed to see the post
-		if (Post::exists(['uri' => $url, 'private' => Item::PRIVATE])) {
-			return false;
-		}
+		// For a private post "not found" can also mean that we aren't allowed to see it
+		$is_private = Post::exists(['uri' => $url, 'private' => Item::PRIVATE]);
 
-		return self::isObjectGone($url);
+		return self::isObjectGone($url, $is_private ? [410] : [404, 410]);
 	}
 
-	private static function isObjectGone(string $url): bool
+	/**
+	 * @param int[] $return_codes Return codes that confirm the deletion
+	 */
+	private static function isObjectGone(string $url, array $return_codes = [404, 410]): bool
 	{
 		try {
 			$result = HTTPSignature::fetchRaw($url);
@@ -353,7 +354,7 @@ class Receiver
 			return false;
 		}
 
-		if (in_array((int) $result->getReturnCode(), [404, 410], true)) {
+		if (in_array((int) $result->getReturnCode(), $return_codes, true)) {
 			return true;
 		}
 

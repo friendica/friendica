@@ -552,6 +552,8 @@ class HTTPSignature
 	/**
 	 * Checks if a redirected document was delivered by the host of its id
 	 *
+	 * @internal
+	 *
 	 * @param array<mixed> $document
 	 */
 	public static function isDeliveredByOrigin(ICanHandleHttpResponses $result, array $document): bool
@@ -561,7 +563,7 @@ class HTTPSignature
 		}
 
 		$id = JsonLD::fetchElement(JsonLD::compact($document), '@id');
-		if (empty($id) || self::isAnsweredByHost($result, (string) $id)) {
+		if (!empty($id) && self::isAnsweredByHost($result, (string) $id)) {
 			return true;
 		}
 
@@ -571,6 +573,8 @@ class HTTPSignature
 
 	/**
 	 * Checks if the response came from the host of the given address, even after a redirect
+	 *
+	 * @internal
 	 */
 	public static function isAnsweredByHost(ICanHandleHttpResponses $result, string $url): bool
 	{
