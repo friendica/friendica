@@ -188,9 +188,9 @@ class TemplateRenderTest extends TemplateTestCase
 	}
 
 	/**
-	 * A child theme inherits both the template and the settings of frio, which are saved when it finds this name.
+	 * A child theme of frio inherits the template, a config.php of its own checks for its own name.
 	 */
-	public function testThemeSettingsOfFrioAreSubmittedWithTheNameFrioChecks(): void
+	public function testThemeSettingsAreSubmittedWithTheNameOfTheSelectedTheme(): void
 	{
 		$html = $this->renderTemplate('settings/display.tpl', [
 			'$theme'        => ['theme', 'Theme', 'childoffrio', '', ['childoffrio' => 'Child of frio'], true],
@@ -199,7 +199,7 @@ class TemplateRenderTest extends TemplateTestCase
 		]);
 
 		self::assertSame(
-			'frio-settings-submit',
+			'childoffrio-settings-submit',
 			$this->element($html, '//*[@id="theme-settings-content"]//button[@type="submit"]')->getAttribute('name'),
 		);
 	}

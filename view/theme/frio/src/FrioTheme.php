@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace FriendicaThemes\Frio;
 
 use Friendica\App\Mode;
-use Friendica\AppHelper;
 use Friendica\App\Page;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Text\Plaintext;
@@ -89,8 +88,6 @@ final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableThe
 
 	private Page $page;
 
-	private AppHelper $appHelper;
-
 	public function getRequiredDependencies(): array
 	{
 		return [
@@ -102,7 +99,6 @@ final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableThe
 			L10n::class,
 			Mode::class,
 			Page::class,
-			AppHelper::class,
 		];
 	}
 
@@ -133,7 +129,6 @@ final class FrioTheme implements ThemeBootstrap, InitializesPage, InstallableThe
 		$this->l10n        = $container->get(L10n::class);
 		$this->mode        = $container->get(Mode::class);
 		$this->page        = $container->get(Page::class);
-		$this->appHelper   = $container->get(AppHelper::class);
 	}
 
 	public function initPage(): void
@@ -386,8 +381,8 @@ EOT;
 
 		$previous_scheme = $this->pConfig->get($uid, 'frio', 'scheme');
 
-		// The settings page names the button after the theme in use, which can be a child theme of frio
-		if (!isset($request['frio-settings-submit']) && !isset($request[$this->appHelper->getCurrentTheme() . '-settings-submit'])) {
+		// The settings page names the button after the selected theme, which can be a child theme of frio
+		if (!isset($request['frio-settings-submit']) && !isset($request[($request['theme'] ?? '') . '-settings-submit'])) {
 			return;
 		}
 

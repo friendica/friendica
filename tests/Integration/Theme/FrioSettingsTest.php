@@ -196,12 +196,10 @@ class FrioSettingsTest extends FixtureTestCase
 			$this->assertTrue(DI::themeHelper()->saveSettings('zzfriochild', $request));
 			$this->assertSame('#112233', DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
 
-			// The button of the settings page is named after the theme in use
-			DI::appHelper()->setCurrentTheme('zzfriochild');
-			$request = ['zzfriochild-settings-submit' => '1', 'frio_nav_bg' => '#445566'];
+			// The button of the settings page is named after the selected theme, the theme in use can be another one for mobile
+			$request = ['theme' => 'zzfriochild', 'zzfriochild-settings-submit' => '1', 'frio_nav_bg' => '#445566'];
 			DI::themeHelper()->saveSettings('zzfriochild', $request);
 			$this->assertSame('#445566', DI::pConfig()->get(self::USER_ID, 'frio', 'nav_bg'));
-			DI::appHelper()->setCurrentTheme('frio');
 
 			// The settings for the site are not inherited
 			$this->assertFalse(DI::themeHelper()->hasAdminSettings('zzfriochild'));

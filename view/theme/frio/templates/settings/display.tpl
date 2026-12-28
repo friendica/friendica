@@ -30,8 +30,8 @@
 					</div>
 
 					<div class="panel-footer">
-						{{* frio checks this name, also when a child theme of frio is selected *}}
-						<button type="submit" name="frio-settings-submit" class="btn btn-primary" value="{{$submit}}">{{$submit}}</button>
+						{{* Named after the selected theme, because child themes of frio use this template too and can have a config.php of their own *}}
+						<button type="submit" name="{{$theme.2}}-settings-submit" class="btn btn-primary" value="{{$submit}}">{{$submit}}</button>
 					</div>
 				</div>
 			</details>

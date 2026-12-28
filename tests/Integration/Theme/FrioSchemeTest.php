@@ -86,7 +86,7 @@ class FrioSchemeTest extends FixtureTestCase
 	{
 		require_once 'view/theme/frio/php/scheme.php';
 
-		// A child theme of frio offers the schemes of frio
+		// Any theme but frio will do, the scheme files are only in the directory of frio
 		DI::appHelper()->setCurrentTheme('vier');
 
 		$info = get_scheme_info(self::SCHEME);
