@@ -49,6 +49,10 @@ class LDSignature
 		if (empty($profile['pubkey'])) {
 			return false;
 		}
+		if ($profile['url'] !== $actor) {
+			DI::logger()->info('The stored profile belongs to a different actor', ['actor' => $actor, 'url' => $profile['url']]);
+			return false;
+		}
 		$pubkey = $profile['pubkey'];
 
 		if (!JsonLD::isSignable(self::signableData($data))) {
