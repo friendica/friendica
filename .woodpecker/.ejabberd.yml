@@ -60,7 +60,7 @@ steps:
     image: friendicaci/php${PHP_MAJOR_VERSION}:php${PHP_VERSION}
     depends_on: [restore_cache]
     commands:
-      - git clone -b develop --single-branch https://git.friendi.ca/friendica/friendica-addons.git addon
+      - bin/dev/clone-addons.sh
       - export COMPOSER_HOME=.composer
       - ./bin/composer.phar validate
       - ./bin/composer.phar install --prefer-dist
