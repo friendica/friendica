@@ -93,6 +93,7 @@ The ability to create "Pages" requires a person to register more than once.
 Your site configuration can block registration (or require approval to register).
 By default, logged in users can register additional accounts for use as pages.
 These don't require approval and are also possible while the registration is closed.
+The maximum number of users and of daily registrations still applies to them.
 You may prohibit logged in users from creating additional accounts by setting *block multiple registrations* to true.
 Default is false.
 

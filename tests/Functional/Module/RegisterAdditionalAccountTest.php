@@ -16,10 +16,12 @@ use Friendica\BaseModule;
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\User;
 use Friendica\Module\Register;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
@@ -120,6 +122,63 @@ final class RegisterAdditionalAccountTest extends FixtureTestCase
 
 		self::assertSame(['Only parent users can create additional accounts.'], DI::sysmsg()->flushNotices());
 		self::assertFalse(DBA::exists('user', ['nickname' => 'sidegroup']));
+	}
+
+	public function testUserLimitStopsAdditionalAccount(): void
+	{
+		$this->closeByUserLimit();
+
+		$this->post();
+
+		self::assertSame(['Permission denied.'], DI::sysmsg()->flushNotices());
+		self::assertFalse(DBA::exists('user', ['nickname' => 'sidegroup']));
+	}
+
+	public function testFormIsClosedWhenUserLimitIsReached(): void
+	{
+		$this->closeByUserLimit();
+
+		$html = $this->content();
+
+		self::assertStringContainsString('Registration is currently closed on this node.', $html);
+		self::assertStringNotContainsString('parent_password', $html);
+	}
+
+	public function testAdminMayExceedUserLimit(): void
+	{
+		$this->closeByUserLimit();
+		DI::config()->set('config', 'admin_email', 'parent@example.com');
+
+		try {
+			$this->post();
+			self::fail('Expected the redirect to the delegation page, got: ' . implode(' ', DI::sysmsg()->flushNotices()));
+		} catch (FoundException) {
+		}
+
+		self::assertTrue(DBA::exists('user', ['nickname' => 'sidegroup', 'parent-uid' => self::UID]));
+	}
+
+	public function testDailyLimitStopsAdditionalAccount(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::OPEN);
+		DI::config()->set('system', 'max_daily_registrations', 1);
+		DBA::update('user', ['register_date' => DateTimeFormat::utcNow()], ['uid' => self::UID]);
+
+		$this->post();
+
+		self::assertFalse(DBA::exists('user', ['nickname' => 'sidegroup']));
+	}
+
+	/**
+	 * Lets the user limit close the registration, like the admin settings and the cron job do
+	 */
+	private function closeByUserLimit(): void
+	{
+		DI::config()->set('config', 'register_policy', Register::OPEN);
+		DI::config()->set('config', 'max_registered_users', 1);
+		User::setRegisterMethodByUserCount();
+
+		self::assertSame(Register::CLOSED, Register::getPolicy());
 	}
 
 	private function post(): void

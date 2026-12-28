@@ -86,7 +86,7 @@ class Register extends BaseModule
 			}
 		}
 
-		if (!DI::userSession()->getLocalUserId() && self::getPolicy() === self::CLOSED) {
+		if (self::getPolicy() === self::CLOSED && !$this->canRegisterWhileClosed()) {
 			$tpl = Renderer::getMarkupTemplate('register_closed.tpl');
 			return Renderer::replaceMacros($tpl, [
 				'$title'       => DI::l10n()->t('Registration Closed'),
@@ -325,8 +325,7 @@ class Register extends BaseModule
 
 			case self::CLOSED:
 			default:
-				// Logged in users may add accounts even when the registration is closed
-				if (!$additional_account && !$this->session->isSiteAdmin()) {
+				if (!$this->canRegisterWhileClosed()) {
 					DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 					return;
 				}
@@ -538,6 +537,14 @@ class Register extends BaseModule
 			DI::sysmsg()->addInfo(DI::l10n()->t('Your registration is pending approval by the site owner.'));
 			DI::baseUrl()->redirect();
 		}
+	}
+
+	/**
+	 * Logged in users may add accounts while the registration is closed, but only admins may exceed the user limit
+	 */
+	private function canRegisterWhileClosed(): bool
+	{
+		return $this->session->isSiteAdmin() || ($this->session->getLocalUserId() && !User::isUserLimitReached());
 	}
 
 	private function sendNotification(array $user, string $event)
