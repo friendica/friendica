@@ -80,6 +80,11 @@ class Create extends BaseModule
 			}
 		}
 
+		// Browsers don't send unchecked checkboxes, without the empty value the user would return to the post picker.
+		if (isset($request['posts_picked'])) {
+			$report['uri-ids'] ??= '';
+		}
+
 		if (isset($request['url'])) {
 			$cid = Contact::getIdForURL($request['url']);
 			if ($cid) {
@@ -327,13 +332,13 @@ class Create extends BaseModule
 	}
 
 	/**
-	 * The post picker sends an empty value when no post was picked, so that the report can go on without posts.
+	 * The value is an empty string when no post was picked.
 	 *
 	 * @return array<int|string>
 	 */
 	private function getPickedUriIds(array $request): array
 	{
-		return array_filter((array) ($request['uri-ids'] ?? []));
+		return array_filter((array) ($request['uri-ids'] ?? []), fn (mixed $uriId): bool => $uriId !== '');
 	}
 
 	private function summary(array $request): string

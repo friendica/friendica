@@ -32,6 +32,7 @@ final class CreateTest extends FixtureTestCase
 	private const OWN_POST      = 20003; // Post by the reported contact
 	private const FOREIGN_POST  = 20006; // Post by friendcontact
 	private const EMPTY_URI_IDS = '<input type="hidden" name="uri-ids" value="">';
+	private const POSTS_PICKED  = '<input type="hidden" name="posts_picked" value="1">';
 	private const PATH          = 'moderation/report/create';
 	private const FORM_TYPE     = 'moderation_report_create';
 
@@ -71,17 +72,18 @@ final class CreateTest extends FixtureTestCase
 
 	public function testPickedPostsReachTheSummary(): void
 	{
-		$query = $this->submit(['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER, 'uri-ids' => [self::OWN_POST]]);
+		$query = $this->submit(['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER, 'posts_picked' => '1', 'uri-ids' => [self::OWN_POST]]);
 
+		self::assertSame([(string) self::OWN_POST], $query['uri-ids']);
 		self::assertStringContainsString('name="uri-ids" value="' . self::OWN_POST . '"', $this->summary($query));
 	}
 
 	public function testPostsAreOptional(): void
 	{
 		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER];
-		self::assertStringContainsString(self::EMPTY_URI_IDS, $this->show($request));
+		self::assertStringContainsString(self::POSTS_PICKED, $this->show($request));
 
-		$query = $this->submit($request + ['uri-ids' => '']);
+		$query = $this->submit($request + ['posts_picked' => '1']);
 
 		self::assertStringContainsString(self::EMPTY_URI_IDS, $this->summary($query));
 	}
