@@ -5,15 +5,20 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Storage;
+declare(strict_types=1);
 
-use Friendica\Core\Storage\Type\Database;
-use Friendica\Test\StorageTestCase;
+namespace Friendica\Test\Integration\Core\Lock\Type;
+
+use Friendica\Core\Lock\Capability\ICanLock;
+use Friendica\Core\Lock\Type\DatabaseLock;
+use Friendica\Test\LockTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 
-class DatabaseStorageTest extends StorageTestCase
+class DatabaseLockTest extends LockTestCase
 {
 	use CreateDatabaseTrait;
+
+	protected $pid = 123;
 
 	protected function setUp(): void
 	{
@@ -24,9 +29,9 @@ class DatabaseStorageTest extends StorageTestCase
 		parent::setUp();
 	}
 
-	protected function getInstance()
+	protected function getInstance(): ICanLock
 	{
-		return new Database($this->getDbInstance());
+		return new DatabaseLock($this->getDbInstance(), $this->pid);
 	}
 
 	protected function tearDown(): void

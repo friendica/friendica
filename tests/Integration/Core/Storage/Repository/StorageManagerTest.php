@@ -5,14 +5,16 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Storage\Repository;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Core\Storage\Repository;
 
 use Dice\Dice;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Hook;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleSessions;
-use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use Friendica\Core\Session\Type\Memory;
 use Friendica\Core\Storage\Exception\InvalidClassStorageException;
 use Friendica\Core\Storage\Capability\ICanReadFromStorage;
@@ -40,8 +42,7 @@ class StorageManagerTest extends DatabaseTestCase
 
 	/** @var IManageConfigValues */
 	private $config;
-	/** @var L10n|MockInterface */
-	private $l10n;
+	private L10n&MockObject $l10n;
 
 	/** @var Database */
 	protected $database;
@@ -70,7 +71,11 @@ class StorageManagerTest extends DatabaseTestCase
 		$this->config->set('storage', 'filesystem_path', $this->root->getChild(Type\FilesystemConfig::DEFAULT_BASE_FOLDER)
 																	->url());
 
-		$this->l10n = \Mockery::mock(L10n::class);
+		// Without return value generation every call on it fails the test
+		$this->l10n = $this->getMockBuilder(L10n::class)
+			->disableOriginalConstructor()
+			->disableAutoReturnValueGeneration()
+			->getMock();
 
 	}
 

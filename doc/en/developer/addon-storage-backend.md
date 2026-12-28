@@ -114,9 +114,9 @@ This is necessary because it isn't always clear, if you need further constructio
 
 **Currently testing is limited to core Friendica only, this shows theoretically how tests should work in the future**
 
-Each new Storage class should be added to the test-environment at [Storage Tests](https://github.com/friendica/friendica/tree/develop/tests/src/Model/Storage/).
+Each new Storage class should be added to the test-environment at the [integration storage tests](https://github.com/friendica/friendica/tree/develop/tests/Integration/Core/Storage/Type/) or the [unit storage tests](https://github.com/friendica/friendica/tree/develop/tests/Unit/Core/Storage/Type/).
 
-Add a new test class which's naming convention is `StorageClassTest`, which extend the `StorageTest` in the same directory.
+Add a new test class which's naming convention is `StorageClassTest`, which extend the `StorageTestCase` (`tests/StorageTestCase.php`).
 
 Override the two necessary instances:
 
@@ -363,7 +363,8 @@ class SampleStorageTest extends StorageTestCase
 	protected function getInstance()
 	{
 		// create a new SampleStorageBackend instance with all it's dependencies
-		// Have a look at DatabaseStorageTest or FilesystemTest for further insights
+		// Have a look at tests/Integration/Core/Storage/Type/DatabaseTest.php or
+		// tests/Unit/Core/Storage/Type/FilesystemTest.php for further insights
 		return new SampleStorageBackend();
 	}
 

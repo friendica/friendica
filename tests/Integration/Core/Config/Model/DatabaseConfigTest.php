@@ -5,18 +5,19 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\Config;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Core\Config\Model;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Config\Model\DatabaseConfig;
-use Friendica\Core\Config\Model\ReadOnlyFileConfig;
 use Friendica\Core\Config\Util\ConfigFileManager;
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 use Friendica\Test\Util\VFSTrait;
 
-class ConfigTest extends DatabaseTestCase
+class DatabaseConfigTest extends DatabaseTestCase
 {
 	use VFSTrait;
 	use CreateDatabaseTrait;
@@ -298,17 +299,6 @@ class ConfigTest extends DatabaseTestCase
 	}
 
 	/**
-	 * Test the configuration load without result
-	 */
-	public function testLoadWrong(): void
-	{
-		$this->testedConfig = new ReadOnlyFileConfig(new Cache());
-		self::assertInstanceOf(Cache::class, $this->testedConfig->getCache()); // @phpstan-ignore staticMethod.alreadyNarrowedType
-
-		self::assertEmpty($this->testedConfig->getCache()->getAll());
-	}
-
-	/**
 	 * Test the configuration get() and set() methods
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
@@ -396,132 +386,6 @@ class ConfigTest extends DatabaseTestCase
 		self::assertEquals('prio', $this->testedConfig->get('config', 'test'));
 	}
 
-
-	public static function dataTestCat()
-	{
-		return [
-			'test_with_hashmap' => [
-				'data' => [
-					'test_with_hashmap' => [
-						'notifyall' => [
-							'last_update' => 1671051565,
-							'admin'       => true,
-						],
-						'blockbot' => [
-							'last_update' => 1658952852,
-							'admin'       => true,
-						],
-					],
-					'config' => [
-						'register_policy' => 2,
-						'register_text'   => '',
-						'sitename'        => 'Friendica Social Network23',
-						'hostname'        => 'friendica.local',
-						'private_addons'  => false,
-					],
-					'system' => [
-						'dbclean_expire_conversation' => 90,
-					],
-				],
-				'category'  => 'test_with_hashmap',
-				'assertion' => [
-					'notifyall' => [
-						'last_update' => 1671051565,
-						'admin'       => true,
-					],
-					'blockbot' => [
-						'last_update' => 1658952852,
-						'admin'       => true,
-					],
-				],
-			],
-			'test_with_keys' => [
-				'data' => [
-					'test_with_keys' => [
-						[
-							'last_update' => 1671051565,
-							'admin'       => true,
-						],
-						[
-							'last_update' => 1658952852,
-							'admin'       => true,
-						],
-					],
-					'config' => [
-						'register_policy' => 2,
-						'register_text'   => '',
-						'sitename'        => 'Friendica Social Network23',
-						'hostname'        => 'friendica.local',
-						'private_addons'  => false,
-					],
-					'system' => [
-						'dbclean_expire_conversation' => 90,
-					],
-				],
-				'category'  => 'test_with_keys',
-				'assertion' => [
-					[
-						'last_update' => 1671051565,
-						'admin'       => true,
-					],
-					[
-						'last_update' => 1658952852,
-						'admin'       => true,
-					],
-				],
-			],
-			'test_with_inner_array' => [
-				'data' => [
-					'test_with_inner_array' => [
-						'notifyall' => [
-							'last_update' => 1671051565,
-							'admin'       => [
-								'yes' => true,
-								'no'  => 1.5,
-							],
-						],
-						'blogbot' => [
-							'last_update' => 1658952852,
-							'admin'       => true,
-						],
-					],
-					'config' => [
-						'register_policy' => 2,
-						'register_text'   => '',
-						'sitename'        => 'Friendica Social Network23',
-						'hostname'        => 'friendica.local',
-						'private_addons'  => false,
-					],
-					'system' => [
-						'dbclean_expire_conversation' => 90,
-					],
-				],
-				'category'  => 'test_with_inner_array',
-				'assertion' => [
-					'notifyall' => [
-						'last_update' => 1671051565,
-						'admin'       => [
-							'yes' => true,
-							'no'  => 1.5,
-						],
-					],
-					'blogbot' => [
-						'last_update' => 1658952852,
-						'admin'       => true,
-					],
-				],
-			],
-		];
-	}
-
-	#[\PHPUnit\Framework\Attributes\DataProvider('dataTestCat')]
-	public function testGetCategory(array $data, string $category, array $assertion): void
-	{
-		$this->configCache = new Cache($data);
-		$config            = new ReadOnlyFileConfig($this->configCache);
-
-		self::assertEquals($assertion, $config->get($category));
-	}
 
 	public static function dataSerialized(): array
 	{

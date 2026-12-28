@@ -5,15 +5,17 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Core\KeyValueStorage;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Core\KeyValueStorage\Type;
 
 use Friendica\Core\KeyValueStorage\Capability\IManageKeyValuePairs;
 use Friendica\Core\KeyValueStorage\Type\DBKeyValueStorage;
 use Friendica\Database\Database;
-use Friendica\Test\MockedTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
+use PHPUnit\Framework\TestCase;
 
-class DBKeyValueStorageTest extends MockedTestCase
+class DBKeyValueStorageTest extends TestCase
 {
 	use CreateDatabaseTrait;
 
@@ -154,28 +156,6 @@ class DBKeyValueStorageTest extends MockedTestCase
 		$instance->increment('counter');
 
 		self::assertEquals(1, $instance->get('counter'));
-	}
-
-	public function testIncrementKeyCreatedConcurrently(): void
-	{
-		$calls = [];
-
-		$database = \Mockery::mock(Database::class);
-		$database->shouldReceive('update')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, \Mockery::type('array'), ['k' => 'counter'])->andReturnUsing(function () use (&$calls) {
-			$calls[] = 'update';
-			return true;
-		});
-		$database->shouldReceive('affectedRows')->andReturn(0, 1);
-		// The insert is ignored, because another process created the key after the first update
-		$database->shouldReceive('insert')->with(DBKeyValueStorage::DB_KEY_VALUE_TABLE, \Mockery::type('array'), Database::INSERT_IGNORE)->andReturnUsing(function () use (&$calls) {
-			$calls[] = 'insert';
-			return false;
-		});
-
-		$instance = new DBKeyValueStorage($database);
-		$instance->increment('counter');
-
-		self::assertSame(['update', 'insert', 'update'], $calls);
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]

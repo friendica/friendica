@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Database;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Database;
 
 use Dice\Dice;
 use Friendica\Database\Database;

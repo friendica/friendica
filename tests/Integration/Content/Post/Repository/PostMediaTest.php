@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Content\Post\Repository;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Content\Post\Repository;
 
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Entity\PostMedia;
