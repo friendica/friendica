@@ -647,7 +647,9 @@ final readonly class ConversationDataProvider
 		];
 		$verbs     = array_merge($activityVerbs, [Activity::EMOJIREACT, Activity::POST]);
 		$condition = DBA::mergeConditions(array_merge(['parent-uri-id' => $uriIds, 'gravity' => [ItemModel::GRAVITY_ACTIVITY, ItemModel::GRAVITY_COMMENT], 'verb' => $verbs], $targetCondition), ["NOT `deleted`"]);
-		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
+		// Private comments only count for users with their own copy, private reactions count for everyone
+		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND (NOT `global` OR (`gravity` = ? AND `private` = ?))))", 0, $uid, ItemModel::GRAVITY_COMMENT, ItemModel::PRIVATE]);
+		$condition = DBA::mergeConditions($condition, ["(`uid` != ? OR `gravity` != ? OR `private` != ?)", 0, ItemModel::GRAVITY_COMMENT, ItemModel::PRIVATE]);
 		$separator = chr(255) . chr(255) . chr(255);
 		$sql       = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, GROUP_CONCAT(REPLACE(`author-name`, '" . $separator . "', ' ') SEPARATOR '" . $separator . "' LIMIT 50) AS `title` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, `body`, `gravity`, `private`";
 
