@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Content\Conversation\Repository;
 
+use Friendica\Database\Capability\IDatabasePlatform;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Item as ItemModel;
@@ -18,9 +19,10 @@ use Friendica\Model\Item as ItemModel;
  */
 final readonly class InteractionCounts
 {
-	private const SEPARATOR = "\xFF\xFF\xFF";
+	private const SEPARATOR = "\x1F";
+	private const MAX_NAMES = 50;
 
-	public function __construct(private Database $dba) {}
+	public function __construct(private Database $dba, private IDatabasePlatform $platform) {}
 
 	/**
 	 * Get the grouped activities (reactions, reshares, comments) of the threads, as they are visible to the viewer
@@ -41,7 +43,7 @@ final readonly class InteractionCounts
 		$condition = DBA::mergeConditions($condition, ["NOT `deleted`"]);
 		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
 
-		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, GROUP_CONCAT(REPLACE(`author-name`, '" . self::SEPARATOR . "', ' ') SEPARATOR '" . self::SEPARATOR . "' LIMIT 50) AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
+		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, " . $this->platform->buildGroupConcat('`author-name`', self::SEPARATOR, self::MAX_NAMES) . " AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
 
 		return $this->dba->toArray($this->dba->p($sql, array_merge([$selfContact], $condition)));
 	}
@@ -60,7 +62,7 @@ final readonly class InteractionCounts
 			$condition = DBA::mergeConditions($condition, ["NOT `post`.`author-id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored`))", $uid]);
 		}
 
-		$sql = "SELECT `quote-uri-id`, COUNT(*) AS `total`, GROUP_CONCAT(REPLACE(`name`, '" . self::SEPARATOR . "', ' ') SEPARATOR '" . self::SEPARATOR . "' LIMIT 50) AS `title` FROM `post-quote` INNER JOIN `post` ON `post`.`uri-id` = `post-quote`.`uri-id` INNER JOIN `contact` ON `post`.`author-id` = `contact`.`id` WHERE " . array_shift($condition) . " GROUP BY `quote-uri-id`";
+		$sql = "SELECT `quote-uri-id`, COUNT(*) AS `total`, " . $this->platform->buildGroupConcat('`name`', self::SEPARATOR, self::MAX_NAMES) . " AS `title` FROM `post-quote` INNER JOIN `post` ON `post`.`uri-id` = `post-quote`.`uri-id` INNER JOIN `contact` ON `post`.`author-id` = `contact`.`id` WHERE " . array_shift($condition) . " GROUP BY `quote-uri-id`";
 
 		return $this->dba->toArray($this->dba->p($sql, $condition));
 	}

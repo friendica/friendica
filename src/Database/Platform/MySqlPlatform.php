@@ -36,6 +36,11 @@ class MySqlPlatform implements IDatabasePlatform
 		return 'RAND()';
 	}
 
+	public function buildGroupConcat(string $column, string $separator, int $limit): string
+	{
+		return "GROUP_CONCAT(REPLACE(" . $column . ", '" . $separator . "', ' ') SEPARATOR '" . $separator . "' LIMIT " . $limit . ")";
+	}
+
 	public function buildInsert(string $table, array $fields, InsertMode $mode): array
 	{
 		$sql = 'INSERT ';

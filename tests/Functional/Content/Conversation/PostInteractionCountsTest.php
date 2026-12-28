@@ -10,17 +10,18 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Content\Conversation;
 
 use Friendica\Content\Conversation\PostInteractionCounts;
-use Friendica\Content\Conversation\Repository\InteractionCounts;
-use Friendica\DI;
+use Friendica\Database\DBA;
 use Friendica\Model\Item;
+use Friendica\Model\Post;
 use Friendica\Test\FixtureTestCase;
 
 class PostInteractionCountsTest extends FixtureTestCase
 {
 	// post-user 1 of user 1042 in api.fixture.php
-	private const UID     = 1042;
-	private const ITEM_ID = 1501;
-	private const URI_ID  = 20001;
+	private const UID           = 1042;
+	private const ITEM_ID       = 1501;
+	private const URI_ID        = 20001;
+	private const OTHER_CONTACT = 3043;
 
 	private PostInteractionCounts $counts;
 
@@ -28,7 +29,42 @@ class PostInteractionCountsTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		$this->counts = new PostInteractionCounts(new InteractionCounts(DI::dba()));
+		$this->counts = $this->dice->create(PostInteractionCounts::class);
+	}
+
+	/**
+	 * Adds the same public reaction of another contact, with its own emoji
+	 */
+	private function copyReaction(string $emoji): void
+	{
+		$reaction = DBA::selectFirst('post-user', [], ['thr-parent-id' => self::URI_ID, 'gravity' => Item::GRAVITY_ACTIVITY, 'uid' => 0]);
+		$post     = DBA::selectFirst('post', [], ['uri-id' => $reaction['uri-id']]);
+
+		DBA::insert('item-uri', ['uri' => 'https://friendica.local/objects/' . uniqid('', true)]);
+		$author = ['uri-id' => DBA::lastInsertId(), 'author-id' => self::OTHER_CONTACT, 'owner-id' => self::OTHER_CONTACT];
+
+		unset($reaction['id']);
+		DBA::insert('post', $author + $post);
+		DBA::insert('post-user', $author + $reaction);
+		DBA::insert('post-content', ['uri-id' => $author['uri-id'], 'body' => $emoji]);
+
+		Post\Counts::updateForPost(self::URI_ID, self::URI_ID);
+	}
+
+	/**
+	 * Lets a new public contact quote the post
+	 */
+	private function quotePost(string $name): void
+	{
+		$url = 'https://friendica.local/profile/' . uniqid('', true);
+		DBA::insert('contact', ['uid' => 0, 'url' => $url, 'nurl' => $url, 'name' => $name, 'blocked' => false]);
+		$contactId = DBA::lastInsertId();
+
+		DBA::insert('item-uri', ['uri' => 'https://friendica.local/objects/' . uniqid('', true)]);
+		$uriId = DBA::lastInsertId();
+
+		DBA::insert('post', ['uri-id' => $uriId, 'parent-uri-id' => $uriId, 'thr-parent-id' => $uriId, 'author-id' => $contactId, 'owner-id' => $contactId, 'private' => Item::PUBLIC]);
+		DBA::insert('post-quote', ['uri-id' => $uriId, 'quote-uri-id' => self::URI_ID]);
 	}
 
 	public function testPostWithoutInteractionsHasNoCounts(): void
@@ -75,5 +111,47 @@ class PostInteractionCountsTest extends FixtureTestCase
 
 		self::assertSame([], $this->counts->getEmojis([self::URI_ID], self::UID, [20002]));
 		self::assertArrayHasKey('🔥', $this->counts->getEmojis([self::URI_ID], self::UID, [self::URI_ID])[self::URI_ID]);
+	}
+
+	public function testDifferentEmojisAreCountedSeparately(): void
+	{
+		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, null, null, null, null, '🔥'));
+		$this->copyReaction('🎉');
+
+		$emojis = $this->counts->getEmojis([self::URI_ID], self::UID)[self::URI_ID];
+		self::assertSame(1, $emojis['🔥']['total']);
+		self::assertSame(1, $emojis['🎉']['total']);
+		self::assertNotSame($emojis['🔥']['title'], $emojis['🎉']['title']);
+	}
+
+	public function testReactionListsTheNamesOfItsAuthors(): void
+	{
+		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, null, null, null, null, '🔥'));
+		$this->copyReaction('🔥');
+
+		$emoji = $this->counts->getEmojis([self::URI_ID], self::UID)[self::URI_ID]['🔥'];
+		self::assertSame(2, $emoji['total']);
+		self::assertCount(2, $emoji['title']);
+	}
+
+	public function testQuoteSharesListTheNamesOfTheQuotingContacts(): void
+	{
+		$this->quotePost('Zoë 🎉');
+		$this->quotePost("Name\x1Fwith separator");
+
+		$quotes = $this->counts->getQuoteShares([self::URI_ID], self::UID)[self::URI_ID];
+		self::assertSame(2, $quotes['total']);
+		self::assertEqualsCanonicalizing(['Zoë 🎉', 'Name with separator'], $quotes['title']);
+	}
+
+	public function testQuoteSharesListAtMostFiftyNames(): void
+	{
+		for ($i = 1; $i <= 51; $i++) {
+			$this->quotePost('Contact ' . $i);
+		}
+
+		$quotes = $this->counts->getQuoteShares([self::URI_ID], self::UID)[self::URI_ID];
+		self::assertSame(51, $quotes['total']);
+		self::assertCount(50, $quotes['title']);
 	}
 }

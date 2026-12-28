@@ -37,4 +37,12 @@ class MySqlPlatformTest extends TestCase
 		self::assertSame($deadlock, $platform->isDeadlock($sqlState, $errorCode));
 		self::assertSame($connectionLost, $platform->isConnectionLost($sqlState, $errorCode));
 	}
+
+	public function testGroupConcatLimitsTheValuesAndReplacesTheSeparator(): void
+	{
+		self::assertSame(
+			"GROUP_CONCAT(REPLACE(`name`, '|', ' ') SEPARATOR '|' LIMIT 50)",
+			(new MySqlPlatform())->buildGroupConcat('`name`', '|', 50),
+		);
+	}
 }
