@@ -42,6 +42,13 @@ Wenn du z.B. "bob" auf quitter.se (eine GNU Social-Seite) kennst, dann kannst du
 Tatsächlich kannst du jedem und jeder Website folgen, der/die einen Syndication-Feed (RSS/Atom etc.) zur Verfügung stellt.
 Wenn wir einen Informationsstrom und einen Namen dazu finden, können wir auch versuchen, uns damit zu verbinden.
 
+Friendica importiert nur die neuesten Einträge eines Feeds.
+Viele Feeds, vor allem die von Podcasts, enthalten auch ältere Einträge.
+Um sie zu importieren, öffne den Kontakt und wähle im Aktionsmenü "Fetch all posts".
+Die älteren Beiträge werden nach ihrem ursprünglichen Datum einsortiert und lösen keine Benachrichtigungen aus.
+Beiträge, die älter als die Ablauffrist des Servers oder deines Kontos sind, werden nicht importiert.
+Bei Feeds, die als eigene Beiträge gespiegelt werden, steht diese Aktion nicht zur Verfügung.
+
 Wenn du deine E-Mail-Postfachverbindung auf deiner Einstellungsseite konfiguriert hast, dann kannst du die E-Mail-Adresse jeder Person eintragen, die dir schon eine Nachricht an dein Postfach geschickt hat und bereits in deinem sozialen Stream erscheint.
 Du kannst diesen Personen außerdem von Friendica aus antworten.
 

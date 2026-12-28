@@ -201,6 +201,11 @@ class Profile extends BaseModule
 				Worker::add(Worker::PRIORITY_MEDIUM, 'FetchOutbox', $contact['id'], 0);
 			}
 
+			if ($cmd === 'fetchallposts' && !empty($data['user']) && $this->canFetchAllPosts($contact, $localRelationship)) {
+				Worker::add(Worker::PRIORITY_MEDIUM, 'OnePoll', $data['user'], 'all');
+				$this->systemMessages->addInfo($this->t('All posts of the feed are fetched in the background. This can take a while.'));
+			}
+
 			if ($cmd === 'block') {
 				if ($localRelationship->blocked) {
 					// @TODO Backward compatibility, replace with $localRelationship->unblock()
@@ -530,6 +535,16 @@ class Profile extends BaseModule
 			];
 		}
 
+		if ($this->canFetchAllPosts($contact, $localRelationship)) {
+			$contact_actions['fetchallposts'] = [
+				'label' => $this->t('Fetch all posts'),
+				'url'   => 'contact/' . $contact['id'] . '/fetchallposts?t=' . $formSecurityToken,
+				'title' => $this->t('Fetch all posts that the feed contains, including the older ones'),
+				'sel'   => '',
+				'id'    => 'fetchallposts',
+			];
+		}
+
 		$contact_actions['block'] = [
 			'label' => $localRelationship->blocked ? $this->t('Unblock') : $this->t('Block'),
 			'url'   => 'contact/' . $contact['id'] . '/block?t=' . $formSecurityToken,
@@ -565,6 +580,19 @@ class Profile extends BaseModule
 		}
 
 		return $contact_actions;
+	}
+
+	/**
+	 * Checks if all posts of the feed can be fetched
+	 *
+	 * Mirrored feeds are excluded, since all of their posts would be published as posts of the user.
+	 */
+	private function canFetchAllPosts(array $contact, LocalRelationshipEntity $localRelationship): bool
+	{
+		return $contact['network'] === Protocol::FEED
+			&& in_array($localRelationship->rel, [ContactModel::SHARING, ContactModel::FRIEND])
+			&& !$localRelationship->blocked
+			&& $localRelationship->remoteSelf !== LocalRelationshipEntity::MIRROR_OWN_POST;
 	}
 
 	/**

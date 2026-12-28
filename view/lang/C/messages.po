@@ -2359,7 +2359,7 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:331 src/Model/Item.php:2787
+#: src/Content/Item.php:331 src/Model/Item.php:2790
 msgid "event"
 msgstr ""
 
@@ -2368,7 +2368,7 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:338 src/Model/Item.php:2789
+#: src/Content/Item.php:338 src/Model/Item.php:2792
 #: src/Module/Post/Tag/Add.php:119
 msgid "photo"
 msgstr ""
@@ -2409,7 +2409,7 @@ msgid "Settings"
 msgstr ""
 
 #: src/Content/Item.php:436 src/Module/Contact.php:467
-#: src/Module/Contact/Profile.php:550
+#: src/Module/Contact/Profile.php:565
 msgid "Collapse"
 msgstr ""
 
@@ -2526,7 +2526,7 @@ msgstr ""
 
 #: src/Content/Nav.php:218 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:501
-#: src/Module/Contact/Profile.php:449 src/Module/Profile/Profile.php:255
+#: src/Module/Contact/Profile.php:454 src/Module/Profile/Profile.php:255
 #: src/Module/Welcome.php:44 view/theme/frio/src/FrioTheme.php:292
 msgid "Profile"
 msgstr ""
@@ -2965,8 +2965,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3702
-#: src/Model/Item.php:3708 src/Model/Item.php:3709
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3705
+#: src/Model/Item.php:3711 src/Model/Item.php:3712
 msgid "Link to source"
 msgstr ""
 
@@ -3812,7 +3812,7 @@ msgid "Approve"
 msgstr ""
 
 #: src/Model/Contact.php:1715 src/Model/Contact.php:1856
-#: src/Model/Contact.php:2034 src/Module/Contact/Profile.php:374
+#: src/Model/Contact.php:2034 src/Module/Contact/Profile.php:379
 #, php-format
 msgid "%s has blocked you"
 msgstr ""
@@ -4111,29 +4111,29 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2791
+#: src/Model/Item.php:2794
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2793
+#: src/Model/Item.php:2796
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2796 src/Module/Post/Tag/Add.php:119
+#: src/Model/Item.php:2799 src/Module/Post/Tag/Add.php:119
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3010
+#: src/Model/Item.php:3013
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3012
+#: src/Model/Item.php:3015
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3014
+#: src/Model/Item.php:3017
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
@@ -4993,7 +4993,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: src/Module/Admin/Roles.php:132 src/Module/Contact/Profile.php:445
+#: src/Module/Admin/Roles.php:132 src/Module/Contact/Profile.php:450
 #: src/Module/Moderation/Reports.php:347
 #: src/Module/Settings/TwoFactor/Index.php:148
 msgid "Actions"
@@ -5989,7 +5989,7 @@ msgstr ""
 msgid "Can be \"all\" or \"tags\". \"all\" means that every public post should be received. \"tags\" means that only posts with selected tags should be received."
 msgstr ""
 
-#: src/Module/Admin/Site.php:604 src/Module/Contact/Profile.php:329
+#: src/Module/Admin/Site.php:604 src/Module/Contact/Profile.php:334
 #: src/Module/Settings/Display.php:342 src/Module/Settings/Display.php:373
 #: src/Module/Settings/TwoFactor/Index.php:134
 msgid "Disabled"
@@ -7103,31 +7103,31 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: src/Module/Contact.php:465 src/Module/Contact/Profile.php:534
+#: src/Module/Contact.php:465 src/Module/Contact/Profile.php:549
 #: src/Module/Moderation/Blocklist/Contact.php:108
 #: src/Module/Moderation/Users/Active.php:93
 #: src/Module/Moderation/Users/Index.php:101
 msgid "Block"
 msgstr ""
 
-#: src/Module/Contact.php:465 src/Module/Contact/Profile.php:534
+#: src/Module/Contact.php:465 src/Module/Contact/Profile.php:549
 #: src/Module/Moderation/Blocklist/Contact.php:109
 #: src/Module/Moderation/Users/Blocked.php:94
 #: src/Module/Moderation/Users/Index.php:103
 msgid "Unblock"
 msgstr ""
 
-#: src/Module/Contact.php:466 src/Module/Contact/Profile.php:542
+#: src/Module/Contact.php:466 src/Module/Contact/Profile.php:557
 #: src/Module/Notifications/Introductions.php:130
 #: src/Module/Notifications/Introductions.php:206
 msgid "Ignore"
 msgstr ""
 
-#: src/Module/Contact.php:466 src/Module/Contact/Profile.php:542
+#: src/Module/Contact.php:466 src/Module/Contact/Profile.php:557
 msgid "Unignore"
 msgstr ""
 
-#: src/Module/Contact.php:467 src/Module/Contact/Profile.php:550
+#: src/Module/Contact.php:467 src/Module/Contact/Profile.php:565
 msgid "Uncollapse"
 msgstr ""
 
@@ -7147,15 +7147,15 @@ msgstr ""
 msgid "Advanced Contact Settings"
 msgstr ""
 
-#: src/Module/Contact.php:597 src/Module/Contact/Profile.php:274
+#: src/Module/Contact.php:597 src/Module/Contact/Profile.php:279
 msgid "Friend"
 msgstr ""
 
-#: src/Module/Contact.php:601 src/Module/Contact/Profile.php:275
+#: src/Module/Contact.php:601 src/Module/Contact/Profile.php:280
 msgid "Follows you"
 msgstr ""
 
-#: src/Module/Contact.php:605 src/Module/Contact/Profile.php:276
+#: src/Module/Contact.php:605 src/Module/Contact/Profile.php:281
 msgid "You follow"
 msgstr ""
 
@@ -7167,7 +7167,7 @@ msgstr ""
 msgid "Pending incoming contact request"
 msgstr ""
 
-#: src/Module/Contact.php:644 src/Module/Contact/Profile.php:398
+#: src/Module/Contact.php:644 src/Module/Contact/Profile.php:403
 #, php-format
 msgid "Visit %s's profile [%s]"
 msgstr ""
@@ -7180,7 +7180,7 @@ msgstr ""
 msgid "Return to contact editor"
 msgstr ""
 
-#: src/Module/Contact/Advanced.php:118 src/Module/Contact/Profile.php:390
+#: src/Module/Contact/Advanced.php:118 src/Module/Contact/Profile.php:395
 #: src/Module/Debug/ActivityPubConversion.php:132
 #: src/Module/Debug/Babel.php:278 src/Module/Debug/Localtime.php:50
 #: src/Module/Debug/Probe.php:40 src/Module/Debug/WebFinger.php:37
@@ -7317,7 +7317,7 @@ msgstr ""
 msgid "Your Identity Address:"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:180 src/Module/Contact/Profile.php:440
+#: src/Module/Contact/Follow.php:180 src/Module/Contact/Profile.php:445
 #: src/Module/Contact/Unfollow.php:110
 #: src/Module/Moderation/Blocklist/Contact.php:128
 #: src/Module/Moderation/Reports.php:259
@@ -7326,7 +7326,7 @@ msgstr ""
 msgid "Profile URL"
 msgstr ""
 
-#: src/Module/Contact/Follow.php:181 src/Module/Contact/Profile.php:444
+#: src/Module/Contact/Follow.php:181 src/Module/Contact/Profile.php:449
 #: src/Module/Notifications/Introductions.php:191
 #: src/Module/Profile/Profile.php:200
 msgid "Tags:"
@@ -7398,297 +7398,309 @@ msgstr ""
 msgid "Failed to update contact record."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:209
+#: src/Module/Contact/Profile.php:206
+msgid "All posts of the feed are fetched in the background. This can take a while."
+msgstr ""
+
+#: src/Module/Contact/Profile.php:214
 msgid "Contact has been unblocked"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:213
+#: src/Module/Contact/Profile.php:218
 msgid "Contact has been blocked"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:225
+#: src/Module/Contact/Profile.php:230
 msgid "Contact has been unignored"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:229
+#: src/Module/Contact/Profile.php:234
 msgid "Contact has been ignored"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:241
+#: src/Module/Contact/Profile.php:246
 msgid "Contact has been uncollapsed"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:245
+#: src/Module/Contact/Profile.php:250
 msgid "Contact has been collapsed"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:272
+#: src/Module/Contact/Profile.php:277
 msgid "Connection:"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:291
+#: src/Module/Contact/Profile.php:296
 msgid "Private communications are not available for this contact."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:300
+#: src/Module/Contact/Profile.php:305
 msgid "This contact is on a server you ignored."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:303 src/Module/Contact/Profile.php:428
+#: src/Module/Contact/Profile.php:308 src/Module/Contact/Profile.php:433
 msgid "Never"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:306
+#: src/Module/Contact/Profile.php:311
 msgid "(Update was not successful)"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:306
+#: src/Module/Contact/Profile.php:311
 msgid "(Update was successful)"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:308 src/Module/Contact/Profile.php:495
+#: src/Module/Contact/Profile.php:313 src/Module/Contact/Profile.php:500
 msgid "Suggest friends"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:312
+#: src/Module/Contact/Profile.php:317
 #, php-format
 msgid "Network type: %s"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:319
+#: src/Module/Contact/Profile.php:324
 msgid "Communications lost with this contact!"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:325
+#: src/Module/Contact/Profile.php:330
 msgid "Fetch further information for feeds"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:327
+#: src/Module/Contact/Profile.php:332
 msgid "Fetch information like preview pictures, title and teaser from the feed item. You can activate this if the feed doesn't contain much text. Keywords are taken from the meta header in the feed item and are posted as hash tags."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:330
+#: src/Module/Contact/Profile.php:335
 msgid "Fetch information"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:331
+#: src/Module/Contact/Profile.php:336
 msgid "Fetch keywords"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:332
+#: src/Module/Contact/Profile.php:337
 msgid "Fetch information and keywords"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:342 src/Module/Contact/Profile.php:347
-#: src/Module/Contact/Profile.php:352 src/Module/Contact/Profile.php:358
+#: src/Module/Contact/Profile.php:347 src/Module/Contact/Profile.php:352
+#: src/Module/Contact/Profile.php:357 src/Module/Contact/Profile.php:363
 msgid "No mirroring"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:343 src/Module/Contact/Profile.php:353
-#: src/Module/Contact/Profile.php:359
+#: src/Module/Contact/Profile.php:348 src/Module/Contact/Profile.php:358
+#: src/Module/Contact/Profile.php:364
 msgid "Mirror as my own posting"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:348 src/Module/Contact/Profile.php:354
+#: src/Module/Contact/Profile.php:353 src/Module/Contact/Profile.php:359
 msgid "Native reshare"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:379
+#: src/Module/Contact/Profile.php:384
 msgid "Contact Information / Notes"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:380
+#: src/Module/Contact/Profile.php:385
 msgid "Contact Settings"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:388
+#: src/Module/Contact/Profile.php:393
 msgid "Contact"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:392
+#: src/Module/Contact/Profile.php:397
 msgid "Their personal note"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:394
+#: src/Module/Contact/Profile.php:399
 msgid "Edit contact notes"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:399
+#: src/Module/Contact/Profile.php:404
 msgid "Block/Unblock contact"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:400
+#: src/Module/Contact/Profile.php:405
 #: src/Module/Moderation/Report/Create.php:300
 msgid "Ignore contact"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:401
+#: src/Module/Contact/Profile.php:406
 msgid "View conversations"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:406
+#: src/Module/Contact/Profile.php:411
 msgid "Last update:"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:408
+#: src/Module/Contact/Profile.php:413
 msgid "Update public posts"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:410 src/Module/Contact/Profile.php:505
+#: src/Module/Contact/Profile.php:415 src/Module/Contact/Profile.php:510
 msgid "Update now"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:412
+#: src/Module/Contact/Profile.php:417
 msgid "Awaiting connection acknowledge"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:413
+#: src/Module/Contact/Profile.php:418
 msgid "Currently blocked"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:414
+#: src/Module/Contact/Profile.php:419
 msgid "Currently ignored"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:415
+#: src/Module/Contact/Profile.php:420
 msgid "Currently collapsed"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:416
+#: src/Module/Contact/Profile.php:421
 msgid "Currently archived"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:419
+#: src/Module/Contact/Profile.php:424
 msgid "Manage remote servers"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:421
+#: src/Module/Contact/Profile.php:426
 #: src/Module/Notifications/Introductions.php:192
 msgid "Hide this contact from others"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:421
+#: src/Module/Contact/Profile.php:426
 msgid "Replies/likes to your public posts <strong>may</strong> still be visible"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:424
+#: src/Module/Contact/Profile.php:429
 msgid "Notification for new posts"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:426
+#: src/Module/Contact/Profile.php:431
 msgid "Send a notification when this contact posts or shares something"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:429
+#: src/Module/Contact/Profile.php:434
 msgid "New posts and reshares"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:430
+#: src/Module/Contact/Profile.php:435
 msgid "New posts only"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:431
+#: src/Module/Contact/Profile.php:436
 msgid "Reshares only"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:435
+#: src/Module/Contact/Profile.php:440
 msgid "Keyword Deny List"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:435
+#: src/Module/Contact/Profile.php:440
 msgid "Comma separated list of keywords that should not be converted to hashtags, when \"Fetch information and keywords\" is selected"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:447 src/Module/Moderation/Reports.php:241
+#: src/Module/Contact/Profile.php:452 src/Module/Moderation/Reports.php:241
 #: src/Module/Settings/TwoFactor/Index.php:128
 msgid "Status"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:453
+#: src/Module/Contact/Profile.php:458
 msgid "Mirror postings from this contact"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:455
+#: src/Module/Contact/Profile.php:460
 msgid "Mark this contact as remote_self, this will cause friendica to repost new entries from this contact."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:458
+#: src/Module/Contact/Profile.php:463
 msgid "Channel Settings"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:459
+#: src/Module/Contact/Profile.php:464
 msgid "Frequency of this contact in relevant channels"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:460
+#: src/Module/Contact/Profile.php:465
 msgid "Depending on the type of the channel not all posts from this contact are displayed. By default, posts need to have a minimum amount of interactions (comments, likes) to show in your channels. On the other hand there can be contacts who flood the channel, so you might want to see only some of their posts. Or you don't want to see their content at all, but you don't want to block or hide the contact completely."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:461
+#: src/Module/Contact/Profile.php:466
 msgid "Default frequency"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:461
+#: src/Module/Contact/Profile.php:466
 msgid "Posts by this contact are displayed in the \"for you\" channel if you interact often with this contact or if a post reached some level of interaction."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:462
+#: src/Module/Contact/Profile.php:467
 msgid "Display all posts of this contact"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:462
+#: src/Module/Contact/Profile.php:467
 msgid "All posts from this contact will appear on the \"for you\" channel"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:463
+#: src/Module/Contact/Profile.php:468
 msgid "Display only few posts"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:463
+#: src/Module/Contact/Profile.php:468
 msgid "When a contact creates a lot of posts in a short period, this setting reduces the number of displayed posts in every channel."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:464
+#: src/Module/Contact/Profile.php:469
 msgid "Never display posts"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:464
+#: src/Module/Contact/Profile.php:469
 msgid "Posts from this contact will never be displayed in any channel"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:465
+#: src/Module/Contact/Profile.php:470
 msgid "Channel Only"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:465
+#: src/Module/Contact/Profile.php:470
 msgid "If enabled, posts from this contact will only appear in channels and network streams in circles, but not in the general network stream."
 msgstr ""
 
-#: src/Module/Contact/Profile.php:515
+#: src/Module/Contact/Profile.php:520
 msgid "Refetch contact data"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:525 src/Module/Group.php:210
+#: src/Module/Contact/Profile.php:530 src/Module/Group.php:210
 msgid "Fetch latest posts"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:536
+#: src/Module/Contact/Profile.php:540
+msgid "Fetch all posts"
+msgstr ""
+
+#: src/Module/Contact/Profile.php:542
+msgid "Fetch all posts that the feed contains, including the older ones"
+msgstr ""
+
+#: src/Module/Contact/Profile.php:551
 msgid "Toggle Blocked status"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:544
+#: src/Module/Contact/Profile.php:559
 msgid "Toggle Ignored status"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:552
+#: src/Module/Contact/Profile.php:567
 msgid "Toggle Collapsed status"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:559 src/Module/Contact/Revoke.php:89
+#: src/Module/Contact/Profile.php:574 src/Module/Contact/Revoke.php:89
 msgid "Revoke Follow"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:561
+#: src/Module/Contact/Profile.php:576
 msgid "Revoke the follow from this contact"
 msgstr ""
 
@@ -10420,19 +10432,19 @@ msgid "Public circle not found."
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:333
-#: src/Protocol/Feed.php:1851
+#: src/Protocol/Feed.php:1882
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:334
-#: src/Protocol/Feed.php:1854
+#: src/Protocol/Feed.php:1885
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:71 src/Module/Profile/Profile.php:335
-#: src/Protocol/Feed.php:1847
+#: src/Protocol/Feed.php:1878
 #, php-format
 msgid "%s's timeline"
 msgstr ""

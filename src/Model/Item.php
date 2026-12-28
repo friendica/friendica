@@ -1053,12 +1053,15 @@ class Item
 			self::addShadowPost($post_user_id);
 		}
 
-		self::updateContact($posted_item);
+		// Backfilled posts are old, so they are no sign of activity and nobody has to be informed about them
+		if (empty($orig_item['backfilled'])) {
+			self::updateContact($posted_item);
 
-		Post\UserNotification::setNotification($posted_item['uri-id'], $posted_item['uid']);
+			Post\UserNotification::setNotification($posted_item['uri-id'], $posted_item['uid']);
 
-		// Distribute items to users who subscribed to their tags
-		self::distributeByTags($posted_item);
+			// Distribute items to users who subscribed to their tags
+			self::distributeByTags($posted_item);
+		}
 
 		// Automatically reshare the item if the "remote_self" option is selected
 		self::autoReshare($posted_item);
