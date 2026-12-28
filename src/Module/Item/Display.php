@@ -339,6 +339,8 @@ class Display extends BaseModule
 		$description = htmlspecialchars($description, ENT_COMPAT, 'UTF-8', true); // allow double encoding here
 		$title       = htmlspecialchars((string) $title, ENT_COMPAT, 'UTF-8', true); // allow double encoding here
 		$author_name = htmlspecialchars((string) $author_name, ENT_COMPAT, 'UTF-8', true); // allow double encoding here
+		$image       = htmlspecialchars($image, ENT_COMPAT, 'UTF-8', true); // allow double encoding here
+		$plink       = htmlspecialchars((string) $item['plink'], ENT_COMPAT, 'UTF-8', true); // allow double encoding here
 
 		$page = $this->page;
 
@@ -364,7 +366,7 @@ class Display extends BaseModule
 		$page['htmlhead'] .= sprintf("<meta name=\"twitter:title\" content=\"%s\" />\n", $title);
 		$page['htmlhead'] .= sprintf("<meta name=\"twitter:description\" content=\"%s\" />\n", $description);
 		$page['htmlhead'] .= sprintf("<meta name=\"twitter:image\" content=\"%s/%s\" />\n", $this->baseUrl, $image);
-		$page['htmlhead'] .= sprintf("<meta name=\"twitter:url\" content=\"%s\" />\n", $item["plink"]);
+		$page['htmlhead'] .= sprintf("<meta name=\"twitter:url\" content=\"%s\" />\n", $plink);
 
 		// Dublin Core
 		$page['htmlhead'] .= sprintf("<meta name=\"DC.title\" content=\"%s\" />\n", $title);
@@ -374,7 +376,7 @@ class Display extends BaseModule
 		$page['htmlhead'] .= "<meta property=\"og:type\" content=\"website\" />\n";
 		$page['htmlhead'] .= sprintf("<meta property=\"og:title\" content=\"%s\" />\n", $title);
 		$page['htmlhead'] .= sprintf("<meta property=\"og:image\" content=\"%s/%s\" />\n", $this->baseUrl, $image);
-		$page['htmlhead'] .= sprintf("<meta property=\"og:url\" content=\"%s\" />\n", $item["plink"]);
+		$page['htmlhead'] .= sprintf("<meta property=\"og:url\" content=\"%s\" />\n", $plink);
 		$page['htmlhead'] .= sprintf("<meta property=\"og:description\" content=\"%s\" />\n", $description);
 		$page['htmlhead'] .= sprintf("<meta name=\"og:article:author\" content=\"%s\" />\n", $author_name);
 		// article:tag
