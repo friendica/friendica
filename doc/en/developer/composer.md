@@ -115,4 +115,4 @@ $> COMPOSER_HOME=/var/tmp/composer sudo -u [web user] bin/composer.phar [mode]
 ## Related
 
 * [Class autoloading](help/developer/autoloader)
-* [How To Move Classes to `src`](help/developer/developer-how-to-move-classes-to-src)
+* [How To Move Classes to `src`](help/developer/how-to-move-classes-to-src)

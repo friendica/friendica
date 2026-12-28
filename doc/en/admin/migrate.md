@@ -3,7 +3,7 @@
 ## Preparation
 
 ### New server
-Set up your new server as described [here](Install); follow the installation procedure until you have created a database.
+Set up your new server as described [here](help/admin/install); follow the installation procedure until you have created a database.
 
 ### Heads up to users
 Inform your users of an upcoming interruption to your service.
@@ -83,6 +83,6 @@ Adjust your DNS records by pointing them to your new server.
 ## Troubleshooting
 If you are unable to login to your newly migrated Friendica installation, check your web server's error and access logs and mysql logs for obvious issues.
 
-If still unable to resolve the problem, it's likely an issue with your [installation](Install).
+If still unable to resolve the problem, it's likely an issue with your [installation](help/admin/install).
 In this case, you may try to an entirely new Friendica installation on your new server, but use a different FQDN and DNS name.
 Once you have this up and running, take it offline and purge the database and configuration file and try migrating to this installation.

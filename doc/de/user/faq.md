@@ -48,9 +48,10 @@ Wenn Du zum jetzigen Zeitpunkt noch keinen Server aufgesetzt hast, ist es sinnvo
 Einige erlauben die Nutzung von freien Zertifikaten oder lassen Dich ihre eigenen Zertifikate mitnutzen.
 Andere erlauben nur kostenpflichtige Zertifikate als eigenes Angebot bzw. von anderen Anbietern.
 
+<a name="upload"></a>
 ## Wie kann ich Bilder, Dateien, Links, Video und Audio in Beiträge einfügen?
 
-Bilder können direkt im [Beitragseditor](help/text-editor) vom Computer hochgeladen werden.
+Bilder können direkt im [Beitragseditor](help/user/text-editor) vom Computer hochgeladen werden.
 Eine Übersicht aller Bilder, die auf Deinem Server liegen, findest Du unter <i>deineSeite.de/profile/profilname/photos</i>.
 Dort kannst Du auch direkt Bilder hochladen und festlegen, ob Deine Kontakte eine Nachricht über das neue Bild bekommen.
 
