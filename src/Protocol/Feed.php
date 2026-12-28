@@ -288,12 +288,12 @@ class Feed
 			}
 		}
 
-		// Many feeds contain no image or a broken one, the preview image of the linked page is used then
+		// Many feeds contain no image or a broken one, the preview image or the icon of the linked page is used then
 		if ($dryRun && !$youtube && Network::isValidHttpUrl($author['author-link'] ?? '') && !self::hasUsableAvatar($author['author-avatar'] ?? '')) {
-			$page = ParseUrl::getSiteinfoCached($author['author-link']);
+			$avatar = self::getPageAvatar($author['author-link']);
 
-			DI::logger()->debug('Fetched feed avatar from the linked page', ['url' => $author['author-link'], 'feed-avatar' => $author['author-avatar'] ?? '', 'page-avatar' => $page['images'][0]['src'] ?? '']);
-			$author['author-avatar'] = $page['images'][0]['src'] ?? $author['author-avatar'] ?? '';
+			DI::logger()->debug('Fetched feed avatar from the linked page', ['url' => $author['author-link'], 'feed-avatar' => $author['author-avatar'] ?? '', 'page-avatar' => $avatar]);
+			$author['author-avatar'] = $avatar ?: $author['author-avatar'] ?? '';
 		}
 
 		if (!$dryRun) {
@@ -410,6 +410,26 @@ class Feed
 
 		// Relative links are completed later by the probing, they can't be checked here
 		return !Network::isValidHttpUrl($avatar) || !empty(Images::getInfoFromURLCached($avatar));
+	}
+
+	/**
+	 * Fetch the preview image of a page, the icon of the page is the fallback
+	 *
+	 * @param string $url URL of the page
+	 * @return string Image URL or an empty string when there is no usable image
+	 */
+	private static function getPageAvatar(string $url): string
+	{
+		$page = ParseUrl::getSiteinfoCached($url);
+		if (!empty($page['images'][0]['src'])) {
+			return $page['images'][0]['src'];
+		}
+
+		// Small favicons look bad as an avatar, the limit is the same as for the preview images
+		$icon = $page['icon'] ?? '';
+		$info = Images::getInfoFromURLCached($icon);
+
+		return (($info[0] ?? 0) > 50) && (($info[1] ?? 0) > 50) ? $icon : '';
 	}
 
 	private static function getTitleFromItemOrEntry(array $item, DOMXPath $xpath, string $atomns, ?DOMNode $entry): string

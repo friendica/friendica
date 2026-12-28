@@ -24,6 +24,8 @@ use Embera\Embera;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Model\Post;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 
 /**
  * Get information about a given URL
@@ -114,6 +116,7 @@ class ParseUrl
 	 *    string 'text'     => (optional) The description for the content
 	 *    string 'image'    => (optional) A preview image of the content
 	 *    array  'images'   => (optional) Array of preview pictures
+	 *    string 'icon'     => (optional) The largest icon of the page
 	 *    string 'keywords' => (optional) The tags which belong to the content
 	 *
 	 * @throws HTTPException\InternalServerErrorException
@@ -181,6 +184,7 @@ class ParseUrl
 	 *    string 'text'     => (optional) The description for the content
 	 *    string 'image'    => (optional) A preview image of the content
 	 *    array  'images'   => (optional) Array of preview pictures
+	 *    string 'icon'     => (optional) The largest icon of the page
 	 *    string 'keywords' => (optional) The tags which belong to the content
 	 *
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
@@ -514,6 +518,8 @@ class ParseUrl
 
 		$siteinfo = self::setDuration($siteinfo, $xpath);
 
+		$siteinfo = self::setIcon($siteinfo, $xpath, $url);
+
 		$siteinfo = self::checkATProtocol($siteinfo, $xpath);
 
 		$siteinfo['schematypes'] = [];
@@ -627,6 +633,55 @@ class ParseUrl
 		$duration ??= DateTimeFormat::parseDuration(trim((string) $xpath->evaluate("string(//meta[@itemprop='duration']/@content)")));
 		if ($duration !== null) {
 			$siteinfo['duration'] = $duration;
+		}
+
+		return $siteinfo;
+	}
+
+	/**
+	 * Set the largest icon of the page. SVG and ICO files are skipped, they can't be processed as an avatar.
+	 *
+	 * @param array    $siteinfo
+	 * @param DOMXPath $xpath
+	 * @param string   $url      URL of the page
+	 * @return array
+	 */
+	private static function setIcon(array $siteinfo, DOMXPath $xpath, string $url): array
+	{
+		$largest = -1;
+		foreach ($xpath->query('//link[@rel][@href]') as $node) {
+			if (!$node instanceof DOMElement) {
+				continue;
+			}
+
+			$rel   = preg_split('/\s+/', strtolower(trim($node->getAttribute('rel'))));
+			$touch = array_intersect($rel, ['apple-touch-icon', 'apple-touch-icon-precomposed']) !== [];
+			if (!$touch && !in_array('icon', $rel)) {
+				continue;
+			}
+
+			try {
+				$icon = (string) UriResolver::resolve(new Uri($url), new Uri(trim($node->getAttribute('href'))));
+			} catch (\InvalidArgumentException) {
+				continue;
+			}
+
+			if (!Network::isValidHttpUrl($icon)
+				|| in_array(strtolower($node->getAttribute('type')), ['image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'])
+				|| preg_match('/\.(svgz?|ico)$/i', (string) parse_url($icon, PHP_URL_PATH))) {
+				continue;
+			}
+
+			// Touch icons without a size are 180 pixels wide by convention
+			$size = $touch ? 180 : 0;
+			if (preg_match_all('/(\d+)x\d+/i', $node->getAttribute('sizes'), $matches)) {
+				$size = max(array_map(intval(...), $matches[1]));
+			}
+
+			if ($size > $largest) {
+				$largest          = $size;
+				$siteinfo['icon'] = $icon;
+			}
 		}
 
 		return $siteinfo;
