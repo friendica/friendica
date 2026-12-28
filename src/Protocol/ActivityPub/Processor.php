@@ -2730,11 +2730,8 @@ class Processor
 			return;
 		}
 
-		if (empty($activity['object_actor'])) {
-			return;
-		}
-
-		$author_id = Contact::getIdForURL($activity['object_actor']);
+		// The actor is missing when the activity isn't embedded. Then only an activity of the sender can be undone.
+		$author_id = Contact::getIdForURL($activity['object_actor'] ?: $activity['actor']);
 		if (empty($author_id)) {
 			return;
 		}
@@ -2747,6 +2744,24 @@ class Processor
 
 		Item::markForDeletion(['uri' => $activity['object_id'], 'author-id' => $author_id, 'gravity' => Item::GRAVITY_ACTIVITY]);
 		Queue::remove($activity);
+	}
+
+	/**
+	 * Undo an activity of which only the id is known
+	 *
+	 * @param array $activity
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @throws \ImagickException
+	 */
+	public static function undoActivityById(array $activity): void
+	{
+		// The id of a follow request is stored at the contact, see followUser()
+		$follower = Contact::selectFirst(['id', 'uid', 'rel'], ['nurl' => Strings::normaliseLink($activity['actor']), 'hub-verify' => $activity['object_id']]);
+		if (!empty($follower)) {
+			Contact::removeFollower($follower);
+		}
+
+		self::undoActivity($activity);
 	}
 
 	/**
