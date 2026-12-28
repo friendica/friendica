@@ -177,6 +177,33 @@ class PrvMessageTemplateTest extends TestCase
 		self::assertSame(0, $xpath->query('//input[@name="replyto"]')->length);
 	}
 
+	#[DataProvider('themeProvider')]
+	public function testRecipientLabelNamesTheRecipientWidget(string $theme): void
+	{
+		$xpath = $this->xpath($this->render($theme, [
+			'to'        => 'To:',
+			'recipient' => null,
+			'replyto'   => '',
+			'select'    => '<select name="recipient" id="recipient"><option value="52">Alice</option></select>',
+		]));
+
+		self::assertSame('To:', $this->element($xpath, '//label[@for="recipient"]')->textContent);
+	}
+
+	#[DataProvider('themeProvider')]
+	public function testReplyFormHasNoLabelWithoutTarget(string $theme): void
+	{
+		$xpath = $this->xpath($this->render($theme, [
+			'to'        => 'To:',
+			'recipient' => ['name' => 'Alice', 'id' => 52],
+			'replyto'   => 'https://friendica.example/objects/1a2b3c4d-5e6f-7890-abcd-ef1234567890',
+			'select'    => '',
+		]));
+
+		self::assertSame(0, $xpath->query('//label[@for and not(@for = //*/@id)]')->length);
+		self::assertStringContainsString('To:', $this->element($xpath, '//div[@id="prvmail-to-label"]')->textContent);
+	}
+
 	private function render(string $theme, array $vars): string
 	{
 		$smarty = new FriendicaSmarty($theme, [], $this->workDir, false);

@@ -45,11 +45,11 @@
 	background-color: #449d44;
 }
 .label-info {
-	background-color: #5bc0de;
+	background-color: #31708f;
 }
 .label-info[href]:hover,
 .label-info[href]:focus {
-	background-color: #31b0d5;
+	background-color: #245269;
 }
 .label-warning {
 	background-color: #f0ad4e;
@@ -132,6 +132,7 @@ fieldset[disabled] .form-control {
 	margin: 0 2px 2px 0;
 	color: white;
 	font-weight: normal;
+	opacity: 1;
 }
 
 .friendica-tagsinput .tag img {

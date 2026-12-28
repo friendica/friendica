@@ -232,6 +232,10 @@ function syncExternalResources(currentElements, urlAttr, newElements, addClone, 
  * page navigated to via SPA is missing its stylesheet until this runs.
  * Stylesheets the new page no longer needs (e.g. leaving /calendar) are
  * removed so they don't accumulate for the rest of the session.
+ *
+ * Added stylesheets keep the position they have in the new page: between
+ * rules of equal specificity the last one wins, so appending them would let
+ * them override the theme's style.pcss.
  */
 function syncStylesheets(newDoc) {
   if (!newDoc.head) {
@@ -241,10 +245,21 @@ function syncStylesheets(newDoc) {
   const newLinks = Array.from(newDoc.head.querySelectorAll('link[rel="stylesheet"]'));
   const currentLinks = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
 
+  const headLinksByUrl = new Map(
+    currentLinks
+      .filter((link) => link.parentNode === document.head && link.getAttribute('href'))
+      .map((link) => [resolveUrl(link.getAttribute('href')), link])
+  );
+
   syncExternalResources(currentLinks, 'href', newLinks, (link) => {
     const clone = document.createElement('link');
     Array.from(link.attributes).forEach((attr) => clone.setAttribute(attr.name, attr.value));
-    document.head.appendChild(clone);
+
+    const successor = newLinks
+      .slice(newLinks.indexOf(link) + 1)
+      .map((next) => headLinksByUrl.get(resolveUrl(next.getAttribute('href') || '')))
+      .find(Boolean);
+    document.head.insertBefore(clone, successor || null);
   });
 }
 
