@@ -814,7 +814,7 @@ Prefer the methods of `Database`, they already build the SQL of the server in us
 | `UTC_TIMESTAMP()`                     | a bound value from `DateTimeFormat`             |
 | `"text"`                              | `'text'`                                        |
 | `HAVING` on the alias of an aggregate | the aggregate itself, like `HAVING MIN(a) < ?`  |
-| `ORDER BY RAND()`                     | `['order' => ['RAND()']]` or `shuffle()` in PHP |
+| `ORDER BY RAND()`                     | `buildParameter(['order' => ['RAND()']])`       |
 | `GROUP_CONCAT()`                      | a second query                                  |
 
 This also applies to `update_<version>()` and `PostUpdate`.

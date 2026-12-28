@@ -34,7 +34,8 @@ final class PortableSqlSourceTest extends TestCase
 			'use COALESCE()'                 => ['/\bIFNULL\s*\(/'],
 			'bind a date'                    => ['/\bUTC_(TIMESTAMP|DATE|TIME)\b/'],
 			'use POSITION() and SUBSTRING()' => ['/\b(SUBSTRING_INDEX|FIND_IN_SET)\s*\(/'],
-			'use shuffle()'                  => ['/\bORDER BY RAND\(\)/'],
+			'use buildParameter()'           => ['/\bORDER BY RAND\(\)/'],
+			'use the aggregate itself'       => ['/\bHAVING\s+`?[a-z]/'],
 		];
 	}
 
@@ -58,6 +59,8 @@ final class PortableSqlSourceTest extends TestCase
 	private function sourceFiles(): iterable
 	{
 		$root = dirname(__DIR__, 3);
+
+		yield '/update.php' => file($root . '/update.php');
 
 		foreach (['/src', '/mod', '/static'] as $directory) {
 			foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . $directory, \FilesystemIterator::SKIP_DOTS)) as $file) {

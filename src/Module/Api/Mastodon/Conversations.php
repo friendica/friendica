@@ -61,17 +61,17 @@ class Conversations extends BaseApi
 		$args   = [$uid];
 
 		if (!empty($request['max_id'])) {
-			$having[] = '`last_id` < ?';
+			$having[] = 'MAX(`id`) < ?';
 			$args[]   = (int) $request['max_id'];
 		}
 
 		if (!empty($request['since_id'])) {
-			$having[] = '`last_id` > ?';
+			$having[] = 'MAX(`id`) > ?';
 			$args[]   = (int) $request['since_id'];
 		}
 
 		if (!empty($request['min_id'])) {
-			$having[] = '`last_id` > ?';
+			$having[] = 'MAX(`id`) > ?';
 			$args[]   = (int) $request['min_id'];
 		}
 
