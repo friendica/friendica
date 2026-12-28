@@ -77,6 +77,10 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Overriding methods must declare it.
 
+- The circles in the event `acl_lookup_end` and in the response of `/search/acl` no longer contain `uids`.
+
+   Get the members with `\Friendica\Model\Contact\Circle::getById()` instead.
+
 - The parameter `$gsid` of `\Friendica\Moderation\Factory\Report::createFromReportsRequest()` accepts `null` now.
 
 - New optional parameters on methods that can be overridden.

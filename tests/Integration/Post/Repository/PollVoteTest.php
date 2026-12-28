@@ -193,4 +193,33 @@ final class PollVoteTest extends FixtureTestCase
 		self::assertSame([0 => 1, 2 => 2], $this->votes->countVotesPerChoice($uriId));
 		self::assertSame(2, $this->votes->countVoters($uriId));
 	}
+
+	private function insertVoteAt(int $uriId, int $id, int $authorId, string $created): void
+	{
+		DBA::insert('post-question-vote', ['uri-id' => $uriId, 'id' => $id, 'author-id' => $authorId, 'created' => $created]);
+	}
+
+	public function testVotedPollsArePagedByTheirFirstVote(): void
+	{
+		$authorId = $this->createPublicContact();
+		$oldest   = $this->createUriId();
+		$middle   = $this->createUriId();
+		$newest   = $this->createUriId();
+
+		// The second option of the oldest poll arrived last
+		$this->insertVoteAt($oldest, 0, $authorId, '2026-12-01 10:00:00');
+		$this->insertVoteAt($oldest, 1, $authorId, '2026-12-05 10:00:00');
+		$this->insertVoteAt($middle, 0, $authorId, '2026-12-02 10:00:00');
+		$this->insertVoteAt($newest, 0, $authorId, '2026-12-03 10:00:00');
+		$this->insertVoteAt($newest, 0, $this->createPublicContact(), '2026-12-04 10:00:00');
+
+		self::assertSame([
+			$newest => '2026-12-03 10:00:00',
+			$middle => '2026-12-02 10:00:00',
+			$oldest => '2026-12-01 10:00:00',
+		], $this->votes->getVotedPolls($authorId, 0, 10));
+		self::assertSame([$middle], array_keys($this->votes->getVotedPolls($authorId, 1, 1)));
+		self::assertSame([$oldest], array_keys($this->votes->getVotedPolls($authorId, 0, 10, '2026-12-02 10:00:00')));
+		self::assertSame([$oldest], array_keys($this->votes->getVotedPolls($authorId, 1, 1, '2026-12-03 10:00:00')));
+	}
 }

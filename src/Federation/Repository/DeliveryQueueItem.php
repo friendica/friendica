@@ -52,11 +52,14 @@ final class DeliveryQueueItem extends \Friendica\BaseRepository
 		return $Entities;
 	}
 
+	/**
+	 * The servers with queued deliveries in random order
+	 */
 	public function selectAggregateByServerId(): Collection\DeliveryQueueAggregates
 	{
 		$Entities = new Collection\DeliveryQueueAggregates();
 
-		$deliveryQueueAggregates = $this->db->p("SELECT `gsid`, MAX(`failed`) AS `failed` FROM " . DBA::buildTableString([self::$table_name]) . " GROUP BY `gsid` ORDER BY RAND()");
+		$deliveryQueueAggregates = $this->db->p("SELECT `gsid`, MAX(`failed`) AS `failed` FROM " . DBA::buildTableString([self::$table_name]) . " GROUP BY `gsid`" . $this->db->buildParameter(['order' => ['RAND()']]));
 		while ($deliveryQueueAggregate = $this->db->fetch($deliveryQueueAggregates)) {
 			$Entities[] = new Entity\DeliveryQueueAggregate($deliveryQueueAggregate['gsid'], $deliveryQueueAggregate['failed']);
 		}
