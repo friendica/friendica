@@ -48,6 +48,9 @@ final class StreamTest extends MockedTestCase
 	/** @var array<string, true> Locks of the running transfers */
 	private array $locks = [];
 
+	/** Number of rejected lock requests after which a running transfer ends, 0 means never */
+	private int $transferEndsAfter = 0;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -240,6 +243,21 @@ final class StreamTest extends MockedTestCase
 		self::assertSame(200, $this->stream($mediaId, self::RECIPIENT + 1)->getStatusCode());
 	}
 
+	public function testTransferWaitsForTheEndOfAnAbortedOne(): void
+	{
+		$mediaId = $this->insertMedia();
+		$mock    = $this->mockRemote(...array_fill(0, 4, new Response(200, ['Content-Type' => 'video/mp4'], 'content')));
+
+		for ($i = 0; $i < 3; $i++) {
+			$this->stream($mediaId);
+		}
+
+		$this->transferEndsAfter = 4;
+
+		self::assertSame(200, $this->stream($mediaId)->getStatusCode());
+		self::assertCount(0, $mock);
+	}
+
 	private function assertNotRequested(string $expectedException, int $mediaId, int $uid = self::RECIPIENT): void
 	{
 		$mock = $this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4'], 'content'));
@@ -281,6 +299,10 @@ final class StreamTest extends MockedTestCase
 		$lock = $this->createStub(ICanLock::class);
 		$lock->method('acquire')->willReturnCallback(function (string $key): bool {
 			if (isset($this->locks[$key])) {
+				if ($this->transferEndsAfter > 0 && --$this->transferEndsAfter === 0) {
+					unset($this->locks[$key]);
+				}
+
 				return false;
 			}
 

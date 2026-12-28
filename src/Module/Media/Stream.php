@@ -43,6 +43,10 @@ final class Stream extends BaseModule
 	/** A slow remote server keeps a PHP process busy for the whole transfer, the other requests need processes as well */
 	private const MAX_TRANSFERS_PER_USER = 3;
 
+	/** Jumping in a video aborts the running transfer, which needs a moment to end */
+	private const MAX_WAIT_SECONDS           = 5;
+	private const WAIT_INTERVAL_MICROSECONDS = 200000;
+
 	private const STATUS_PARTIAL_CONTENT       = 206;
 	private const STATUS_RANGE_NOT_SATISFIABLE = 416;
 
@@ -78,10 +82,10 @@ final class Stream extends BaseModule
 			throw new NotFoundException();
 		}
 
-		$this->reserveTransfer($uid);
-
 		// The transfer can take minutes, a locked session would block all other requests of the user
 		session_write_close();
+
+		$this->reserveTransfer($uid);
 
 		$url    = (string) $media->url;
 		$result = HTTPSignature::fetchRaw($url, $uid, [
@@ -144,9 +148,24 @@ final class Stream extends BaseModule
 	}
 
 	/**
-	 * @throws TooManyRequestsException When the user already has the maximum number of running transfers
+	 * @throws TooManyRequestsException When the maximum number of transfers of the user is still running after the wait
 	 */
 	private function reserveTransfer(int $uid): void
+	{
+		$attempts = intdiv(self::MAX_WAIT_SECONDS * 1000000, self::WAIT_INTERVAL_MICROSECONDS);
+
+		// The timeout of the lock is no option, the semaphore driver would wait without a limit
+		while (!$this->acquireSlot($uid)) {
+			if (--$attempts < 0) {
+				$this->logger->info('Too many running transfers', ['uid' => $uid]);
+				throw new TooManyRequestsException();
+			}
+
+			usleep(self::WAIT_INTERVAL_MICROSECONDS);
+		}
+	}
+
+	private function acquireSlot(int $uid): bool
 	{
 		for ($slot = 1; $slot <= self::MAX_TRANSFERS_PER_USER; $slot++) {
 			$key = 'media-stream-' . $uid . '-' . $slot;
@@ -154,11 +173,10 @@ final class Stream extends BaseModule
 			if ($this->lock->acquire($key, 0, Duration::HOUR)) {
 				// PHP ends the script when the browser closes the connection, only shutdown functions still run then
 				register_shutdown_function(fn (): bool => $this->lock->release($key));
-				return;
+				return true;
 			}
 		}
 
-		$this->logger->info('Too many running transfers', ['uid' => $uid]);
-		throw new TooManyRequestsException();
+		return false;
 	}
 }
