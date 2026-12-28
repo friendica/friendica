@@ -14,7 +14,6 @@ use Friendica\Content\Pager;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Search;
-use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
@@ -1584,7 +1583,7 @@ class User
 					if ($r === false) {
 						$photo_failure = true;
 					}
-				} catch (StorageException $exception) {
+				} catch (\Throwable $exception) {
 					// The user already exists here, a missing avatar must not abort the registration
 					DI::logger()->error('Avatar of the new user could not be stored', ['uid' => $uid, 'exception' => $exception]);
 					$photo_failure = true;

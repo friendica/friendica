@@ -32,6 +32,9 @@ use Psr\Log\LoggerInterface;
  */
 class Register extends BaseModule
 {
+	/** Size of the field register.note */
+	private const MAX_NOTE_BYTES = 65535;
+
 	public const CLOSED  = 0;
 	public const APPROVE = 1;
 	public const OPEN    = 2;
@@ -381,6 +384,12 @@ class Register extends BaseModule
 					. DI::l10n()->t('Your registration can not be processed.'));
 
 				DI::baseUrl()->redirect('register');
+			}
+
+			if (strlen($note) > self::MAX_NOTE_BYTES || !mb_check_encoding($note, 'UTF-8')) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Your request note is too long or contains invalid characters.'));
+
+				DI::baseUrl()->redirect('register?' . http_build_query($regdata));
 			}
 		}
 

@@ -108,17 +108,29 @@ final class RegisterApprovalTest extends FixtureTestCase
 	}
 
 	#[DataProvider('unstorableNotes')]
-	public function testUserIsDeletedWhenTheNoteCannotBeStored(string $note): void
+	public function testUnstorableNoteCreatesNoUser(string $note): void
 	{
-		$this->serveDefaultAvatar();
-
 		$this->register(['permonlybox' => $note]);
 
 		self::assertFalse(DBA::exists('user', ['nickname' => self::NICKNAME]));
-		self::assertStringContainsString(DI::l10n()->t('An internal error occured.'), implode(' ', DI::sysmsg()->flushNotices()));
+		self::assertStringContainsString(DI::l10n()->t('Your request note is too long or contains invalid characters.'), implode(' ', DI::sysmsg()->flushNotices()));
+		self::assertSame([], $this->adminMails());
+	}
+
+	public function testUserIsDeletedWhenTheRegistrationCannotBeStored(): void
+	{
+		$this->serveDefaultAvatar();
+		$language = DI::config()->get('system', 'language');
+		// Longer than register.language
+		DI::config()->set('system', 'language', str_repeat('x', 17));
+
+		$this->register(['permonlybox' => self::NOTE]);
+
+		self::assertFalse(DBA::exists('user', ['nickname' => self::NICKNAME]));
 		self::assertSame([], $this->adminMails());
 
 		// The nickname is still available for a second try
+		DI::config()->set('system', 'language', $language);
 		$this->register(['permonlybox' => self::NOTE]);
 
 		self::assertTrue(DBA::exists('user', ['nickname' => self::NICKNAME]));
@@ -145,6 +157,24 @@ final class RegisterApprovalTest extends FixtureTestCase
 		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
 		self::assertSame(self::NOTE, RegisterModel::getPendingForUser($uid)['note']);
 		self::assertSame(0, DBA::count('photo', ['uid' => $uid]));
+		self::assertCount(1, $this->adminMails());
+	}
+
+	public function testRegistrationIsPendingWhenTheStorageBackendBreaks(): void
+	{
+		$storage = new class ($this->root->url()) extends Filesystem {
+			public function put(string $data, string $reference = ''): string
+			{
+				throw new \RuntimeException('Backend broke');
+			}
+		};
+		$this->serveDefaultAvatar();
+		$this->useStorage($storage::class, $this->root->url());
+
+		$this->register(['permonlybox' => self::NOTE]);
+
+		$uid = DBA::selectFirst('user', ['uid'], ['nickname' => self::NICKNAME])['uid'];
+		self::assertSame(self::NOTE, RegisterModel::getPendingForUser($uid)['note']);
 		self::assertCount(1, $this->adminMails());
 	}
 
