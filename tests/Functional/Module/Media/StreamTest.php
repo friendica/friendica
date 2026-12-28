@@ -128,6 +128,73 @@ final class StreamTest extends MockedTestCase
 		$this->assertNotRequested(NotFoundException::class, $this->insertMedia());
 	}
 
+	/** Browsers can't jump to a position that is not loaded yet without ranges. */
+	public function testRequestedRangeIsDelivered(): void
+	{
+		$mock = $this->mockRemote(new Response(206, ['Content-Type' => 'video/mp4', 'Content-Length' => '3', 'Content-Range' => 'bytes 2-4/7'], 'nte'));
+
+		$response = $this->stream($this->insertMedia(), server: ['HTTP_RANGE' => 'bytes=2-4']);
+
+		self::assertSame(206, $response->getStatusCode());
+		self::assertSame('bytes 2-4/7', $response->getHeaderLine('Content-Range'));
+		self::assertSame('3', $response->getHeaderLine('Content-Length'));
+		self::assertSame('nte', (string) $response->getBody());
+
+		$request = $mock->getLastRequest();
+		self::assertNotNull($request);
+		self::assertSame('bytes=2-4', $request->getHeaderLine('Range'));
+		self::assertNotSame('', $request->getHeaderLine('Signature'));
+	}
+
+	/** The request is repeated with another signature when the first one is denied. */
+	public function testRangeIsKeptWhenTheRequestIsRepeated(): void
+	{
+		$mock = $this->mockRemote(new Response(403), new Response(206, ['Content-Type' => 'video/mp4', 'Content-Range' => 'bytes 2-6/7'], 'ntent'));
+
+		self::assertSame(206, $this->stream($this->insertMedia(), server: ['HTTP_RANGE' => 'bytes=2-'])->getStatusCode());
+		self::assertSame('bytes=2-', $mock->getLastRequest()?->getHeaderLine('Range'));
+	}
+
+	public function testServerWithoutRangesSendsTheWholeFile(): void
+	{
+		$this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4', 'Content-Length' => '7'], 'content'));
+
+		$response = $this->stream($this->insertMedia(), server: ['HTTP_RANGE' => 'bytes=2-4']);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertFalse($response->hasHeader('Content-Range'));
+		self::assertSame('content', (string) $response->getBody());
+	}
+
+	public function testRangeBehindTheEndIsReported(): void
+	{
+		$this->mockRemote(new Response(416, ['Content-Range' => 'bytes */7']));
+
+		$response = $this->stream($this->insertMedia(), server: ['HTTP_RANGE' => 'bytes=9-']);
+
+		self::assertSame(416, $response->getStatusCode());
+		self::assertSame('bytes */7', $response->getHeaderLine('Content-Range'));
+	}
+
+	public static function ignoredRangeProvider(): array
+	{
+		return [
+			'several ranges' => ['bytes=0-1,3-4'],
+			'other unit'     => ['items=0-1'],
+			'empty range'    => ['bytes=-'],
+			'line break'     => ["bytes=0-1\n"],
+		];
+	}
+
+	#[DataProvider('ignoredRangeProvider')]
+	public function testUnsupportedRangeIsNotForwarded(string $range): void
+	{
+		$mock = $this->mockRemote(new Response(200, ['Content-Type' => 'video/mp4'], 'content'));
+
+		self::assertSame(200, $this->stream($this->insertMedia(), server: ['HTTP_RANGE' => $range])->getStatusCode());
+		self::assertFalse($mock->getLastRequest()?->hasHeader('Range'));
+	}
+
 	public static function unusableResponseProvider(): array
 	{
 		return [
@@ -202,7 +269,7 @@ final class StreamTest extends MockedTestCase
 		return (int) DBA::lastInsertId();
 	}
 
-	private function stream(int $mediaId, int $uid = self::RECIPIENT): ResponseInterface
+	private function stream(int $mediaId, int $uid = self::RECIPIENT, array $server = []): ResponseInterface
 	{
 		$session = $this->createStub(IHandleUserSessions::class);
 		$session->method('getLocalUserId')->willReturn($uid ?: false);
@@ -220,7 +287,7 @@ final class StreamTest extends MockedTestCase
 			return $this->locks[$key] = true;
 		});
 
-		$module = new Stream($session, DI::postMediaRepository(), $lock, DI::l10n(), DI::baseUrl(), $args, new NullLogger(), DI::profiler(), new ModuleResponse(), DI::eventDispatcher(), [], ['id' => (string) $mediaId]);
+		$module = new Stream($session, DI::postMediaRepository(), $lock, DI::l10n(), DI::baseUrl(), $args, new NullLogger(), DI::profiler(), new ModuleResponse(), DI::eventDispatcher(), $server, ['id' => (string) $mediaId]);
 
 		try {
 			$module->handleRequest($this->createStub(ServerRequestInterface::class));

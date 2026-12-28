@@ -43,6 +43,9 @@ final class Stream extends BaseModule
 	/** A slow remote server keeps a PHP process busy for the whole transfer, the other requests need processes as well */
 	private const MAX_TRANSFERS_PER_USER = 3;
 
+	private const STATUS_PARTIAL_CONTENT       = 206;
+	private const STATUS_RANGE_NOT_SATISFIABLE = 416;
+
 	public function __construct(
 		private readonly IHandleUserSessions $userSession,
 		private readonly PostMediaRepository $postMediaRepository,
@@ -84,10 +87,18 @@ final class Stream extends BaseModule
 		$result = HTTPSignature::fetchRaw($url, $uid, [
 			HttpClientOptions::ACCEPT_CONTENT => HttpClientAccept::DEFAULT,
 			HttpClientOptions::STREAM         => true,
+			HttpClientOptions::HEADERS        => $this->getRangeHeader(),
 		]);
 
+		$code         = (int) $result->getReturnCode();
+		$contentRange = $result->getHeader('Content-Range')[0] ?? '';
+
+		if ($code === self::STATUS_RANGE_NOT_SATISFIABLE) {
+			throw new EarlyExitException(new PsrResponse(self::STATUS_RANGE_NOT_SATISFIABLE, $contentRange === '' ? [] : ['Content-Range' => $contentRange]));
+		}
+
 		if (!$result->isSuccess()) {
-			$this->logger->info('Remote media could not be fetched', ['id' => $media->id, 'uid' => $uid, 'url' => $url, 'code' => $result->getReturnCode()]);
+			$this->logger->info('Remote media could not be fetched', ['id' => $media->id, 'uid' => $uid, 'url' => $url, 'code' => $code]);
 			throw new BadGatewayException();
 		}
 
@@ -108,7 +119,28 @@ final class Stream extends BaseModule
 			$headers['Content-Length'] = $length;
 		}
 
-		throw new EarlyExitException(new PsrResponse(200, $headers, $result->getBodyStream()));
+		// Servers without support for ranges answer with the whole file
+		$status = 200;
+		if ($code === self::STATUS_PARTIAL_CONTENT) {
+			$status                   = self::STATUS_PARTIAL_CONTENT;
+			$headers['Content-Range'] = $contentRange;
+		}
+
+		throw new EarlyExitException(new PsrResponse($status, $headers, $result->getBodyStream()));
+	}
+
+	/**
+	 * Browsers request a part of the file to jump to a position that is not loaded yet.
+	 *
+	 * Several ranges at once are ignored, because their response is neither audio nor video.
+	 *
+	 * @return array{Range?: string}
+	 */
+	private function getRangeHeader(): array
+	{
+		$range = (string) ($this->server['HTTP_RANGE'] ?? '');
+
+		return preg_match('/^bytes=(\d+-\d*|-\d+)$/D', $range) ? ['Range' => $range] : [];
 	}
 
 	/**
