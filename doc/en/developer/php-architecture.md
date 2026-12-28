@@ -229,6 +229,11 @@ Never add a baseline entry by hand.
 A new top-level folder in `src/` needs a layer in `deptrac.yaml`, otherwise the check fails.
 The composition root (`DI`, `App`, `Core\Console`) may use every tier, but nothing may use it, so a new class calling `DI::` fails as well.
 
+**Contracts:** `src/Contracts/` (`Friendica\Contracts\`) holds what addons and themes may depend on. It is no tier:
+it depends on nothing and every tier may use it. It holds only interfaces, enums and `final readonly` value objects,
+enforced by `tests/Unit/Architecture/ContractsTest.php`. `Friendica\Contracts\Event` gets an interface for each event as
+addons need it, the event class implements it and the interface defines its `NAME`.
+
 **Frozen folders:** `src/Object/`, `src/Factory/` and `src/Collection/` may shrink, never grow.
 New factories, collections and typed objects go next to their feature (`src/<Feature>/Factory/`, …), enforced by `tests/Unit/Architecture/FrozenNamespaceTest.php`.
 

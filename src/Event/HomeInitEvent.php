@@ -12,14 +12,10 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Event is emitted once the home page is visited.
- *
  * @internal
  */
-final class HomeInitEvent extends AbstractEvent
+final class HomeInitEvent extends AbstractEvent implements \Friendica\Contracts\Event\HomeInitEvent
 {
-	public const NAME = 'friendica.home_init';
-
 	/** @internal */
 	public function __construct()
 	{

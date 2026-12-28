@@ -31,17 +31,17 @@ class JotNetworksEventTest extends TestCase
 
 	public function testGetJotnetsFields(): void
 	{
-		$event = new JotNetworksEvent([['type' => 'checkbox']]);
+		$event = new JotNetworksEvent([['type' => 'checkbox', 'field' => []]]);
 
-		$this->assertSame([['type' => 'checkbox']], $event->getJotnetsFields());
+		$this->assertSame([['type' => 'checkbox', 'field' => []]], $event->getJotnetsFields());
 	}
 
 	public function testSetJotnetsFields(): void
 	{
 		$event = new JotNetworksEvent([]);
 
-		$event->setJotnetsFields([['type' => 'checkbox']]);
+		$event->setJotnetsFields([['type' => 'checkbox', 'field' => []]]);
 
-		$this->assertSame([['type' => 'checkbox']], $event->getJotnetsFields());
+		$this->assertSame([['type' => 'checkbox', 'field' => []]], $event->getJotnetsFields());
 	}
 }

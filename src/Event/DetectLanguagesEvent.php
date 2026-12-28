@@ -12,15 +12,10 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired after the language detection, to allow alternative language detection
- * methods to modify the result.
- *
  * @internal
  */
-final class DetectLanguagesEvent extends AbstractEvent
+final class DetectLanguagesEvent extends AbstractEvent implements \Friendica\Contracts\Event\DetectLanguagesEvent
 {
-	public const NAME = 'friendica.data.detect_languages';
-
 	/**
 	 * @internal
 	 */
