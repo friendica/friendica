@@ -26,7 +26,7 @@ class ReadOnlyFileConfigTest extends TestCase
 		self::assertEmpty($config->getCache()->getAll());
 	}
 
-	public static function dataTestCat()
+	public static function dataTestCat(): array
 	{
 		return [
 			'test_with_hashmap' => [
