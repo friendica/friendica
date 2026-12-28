@@ -41,6 +41,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `unfollow` | `\Friendica\Event\UnfollowContactEvent` |
 | `revoke_follow` | `\Friendica\Event\RevokeFollowContactEvent` |
 | `block` | `\Friendica\Event\BlockContactEvent` |
+| `block_player` | `\Friendica\Event\BlockPlayerEvent` |
 | `unblock` | `\Friendica\Event\UnblockContactEvent` |
 | `tagged` | `\Friendica\Event\ItemTaggedEvent` |
 | `item_photo_menu` | `\Friendica\Event\ItemPhotoMenuEvent` |
@@ -56,6 +57,7 @@ Legacy hooks registered via `\Friendica\Core\Hook::register()` are still support
 | `parse_link` | `\Friendica\Event\ParseLinkEvent` |
 | `lockview_content` | `\Friendica\Event\PermissionTooltipContentEvent` |
 | `probe_detect` | `\Friendica\Event\ProbeDetectEvent` |
+| `probe_url` | `\Friendica\Event\ProbeUrlEvent` |
 | `support_follow` | `\Friendica\Event\ProtocolSupportsFollowEvent` |
 | `support_probe` | `\Friendica\Event\ProtocolSupportsProbeEvent` |
 | `support_revoke_follow` | `\Friendica\Event\ProtocolSupportsRevokeFollowEvent` |
@@ -1056,6 +1058,22 @@ Fired before the permission tooltip HTML content is rendered.
 **Modifiable:**
 - `setModelArray(array $model): void` — change the model
 
+### `\Friendica\Event\BlockPlayerEvent`
+
+Fired when a media with an embeddable player is loaded.
+It can be used to block players that can't be used on other sites, or to allow a player that is blocked by default.
+Media with a blocked player is displayed with a link to its page.
+The event is fired for every media that is displayed, so listeners must be fast and must not perform network requests.
+
+**Contained data:**
+- `getUrl(): string` — the URL of the media (read-only)
+- `getPlayerUrl(): string` — the URL of the player, empty if there is none (read-only)
+- `getEmbedHtml(): string` — the HTML of the player, empty if there is none (read-only)
+- `isBlocked(): bool` — whether the player is blocked
+
+**Modifiable:**
+- `setBlocked(bool $blocked): void` — block or allow the player
+
 ### `\Friendica\Event\ProbeDetectEvent`
 
 Fired before trying to detect the target network of a URI. If the `result` is set, it is returned immediately.
@@ -1068,6 +1086,17 @@ Fired before trying to detect the target network of a URI. If the `result` is se
 
 **Modifiable:**
 - `setResult(array|false|null $result): void` — report the probe result
+
+### `\Friendica\Event\ProbeUrlEvent`
+
+Fired before a URL is probed. It can be used to replace the URL of a page with a URL that can be probed, e.g. the URL of a feed that isn't linked on the page.
+The event can be fired several times for the same contact, also with a URL that has already been replaced.
+
+**Contained data:**
+- `getUrl(): string` — the URL or address that will be probed
+
+**Modifiable:**
+- `setUrl(string $url): void` — replace the URL
 
 ### `\Friendica\Event\ProtocolSupportsFollowEvent`
 

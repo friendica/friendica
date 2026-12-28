@@ -27,6 +27,7 @@ use Friendica\Event\AvatarLookupEvent;
 use Friendica\Event\BbcodeToHtmlStartEvent;
 use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Event\BlockContactEvent;
+use Friendica\Event\BlockPlayerEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ContactPhotoMenuEvent;
@@ -82,6 +83,7 @@ use Friendica\Event\PhotoUploadEvent;
 use Friendica\Event\PhotoUploadFormEvent;
 use Friendica\Event\PhotoUploadStartEvent;
 use Friendica\Event\ProbeDetectEvent;
+use Friendica\Event\ProbeUrlEvent;
 use Friendica\Event\ProfileSettingsFormEvent;
 use Friendica\Event\ProfileSettingsPostEvent;
 use Friendica\Event\ProfileSidebarEvent;
@@ -168,6 +170,7 @@ final class HookEventBridge
 		BbcodeToHtmlStartEvent::NAME            => 'bbcode',
 		BbcodeToMarkdownEndEvent::NAME          => 'bb2diaspora',
 		BlockContactEvent::NAME                 => 'block',
+		BlockPlayerEvent::NAME                  => 'block_player',
 		CacheItemEvent::NAME                    => 'put_item_in_cache',
 		CheckItemNotificationEvent::NAME        => 'check_item_notification',
 		ConnectorSettingsEvent::NAME            => 'connector_settings',
@@ -236,6 +239,7 @@ final class HookEventBridge
 		PreparePostFilterContentEvent::NAME     => 'prepare_body_content_filter',
 		PreparePostStartEvent::NAME             => 'prepare_body_init',
 		ProbeDetectEvent::NAME                  => 'probe_detect',
+		ProbeUrlEvent::NAME                     => 'probe_url',
 		ProfileSettingsFormEvent::NAME          => 'profile_edit',
 		ProfileSettingsPostEvent::NAME          => 'profile_post',
 		ProfileSidebarEvent::NAME               => 'profile_sidebar',
@@ -291,6 +295,7 @@ final class HookEventBridge
 			BbcodeToHtmlStartEvent::NAME            => 'onBbcodeToHtmlEvent',
 			BbcodeToMarkdownEndEvent::NAME          => 'onBbcodeToMarkdownEndEvent',
 			BlockContactEvent::NAME                 => 'onBlockContactEvent',
+			BlockPlayerEvent::NAME                  => 'onBlockPlayerEvent',
 			CacheItemEvent::NAME                    => 'onCacheItemEvent',
 			CheckItemNotificationEvent::NAME        => 'onCheckItemNotificationEvent',
 			ConnectorSettingsEvent::NAME            => 'onConnectorSettingsEvent',
@@ -359,6 +364,7 @@ final class HookEventBridge
 			PreparePostFilterContentEvent::NAME     => 'onPreparePostFilterContentEvent',
 			PreparePostStartEvent::NAME             => 'onPreparePostStartEvent',
 			ProbeDetectEvent::NAME                  => 'onProbeDetectEvent',
+			ProbeUrlEvent::NAME                     => 'onProbeUrlEvent',
 			ProfileSettingsFormEvent::NAME          => 'onProfileSettingsFormEvent',
 			ProfileSettingsPostEvent::NAME          => 'onProfileSettingsPostEvent',
 			ProfileSidebarEvent::NAME               => 'onProfileSidebarEvent',
@@ -1016,6 +1022,23 @@ final class HookEventBridge
 	}
 
 	/**
+	 * Map the BlockPlayerEvent to `block_player` hook
+	 */
+	public static function onBlockPlayerEvent(BlockPlayerEvent $event): void
+	{
+		$hook_data = [
+			'url'        => $event->getUrl(),
+			'player_url' => $event->getPlayerUrl(),
+			'embed_html' => $event->getEmbedHtml(),
+			'blocked'    => $event->isBlocked(),
+		];
+
+		$hook_data = static::callHook($event->getName(), $hook_data);
+
+		$event->setBlocked((bool) ($hook_data['blocked'] ?? $event->isBlocked()));
+	}
+
+	/**
 	 * Map the ProbeDetectEvent to `probe_detect` hook
 	 */
 	public static function onProbeDetectEvent(ProbeDetectEvent $event): void
@@ -1032,6 +1055,16 @@ final class HookEventBridge
 		if (isset($hook_data['result'])) {
 			$event->setResult(is_array($hook_data['result']) ? $hook_data['result'] : false);
 		}
+	}
+
+	/**
+	 * Map the ProbeUrlEvent to `probe_url` hook
+	 */
+	public static function onProbeUrlEvent(ProbeUrlEvent $event): void
+	{
+		$hook_data = static::callHook($event->getName(), ['url' => $event->getUrl()]);
+
+		$event->setUrl(static::stringOrKeep($hook_data['url'] ?? null, $event->getUrl()));
 	}
 
 	/**

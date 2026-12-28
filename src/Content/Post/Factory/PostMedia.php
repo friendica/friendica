@@ -10,19 +10,24 @@ namespace Friendica\Content\Post\Factory;
 use Friendica\BaseFactory;
 use Friendica\Capabilities\ICanCreateFromTableRow;
 use Friendica\Content\Post\Entity\PostMedia as PostMediaEntity;
+use Friendica\Event\BlockPlayerEvent;
 use Friendica\Model\Post;
 use Friendica\Network\Entity\MimeType as MimeTypeEntity;
 use Friendica\Network\Factory\MimeType as MimeTypeFactory;
 use Friendica\Util\Images;
 use Friendica\Util\Network as UtilNetwork;
 use GuzzleHttp\Psr7\Uri;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
 class PostMedia extends BaseFactory implements ICanCreateFromTableRow
 {
-	public function __construct(private readonly MimeTypeFactory $mimeTypeFactory, LoggerInterface $logger)
-	{
+	public function __construct(
+		private readonly MimeTypeFactory $mimeTypeFactory,
+		private readonly EventDispatcherInterface $eventDispatcher,
+		LoggerInterface $logger,
+	) {
 		parent::__construct($logger);
 	}
 
@@ -66,7 +71,31 @@ class PostMedia extends BaseFactory implements ICanCreateFromTableRow
 			$row['embed-height'],
 			$row['page-type'],
 			$row['schematypes'] ? json_decode((string) $row['schematypes'], true) : null,
+			$this->isBlockedPlayer((string) $row['url'], (string) $row['player-url'], (string) $row['embed-html']),
 		);
+	}
+
+	/**
+	 * Checks for players that are provided via oEmbed but can't be used on other sites
+	 *
+	 * All rules for blocked players belong here.
+	 *
+	 * @param string $url       URL of the media
+	 * @param string $playerUrl URL of the player, empty when there is none
+	 * @param string $embedHtml HTML of the player, empty when there is none
+	 * @return bool
+	 */
+	private function isBlockedPlayer(string $url, string $playerUrl, string $embedHtml): bool
+	{
+		if ($playerUrl === '' && $embedHtml === '') {
+			return false;
+		}
+
+		// Dailymotion only allows embedding with the player ID of a customer
+		// @see https://developers.dailymotion.com/reference/migration-guide-new-embed-endpoint
+		$blocked = preg_match('~//(geo\.dailymotion\.com/player\.html|(www\.)?dailymotion\.com/embed/)~', $playerUrl . ' ' . $embedHtml) === 1;
+
+		return $this->eventDispatcher->dispatch(new BlockPlayerEvent($url, $playerUrl, $embedHtml, $blocked))->isBlocked();
 	}
 
 	/**

@@ -176,6 +176,7 @@ class PostMedia extends BaseEntity
 		?int $embedHeight = null,
 		?string $pageType = null,
 		?array $schemaTypes = null,
+		private readonly bool $playerBlocked = false,
 	) {
 		$this->uriId          = $uriId;
 		$this->url            = $url;
@@ -220,7 +221,7 @@ class PostMedia extends BaseEntity
 	 */
 	public function hasPlayerUrl(): bool
 	{
-		return !is_null($this->playerUrl) && $this->playerUrl !== '';
+		return !is_null($this->playerUrl) && $this->playerUrl !== '' && !$this->playerBlocked;
 	}
 
 	/**
@@ -250,7 +251,7 @@ class PostMedia extends BaseEntity
 	 */
 	public function hasEmbedHtml(): bool
 	{
-		return !is_null($this->embedHtml) && $this->embedHtml !== '';
+		return !is_null($this->embedHtml) && $this->embedHtml !== '' && !$this->playerBlocked;
 	}
 
 	/**
@@ -461,6 +462,7 @@ class PostMedia extends BaseEntity
 			$this->embedHeight,
 			$this->pageType,
 			$this->schemaTypes,
+			$this->playerBlocked,
 		);
 	}
 
@@ -501,6 +503,7 @@ class PostMedia extends BaseEntity
 			$this->embedHeight,
 			$this->pageType,
 			$this->schemaTypes,
+			$this->playerBlocked,
 		);
 	}
 

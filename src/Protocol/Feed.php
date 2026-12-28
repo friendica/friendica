@@ -331,7 +331,8 @@ class Feed
 			return [];
 		}
 
-		$mediaType = self::getMediaType($xpath, $entries, $atomns, $podcast, $youtube);
+		$videoFeed = $youtube || (empty($podcast) && self::hasVideoPlayers($xpath, $entries));
+		$mediaType = self::getMediaType($xpath, $entries, $atomns, $podcast, $videoFeed);
 		if (!$dryRun && ((int) ($contact['media-type'] ?? Item::PT_ARTICLE) !== $mediaType)) {
 			// The media type belongs to the feed, so it is set for the public contact and the contacts of all users
 			Contact::update(['media-type' => $mediaType], empty($contact['uri-id']) ? ['id' => $contact['id']] : ['uri-id' => $contact['uri-id']]);
@@ -345,7 +346,7 @@ class Feed
 			$total_items = $max_items;
 		}
 
-		$processed = self::processEntries($entries, $total_items, $header, $author, $contact, $importer, $xpath, $atomns, $basepath, $podcast, $youtube, $dryRun);
+		$processed = self::processEntries($entries, $total_items, $header, $author, $contact, $importer, $xpath, $atomns, $basepath, $podcast, $videoFeed, $dryRun);
 
 		$items          = $processed['items'];
 		$postings       = $processed['postings'];
@@ -436,7 +437,49 @@ class Feed
 		return $title;
 	}
 
-	private static function processEntries(DOMNodeList $entries, int $total_items, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, array $podcast, bool $youtube, bool $dryRun): array
+	/**
+	 * Set the creation and edit date of an entry
+	 *
+	 * @param DOMXPath $xpath
+	 * @param string   $atomns Prefix of the Atom namespace
+	 * @param DOMNode  $entry  Entry of the feed
+	 * @param array    $item   Post that is created from the entry
+	 * @return array Post
+	 */
+	private static function setEntryDates(DOMXPath $xpath, string $atomns, DOMNode $entry, array $item): array
+	{
+		$published = XML::getFirstNodeValue($xpath, $atomns . ':published/text()', $entry);
+
+		if (empty($published)) {
+			$published = XML::getFirstNodeValue($xpath, 'pubDate/text()', $entry);
+		}
+
+		if (empty($published)) {
+			$published = XML::getFirstNodeValue($xpath, 'dc:date/text()', $entry);
+		}
+
+		$updated = XML::getFirstNodeValue($xpath, $atomns . ':updated/text()', $entry);
+
+		if (empty($updated) && !empty($published)) {
+			$updated = $published;
+		}
+
+		if (empty($published) && !empty($updated)) {
+			$published = $updated;
+		}
+
+		if ($published != '') {
+			$item['created'] = trim($published);
+		}
+
+		if ($updated != '') {
+			$item['edited'] = trim($updated);
+		}
+
+		return $item;
+	}
+
+	private static function processEntries(DOMNodeList $entries, int $total_items, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, array $podcast, bool $videoFeed, bool $dryRun): array
 	{
 		$postings       = [];
 		$creation_dates = [];
@@ -497,6 +540,13 @@ class Feed
 				}
 			}
 
+			// MediathekViewWeb links the video file, the page of the broadcaster is provided in its own element
+			$websiteUrl = XML::getFirstNodeValue($xpath, 'websiteUrl/text()', $entry);
+
+			if (empty($item['plink'])) {
+				$item['plink'] = $websiteUrl;
+			}
+
 			if (empty($item['plink'])) {
 				$item['plink'] = XML::getFirstNodeValue($xpath, 'link/text()', $entry);
 			}
@@ -549,33 +599,7 @@ class Feed
 
 			$item['title'] = self::getTitleFromItemOrEntry($item, $xpath, $atomns, $entry);
 
-			$published = XML::getFirstNodeValue($xpath, $atomns . ':published/text()', $entry);
-
-			if (empty($published)) {
-				$published = XML::getFirstNodeValue($xpath, 'pubDate/text()', $entry);
-			}
-
-			if (empty($published)) {
-				$published = XML::getFirstNodeValue($xpath, 'dc:date/text()', $entry);
-			}
-
-			$updated = XML::getFirstNodeValue($xpath, $atomns . ':updated/text()', $entry);
-
-			if (empty($updated) && !empty($published)) {
-				$updated = $published;
-			}
-
-			if (empty($published) && !empty($updated)) {
-				$published = $updated;
-			}
-
-			if ($published != '') {
-				$item['created'] = trim($published);
-			}
-
-			if ($updated != '') {
-				$item['edited'] = trim($updated);
-			}
+			$item = self::setEntryDates($xpath, $atomns, $entry, $item);
 
 			if (!$dryRun) {
 				$condition = [
@@ -618,11 +642,12 @@ class Feed
 
 			[$attachments, $episode, $episodeType] = self::getEnclosures($xpath, $entry, $atomns, $podcast, $item);
 
-			// YouTube videos are embedded with the player of the video page
-			$video = self::isYouTubeVideo($xpath, $entry, $youtube, $item['plink']);
+			// Videos from video platforms are embedded with the player of the video page
+			$youtube = self::isYouTubeVideo($xpath, $entry);
+			$video   = $videoFeed && !empty($item['plink']) && ($youtube || self::hasVideoPlayer($xpath, $entry));
 			if ($video) {
-				$attachments[] = self::getYouTubeMedia($xpath, $entry, $item);
-				DI::logger()->debug('YouTube video detected', ['uri' => $item['uri'], 'plink' => $item['plink']]);
+				$attachments[] = self::getVideoMedia($xpath, $entry, $item);
+				DI::logger()->debug('Video detected', ['uri' => $item['uri'], 'plink' => $item['plink']]);
 			}
 
 			$taglist    = [];
@@ -636,8 +661,8 @@ class Feed
 				$body    = self::getEpisodeBody($xpath, $entry);
 				$summary = '';
 				$item    = self::setEpisodeProperties($xpath, $entry, $podcast, $item);
-			} elseif ($video) {
-				// The description of a video is plain text
+			} elseif ($video && $youtube) {
+				// The description of a YouTube video is plain text
 				$body    = nl2br(htmlspecialchars(trim(XML::getFirstNodeValue($xpath, 'media:group/media:description', $entry))));
 				$summary = '';
 			} else {
@@ -685,6 +710,11 @@ class Feed
 			} elseif (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
 				DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
 				continue;
+			}
+
+			// The feeds of MediathekViewWeb contain no pictures
+			if ($episode && !empty($websiteUrl)) {
+				$attachments = self::addPagePreview($attachments, $item['plink']);
 			}
 
 			// Podcast episodes and videos carry all information in the feed, so the setting of the contact doesn't apply
@@ -830,6 +860,7 @@ class Feed
 	 * Fetch the channel data of a podcast
 	 *
 	 * Podcasts are detected by the namespace of the iTunes podcast extension or the Podcasting 2.0 extension.
+	 * The feeds of MediathekViewWeb use neither of them, but their entries have got the same structure.
 	 *
 	 * @param DOMDocument $doc
 	 * @param DOMXPath    $xpath
@@ -837,7 +868,9 @@ class Feed
 	 */
 	private static function getPodcastChannel(DOMDocument $doc, DOMXPath $xpath): array
 	{
-		if ((self::getNamespace($doc, self::ITUNES) === null) && (self::getNamespace($doc, self::PODCAST) === null)) {
+		$mediathek = $xpath->query('/rss/channel/item[enclosure]/websiteUrl')->length > 0;
+
+		if (!$mediathek && (self::getNamespace($doc, self::ITUNES) === null) && (self::getNamespace($doc, self::PODCAST) === null)) {
 			return [];
 		}
 
@@ -931,15 +964,15 @@ class Feed
 	 * News feeds often contain single videos or audio files, so a podcast is only assumed when most entries are episodes.
 	 *
 	 * @param DOMXPath    $xpath
-	 * @param DOMNodeList $entries Entries of the feed
-	 * @param string      $atomns  Prefix of the Atom namespace
-	 * @param array       $podcast Channel data of the podcast, empty when the feed isn't a podcast
-	 * @param bool        $youtube The feed is a YouTube channel
+	 * @param DOMNodeList $entries   Entries of the feed
+	 * @param string      $atomns    Prefix of the Atom namespace
+	 * @param array       $podcast   Channel data of the podcast, empty when the feed isn't a podcast
+	 * @param bool        $videoFeed The feed belongs to a video platform
 	 * @return int Post type (Item::PT_ARTICLE, Item::PT_AUDIO, Item::PT_VIDEO or Item::PT_DOCUMENT)
 	 */
-	private static function getMediaType(DOMXPath $xpath, DOMNodeList $entries, string $atomns, array $podcast, bool $youtube): int
+	private static function getMediaType(DOMXPath $xpath, DOMNodeList $entries, string $atomns, array $podcast, bool $videoFeed): int
 	{
-		if ($youtube) {
+		if ($videoFeed) {
 			return Item::PT_DOCUMENT;
 		}
 
@@ -1009,7 +1042,7 @@ class Feed
 		$media = [
 			'name'      => $item['title'],
 			'preview'   => self::getEpisodeImage($xpath, $entry) ?: $podcast['image'],
-			'duration'  => self::getDuration(XML::getFirstNodeValue($xpath, 'itunes:duration/text()', $entry)),
+			'duration'  => self::getDuration(XML::getFirstNodeValue($xpath, 'itunes:duration/text()|duration/text()', $entry)),
 			'language'  => $podcast['language'],
 			'published' => !empty($item['created']) ? DateTimeFormat::utc($item['created']) : '',
 		];
@@ -1018,7 +1051,28 @@ class Feed
 	}
 
 	/**
-	 * Fetch the link attachment of a YouTube video
+	 * Use the picture of the linked page as the preview of the attachments
+	 *
+	 * @param array  $attachments
+	 * @param string $url Link of the page
+	 * @return array Attachments
+	 */
+	private static function addPagePreview(array $attachments, string $url): array
+	{
+		$preview = ParseUrl::getSiteinfoCached($url)['images'][0]['src'] ?? '';
+		DI::logger()->debug('Fetched preview from the linked page', ['url' => $url, 'preview' => $preview]);
+
+		if ($preview !== '') {
+			foreach ($attachments as $key => $attachment) {
+				$attachments[$key]['preview'] = $preview;
+			}
+		}
+
+		return $attachments;
+	}
+
+	/**
+	 * Fetch the link attachment of a video from a video platform
 	 *
 	 * The page data and the player are fetched via oEmbed when the attachment is stored.
 	 * The data from the feed is used as a fallback.
@@ -1028,16 +1082,17 @@ class Feed
 	 * @param array    $item  Post that is created from the entry
 	 * @return array Media fields
 	 */
-	private static function getYouTubeMedia(DOMXPath $xpath, DOMNode $entry, array $item): array
+	private static function getVideoMedia(DOMXPath $xpath, DOMNode $entry, array $item): array
 	{
 		$media = [
 			'uri-id'      => -1,
 			'type'        => PostMedia::TYPE_HTML,
 			'url'         => $item['plink'],
 			'mimetype'    => 'text/html',
-			'name'        => trim(XML::getFirstNodeValue($xpath, 'media:group/media:title', $entry)) ?: $item['title'],
+			'name'        => trim(XML::getFirstNodeValue($xpath, 'media:group/media:title|media:content/media:title', $entry)) ?: $item['title'],
 			'description' => trim(XML::getFirstNodeValue($xpath, 'media:group/media:description', $entry)),
-			'preview'     => trim(XML::getFirstNodeValue($xpath, 'media:group/media:thumbnail/@url', $entry)),
+			'preview'     => trim(XML::getFirstNodeValue($xpath, 'media:thumbnail/@url|media:content/media:thumbnail/@url|media:group/media:thumbnail/@url', $entry)),
+			'duration'    => self::getDuration(XML::getFirstNodeValue($xpath, 'media:content/@duration|media:group/media:content/@duration', $entry)),
 			'published'   => !empty($item['created']) ? DateTimeFormat::utc($item['created']) : '',
 		];
 
@@ -1107,17 +1162,50 @@ class Feed
 	}
 
 	/**
-	 * Check if an entry of a YouTube feed is a video
+	 * Check if an entry is a YouTube video
 	 *
 	 * @param DOMXPath $xpath
-	 * @param DOMNode  $entry   Entry of the feed
-	 * @param bool     $youtube "true" for YouTube feeds
-	 * @param string   $plink   Link of the entry
+	 * @param DOMNode  $entry Entry of the feed
 	 * @return bool
 	 */
-	private static function isYouTubeVideo(DOMXPath $xpath, DOMNode $entry, bool $youtube, string $plink): bool
+	private static function isYouTubeVideo(DOMXPath $xpath, DOMNode $entry): bool
 	{
-		return $youtube && !empty($plink) && (XML::getFirstNodeValue($xpath, 'yt:videoId/text()', $entry) !== '');
+		return XML::getFirstNodeValue($xpath, 'yt:videoId/text()', $entry) !== '';
+	}
+
+	/**
+	 * Check if an entry contains a video player that can be embedded, it is provided by video platforms like Vimeo
+	 *
+	 * Some platforms (e.g. Dailymotion) provide the link to their page instead, these entries are treated like any other link.
+	 *
+	 * @param DOMXPath $xpath
+	 * @param DOMNode  $entry Entry of the feed
+	 * @return bool
+	 */
+	private static function hasVideoPlayer(DOMXPath $xpath, DOMNode $entry): bool
+	{
+		$player = XML::getFirstNodeValue($xpath, "media:player/@url|media:content[not(@medium) or @medium='video']/media:player/@url", $entry);
+
+		return $player !== '' && $player !== XML::getFirstNodeValue($xpath, 'link/text()', $entry);
+	}
+
+	/**
+	 * Check if most entries of a feed contain a video player, single videos also appear in news feeds
+	 *
+	 * @param DOMXPath    $xpath
+	 * @param DOMNodeList $entries Entries of the feed
+	 * @return bool
+	 */
+	private static function hasVideoPlayers(DOMXPath $xpath, DOMNodeList $entries): bool
+	{
+		$videos = 0;
+		foreach ($entries as $entry) {
+			if (self::hasVideoPlayer($xpath, $entry)) {
+				$videos++;
+			}
+		}
+
+		return $videos * 2 > $entries->length;
 	}
 
 	/**

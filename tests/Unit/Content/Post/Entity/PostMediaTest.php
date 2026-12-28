@@ -56,4 +56,19 @@ final class PostMediaTest extends TestCase
 		self::assertStringStartsWith('/photo/preview/' . Proxy::PIXEL_MEDIUM . '/' . self::ID . '?blur=1&', $path);
 		self::assertHashFits($path);
 	}
+
+	public function testBlockedPlayerIsNotEmbeddable(): void
+	{
+		$url      = new Uri('https://remote.example/video');
+		$mimetype = new MimeType('text', 'html');
+		$player   = new Uri('https://remote.example/player');
+
+		$allowed = new PostMedia(23, $url, PostMedia::TYPE_HTML, $mimetype, null, playerUrl: $player, playerHeight: 270, embedHtml: '<iframe></iframe>');
+		$blocked = new PostMedia(23, $url, PostMedia::TYPE_HTML, $mimetype, null, playerUrl: $player, playerHeight: 270, embedHtml: '<iframe></iframe>', playerBlocked: true);
+
+		self::assertTrue($allowed->isEmbeddable());
+		self::assertFalse($blocked->isEmbeddable());
+		self::assertFalse($blocked->withUrl(new Uri('https://remote.example/other'))->isEmbeddable());
+		self::assertSame($player, $blocked->playerUrl);
+	}
 }
