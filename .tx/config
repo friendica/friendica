@@ -4,6 +4,7 @@
 
 [main]
 host = https://api.transifex.com
+lang_map = da_DK: da-dk, en_GB: en-gb, en_US: en-us, fi_FI: fi-fi, nb_NO: nb-no, pt_BR: pt-br, ro_RO: ro, zh_CN: zh-cn, zh_TW: zh-tw
 
 [o:Friendica:p:friendica:r:messagespo]
 file_filter = view/lang/<lang>/messages.po
