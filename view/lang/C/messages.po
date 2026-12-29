@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-29 17:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,8 +46,8 @@ msgid "Item not found."
 msgstr ""
 
 #: mod/item.php:526 mod/message.php:57 mod/message.php:141 mod/photos.php:117
-#: mod/photos.php:420 src/Model/Event.php:524 src/Module/Attach.php:40
-#: src/Module/BaseApi.php:97 src/Module/BaseNotifications.php:82
+#: mod/photos.php:401 src/Model/Event.php:524 src/Module/Attach.php:40
+#: src/Module/BaseApi.php:98 src/Module/BaseNotifications.php:82
 #: src/Module/BaseSettings.php:38 src/Module/Calendar/Event/API.php:76
 #: src/Module/Calendar/Event/Form.php:73 src/Module/Calendar/Export.php:79
 #: src/Module/Calendar/Show.php:71 src/Module/Calendar/View.php:46
@@ -159,7 +159,7 @@ msgstr ""
 msgid "Your message"
 msgstr ""
 
-#: mod/message.php:193 mod/message.php:348 mod/photos.php:76 mod/photos.php:630
+#: mod/message.php:193 mod/message.php:348 mod/photos.php:76 mod/photos.php:611
 #: src/Content/Conversation/StatusEditor.php:154 src/Module/Post/Edit.php:146
 #: src/Module/Profile/Photos.php:325 src/Module/Profile/Photos.php:345
 #: src/Module/Profile/Photos.php:348
@@ -298,52 +298,52 @@ msgstr ""
 msgid "No photos selected"
 msgstr ""
 
-#: mod/photos.php:458
+#: mod/photos.php:439
 msgid "Upload photo to this album"
 msgstr ""
 
-#: mod/photos.php:458
+#: mod/photos.php:439
 msgid "Upload selected photo"
 msgstr ""
 
-#: mod/photos.php:474
+#: mod/photos.php:455
 #, php-format
 msgid "The maximum accepted image size is %s"
 msgstr ""
 
-#: mod/photos.php:481
+#: mod/photos.php:462
 #, php-format
 msgid "Upload Photos to %s"
 msgstr ""
 
-#: mod/photos.php:481
+#: mod/photos.php:462
 msgid "Upload Photos"
 msgstr ""
 
-#: mod/photos.php:485
+#: mod/photos.php:466
 msgid "Album name: "
 msgstr ""
 
-#: mod/photos.php:486
+#: mod/photos.php:467
 msgid "If you want to add this photo to an album, begin typing its name, and existing albums will be suggested, which you can select. If you choose something new, it will be created."
 msgstr ""
 
-#: mod/photos.php:489 mod/photos.php:818
+#: mod/photos.php:470 mod/photos.php:799
 #: src/Content/Conversation/StatusEditor.php:191
 #: src/Module/Calendar/Event/Form.php:266 src/Module/Item/Compose.php:171
 #: src/Module/Post/Edit.php:200
 msgid "Permissions"
 msgstr ""
 
-#: mod/photos.php:556
+#: mod/photos.php:537
 msgid "Do you really want to delete this photo album and all its photos?"
 msgstr ""
 
-#: mod/photos.php:557
+#: mod/photos.php:538
 msgid "Delete Album"
 msgstr ""
 
-#: mod/photos.php:558 mod/photos.php:662 src/Module/Contact/Follow.php:183
+#: mod/photos.php:539 mod/photos.php:643 src/Module/Contact/Follow.php:183
 #: src/Module/Contact/Revoke.php:92 src/Module/Contact/Unfollow.php:107
 #: src/Module/Folders/Rename.php:96 src/Module/Media/BaseBrowser.php:86
 #: src/Module/Post/Edit.php:184 src/Module/Post/Tag/Remove.php:107
@@ -353,113 +353,113 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: mod/photos.php:575
+#: mod/photos.php:556
 msgid "New album name: "
 msgstr ""
 
-#: mod/photos.php:579 mod/photos.php:821 src/Module/Calendar/Event/Form.php:124
+#: mod/photos.php:560 mod/photos.php:802 src/Module/Calendar/Event/Form.php:124
 #: src/Module/Settings/Server/Index.php:100
 #: src/Module/Settings/TrustedHosts/Index.php:89
 msgid "Save changes"
 msgstr ""
 
-#: mod/photos.php:583
+#: mod/photos.php:564
 msgid "Edit Album"
 msgstr ""
 
-#: mod/photos.php:584
+#: mod/photos.php:565
 msgid "Delete album"
 msgstr ""
 
-#: mod/photos.php:588
+#: mod/photos.php:569
 msgid "Download album"
 msgstr ""
 
-#: mod/photos.php:592
+#: mod/photos.php:573
 msgid "Show Newest First"
 msgstr ""
 
-#: mod/photos.php:594
+#: mod/photos.php:575
 msgid "Show Oldest First"
 msgstr ""
 
-#: mod/photos.php:615 src/Module/Profile/Photos.php:296
+#: mod/photos.php:596 src/Module/Profile/Photos.php:296
 msgid "View Photo"
 msgstr ""
 
-#: mod/photos.php:648
+#: mod/photos.php:629
 msgid "Permission denied. Access to this item may be restricted."
 msgstr ""
 
-#: mod/photos.php:650
+#: mod/photos.php:631
 msgid "Photo not available"
 msgstr ""
 
-#: mod/photos.php:660
+#: mod/photos.php:641
 msgid "Do you really want to delete this photo?"
 msgstr ""
 
-#: mod/photos.php:661 mod/photos.php:822
+#: mod/photos.php:642 mod/photos.php:803
 msgid "Delete Photo"
 msgstr ""
 
-#: mod/photos.php:759
+#: mod/photos.php:740
 msgid "View photo"
 msgstr ""
 
-#: mod/photos.php:761
+#: mod/photos.php:742
 msgid "Edit photo"
 msgstr ""
 
-#: mod/photos.php:762
+#: mod/photos.php:743
 msgid "Delete photo"
 msgstr ""
 
-#: mod/photos.php:763 mod/photos.php:847
+#: mod/photos.php:744 mod/photos.php:828
 #: src/Module/Settings/Profile/Photo/Crop.php:202
 msgid "Use as profile picture"
 msgstr ""
 
-#: mod/photos.php:765 mod/photos.php:848
+#: mod/photos.php:746 mod/photos.php:829
 #: src/Content/Post/MediaUsageRenderer.php:33
 #: src/Module/Settings/Attachments.php:134
 msgid "Used in posts"
 msgstr ""
 
-#: mod/photos.php:773
+#: mod/photos.php:754
 msgid "Private Photo"
 msgstr ""
 
-#: mod/photos.php:779
+#: mod/photos.php:760
 msgid "View Full Size"
 msgstr ""
 
-#: mod/photos.php:810
+#: mod/photos.php:791
 msgid "New album name"
 msgstr ""
 
-#: mod/photos.php:811
+#: mod/photos.php:792
 msgid "Caption"
 msgstr ""
 
-#: mod/photos.php:812
+#: mod/photos.php:793
 msgid "Do not rotate"
 msgstr ""
 
-#: mod/photos.php:813
+#: mod/photos.php:794
 msgid "Rotate CW (right)"
 msgstr ""
 
-#: mod/photos.php:814
+#: mod/photos.php:795
 msgid "Rotate CCW (left)"
 msgstr ""
 
-#: mod/photos.php:845 src/Content/Widget.php:223 src/Model/Event.php:666
+#: mod/photos.php:826 src/Content/Widget.php:223 src/Model/Event.php:666
 #: src/Module/Calendar/Event/Show.php:77
 msgid "Edit"
 msgstr ""
 
-#: mod/photos.php:846 src/Model/Event.php:668
+#: mod/photos.php:827 src/Model/Event.php:668
 #: src/Module/Calendar/Event/Show.php:79
 #: src/Module/Moderation/Users/Active.php:92
 #: src/Module/Moderation/Users/Blocked.php:92
@@ -471,7 +471,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: mod/photos.php:849
+#: mod/photos.php:830
 msgid "Back to viewing"
 msgstr ""
 
@@ -1536,7 +1536,7 @@ msgstr[1] ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:396
 #: src/Content/Conversation/PostTemplateBuilder.php:1111
-#: src/Module/Moderation/Reports.php:247
+#: src/Module/Moderation/Reports.php:241
 msgid "Comment"
 msgstr ""
 
@@ -2342,16 +2342,16 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:330 src/Model/Item.php:2782
+#: src/Content/Item.php:330 src/Model/Item.php:2787
 msgid "event"
 msgstr ""
 
 #: src/Content/Item.php:331 src/Content/Item.php:341
-#: src/Module/Moderation/Reports.php:351
+#: src/Module/Moderation/Reports.php:345
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:337 src/Model/Item.php:2784
+#: src/Content/Item.php:337 src/Model/Item.php:2789
 #: src/Module/Post/Tag/Add.php:119
 msgid "photo"
 msgstr ""
@@ -2707,7 +2707,7 @@ msgstr ""
 #: src/Module/Moderation/Blocklist/Server/Index.php:84
 #: src/Module/Moderation/Item/Delete.php:62
 #: src/Module/Moderation/Item/Source.php:66
-#: src/Module/Moderation/Reports.php:241 src/Module/Moderation/Reports.php:334
+#: src/Module/Moderation/Reports.php:235 src/Module/Moderation/Reports.php:328
 #: src/Module/Moderation/Summary.php:59
 #: src/Module/Moderation/Users/Active.php:89
 #: src/Module/Moderation/Users/Blocked.php:89
@@ -2871,20 +2871,20 @@ msgstr ""
 msgid "Results are shown when the poll ends."
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:978
+#: src/Content/Post/Repository/PostMedia.php:1009
 msgid "Show external content?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:978
+#: src/Content/Post/Repository/PostMedia.php:1009
 #, php-format
 msgid "Show external content from %s?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:979
+#: src/Content/Post/Repository/PostMedia.php:1010
 msgid "Once"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:980
+#: src/Content/Post/Repository/PostMedia.php:1011
 msgid "Always"
 msgstr ""
 
@@ -2901,8 +2901,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3697
-#: src/Model/Item.php:3703 src/Model/Item.php:3704
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3702
+#: src/Model/Item.php:3708 src/Model/Item.php:3709
 msgid "Link to source"
 msgstr ""
 
@@ -4047,54 +4047,54 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2786
+#: src/Model/Item.php:2791
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2788
+#: src/Model/Item.php:2793
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2791 src/Module/Post/Tag/Add.php:119
+#: src/Model/Item.php:2796 src/Module/Post/Tag/Add.php:119
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3005
+#: src/Model/Item.php:3010
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3007
+#: src/Model/Item.php:3012
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3009
+#: src/Model/Item.php:3014
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3013
+#: src/Model/Item.php:3018
 msgid "Sensitive content"
 msgstr ""
 
-#: src/Model/Item.php:3605
+#: src/Model/Item.php:3610
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3632
+#: src/Model/Item.php:3637
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
 
-#: src/Model/Item.php:3634
+#: src/Model/Item.php:3639
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Model/Item.php:3680 src/Model/Item.php:3681
+#: src/Model/Item.php:3685 src/Model/Item.php:3686
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -4620,7 +4620,7 @@ msgstr ""
 
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:198
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:86
+#: src/Module/OAuth/Acknowledge.php:90
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
@@ -4628,7 +4628,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:198
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:85
+#: src/Module/OAuth/Acknowledge.php:89
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "Yes"
 msgstr ""
@@ -4643,7 +4643,7 @@ msgstr ""
 
 #: src/Module/Admin/Federation.php:70
 #: src/Module/Moderation/Report/Create.php:186
-#: src/Module/Moderation/Reports.php:590 src/Module/Moderation/Reports.php:601
+#: src/Module/Moderation/Reports.php:584 src/Module/Moderation/Reports.php:595
 #: src/Module/Moderation/Utils/ReportUtil.php:25
 msgid "Other"
 msgstr ""
@@ -4898,7 +4898,7 @@ msgstr ""
 msgid "Job Parameters"
 msgstr ""
 
-#: src/Module/Admin/Queue.php:70 src/Module/Moderation/Reports.php:247
+#: src/Module/Admin/Queue.php:70 src/Module/Moderation/Reports.php:241
 #: src/Module/Settings/OAuth.php:58
 msgid "Created"
 msgstr ""
@@ -4952,7 +4952,7 @@ msgid "User"
 msgstr ""
 
 #: src/Module/Admin/Roles.php:132 src/Module/Contact/Profile.php:445
-#: src/Module/Moderation/Reports.php:353
+#: src/Module/Moderation/Reports.php:347
 #: src/Module/Settings/TwoFactor/Index.php:148
 msgid "Actions"
 msgstr ""
@@ -5048,8 +5048,8 @@ msgstr ""
 msgid "Multi user instance"
 msgstr ""
 
-#: src/Module/Admin/Site.php:440 src/Module/Moderation/Reports.php:217
-#: src/Module/Moderation/Reports.php:293
+#: src/Module/Admin/Site.php:440 src/Module/Moderation/Reports.php:211
+#: src/Module/Moderation/Reports.php:287
 msgid "Closed"
 msgstr ""
 
@@ -5057,8 +5057,8 @@ msgstr ""
 msgid "Requires approval"
 msgstr ""
 
-#: src/Module/Admin/Site.php:442 src/Module/Moderation/Reports.php:217
-#: src/Module/Moderation/Reports.php:293
+#: src/Module/Admin/Site.php:442 src/Module/Moderation/Reports.php:211
+#: src/Module/Moderation/Reports.php:287
 msgid "Open"
 msgstr ""
 
@@ -6482,26 +6482,26 @@ msgstr ""
 msgid "User registrations waiting for confirmation"
 msgstr ""
 
-#: src/Module/BaseApi.php:600 src/Module/BaseApi.php:616
-#: src/Module/BaseApi.php:632
+#: src/Module/BaseApi.php:602 src/Module/BaseApi.php:618
+#: src/Module/BaseApi.php:634
 msgid "Too Many Requests"
 msgstr ""
 
-#: src/Module/BaseApi.php:601
+#: src/Module/BaseApi.php:603
 #, php-format
 msgid "Daily posting limit of %d post reached. The post was rejected."
 msgid_plural "Daily posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:617
+#: src/Module/BaseApi.php:619
 #, php-format
 msgid "Weekly posting limit of %d post reached. The post was rejected."
 msgid_plural "Weekly posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:633
+#: src/Module/BaseApi.php:635
 #, php-format
 msgid "Monthly posting limit of %d post reached. The post was rejected."
 msgid_plural "Monthly posting limit of %d posts reached. The post was rejected."
@@ -6516,7 +6516,7 @@ msgstr ""
 msgid "Submanaged account can't access the moderation pages. Please log back in as the main account."
 msgstr ""
 
-#: src/Module/BaseModeration.php:99 src/Module/Moderation/Reports.php:246
+#: src/Module/BaseModeration.php:99 src/Module/Moderation/Reports.php:240
 msgid "Reports"
 msgstr ""
 
@@ -7158,7 +7158,7 @@ msgstr ""
 
 #: src/Module/Contact/Advanced.php:120
 #: src/Module/Moderation/Blocklist/Contact.php:118
-#: src/Module/Moderation/Reports.php:247
+#: src/Module/Moderation/Reports.php:241
 #: src/Module/Moderation/Users/Active.php:82
 #: src/Module/Moderation/Users/Blocked.php:82
 #: src/Module/Moderation/Users/Deleted.php:69
@@ -7280,7 +7280,7 @@ msgstr ""
 #: src/Module/Contact/Follow.php:180 src/Module/Contact/Profile.php:440
 #: src/Module/Contact/Unfollow.php:110
 #: src/Module/Moderation/Blocklist/Contact.php:128
-#: src/Module/Moderation/Reports.php:265
+#: src/Module/Moderation/Reports.php:259
 #: src/Module/Notifications/Introductions.php:125
 #: src/Module/Notifications/Introductions.php:198
 msgid "Profile URL"
@@ -7559,7 +7559,7 @@ msgstr ""
 msgid "Comma separated list of keywords that should not be converted to hashtags, when \"Fetch information and keywords\" is selected"
 msgstr ""
 
-#: src/Module/Contact/Profile.php:447 src/Module/Moderation/Reports.php:247
+#: src/Module/Contact/Profile.php:447 src/Module/Moderation/Reports.php:241
 #: src/Module/Settings/TwoFactor/Index.php:128
 msgid "Status"
 msgstr ""
@@ -8977,7 +8977,7 @@ msgid "Block New Remote Contact"
 msgstr ""
 
 #: src/Module/Moderation/Blocklist/Contact.php:118
-#: src/Module/Moderation/Reports.php:247
+#: src/Module/Moderation/Reports.php:241
 msgid "Photo"
 msgstr ""
 
@@ -9325,7 +9325,7 @@ msgid "You need to know the GUID of the item. You can find it e.g. by looking at
 msgstr ""
 
 #: src/Module/Moderation/Item/Delete.php:68
-#: src/Module/Moderation/Reports.php:352
+#: src/Module/Moderation/Reports.php:346
 msgid "GUID"
 msgstr ""
 
@@ -9425,7 +9425,7 @@ msgid "Please pick below the category of your report."
 msgstr ""
 
 #: src/Module/Moderation/Report/Create.php:181
-#: src/Module/Moderation/Reports.php:587 src/Module/Moderation/Reports.php:598
+#: src/Module/Moderation/Reports.php:581 src/Module/Moderation/Reports.php:592
 #: src/Module/Moderation/Utils/ReportUtil.php:20
 msgid "Spam"
 msgstr ""
@@ -9435,7 +9435,7 @@ msgid "This contact is publishing many repeated/overly long posts/replies or adv
 msgstr ""
 
 #: src/Module/Moderation/Report/Create.php:182
-#: src/Module/Moderation/Reports.php:588 src/Module/Moderation/Reports.php:599
+#: src/Module/Moderation/Reports.php:582 src/Module/Moderation/Reports.php:593
 #: src/Module/Moderation/Utils/ReportUtil.php:21
 msgid "Illegal Content"
 msgstr ""
@@ -9463,7 +9463,7 @@ msgid "This contact has repeatedly published content irrelevant to the node's th
 msgstr ""
 
 #: src/Module/Moderation/Report/Create.php:185
-#: src/Module/Moderation/Reports.php:589 src/Module/Moderation/Reports.php:600
+#: src/Module/Moderation/Reports.php:583 src/Module/Moderation/Reports.php:594
 #: src/Module/Moderation/Utils/ReportUtil.php:24
 msgid "Rules Violation"
 msgstr ""
@@ -9568,270 +9568,270 @@ msgstr ""
 msgid "3. Pick posts"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:242
+#: src/Module/Moderation/Reports.php:236
 msgid "List of reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:243
+#: src/Module/Moderation/Reports.php:237
 msgid "This page display reports created by our or remote users."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:244
+#: src/Module/Moderation/Reports.php:238
 msgid "No report exists at this node."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:247
+#: src/Module/Moderation/Reports.php:241
 msgid "Reporter"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:247 src/Module/Moderation/Reports.php:347
+#: src/Module/Moderation/Reports.php:241 src/Module/Moderation/Reports.php:341
 msgid "Category"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:248
+#: src/Module/Moderation/Reports.php:242
 msgid "Select all"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:249
+#: src/Module/Moderation/Reports.php:243
 msgid "Close selected reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:250
+#: src/Module/Moderation/Reports.php:244
 msgid "Open reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:251
+#: src/Module/Moderation/Reports.php:245
 msgid "Closed reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:252
+#: src/Module/Moderation/Reports.php:246
 msgid "All reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:258 src/Module/Moderation/Reports.php:597
+#: src/Module/Moderation/Reports.php:252 src/Module/Moderation/Reports.php:591
 msgid "All categories"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:262
+#: src/Module/Moderation/Reports.php:256
 #, php-format
 msgid "%s total report"
 msgid_plural "%s total reports"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/Moderation/Reports.php:265
+#: src/Module/Moderation/Reports.php:259
 msgid "URL of the reported contact."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:335
+#: src/Module/Moderation/Reports.php:329
 msgid "Report details"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:336
+#: src/Module/Moderation/Reports.php:330
 msgid "Back to reports"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:339
+#: src/Module/Moderation/Reports.php:333
 msgid "Forwarded"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:340
+#: src/Module/Moderation/Reports.php:334
 msgid "Not forwarded"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:341
+#: src/Module/Moderation/Reports.php:335
 msgid "Assigned user id:"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:342 src/Module/Moderation/Reports.php:616
+#: src/Module/Moderation/Reports.php:336 src/Module/Moderation/Reports.php:610
 msgid "Unassigned"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:343
+#: src/Module/Moderation/Reports.php:337
 msgid "Reporter:"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:344
+#: src/Module/Moderation/Reports.php:338
 msgid "Contact the reporter privately"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:345
+#: src/Module/Moderation/Reports.php:339
 msgid "Target:"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:346
+#: src/Module/Moderation/Reports.php:340
 msgid "Category and rules"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:348
+#: src/Module/Moderation/Reports.php:342
 msgid "Node rules"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:349
+#: src/Module/Moderation/Reports.php:343
 msgid "Attached posts"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:350
+#: src/Module/Moderation/Reports.php:344
 msgid "URI-ID"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:354
+#: src/Module/Moderation/Reports.php:348
 msgid "Public remarks"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:355
+#: src/Module/Moderation/Reports.php:349
 msgid "Private remarks"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:356
+#: src/Module/Moderation/Reports.php:350
 msgid "This report is finalized and read-only."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:357
+#: src/Module/Moderation/Reports.php:351
 msgid "Save remarks"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:358
+#: src/Module/Moderation/Reports.php:352
 msgid "Assign to me"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:359
+#: src/Module/Moderation/Reports.php:353
 msgid "Unassign"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:360
+#: src/Module/Moderation/Reports.php:354
 msgid "Mark resolved"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:361
+#: src/Module/Moderation/Reports.php:355
 msgid "Save category and rules"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:362
+#: src/Module/Moderation/Reports.php:356
 msgid "Delete all reported posts"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:363
+#: src/Module/Moderation/Reports.php:357
 msgid "Block local user"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:364
+#: src/Module/Moderation/Reports.php:358
 msgid "Block remote contact"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:365
+#: src/Module/Moderation/Reports.php:359
 msgid "Block remote contact and purge content"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:366
+#: src/Module/Moderation/Reports.php:360
 msgid "Delete this reported post"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:367
+#: src/Module/Moderation/Reports.php:361
 msgid "Warn user"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:368
+#: src/Module/Moderation/Reports.php:362
 msgid "Warning message"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:369
+#: src/Module/Moderation/Reports.php:363
 msgid "Silence local user (future posts unlisted)"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:388
+#: src/Module/Moderation/Reports.php:382
 #, php-format
 msgid "%s reported post marked for deletion"
 msgid_plural "%s reported posts marked for deletion"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/Moderation/Reports.php:390
+#: src/Module/Moderation/Reports.php:384
 msgid "This report has no attached posts."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:397
+#: src/Module/Moderation/Reports.php:391
 msgid "Invalid reported post id."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:411
+#: src/Module/Moderation/Reports.php:405
 msgid "This post is not attached to the report."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:418
+#: src/Module/Moderation/Reports.php:412
 msgid "Reported post marked for deletion."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:427
+#: src/Module/Moderation/Reports.php:421
 msgid "Reported target contact not found."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:435
+#: src/Module/Moderation/Reports.php:429
 msgid "The local user has been blocked."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:440
+#: src/Module/Moderation/Reports.php:434
 msgid "Could not map the reported local contact to a user account."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:445
+#: src/Module/Moderation/Reports.php:439
 msgid "Failed to block the remote contact."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:458
+#: src/Module/Moderation/Reports.php:452
 msgid "The remote contact has been blocked and related content will be purged."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:460
+#: src/Module/Moderation/Reports.php:454
 msgid "The remote contact has been blocked."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:468
+#: src/Module/Moderation/Reports.php:462
 msgid "Please provide a warning message."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:480
+#: src/Module/Moderation/Reports.php:474
 msgid "Moderator warning:"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:485
+#: src/Module/Moderation/Reports.php:479
 msgid "Warning text has been saved, but automatic delivery is only available for local users."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:491
+#: src/Module/Moderation/Reports.php:485
 msgid "Warning text has been saved, but the local user has no deliverable email address."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:499
+#: src/Module/Moderation/Reports.php:493
 #, php-format
 msgid "Moderation warning from %s"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:500
+#: src/Module/Moderation/Reports.php:494
 msgid "Your recent activity was reported to the moderation team. Please review this warning message."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:509
+#: src/Module/Moderation/Reports.php:503
 msgid "Warning sent to the local user and stored in public remarks."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:512 src/Module/Moderation/Reports.php:516
+#: src/Module/Moderation/Reports.php:506 src/Module/Moderation/Reports.php:510
 msgid "Warning text was stored, but sending the email failed."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:527
+#: src/Module/Moderation/Reports.php:521
 msgid "This action is only available for local users."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:539
+#: src/Module/Moderation/Reports.php:533
 msgid "Local user silenced: future posts will be unlisted, and public community visibility is reduced."
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:614
+#: src/Module/Moderation/Reports.php:608
 msgid "All assignments"
 msgstr ""
 
-#: src/Module/Moderation/Reports.php:615
+#: src/Module/Moderation/Reports.php:609
 msgid "Assigned to me"
 msgstr ""
 
@@ -10169,35 +10169,39 @@ msgid "Invalid data or unknown client"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:58
-msgid "Read your posts, contacts, notifications and settings"
+msgid "Read your profile information"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:59
-msgid "Create posts and change your contacts, settings and other data"
+msgid "Read your posts, contacts, notifications and settings"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:60
-msgid "Follow, unfollow, block and mute contacts"
+msgid "Create posts and change your contacts, settings and other data"
 msgstr ""
 
 #: src/Module/OAuth/Acknowledge.php:61
+msgid "Follow, unfollow, block and mute contacts"
+msgstr ""
+
+#: src/Module/OAuth/Acknowledge.php:62
 msgid "Receive push notifications"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:73
+#: src/Module/OAuth/Acknowledge.php:77
 msgid "The authorization code will be displayed to you, so that you can copy it into the application."
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:75
+#: src/Module/OAuth/Acknowledge.php:79
 #, php-format
 msgid "After the authorization you will be redirected to: %s"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:80
+#: src/Module/OAuth/Acknowledge.php:84
 msgid "Authorize application connection"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:82
+#: src/Module/OAuth/Acknowledge.php:86
 msgid "Do you want to authorize this application? It requests the following permissions:"
 msgstr ""
 
@@ -10382,19 +10386,19 @@ msgid "Public circle not found."
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:333
-#: src/Protocol/Feed.php:1700
+#: src/Protocol/Feed.php:1851
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:334
-#: src/Protocol/Feed.php:1703
+#: src/Protocol/Feed.php:1854
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:71 src/Module/Profile/Profile.php:335
-#: src/Protocol/Feed.php:1696
+#: src/Protocol/Feed.php:1847
 #, php-format
 msgid "%s's timeline"
 msgstr ""

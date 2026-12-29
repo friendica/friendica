@@ -55,15 +55,19 @@ class Acknowledge extends BaseApi
 		DI::session()->set('return_path', 'oauth/authorize?' . $request['return_authorize']);
 
 		$descriptions = [
-			BaseApi::SCOPE_READ   => DI::l10n()->t('Read your posts, contacts, notifications and settings'),
-			BaseApi::SCOPE_WRITE  => DI::l10n()->t('Create posts and change your contacts, settings and other data'),
-			BaseApi::SCOPE_FOLLOW => DI::l10n()->t('Follow, unfollow, block and mute contacts'),
-			BaseApi::SCOPE_PUSH   => DI::l10n()->t('Receive push notifications'),
+			BaseApi::SCOPE_PROFILE => DI::l10n()->t('Read your profile information'),
+			BaseApi::SCOPE_READ    => DI::l10n()->t('Read your posts, contacts, notifications and settings'),
+			BaseApi::SCOPE_WRITE   => DI::l10n()->t('Create posts and change your contacts, settings and other data'),
+			BaseApi::SCOPE_FOLLOW  => DI::l10n()->t('Follow, unfollow, block and mute contacts'),
+			BaseApi::SCOPE_PUSH    => DI::l10n()->t('Receive push notifications'),
 		];
 
 		// The scope defaults to "read", like in the authorize module
+		$scope_list = $parameter('scope') ?: BaseApi::SCOPE_READ;
+		$flags      = [BaseApi::SCOPE_PROFILE => OAuth::hasProfileScope($scope_list)] + OAuth::getScopeFlags($scope_list);
+
 		$scopes = [];
-		foreach (OAuth::getScopeFlags($parameter('scope') ?: BaseApi::SCOPE_READ) as $scope => $requested) {
+		foreach ($flags as $scope => $requested) {
 			if ($requested) {
 				$scopes[] = $descriptions[$scope];
 			}

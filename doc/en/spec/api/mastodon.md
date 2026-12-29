@@ -8,6 +8,10 @@ Friendica provides the following endpoints defined in [the official Mastodon API
 
 Authentication is the same as described in [Using the APIs](help/spec/api/index#authentication).
 
+The supported [OAuth scopes](https://docs.joinmastodon.org/api/oauth-scopes/) are `read`, `write`, `follow`, `push` and `profile`.
+The scope `profile` only allows reading the account of the current user via `GET /api/v1/accounts/verify_credentials`.
+It is meant for applications that only use Friendica for the login.
+
 ## Clients
 
 Please find a list of supported apps at [FAQ](help/user/faq#clients).

@@ -306,6 +306,42 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertStringStartsWith('oauth/acknowledge?', $url);
 	}
 
+	public function testProfileIsPartOfRead(): void
+	{
+		$this->login();
+		$this->createToken('read');
+
+		$url = $this->authorize($this->authorizeQuery(['scope' => 'profile']));
+
+		self::assertStringStartsWith(self::REDIRECT_URI . '?', $url);
+	}
+
+	public function testUserIsAskedAgainForReadAfterProfile(): void
+	{
+		$this->login();
+		$this->createToken('profile');
+
+		$url = $this->authorize($this->authorizeQuery(['scope' => 'read']));
+
+		self::assertStringStartsWith('oauth/acknowledge?', $url);
+	}
+
+	public function testApplicationWithProfileCanNotRequestRead(): void
+	{
+		$response = $this->post(Apps::class, ['client_name' => 'Profile client', 'redirect_uris' => self::REDIRECT_URI, 'scopes' => 'profile']);
+		self::assertSame(200, $response->getStatusCode());
+		self::assertTrue(DI::dba()->exists('application', ['name' => 'Profile client', 'scopes' => 'profile', 'read' => false, 'write' => false, 'follow' => false, 'push' => false]));
+
+		$this->login();
+		$client_id = $this->json($response)['client_id'];
+
+		$url = $this->authorize($this->authorizeQuery(['client_id' => $client_id, 'scope' => 'profile']));
+		self::assertStringStartsWith('oauth/acknowledge?', $url);
+
+		$query = $this->queryOf($this->authorize($this->authorizeQuery(['client_id' => $client_id, 'scope' => 'profile read'])));
+		self::assertSame('invalid_scope', $query['error']);
+	}
+
 	public function testDeniedRequestIsReportedToTheClient(): void
 	{
 		$this->login();
@@ -375,7 +411,9 @@ final class OAuthFlowTest extends FixtureTestCase
 	{
 		return [
 			'granular scope' => ['write:follows', 'write:follows', ['read' => false, 'write' => true, 'follow' => false]],
-			'unknown scope'  => ['read profile', 'read', ['read' => true, 'write' => false, 'follow' => false]],
+			'unknown scope'  => ['read admin:read', 'read', ['read' => true, 'write' => false, 'follow' => false]],
+			'profile'        => ['profile', 'profile', ['read' => false, 'write' => false, 'follow' => false]],
+			'profile + read' => ['read profile', 'read profile', ['read' => true, 'write' => false, 'follow' => false]],
 			'duplicates'     => ['read read:statuses read', 'read read:statuses', ['read' => true, 'write' => false, 'follow' => false]],
 		];
 	}
@@ -570,8 +608,29 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertStringContainsString('Read your posts, contacts, notifications and settings', $page);
 		self::assertStringContainsString('Create posts and change your contacts, settings and other data', $page);
 		self::assertStringNotContainsString('Follow, unfollow, block and mute contacts', $page);
+		self::assertStringNotContainsString('Read your profile information', $page);
 		self::assertStringContainsString(self::REDIRECT_URI, $page);
 		self::assertSame('oauth/authorize?' . http_build_query($this->authorizeQuery(['scope' => 'read write', 'client_name' => 'Crafted name'])), DI::session()->get('return_path'));
+	}
+
+	public function testConsentPageForProfileDoesNotListRead(): void
+	{
+		$this->login();
+
+		$page = $this->consentPage($this->authorizeQuery(['scope' => 'profile']));
+
+		self::assertStringContainsString('Read your profile information', $page);
+		self::assertStringNotContainsString('Read your posts, contacts, notifications and settings', $page);
+	}
+
+	public function testConsentPageWithoutScopeListsRead(): void
+	{
+		$this->login();
+
+		$page = $this->consentPage($this->authorizeQuery(['scope' => '']));
+
+		self::assertStringContainsString('Read your posts, contacts, notifications and settings', $page);
+		self::assertStringNotContainsString('Read your profile information', $page);
 	}
 
 	public function testConsentPageForUnknownClientIsNotFound(): void
@@ -745,7 +804,7 @@ final class OAuthFlowTest extends FixtureTestCase
 			'grant_type'    => 'client_credentials',
 			'client_id'     => self::CLIENT_ID,
 			'client_secret' => self::CLIENT_SECRET,
-			'scope'         => 'read profile',
+			'scope'         => 'read admin:read',
 		]);
 
 		self::assertSame(200, $response->getStatusCode());
@@ -818,7 +877,7 @@ final class OAuthFlowTest extends FixtureTestCase
 		self::assertSame($baseUrl . '/oauth/token', $metadata['token_endpoint']);
 		self::assertSame($baseUrl . '/oauth/revoke', $metadata['revocation_endpoint']);
 		self::assertSame($baseUrl . '/api/v1/apps', $metadata['app_registration_endpoint']);
-		self::assertSame(['read', 'write', 'follow', 'push'], $metadata['scopes_supported']);
+		self::assertSame(['read', 'write', 'follow', 'push', 'profile'], $metadata['scopes_supported']);
 		self::assertSame(['code'], $metadata['response_types_supported']);
 		self::assertSame(['query'], $metadata['response_modes_supported']);
 		self::assertSame(['authorization_code', 'client_credentials'], $metadata['grant_types_supported']);
