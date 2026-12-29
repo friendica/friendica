@@ -47,7 +47,7 @@ class PushSubscription
 			return;
 		}
 
-		$application_token = DBA::selectFirst('application-token', [], ['application-id' => $subscription['application-id'], 'uid' => $subscription['uid']]);
+		$application_token = DBA::selectFirst('application-token', [], ['application-id' => $subscription['application-id'], 'uid' => $subscription['uid'], 'push' => true]);
 		if (empty($application_token)) {
 			DI::logger()->info('Application token not found', ['application' => $subscription['application-id']]);
 			return;
