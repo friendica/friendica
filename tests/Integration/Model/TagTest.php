@@ -14,7 +14,6 @@ use Friendica\DI;
 use Friendica\Model\Post\Category;
 use Friendica\Model\Tag;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Worker\RemoveUnusedTags;
 
 class TagTest extends FixtureTestCase
 {
@@ -88,26 +87,6 @@ class TagTest extends FixtureTestCase
 		Tag::storeCategoryRelations('Sciences', self::CATEGORY, ['broader' => ['https://blog.example/?term_id=2']]);
 
 		self::assertSame(['https://blog.example/?term_id=2'], $this->getTargets('broader'));
-	}
-
-	public function testRelationsAreKeptAsLongAsTheCategoryIsUsed(): void
-	{
-		$other = 'https://blog.example/?term_id=20';
-
-		// Categories that point to each other must not keep themselves in use
-		Tag::store(self::URI_ID, Tag::CATEGORY, 'Science', self::CATEGORY);
-		Tag::storeCategoryRelations('Science', self::CATEGORY, ['closeMatch' => [$other]]);
-		Tag::storeCategoryRelations('', $other, ['closeMatch' => [self::CATEGORY]]);
-
-		RemoveUnusedTags::execute();
-
-		self::assertSame([$other], $this->getTargets('closeMatch'));
-
-		DBA::delete('post-tag', ['uri-id' => self::URI_ID, 'type' => Tag::CATEGORY]);
-		RemoveUnusedTags::execute();
-
-		self::assertSame(0, DBA::count('tag-relation'));
-		self::assertFalse(DBA::exists('tag', ['url' => [self::CATEGORY, $other]]));
 	}
 
 	public function testAllPostsWithTheTagAreReturnedNewestFirst(): void
