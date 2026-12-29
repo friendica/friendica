@@ -81,6 +81,42 @@ final class CreateTest extends FixtureTestCase
 		self::assertStringContainsString(self::EMPTY_URI_IDS, $this->summary($query));
 	}
 
+	public function testPickedRulesReachTheSummary(): void
+	{
+		DI::config()->set('system', 'tosdisplay', true);
+		DI::config()->set('system', 'tosrules', "First rule\nSecond rule");
+
+		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_VIOLATION];
+		self::assertStringContainsString('Second rule', $this->show($request));
+
+		$query = $this->submit($request + ['rules_picked' => '1', 'rule-ids' => ['2']]);
+
+		self::assertSame(['2'], $query['rule-ids']);
+		self::assertStringContainsString('name="rule-ids" value="2"', $this->summary($query + ['uri-ids' => '']));
+	}
+
+	public function testRulesAreOptional(): void
+	{
+		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_VIOLATION];
+		self::assertStringContainsString('<input type="hidden" name="rules_picked" value="1">', $this->show($request));
+
+		$query = $this->submit($request + ['rules_picked' => '1']);
+		self::assertStringContainsString(self::POSTS_PICKED, $this->show($query));
+
+		$summary = $this->summary($query + ['uri-ids' => '']);
+		self::assertStringContainsString('<input type="hidden" name="rule-ids" value="">', $summary);
+	}
+
+	public function testReportOfViolationWithoutRulesIsSaved(): void
+	{
+		$this->report(['category' => Report::CATEGORY_VIOLATION, 'rule-ids' => '']);
+
+		$report = DI::dba()->selectFirst('report', ['id', 'category-id'], ['cid' => self::CONTACT_ID]);
+		self::assertIsArray($report);
+		self::assertSame(Report::CATEGORY_VIOLATION, $report['category-id']);
+		self::assertFalse(DI::dba()->exists('report-rule', ['rid' => $report['id']]));
+	}
+
 	public function testReportOfContactWithUnknownServerIsSaved(): void
 	{
 		$this->submit([

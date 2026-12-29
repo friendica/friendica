@@ -74,7 +74,11 @@ class Create extends BaseModule
 			}
 		}
 
-		// Browsers don't send unchecked checkboxes, without the empty value the user would return to the post picker.
+		// Browsers don't send unchecked checkboxes, without the empty values the user would return to the same picker.
+		if (isset($request['rules_picked'])) {
+			$report['rule-ids'] ??= '';
+		}
+
 		if (isset($request['posts_picked'])) {
 			$report['uri-ids'] ??= '';
 		}
@@ -319,13 +323,14 @@ class Create extends BaseModule
 	}
 
 	/**
-	 * The value is an empty string when no post was picked.
+	 * The value is an empty string when nothing was picked.
 	 *
+	 * @param string $key Either "rule-ids" or "uri-ids"
 	 * @return array<int|string>
 	 */
-	private function getPickedUriIds(array $request): array
+	private function getPickedIds(array $request, string $key): array
 	{
-		return array_filter((array) ($request['uri-ids'] ?? []), fn (mixed $uriId): bool => $uriId !== '');
+		return array_filter((array) ($request[$key] ?? []), fn (mixed $id): bool => $id !== '');
 	}
 
 	private function summary(array $request): string
@@ -351,8 +356,8 @@ class Create extends BaseModule
 
 			'$cid'      => $request['cid'],
 			'$category' => $request['category'],
-			'$ruleIds'  => implode(',', $request['rule-ids'] ?? []),
-			'$uriIds'   => implode(',', $this->getPickedUriIds($request)),
+			'$ruleIds'  => implode(',', $this->getPickedIds($request, 'rule-ids')),
+			'$uriIds'   => implode(',', $this->getPickedIds($request, 'uri-ids')),
 			'$return'   => $request['return'] ?? '',
 
 			'$nothing'  => ['contact_action', $this->t('Nothing'), self::CONTACT_ACTION_NONE, '', true],
@@ -396,7 +401,7 @@ class Create extends BaseModule
 			'$category' => $this->reportUtil->getReportCategoryName($request['category'] ?? 0),
 			'$rules'    => $rules ?? [],
 			'$comment'  => BBCode::convertForUriId($contact['uri-id'] ?? 0, $this->session->get('report_comment') ?? '', BBCode::EXTERNAL),
-			'$posts'    => count($this->getPickedUriIds($request)),
+			'$posts'    => count($this->getPickedIds($request, 'uri-ids')),
 		]);
 	}
 }
