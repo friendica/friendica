@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Model;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;

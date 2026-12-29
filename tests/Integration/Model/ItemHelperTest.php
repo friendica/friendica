@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\Core\Protocol;
 use Friendica\DI;

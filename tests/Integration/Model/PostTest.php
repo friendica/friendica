@@ -7,14 +7,14 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\DI;
 use Friendica\Model\Contact\User;
 use Friendica\Model\Post;
 use Friendica\Test\FixtureTestCase;
 
-class PostBlockedThreadTest extends FixtureTestCase
+class PostTest extends FixtureTestCase
 {
 	private const UID = 1042;
 
