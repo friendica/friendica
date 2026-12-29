@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Factory\Api\Mastodon;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Factory\Api\Mastodon;
 
 use Friendica\Content\Smilies;
 use Friendica\DI;
