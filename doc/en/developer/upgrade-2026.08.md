@@ -251,6 +251,7 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    - `\Friendica\Content\Text\BBCode::setMentions()`: `$private_contacts`
    - `\Friendica\Model\Circle::update()`: `$public`
+   - `\Friendica\Model\Post\Media::fetchAdditionalData()`, `insert()`, `insertFromAttachment()`, `insertFromAttachmentData()`, `insertFromBody()` and `insertFromRelevantUrl()`: `$uid`
    - `\Friendica\Module\Contact\Follow::process()`: `$introId`
    - `\Friendica\Security\OpenWebAuth::addVisitorCookieForHandle()`: `$update`
    - `\Friendica\Util\Temporal::getDateTimeField()`: `$show_tip`
