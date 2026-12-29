@@ -93,6 +93,13 @@ class BaseSettings extends BaseModule
 			'accesskey' => 'p',
 		];
 
+		$tabs[] = [
+			'label'     => $this->t('Blog Theme'),
+			'url'       => 'settings/profile/theme',
+			'selected'  => ($this instanceof Settings\Profile\Theme) ? 'active' : '',
+			'accesskey' => '',
+		];
+
 		if (Feature::get()) {
 			$tabs[] = [
 				'label'     => $this->t('Additional features'),

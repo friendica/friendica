@@ -10,12 +10,14 @@ namespace Friendica\Core;
 use Friendica\Contracts\Service\L10n as L10nContract;
 use DateTime;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Database\Database;
 use Friendica\Util\Strings;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
 use Locale;
 use MessageFormatter;
 use Psr\Clock\ClockInterface;
@@ -879,6 +881,27 @@ class L10n implements L10nContract
 	public function formatDateTimeByPattern(string $datestring, string $pattern): string
 	{
 		return $this->formatDateTime($datestring, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $pattern);
+	}
+
+	/**
+	 * Format the given parts of a date in the order and with the separators that are common for the locale.
+	 * @see https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table
+	 *
+	 * The date is displayed in its own timezone.
+	 *
+	 * @param DateTimeInterface $date Date
+	 * @param string $skeleton ICU symbols of the wanted parts, their order doesn't matter, for example "MMMMdjm"
+	 * @return string Formatted date/time string
+	 */
+	public function formatDateTimeBySkeleton(DateTimeInterface $date, string $skeleton): string
+	{
+		$this->dateFormatCount++;
+
+		$locale    = $this->normaliseLocale($this->session->get('language'));
+		$pattern   = (string) (new IntlDatePatternGenerator($locale))->getBestPattern($skeleton);
+		$formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern);
+
+		return (string) $formatter->format($date);
 	}
 
 	/**

@@ -16,12 +16,15 @@ use Friendica\BaseModule;
 use Friendica\Content\Conversation\ConversationRenderer;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\GroupManager;
+use Friendica\Content\ProfileTheme\ThemePage as ThemePageContent;
 use Friendica\Content\Widget\TagCloud;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\EarlyExitException;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
+use Friendica\Model\User;
 use Friendica\Module\Response;
 use Friendica\Profile\ProfileField\Repository\ProfileField;
 use Friendica\Util\DateTimeFormat;
@@ -55,6 +58,7 @@ class Index extends BaseModule
 		private readonly EventDispatcherInterface $eventDispatcher,
 		private readonly GroupManager $groupManager,
 		private readonly TagCloud $tagCloud,
+		private readonly ThemePageContent $themePage,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -70,6 +74,16 @@ class Index extends BaseModule
 	protected function rawContent(array $request = [])
 	{
 		(new Profile($this->profileField, $this->page, $this->config, $this->pConfig, $this->session, $this->appHelper, $this->database, $this->eventDispatcher, $this->groupManager, $this->l10n, $this->baseUrl, $this->args, $this->logger, $this->profiler, $this->response, $this->server, $this->parameters))->rawContent();
+
+		// Only https://domain.tld/~username is displayed with the theme of the user
+		if (!str_starts_with($this->args->getCommand(), '~')) {
+			return;
+		}
+
+		$owner = User::getOwnerDataByNick($this->parameters['nickname']);
+		if ($owner && $this->themePage->isAvailable($owner)) {
+			throw new EarlyExitException($this->themePage->createIndex($owner, $this->getRequestValue($request, 'page', 1, 1, 10000)));
+		}
 	}
 
 	protected function head(array $request = [])

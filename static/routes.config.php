@@ -32,6 +32,13 @@ $profileRoutes = [
 	'/conversations[/{category}[/{date1}[/{date2}]]]'                 => [Module\Profile\Conversations::class, [R::GET, R::HEAD]],
 ];
 
+// Only available for https://domain.tld/~username
+$themeRoutes = [
+	'/post/{guid}'                            => [Module\Profile\ThemePage::class, [R::GET]],
+	'/tagged/{tag}'                           => [Module\Profile\ThemePage::class, [R::GET]],
+	'/day/{year:\d{4}}/{month:\d+}/{day:\d+}' => [Module\Profile\ThemePage::class, [R::GET]],
+];
+
 $apiRoutes = [
 	'/account' => [
 		'/verify_credentials[.{extension:json|xml|rss|atom}]'   => [Module\Api\Twitter\Account\VerifyCredentials::class,  [R::GET         ]],
@@ -702,7 +709,7 @@ return [
 
 	'/profile/{nickname}' => $profileRoutes,
 	'/u/{nickname}'       => $profileRoutes,
-	'/~{nickname}'        => $profileRoutes,
+	'/~{nickname}'        => $themeRoutes + $profileRoutes,
 
 	'/poco' => [Module\User\PortableContacts::class,    [R::GET         ]],
 
@@ -749,6 +756,7 @@ return [
 			'[/]'                => [Module\Settings\Profile\Index::class,       [R::GET, R::POST]],
 			'/photo[/new]'       => [Module\Settings\Profile\Photo\Index::class, [R::GET, R::POST]],
 			'/photo/crop/{guid}' => [Module\Settings\Profile\Photo\Crop::class,  [R::GET, R::POST]],
+			'/theme'             => [Module\Settings\Profile\Theme::class,       [R::GET, R::POST]],
 		],
 		'/removeme'     => [Module\Settings\RemoveMe::class,              [R::GET, R::POST]],
 		'/trustedhosts' => [

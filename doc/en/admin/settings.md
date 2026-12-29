@@ -290,6 +290,17 @@ Should the theme offer special settings, admins can set a global default value h
 You can activate and deactivate themes on their dedicated sub-pages thus making them available for the users of the node.
 To select a default theme for the Friendica node, see the *Site* section of the admin panel.
 
+### Blog themes
+
+Users can display their public posts as a blog at `/~nickname` with a theme that was made for Tumblr.
+To provide a theme for all users, put its HTML file into the `/view/profile_themes` subdirectory of your Friendica installation and change the extension to `.tpl`.
+Files with the extension `.html` are ignored, don't store them there.
+The web server would deliver them directly, and scripts in the theme could access the session of your users.
+The sample configurations for Apache and nginx block files with the extension `.tpl`, please make sure that your web server does the same.
+The file name without `.tpl` is displayed as the name of the theme, `my-theme.tpl` becomes "My theme".
+When you delete a file, the users of this theme get back their regular profile page.
+The files `default.tpl`, `minimal.tpl`, `shermy.tpl` and `simple.tpl` are part of Friendica, please don't change or delete them.
+
 ## Additional Features
 
 There are several optional features in Friendica like the *dislike* button.
