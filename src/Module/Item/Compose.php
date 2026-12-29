@@ -24,14 +24,18 @@ use Friendica\Core\Theme;
 use Friendica\Database\DBA;
 use Friendica\Event\JotToolEvent;
 use Friendica\Model\Contact;
+use Friendica\Model\FileTag;
 use Friendica\Model\Item;
+use Friendica\Model\Post\Delayed;
 use Friendica\Model\User;
 use Friendica\Module\Response;
 use Friendica\Module\Security\Login;
 use Friendica\Navigation\SystemMessages;
+use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\HTTPException\NotImplementedException;
 use Friendica\Util\ACLFormatter;
 use Friendica\Util\Crypto;
+use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
 use Friendica\Util\Temporal;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -47,7 +51,11 @@ class Compose extends BaseModule
 	protected function post(array $request = [])
 	{
 		if (!empty($request['body'])) {
-			$_REQUEST['return'] = ($_GET['mode'] ?? '') === 'column' ? 'compose?mode=column&posted=1' : 'network';
+			if (!empty($request['delayed_id'])) {
+				$_REQUEST['return'] = 'profile/' . $this->session->getLocalUserNickname() . '/schedule';
+			} else {
+				$_REQUEST['return'] = ($_GET['mode'] ?? '') === 'column' ? 'compose?mode=column&posted=1' : 'network';
+			}
 			require_once 'mod/item.php';
 			item_post();
 		} else {
@@ -68,7 +76,18 @@ class Compose extends BaseModule
 			throw new NotImplementedException($this->l10n->t('This feature is not available with the current theme.'));
 		}
 
-		$posttype = $this->parameters['type'] ?? Item::PT_ARTICLE;
+		$delayed_id = (int) ($request['delayed'] ?? 0);
+		$delayed    = [];
+		if ($delayed_id) {
+			$delayed = Delayed::getEditableForUser($delayed_id, $this->session->getLocalUserId());
+			if (!$delayed) {
+				throw new NotFoundException($this->l10n->t('Scheduled post not found.'));
+			}
+
+			$request = array_merge($request, $this->getRequestFromDelayedItem($delayed['item']));
+		}
+
+		$posttype = $delayed['item']['post-type'] ?? $this->parameters['type'] ?? Item::PT_ARTICLE;
 		if (!in_array($posttype, [Item::PT_ARTICLE, Item::PT_PERSONAL_NOTE])) {
 			$posttype = match ($posttype) {
 				'note'  => Item::PT_PERSONAL_NOTE,
@@ -103,7 +122,9 @@ class Compose extends BaseModule
 				$contact_deny  = $request['contact_deny']  ?? '';
 				$circle_deny   = $request['circle_deny']   ?? '';
 
-				if ($contact_allow
+				// A public scheduled post has an empty ACL and must not fall back to the user defaults.
+				if ($delayed
+					|| $contact_allow
 					. $circle_allow
 					. $contact_deny
 					. $circle_deny) {
@@ -114,6 +135,10 @@ class Compose extends BaseModule
 				}
 
 				break;
+		}
+
+		if ($delayed) {
+			$compose_title = $this->l10n->t('Edit scheduled post');
 		}
 
 		$title     = $request['title']     ?? '';
@@ -208,24 +233,25 @@ class Compose extends BaseModule
 						: $this->l10n->t('If you want to always use this editor for posting, you can configure the New Post button to always open it in your <a href="/settings/display">Theme settings</a>.'),
 			],
 
-			'$id'           => 0,
-			'$posttype'     => $posttype,
-			'$type'         => $type,
-			'$wall'         => $wall,
-			'$mylink'       => $this->baseUrl->remove($contact['url']),
-			'$myphoto'      => $this->baseUrl->remove($contact['thumb']),
-			'$sensitive'    => ['sensitive', $this->l10n->t('Sensitive post'), $request['sensitive'] ?? false],
-			'$scheduled_at' => Temporal::getDateTimeField(
+			'$id'            => 0,
+			'$delayed_id'    => $delayed ? $delayed_id : 0,
+			'$delayed_token' => $delayed ? BaseModule::getFormSecurityToken('compose_delayed') : '',
+			'$posttype'      => $posttype,
+			'$type'          => $type,
+			'$wall'          => $wall,
+			'$mylink'        => $this->baseUrl->remove($contact['url']),
+			'$myphoto'       => $this->baseUrl->remove($contact['thumb']),
+			'$sensitive'     => ['sensitive', $this->l10n->t('Sensitive post'), $sensitive],
+			'$scheduled_at'  => Temporal::getDateTimeField(
 				new DateTime(),
 				new DateTime('now + 6 months'),
-				null,
+				$delayed ? DateTime::createFromFormat('Y-m-d H:i', DateTimeFormat::local($delayed['parameters']['delayed'], 'Y-m-d H:i')) : null,
 				$this->l10n->t('Scheduled at'),
 				'scheduled_at',
 			),
 			'$created_at' => $created_at,
 			'$title'      => $title,
 			'$summary'    => $summary,
-			'sensitive'   => $sensitive,
 			'$category'   => $category,
 			'$body'       => $body,
 			'$location'   => $location,
@@ -244,8 +270,64 @@ class Compose extends BaseModule
 				'allow_gid' => $circle_allow_list,
 				'deny_cid'  => $contact_deny_list,
 				'deny_gid'  => $circle_deny_list,
-			]),
+			], enabled_connectors: $delayed ? $this->getEnabledConnectorsFromDelayedItem($delayed['item']) : null),
 		]);
+	}
+
+	/**
+	 * Map a scheduled post to the request fields the composer is prefilled with.
+	 *
+	 * @return array<string, string|bool>
+	 */
+	private function getRequestFromDelayedItem(array $item): array
+	{
+		return [
+			'title'         => $item['title']           ?? '',
+			'summary'       => $item['content-warning'] ?? '',
+			'sensitive'     => !empty($item['sensitive']),
+			'category'      => implode(',', FileTag::fileToArray($item['file'] ?? '', 'category')),
+			'body'          => $item['body']     ?? '',
+			'location'      => $item['location'] ?? '',
+			'language'      => $this->getLanguageFromDelayedItem($item),
+			'wall'          => $item['wall'] ?? true,
+			'contact_allow' => implode(',', $this->ACLFormatter->expand($item['allow_cid'] ?? '')),
+			'circle_allow'  => implode(',', $this->ACLFormatter->expand($item['allow_gid'] ?? '')),
+			'contact_deny'  => implode(',', $this->ACLFormatter->expand($item['deny_cid'] ?? '')),
+			'circle_deny'   => implode(',', $this->ACLFormatter->expand($item['deny_gid'] ?? '')),
+		];
+	}
+
+	/**
+	 * Names of the connector checkboxes that were checked when the post was scheduled.
+	 * Connector addons add their name to postopts when "<name>_enable" is sent.
+	 *
+	 * @return string[]
+	 */
+	private function getEnabledConnectorsFromDelayedItem(array $item): array
+	{
+		$connectors = [];
+		foreach (array_filter(explode(',', (string) ($item['postopts'] ?? ''))) as $connector) {
+			$connectors[] = trim($connector) . '_enable';
+		}
+
+		if (!empty($item['pubmail'])) {
+			$connectors[] = 'pubmail_enable';
+		}
+
+		return $connectors;
+	}
+
+	/**
+	 * The stored language is only set when it was picked by hand, otherwise it's detected again.
+	 */
+	private function getLanguageFromDelayedItem(array $item): string
+	{
+		$language = array_key_first(json_decode((string) ($item['language'] ?? ''), true) ?: []);
+		if (!array_key_exists((string) $language, $this->l10n->getLanguageSelection())) {
+			return L10n::UNDETERMINED_LANGUAGE;
+		}
+
+		return (string) $language;
 	}
 
 	/**

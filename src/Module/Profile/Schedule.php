@@ -7,20 +7,34 @@
 
 namespace Friendica\Module\Profile;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
+use Friendica\AppHelper;
 use Friendica\BaseModule;
 use Friendica\Content\Text\BBCode;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
+use Friendica\Core\Theme;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Post;
 use Friendica\Module\BaseProfile;
+use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Model\Item;
 use Friendica\Model\Tag;
+use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 class Schedule extends BaseProfile
 {
+	public function __construct(private readonly AppHelper $appHelper, EventDispatcherInterface $eventDispatcher, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	{
+		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
+	}
+
 	protected function post(array $request = [])
 	{
 		if (!DI::userSession()->getLocalUserId()) {
@@ -46,6 +60,9 @@ class Schedule extends BaseProfile
 
 		$o = self::getTabsHTML('schedule', true, DI::userSession()->getLocalUserNickname(), false);
 
+		$theme_info = Theme::getInfo($this->appHelper->getCurrentTheme());
+		$can_edit   = in_array('compose_page', $theme_info['features']);
+
 		$schedule = [];
 		$delayed  = DBA::select('delayed-post', [], ['uid' => DI::userSession()->getLocalUserId()], ['order' => ['delayed']]);
 		while ($row = DBA::fetch($delayed)) {
@@ -53,6 +70,8 @@ class Schedule extends BaseProfile
 			if (empty($parameter)) {
 				continue;
 			}
+			$edit = $can_edit && Post\Delayed::isEditable($parameter) ? 'compose?delayed=' . $row['id'] : '';
+
 			$parameter['item']['uri-id'] = $parameter['parameters']['wid'];
 			// scheduling strips [url] BBcode from hashtags so we need to add them back:
 			$parameter['item']['body'] = Item::setHashtags($parameter['item']['body']);
@@ -98,6 +117,7 @@ class Schedule extends BaseProfile
 				'scheduled_at' => DateTimeFormat::local($row['delayed'], "D, d M Y H:i:s e"),
 				'content'      => BBCode::toPlaintext($parameter['item']['body'], false),
 				'item'         => $parameter['item'],
+				'edit'         => $edit,
 				'via'          => DI::l10n()->t('via'),
 			];
 		}
@@ -111,6 +131,7 @@ class Schedule extends BaseProfile
 			'$scheduled_at'        => DI::l10n()->t('Scheduled'),
 			'$content'             => DI::l10n()->t('Content'),
 			'$delete'              => DI::l10n()->t('Remove post'),
+			'$edit'                => DI::l10n()->t('Edit post'),
 			'$schedule'            => $schedule,
 		]);
 

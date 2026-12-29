@@ -221,6 +221,7 @@ class ACL
 	 *                                      ]
 	 * @param array  $condition
 	 * @param string $form_prefix
+	 * @param ?string[] $enabled_connectors Names of the connector checkboxes to check, null keeps the user defaults
 	 * @return string
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 */
@@ -231,6 +232,7 @@ class ACL
 		array $default_permissions = [],
 		array $condition = [],
 		$form_prefix = '',
+		?array $enabled_connectors = null,
 	) {
 		if (empty($uid)) {
 			return '';
@@ -289,6 +291,15 @@ class ACL
 			$jotnets_fields = $eventDispatcher->dispatch(
 				new JotNetworksEvent($jotnets_fields),
 			)->getJotnetsFields();
+
+			if ($enabled_connectors !== null) {
+				$jotnets_fields = array_map(function (array $jotnets_field) use ($enabled_connectors): array {
+					if ($jotnets_field['type'] === 'checkbox') {
+						$jotnets_field['field'][2] = in_array($jotnets_field['field'][0], $enabled_connectors, true);
+					}
+					return $jotnets_field;
+				}, $jotnets_fields);
+			}
 		}
 
 		$acl_contacts = self::getContactListByUserId($user['uid'], $condition);

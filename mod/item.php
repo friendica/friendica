@@ -78,6 +78,20 @@ function item_post(): void
 		}
 	}
 
+	// Editing a scheduled post replaces the old one, so the deletion needs CSRF protection.
+	if (!empty($_REQUEST['delayed_id'])) {
+		BaseModule::checkFormSecurityTokenForbiddenOnError('compose_delayed');
+
+		// Saving after the old version went out would publish the post twice.
+		if (!Post\Delayed::getEditableForUser((int) $_REQUEST['delayed_id'], $uid)) {
+			if ($return_path) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('The scheduled post has already been published or removed.'));
+				DI::baseUrl()->redirect($return_path);
+			}
+			throw new HTTPException\NotFoundException(DI::l10n()->t('The scheduled post has already been published or removed.'));
+		}
+	}
+
 	if (empty($_REQUEST['post_id'])) {
 		item_insert($uid, $_REQUEST, $preview, $return_path);
 	} else {
@@ -231,6 +245,8 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 		throw new HTTPException\InternalServerErrorException(DI::l10n()->t('Item wasn\'t stored.'));
 	}
 
+	item_drop_replaced_delayed($request);
+
 	$post = Post::selectFirst(Item::ITEM_FIELDLIST, ['id' => $post_id]);
 	if (!$post) {
 		DI::logger()->error('Item couldn\'t be fetched.', ['post_id' => $post_id]);
@@ -253,6 +269,17 @@ function item_insert(int $uid, array $request, bool $preview, string $return_pat
 
 	item_post_return(DI::baseUrl(), $return_path, $post);
 	// NOTREACHED
+}
+
+/**
+ * Remove the scheduled post that an edited version from the composer replaces.
+ * item_post() has already checked the token and that the post belongs to the user.
+ */
+function item_drop_replaced_delayed(array $request): void
+{
+	if (!empty($request['delayed_id'])) {
+		Post\Delayed::deleteById((int) $request['delayed_id']);
+	}
 }
 
 function item_process(array $post, array $request, bool $preview, string $return_path): array
@@ -347,6 +374,10 @@ function item_process(array $post, array $request, bool $preview, string $return
 		$id = Post\Delayed::add($post['uri'], $post, Worker::PRIORITY_HIGH, Post\Delayed::PREPARED_NO_HOOK, $scheduled_at);
 		if ($id && empty($request['scheduled_at'])) {
 			DI::contentItem()->setAutomaticScheduledAt($post['uid'], $scheduled_at);
+		}
+
+		if ($id) {
+			item_drop_replaced_delayed($request);
 		}
 
 		item_post_return(DI::baseUrl(), $return_path);
