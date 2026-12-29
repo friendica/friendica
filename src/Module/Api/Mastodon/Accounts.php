@@ -22,7 +22,7 @@ class Accounts extends BaseApi
 	 */
 	protected function rawContent(array $request = [])
 	{
-		$uid = self::getCurrentUserID();
+		$uid = self::getCurrentReaderID();
 
 		if (empty($this->parameters['id']) && empty($this->parameters['name'])) {
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());

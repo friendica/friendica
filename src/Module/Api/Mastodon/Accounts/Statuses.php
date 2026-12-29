@@ -29,7 +29,7 @@ class Statuses extends BaseApi
 	 */
 	protected function rawContent(array $request = [])
 	{
-		$uid = self::getCurrentUserID();
+		$uid = self::getCurrentReaderID();
 
 		if (empty($this->parameters['id'])) {
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());

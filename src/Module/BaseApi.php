@@ -501,6 +501,22 @@ abstract class BaseApi extends BaseModule
 	}
 
 	/**
+	 * Get current user id for endpoints that provide public data without a login as well.
+	 * Tokens without the scope "read" are treated like a request without a login.
+	 *
+	 * @return int User ID or 0
+	 */
+	public static function getCurrentReaderID(): int
+	{
+		$token = OAuth::getCurrentApplicationToken();
+		if (!empty($token) && empty($token[self::SCOPE_READ])) {
+			return 0;
+		}
+
+		return self::getCurrentUserID();
+	}
+
+	/**
 	 * Check whether the current API user has moderator privileges.
 	 * Halts execution with a 403 JSON error when access is missing.
 	 */

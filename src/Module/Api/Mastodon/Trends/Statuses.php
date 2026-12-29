@@ -42,7 +42,7 @@ class Statuses extends BaseApi
 			$this->checkAllowedScope(BaseApi::SCOPE_READ);
 		}
 
-		$uid = self::getCurrentUserID();
+		$uid = self::getCurrentReaderID();
 
 		$request = $this->getRequest([
 			'limit'  => 10, // Maximum number of results to return. Defaults to 10.
