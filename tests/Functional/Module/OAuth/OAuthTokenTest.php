@@ -15,8 +15,10 @@ use Friendica\DI;
 use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\BaseApi;
 use Friendica\Module\OAuth\Revoke;
+use Friendica\Module\OAuth\Token;
 use Friendica\Security\OAuth;
 use Friendica\Test\FixtureTestCase;
+use Friendica\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
@@ -74,6 +76,11 @@ final class OAuthTokenTest extends FixtureTestCase
 		}
 	}
 
+	private function exchangeCode(string $code): ResponseInterface
+	{
+		return $this->post(Token::class, ['grant_type' => 'authorization_code', 'redirect_uri' => self::REDIRECT_URI, 'code' => $code]);
+	}
+
 	private function existsToken(array $token): bool
 	{
 		return DI::dba()->exists('application-token', ['access_token' => $token['access_token']]);
@@ -100,6 +107,46 @@ final class OAuthTokenTest extends FixtureTestCase
 
 		self::assertSame(401, $this->post(Revoke::class, ['token' => 'unknown'])->getStatusCode());
 		self::assertTrue($this->existsToken($token));
+	}
+
+	public function testCodeIsOnlyValidOnce(): void
+	{
+		$token = OAuth::createTokenForUser($this->application, self::UID, 'read');
+
+		$response = $this->exchangeCode($token['code']);
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame($token['access_token'], json_decode((string) $response->getBody(), true)['access_token']);
+
+		self::assertSame(401, $this->exchangeCode($token['code'])->getStatusCode());
+		self::assertSame(401, $this->exchangeCode('')->getStatusCode());
+		self::assertSame(401, $this->exchangeCode(' ')->getStatusCode());
+		self::assertFalse(DI::dba()->exists('application-token', ['code' => '']));
+	}
+
+	public function testOutdatedCodeIsRejected(): void
+	{
+		$token = OAuth::createTokenForUser($this->application, self::UID, 'read');
+		DI::dba()->update('application-token', ['created_at' => DateTimeFormat::utc('now - 6 minutes')], ['code' => $token['code']]);
+
+		self::assertSame(401, $this->exchangeCode($token['code'])->getStatusCode());
+	}
+
+	public function testCodeOfAnotherApplicationIsRejected(): void
+	{
+		$token = OAuth::createTokenForUser($this->createApplication('otherclientid'), self::UID, 'read');
+
+		self::assertSame(401, $this->exchangeCode($token['code'])->getStatusCode());
+	}
+
+	public function testEveryAuthorizationHasItsOwnCode(): void
+	{
+		$first  = OAuth::createTokenForUser($this->application, self::UID, 'read');
+		$second = OAuth::createTokenForUser($this->application, self::UID, 'read');
+
+		self::assertNotSame($first['code'], $second['code']);
+		self::assertSame($first['access_token'], $second['access_token']);
+		self::assertSame(401, $this->exchangeCode($first['code'])->getStatusCode());
+		self::assertSame(200, $this->exchangeCode($second['code'])->getStatusCode());
 	}
 
 	/**

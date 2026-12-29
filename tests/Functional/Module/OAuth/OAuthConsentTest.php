@@ -337,6 +337,9 @@ final class OAuthConsentTest extends FixtureTestCase
 		$module   = new Authorize(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
 		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/authorize'))->withQueryParams($this->authorizeQuery(['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob'])));
 
-		self::assertStringContainsString('existingcode', (string) $response->getBody());
+		// Every authorization gets a new code
+		$code = DI::dba()->selectFirst('application-token', ['code'], ['application-id' => $this->applicationId, 'uid' => self::UID])['code'];
+		self::assertNotSame('existingcode', $code);
+		self::assertStringContainsString($code, (string) $response->getBody());
 	}
 }
