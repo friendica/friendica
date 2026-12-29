@@ -86,8 +86,6 @@ for try in 1 2 3; do
 	sleep 30
 done
 
-python3 "$ROOT/bin/dev/restore_translations.py" HEAD
-
 mapfile -t changed < <(git diff --name-only -- '*lang/*/messages.po')
 if [ ${#changed[@]} -gt 0 ]; then
 	"${php[@]}" sh -ec '

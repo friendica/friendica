@@ -56,7 +56,7 @@ It does not push anything.
 
 You need:
 - a [Transifex API token](https://app.transifex.com/user/settings/api/), either in `~/.transifexrc` (see below) or in the environment variable `TX_TOKEN`
-- `git`, `curl` and `python3`
+- `git` and `curl`
 - either a local PHP with the composer dependencies installed, or Docker
 - the [Transifex client](https://github.com/transifex/cli); on Linux x86_64 the script downloads it if `tx` is not installed
 
@@ -71,8 +71,8 @@ For the addons, clone `friendica-addons` into the `addon` directory, switch it t
 bin/dev/update_translations.sh addon
 ```
 
-The script keeps translations that are in the repository but not at Transifex, as long as the source string still exists.
-A translation which was deleted at Transifex on purpose therefore has to be removed by hand.
+Translations have to be added at Transifex.
+Changes which are made directly in the repository are overwritten by the next import, this is not supported.
 Languages which are not part of the repository yet are not added.
 
 ### Updating a single language
