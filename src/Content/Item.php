@@ -10,6 +10,7 @@ namespace Friendica\Content;
 use Friendica\App\BaseURL;
 use Friendica\Content\Post\Factory\PostMedia as PostMediaFactory;
 use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
+use Friendica\Contracts\Service\ContentItem;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\BBCode\Video;
 use Friendica\Content\Text\HTML;
@@ -54,7 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A content helper class for displaying items
  */
-class Item
+class Item implements ContentItem
 {
 	/** @var LoggerInterface */
 	protected $logger;

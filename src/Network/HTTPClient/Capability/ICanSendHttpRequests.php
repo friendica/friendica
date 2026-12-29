@@ -7,13 +7,14 @@
 
 namespace Friendica\Network\HTTPClient\Capability;
 
+use Friendica\Contracts\Service\HttpClient;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use GuzzleHttp\Exception\TransferException;
 
 /**
  * Interface for calling HTTP requests and returning their responses
  */
-interface ICanSendHttpRequests
+interface ICanSendHttpRequests extends HttpClient
 {
 	/**
 	 * Fetches the content of an URL
