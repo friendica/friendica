@@ -1129,8 +1129,10 @@ class Feed
 			$media['page-type']  = 'video';
 			$media['player-url'] = $player;
 			// Vimeo doesn't provide the size of the player, the thumbnail has got the same ratio
-			$media['player-width']  = (int) XML::getFirstNodeValue($xpath, 'media:thumbnail/@width|media:content/media:thumbnail/@width', $entry);
-			$media['player-height'] = (int) XML::getFirstNodeValue($xpath, 'media:thumbnail/@height|media:content/media:thumbnail/@height', $entry);
+			foreach (['width', 'height'] as $size) {
+				$media['player-' . $size] = (int) (XML::getFirstNodeValue($xpath, "media:player/@$size|media:content/media:player/@$size", $entry)
+					?: XML::getFirstNodeValue($xpath, "media:thumbnail/@$size|media:content/media:thumbnail/@$size", $entry));
+			}
 		}
 
 		return array_filter($media);

@@ -109,6 +109,7 @@ class FeedAvatarTest extends MockedTestCase
 			'page with undecodable image'  => ['', self::PREVIEW . self::ICON, ['/preview.png' => self::ico(), '/icon.png' => $png], '/icon.png'],
 			'page with small icon'         => ['', self::ICON, ['/icon.png' => self::png(32)], ''],
 			'page without image'           => ['', '', [], ''],
+			'broken image, page without'   => ['/logo.png', '', [], '/logo.png'],
 		];
 	}
 
