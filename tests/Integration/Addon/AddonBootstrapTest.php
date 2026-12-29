@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Addon;
 
+use Friendica\App\Mode;
+use Friendica\Console\Addon;
 use Friendica\Core\Container;
 use Friendica\Core\Hook;
 use Friendica\DI;
@@ -58,8 +60,9 @@ class AddonBootstrapTest extends FixtureTestCase
 	 *
 	 * @param string $dependencies code of the returned list of services
 	 * @param string $start        code that runs in initAddon()
+	 * @param string $install      code that runs in install()
 	 */
-	private function createAddon(string $name, string $dependencies = '[Config::class]', string $start = ''): string
+	private function createAddon(string $name, string $dependencies = '[Config::class]', string $start = '', string $install = ''): string
 	{
 		// The key of the config table is short
 		$addon = 'zzboot' . substr(md5($name), 0, 8);
@@ -109,6 +112,7 @@ class AddonBootstrapTest extends FixtureTestCase
 
 				public function install(): void
 				{
+					%install%
 					$GLOBALS['zzbootstrap']['installed'] = true;
 				}
 
@@ -119,7 +123,7 @@ class AddonBootstrapTest extends FixtureTestCase
 			};
 			PHP;
 
-		file_put_contents('addon/' . $addon . '/bootstrap.php', strtr($code, ['%addon%' => $addon, '%dependencies%' => $dependencies, '%start%' => $start]));
+		file_put_contents('addon/' . $addon . '/bootstrap.php', strtr($code, ['%addon%' => $addon, '%dependencies%' => $dependencies, '%start%' => $start, '%install%' => $install]));
 
 		return $addon;
 	}
@@ -205,6 +209,29 @@ class AddonBootstrapTest extends FixtureTestCase
 
 		$this->assertSame('<body>', $this->pageEnd());
 		$this->assertArrayNotHasKey('zzbootstrap', $GLOBALS);
+	}
+
+	public function testAnAddonWhoseInstallationFailsStaysDisabled(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, install: "throw new \\RuntimeException('broken');");
+		$this->boot();
+
+		$this->assertFalse($this->manager()->installAddon($addon));
+
+		$this->assertFalse($this->manager()->isAddonEnabled($addon));
+		$this->assertNull(DI::config()->get('addons', $addon));
+	}
+
+	public function testTheConsoleReportsAnAddonThatCannotBeEnabled(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, start: "throw new \\RuntimeException('broken');");
+		$this->boot();
+		$console = new Addon($this->createStub(Mode::class), DI::l10n(), $this->manager(), ['console', 'enable', $addon]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage($addon);
+
+		(new \ReflectionMethod($console, 'doExecute'))->invoke($console);
 	}
 
 	public function testABrokenAddonCanBeUninstalled(): void

@@ -18,7 +18,8 @@ use Friendica\Contracts\Addon\AddonBootstrap;
  */
 final class AddonFactory
 {
-	private const BOOTSTRAP_FILE = 'bootstrap.php';
+	/** Its presence makes a folder an addon that listens to events */
+	public const BOOTSTRAP_FILE = 'bootstrap.php';
 
 	/** @var array<string, AddonProxy> A bootstrap file must only be loaded once */
 	private array $proxies = [];

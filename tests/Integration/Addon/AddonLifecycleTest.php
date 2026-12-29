@@ -82,6 +82,15 @@ class AddonLifecycleTest extends FixtureTestCase
 		return $addon;
 	}
 
+	public function testAnExceptionWhileLoadingTheAddonIsPassedOn(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, "throw new \\RuntimeException('broken');");
+
+		$this->expectException(\RuntimeException::class);
+
+		DI::addonHelper()->installAddon($addon);
+	}
+
 	private function pageEnd(): string
 	{
 		Hook::loadHooks();

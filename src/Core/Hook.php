@@ -7,6 +7,7 @@
 
 namespace Friendica\Core;
 
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\DI;
 use Friendica\Util\Strings;
 
@@ -196,7 +197,7 @@ class Hook
 		}
 
 		// The same for an addon
-		if (preg_match('#^addon/[^/]+/#', (string) $hook[0], $matches) && is_file($matches[0] . 'bootstrap.php')) {
+		if (preg_match('#^addon/[^/]+/#', (string) $hook[0], $matches) && is_file($matches[0] . AddonFactory::BOOTSTRAP_FILE)) {
 			return;
 		}
 

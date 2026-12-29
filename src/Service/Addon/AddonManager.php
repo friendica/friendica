@@ -144,7 +144,8 @@ final class AddonManager implements AddonHelper
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'install', 'addon' => $addonId]);
 
-		$timestamp = @filemtime($this->factory->getMainFile($addonId));
+		$timestamp   = @filemtime($this->factory->getMainFile($addonId));
+		$isBootstrap = $this->factory->hasBootstrap($addonId);
 
 		try {
 			$addon = $this->factory->create($addonId);
@@ -157,14 +158,22 @@ final class AddonManager implements AddonHelper
 				$this->initAddon($addon);
 				// Rows of an older, hook-based version of the addon must not stay
 				$this->hookRegistry->deleteByAddon($addonId);
+				$addon->install();
 			}
 		} catch (\Throwable $e) {
+			// An addon with a <name>.php passes its exceptions on, as it always did
+			if (!$isBootstrap && !$e instanceof \Error) {
+				throw $e;
+			}
+
 			$this->logger->error('Addon {addon} could not be loaded', ['addon' => $addonId, 'exception' => $e]);
 
 			return false;
 		}
 
-		$addon->install();
+		if (!$addon instanceof AddonProxy) {
+			$addon->install();
+		}
 
 		$this->config->set('addons', $addonId, [
 			'last_update' => $timestamp,
@@ -235,7 +244,7 @@ final class AddonManager implements AddonHelper
 					continue;
 				}
 
-				$this->services($addon);
+				$this->allowedServices($addon);
 
 				// Check all listeners before one is registered, so a broken addon is skipped as a whole
 				foreach ($addon->getListeners() as $eventName => $listener) {
@@ -280,7 +289,7 @@ final class AddonManager implements AddonHelper
 			throw new \LogicException('Addons have to be booted before one of them can be started');
 		}
 
-		$addon->init(new AddonContainer($this->container, $this->services($addon)));
+		$addon->init(new AddonContainer($this->container, $this->allowedServices($addon)));
 	}
 
 	/**
@@ -288,7 +297,7 @@ final class AddonManager implements AddonHelper
 	 *
 	 * @throws \UnexpectedValueException if the addon asks for a service it may not use
 	 */
-	private function services(AddonProxy $addon): array
+	private function allowedServices(AddonProxy $addon): array
 	{
 		$requested = $addon->getRequiredDependencies();
 		$denied    = array_diff($requested, array_keys(self::SERVICES));

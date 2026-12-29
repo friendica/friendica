@@ -7,6 +7,7 @@
 
 namespace Friendica\Module\Admin\Addons;
 
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
@@ -48,7 +49,7 @@ class Details extends BaseAdmin
 
 		$addon = Strings::sanitizeFilePathItem($this->parameters['addon']);
 
-		if (!is_file("addon/$addon/$addon.php") && !is_file("addon/$addon/bootstrap.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Addon not found.'));
 			$addonHelper->uninstallAddon($addon);
 			DI::baseUrl()->redirect('admin/addons');
@@ -61,9 +62,10 @@ class Details extends BaseAdmin
 			if ($addonHelper->isAddonEnabled($addon)) {
 				$addonHelper->uninstallAddon($addon);
 				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
-			} else {
-				$addonHelper->installAddon($addon);
+			} elseif ($addonHelper->installAddon($addon)) {
 				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s enabled.', $addon));
+			} else {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Addon %s failed to install.', $addon));
 			}
 
 			DI::baseUrl()->redirect('admin/addons/' . $addon);
