@@ -12,7 +12,7 @@ namespace Friendica\Event;
 use Friendica\Core\Event\AbstractEvent;
 
 /**
- * Fired when a media with an embeddable player is loaded.
+ * Fired before a media with an embeddable player is displayed.
  *
  * Can be used by addons to block players that can't be used on other sites, or
  * to allow a player that is blocked by default. Media with a blocked player is

@@ -578,6 +578,9 @@ class Image implements \Stringable
 		$width  = $this->getWidth();
 		$height = $this->getHeight();
 		if (($width !== $height) && $this->hasTransparentBackground()) {
+			// Scaled first, so that the square never gets larger than the target
+			$ratio = $dim / max($width, $height);
+			$this->scale(max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
 			$this->padToSquare();
 		} elseif ($width !== $height) {
 			$size = min($width, $height);

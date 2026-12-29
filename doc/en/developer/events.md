@@ -1060,7 +1060,7 @@ Fired before the permission tooltip HTML content is rendered.
 
 ### `\Friendica\Event\BlockPlayerEvent`
 
-Fired when a media with an embeddable player is loaded.
+Fired before a media with an embeddable player is displayed.
 It can be used to block players that can't be used on other sites, or to allow a player that is blocked by default.
 Media with a blocked player is displayed with a link to its page.
 The event is fired for every media that is displayed, so listeners must be fast and must not perform network requests.

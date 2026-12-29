@@ -24,12 +24,14 @@ use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Renderer;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
+use Friendica\Event\BlockPlayerEvent;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Util\Network;
 use Friendica\Util\ParseUrl;
 use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -55,6 +57,7 @@ class PostMedia extends BaseRepository
 		private readonly IManageConfigValues $config,
 		private readonly BaseURL $baseURL,
 		private readonly L10n $l10n,
+		private readonly EventDispatcherInterface $eventDispatcher,
 	) {
 		parent::__construct($database, $logger, $entityFactory);
 	}
@@ -444,6 +447,10 @@ class PostMedia extends BaseRepository
 	 */
 	public function mayEmbedMedia(int $uid, PostMediaEntity $postMedia): bool
 	{
+		if ($this->isBlockedPlayer($postMedia)) {
+			return false;
+		}
+
 		if ($postMedia->hasPlayerUrl() && $postMedia->hasPlayerHeight()) {
 			return $this->mayEmbedUrl($uid, (string) $postMedia->playerUrl);
 		}
@@ -453,6 +460,30 @@ class PostMedia extends BaseRepository
 		}
 
 		return true;
+	}
+
+	/**
+	 * Checks for players that are provided via oEmbed but can't be used on other sites
+	 *
+	 * All rules for blocked players belong here.
+	 *
+	 * @param PostMediaEntity $postMedia Media entity to check
+	 * @return bool
+	 */
+	private function isBlockedPlayer(PostMediaEntity $postMedia): bool
+	{
+		if (!$postMedia->hasPlayerUrl() && !$postMedia->hasEmbedHtml()) {
+			return false;
+		}
+
+		$playerUrl = (string) $postMedia->playerUrl;
+		$embedHtml = (string) $postMedia->embedHtml;
+
+		// Dailymotion only allows embedding with the player ID of a customer
+		// @see https://developers.dailymotion.com/reference/migration-guide-new-embed-endpoint
+		$blocked = preg_match('~//(geo\.dailymotion\.com/player\.html|(www\.)?dailymotion\.com/embed/)~', $playerUrl . ' ' . $embedHtml) === 1;
+
+		return $this->eventDispatcher->dispatch(new BlockPlayerEvent((string) $postMedia->url, $playerUrl, $embedHtml, $blocked))->isBlocked();
 	}
 
 	/**
@@ -648,7 +679,7 @@ class PostMedia extends BaseRepository
 			return $this->getFileAttachment($postMedia, $uid);
 		}
 
-		$embed = $this->pConfig->get($uid, 'system', 'embed_media', false) && $this->isExternalMediaEnabled($uid);
+		$embed = $this->pConfig->get($uid, 'system', 'embed_media', false) && $this->isExternalMediaEnabled($uid) && !$this->isBlockedPlayer($postMedia);
 
 		if ($embed && $postMedia->hasPlayerUrl() && $postMedia->hasPlayerHeight()) {
 			$media = $this->getPlayerIframe($postMedia);

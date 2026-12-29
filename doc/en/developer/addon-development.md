@@ -570,7 +570,7 @@ Hook data is a `\FastRoute\RouterCollector` object that should be used to add ad
 
 ### block_player
 
-Called when a media with an embeddable player is loaded.
+Called before a media with an embeddable player is displayed.
 It can be used to block players that can't be used on other sites, or to allow a player that is blocked by default.
 Media with a blocked player is displayed with a link to its page.
 The hook is called for every media that is displayed, so hook functions must be fast and must not perform network requests.

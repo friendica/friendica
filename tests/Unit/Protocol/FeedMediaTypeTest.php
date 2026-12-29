@@ -55,7 +55,7 @@ class FeedMediaTypeTest extends TestCase
 
 		// The image of the feed is valid, so the linked page isn't fetched
 		$cache = $this->createStub(ICanCache::class);
-		$cache->method('get')->willReturn([300, 300, 'mime' => 'image/png']);
+		$cache->method('get')->willReturn([300, 300, 'mime' => 'image/png', 'blurhash' => 'LEHV6nWB2yk8pyo0adR*.7kCMdnj']);
 
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
@@ -234,6 +234,10 @@ class FeedMediaTypeTest extends TestCase
 		self::assertSame('Video title', $item['attachments'][0]['name']);
 		self::assertSame('https://i.vimeocdn.com/video/123.jpg', $item['attachments'][0]['preview']);
 		self::assertSame(40, $item['attachments'][0]['duration']);
+		self::assertSame('video', $item['attachments'][0]['page-type']);
+		self::assertSame('https://player.vimeo.com/video/123?h=abc', $item['attachments'][0]['player-url']);
+		self::assertSame(960, $item['attachments'][0]['player-width']);
+		self::assertSame(540, $item['attachments'][0]['player-height']);
 	}
 
 	public function testChannelWithoutEmbeddablePlayer(): void

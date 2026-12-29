@@ -397,7 +397,7 @@ class Feed
 	}
 
 	/**
-	 * Checks if the image of the feed can be fetched
+	 * Checks if the image of the feed can be fetched and decoded
 	 *
 	 * @param string $avatar Image URL from the feed
 	 * @return bool
@@ -409,7 +409,7 @@ class Feed
 		}
 
 		// Relative links are completed later by the probing, they can't be checked here
-		return !Network::isValidHttpUrl($avatar) || !empty(Images::getInfoFromURLCached($avatar));
+		return !Network::isValidHttpUrl($avatar) || !empty(Images::getInfoFromURLCached($avatar)['blurhash']);
 	}
 
 	/**
@@ -420,8 +420,16 @@ class Feed
 	 */
 	private static function getPageAvatar(string $url): string
 	{
-		$page = ParseUrl::getSiteinfoCached($url);
-		if (!empty($page['images'][0]['src'])) {
+		try {
+			$page = ParseUrl::getSiteinfoCached($url);
+		} catch (\Throwable $th) {
+			// The avatar is optional, a page that can't be read must not stop the probing
+			DI::logger()->notice('Linked page could not be read', ['url' => $url, 'exception' => $th]);
+			return '';
+		}
+
+		// Only images that can be decoded have got a blurhash
+		if (!empty($page['images'][0]['blurhash'])) {
 			return $page['images'][0]['src'];
 		}
 
@@ -429,7 +437,7 @@ class Feed
 		$icon = $page['icon'] ?? '';
 		$info = Images::getInfoFromURLCached($icon);
 
-		return (($info[0] ?? 0) > 50) && (($info[1] ?? 0) > 50) ? $icon : '';
+		return !empty($info['blurhash']) && ($info[0] > 50) && ($info[1] > 50) ? $icon : '';
 	}
 
 	private static function getTitleFromItemOrEntry(array $item, DOMXPath $xpath, string $atomns, ?DOMNode $entry): string
@@ -664,7 +672,7 @@ class Feed
 
 			// Videos from video platforms are embedded with the player of the video page
 			$youtube = self::isYouTubeVideo($xpath, $entry);
-			$video   = $videoFeed && !empty($item['plink']) && ($youtube || self::hasVideoPlayer($xpath, $entry));
+			$video   = $videoFeed && !empty($item['plink']) && ($youtube || self::getVideoPlayer($xpath, $entry) !== '');
 			if ($video) {
 				$attachments[] = self::getVideoMedia($xpath, $entry, $item);
 				DI::logger()->debug('Video detected', ['uri' => $item['uri'], 'plink' => $item['plink']]);
@@ -1095,7 +1103,7 @@ class Feed
 	 * Fetch the link attachment of a video from a video platform
 	 *
 	 * The page data and the player are fetched via oEmbed when the attachment is stored.
-	 * The data from the feed is used as a fallback.
+	 * The data and the player from the feed are used as a fallback.
 	 *
 	 * @param DOMXPath $xpath
 	 * @param DOMNode  $entry Entry of the video
@@ -1115,6 +1123,15 @@ class Feed
 			'duration'    => self::getDuration(XML::getFirstNodeValue($xpath, 'media:content/@duration|media:group/media:content/@duration', $entry)),
 			'published'   => !empty($item['created']) ? DateTimeFormat::utc($item['created']) : '',
 		];
+
+		$player = self::getVideoPlayer($xpath, $entry);
+		if ($player !== '') {
+			$media['page-type']  = 'video';
+			$media['player-url'] = $player;
+			// Vimeo doesn't provide the size of the player, the thumbnail has got the same ratio
+			$media['player-width']  = (int) XML::getFirstNodeValue($xpath, 'media:thumbnail/@width|media:content/media:thumbnail/@width', $entry);
+			$media['player-height'] = (int) XML::getFirstNodeValue($xpath, 'media:thumbnail/@height|media:content/media:thumbnail/@height', $entry);
+		}
 
 		return array_filter($media);
 	}
@@ -1194,19 +1211,19 @@ class Feed
 	}
 
 	/**
-	 * Check if an entry contains a video player that can be embedded, it is provided by video platforms like Vimeo
+	 * Fetch the video player of an entry that can be embedded, it is provided by video platforms like Vimeo
 	 *
 	 * Some platforms (e.g. Dailymotion) provide the link to their page instead, these entries are treated like any other link.
 	 *
 	 * @param DOMXPath $xpath
 	 * @param DOMNode  $entry Entry of the feed
-	 * @return bool
+	 * @return string URL of the player or an empty string when there is none
 	 */
-	private static function hasVideoPlayer(DOMXPath $xpath, DOMNode $entry): bool
+	private static function getVideoPlayer(DOMXPath $xpath, DOMNode $entry): string
 	{
 		$player = XML::getFirstNodeValue($xpath, "media:player/@url|media:content[not(@medium) or @medium='video']/media:player/@url", $entry);
 
-		return $player !== '' && $player !== XML::getFirstNodeValue($xpath, 'link/text()', $entry);
+		return $player !== XML::getFirstNodeValue($xpath, 'link/text()', $entry) ? $player : '';
 	}
 
 	/**
@@ -1220,7 +1237,7 @@ class Feed
 	{
 		$videos = 0;
 		foreach ($entries as $entry) {
-			if (self::hasVideoPlayer($xpath, $entry)) {
+			if (self::getVideoPlayer($xpath, $entry) !== '') {
 				$videos++;
 			}
 		}

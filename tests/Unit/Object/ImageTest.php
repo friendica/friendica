@@ -114,9 +114,50 @@ class ImageTest extends TestCase
 			$color = imagecolorsforindex($result, imagecolorat($result, $wide ? $position : 150, $wide ? 150 : $position));
 			self::assertSame([0, 255, 0, 0], [$color['red'], $color['green'], $color['blue'], $color['alpha']]);
 		}
-		foreach ([15, 284] as $position) {
+		foreach ([15, 60, 239, 284] as $position) {
 			$color = imagecolorsforindex($result, imagecolorat($result, $wide ? 150 : $position, $wide ? $position : 150));
 			self::assertSame(127, $color['alpha']);
 		}
+	}
+
+	public static function dataLibraries(): array
+	{
+		return [
+			'Imagick' => [true],
+			'GD'      => [false],
+		];
+	}
+
+	/**
+	 * A square with the size of the longer side would need more than 500 MB
+	 */
+	#[DataProvider('dataLibraries')]
+	public function testScaleToSquareWithExtremeRatio(bool $imagick): void
+	{
+		$source = imagecreatetruecolor(12000, 10);
+		imagealphablending($source, false);
+		imagesavealpha($source, true);
+		imagefill($source, 0, 0, imagecolorallocatealpha($source, 0, 0, 0, 127));
+		ob_start();
+		imagepng($source);
+
+		$image = new Image((string) ob_get_clean(), 'image/png', '', $imagick);
+		$image->scaleToSquare(300);
+
+		self::assertSame([300, 300], [$image->getWidth(), $image->getHeight()]);
+	}
+
+	#[DataProvider('dataLibraries')]
+	public function testCrop(bool $imagick): void
+	{
+		$source = imagecreatetruecolor(640, 360);
+		ob_start();
+		imagepng($source);
+
+		$image = new Image((string) ob_get_clean(), 'image/png', '', $imagick);
+		$image->crop(300, 0, 0, 360, 360);
+
+		$result = imagecreatefromstring((string) $image->asString());
+		self::assertSame([300, 300], [imagesx($result), imagesy($result)]);
 	}
 }
