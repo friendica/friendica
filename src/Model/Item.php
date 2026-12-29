@@ -662,6 +662,9 @@ class Item
 			$item['network'] = trim((string) ($item['network'] ?? '') ?: Protocol::PHANTOM);
 		}
 
+		$mirrored = !empty($item['mirrored']);
+		unset($item['mirrored']);
+
 		/** @var array<string,mixed> */
 		$item = $itemHelper->prepareItemData($item, (bool) $notify);
 
@@ -745,7 +748,7 @@ class Item
 			}
 		}
 
-		if ($item['origin']) {
+		if ($item['origin'] && !$mirrored) {
 			if (
 				Photo::setPermissionFromBody($item['body'], $item['uid'], $item['contact-id'], $item['allow_cid'], $item['allow_gid'], $item['deny_cid'], $item['deny_gid'])
 				&& ($item['object-type'] != Activity\ObjectType::EVENT)
@@ -857,7 +860,7 @@ class Item
 			self::setOwnerforResharedItem($item);
 		}
 
-		$author_uid = $item['origin'] ? User::getIdForContactId($item['author-id']) : 0;
+		$author_uid = $item['origin'] && !$mirrored ? User::getIdForContactId($item['author-id']) : 0;
 
 		if (isset($item['attachments'])) {
 			foreach ($item['attachments'] as $attachment) {
@@ -2256,6 +2259,9 @@ class Item
 		}
 
 		$datarray['contact-id'] = $self['id'];
+
+		// The content is still written by somebody else, so it must not affect the files of the user
+		$datarray['mirrored'] = true;
 
 		$datarray['author-name']   = $datarray['owner-name'] = $self['name'];
 		$datarray['author-link']   = $datarray['owner-link'] = $self['url'];
