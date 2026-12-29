@@ -358,6 +358,8 @@ function samplestorage_storage_config(array &$data)
 
 ```
 
+Run `bin/composer.phar dump-autoload` after you added the classes, otherwise Friendica can't find them and the backend isn't registered.
+
 **Theoretically** - until tests for addons are enabled too - create the test classes in `addon/samplestorage/tests/`.
 
 The file `SampleStorageBackendTest.php` tests the backend.
