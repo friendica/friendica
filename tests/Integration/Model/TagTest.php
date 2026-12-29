@@ -7,16 +7,18 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\Database\DBA;
+use Friendica\DI;
 use Friendica\Model\Post\Category;
 use Friendica\Model\Tag;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Worker\RemoveUnusedTags;
 
-class TagCategoryTest extends FixtureTestCase
+class TagTest extends FixtureTestCase
 {
+	private const UID      = 1042;
 	private const URI_ID   = 20001;
 	private const CATEGORY = 'https://blog.example/?term_id=19';
 
@@ -106,6 +108,47 @@ class TagCategoryTest extends FixtureTestCase
 
 		self::assertSame(0, DBA::count('tag-relation'));
 		self::assertFalse(DBA::exists('tag', ['url' => [self::CATEGORY, $other]]));
+	}
+
+	public function testAllPostsWithTheTagAreReturnedNewestFirst(): void
+	{
+		$this->addSearchTag();
+
+		self::assertSame([20006, 20003, 20001], Tag::getURIIdListByTag('friendicatest', self::UID));
+	}
+
+	public function testOnlyPostsAfterTheFirstUriIdAreReturned(): void
+	{
+		$this->addSearchTag();
+
+		self::assertSame([20006, 20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20001));
+		self::assertSame([20006], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20003));
+		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20006));
+	}
+
+	public function testFirstAndLastUriIdCanBeCombined(): void
+	{
+		$this->addSearchTag();
+
+		self::assertSame([20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 20006, 20001));
+	}
+
+	public function testOtherTagsAreNotReturned(): void
+	{
+		$this->addSearchTag();
+
+		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, 20001));
+	}
+
+	private function addSearchTag(): void
+	{
+		// The threads 1, 3 and 6 of the fixture carry the tag
+		DI::dba()->insert('tag', ['name' => 'friendicatest', 'url' => '', 'type' => 0]);
+		$tagId = DI::dba()->lastInsertId();
+
+		foreach ([20001, 20003, 20006] as $uriId) {
+			DI::dba()->insert('post-tag', ['uri-id' => $uriId, 'type' => Tag::HASHTAG, 'tid' => $tagId, 'cid' => 0]);
+		}
 	}
 
 	private function getTargets(string $relation): array
