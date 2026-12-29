@@ -53,6 +53,8 @@ If an addon needs something that no contract offers, the contract is missing: it
 All contracts are `@internal` until the official addons have proven them.
 There is no promise of backward compatibility before that.
 
+<a name="third-party-interfaces" id="third-party-interfaces"></a>
+
 ## Third-party interfaces
 
 **Status:** planned.
@@ -64,6 +66,7 @@ Which ones is an explicit list, there is no general exception for PSR or any oth
 |---------------------------|-------------------------------------|-------------------------------|
 | `psr/log`                 | Logging                             | Planned                       |
 | `psr/container`           | The container of `AddonStartEvent`  | Planned                       |
+| `psr/clock`               | The current time                    | Planned                       |
 | `psr/http-message`        | Requests and responses              | Proposed, with addon pages    |
 | `psr/http-factory`        | Building responses                  | Proposed, with addon pages    |
 | `psr/http-server-handler` | Handling a request                  | Proposed, with addon pages    |
@@ -88,7 +91,8 @@ addon/startpage/
 ```
 
 `bootstrap.php` carries the [metadata comment](addon-development), loads the classes and returns the entry point.
-There is no `<addon>.php` and no autoloader for addons.
+There is no `<addon>.php`, and Friendica does not autoload the classes of addons.
+An addon with its own Composer packages may load its `vendor/autoload.php` from `bootstrap.php`.
 
 The classes of an addon live in `<Vendor>\<AddonName>`.
 The vendor namespace `FriendicaAddons` belongs to the official addons of the Friendica project.
@@ -158,8 +162,8 @@ class StartPage implements AddonBootstrap
 
 * The constructor does no work.
 * `initAddon()` is called once, before the first listener, job or installation step of the addon.
-* If it fails, the failure is logged and not retried. A broken addon is skipped, the others keep running.
-* An addon that has something to do when it is enabled or disabled also implements `InstallableAddon`.
+* If it fails, the failure is logged and not retried in the same request. A broken addon is skipped, the others keep running.
+* An addon that has something to do when it is enabled or disabled also implements `InstallableAddon`. An update disables and enables the addon again, so `uninstall()` must not delete data that has to survive it.
 * Enabling a `bootstrap.php` addon removes the legacy hooks registered for it, for example by its predecessor.
 * An addon declares no minimum version of Friendica. The branches of the addon repository match the releases of the core.
 
@@ -173,6 +177,7 @@ The core only hands out what is on its list:
 | Contract                        | Purpose                                  |
 |---------------------------------|------------------------------------------|
 | `Psr\Log\LoggerInterface`       | Logging                                  |
+| `Psr\Clock\ClockInterface`      | The current time                         |
 | `Service\Config`                | Configuration of the node                |
 | `Service\PersonalConfig`        | Configuration of a user                  |
 | `Service\UserSession`           | Who is logged in                         |
@@ -205,7 +210,7 @@ The data comes with the call.
 There is no service that returns the current request.
 
 * An event that reacts to a form carries the submitted values, like `AddonSettingsPostEvent::getRequestArray()`.
-* A redirect is `BaseUrl::redirect()`. It ends the request by throwing an exception, so a listener must not catch it with `catch (\Throwable)`.
+* A redirect is `BaseUrl::redirect()`. It ends the request by throwing an exception, so a listener must not catch it with `catch (\Exception)` or `catch (\Throwable)`.
 
 For its own pages an addon implements `PageProvider` and returns a [PSR-15](https://www.php-fig.org/psr/psr-15/) request handler.
 The handler receives a PSR-7 `ServerRequestInterface` and returns a `ResponseInterface`, which it builds with the PSR-17 factories.
@@ -225,6 +230,9 @@ It queues a job with `Service\BackgroundJobs`. The arguments must be encodable a
 A PHPStan rule reports every use of something outside of the rules above in an addon with a `bootstrap.php`.
 It runs together with the other checks of the addons.
 
+The proof of concept reports the classes of Friendica outside of `Friendica\Contracts\`.
+Third-party classes that are not released, superglobals, `header()`, `setcookie()` and `exit` are still missing.
+
 ## Open points
 
 These are not designed yet:
@@ -233,6 +241,17 @@ These are not designed yet:
 * Values an addon keeps in the session, for example the `state` of an OAuth login
 * CSRF protection for the forms on pages of an addon
 * Messages to the user
+* Reading the request before a page is chosen, for example to block a user agent
+* Cookies of an addon
+* Redirecting to another server from a listener
+* Exceptions thrown by a listener, without stopping the redirect
+* A step for updates of an addon, apart from `install()` and `uninstall()`
+* Own database tables and queries
+* Stylesheets and scripts
+* Storage backends
+* Cache and lock
+* Default values in the `config/` folder of an addon
+* Own Composer packages that Friendica ships in another version
 * Who may open a page of an addon, and with which HTTP method
 * Admin settings of an addon
 * Templates of an addon that include templates of the core
