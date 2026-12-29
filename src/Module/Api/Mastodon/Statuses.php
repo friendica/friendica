@@ -178,7 +178,7 @@ class Statuses extends BaseApi
 
 		foreach ($item['attachments'] as $attachment) {
 			$attachment['uri-id'] = $post['uri-id'];
-			Post\Media::insert($attachment);
+			Post\Media::insert($attachment, false, $uid);
 		}
 		unset($item['attachments']);
 
@@ -458,17 +458,20 @@ class Statuses extends BaseApi
 		$item['attachments'] = [];
 
 		foreach ($media_ids as $id) {
-			if (DI::mstdnAttachment()->isAttach($id) && Attach::exists(['id' => substr((string) $id, 7)])) {
-				$attach     = Attach::selectFirst([], ['id' => substr((string) $id, 7)]);
-				$attachment = [
+			if (DI::mstdnAttachment()->isAttach($id)) {
+				$attach = Attach::getById((int) substr((string) $id, 7), $item['uid']);
+				if (empty($attach)) {
+					continue;
+				}
+
+				$item['attachments'][] = [
 					'type'     => Post\Media::getType($attach['filetype']),
 					'mimetype' => $attach['filetype'],
-					'url'      => DI::baseUrl() . '/attach/' . substr((string) $id, 7),
-					'size'     => $attach['filetype'],
+					'url'      => DI::baseUrl() . '/attach/' . $attach['id'],
+					'size'     => $attach['filesize'],
 					'name'     => $attach['filename'],
 				];
-				$item['attachments'][] = $attachment;
-				Attach::setPermissionForId((int) substr((string) $id, 7), $item['uid'], $item['allow_cid'], $item['allow_gid'], $item['deny_cid'], $item['deny_gid']);
+				Attach::setPermissionForId($attach['id'], $item['uid'], $item['allow_cid'], $item['allow_gid'], $item['deny_cid'], $item['deny_gid']);
 				continue;
 			}
 
