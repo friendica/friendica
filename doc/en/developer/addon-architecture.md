@@ -31,7 +31,8 @@ Each section names its status:
 An addon of the new kind
 
 1. has a `bootstrap.php`,
-2. uses nothing from Friendica but `Friendica\Contracts\`, besides the PSR interfaces,
+2. uses nothing from Friendica but `Friendica\Contracts\`,
+   and of the third-party code of Friendica only the [released interfaces](#third-party-interfaces),
 3. asks for its services instead of fetching them (no `DI`, no static calls into the core),
 4. does not use PHP superglobals (`$_GET`, `$_POST`, `$_REQUEST`, `$_SERVER`, `$_SESSION`, `$_COOKIE`, `$_FILES`),
 5. does not call `header()`, `setcookie()` or `exit`.
@@ -52,6 +53,28 @@ If an addon needs something that no contract offers, the contract is missing: it
 All contracts are `@internal` until the official addons have proven them.
 There is no promise of backward compatibility before that.
 
+## Third-party interfaces
+
+**Status:** planned.
+
+Some contracts use interfaces of other projects, and an addon may use them too.
+Which ones is an explicit list, there is no general exception for PSR or any other vendor:
+
+| Package                   | Used for                            | Status                        |
+|---------------------------|-------------------------------------|-------------------------------|
+| `psr/log`                 | Logging                             | Planned                       |
+| `psr/container`           | The container of `AddonStartEvent`  | Planned                       |
+| `psr/http-message`        | Requests and responses              | Proposed, with addon pages    |
+| `psr/http-factory`        | Building responses                  | Proposed, with addon pages    |
+| `psr/http-server-handler` | Handling a request                  | Proposed, with addon pages    |
+
+Every package on the list is a direct requirement in the `composer.json` of Friendica, which defines its version.
+A package that Friendica only installs because another one needs it is not released.
+
+The interfaces of these packages can change, for example when Friendica updates to a new major version of `psr/log`.
+Such an update has to be communicated to addon developers.
+How we do that is still open.
+
 ## Structure of an addon
 
 **Status:** planned.
@@ -59,13 +82,17 @@ There is no promise of backward compatibility before that.
 ```
 addon/startpage/
 ├── bootstrap.php   # metadata comment, returns the AddonBootstrap object
-├── src/            # classes in the namespace FriendicaAddons\StartPage
+├── src/            # classes in the namespace of the addon
 ├── templates/
 └── lang/
 ```
 
 `bootstrap.php` carries the [metadata comment](addon-development), loads the classes and returns the entry point.
 There is no `<addon>.php` and no autoloader for addons.
+
+The classes of an addon live in `<Vendor>\<AddonName>`.
+The vendor namespace `FriendicaAddons` belongs to the official addons of the Friendica project.
+Everyone else chooses their own vendor namespace and must not use `FriendicaAddons`.
 
 ```php
 <?php
@@ -202,6 +229,7 @@ It runs together with the other checks of the addons.
 
 These are not designed yet:
 
+* How changes of the released third-party interfaces are communicated to addon developers
 * Values an addon keeps in the session, for example the `state` of an OAuth login
 * CSRF protection for the forms on pages of an addon
 * Messages to the user
