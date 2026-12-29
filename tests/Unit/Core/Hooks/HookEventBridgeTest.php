@@ -29,6 +29,7 @@ use Friendica\Event\AvatarLookupEvent;
 use Friendica\Event\BbcodeToHtmlStartEvent;
 use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Event\BlockContactEvent;
+use Friendica\Event\BlockPlayerEvent;
 use Friendica\Event\CacheItemEvent;
 use Friendica\Event\CheckItemNotificationEvent;
 use Friendica\Event\ConnectorSettingsEvent;
@@ -129,6 +130,7 @@ use Friendica\Event\ProtocolSupportsRevokeFollowEvent;
 use Friendica\Event\PhotoUploadEvent;
 use Friendica\Event\PhotoUploadStartEvent;
 use Friendica\Event\ProbeDetectEvent;
+use Friendica\Event\ProbeUrlEvent;
 use Friendica\Event\ModulePostRecipientEvent;
 use Friendica\Event\ZrlInitEvent;
 use Friendica\Event\UnblockContactEvent;
@@ -170,6 +172,7 @@ class HookEventBridgeTest extends TestCase
 			BbcodeToHtmlStartEvent::NAME            => 'onBbcodeToHtmlEvent',
 			BbcodeToMarkdownEndEvent::NAME          => 'onBbcodeToMarkdownEndEvent',
 			BlockContactEvent::NAME                 => 'onBlockContactEvent',
+			BlockPlayerEvent::NAME                  => 'onBlockPlayerEvent',
 			CacheItemEvent::NAME                    => 'onCacheItemEvent',
 			CheckItemNotificationEvent::NAME        => 'onCheckItemNotificationEvent',
 			ConnectorSettingsEvent::NAME            => 'onConnectorSettingsEvent',
@@ -238,6 +241,7 @@ class HookEventBridgeTest extends TestCase
 			PreparePostFilterContentEvent::NAME     => 'onPreparePostFilterContentEvent',
 			PreparePostStartEvent::NAME             => 'onPreparePostStartEvent',
 			ProbeDetectEvent::NAME                  => 'onProbeDetectEvent',
+			ProbeUrlEvent::NAME                     => 'onProbeUrlEvent',
 			ProfileSettingsFormEvent::NAME          => 'onProfileSettingsFormEvent',
 			ProfileSettingsPostEvent::NAME          => 'onProfileSettingsPostEvent',
 			ProfileSidebarEvent::NAME               => 'onProfileSidebarEvent',
@@ -581,6 +585,29 @@ class HookEventBridgeTest extends TestCase
 		$this->assertTrue($event->isSuccess());
 	}
 
+	public function testOnBlockPlayerEventCallsHookWithCorrectValue(): void
+	{
+		$event = new BlockPlayerEvent('https://example.com/video', 'https://example.com/player', '<iframe></iframe>', false);
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('block_player', $name);
+			$this->assertSame([
+				'url'        => 'https://example.com/video',
+				'player_url' => 'https://example.com/player',
+				'embed_html' => '<iframe></iframe>',
+				'blocked'    => false,
+			], $data);
+
+			return ['blocked' => true] + $data;
+		});
+
+		HookEventBridge::onBlockPlayerEvent($event);
+
+		$this->assertTrue($event->isBlocked());
+	}
+
 	public function testOnProbeDetectEventCallsHookWithCorrectValue(): void
 	{
 		$event = new ProbeDetectEvent('https://example.com/profile', 'activitypub', 42);
@@ -607,6 +634,24 @@ class HookEventBridgeTest extends TestCase
 		HookEventBridge::onProbeDetectEvent($event);
 
 		$this->assertSame(['name' => 'contact'], $event->getResult());
+	}
+
+	public function testOnProbeUrlEventCallsHookWithCorrectValue(): void
+	{
+		$event = new ProbeUrlEvent('https://example.com/channel');
+
+		$reflectionProperty = new \ReflectionProperty(HookEventBridge::class, 'mockedCallHook');
+
+		$reflectionProperty->setValue(null, function (string $name, array $data): array {
+			$this->assertSame('probe_url', $name);
+			$this->assertSame(['url' => 'https://example.com/channel'], $data);
+
+			return ['url' => 'https://example.com/channel/feed'];
+		});
+
+		HookEventBridge::onProbeUrlEvent($event);
+
+		$this->assertSame('https://example.com/channel/feed', $event->getUrl());
 	}
 
 	public function testOnProtocolSupportsFollowEventCallsHookWithCorrectValue(): void

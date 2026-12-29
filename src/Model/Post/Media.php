@@ -561,6 +561,13 @@ class Media
 	private static function addPage(array $media): array
 	{
 		$data = ParseUrl::getSiteinfoCached($media['url'], $media['mimetype'] ?? '');
+		if (!empty($media['player-url']) && !empty($media['player-height']) && !isset($data['player']['embed']) && !isset($data['embed']['html'])) {
+			// Feeds of video platforms contain the player. The page can be a different one because of a redirect, so its data isn't used.
+			DI::logger()->debug('Page has no player, use suggested media data instead', ['uri-id' => $media['uri-id'], 'url' => $media['url'], 'player-url' => $media['player-url']]);
+			$media['type'] = PostMedia::TYPE_HTML;
+			return $media;
+		}
+
 		// @todo Add detected AT Protocol activities and accounts here
 		if (empty($data['images'][0]['src']) && empty($data['text']) && empty($data['title'])) {
 			if (!empty($media['preview'])) {

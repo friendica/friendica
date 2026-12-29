@@ -12,6 +12,7 @@ namespace Friendica\Test\Unit\Protocol;
 use Dice\Dice;
 use Friendica\App\BaseURL;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\DI;
 use Friendica\Model\Item;
@@ -27,6 +28,17 @@ use Psr\Log\NullLogger;
 
 class FeedMediaTypeTest extends TestCase
 {
+	private const VIMEO = '<link>https://vimeo.com/123</link><description>Vimeo &amp;amp; description</description><guid isPermaLink="false">tag:vimeo,2026-10-30:clip123</guid>'
+		. '<media:content medium="video" duration="40"><media:player url="https://player.vimeo.com/video/123?h=abc"/>'
+		. '<media:thumbnail height="540" width="960" url="https://i.vimeocdn.com/video/123.jpg"/><media:title>Video title</media:title></media:content>';
+
+	private const DAILYMOTION = '<link>https://www.dailymotion.com/video/x123</link><description><![CDATA[Entry<br /><br />Dailymotion description]]></description><guid>x123</guid>'
+		. '<media:thumbnail url="https://s1.dmcdn.net/v/123.jpg" height="1080" width="1920"/><media:player url="https://www.dailymotion.com/video/x123" height="270" width="480"/>'
+		. '<media:group><media:content url="https://geo.dailymotion.com/player.html?video=x123" type="text/html" duration="594" width="480" height="270"/></media:group>';
+
+	private const MEDIATHEK = '<link>https://video.example/tatort.mp4</link><description>Mediathek &amp;amp; description</description><guid isPermaLink="false">ZyPsarYss5uRU2B4=</guid><category>Tatort</category>'
+		. '<enclosure url="https://video.example/tatort.mp4" length="1000" type="video/mp4"/><duration>2648</duration><websiteUrl>https://www.ardmediathek.de/video/abc</websiteUrl>';
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -41,6 +53,10 @@ class FeedMediaTypeTest extends TestCase
 		// Media data isn't fetched, the requests fail
 		$httpClient = $this->createStub(ICanSendHttpRequests::class);
 
+		// The image of the feed is valid, so the linked page isn't fetched
+		$cache = $this->createStub(ICanCache::class);
+		$cache->method('get')->willReturn([300, 300, 'mime' => 'image/png', 'blurhash' => 'LEHV6nWB2yk8pyo0adR*.7kCMdnj']);
+
 		$dice = $this->createMock(Dice::class);
 		$dice->method('create')->willReturnCallback(fn (string $name): object => match ($name) {
 			LoggerInterface::class          => new NullLogger(),
@@ -50,6 +66,7 @@ class FeedMediaTypeTest extends TestCase
 			Profiler::class                 => $this->createStub(Profiler::class),
 			EventDispatcherInterface::class => $eventDispatcher,
 			ICanSendHttpRequests::class     => $httpClient,
+			ICanCache::class                => $cache,
 			default                         => throw new \InvalidArgumentException('Unexpected DI::create() call for class: ' . $name),
 		});
 
@@ -58,7 +75,7 @@ class FeedMediaTypeTest extends TestCase
 
 	private static function rss(string $namespaces, string ...$items): string
 	{
-		return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" ' . $namespaces . '><channel><title>Feed</title><link>https://feed.example/</link>'
+		return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" ' . $namespaces . '><channel><title>Feed</title><link>https://feed.example/</link><image><url>https://feed.example/logo.png</url></image>'
 			. implode('', array_map(fn (string $item): string => '<item><title>Entry</title>' . $item . '</item>', $items))
 			. '</channel></rss>';
 	}
@@ -73,6 +90,7 @@ class FeedMediaTypeTest extends TestCase
 		$itunes    = 'xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"';
 		$oldItunes = 'xmlns:itunes="http://www.itunes.com/DTDs/Podcast-1.0.dtd"';
 		$podcast   = 'xmlns:podcast="https://podcastindex.org/namespace/1.0"';
+		$media     = 'xmlns:media="http://search.yahoo.com/mrss/"';
 
 		$alternate = '<podcast:alternateEnclosure type="video/mp4" length="2000"><podcast:source uri="https://feed.example/video.mp4"/></podcast:alternateEnclosure>';
 
@@ -121,6 +139,38 @@ class FeedMediaTypeTest extends TestCase
 				'<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">'
 				. '<title>Channel</title><entry><yt:videoId>abc</yt:videoId><title>Video</title><link rel="alternate" href="https://www.youtube.com/watch?v=abc"/></entry></feed>',
 				Item::PT_DOCUMENT,
+			],
+			'Vimeo channel' => [
+				self::rss($media, self::VIMEO, self::VIMEO),
+				Item::PT_DOCUMENT,
+			],
+			'channel without embeddable player' => [
+				self::rss($media, self::DAILYMOTION, self::DAILYMOTION),
+				Item::PT_ARTICLE,
+			],
+			'MediathekViewWeb search' => [
+				self::rss('', self::MEDIATHEK, self::MEDIATHEK),
+				Item::PT_VIDEO,
+			],
+			'MediathekViewWeb search with HLS videos' => [
+				self::rss('', str_replace('video/mp4', 'application/vnd.apple.mpegurl', self::MEDIATHEK)),
+				Item::PT_VIDEO,
+			],
+			'news feed with few video players' => [
+				self::rss($media, self::VIMEO, '<link>https://feed.example/1</link>', '<link>https://feed.example/2</link>'),
+				Item::PT_ARTICLE,
+			],
+			'feed with audio players' => [
+				self::rss($media, '<media:content medium="audio"><media:player url="https://feed.example/player"/></media:content>'),
+				Item::PT_ARTICLE,
+			],
+			'news feed with pictures' => [
+				self::rss($media, '<media:content url="https://feed.example/1.jpg" medium="image"/>'),
+				Item::PT_ARTICLE,
+			],
+			'audio podcast with video players' => [
+				self::rss($itunes . ' ' . $media, self::enclosure('audio/mpeg') . self::VIMEO),
+				Item::PT_AUDIO,
 			],
 		];
 	}
@@ -171,5 +221,43 @@ class FeedMediaTypeTest extends TestCase
 		self::assertSame('https://www.youtube.com/watch?v=abc', $attachments[0]['url']);
 		self::assertSame('Video title', $attachments[0]['name']);
 		self::assertSame('https://i.ytimg.com/vi/abc/hqdefault.jpg', $attachments[0]['preview']);
+	}
+
+	public function testVimeoVideo(): void
+	{
+		$item = Feed::import(self::rss('xmlns:media="http://search.yahoo.com/mrss/"', self::VIMEO))['items'][0];
+
+		self::assertStringContainsString('Vimeo & description', $item['body']);
+		self::assertCount(1, $item['attachments']);
+		self::assertSame(PostMedia::TYPE_HTML, $item['attachments'][0]['type']);
+		self::assertSame('https://vimeo.com/123', $item['attachments'][0]['url']);
+		self::assertSame('Video title', $item['attachments'][0]['name']);
+		self::assertSame('https://i.vimeocdn.com/video/123.jpg', $item['attachments'][0]['preview']);
+		self::assertSame(40, $item['attachments'][0]['duration']);
+		self::assertSame('video', $item['attachments'][0]['page-type']);
+		self::assertSame('https://player.vimeo.com/video/123?h=abc', $item['attachments'][0]['player-url']);
+		self::assertSame(960, $item['attachments'][0]['player-width']);
+		self::assertSame(540, $item['attachments'][0]['player-height']);
+	}
+
+	public function testChannelWithoutEmbeddablePlayer(): void
+	{
+		$item = Feed::import(self::rss('xmlns:media="http://search.yahoo.com/mrss/"', self::DAILYMOTION))['items'][0];
+
+		self::assertSame('https://www.dailymotion.com/video/x123', $item['plink']);
+		self::assertSame([], $item['attachments']);
+	}
+
+	public function testMediathekVideo(): void
+	{
+		$item = Feed::import(self::rss('', self::MEDIATHEK))['items'][0];
+
+		self::assertSame('https://www.ardmediathek.de/video/abc', $item['plink']);
+		self::assertSame('Entry', $item['title']);
+		self::assertStringContainsString('Mediathek & description', $item['body']);
+		self::assertCount(1, $item['attachments']);
+		self::assertSame(PostMedia::TYPE_VIDEO, $item['attachments'][0]['type']);
+		self::assertSame('https://video.example/tatort.mp4', $item['attachments'][0]['url']);
+		self::assertSame(2648, $item['attachments'][0]['duration']);
 	}
 }

@@ -3275,7 +3275,7 @@ class Contact
 			$update = true;
 		}
 
-		// The avatar of a feed can be set manually, it is only kept when the feed doesn't provide a picture
+		// The avatar of a feed can be set manually, it is only kept when neither the feed nor its linked page provide a picture
 		if (!empty($ret['photo']) && (($ret['network'] != Protocol::FEED) || !str_contains($ret['photo'], self::DEFAULT_AVATAR_PHOTO))) {
 			self::updateAvatar($id, $ret['photo'], $update);
 		}

@@ -11,12 +11,16 @@ namespace Friendica\Test\Integration\Content\Post\Repository;
 
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\BlockPlayerEvent;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\src\Content\Post\PostMediaRowTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 class PostMediaTest extends FixtureTestCase
 {
@@ -232,6 +236,59 @@ class PostMediaTest extends FixtureTestCase
 			'player-url'    => 'https://peertube.example/videos/embed/abc',
 			'player-height' => 360,
 		], $fields));
+	}
+
+	public static function dataPlayers(): array
+	{
+		return [
+			'Vimeo'                      => ['https://player.vimeo.com/video/123?h=abc', true],
+			'Dailymotion'                => ['https://geo.dailymotion.com/player.html?video=x123&', false],
+			'Dailymotion legacy'         => ['https://www.dailymotion.com/embed/video/x123', false],
+			'Dailymotion with player ID' => ['https://geo.dailymotion.com/player/xabc.html?video=x123', true],
+		];
+	}
+
+	#[DataProvider('dataPlayers')]
+	public function testBlockedPlayerMayNotBeEmbedded(string $player, bool $expected): void
+	{
+		$fields = ['type' => PostMedia::TYPE_HTML, 'player-height' => 270];
+
+		self::assertSame($expected, DI::postMediaRepository()->mayEmbedMedia(self::UID, $this->createMedia(['player-url' => $player] + $fields)));
+		self::assertSame($expected, DI::postMediaRepository()->mayEmbedMedia(self::UID, $this->createMedia(['embed-html' => '<iframe src="' . $player . '"></iframe>'] + $fields)));
+	}
+
+	#[DataProvider('dataPlayers')]
+	public function testBlockedPlayerIsNotUsedForVideos(string $player, bool $expected): void
+	{
+		DI::pConfig()->set(self::UID, 'system', 'embed_media', true);
+
+		$result = DI::postMediaRepository()->getVideoAttachment($this->createPlayerVideo(['player-url' => $player]), self::UID);
+
+		self::assertSame($expected, str_contains($result, '<iframe'));
+	}
+
+	public static function dataAddonDecision(): array
+	{
+		return [
+			'blocked by addon' => ['https://player.vimeo.com/video/123', true],
+			'allowed by addon' => ['https://geo.dailymotion.com/player.html?video=x123', false],
+		];
+	}
+
+	#[DataProvider('dataAddonDecision')]
+	public function testAddonCanBlockAndAllowPlayers(string $player, bool $blocked): void
+	{
+		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
+		$eventDispatcher->method('dispatch')->willReturnCallback(function (object $event) use ($blocked): object {
+			if ($event instanceof BlockPlayerEvent) {
+				$event->setBlocked($blocked);
+			}
+			return $event;
+		});
+
+		$repository = DI::getDice()->create(PostMediaRepository::class, [$eventDispatcher]);
+
+		self::assertSame(!$blocked, $repository->mayEmbedMedia(self::UID, $this->createPlayerVideo(['player-url' => $player])));
 	}
 
 	public function testVideoCardIsCreatedForVideoWithPlayer(): void

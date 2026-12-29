@@ -169,6 +169,14 @@ class ProbeTest extends MockedTestCase
 				'expected' => 'https://example.com/path?arg=value',
 				'uri'      => 'https://example.com/path?arg=value#fragment',
 			],
+			'mediathekviewweb-search' => [
+				'expected' => 'https://mediathekviewweb.de/feed?query=!ard%20%23tatort&everywhere=true',
+				'uri'      => 'https://mediathekviewweb.de/#query=!ard%20%23tatort&everywhere=true',
+			],
+			'mediathekviewweb-feed' => [
+				'expected' => 'https://mediathekviewweb.de/feed?query=!ard%20%23tatort',
+				'uri'      => 'https://mediathekviewweb.de/feed?query=!ard%20%23tatort',
+			],
 		];
 	}
 

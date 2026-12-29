@@ -15,6 +15,7 @@ use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Event\ProbeDetectEvent;
+use Friendica\Event\ProbeUrlEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\GServer;
 use Friendica\Model\Profile;
@@ -79,10 +80,40 @@ class Probe
 			return $uri->__toString();
 		}
 
+		// This has to be done before the fragment is removed, since some sites need it
+		$uri = new Uri(self::replaceUrl($uri->__toString()));
+
 		// Remove the URL fragment, since these shouldn't be part of any profile URL
 		$uri = $uri->withFragment('');
 
 		return $uri->__toString();
+	}
+
+	/**
+	 * Replace the URL of a page with the URL that has to be probed
+	 *
+	 * All rules for sites that can't be probed with the URL of the page belong here.
+	 * Replaced URLs are passed again, so they must not be matched by a rule.
+	 *
+	 * @param string $url
+	 * @return string URL that has to be probed
+	 */
+	private static function replaceUrl(string $url): string
+	{
+		if (preg_match('~^https?://mediathekviewweb\.de/?#(query=.+)$~', $url, $matches)) {
+			// MediathekViewWeb stores the search in the fragment, the feed accepts the same parameters
+			$replaced = 'https://mediathekviewweb.de/feed?' . $matches[1];
+		} else {
+			$replaced = $url;
+		}
+
+		$replaced = DI::eventDispatcher()->dispatch(new ProbeUrlEvent($replaced))->getUrl();
+
+		if ($replaced !== $url) {
+			DI::logger()->info('URL replaced for probing', ['url' => $url, 'replaced' => $replaced]);
+		}
+
+		return $replaced;
 	}
 
 	/**
@@ -199,6 +230,8 @@ class Probe
 				return $data;
 			}
 		}
+
+		$uri = self::replaceUrl($uri);
 
 		if ($uid == -1) {
 			$uid = DI::userSession()->getLocalUserId();
