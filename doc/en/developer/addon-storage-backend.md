@@ -108,7 +108,8 @@ You have to register a new hook in your addon, listening on `storage_instance`, 
 In case `$data['name']` is the value of your `getName()`, you have to create a new instance of your `Friendica\Core\Storage\Capability\ICanReadFromStorage` class.
 Set the instance of your class as `$data['storage']` to pass it back to the backend.
 
-If your storage has options, also listen on `storage_config` and set an instance of your `ICanConfigureStorage` class as `$data['storage_config']`.
+Also listen on `storage_config` and set an instance of your `ICanConfigureStorage` class as `$data['storage_config']`.
+This is required even if your storage has no options; `getOptions()` then returns an empty array.
 
 The name returned by `getName()` may only contain letters and digits, otherwise the options can't be saved in the admin page.
 
