@@ -612,6 +612,28 @@ class AddonManagerHelperTest extends TestCase
 		$addonManagerHelper->uninstallAddon('helloaddon');
 	}
 
+	public function testUninstallAddonKeepsOtherAddonsIfAddonIsNotEnabled(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(['otheraddon' => ['last_update' => 0, 'admin' => false]]);
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$this->createStub(Database::class),
+			$config,
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->loadAddons();
+		$addonManagerHelper->uninstallAddon('missingaddon');
+
+		$this->assertSame(['otheraddon'], $addonManagerHelper->getEnabledAddons());
+	}
+
 	public function testReloadAddonsInstallsAddonIfUninstallFunctionThrows(): void
 	{
 		$addonName = __FUNCTION__;
@@ -631,9 +653,13 @@ class AddonManagerHelperTest extends TestCase
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
+		// Hooks that the new version doesn't register anymore must not stay
+		$database = $this->createMock(Database::class);
+		$database->expects($this->once())->method('delete')->with('hook', ['`file` LIKE ?', "%/$addonName/$addonName.php"]);
+
 		$addonManagerHelper = new AddonManagerHelper(
 			$root->url(),
-			$this->createStub(Database::class),
+			$database,
 			$config,
 			$this->createStub(ICanCache::class),
 			$logger,
