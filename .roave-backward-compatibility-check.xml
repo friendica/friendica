@@ -315,7 +315,7 @@ The baseline has two parts:
         <!-- The BBCode version changes with every change of the conversion. -->
         <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Content\\Text\\BBCode\:\:VERSION changed from '2024\-04\-07' to '2026\-12\-11'$#</ignored-regex>
 
-        <!-- Third party code, changed by a dependency update. -->
+        <!-- Content\Text\MarkdownParser overrides transform() with a return type, Roave reports it for the parent class. -->
         <ignored-regex>#^\[BC\] CHANGED\: The return type of Michelf\\Markdown\#transform\(\) changed from no type to string$#</ignored-regex>
 
     </baseline>
