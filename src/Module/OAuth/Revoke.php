@@ -35,7 +35,7 @@ class Revoke extends BaseApi
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
 		}
 
-		DBA::delete('application-token', ['application-id' => $token['id']]);
+		DBA::delete('application-token', ['application-id' => $token['id'], 'access_token' => $request['token']]);
 		$this->earlyJsonExit([]);
 	}
 }
