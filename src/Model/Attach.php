@@ -316,16 +316,40 @@ class Attach
 
 	public static function setPermissionFromBody(array $post)
 	{
+		$permissions = null;
+
 		preg_match_all("/\[attachment\](.*?)\[\/attachment\]/ism", (string) $post['body'], $matches, PREG_SET_ORDER);
 		foreach ($matches as $attachment) {
 			if (DI::baseUrl()->isLocalUrl($attachment[1]) && preg_match('|.*?/attach/(\d+)|', $attachment[1], $match)) {
-				$fields = [
-					'allow_cid' => $post['allow_cid'], 'allow_gid' => $post['allow_gid'],
-					'deny_cid'  => $post['deny_cid'], 'deny_gid' => $post['deny_gid'],
-				];
-				self::update($fields, ['id' => $match[1], 'uid' => $post['uid']]);
+				$permissions ??= self::getPermissionsForPost($post);
+				self::update($permissions, ['id' => $match[1], 'uid' => $post['uid']]);
 			}
 		}
+	}
+
+	/**
+	 * Returns the permissions for the files of a post.
+	 *
+	 * Received private posts have no permissions, and neither do the comments on them.
+	 * For a file this would mean that it is public, so it is restricted to the author of the answered post.
+	 *
+	 * @param array $post Needs "uid", "private", "contact-id", the four permission fields and for comments "thr-parent"
+	 * @return array{allow_cid: string, allow_gid: string, deny_cid: string, deny_gid: string}
+	 */
+	public static function getPermissionsForPost(array $post): array
+	{
+		$permissions = array_intersect_key($post, array_flip(['allow_cid', 'allow_gid', 'deny_cid', 'deny_gid']));
+		if ((int) $post['private'] !== Item::PRIVATE || implode('', $permissions) !== '') {
+			return $permissions;
+		}
+
+		$answered   = Post::selectFirst(['author-id'], ['uri' => $post['thr-parent'] ?? '', 'uid' => $post['uid']]);
+		$contact_id = $answered['author-id'] ?? $post['contact-id'];
+
+		// Visitors are known by the contact of the user, the author is stored with the public one
+		$permissions['allow_cid'] = '<' . (Contact::getUserContactId($contact_id, $post['uid']) ?: $contact_id) . '>';
+
+		return $permissions;
 	}
 
 	public static function setPermissionForId(int $id, int $uid, string $str_contact_allow, string $str_circle_allow, string $str_contact_deny, string $str_circle_deny)
