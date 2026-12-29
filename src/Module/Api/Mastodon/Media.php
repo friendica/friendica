@@ -157,7 +157,7 @@ class Media extends BaseApi
 			Post\Media::updateById(['description' => $request['description']], $this->parameters['id']);
 
 			try {
-				$attachment = DI::mstdnAttachment()->createFromId((int) ($this->parameters['id'] . '1'));
+				$attachment = DI::mstdnAttachment()->createFromId((int) $this->parameters['id']);
 			} catch (InternalServerErrorException) {
 				$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 			}

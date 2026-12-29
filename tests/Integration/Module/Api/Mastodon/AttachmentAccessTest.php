@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Module\Api\Mastodon;
 
 use Friendica\App\Router;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\Storage\Type\Database;
 use Friendica\DI;
@@ -83,6 +84,22 @@ class AttachmentAccessTest extends ApiTestCase
 
 		self::assertSame(200, $response->getStatusCode());
 		$this->assertOnlyOwnFile((int) $id, $own, $foreign);
+	}
+
+	public function testUpdatedMediaOfAPostIsReturned(): void
+	{
+		$status = $this->toJson($this->request(Statuses::class, Router::POST, [], ['status' => 'text', 'visibility' => 'private']));
+		$media  = ['uri-id' => (int) $status->id, 'type' => PostMedia::TYPE_IMAGE, 'mimetype' => 'image/png'];
+		DI::dba()->insert('post-media', ['id' => 7, 'url' => 'https://example.com/own.png'] + $media);
+		DI::dba()->insert('post-media', ['id' => 71, 'url' => 'https://example.com/other.png'] + $media);
+
+		$response = $this->request(Media::class, Router::PUT, ['id' => '7'], ['description' => 'new text']);
+		$json     = $this->toJson($response);
+
+		self::assertSame(200, $response->getStatusCode());
+		self::assertSame('7', $json->id);
+		self::assertSame('https://example.com/own.png', $json->remote_url);
+		self::assertSame('new text', $json->description);
 	}
 
 	private function assertOnlyOwnFile(int $uriId, int $own, int $foreign): void
