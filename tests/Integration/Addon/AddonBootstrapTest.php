@@ -141,6 +141,7 @@ class AddonBootstrapTest extends FixtureTestCase
 		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
 		$dispatcher = DI::eventDispatcher();
 		$container  = $this->createStub(Container::class);
+		$container->method('has')->willReturn(true);
 		$container->method('create')->willReturnCallback(fn (string $name): object => $this->dice->create($name));
 
 		$this->manager()->bootAddons($container, $dispatcher);

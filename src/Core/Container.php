@@ -28,6 +28,11 @@ interface Container
 	public function create(string $name, array $args = [], array $share = []): object;
 
 	/**
+	 * Whether create() knows how to build $name. Building it can still fail, e.g. in the constructor of a dependency.
+	 */
+	public function has(string $name): bool;
+
+	/**
 	 * Add a rule $rule to the class $name
 	 * @param string $name The name of the class to add the rule for
 	 * @param array  $rule The container can be fully configured using rules provided by associative arrays. See {@link https://r.je/dice.html#example3} for a description of the rules.

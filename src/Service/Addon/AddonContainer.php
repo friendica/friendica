@@ -36,6 +36,6 @@ final readonly class AddonContainer implements ContainerInterface
 
 	public function has(string $id): bool
 	{
-		return isset($this->services[$id]);
+		return isset($this->services[$id]) && $this->container->has($this->services[$id]);
 	}
 }
