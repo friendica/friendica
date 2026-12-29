@@ -243,6 +243,17 @@ class OAuth
 			$access_token = bin2hex(random_bytes(32));
 		}
 
+		// All clients of the user share this token, so a request for fewer scopes must not take away its rights.
+		// Rights that exceed the registered scopes of the application are not kept.
+		$flags = self::getScopeFlags($scope);
+		if ($token && self::isScopeGranted($token, $scope)) {
+			$rights = array_intersect_key($token, $flags);
+			if (self::isScopeGranted($application, implode(' ', array_keys(array_filter($rights, boolval(...)))))) {
+				$scope = $token['scopes'];
+				$flags = $rights;
+			}
+		}
+
 		$fields = array_merge([
 			'application-id' => $application['id'],
 			'uid'            => $uid,
@@ -250,7 +261,7 @@ class OAuth
 			'access_token'   => $access_token,
 			'scopes'         => $scope,
 			'created_at'     => DateTimeFormat::utcNow(),
-		], self::getScopeFlags($scope));
+		], $flags);
 
 		if (!DBA::insert('application-token', $fields, Database::INSERT_UPDATE)) {
 			return [];

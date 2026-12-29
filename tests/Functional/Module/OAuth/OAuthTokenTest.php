@@ -18,6 +18,7 @@ use Friendica\Module\OAuth\Revoke;
 use Friendica\Security\OAuth;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
 
 final class OAuthTokenTest extends FixtureTestCase
@@ -99,5 +100,47 @@ final class OAuthTokenTest extends FixtureTestCase
 
 		self::assertSame(401, $this->post(Revoke::class, ['token' => 'unknown'])->getStatusCode());
 		self::assertTrue($this->existsToken($token));
+	}
+
+	/**
+	 * @return array<string, array{string, string, string, array<string, int>}>
+	 */
+	public static function dataScopes(): array
+	{
+		return [
+			'fewer scopes'        => ['read write', 'read', 'read write', ['read' => 1, 'write' => 1, 'follow' => 0, 'push' => 0]],
+			'granular scope'      => ['read write', 'write:follows', 'read write', ['read' => 1, 'write' => 1, 'follow' => 0, 'push' => 0]],
+			'unknown scope'       => ['read write', 'unknown', 'read write', ['read' => 1, 'write' => 1, 'follow' => 0, 'push' => 0]],
+			'more scopes'         => ['read', 'read write', 'read write', ['read' => 1, 'write' => 1, 'follow' => 0, 'push' => 0]],
+			'other scope'         => ['read', 'write', 'write', ['read' => 0, 'write' => 1, 'follow' => 0, 'push' => 0]],
+			'unregistered rights' => ['read write follow', 'read', 'read', ['read' => 1, 'write' => 0, 'follow' => 0, 'push' => 0]],
+		];
+	}
+
+	/**
+	 * @param array<string, int> $flags
+	 */
+	#[DataProvider('dataScopes')]
+	public function testScopesOfAnExistingToken(string $existing, string $requested, string $scopes, array $flags): void
+	{
+		OAuth::createTokenForUser($this->application, self::UID, 'read');
+		DI::dba()->update('application-token', array_merge(['scopes' => $existing], OAuth::getScopeFlags($existing)), ['application-id' => $this->application['id'], 'uid' => self::UID]);
+
+		$token = OAuth::createTokenForUser($this->application, self::UID, $requested);
+
+		self::assertSame($scopes, $token['scopes']);
+		self::assertEquals($flags, array_intersect_key($token, $flags));
+	}
+
+	public function testUnregisteredRightOfAnOldTokenIsNotKept(): void
+	{
+		OAuth::createTokenForUser($this->application, self::UID, 'read');
+		// Older versions also set the flag "follow" for the scope "write:follows"
+		DI::dba()->update('application-token', ['scopes' => 'read write write:follows', 'write' => true, 'follow' => true], ['application-id' => $this->application['id'], 'uid' => self::UID]);
+
+		$token = OAuth::createTokenForUser($this->application, self::UID, 'read');
+
+		self::assertSame('read', $token['scopes']);
+		self::assertEmpty($token['follow']);
 	}
 }
