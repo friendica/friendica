@@ -247,6 +247,8 @@ This section contains backward compatibility breaks, make sure your code is comp
 
 - The parameter `$url` of `\Friendica\Util\JsonLD::documentLoader()` has the type `string` now.
 
+- `\Friendica\Content\Text\MarkdownParser::transform()` has the return type `string` now. Overriding methods must declare it too.
+
 - The values of these constants changed. Use the constant, not its value:
 
    - `\Friendica\App::VERSION` (use `\Friendica\App::version()`)
