@@ -193,6 +193,25 @@ class OAuth
 	}
 
 	/**
+	 * Returns the query of an authorize request, limited to the known parameters.
+	 * The consent of the user is compared with it, so it always has to be created by this function.
+	 *
+	 * @param array $request Parameters of the authorize request
+	 * @return string
+	 */
+	public static function getAuthorizeQuery(array $request): string
+	{
+		$query = [];
+		foreach (['response_type', 'client_id', 'redirect_uri', 'scope', 'state'] as $name) {
+			$value = $request[$name] ?? '';
+			if (is_string($value) && $value !== '') {
+				$query[$name] = $value;
+			}
+		}
+		return http_build_query($query);
+	}
+
+	/**
 	 * Check if an token for the application and user exists
 	 *
 	 * @param array $application
