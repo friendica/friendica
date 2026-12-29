@@ -16,7 +16,7 @@ use Friendica\Test\FixtureTestCase;
 class ActivitiesTest extends FixtureTestCase
 {
 	/**
-	 * Test the api_format_items_activities() function.
+	 * Test the activities of an item.
 	 *
 	 * @return void
 	 */
@@ -35,7 +35,7 @@ class ActivitiesTest extends FixtureTestCase
 	}
 
 	/**
-	 * Test the api_format_items_activities() function with an XML result.
+	 * Test the activities of an item with an XML result.
 	 *
 	 * @return void
 	 */

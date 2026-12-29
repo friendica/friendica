@@ -35,6 +35,12 @@ class ContactTest extends FixtureTestCase
 		DI::dba()->update('post-thread-user', ['created' => '2026-10-03 10:00:00'], ['uri-id' => 20006, 'uid' => 0]);
 	}
 
+	private function block(): void
+	{
+		DI::dba()->insert('user-contact', ['cid' => self::AUTHOR, 'uid' => self::UID, 'is-blocked' => true]);
+		User::resetIsBlockedCache();
+	}
+
 	public function testAllThreadsAreNewerThanAnOldDate(): void
 	{
 		self::assertSame(2, Contact::countNewThreadsFromId(self::AUTHOR, self::UID, '2026-09-01 00:00:00'));
@@ -59,8 +65,7 @@ class ContactTest extends FixtureTestCase
 
 	public function testNothingIsCountedWhenTheContactHasBlockedTheUser(): void
 	{
-		DI::dba()->insert('user-contact', ['cid' => self::AUTHOR, 'uid' => self::UID, 'is-blocked' => true]);
-		User::resetIsBlockedCache();
+		$this->block();
 
 		self::assertSame(0, Contact::countNewThreadsFromId(self::AUTHOR, self::UID, '2026-09-01 00:00:00'));
 	}
@@ -91,8 +96,7 @@ class ContactTest extends FixtureTestCase
 
 	public function testBlockedUserSeesNoPosts(): void
 	{
-		DI::dba()->insert('user-contact', ['cid' => self::AUTHOR, 'uid' => self::UID, 'is-blocked' => true]);
-		User::resetIsBlockedCache();
+		$this->block();
 
 		$message = DI::l10n()->t('%s has blocked you', Contact::getById(self::AUTHOR, ['name'])['name']);
 
