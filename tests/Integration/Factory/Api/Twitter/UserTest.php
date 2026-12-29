@@ -33,11 +33,6 @@ class UserTest extends FixtureTestCase
 		self::assertTrue($user['verified']);
 	}
 
-	/**
-	 * Test the api_get_user() function.
-	 *
-	 * @return void
-	 */
 	public function testApiGetUser(): void
 	{
 		$user = (new User(DI::logger(), DI::twitterStatus()))
@@ -47,10 +42,6 @@ class UserTest extends FixtureTestCase
 		$this->assertSelfUser($user);
 	}
 
-	/**
-	 * Test the api_get_user() function with a Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiGetUserWithFrioSchema(): void
 	{
@@ -69,10 +60,6 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with an empty Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiGetUserWithEmptyFrioSchema(): void
 	{
@@ -91,10 +78,6 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with a custom Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiGetUserWithCustomFrioSchema(): void
 	{
@@ -116,11 +99,6 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with a wrong user ID in a GET parameter.
-	 *
-	 * @return void
-	 */
 	public function testApiGetUserWithWrongGetId(): void
 	{
 		$this->expectException(NotFoundException::class);
@@ -130,10 +108,6 @@ class UserTest extends FixtureTestCase
 			->toArray();
 	}
 
-	/**
-	 * Test the api_user() function with an unallowed user.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiUserWithUnallowedUser(): void
 	{

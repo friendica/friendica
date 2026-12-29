@@ -15,17 +15,13 @@ use Friendica\Test\FixtureTestCase;
 
 class ActivitiesTest extends FixtureTestCase
 {
-	/**
-	 * Test the activities of an item.
-	 *
-	 * @return void
-	 */
-	public function testApiFormatItemsActivities(): void
-	{
-		$item = ['uid' => 0, 'uri-id' => 1];
+	private const URI_ID     = 1;
+	private const PUBLIC_UID = 0;
 
+	public function testCreateFromUriId(): void
+	{
 		$result = (new Activities(DI::logger(), DI::twitterUser()))
-			->createFromUriId($item['uri-id'], $item['uid']);
+			->createFromUriId(self::URI_ID, self::PUBLIC_UID);
 
 		self::assertArrayHasKey('like', $result);
 		self::assertArrayHasKey('dislike', $result);
@@ -34,17 +30,10 @@ class ActivitiesTest extends FixtureTestCase
 		self::assertArrayHasKey('attendmaybe', $result);
 	}
 
-	/**
-	 * Test the activities of an item with an XML result.
-	 *
-	 * @return void
-	 */
-	public function testApiFormatItemsActivitiesWithXml(): void
+	public function testCreateFromUriIdAsXml(): void
 	{
-		$item = ['uid' => 0, 'uri-id' => 1];
-
 		$result = (new Activities(DI::logger(), DI::twitterUser()))
-			->createFromUriId($item['uri-id'], $item['uid'], 'xml');
+			->createFromUriId(self::URI_ID, self::PUBLIC_UID, 'xml');
 
 		self::assertArrayHasKey('friendica:like', $result);
 		self::assertArrayHasKey('friendica:dislike', $result);

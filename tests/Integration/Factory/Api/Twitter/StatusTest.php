@@ -23,6 +23,9 @@ use Friendica\Test\FixtureTestCase;
 
 class StatusTest extends FixtureTestCase
 {
+	// Item of the fixture with a title and a body
+	private const ITEM_ID = 1513;
+
 	protected $statusFactory;
 
 	protected function setUp(): void
@@ -42,25 +45,16 @@ class StatusTest extends FixtureTestCase
 		);
 	}
 
-	/**
-	 * Test the api_convert_item() function.
-	 *
-	 * @return void
-	 */
 	public function testApiConvertItem(): void
 	{
 		$status = $this->statusFactory
-			->createFromItemId(1513, ApiTestCase::SELF_USER['uid'])
+			->createFromItemId(self::ITEM_ID, ApiTestCase::SELF_USER['uid'])
 			->toArray();
 
 		self::assertStringStartsWith('item_title', $status['text']);
 		self::assertStringStartsWith('<h4>item_title</h4><p>perspiciatis impedit voluptatem', $status['friendica_html']);
 	}
 
-	/**
-	 * Test the api_convert_item() function with an empty item body.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiConvertItemWithoutBody(): void
 	{
@@ -81,10 +75,6 @@ class StatusTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_convert_item() function with the title in the body.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiConvertItemWithTitleInBody(): void
 	{
@@ -103,15 +93,10 @@ class StatusTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_entities() function.
-	 *
-	 * @return void
-	 */
 	public function testApiGetEntitiesWithIncludeEntities(): void
 	{
 		$status = $this->statusFactory
-			->createFromItemId(1513, ApiTestCase::SELF_USER['uid'], true)
+			->createFromItemId(self::ITEM_ID, ApiTestCase::SELF_USER['uid'], true)
 			->toArray();
 
 		self::assertIsArray($status['entities']);
@@ -122,9 +107,6 @@ class StatusTest extends FixtureTestCase
 		self::assertIsArray($status['entities']['user_mentions']);
 	}
 
-	/**
-	 * Test the api_format_items() function.
-	 */
 	public function testApiFormatItems(): void
 	{
 		// @todo: This call is needed for this test

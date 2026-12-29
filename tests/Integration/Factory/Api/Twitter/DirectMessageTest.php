@@ -16,11 +16,6 @@ use Friendica\Test\FixtureTestCase;
 
 class DirectMessageTest extends FixtureTestCase
 {
-	/**
-	 * Test the api_format_messages() function.
-	 *
-	 * @return void
-	 */
 	public function testApiFormatMessages(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
@@ -39,11 +34,6 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('friendcontact', $directMessage['sender_screen_name']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with HTML.
-	 *
-	 * @return void
-	 */
 	public function testApiFormatMessagesWithHtmlText(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
@@ -58,11 +48,6 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('<b>item_body</b>', $directMessage['text']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with plain text.
-	 *
-	 * @return void
-	 */
 	public function testApiFormatMessagesWithPlainText(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
@@ -77,10 +62,6 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('item_body', $directMessage['text']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with the getUserObjects GET parameter set to false.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiFormatMessagesWithoutUserObjects(): void
 	{
