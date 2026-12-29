@@ -16,7 +16,7 @@ use Friendica\Test\FixtureTestCase;
 
 class DirectMessageTest extends FixtureTestCase
 {
-	public function testApiFormatMessages(): void
+	public function testCreateFromMailId(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -34,7 +34,7 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('friendcontact', $directMessage['sender_screen_name']);
 	}
 
-	public function testApiFormatMessagesWithHtmlText(): void
+	public function testCreateFromMailIdAsHtml(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -48,7 +48,7 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('<b>item_body</b>', $directMessage['text']);
 	}
 
-	public function testApiFormatMessagesWithPlainText(): void
+	public function testCreateFromMailIdAsPlainText(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -63,7 +63,7 @@ class DirectMessageTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiFormatMessagesWithoutUserObjects(): void
+	public function testCreateFromMailIdWithoutUserObjects(): void
 	{
 		self::markTestIncomplete('Needs processing of "getUserObjects" first');
 

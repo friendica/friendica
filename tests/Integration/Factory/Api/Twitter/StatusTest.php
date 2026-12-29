@@ -45,7 +45,7 @@ class StatusTest extends FixtureTestCase
 		);
 	}
 
-	public function testApiConvertItem(): void
+	public function testCreateFromItemId(): void
 	{
 		$status = $this->statusFactory
 			->createFromItemId(self::ITEM_ID, ApiTestCase::SELF_USER['uid'])
@@ -56,7 +56,7 @@ class StatusTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiConvertItemWithoutBody(): void
+	public function testCreateFromItemIdWithoutBody(): void
 	{
 		self::markTestIncomplete('Needs a dataset first');
 
@@ -76,7 +76,7 @@ class StatusTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiConvertItemWithTitleInBody(): void
+	public function testCreateFromItemIdWithTitleInBody(): void
 	{
 		self::markTestIncomplete('Needs a dataset first');
 
@@ -93,7 +93,7 @@ class StatusTest extends FixtureTestCase
 		*/
 	}
 
-	public function testApiGetEntitiesWithIncludeEntities(): void
+	public function testCreateFromItemIdWithEntities(): void
 	{
 		$status = $this->statusFactory
 			->createFromItemId(self::ITEM_ID, ApiTestCase::SELF_USER['uid'], true)
@@ -107,7 +107,7 @@ class StatusTest extends FixtureTestCase
 		self::assertIsArray($status['entities']['user_mentions']);
 	}
 
-	public function testApiFormatItems(): void
+	public function testCreateFromUriId(): void
 	{
 		// @todo: This call is needed for this test
 		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);

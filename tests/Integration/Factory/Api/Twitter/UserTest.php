@@ -33,7 +33,7 @@ class UserTest extends FixtureTestCase
 		self::assertTrue($user['verified']);
 	}
 
-	public function testApiGetUser(): void
+	public function testCreateFromUserId(): void
 	{
 		$user = (new User(DI::logger(), DI::twitterStatus()))
 			->createFromUserId(ApiTestCase::SELF_USER['uid'])
@@ -43,7 +43,7 @@ class UserTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithFrioSchema(): void
+	public function testCreateFromUserIdWithFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -61,7 +61,7 @@ class UserTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithEmptyFrioSchema(): void
+	public function testCreateFromUserIdWithEmptyFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -79,7 +79,7 @@ class UserTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithCustomFrioSchema(): void
+	public function testCreateFromUserIdWithCustomFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -99,7 +99,7 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	public function testApiGetUserWithWrongGetId(): void
+	public function testCreateFromUserIdWithUnknownId(): void
 	{
 		$this->expectException(NotFoundException::class);
 
@@ -109,7 +109,7 @@ class UserTest extends FixtureTestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiUserWithUnallowedUser(): void
+	public function testUserWithUnallowedUser(): void
 	{
 		self::markTestIncomplete('Needs BasicAuth as dynamic method for overriding first');
 
