@@ -11,7 +11,6 @@ namespace Friendica\Test\Unit\Core;
 
 use Friendica\Core\Container;
 use Friendica\Core\DiceContainer;
-use Friendica\Service\Addon\AddonManager;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,52 +52,46 @@ class DiceContainerTest extends TestCase
 
 	public function testItHasAClassItCanBuild(): void
 	{
-		$container = $this->coreContainer();
-
-		$this->assertTrue($container->has(NullLogger::class));
+		$this->assertTrue($this->containerWithRules()->has(NullLogger::class));
 	}
 
 	public function testItHasAnInterfaceWithARule(): void
 	{
-		$container = $this->coreContainer();
-
-		$this->assertTrue($container->has(LoggerInterface::class));
-	}
-
-	public function testItHasEveryServiceAnAddonMayRequest(): void
-	{
-		$container = $this->coreContainer();
-
-		foreach (AddonManager::SERVICES as $service) {
-			$this->assertTrue($container->has($service), $service);
-		}
+		$this->assertTrue($this->containerWithRules()->has(LoggerInterface::class));
 	}
 
 	public function testItHasNoInterfaceWithoutARule(): void
 	{
-		$container = $this->coreContainer();
-
-		$this->assertFalse($container->has(\Countable::class));
+		$this->assertFalse($this->containerWithRules()->has(\Countable::class));
 	}
 
 	public function testItHasNothingForAnUnknownName(): void
 	{
-		$container = $this->coreContainer();
-
-		$this->assertFalse($container->has('Friendica\\Unknown'));
+		$this->assertFalse($this->containerWithRules()->has('Friendica\\Unknown'));
 	}
 
 	public function testItHasNoInterfaceWhoseRuleNamesAMissingClass(): void
 	{
-		$container = $this->coreContainer();
-
+		$container = $this->containerWithRules();
 		$container->addRule(\Countable::class, ['instanceOf' => 'Friendica\\Unknown']);
 
 		$this->assertFalse($container->has(\Countable::class));
 	}
 
-	private function coreContainer(): DiceContainer
+	private function containerWithRules(): DiceContainer
 	{
-		return DiceContainer::fromBasePath(dirname(__DIR__, 3));
+		$root = vfsStream::setup('friendica', null, [
+			'static' => [
+				'dependencies.config.php' => <<< PHP
+					<?php return [
+						\Psr\Log\LoggerInterface::class => [
+							'instanceOf' => \Psr\Log\NullLogger::class,
+						],
+					];
+					PHP,
+			],
+		]);
+
+		return DiceContainer::fromBasePath($root->url());
 	}
 }

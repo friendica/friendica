@@ -27,7 +27,8 @@ class Details extends BaseAdmin
 
 		$redirect = 'admin/addons/' . $addon;
 
-		if (is_file('addon/' . $addon . '/' . $addon . '.php')) {
+		// A <name>.php next to a bootstrap.php is a left over of an older version
+		if (is_file('addon/' . $addon . '/' . $addon . '.php') && !is_file('addon/' . $addon . '/' . AddonFactory::BOOTSTRAP_FILE)) {
 			include_once 'addon/' . $addon . '/' . $addon . '.php';
 
 			if (function_exists($addon . '_addon_admin_post')) {
@@ -91,7 +92,7 @@ class Details extends BaseAdmin
 
 		$admin_form = '';
 		// An addon that just got a bootstrap.php may still be listed until it is reloaded
-		if (in_array($addon, $addons_admin) && is_file("addon/$addon/$addon.php")) {
+		if (in_array($addon, $addons_admin) && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			require_once "addon/$addon/$addon.php";
 			$func = $addon . '_addon_admin';
 			$func($admin_form);

@@ -155,6 +155,8 @@ final class AddonManager implements AddonHelper
 			}
 
 			if ($addon instanceof AddonProxy) {
+				// Fails here for a listener that can't be called, before anything is changed
+				$addon->getListeners();
 				$this->initAddon($addon);
 				// Rows of an older, hook-based version of the addon must not stay
 				$this->hookRegistry->deleteByAddon($addonId);
@@ -244,7 +246,7 @@ final class AddonManager implements AddonHelper
 					continue;
 				}
 
-				$this->allowedServices($addon);
+				$this->assertServicesAllowed($addon);
 
 				// Check all listeners before one is registered, so a broken addon is skipped as a whole
 				foreach ($addon->getListeners() as $eventName => $listener) {
@@ -281,32 +283,27 @@ final class AddonManager implements AddonHelper
 	 */
 	private function initAddon(AddonProxy $addon): void
 	{
-		if ($addon->isInitialized()) {
-			return;
-		}
-
 		if ($this->container === null) {
 			throw new \LogicException('Addons have to be booted before one of them can be started');
 		}
 
-		$addon->init(new AddonContainer($this->container, $this->allowedServices($addon)));
+		$this->assertServicesAllowed($addon);
+
+		$services = array_intersect_key(self::SERVICES, array_flip($addon->getRequiredDependencies()));
+
+		$addon->init(new AddonContainer($this->container, $services));
 	}
 
 	/**
-	 * @return array<class-string, class-string> requested contract => service of the core
-	 *
 	 * @throws \UnexpectedValueException if the addon asks for a service it may not use
 	 */
-	private function allowedServices(AddonProxy $addon): array
+	private function assertServicesAllowed(AddonProxy $addon): void
 	{
-		$requested = $addon->getRequiredDependencies();
-		$denied    = array_diff($requested, array_keys(self::SERVICES));
+		$denied = array_diff($addon->getRequiredDependencies(), array_keys(self::SERVICES));
 
 		if ($denied !== []) {
 			throw new \UnexpectedValueException('Addons may not use these services: ' . implode(', ', $denied));
 		}
-
-		return array_intersect_key(self::SERVICES, array_flip($requested));
 	}
 
 	/**

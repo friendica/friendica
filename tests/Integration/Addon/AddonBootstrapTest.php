@@ -12,9 +12,12 @@ namespace Friendica\Test\Integration\Addon;
 use Friendica\App\Mode;
 use Friendica\Console\Addon;
 use Friendica\Core\Container;
+use Friendica\Core\DiceContainer;
 use Friendica\Core\Hook;
 use Friendica\DI;
 use Friendica\Event\PageEndEvent;
+use Friendica\Module\Admin\Addons\Details;
+use Friendica\Network\HTTPException\FoundException;
 use Friendica\Service\Addon\AddonManager;
 use Friendica\Test\FixtureTestCase;
 
@@ -61,8 +64,9 @@ class AddonBootstrapTest extends FixtureTestCase
 	 * @param string $dependencies code of the returned list of services
 	 * @param string $start        code that runs in initAddon()
 	 * @param string $install      code that runs in install()
+	 * @param string $listener     method subscribed to PageEndEvent
 	 */
-	private function createAddon(string $name, string $dependencies = '[Config::class]', string $start = '', string $install = ''): string
+	private function createAddon(string $name, string $dependencies = '[Config::class]', string $start = '', string $install = '', string $listener = 'onPageEnd'): string
 	{
 		// The key of the config table is short
 		$addon = 'zzboot' . substr(md5($name), 0, 8);
@@ -95,7 +99,7 @@ class AddonBootstrapTest extends FixtureTestCase
 
 				public function getSubscribedEvents(): array
 				{
-					return [PageEndEvent::NAME => 'onPageEnd'];
+					return [PageEndEvent::NAME => '%listener%'];
 				}
 
 				public function initAddon(AddonStartEvent $event): void
@@ -123,7 +127,7 @@ class AddonBootstrapTest extends FixtureTestCase
 			};
 			PHP;
 
-		file_put_contents('addon/' . $addon . '/bootstrap.php', strtr($code, ['%addon%' => $addon, '%dependencies%' => $dependencies, '%start%' => $start, '%install%' => $install]));
+		file_put_contents('addon/' . $addon . '/bootstrap.php', strtr($code, ['%addon%' => $addon, '%dependencies%' => $dependencies, '%start%' => $start, '%install%' => $install, '%listener%' => $listener]));
 
 		return $addon;
 	}
@@ -223,6 +227,39 @@ class AddonBootstrapTest extends FixtureTestCase
 		$this->assertNull(DI::config()->get('addons', $addon));
 	}
 
+	public function testAnAddonWithAMissingListenerIsNotEnabled(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, listener: 'onMissing');
+		$file  = 'addon/' . $addon . '/' . $addon . '.php';
+		Hook::register('page_end', $file, 'kept');
+		$this->boot();
+
+		$this->assertFalse($this->manager()->installAddon($addon));
+
+		$this->assertFalse($this->manager()->isAddonEnabled($addon));
+		$this->assertArrayNotHasKey('installed', $GLOBALS['zzbootstrap'] ?? []);
+		$this->assertTrue(DI::dba()->exists('hook', ['file' => $file]));
+	}
+
+	public function testTheAdminPageDoesNotRunALeftOverFileOfAnOlderVersion(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__);
+		file_put_contents('addon/' . $addon . '/' . $addon . '.php', "<?php\n\n\$GLOBALS['zzbootstrap']['leftover'] = true;\n");
+		DI::userSession()->set('authenticated', true);
+		DI::userSession()->set('uid', 1042);
+		DI::dba()->update('user', ['email' => 'admin@example.test'], ['uid' => 1042]);
+		DI::config()->set('config', 'admin_email', 'admin@example.test');
+		$module = $this->dice->create(Details::class, [[], ['addon' => $addon]]);
+
+		try {
+			(new \ReflectionMethod($module, 'post'))->invoke($module, []);
+		} catch (FoundException) {
+			// the page redirects after saving
+		}
+
+		$this->assertArrayNotHasKey('leftover', $GLOBALS['zzbootstrap'] ?? []);
+	}
+
 	public function testTheConsoleReportsAnAddonThatCannotBeEnabled(): void
 	{
 		$addon = $this->createAddon(__FUNCTION__, start: "throw new \\RuntimeException('broken');");
@@ -275,6 +312,7 @@ class AddonBootstrapTest extends FixtureTestCase
 	{
 		foreach (AddonManager::SERVICES as $contract => $service) {
 			$this->assertInstanceOf($contract, $this->dice->create($service), $contract);
+			$this->assertTrue(DiceContainer::fromBasePath(dirname(__DIR__, 3))->has($service), $contract);
 		}
 	}
 

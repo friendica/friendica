@@ -48,6 +48,10 @@ final class AddonProxy implements ManagedAddon
 	 */
 	public function init(ContainerInterface $container): void
 	{
+		if ($this->isInitialized) {
+			return;
+		}
+
 		if ($this->initError !== null) {
 			throw $this->initError;
 		}
@@ -61,11 +65,6 @@ final class AddonProxy implements ManagedAddon
 		}
 
 		$this->isInitialized = true;
-	}
-
-	public function isInitialized(): bool
-	{
-		return $this->isInitialized;
 	}
 
 	public function hasFailed(): bool
