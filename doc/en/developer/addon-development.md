@@ -46,6 +46,7 @@ If your addon uses hooks, they have to be registered in a `<addon>_install()` fu
 This function also allows to perform arbitrary actions your addon needs to function properly.
 
 Uninstalling an addon automatically unregisters any hook it registered, but if you need to provide specific uninstallation steps, you can add them in a `<addon>_uninstall()` function.
+If this function throws an exception, the addon stays enabled and its hooks stay registered.
 
 The install and uninstall functions will be called (i.e. re-installed) if the addon changes after installation.
 Therefore your uninstall should not destroy data and install should consider that data may already exist.
