@@ -14,6 +14,7 @@ use Friendica\BaseModule;
 use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException;
@@ -351,6 +352,33 @@ class ItemTest extends ApiTestCase
 		$this->expectException(HTTPException\OKException::class);
 
 		item_edit(1042, ['post_id' => 1501, 'body' => 'Another edit'], false, '');
+	}
+
+	public function testItemInsertHandsTheSubmittedFormToThePostLocalEvent(): void
+	{
+		$submitted = [];
+		$listener  = static function (InsertPostLocalEvent $event) use (&$submitted): void {
+			// Storing the post also creates a "view" activity, which doesn't come from the form
+			if ($event->getItemArray()['gravity'] === Item::GRAVITY_PARENT) {
+				$submitted[] = $event->getRequestArray();
+			}
+		};
+
+		/** @var \Friendica\Core\Event\EventDispatcher $dispatcher */
+		$dispatcher = DI::eventDispatcher();
+		$dispatcher->addListener(InsertPostLocalEvent::NAME, $listener);
+
+		$this->mockRedirectHeader()->expects(self::once());
+
+		try {
+			item_insert(1042, ['body' => 'A post with a connector', 'libertree_enable' => '1'], false, 'network');
+		} catch (HTTPException\FoundException) {
+			// expected
+		} finally {
+			$dispatcher->removeListener(InsertPostLocalEvent::NAME, $listener);
+		}
+
+		self::assertSame([['body' => 'A post with a connector', 'libertree_enable' => '1']], $submitted);
 	}
 
 	public function testItemInsertCommentOnMissingParentWithoutReturnPathThrowsNotFound(): void
