@@ -1,0 +1,213 @@
+# Addon Architecture
+
+* [Developer Intro](index)
+* [Addon development](addon-development)
+* [PHP Architecture Guidelines](php-architecture)
+* [Events](events)
+
+This document describes how addons will be built in the future.
+
+> **Draft:** you can't write such an addon yet.
+> Friendica only loads addons as described in [Addon development](addon-development), so use that guide for any addon you write today.
+> This document is the target that the core and the official addons are converging on, and it changes while we learn from converting them.
+
+Each section names its status:
+
+| Status        | Meaning                                                   |
+|---------------|-----------------------------------------------------------|
+| **Available** | Part of the core                                          |
+| **Planned**   | Agreed and tried out in a proof of concept, not yet built |
+| **Proposed**  | A direction, details are still likely to change           |
+
+## Goals
+
+* An addon depends on a small, explicit set of interfaces, not on the internals of Friendica.
+* The core can be refactored without breaking addons.
+* An addon gets everything it reads and hands back everything it writes through these interfaces, not through global state.
+* Existing addons keep working while addons are converted one by one.
+
+## The rules
+
+An addon of the new kind
+
+1. has a `bootstrap.php`,
+2. uses nothing from Friendica but `Friendica\Contracts\`, besides the PSR interfaces,
+3. asks for its services instead of fetching them (no `DI`, no static calls into the core),
+4. does not use PHP superglobals (`$_GET`, `$_POST`, `$_REQUEST`, `$_SERVER`, `$_SESSION`, `$_COOKIE`, `$_FILES`),
+5. does not call `header()`, `setcookie()` or `exit`.
+
+Rule 2 rules out `DBA`, `Hook`, `Renderer`, model classes and helper classes alike.
+If an addon needs something that no contract offers, the contract is missing: it is added to the core first.
+
+## Contracts
+
+**Status:** event contracts are available, service contracts and addon contracts are planned.
+
+| Namespace                      | The addon …        | A new method …      |
+|--------------------------------|--------------------|---------------------|
+| `Friendica\Contracts\Addon`    | implements them    | breaks every addon  |
+| `Friendica\Contracts\Event`    | receives them      | breaks nothing      |
+| `Friendica\Contracts\Service`  | calls them         | breaks nothing      |
+
+All contracts are `@internal` until the official addons have proven them.
+There is no promise of backward compatibility before that.
+
+## Structure of an addon
+
+**Status:** planned.
+
+```
+addon/startpage/
+├── bootstrap.php   # metadata comment, returns the AddonBootstrap object
+├── src/            # classes in the namespace FriendicaAddons\StartPage
+├── templates/
+└── lang/
+```
+
+`bootstrap.php` carries the [metadata comment](addon-development), loads the classes and returns the entry point.
+There is no `<addon>.php` and no autoloader for addons.
+
+```php
+<?php
+
+/**
+ * Name: Start Page
+ * Description: Set a preferred page to load on login from home page
+ * Version: 2.0
+ * Author: Jane Doe
+ */
+
+require_once __DIR__ . '/src/StartPage.php';
+
+return new \FriendicaAddons\StartPage\StartPage();
+```
+
+The entry point implements `Friendica\Contracts\Addon\AddonBootstrap`:
+
+```php
+class StartPage implements AddonBootstrap
+{
+	private UserSession $session;
+	private PersonalConfig $pConfig;
+	private BaseUrl $baseUrl;
+
+	public function getRequiredDependencies(): array
+	{
+		return [UserSession::class, PersonalConfig::class, BaseUrl::class];
+	}
+
+	public function getSubscribedEvents(): array
+	{
+		return [HomeInitEvent::NAME => 'onHomeInit'];
+	}
+
+	public function initAddon(AddonStartEvent $event): void
+	{
+		$container = $event->getContainer();
+
+		$this->session = $container->get(UserSession::class);
+		$this->pConfig = $container->get(PersonalConfig::class);
+		$this->baseUrl = $container->get(BaseUrl::class);
+	}
+
+	public function onHomeInit(HomeInitEvent $event): void
+	{
+		$uid = $this->session->getLocalUserId();
+		if (!$uid) {
+			return;
+		}
+
+		$page = $this->pConfig->get($uid, 'startpage', 'startpage');
+		if ($page) {
+			$this->baseUrl->redirect($page);
+		}
+	}
+}
+```
+
+## Lifecycle
+
+**Status:** planned.
+
+* The constructor does no work.
+* `initAddon()` is called once, before the first listener, job or installation step of the addon.
+* If it fails, the failure is logged and not retried. A broken addon is skipped, the others keep running.
+* An addon that has something to do when it is enabled or disabled also implements `InstallableAddon`.
+* Enabling a `bootstrap.php` addon removes the legacy hooks registered for it, for example by its predecessor.
+* An addon declares no minimum version of Friendica. The branches of the addon repository match the releases of the core.
+
+## Services
+
+**Status:** planned.
+
+An addon names the services it needs in `getRequiredDependencies()` and reads them from the container of the `AddonStartEvent`.
+The core only hands out what is on its list:
+
+| Contract                        | Purpose                                  |
+|---------------------------------|------------------------------------------|
+| `Psr\Log\LoggerInterface`       | Logging                                  |
+| `Service\Config`                | Configuration of the node                |
+| `Service\PersonalConfig`        | Configuration of a user                  |
+| `Service\UserSession`           | Who is logged in                         |
+| `Service\L10n`                  | Translations                             |
+| `Service\BaseUrl`               | URL of the node, redirects               |
+| `Service\HttpClient`            | Requests to other servers                |
+| `Service\ContentItem`           | Work with posts                          |
+| `Service\Templates`             | Render the templates of the addon        |
+| `Service\BackgroundJobs`        | Queue jobs of the addon                  |
+
+New services are added when an addon needs them.
+A contract contains what addons use, not everything the class behind it can do.
+
+## Events
+
+**Status:** the event contracts are available, listening to them from an addon is planned.
+
+An addon takes the name of an event from its interface and types the listener with that interface.
+Listeners run with the default priority.
+
+The addons of the old kind keep getting these events as hooks.
+An existing event is therefore not changed in a way that would break them.
+If a new interface does not fit an existing event, a second event is added next to it, and the code that triggers it dispatches both as needed.
+
+## Reading the request and answering it
+
+**Status:** proposed.
+
+The data comes with the call.
+There is no service that returns the current request.
+
+* An event that reacts to a form carries the submitted values, like `AddonSettingsPostEvent::getRequestArray()`.
+* A redirect is `BaseUrl::redirect()`. It ends the request by throwing an exception, so a listener must not catch it with `catch (\Throwable)`.
+
+For its own pages an addon implements `PageProvider` and returns a [PSR-15](https://www.php-fig.org/psr/psr-15/) request handler.
+The handler receives a PSR-7 `ServerRequestInterface` and returns a `ResponseInterface`, which it builds with the PSR-17 factories.
+A service `PageRenderer` wraps HTML into the theme of the node.
+
+## Background jobs
+
+**Status:** planned.
+
+An addon that works in the background implements `JobProvider` and names its jobs and the methods that do them.
+It queues a job with `Service\BackgroundJobs`. The arguments must be encodable as JSON.
+
+## Checks
+
+**Status:** planned.
+
+A PHPStan rule reports every use of something outside of the rules above in an addon with a `bootstrap.php`.
+It runs together with the other checks of the addons.
+
+## Open points
+
+These are not designed yet:
+
+* Values an addon keeps in the session, for example the `state` of an OAuth login
+* CSRF protection for the forms on pages of an addon
+* Messages to the user
+* Who may open a page of an addon, and with which HTTP method
+* Admin settings of an addon
+* Templates of an addon that include templates of the core
+* Restricting an addon to its own configuration
+* Posts: converting BBCode to Markdown, visibility and type of a post, attachments, the user's own contact
+* The submitted form of a new post in `InsertPostLocalEvent`
