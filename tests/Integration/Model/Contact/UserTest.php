@@ -16,6 +16,10 @@ class UserTest extends FixtureTestCase
 {
 	private const UID = 1042;
 
+	// User contact and public contact of the same account in the fixture
+	private const USER_CONTACT   = 3044;
+	private const PUBLIC_CONTACT = 3045;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -25,11 +29,10 @@ class UserTest extends FixtureTestCase
 
 	public function testIsBlockedCacheIsInvalidatedForTheOtherContactId(): void
 	{
-		// 3044 is the user contact, 3045 the public contact of the same account
-		self::assertFalse(User::isIsBlocked(3044, self::UID));
+		self::assertFalse(User::isIsBlocked(self::USER_CONTACT, self::UID));
 
-		User::setIsBlocked(3045, self::UID, true);
+		User::setIsBlocked(self::PUBLIC_CONTACT, self::UID, true);
 
-		self::assertTrue(User::isIsBlocked(3044, self::UID));
+		self::assertTrue(User::isIsBlocked(self::USER_CONTACT, self::UID));
 	}
 }
