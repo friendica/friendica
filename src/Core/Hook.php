@@ -195,6 +195,11 @@ class Hook
 			return;
 		}
 
+		// The same for an addon
+		if (preg_match('#^addon/[^/]+/#', (string) $hook[0], $matches) && is_file($matches[0] . 'bootstrap.php')) {
+			return;
+		}
+
 		$callstack = 'Hook ' . $name . ': ' . $hook[1];
 
 		DI::profiler()->startRecording('hook');

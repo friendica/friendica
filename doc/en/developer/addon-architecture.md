@@ -7,8 +7,9 @@
 
 This document describes how addons will be built in the future.
 
-> **Draft:** you can't write such an addon yet.
-> Friendica only loads addons as described in [Addon development](addon-development), so use that guide for any addon you write today.
+> **Draft:** Friendica can load such addons, but they are experimental.
+> Much is still missing, and every interface is `@internal`.
+> Use [Addon development](addon-development) for any addon you publish today.
 > This document is the target that the core and the official addons are converging on, and it changes while we learn from converting them.
 
 Each section names its status:
@@ -42,7 +43,7 @@ If an addon needs something that no contract offers, the contract is missing: it
 
 ## Contracts
 
-**Status:** event contracts are available, service contracts and addon contracts are planned.
+**Status:** available. A contract exists once an addon needs it.
 
 | Namespace                      | The addon …        | A new method …      |
 |--------------------------------|--------------------|---------------------|
@@ -57,16 +58,16 @@ There is no promise of backward compatibility before that.
 
 ## Third-party interfaces
 
-**Status:** planned.
+**Status:** available for the packages marked as such.
 
 Some contracts use interfaces of other projects, and an addon may use them too.
 Which ones is an explicit list, there is no general exception for PSR or any other vendor:
 
 | Package                   | Used for                            | Status                        |
 |---------------------------|-------------------------------------|-------------------------------|
-| `psr/log`                 | Logging                             | Planned                       |
-| `psr/container`           | The container of `AddonStartEvent`  | Planned                       |
-| `psr/clock`               | The current time                    | Planned                       |
+| `psr/log`                 | Logging                             | Available                     |
+| `psr/container`           | The container of `AddonStartEvent`  | Available                     |
+| `psr/clock`               | The current time                    | Available                     |
 | `psr/http-message`        | Requests and responses              | Proposed, with addon pages    |
 | `psr/http-factory`        | Building responses                  | Proposed, with addon pages    |
 | `psr/http-server-handler` | Handling a request                  | Proposed, with addon pages    |
@@ -80,7 +81,7 @@ How we do that is still open.
 
 ## Structure of an addon
 
-**Status:** planned.
+**Status:** available.
 
 ```
 addon/startpage/
@@ -158,7 +159,7 @@ class StartPage implements AddonBootstrap
 
 ## Lifecycle
 
-**Status:** planned.
+**Status:** available.
 
 * The constructor does no work.
 * `initAddon()` is called once, before the first listener, job or installation step of the addon.
@@ -169,7 +170,7 @@ class StartPage implements AddonBootstrap
 
 ## Services
 
-**Status:** planned.
+**Status:** available.
 
 An addon names the services it needs in `getRequiredDependencies()` and reads them from the container of the `AddonStartEvent`.
 The core only hands out what is on its list:
@@ -186,14 +187,14 @@ The core only hands out what is on its list:
 | `Service\HttpClient`            | Requests to other servers                |
 | `Service\ContentItem`           | Work with posts                          |
 | `Service\Templates`             | Render the templates of the addon        |
-| `Service\BackgroundJobs`        | Queue jobs of the addon                  |
+| `Service\BackgroundJobs`        | Queue jobs of the addon (planned)        |
 
 New services are added when an addon needs them.
 A contract contains what addons use, not everything the class behind it can do.
 
 ## Events
 
-**Status:** the event contracts are available, listening to them from an addon is planned.
+**Status:** available for the events with a contract.
 
 An addon takes the name of an event from its interface and types the listener with that interface.
 Listeners run with the default priority.
@@ -254,6 +255,7 @@ These are not designed yet:
 * Own Composer packages that Friendica ships in another version
 * Who may open a page of an addon, and with which HTTP method
 * Admin settings of an addon
+* Starting an addon in a long-running process that was already running when the addon was enabled
 * Templates of an addon that include templates of the core
 * Restricting an addon to its own configuration
 * Posts: converting BBCode to Markdown, visibility and type of a post, attachments, the user's own contact

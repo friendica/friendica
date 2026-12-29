@@ -8,6 +8,7 @@
 namespace Friendica;
 
 use Dice\Dice;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Mode;
@@ -323,6 +324,19 @@ class App
 		$eventDispatcher->addListener(WorkerJobStartEvent::NAME, ContactUser::resetIsBlockedCache(...));
 	}
 
+	private function bootAddons(AddonHelper $addonHelper): void
+	{
+		// Not part of AddonHelper, a new method there would break BC
+		if (!$addonHelper instanceof AddonManager) {
+			return;
+		}
+
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
+
+		$addonHelper->bootAddons($this->container, $eventDispatcher);
+	}
+
 	private function bootThemes(): void
 	{
 		/** @var \Friendica\Core\Event\EventDispatcher */
@@ -370,6 +384,7 @@ class App
 
 		if ($mode->has(Mode::DBAVAILABLE)) {
 			Core\Hook::loadHooks();
+			$this->bootAddons($addonHelper);
 			$this->bootThemes();
 			$loader = (new Config())->createConfigFileManager($appHelper->getBasePath(), $addonHelper->getAddonPath(), $serverParams);
 
