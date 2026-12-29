@@ -77,6 +77,12 @@ class Status extends BaseFactory
 		if (!$item) {
 			throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
+
+		// The public copy of an activity can be private, it is only visible for users with an own copy
+		if (($item['uid'] === 0) && ($item['gravity'] === Item::GRAVITY_ACTIVITY) && ($item['private'] === Item::PRIVATE)) {
+			throw new NotFoundException('Item with URI ID ' . $uriId . ' is not visible' . ($uid ? ' for user ' . $uid : '.'));
+		}
+
 		return $this->createFromArray($item, $uid, $include_entities);
 	}
 

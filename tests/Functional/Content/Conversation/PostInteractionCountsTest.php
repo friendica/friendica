@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Content\Conversation;
 
 use Friendica\Content\Conversation\PostInteractionCounts;
+use Friendica\Content\Conversation\PostInteractions;
 use Friendica\Database\DBA;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Test\FixtureTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class PostInteractionCountsTest extends FixtureTestCase
 {
@@ -103,6 +105,38 @@ class PostInteractionCountsTest extends FixtureTestCase
 		self::assertNotNull($own);
 		self::assertSame(1, $own['total']);
 		self::assertTrue($own['self']);
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function dataPrivateActivities(): array
+	{
+		return [
+			'like'    => ['like', PostInteractions::LIKES],
+			'dislike' => ['dislike', PostInteractions::DISLIKES],
+			'reshare' => ['announce', PostInteractions::RESHARES],
+		];
+	}
+
+	#[DataProvider('dataPrivateActivities')]
+	public function testPrivateActivityIsOnlyVisibleWithAnOwnCopy(string $verb, string $type): void
+	{
+		$interactions = $this->dice->create(PostInteractions::class);
+
+		self::assertTrue(Item::performActivity(self::ITEM_ID, $verb, self::UID, '<3043>'));
+
+		// Without the private public copy the test would not check anything
+		self::assertTrue(Post::exists(['thr-parent-id' => self::URI_ID, 'gravity' => Item::GRAVITY_ACTIVITY, 'uid' => 0, 'private' => Item::PRIVATE]));
+
+		self::assertSame(1, $this->counts->getTotals(self::URI_ID, self::URI_ID, self::UID)[$type]);
+		self::assertCount(1, $interactions->getActorIds($type, self::URI_ID, self::UID, 0, 10));
+
+		// Guests and users without an own copy
+		foreach ([0, self::UID + 1] as $viewer) {
+			self::assertSame(0, $this->counts->getTotals(self::URI_ID, self::URI_ID, $viewer)[$type]);
+			self::assertSame([], $interactions->getActorIds($type, self::URI_ID, $viewer, 0, 10));
+		}
 	}
 
 	public function testRestrictingToTargetPostsLeavesOtherPostsOut(): void

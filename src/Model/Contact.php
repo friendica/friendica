@@ -1857,7 +1857,7 @@ class Contact
 		}
 
 		if (empty($contact['network']) || in_array($contact['network'], Protocol::FEDERATED)) {
-			$condition = ["(`uid` = 0 OR (`uid` = ? AND NOT `global`))", $uid];
+			$condition = Post::getVisibilityCondition($uid);
 		} else {
 			$condition = ["`uid` = ?", $uid];
 		}
@@ -1957,7 +1957,7 @@ class Contact
 	private static function selectThreadItems(array $contact, int $cid, int $uid, int $parentUriId, array $request, bool $update, int $start, int $limit, bool $only_original = false): array
 	{
 		if (empty($contact["network"]) || in_array($contact["network"], Protocol::FEDERATED)) {
-			$condition = ["(`uid` = 0 OR (`uid` = ? AND NOT `global`))", $uid];
+			$condition = Post::getVisibilityCondition($uid);
 		} else {
 			$condition = ["`uid` = ?", $uid];
 		}

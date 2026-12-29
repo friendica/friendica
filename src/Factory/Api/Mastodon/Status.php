@@ -82,6 +82,11 @@ class Status extends BaseFactory
 			throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
 
+		// The public copy of an activity can be private, it is only visible for users with an own copy
+		if (($item['uid'] === 0) && ($item['gravity'] === Item::GRAVITY_ACTIVITY) && ($item['private'] === Item::PRIVATE)) {
+			throw new NotFoundException('Item with URI ID ' . $uriId . ' is not visible' . ($uid ? ' for user ' . $uid : '.'));
+		}
+
 		$activity_fields = ['uri-id', 'thr-parent-id', 'uri', 'author-id', 'author-uri-id', 'author-link', 'app', 'created', 'network', 'parent-author-id', 'private'];
 
 		if (($item['gravity'] == Item::GRAVITY_ACTIVITY) && ($item['vid'] == Verb::getID(Activity::ANNOUNCE))) {
@@ -98,13 +103,16 @@ class Status extends BaseFactory
 			}
 		} else {
 			$is_reshare = $reblog && !is_null($item['causer-uri-id']) && ($item['causer-id'] != $item['author-id']) && ($item['post-reason'] == Item::PR_ANNOUNCEMENT);
-			$account    = $this->mstdnAccountFactory->createFromUriId($is_reshare ? $item['causer-uri-id'] : $item['author-uri-id'], $uid);
 			if ($is_reshare) {
 				$activity = Post::selectFirstPost($activity_fields, ['thr-parent-id' => $item['uri-id'], 'author-id' => $item['causer-id'], 'verb' => Activity::ANNOUNCE]);
-				if ($activity) {
+				if ($activity && ($item['uid'] === 0) && ($activity['private'] === Item::PRIVATE)) {
+					// The reshare isn't public, so only the reshared post is displayed
+					$is_reshare = false;
+				} elseif ($activity) {
 					$item = array_merge($item, $activity);
 				}
 			}
+			$account = $this->mstdnAccountFactory->createFromUriId($is_reshare ? $item['causer-uri-id'] : $item['author-uri-id'], $uid);
 		}
 
 		$vid_post     = Verb::getID(Activity::POST);
@@ -147,7 +155,7 @@ class Status extends BaseFactory
 		$has_quotes     = DBA::exists('post-quote', ['quote-uri-id' => $uriId]);
 		$count_quotes   = $has_quotes ? ($this->interactionCounts->getQuoteShares([$uriId], $uid)[$uriId]['total'] ?? 0) : 0;
 		$count_announce = $totals['reshares']
-			+ ($has_quotes ? Post::countPosts(['quote-uri-id' => $uriId, 'body' => '', 'deleted' => false]) : 0);
+			+ ($has_quotes ? Post::countPosts(['quote-uri-id' => $uriId, 'body' => '', 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]) : 0);
 
 		$plain_like    = DBA::mergeConditions(['vid' => $vid_like], ["(`body` IS NULL OR `body` IN ('', ?))", Activity::LIKE]);
 		$count_like    = $totals['likes'];

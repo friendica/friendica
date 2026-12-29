@@ -7,6 +7,7 @@
 
 namespace Friendica\Module\Api\Friendica\Statuses;
 
+use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
@@ -34,7 +35,7 @@ class DislikedBy extends BaseApi
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
-		$activities = Post::selectPosts(['author-id'], ['thr-parent-id' => $id, 'gravity' => Item::GRAVITY_ACTIVITY, 'verb' => Activity::DISLIKE, 'deleted' => false]);
+		$activities = Post::select(['author-id'], DBA::mergeConditions(['thr-parent-id' => $id, 'gravity' => Item::GRAVITY_ACTIVITY, 'verb' => Activity::DISLIKE, 'deleted' => false], Post::getVisibilityCondition($uid)));
 
 		$accounts = [];
 

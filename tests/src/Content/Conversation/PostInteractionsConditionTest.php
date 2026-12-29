@@ -48,6 +48,19 @@ class PostInteractionsConditionTest extends FixtureTestCase
 		return array_slice($this->condition($type, $uriId), 1);
 	}
 
+	/**
+	 * Only the parameters for the verbs, since other parameters can have the same values as the verb ids
+	 */
+	private function verbIds(string $type): array
+	{
+		$condition = $this->condition($type);
+		$sql       = array_shift($condition);
+		$position  = strpos($sql, '`vid`');
+		self::assertIsInt($position);
+
+		return array_slice($condition, substr_count($sql, '?', 0, $position));
+	}
+
 	public function testConditionPerType(): void
 	{
 		$announce   = Verb::getID(Activity::ANNOUNCE);
@@ -55,19 +68,19 @@ class PostInteractionsConditionTest extends FixtureTestCase
 		$dislike    = Verb::getID(Activity::DISLIKE);
 		$emojiReact = Verb::getID(Activity::EMOJIREACT);
 
-		self::assertContains($announce, $this->parameters(PostInteractions::RESHARES));
-		self::assertNotContains($like, $this->parameters(PostInteractions::RESHARES));
+		self::assertContains($announce, $this->verbIds(PostInteractions::RESHARES));
+		self::assertNotContains($like, $this->verbIds(PostInteractions::RESHARES));
 
-		self::assertContains($like, $this->parameters(PostInteractions::LIKES));
-		self::assertNotContains($dislike, $this->parameters(PostInteractions::LIKES));
+		self::assertContains($like, $this->verbIds(PostInteractions::LIKES));
+		self::assertNotContains($dislike, $this->verbIds(PostInteractions::LIKES));
 
-		self::assertContains($dislike, $this->parameters(PostInteractions::DISLIKES));
-		self::assertNotContains($like, $this->parameters(PostInteractions::DISLIKES));
+		self::assertContains($dislike, $this->verbIds(PostInteractions::DISLIKES));
+		self::assertNotContains($like, $this->verbIds(PostInteractions::DISLIKES));
 
 		foreach ([$emojiReact, $like, $dislike] as $vid) {
-			self::assertContains($vid, $this->parameters(PostInteractions::REACTIONS));
+			self::assertContains($vid, $this->verbIds(PostInteractions::REACTIONS));
 		}
-		self::assertNotContains($announce, $this->parameters(PostInteractions::REACTIONS));
+		self::assertNotContains($announce, $this->verbIds(PostInteractions::REACTIONS));
 	}
 
 	public function testConditionIsRestrictedToTheActivitiesOfThePost(): void

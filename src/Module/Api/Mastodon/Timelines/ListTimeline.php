@@ -98,7 +98,7 @@ class ListTimeline extends BaseApi
 	{
 		$cid = Contact::getPublicContactId((int) substr((string) $this->parameters['id'], 6), $uid);
 
-		$condition = ["(`uid` = ? OR (`uid` = ? AND NOT `global`))", 0, $uid];
+		$condition = Post::getVisibilityCondition($uid);
 
 		$condition1 = DBA::mergeConditions($condition, ["`owner-id` = ? AND `gravity` = ?", $cid, Item::GRAVITY_PARENT]);
 
