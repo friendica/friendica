@@ -9,6 +9,7 @@ namespace Friendica\Module\Admin\Addons;
 
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Renderer;
+use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\DI;
 use Friendica\Module\BaseAdmin;
 
@@ -40,8 +41,12 @@ class Index extends BaseAdmin
 					$addon = $_GET['addon'] ?? '';
 
 					if ($addonHelper->isAddonEnabled($addon)) {
-						$addonHelper->uninstallAddon($addon);
-						DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+						try {
+							$addonHelper->uninstallAddon($addon);
+							DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+						} catch (StorageException $exception) {
+							DI::sysmsg()->addNotice($exception->getMessage());
+						}
 					} elseif ($addonHelper->installAddon($addon)) {
 						DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s enabled.', $addon));
 					} else {

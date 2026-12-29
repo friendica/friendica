@@ -11,6 +11,7 @@ use Friendica\Content\Text\Markdown;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Renderer;
+use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Module\BaseAdmin;
@@ -59,8 +60,12 @@ class Details extends BaseAdmin
 
 			// Toggle addon status
 			if ($addonHelper->isAddonEnabled($addon)) {
-				$addonHelper->uninstallAddon($addon);
-				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+				try {
+					$addonHelper->uninstallAddon($addon);
+					DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+				} catch (StorageException $exception) {
+					DI::sysmsg()->addNotice($exception->getMessage());
+				}
 			} else {
 				$addonHelper->installAddon($addon);
 				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s enabled.', $addon));

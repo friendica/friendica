@@ -156,7 +156,6 @@ final class AddonManagerHelper implements AddonHelper
 		$addonId = Strings::sanitizeFilePathItem($addonId);
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'uninstall', 'addon' => $addonId]);
-		$this->config->delete('addons', $addonId);
 
 		$addon_file_path = $this->getAddonPath() . '/' . $addonId . '/' . $addonId . '.php';
 
@@ -166,6 +165,9 @@ final class AddonManagerHelper implements AddonHelper
 			$func = $addonId . '_uninstall';
 			$func();
 		}
+
+		// The addon stays enabled if its uninstall function throws, e.g. because its storage backend is in use
+		$this->config->delete('addons', $addonId);
 
 		// Remove registered hooks for the addon
 		// Handles both relative and absolute file paths
@@ -213,7 +215,13 @@ final class AddonManagerHelper implements AddonHelper
 
 			$this->logger->debug("Addon {addon}: {action}", ['action' => 'reload', 'addon' => $addonId]);
 
-			$this->uninstallAddon($addonId);
+			try {
+				$this->uninstallAddon($addonId);
+			} catch (\Throwable $th) {
+				// Install it anyway, otherwise every following reload fails as well
+				$this->logger->warning('Addon {addon} could not be uninstalled for the reload', ['addon' => $addonId, 'exception' => $th]);
+			}
+
 			$this->installAddon($addonId);
 		}
 	}
