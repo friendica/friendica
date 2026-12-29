@@ -4,6 +4,8 @@ Please see the sample addon 'randplace' for a working example of using some of t
 Addons work by intercepting event hooks - which must be registered.
 Modules work by intercepting specific page requests (by URL path).
 
+How addons will be built in the future is described in the [Addon Architecture](help/developer/addon-architecture) draft.
+
 ## Upgrade notes
 
 Addon developers should check the following upgrade notes for breaking changes and deprecations:
