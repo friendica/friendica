@@ -21,6 +21,10 @@ class TagTest extends FixtureTestCase
 	private const URI_ID   = 20001;
 	private const CATEGORY = 'https://blog.example/?term_id=19';
 
+	// Further threads of the fixture for the tag search
+	private const SECOND_URI_ID = 20003;
+	private const THIRD_URI_ID  = 20006;
+
 	public function testFederatedCategoryIsSeparatedFromTagsAndPersonalCategories(): void
 	{
 		Tag::store(self::URI_ID, Tag::HASHTAG, 'Science');
@@ -93,30 +97,30 @@ class TagTest extends FixtureTestCase
 	{
 		$this->addSearchTag();
 
-		self::assertSame([20006, 20003, 20001], Tag::getURIIdListByTag('friendicatest', self::UID));
+		self::assertSame([self::THIRD_URI_ID, self::SECOND_URI_ID, self::URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID));
 	}
 
 	public function testOnlyPostsAfterTheFirstUriIdAreReturned(): void
 	{
 		$this->addSearchTag();
 
-		self::assertSame([20006, 20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20001));
-		self::assertSame([20006], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20003));
-		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, 20006));
+		self::assertSame([self::THIRD_URI_ID, self::SECOND_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::URI_ID));
+		self::assertSame([self::THIRD_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::SECOND_URI_ID));
+		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::THIRD_URI_ID));
 	}
 
 	public function testFirstAndLastUriIdCanBeCombined(): void
 	{
 		$this->addSearchTag();
 
-		self::assertSame([20003], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 20006, 20001));
+		self::assertSame([self::SECOND_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, self::THIRD_URI_ID, self::URI_ID));
 	}
 
 	public function testOtherTagsAreNotReturned(): void
 	{
 		$this->addSearchTag();
 
-		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, 20001));
+		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, self::URI_ID));
 	}
 
 	private function addSearchTag(): void
@@ -125,7 +129,7 @@ class TagTest extends FixtureTestCase
 		DI::dba()->insert('tag', ['name' => 'friendicatest', 'url' => '', 'type' => 0]);
 		$tagId = DI::dba()->lastInsertId();
 
-		foreach ([20001, 20003, 20006] as $uriId) {
+		foreach ([self::URI_ID, self::SECOND_URI_ID, self::THIRD_URI_ID] as $uriId) {
 			DI::dba()->insert('post-tag', ['uri-id' => $uriId, 'type' => Tag::HASHTAG, 'tid' => $tagId, 'cid' => 0]);
 		}
 	}

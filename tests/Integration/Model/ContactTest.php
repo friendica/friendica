@@ -24,15 +24,22 @@ class ContactTest extends FixtureTestCase
 	// Public contact of the fixture that is the author of the threads 6 and 7
 	private const OTHER_AUTHOR = 3045;
 
+	// Threads of the fixture: two of the author and one of the other author
+	private const FIRST_THREAD  = 20001;
+	private const SECOND_THREAD = 20003;
+	private const OTHER_THREAD  = 20006;
+
+	private const UNKNOWN_CONTACT = 9999;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		User::resetIsBlockedCache();
 
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-01 10:00:00'], ['uri-id' => 20001, 'uid' => 0]);
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-02 10:00:00'], ['uri-id' => 20003, 'uid' => 0]);
-		DI::dba()->update('post-thread-user', ['created' => '2026-10-03 10:00:00'], ['uri-id' => 20006, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-01 10:00:00'], ['uri-id' => self::FIRST_THREAD, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-02 10:00:00'], ['uri-id' => self::SECOND_THREAD, 'uid' => 0]);
+		DI::dba()->update('post-thread-user', ['created' => '2026-10-03 10:00:00'], ['uri-id' => self::OTHER_THREAD, 'uid' => 0]);
 	}
 
 	private function block(): void
@@ -60,7 +67,7 @@ class ContactTest extends FixtureTestCase
 
 	public function testUnknownContactHasNoThreads(): void
 	{
-		self::assertSame(0, Contact::countNewThreadsFromId(9999, self::UID, '2026-09-01 00:00:00'));
+		self::assertSame(0, Contact::countNewThreadsFromId(self::UNKNOWN_CONTACT, self::UID, '2026-09-01 00:00:00'));
 	}
 
 	public function testNothingIsCountedWhenTheContactHasBlockedTheUser(): void
@@ -88,10 +95,10 @@ class ContactTest extends FixtureTestCase
 
 	public function testUnknownContactHasNoPosts(): void
 	{
-		self::assertSame('', Contact::getActivitiesFromId(9999, self::UID));
-		self::assertSame('', Contact::getResharesFromId(9999, self::UID));
-		self::assertSame('', Contact::getQuotesFromId(9999, self::UID));
-		self::assertSame('', Contact::getThreadsFromId(9999, self::UID, 0, 0, [], true));
+		self::assertSame('', Contact::getActivitiesFromId(self::UNKNOWN_CONTACT, self::UID));
+		self::assertSame('', Contact::getResharesFromId(self::UNKNOWN_CONTACT, self::UID));
+		self::assertSame('', Contact::getQuotesFromId(self::UNKNOWN_CONTACT, self::UID));
+		self::assertSame('', Contact::getThreadsFromId(self::UNKNOWN_CONTACT, self::UID, 0, 0, [], true));
 	}
 
 	public function testBlockedUserSeesNoPosts(): void

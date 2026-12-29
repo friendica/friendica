@@ -19,6 +19,9 @@ use Friendica\Test\FixtureTestCase;
 
 class ItemTest extends FixtureTestCase
 {
+	private const UID    = 1042;
+	private const URI_ID = 20001;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -28,11 +31,11 @@ class ItemTest extends FixtureTestCase
 	public function testPrepareBodyProvidesAllTagLists(): void
 	{
 		DBA::insert('tag', ['name' => 'friendica', 'url' => '']);
-		DBA::insert('post-tag', ['uri-id' => 20001, 'type' => Tag::HASHTAG, 'tid' => DBA::lastInsertId()]);
+		DBA::insert('post-tag', ['uri-id' => self::URI_ID, 'type' => Tag::HASHTAG, 'tid' => DBA::lastInsertId()]);
 		DBA::insert('tag', ['name' => 'bob', 'url' => 'https://remote.example/profile/bob']);
-		DBA::insert('post-tag', ['uri-id' => 20001, 'type' => Tag::IMPLICIT_MENTION, 'tid' => DBA::lastInsertId()]);
+		DBA::insert('post-tag', ['uri-id' => self::URI_ID, 'type' => Tag::IMPLICIT_MENTION, 'tid' => DBA::lastInsertId()]);
 
-		$item = Post::selectFirst([], ['uri-id' => 20001, 'uid' => 1042]);
+		$item = Post::selectFirst([], ['uri-id' => self::URI_ID, 'uid' => self::UID]);
 		Item::prepareBody($item, true);
 
 		$expected = Tag::populateFromItem($item);
