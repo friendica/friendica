@@ -14,7 +14,7 @@ There are two different interfaces you need to implement.
 The class must implement `Friendica\Core\Storage\Capability\ICanWriteToStorage` interface. All methods in the interface must be implemented:
 
 ```php
-namespace Friendica\Core\Storage\Capability\ICanWriteToStorage;
+namespace Friendica\Core\Storage\Capability;
 
 interface ICanWriteToStorage
 {
@@ -38,7 +38,7 @@ To make the options possible, you need to implement the `Friendica\Core\Storage\
 All methods in the interface must be implemented:
 
 ```php
-namespace Friendica\Core\Storage\Capability\ICanConfigureStorage;
+namespace Friendica\Core\Storage\Capability;
 
 interface ICanConfigureStorage
 {
@@ -93,20 +93,24 @@ Each label should be translatable
 	];
 
 
-See doxygen documentation of `IWritableStorage` interface for details about each method.
+See the doc comments of the `ICanWriteToStorage` and `ICanConfigureStorage` interfaces for details about each method.
 
 ## Register a storage backend class
 
 Each backend must be registered in the system when the plugin is installed, to be available.
 
-`DI::facStorage()->register(string $class)` is used to register the backend class.
+`DI::storageManager()->register(string $class)` is used to register the backend class.
 
 When the plugin is uninstalled, registered backends must be unregistered using
-`DI::facStorage()->unregister(string $class)`.
+`DI::storageManager()->unregister(string $class)`.
 
-You have to register a new hook in your addon, listening on `storage_instance(App $a, array $data)`.
-In case `$data['name']` is your storage class name, you have to instance a new instance of your `Friendica\Core\Storage\Capability\ICanReadFromStorage` class.
+You have to register a new hook in your addon, listening on `storage_instance`, with a function which takes `array &$data`.
+In case `$data['name']` is the value of your `getName()`, you have to create a new instance of your `Friendica\Core\Storage\Capability\ICanReadFromStorage` class.
 Set the instance of your class as `$data['storage']` to pass it back to the backend.
+
+If your storage has options, also listen on `storage_config` and set an instance of your `ICanConfigureStorage` class as `$data['storage_config']`.
+
+The name returned by `getName()` may only contain letters and digits, otherwise the options can't be saved in the admin page.
 
 This is necessary because it isn't always clear, if you need further construction arguments.
 
@@ -192,7 +196,7 @@ use Friendica\Core\L10n;
 
 class SampleStorageBackend implements ICanWriteToStorage
 {
-	const NAME = 'Sample Storage';
+	const NAME = 'SampleStorage';
 
 	/** @var string */
 	private $filename;
