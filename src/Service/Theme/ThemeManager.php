@@ -15,6 +15,7 @@ use Friendica\App\Mode;
 use Friendica\App\Page;
 use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\DiceContainer;
 use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
@@ -389,7 +390,7 @@ final readonly class ThemeManager implements ThemeHelper
 
 		$this->checkServices($theme);
 
-		$theme->init(new ThemeContainer($this->dice, $theme->getRequiredDependencies()));
+		$theme->init(new ThemeContainer(DiceContainer::fromDice($this->dice), $theme->getRequiredDependencies()));
 	}
 
 	/**

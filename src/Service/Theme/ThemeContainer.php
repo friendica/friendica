@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Theme;
 
-use Dice\Dice;
+use Friendica\Core\Container;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
@@ -23,7 +23,7 @@ final readonly class ThemeContainer implements ContainerInterface
 	/**
 	 * @param class-string[] $services
 	 */
-	public function __construct(private Dice $container, private array $services) {}
+	public function __construct(private Container $container, private array $services) {}
 
 	public function get(string $id): object
 	{
@@ -36,6 +36,6 @@ final readonly class ThemeContainer implements ContainerInterface
 
 	public function has(string $id): bool
 	{
-		return in_array($id, $this->services, true);
+		return in_array($id, $this->services, true) && $this->container->has($id);
 	}
 }

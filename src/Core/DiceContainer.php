@@ -27,6 +27,11 @@ final class DiceContainer implements Container
 		return new self($dice);
 	}
 
+	public static function fromDice(Dice $dice): self
+	{
+		return new self($dice);
+	}
+
 	private function __construct(private Dice $container) {}
 
 	/**
