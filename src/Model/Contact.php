@@ -1868,7 +1868,7 @@ class Contact
 				$cid, Item::GRAVITY_PARENT, Conversation::PARCEL_DIASPORA,
 			]);
 		} else {
-			$condition = DBA::mergeConditions($condition, ['author-id' => $cid, 'gravity' => Item::GRAVITY_ACTIVITY, 'vid' => $vids]);
+			$condition = DBA::mergeConditions($condition, ['author-id' => $cid, 'gravity' => Item::GRAVITY_ACTIVITY, 'vid' => $vids, 'deleted' => false]);
 		}
 
 		if (!empty($request['last_uriid']) && !is_null($vids)) {
@@ -1981,7 +1981,7 @@ class Contact
 			$union = $condition1;
 		} else {
 			$condition2 = DBA::mergeConditions($condition, [
-				"`author-id` = ? AND `gravity` = ? AND `vid` = ? AND `protocol` != ? AND `thr-parent-id` = `parent-uri-id`",
+				"`author-id` = ? AND `gravity` = ? AND `vid` = ? AND `protocol` != ? AND `thr-parent-id` = `parent-uri-id` AND NOT `deleted`",
 				$cid, Item::GRAVITY_ACTIVITY, Verb::getID(Activity::ANNOUNCE), Conversation::PARCEL_DIASPORA,
 			]);
 

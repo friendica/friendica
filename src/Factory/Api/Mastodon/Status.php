@@ -73,18 +73,13 @@ class Status extends BaseFactory
 		$fields = ['uri-id', 'uid', 'guid', 'author-id', 'causer-id', 'author-uri-id', 'author-link', 'author-gsid', 'author-network', 'author-alias', 'causer-uri-id', 'post-reason', 'starred', 'app', 'title', 'body', 'raw-body', 'content-warning', 'question-id',
 			'created', 'edited', 'commented', 'received', 'changed', 'network', 'thr-parent-id', 'parent-author-id', 'language', 'uri', 'plink', 'private', 'vid', 'gravity', 'featured', 'has-media', 'quote-uri-id',
 			'delivery_queue_count', 'delivery_queue_done','delivery_queue_failed', 'allow_cid', 'deny_cid', 'allow_gid', 'deny_gid', 'sensitive', 'postopts', 'parent-uri-id'];
-		$item = Post::selectFirst($fields, ['uri-id' => $uriId, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+		$item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 		if (!$item) {
 			$mail = DBA::selectFirst('mail', ['id'], ['uri-id' => $uriId, 'uid' => $uid]);
 			if ($mail) {
 				return $this->createFromMailId($mail['id']);
 			}
 			throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
-		}
-
-		// The public copy of an activity can be private, it is only visible for users with an own copy
-		if (($item['uid'] === 0) && ($item['gravity'] === Item::GRAVITY_ACTIVITY) && ($item['private'] === Item::PRIVATE)) {
-			throw new NotFoundException('Item with URI ID ' . $uriId . ' is not visible' . ($uid ? ' for user ' . $uid : '.'));
 		}
 
 		$activity_fields = ['uri-id', 'thr-parent-id', 'uri', 'author-id', 'author-uri-id', 'author-link', 'app', 'created', 'network', 'parent-author-id', 'private'];
@@ -94,7 +89,7 @@ class Status extends BaseFactory
 			$account    = $this->mstdnAccountFactory->createFromUriId($item['author-uri-id'], $uid);
 			$uriId      = $item['thr-parent-id'];
 			$activity   = $item;
-			$item       = Post::selectFirst($fields, ['uri-id' => $uriId, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+			$item       = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 			if (!$item) {
 				throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 			}
@@ -103,16 +98,13 @@ class Status extends BaseFactory
 			}
 		} else {
 			$is_reshare = $reblog && !is_null($item['causer-uri-id']) && ($item['causer-id'] != $item['author-id']) && ($item['post-reason'] == Item::PR_ANNOUNCEMENT);
+			$account    = $this->mstdnAccountFactory->createFromUriId($is_reshare ? $item['causer-uri-id'] : $item['author-uri-id'], $uid);
 			if ($is_reshare) {
 				$activity = Post::selectFirstPost($activity_fields, ['thr-parent-id' => $item['uri-id'], 'author-id' => $item['causer-id'], 'verb' => Activity::ANNOUNCE]);
-				if ($activity && ($item['uid'] === 0) && ($activity['private'] === Item::PRIVATE)) {
-					// The reshare isn't public, so only the reshared post is displayed
-					$is_reshare = false;
-				} elseif ($activity) {
+				if ($activity) {
 					$item = array_merge($item, $activity);
 				}
 			}
-			$account = $this->mstdnAccountFactory->createFromUriId($is_reshare ? $item['causer-uri-id'] : $item['author-uri-id'], $uid);
 		}
 
 		$vid_post     = Verb::getID(Activity::POST);

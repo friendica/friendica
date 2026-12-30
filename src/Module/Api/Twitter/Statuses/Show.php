@@ -38,7 +38,7 @@ class Show extends BaseApi
 		$conversation = !empty($request['conversation']);
 
 		// try to fetch the item for the local user - or the public item, if there is no local one
-		$item = Post::selectFirst(['id'], ['uri-id' => $id, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+		$item = Post::selectFirst(['id'], Post::excludePrivateCopies(['uri-id' => $id, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 		if (!DBA::isResult($item)) {
 			throw new BadRequestException(sprintf("There is no status with the uri-id %d for the given user.", $id));
 		}
@@ -53,7 +53,7 @@ class Show extends BaseApi
 			$params    = [];
 		}
 
-		$statuses = Post::selectForUser($uid, [], $condition, $params);
+		$statuses = Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		/// @TODO How about copying this to above methods which don't check $r ?
 		if (!DBA::isResult($statuses)) {
@@ -64,7 +64,7 @@ class Show extends BaseApi
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
-			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $status['uid'], $include_entities)->toArray();
+			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $uid, $include_entities)->toArray();
 		}
 		DBA::close($statuses);
 

@@ -106,6 +106,7 @@ The baseline has two parts:
              Modules are loaded via DI. Subclasses that call parent::__construct() must pass the arguments in the order of the base class. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter mediaUsageRenderer was added to Method __construct\(\) of class Friendica\\Module\\BaseSettings$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter deletion was added to Method __construct\(\) of class Friendica\\Module\\BaseApi$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter postInteractions was added to Method __construct\(\) of class Friendica\\Module\\BaseApi$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter sidebarMenu was added to Method __construct\(\) of class Friendica\\BaseModule$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter pollVotes was added to Method __construct\(\) of class Friendica\\BaseFactory$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Module\\BaseSettings\#__construct\(\) increased from 9 to 10$#</ignored-regex>
@@ -130,6 +131,7 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 9 of Friendica\\Module\\BaseSettings\#__construct\(\) changed name from parameters to server$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Module\\BaseApi\#__construct\(\) increased from 9 to 10$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$errorFactory of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\Factory\\Api\\Mastodon\\Error to a non\-contravariant Friendica\\Post\\Deletion$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$errorFactory of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\Factory\\Api\\Mastodon\\Error to a non\-contravariant Friendica\\Content\\Conversation\\PostInteractions$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$appHelper of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\AppHelper to a non\-contravariant Friendica\\Factory\\Api\\Mastodon\\Error$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\AppHelper$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$baseUrl of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\App\\BaseURL to a non\-contravariant Friendica\\Core\\L10n$#</ignored-regex>
@@ -139,6 +141,7 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$response of Friendica\\Module\\BaseApi\#__construct\(\) changed from Friendica\\Module\\Api\\ApiResponse to a non\-contravariant Friendica\\Util\\Profiler$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$server of Friendica\\Module\\BaseApi\#__construct\(\) changed from array to a non\-contravariant Friendica\\Module\\Api\\ApiResponse$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\Module\\BaseApi\#__construct\(\) changed name from errorFactory to deletion$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\Module\\BaseApi\#__construct\(\) changed name from errorFactory to postInteractions$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\Module\\BaseApi\#__construct\(\) changed name from appHelper to errorFactory$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 2 of Friendica\\Module\\BaseApi\#__construct\(\) changed name from l10n to appHelper$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 3 of Friendica\\Module\\BaseApi\#__construct\(\) changed name from baseUrl to l10n$#</ignored-regex>

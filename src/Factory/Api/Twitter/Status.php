@@ -73,16 +73,10 @@ class Status extends BaseFactory
 		$fields = ['parent-uri-id', 'uri-id', 'uid', 'author-id', 'author-link', 'author-network', 'author-gsid', 'owner-id', 'causer-id',
 			'starred', 'app', 'title', 'body', 'raw-body', 'created', 'network','post-reason', 'language', 'gravity',
 			'thr-parent-id', 'parent-author-id', 'parent-author-nick', 'uri', 'plink', 'private', 'vid', 'coord'];
-		$item = Post::selectFirst($fields, ['uri-id' => $uriId, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+		$item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 		if (!$item) {
 			throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
-
-		// The public copy of an activity can be private, it is only visible for users with an own copy
-		if (($item['uid'] === 0) && ($item['gravity'] === Item::GRAVITY_ACTIVITY) && ($item['private'] === Item::PRIVATE)) {
-			throw new NotFoundException('Item with URI ID ' . $uriId . ' is not visible' . ($uid ? ' for user ' . $uid : '.'));
-		}
-
 		return $this->createFromArray($item, $uid, $include_entities);
 	}
 
