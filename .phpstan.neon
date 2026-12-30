@@ -32,6 +32,8 @@ parameters:
     excludePaths:
         - vendor/rector/
         - vendor/deptrac/
+        # Code that breaks the rules of an addon on purpose
+        - tests/Fixtures/PHPStan/
 
     dynamicConstantNames:
         - DB_UPDATE_VERSION
