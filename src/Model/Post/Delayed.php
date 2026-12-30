@@ -219,6 +219,8 @@ class Delayed
 	 * Some feeds change the guid of an entry (e.g. the BBC adds a changing counter), so the entry is checked by its content.
 	 * The link alone isn't enough, since different entries can end up with the same link (e.g. via "og:url").
 	 * So the title is checked as well, or the body when the entry has got no title.
+	 * The body has to be changed in the same way as in "Item::insert", since it is compared with the stored one.
+	 * When only the page information is left, the creation date is used instead.
 	 *
 	 * @param array $item
 	 * @return boolean
@@ -233,7 +235,12 @@ class Delayed
 		if (!empty($item['title'])) {
 			$condition['title'] = $item['title'];
 		} elseif (!empty($item['body'])) {
-			$condition['body'] = $item['body'];
+			$body = Item::getStoredBody($item['body']);
+			if ($body !== '') {
+				$condition['body'] = $body;
+			} else {
+				$condition['created'] = DateTimeFormat::utc($item['created']);
+			}
 		} else {
 			return false;
 		}

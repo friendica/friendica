@@ -574,6 +574,94 @@ class Feed
 		return $item;
 	}
 
+	/**
+	 * Fetch the post that had been created from an earlier version of the entry
+	 *
+	 * The BBC adds a counter to the guid (e.g. "https://www.bbc.co.uk/news/articles/abc#1").
+	 * The counter changes over time and the same article can be in the feed with several counters.
+	 *
+	 * @param array $item
+	 * @param int   $uid
+	 * @return array The oldest post of the entry or an empty array
+	 */
+	private static function getOriginalPost(array $item, int $uid): array
+	{
+		if (empty($item['plink']) || !preg_match('/#\d+$/', $item['uri'])) {
+			return [];
+		}
+
+		$condition = ['uid' => $uid, 'contact-id' => $item['contact-id'], 'plink' => $item['plink'], 'network' => Protocol::FEED];
+		$posts     = Post::selectToArray(['uri-id', 'uri', 'author-id', 'created', 'edited', 'title', 'body'], $condition, ['order' => ['received']]);
+		foreach ($posts as $post) {
+			if (preg_replace('/#\d+$/', '', $post['uri']) === preg_replace('/#\d+$/', '', $item['uri'])) {
+				return $post;
+			}
+		}
+
+		return [];
+	}
+
+	/**
+	 * Update a post with the content of a newer version of the entry
+	 *
+	 * @param array $original Post from "getOriginalPost"
+	 * @param array $item     Post that is created from the current entry
+	 * @param array $taglist
+	 * @return void
+	 */
+	private static function updateOriginalPost(array $original, array $item, array $taglist)
+	{
+		// The attachment data is stored in the post media, see "Item::insert"
+		$body   = BBCode::removeAttachment($item['body']);
+		$edited = DateTimeFormat::utc($item['edited']);
+
+		if ($edited <= $original['edited']) {
+			if (($item['title'] === $original['title']) && (Item::setHashtags($body) === $original['body'])) {
+				DI::logger()->debug('Feed entry is unchanged', ['uri-id' => $original['uri-id'], 'uri' => $item['uri'], 'original' => $original['uri']]);
+				return;
+			}
+			// The content had been changed without a new date
+			$edited = DateTimeFormat::utcNow();
+		}
+
+		// The content is shared between all posts with this uri, so only the feed that created it is allowed to change it
+		$post = Post::selectFirstPost(['author-id'], ['uri-id' => $original['uri-id']]);
+		if (!DBA::isResult($post) || ($post['author-id'] !== $original['author-id'])) {
+			DI::logger()->info('Post had been created by another feed, skip update', ['uri-id' => $original['uri-id'], 'uri' => $item['uri'], 'author-id' => $original['author-id']]);
+			return;
+		}
+
+		$fields = ['title' => $item['title'], 'body' => $body, 'edited' => $edited, 'changed' => DateTimeFormat::utcNow()];
+
+		DI::logger()->info('Update post with the newer version of the feed entry', ['uri-id' => $original['uri-id'], 'uri' => $item['uri'], 'original' => $original['uri'], 'old' => $original['edited'], 'new' => $edited]);
+
+		Post\History::add($original['uri-id'], $fields);
+
+		if ($body !== trim($item['body'])) {
+			Post\Media::deleteByURIId($original['uri-id'], [PostMedia::TYPE_HTML]);
+			Post\Media::insertFromAttachmentData($original['uri-id'], $item['body']);
+		}
+
+		Item::update($fields, ['uri-id' => $original['uri-id']]);
+
+		foreach ($taglist as $tag) {
+			Tag::store($original['uri-id'], Tag::HASHTAG, $tag);
+		}
+	}
+
+	private static function setPostType(array $item, bool $episode, int $episodeType, bool $video): array
+	{
+		if ($episode) {
+			$item['post-type'] = $episodeType;
+		} elseif ($video) {
+			$item['post-type'] = Item::PT_DOCUMENT;
+		} elseif (empty($item['title'])) {
+			$item['post-type'] = Item::PT_NOTE;
+		}
+
+		return $item;
+	}
+
 	private static function processEntries(DOMNodeList $entries, int $total_items, int $last_recent, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, array $podcast, bool $videoFeed, bool $dryRun): array
 	{
 		$postings       = [];
@@ -696,24 +784,18 @@ class Feed
 					$importer['uid'], $item['uri'], Protocol::FEED, Protocol::DFRN,
 				];
 				$previous = Post::selectFirst(['id', 'created'], $condition);
-				if (DBA::isResult($previous)) {
-					// Use the creation date when the post had been stored. It can happen this date changes in the feed.
-					$creation_dates[] = $previous['created'];
-					DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $previous['id']);
-					continue;
-				}
 
-				if (!$dated && ($i > $last_recent)) {
+				if (!DBA::isResult($previous) && !$dated && ($i > $last_recent)) {
 					DI::logger()->info('Entry without a date is not backfilled', ['uid' => $item['uid'], 'uri' => $item['uri']]);
 					continue;
 				}
 
 				// RDF feeds have got no default for the date
 				$item['created'] ??= '';
-				$creation_dates[] = DateTimeFormat::utc($item['created']);
 
-				if (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
+				if (!DBA::isResult($previous) && DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
 					DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
+					$creation_dates[] = DateTimeFormat::utc($item['created']);
 					continue;
 				}
 			}
@@ -725,6 +807,19 @@ class Feed
 				} catch (TransferException $exception) {
 					DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
 				}
+			}
+
+			if (!$dryRun) {
+				// The posts are stored with the expanded link
+				$original = self::getOriginalPost($item, $importer['uid']);
+				$revised  = !empty($original) && (DateTimeFormat::utc($item['edited']) > $original['edited']);
+				if (DBA::isResult($previous) && !$revised) {
+					// Use the creation date when the post had been stored. It can happen this date changes in the feed.
+					$creation_dates[] = $previous['created'];
+					DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $previous['id']);
+					continue;
+				}
+				$creation_dates[] = $original['created'] ?? DateTimeFormat::utc($item['created']);
 			}
 
 			$creator = XML::getFirstNodeValue($xpath, 'author/text()', $entry);
@@ -922,13 +1017,7 @@ class Feed
 				}
 			}
 
-			if ($episode) {
-				$item['post-type'] = $episodeType;
-			} elseif ($video) {
-				$item['post-type'] = Item::PT_DOCUMENT;
-			} elseif (empty($item['title'])) {
-				$item['post-type'] = Item::PT_NOTE;
-			}
+			$item = self::setPostType($item, $episode, $episodeType, $video);
 
 			DI::logger()->info('Stored feed', ['item' => $item]);
 
@@ -946,6 +1035,11 @@ class Feed
 
 				// Set the delivery priority for "remote self" to "medium"
 				$notify = Worker::PRIORITY_MEDIUM;
+			}
+
+			if (!$notify && !empty($original)) {
+				self::updateOriginalPost($original, $item, $taglist);
+				continue;
 			}
 
 			$condition = ['uid' => $item['uid'], 'uri' => $item['uri']];
