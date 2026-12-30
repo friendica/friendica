@@ -51,7 +51,7 @@ final readonly class BlogInfoBuilder
 			avatar: User::getAvatarUrl($owner),
 			header: User::getBannerUrl($owner),
 			years: $firstYear === $currentYear ? $currentYear : $firstYear . '-' . $currentYear,
-			language: (string) \Locale::getDisplayLanguage($this->l10n->getCurrentLang(), 'en'),
+			language: $this->l10n->getCurrentLang(),
 			followed: $withFollowed && !$owner['hide-friends'] ? $this->buildFollowed($owner['uid']) : [],
 		);
 	}

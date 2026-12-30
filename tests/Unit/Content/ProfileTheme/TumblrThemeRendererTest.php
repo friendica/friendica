@@ -71,13 +71,18 @@ class TumblrThemeRendererTest extends TestCase
 
 	public static function dataLanguage(): array
 	{
-		return ['default' => ['default'], 'minimal' => ['minimal'], 'simple' => ['simple']];
+		return ['default' => ['default'], 'minimal' => ['minimal'], 'simple' => ['simple'], 'shermy' => ['shermy']];
 	}
 
 	#[DataProvider('dataLanguage')]
 	public function testLanguageOfThePage(string $name): void
 	{
-		self::assertStringContainsString('<html lang="de">', $this->render(file_get_contents(__DIR__ . '/../../../../view/profile_themes/' . $name . '.tpl')));
+		$theme = file_get_contents(__DIR__ . '/../../../../view/profile_themes/' . $name . '.tpl');
+		$blog  = (require self::FIXTURES . 'data.php')['blog'];
+
+		self::assertStringContainsString('<html lang="de">', $this->render($theme));
+		// Tumblr has no block for this language
+		self::assertStringContainsString('<html lang="cs">', $this->render($theme, ['blog' => $this->with($blog, ['language' => 'cs'])]));
 	}
 
 	public static function dataColorScheme(): array

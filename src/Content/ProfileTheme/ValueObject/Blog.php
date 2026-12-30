@@ -16,7 +16,7 @@ final readonly class Blog
 {
 	/**
 	 * @param string                                  $description Sanitized HTML
-	 * @param string                                  $language    English name of the language
+	 * @param string                                  $language    Language code, for example "de" or "pt-br"
 	 * @param list<array{label: string, url: string}> $pages
 	 * @param list<Person>                            $followed
 	 */

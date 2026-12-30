@@ -73,6 +73,8 @@ final readonly class TumblrScopeBuilder
 			'PreviousPost'    => $this->escape($page->previous),
 			'NextPost'        => $this->escape($page->next),
 			'CopyrightYears'  => $this->escape($blog->years),
+			// Not part of Tumblr, its blocks only support some languages
+			'Language'        => $this->escape($blog->language),
 			'PreviousDayPage' => $this->escape($page->day->previous ?? ''),
 			'NextDayPage'     => $this->escape($page->day->next ?? ''),
 			...$this->personVariables('PostAuthor', new Person($blog->name, $blog->title, $blog->url, $blog->avatar)),
@@ -366,8 +368,10 @@ final readonly class TumblrScopeBuilder
 	 *
 	 * @return array<string, bool>
 	 */
-	private function languageBlocks(string $current): array
+	private function languageBlocks(string $code): array
 	{
+		$current = \Locale::getDisplayLanguage($code, 'en');
+
 		$blocks = [];
 		foreach (self::LANGUAGES as $language) {
 			$blocks[$language]         = $language === $current;

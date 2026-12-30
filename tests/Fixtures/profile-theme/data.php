@@ -43,7 +43,7 @@ return [
 		avatar: $image('seagreen', 96, 96),
 		header: '',
 		years: '2020-2026',
-		language: 'German',
+		language: 'de',
 		pages: [
 			['label' => 'About', 'url' => 'https://friendica.local/~jane/about'],
 			['label' => 'Contact', 'url' => 'https://friendica.local/~jane/contact'],

@@ -131,7 +131,7 @@ deptrac:
         - name: Feature/ProfileTheme
           collectors:
               - type: directory
-                value: src/Content/ProfileTheme/(Repository|ValueObject)/.*
+                value: src/Content/ProfileTheme/((Repository|ValueObject)/.*|(BlogAccess|ThemeOptions|ThemeSettings|TumblrTheme)\.php)
         - name: Feature/Security
           collectors:
               - type: directory
@@ -159,7 +159,7 @@ deptrac:
                     - type: directory
                       value: src/Content/(Contact|Conversation|Post)/(Collection|Entity|Factory|Repository)/.*
                     - type: directory
-                      value: src/Content/ProfileTheme/(Repository|ValueObject)/.*
+                      value: src/Content/ProfileTheme/((Repository|ValueObject)/.*|(BlogAccess|ThemeOptions|ThemeSettings|TumblrTheme)\.php)
               - type: directory
                 value: src/Factory/.*
               - type: directory

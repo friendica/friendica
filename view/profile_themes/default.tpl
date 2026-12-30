@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{block:Chinese}zh{/block:Chinese}{block:Dutch}nl{/block:Dutch}{block:English}en{/block:English}{block:French}fr{/block:French}{block:German}de{/block:German}{block:Hindi}hi{/block:Hindi}{block:Indonesian}id{/block:Indonesian}{block:Italian}it{/block:Italian}{block:Japanese}ja{/block:Japanese}{block:Korean}ko{/block:Korean}{block:Polish}pl{/block:Polish}{block:Portuguese}pt{/block:Portuguese}{block:Russian}ru{/block:Russian}{block:Spanish}es{/block:Spanish}{block:Turkish}tr{/block:Turkish}">
+<html lang="{Language}">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
