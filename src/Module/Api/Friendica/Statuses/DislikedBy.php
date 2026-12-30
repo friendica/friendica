@@ -7,17 +7,29 @@
 
 namespace Friendica\Module\Api\Friendica\Statuses;
 
+use Friendica\App\Arguments;
+use Friendica\App\BaseURL;
+use Friendica\AppHelper;
+use Friendica\Content\Conversation\PostInteractions;
+use Friendica\Core\L10n;
 use Friendica\DI;
-use Friendica\Model\Item;
+use Friendica\Factory\Api\Mastodon\Error;
 use Friendica\Model\Post;
+use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\BaseApi;
-use Friendica\Protocol\Activity;
+use Friendica\Util\Profiler;
+use Psr\Log\LoggerInterface;
 
 /**
  * @see https://docs.joinmastodon.org/methods/statuses/
  */
 class DislikedBy extends BaseApi
 {
+	public function __construct(private readonly PostInteractions $postInteractions, Error $errorFactory, AppHelper $appHelper, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, ApiResponse $response, array $server, array $parameters = [])
+	{
+		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
+	}
+
 	/**
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 */
@@ -30,16 +42,17 @@ class DislikedBy extends BaseApi
 		}
 
 		$id = $this->parameters['id'];
-		if (!Post::exists(['uri-id' => $id, 'uid' => [0, $uid]])) {
+		if (!Post::exists(Post::excludePrivateCopies(['uri-id' => $id, 'uid' => [0, $uid]]))) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
-		$activities = Post::selectPosts(['author-id'], ['thr-parent-id' => $id, 'gravity' => Item::GRAVITY_ACTIVITY, 'verb' => Activity::DISLIKE, 'deleted' => false]);
+		// The actors are selected like in the interaction lists of the web interface, so that visibility and blocked contacts are handled in the same way
+		$actors = $this->postInteractions->getActorIds(PostInteractions::DISLIKES, (int) $id, $uid, 0, 80);
 
 		$accounts = [];
 
-		while ($activity = Post::fetch($activities)) {
-			$accounts[] = DI::mstdnAccount()->createFromContactId($activity['author-id'], $uid);
+		foreach (array_keys($actors) as $authorId) {
+			$accounts[] = DI::mstdnAccount()->createFromContactId($authorId, $uid);
 		}
 
 		$this->earlyJsonExit($accounts);

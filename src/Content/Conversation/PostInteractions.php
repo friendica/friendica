@@ -210,7 +210,7 @@ final readonly class PostInteractions
 			'deleted'       => false,
 		];
 
-		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
+		$condition = DBA::mergeConditions($condition, Post::getVisibilityCondition($uid));
 		$condition = DBA::mergeConditions($condition, $this->getAuthorCondition($uid));
 
 		$like    = Verb::getID(Activity::LIKE);

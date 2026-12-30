@@ -39,7 +39,7 @@ class Mentions extends BaseApi
 
 		$query = "`gravity` IN (?, ?) AND `uri-id` IN
 			(SELECT `uri-id` FROM `post-user-notification` WHERE `uid` = ? AND `notification-type` & ? != 0 ORDER BY `uri-id`)
-			AND (`uid` = 0 OR (`uid` = ? AND NOT `global`)) AND `uri-id` > ?";
+			AND (`uid` = 0 OR (`uid` = ? AND (NOT `global` OR `private` = ?))) AND `uri-id` > ?";
 
 		$condition = [
 			Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT,
@@ -47,7 +47,7 @@ class Mentions extends BaseApi
 			Post\UserNotification::TYPE_EXPLICIT_TAGGED | Post\UserNotification::TYPE_IMPLICIT_TAGGED
 			| Post\UserNotification::TYPE_THREAD_COMMENT | Post\UserNotification::TYPE_DIRECT_COMMENT
 			| Post\UserNotification::TYPE_DIRECT_THREAD_COMMENT,
-			$uid, $since_id,
+			$uid, Item::PRIVATE, $since_id,
 		];
 
 		if ($max_id > 0) {
@@ -58,11 +58,11 @@ class Mentions extends BaseApi
 		array_unshift($condition, $query);
 
 		$params   = ['order' => ['uri-id' => true], 'limit' => [$start, $count]];
-		$statuses = Post::selectForUser($uid, [], $condition, $params);
+		$statuses = Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
-			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $status['uid'], $include_entities)->toArray();
+			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $uid, $include_entities)->toArray();
 		}
 		DBA::close($statuses);
 

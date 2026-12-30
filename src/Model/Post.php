@@ -104,6 +104,17 @@ class Post
 	}
 
 	/**
+	 * Excludes the shared copies (uid = 0) of private posts from a condition.
+	 *
+	 * Private comments in public threads are stored with uid = 0 as well.
+	 * Only users with their own copy may read them.
+	 */
+	public static function excludePrivateCopies(array $condition): array
+	{
+		return DBA::mergeConditions($condition, ["(`uid` != ? OR `private` != ?)", 0, Item::PRIVATE]);
+	}
+
+	/**
 	 * Check if post-user-view records exists
 	 *
 	 * @param array $condition array of fields for condition
@@ -498,6 +509,28 @@ class Post
 		$sql = DBA::cleanQuery($sql);
 
 		return DBA::p($sql, $condition);
+	}
+
+	/**
+	 * Condition for the entries that a user can see in "post-user-view" and similar views, every entry is only selected once.
+	 *
+	 * The public copy (uid = 0) of an activity or comment can be private as well.
+	 * Such an entry is only visible for the users that have an own copy of it.
+	 *
+	 * @param int $uid User ID of the viewer, 0 for guests
+	 *
+	 * @return array Condition array
+	 */
+	public static function getVisibilityCondition(int $uid): array
+	{
+		if ($uid === 0) {
+			return ["(`uid` = ? AND `global` AND `private` != ?)", 0, Item::PRIVATE];
+		}
+
+		return [
+			"((`uid` = ? AND `global` AND `private` != ?) OR (`uid` = ? AND (NOT `global` OR `private` = ?)))",
+			0, Item::PRIVATE, $uid, Item::PRIVATE,
+		];
 	}
 
 	/**

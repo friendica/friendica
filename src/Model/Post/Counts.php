@@ -137,6 +137,7 @@ class Counts
 
 		$condition  = ['thr-parent-id' => $uri_id, 'gravity' => Item::GRAVITY_ACTIVITY, 'vid' => [Verb::getID(Activity::LIKE), Verb::getID(Activity::EMOJIREACT)], 'deleted' => false];
 		$condition  = DBA::mergeConditions($condition, ["`body` NOT IN ('', ?)", Activity::LIKE]);
+		$condition  = DBA::mergeConditions($condition, Post::getVisibilityCondition($uid));
 		$activities = Post::selectForUser($uid, ['body', 'author-id'], $condition, ['order' => ['received'], 'limit' => self::MAX_REACTION_ACTIVITIES]);
 		while ($activity = Post::fetch($activities)) {
 			$body = (string) $activity['body'];

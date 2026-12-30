@@ -46,6 +46,14 @@ class EmojiReactionTest extends FixtureTestCase
 		self::assertNull($this->getStoredCount('🔥'));
 	}
 
+	public function testPrivateReactionIsOnlyListedWithAnOwnCopy(): void
+	{
+		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, '<3043>', null, null, null, '🔥'));
+
+		self::assertSame(['🔥' => 1], $this->getReactions());
+		self::assertSame([], Counts::getReactions(self::URI_ID, 0));
+	}
+
 	public function testDifferentEmojisAreDistinct(): void
 	{
 		self::assertTrue(Item::performActivity(self::ITEM_ID, 'react', self::UID, null, null, null, null, '🔥'));

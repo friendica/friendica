@@ -13,6 +13,7 @@ use Friendica\Database\Capability\IDatabasePlatform;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Item as ItemModel;
+use Friendica\Model\Post;
 
 /**
  * Repository for the interactions with posts, that are counted per viewer.
@@ -41,7 +42,7 @@ final readonly class InteractionCounts
 			$condition['thr-parent-id'] = $targetUriIds;
 		}
 		$condition = DBA::mergeConditions($condition, ["NOT `deleted`"]);
-		$condition = DBA::mergeConditions($condition, ["((`uid` = ? AND `global`) OR (`uid` = ? AND NOT `global`))", 0, $uid]);
+		$condition = DBA::mergeConditions($condition, Post::getVisibilityCondition($uid));
 
 		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, " . $this->platform->buildGroupConcat('`author-name`', self::SEPARATOR, self::MAX_NAMES) . " AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
 

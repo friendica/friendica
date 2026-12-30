@@ -73,7 +73,7 @@ class Status extends BaseFactory
 		$fields = ['uri-id', 'uid', 'guid', 'author-id', 'causer-id', 'author-uri-id', 'author-link', 'author-gsid', 'author-network', 'author-alias', 'causer-uri-id', 'post-reason', 'starred', 'app', 'title', 'body', 'raw-body', 'content-warning', 'question-id',
 			'created', 'edited', 'commented', 'received', 'changed', 'network', 'thr-parent-id', 'parent-author-id', 'language', 'uri', 'plink', 'private', 'vid', 'gravity', 'featured', 'has-media', 'quote-uri-id',
 			'delivery_queue_count', 'delivery_queue_done','delivery_queue_failed', 'allow_cid', 'deny_cid', 'allow_gid', 'deny_gid', 'sensitive', 'postopts', 'parent-uri-id'];
-		$item = Post::selectFirst($fields, ['uri-id' => $uriId, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+		$item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 		if (!$item) {
 			$mail = DBA::selectFirst('mail', ['id'], ['uri-id' => $uriId, 'uid' => $uid]);
 			if ($mail) {
@@ -89,7 +89,7 @@ class Status extends BaseFactory
 			$account    = $this->mstdnAccountFactory->createFromUriId($item['author-uri-id'], $uid);
 			$uriId      = $item['thr-parent-id'];
 			$activity   = $item;
-			$item       = Post::selectFirst($fields, ['uri-id' => $uriId, 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+			$item       = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
 			if (!$item) {
 				throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 			}
@@ -147,7 +147,7 @@ class Status extends BaseFactory
 		$has_quotes     = DBA::exists('post-quote', ['quote-uri-id' => $uriId]);
 		$count_quotes   = $has_quotes ? ($this->interactionCounts->getQuoteShares([$uriId], $uid)[$uriId]['total'] ?? 0) : 0;
 		$count_announce = $totals['reshares']
-			+ ($has_quotes ? Post::countPosts(['quote-uri-id' => $uriId, 'body' => '', 'deleted' => false]) : 0);
+			+ ($has_quotes ? Post::countPosts(['quote-uri-id' => $uriId, 'body' => '', 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]) : 0);
 
 		$plain_like    = DBA::mergeConditions(['vid' => $vid_like], ["(`body` IS NULL OR `body` IN ('', ?))", Activity::LIKE]);
 		$count_like    = $totals['likes'];
