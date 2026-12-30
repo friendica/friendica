@@ -37,7 +37,7 @@ final readonly class AddonContractsRule implements Rule
 	private const SUPERGLOBALS = ['GLOBALS', '_COOKIE', '_ENV', '_FILES', '_GET', '_POST', '_REQUEST', '_SERVER', '_SESSION'];
 
 	/** Functions that work on the request or the response behind the back of the addon system */
-	private const FORBIDDEN_FUNCTIONS = '/^(header|header_remove|http_response_code|setcookie|setrawcookie|session_\w+)$/';
+	private const FORBIDDEN_FUNCTIONS = '/^(apache_request_headers|filter_input|filter_input_array|getallheaders|header|header_remove|http_response_code|setcookie|setrawcookie|session_\w+)$/';
 
 	public function __construct(private ReflectionProvider $reflectionProvider) {}
 
@@ -63,6 +63,11 @@ final readonly class AddonContractsRule implements Rule
 
 		foreach ($finder->findInstanceOf($nodes, Expr\ConstFetch::class) as $constant) {
 			$noClassNames[spl_object_id($constant->name)] = true;
+
+			$error = $this->checkConstant($constant->name, $scope, $addonPath);
+			if ($error !== null) {
+				$errors[] = $this->error($error, 'friendica.addonCoreConstant', $constant->getStartLine());
+			}
 		}
 
 		foreach ($finder->findInstanceOf($nodes, Expr\FuncCall::class) as $call) {
@@ -106,9 +111,7 @@ final readonly class AddonContractsRule implements Rule
 			$errors[] = $this->error('must not use exit or die.', 'friendica.addonForbiddenCall', $exit->getStartLine());
 		}
 
-		$errors = array_merge(array_values($classErrors), $functionErrors, $errors);
-
-		return $errors;
+		return array_merge(array_values($classErrors), $functionErrors, $errors);
 	}
 
 	/**
@@ -116,7 +119,8 @@ final readonly class AddonContractsRule implements Rule
 	 */
 	private function checkClass(string $class, string $addonPath): ?array
 	{
-		if (str_starts_with($class, 'Friendica\\Contracts\\')) {
+		// The namespace itself can be imported as a whole
+		if ($class === 'Friendica\\Contracts' || str_starts_with($class, 'Friendica\\Contracts\\')) {
 			return null;
 		}
 
@@ -128,6 +132,12 @@ final readonly class AddonContractsRule implements Rule
 			if (str_starts_with($class, $namespace)) {
 				return null;
 			}
+		}
+
+		// A polyfill of a library must not hide that PHP brings the class itself, only the running PHP knows that
+		// @phpstan-ignore phpstanApi.runtimeReflection
+		if ((class_exists($class, false) || interface_exists($class, false)) && (new \ReflectionClass($class))->isInternal()) {
+			return null;
 		}
 
 		if (!$this->reflectionProvider->hasClass($class) || !$this->belongsToTheCore($this->reflectionProvider->getClass($class)->getFileName(), $addonPath)) {
@@ -156,12 +166,41 @@ final readonly class AddonContractsRule implements Rule
 			return null;
 		}
 
+		if (in_array($name->toLowerString(), get_defined_functions()['internal'], true)) {
+			return null;
+		}
+
 		$function = $this->reflectionProvider->getFunction($name, null);
 		if (!$this->belongsToTheCore($function->getFileName(), $addonPath)) {
 			return null;
 		}
 
 		return ['must not call ' . $function->getName() . '(), it is no function of the addon or of PHP.', 'friendica.addonCoreFunction'];
+	}
+
+	/**
+	 * @return string|null the message
+	 */
+	private function checkConstant(Name $name, Scope $scope, string $addonPath): ?string
+	{
+		// PHP and its extensions, even if a polyfill declares the constant too
+		$constants = get_defined_constants(true);
+		unset($constants['user']);
+		if (array_key_exists($name->toString(), array_merge(...array_values($constants)))) {
+			return null;
+		}
+
+		if (!$this->reflectionProvider->hasConstant($name, $scope)) {
+			return null;
+		}
+
+		$constant = $this->reflectionProvider->getConstant($name, $scope);
+		// Without a file the constant has been defined by the running analysis, which loads the core
+		if ($constant->getFileName() !== null && !$this->belongsToTheCore($constant->getFileName(), $addonPath)) {
+			return null;
+		}
+
+		return 'must not use the constant ' . $constant->getName() . ' of the core.';
 	}
 
 	/**
@@ -180,11 +219,17 @@ final readonly class AddonContractsRule implements Rule
 
 	private function getBootstrapAddonPath(string $file): ?string
 	{
-		if (preg_match('#^(.*/addon/[^/]+)/#', $file, $matches) !== 1 || !is_file($matches[1] . '/bootstrap.php')) {
-			return null;
+		// An addon may have a folder named addon itself, so every match is a candidate
+		preg_match_all('#/addon/[^/]+(?=/)#', $file, $matches, PREG_OFFSET_CAPTURE);
+
+		foreach ($matches[0] as [$match, $offset]) {
+			$path = substr($file, 0, $offset + strlen($match));
+			if (is_file($path . '/bootstrap.php')) {
+				return (string) realpath($path);
+			}
 		}
 
-		return (string) realpath($matches[1]);
+		return null;
 	}
 
 	private function error(string $message, string $identifier, int $line): IdentifierRuleError

@@ -236,12 +236,13 @@ The PHPStan rule `Friendica\Test\PHPStan\AddonContractsRule` reports in an addon
 
 * classes of Friendica outside of `Friendica\Contracts\`,
 * third-party classes of Friendica that are not released,
-* functions of Friendica and its libraries,
-* superglobals, `global` and the forbidden functions of rule 5.
+* functions and constants of Friendica and its libraries,
+* superglobals, `global`, the forbidden functions of rule 5 and `filter_input()` and `getallheaders()`, which read the request.
 
 Libraries an addon brings itself are not affected.
-The rule is registered in `addon/.tests/.phpstan.neon` and runs with `composer run addons:phpstan`.
-It reads the code only, templates are not checked.
+An addon repository registers the rule in `.tests/.phpstan.neon`, then `composer run addons:phpstan` runs it.
+It reads the code only: templates and calls by a name in a string are not checked.
+A class of Friendica is reported once per file, at its first use.
 
 ## Open points
 
