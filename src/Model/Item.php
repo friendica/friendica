@@ -1546,7 +1546,7 @@ class Item
 			return 0;
 		}
 
-		$item = Post::selectFirst(array_merge(self::ITEM_FIELDLIST, ['protocol']), ['uri-id' => $uri_id, 'uid' => $source_uid]);
+		$item = Post::selectFirst(array_merge(self::ITEM_FIELDLIST, ['protocol']), ['uri-id' => $uri_id, 'uid' => $source_uid, 'deleted' => false]);
 		if (!DBA::isResult($item)) {
 			DI::logger()->warning('Item could not be fetched', ['uri-id' => $uri_id, 'uid' => $source_uid]);
 			return 0;
@@ -3021,15 +3021,15 @@ class Item
 		} elseif (empty($item['quote-uri-id']) && ($item['network'] != Protocol::DIASPORA)) {
 			$media = Post\Media::getByURIId($item['uri-id'], [PostMedia::TYPE_ACTIVITY]);
 			if (!empty($media) && ($media[0]['media-uri-id'] != $item['uri-id'])) {
-				$shared_item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $media[0]['media-uri-id'], 'uid' => [$item['uid'], 0]]));
+				$shared_item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $media[0]['media-uri-id'], 'uid' => [$item['uid'], 0], 'deleted' => false]));
 				if (empty($shared_item['uri-id'])) {
-					$shared_item = Post::selectFirst($fields, Post::excludePrivateCopies(['plink' => $media[0]['url'], 'uid' => [$item['uid'], 0]]));
+					$shared_item = Post::selectFirst($fields, Post::excludePrivateCopies(['plink' => $media[0]['url'], 'uid' => [$item['uid'], 0], 'deleted' => false]));
 				} elseif (!in_array(strtolower((string) $media[0]['url']), $shared_links)) {
 					$shared_links[] = strtolower((string) $media[0]['url']);
 				}
 
 				if (empty($shared_item['uri-id'])) {
-					$shared_item    = Post::selectFirst($fields, Post::excludePrivateCopies(['uri' => $media[0]['url'], 'uid' => [$item['uid'], 0]]));
+					$shared_item    = Post::selectFirst($fields, Post::excludePrivateCopies(['uri' => $media[0]['url'], 'uid' => [$item['uid'], 0], 'deleted' => false]));
 					$shared_links[] = strtolower((string) $media[0]['url']);
 				}
 

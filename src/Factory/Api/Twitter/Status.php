@@ -52,7 +52,7 @@ class Status extends BaseFactory
 		$fields = ['parent-uri-id', 'uri-id', 'uid', 'author-id', 'author-link', 'author-network', 'author-gsid', 'owner-id', 'causer-id',
 			'starred', 'app', 'title', 'body', 'raw-body', 'created', 'network','post-reason', 'language', 'gravity',
 			'thr-parent-id', 'parent-author-id', 'parent-author-nick', 'uri', 'plink', 'private', 'vid', 'coord', 'quote-uri-id'];
-		$item = Post::selectFirst($fields, ['id' => $id], ['order' => ['uid' => true]]);
+		$item = Post::selectFirst($fields, ['id' => $id, 'deleted' => false], ['order' => ['uid' => true]]);
 		if (!$item) {
 			throw new NotFoundException('Item with ID ' . $id . ' not found.');
 		}
@@ -73,7 +73,7 @@ class Status extends BaseFactory
 		$fields = ['parent-uri-id', 'uri-id', 'uid', 'author-id', 'author-link', 'author-network', 'author-gsid', 'owner-id', 'causer-id',
 			'starred', 'app', 'title', 'body', 'raw-body', 'created', 'network','post-reason', 'language', 'gravity',
 			'thr-parent-id', 'parent-author-id', 'parent-author-nick', 'uri', 'plink', 'private', 'vid', 'coord'];
-		$item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
+		$item = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $uid], 'deleted' => false]), ['order' => ['uid' => true]]);
 		if (!$item) {
 			throw new NotFoundException('Item with URI ID ' . $uriId . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
@@ -166,7 +166,7 @@ class Status extends BaseFactory
 
 		if ($item['vid'] == Verb::getID(Activity::ANNOUNCE)) {
 			$retweeted      = $this->createFromUriId($item['thr-parent-id'], $uid)->toArray();
-			$retweeted_item = Post::selectFirst(['title', 'body', 'author-id'], ['uri-id' => $item['thr-parent-id'], 'uid' => [0, $uid]]);
+			$retweeted_item = Post::selectFirst(['title', 'body', 'author-id'], ['uri-id' => $item['thr-parent-id'], 'uid' => [0, $uid], 'deleted' => false]);
 			$item['title']  = $retweeted_item['title'] ?? $item['title'];
 			$item['body']   = $retweeted_item['body']  ?? $item['body'];
 			$author         = $this->twitterUser->createFromContactId($retweeted_item['author-id'], $uid, true);

@@ -37,7 +37,7 @@ class Share extends \Friendica\BaseModule
 			$this->earlyHttpError(403);
 		}
 
-		$item = Post::selectFirst(['private', 'body', 'uri', 'plink', 'network'], ['id' => $post_id]);
+		$item = Post::selectFirst(['private', 'body', 'uri', 'plink', 'network'], ['id' => $post_id, 'deleted' => false]);
 		if (!$item || $item['private'] == Item::PRIVATE) {
 			$this->earlyHttpError(404);
 		}

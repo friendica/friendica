@@ -80,7 +80,7 @@ final readonly class ConversationDataProvider
 
 		$parentItem = Post::selectFirstForUser($viewerUid, $selected, Post::excludePrivateCopies(['uri-id' => $parentUriId, 'uid' => [0, $viewerUid]]), $params);
 		if (empty($parentItem) && !$viewerUid) {
-			$parentItem = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $parentUriId, 'uid' => 0]), $params);
+			$parentItem = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $parentUriId, 'uid' => 0, 'deleted' => false]), $params);
 		}
 
 		return $parentItem ?: null;
@@ -97,7 +97,7 @@ final readonly class ConversationDataProvider
 	public function fetchItemByUriId(int $uriId, int $viewerUid): ?array
 	{
 		$selected = array_merge(ItemModel::DISPLAY_FIELDLIST, ['featured', 'contact-uid', 'gravity', 'post-type', 'post-reason']);
-		$item     = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $viewerUid]]), ['order' => ['uid' => true]]);
+		$item     = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $viewerUid], 'deleted' => false]), ['order' => ['uid' => true]]);
 
 		return $item ?: null;
 	}

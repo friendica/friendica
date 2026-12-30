@@ -676,7 +676,7 @@ class Item
 		}
 
 		$fields      = ['uri-id', 'uri', 'body', 'title', 'author-name', 'author-link', 'author-avatar', 'guid', 'created', 'plink', 'network', 'quote-uri-id'];
-		$shared_item = Post::selectFirst($fields, ['uri-id' => $item['quote-uri-id'], 'uid' => [$item['uid'], 0], 'private' => [ItemModel::PUBLIC, ItemModel::UNLISTED]]);
+		$shared_item = Post::selectFirst($fields, ['uri-id' => $item['quote-uri-id'], 'uid' => [$item['uid'], 0], 'private' => [ItemModel::PUBLIC, ItemModel::UNLISTED], 'deleted' => false]);
 		if (!DBA::isResult($shared_item)) {
 			$this->logger->notice('Post does not exist.', ['uri-id' => $item['quote-uri-id'], 'uid' => $item['uid']]);
 			return $body;
@@ -691,7 +691,7 @@ class Item
 	private function createSharedPostByGuid(string $guid, bool $add_media): string
 	{
 		$fields      = ['uri-id', 'uri', 'body', 'title', 'author-name', 'author-link', 'author-avatar', 'guid', 'created', 'plink', 'network'];
-		$shared_item = Post::selectFirst($fields, ['guid' => $guid, 'uid' => 0, 'private' => [ItemModel::PUBLIC, ItemModel::UNLISTED]]);
+		$shared_item = Post::selectFirst($fields, ['guid' => $guid, 'uid' => 0, 'private' => [ItemModel::PUBLIC, ItemModel::UNLISTED], 'deleted' => false]);
 
 		if (!DBA::isResult($shared_item)) {
 			$this->logger->notice('Post does not exist.', ['guid' => $guid]);
@@ -758,7 +758,7 @@ class Item
 	public function getSharedPost(array $item, array $fields = []): array
 	{
 		if (!empty($item['quote-uri-id']) && ($item['quote-uri-id'] != $item['uri-id'])) {
-			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $item['quote-uri-id'], 'uid' => [0, $item['uid'] ?? 0]]));
+			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['uri-id' => $item['quote-uri-id'], 'uid' => [0, $item['uid'] ?? 0], 'deleted' => false]));
 			if (is_array($shared)) {
 				return [
 					'comment' => BBCode::removeSharedData($item['body'] ?? ''),
@@ -769,7 +769,7 @@ class Item
 
 		$attributes = BBCode::fetchShareAttributes($item['body'] ?? '');
 		if (!empty($attributes)) {
-			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['guid' => $attributes['guid'], 'uid' => [0, $item['uid'] ?? 0]]));
+			$shared = Post::selectFirst($fields, Post::excludePrivateCopies(['guid' => $attributes['guid'], 'uid' => [0, $item['uid'] ?? 0], 'deleted' => false]));
 			if (is_array($shared)) {
 				return [
 					'comment' => $attributes['comment'],
@@ -799,7 +799,7 @@ class Item
 		}
 
 		if (!empty($item['quote-uri-id']) && ($item['quote-uri-id'] != $item['uri-id'])) {
-			$shared = Post::selectFirst(['author-name', 'author-link', 'author-avatar', 'plink', 'created', 'guid', 'uri', 'body'], ['uri-id' => $item['quote-uri-id']]);
+			$shared = Post::selectFirst(['author-name', 'author-link', 'author-avatar', 'plink', 'created', 'guid', 'uri', 'body'], ['uri-id' => $item['quote-uri-id'], 'deleted' => false]);
 			if (!empty($shared)) {
 				return [
 					'author'     => $shared['author-name'],

@@ -94,7 +94,7 @@ class Update extends BaseApi
 		}
 
 		if ($request['in_reply_to_status_id']) {
-			$parent = Post::selectFirst(['uri'], Post::excludePrivateCopies(['uri-id' => $request['in_reply_to_status_id'], 'uid' => [0, $uid]]));
+			$parent = Post::selectFirst(['uri'], Post::excludePrivateCopies(['uri-id' => $request['in_reply_to_status_id'], 'uid' => [0, $uid], 'deleted' => false]));
 			if (empty($parent)) {
 				throw new BadRequestException('Item id not found');
 			}
