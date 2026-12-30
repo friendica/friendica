@@ -97,6 +97,9 @@ final class CreateTest extends FixtureTestCase
 
 	public function testRulesAreOptional(): void
 	{
+		DI::config()->set('system', 'tosdisplay', true);
+		DI::config()->set('system', 'tosrules', "First rule\nSecond rule");
+
 		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_VIOLATION];
 		self::assertStringContainsString('<input type="hidden" name="rules_picked" value="1">', $this->show($request));
 
@@ -105,6 +108,16 @@ final class CreateTest extends FixtureTestCase
 
 		$summary = $this->summary($query + ['uri-ids' => '']);
 		self::assertStringContainsString('<input type="hidden" name="rule-ids" value="">', $summary);
+	}
+
+	public function testRulesPageIsSkippedOnNodesWithoutRules(): void
+	{
+		DI::config()->set('system', 'tosdisplay', false);
+
+		$request = ['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_VIOLATION];
+
+		self::assertStringContainsString(self::POSTS_PICKED, $this->show($request));
+		self::assertStringContainsString('<input type="hidden" name="rule-ids" value="">', $this->summary($request + ['uri-ids' => '']));
 	}
 
 	public function testReportOfViolationWithoutRulesIsSaved(): void

@@ -73,7 +73,7 @@ class Report extends \Friendica\BaseFactory implements ICanCreateFromTableRow
 	 */
 	public function createFromReportsRequest(array $rules, int $reporterId, int $cid, ?int $gsid, string $comment = '', string $category = '', bool $forward = false, array $postUriIds = [], array $ruleIds = [], ?int $uid = null): Entity\Report
 	{
-		if (count($ruleIds)) {
+		if (count($ruleIds) || $category == 'violation') {
 			$categoryId = Entity\Report::CATEGORY_VIOLATION;
 		} elseif ($category == 'spam') {
 			$categoryId = Entity\Report::CATEGORY_SPAM;

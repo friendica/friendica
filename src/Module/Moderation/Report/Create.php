@@ -184,7 +184,7 @@ class Create extends BaseModule
 			return $this->pickCategory($request);
 		}
 
-		if ($request['category'] == Report::CATEGORY_VIOLATION && !isset($request['rule-ids'])) {
+		if ($request['category'] == Report::CATEGORY_VIOLATION && !isset($request['rule-ids']) && System::getRules(true)) {
 			return $this->pickRules($request);
 		}
 
@@ -255,7 +255,7 @@ class Create extends BaseModule
 			'$l10n' => [
 				'title'       => $this->t('Create Moderation Report'),
 				'page'        => $this->t('Pick Rules'),
-				'description' => $this->t('Please pick below the node rules you believe this contact violated.'),
+				'description' => $this->t('Please optionally pick the node rules you believe this contact violated.'),
 				'submit'      => $this->t('Submit'),
 			],
 
