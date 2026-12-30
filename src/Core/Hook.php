@@ -7,6 +7,7 @@
 
 namespace Friendica\Core;
 
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\DI;
 use Friendica\Util\Strings;
 
@@ -192,6 +193,11 @@ class Hook
 
 		// A theme with a bootstrap.php listens to events, rows it may have left in the table are stale
 		if (preg_match('#^view/theme/([^/]+)/#', (string) $hook[0], $matches) && DI::themeHelper()->isBootstrapTheme($matches[1])) {
+			return;
+		}
+
+		// The same for an addon
+		if (preg_match('#^addon/[^/]+/#', (string) $hook[0], $matches) && is_file($matches[0] . AddonFactory::BOOTSTRAP_FILE)) {
 			return;
 		}
 

@@ -9,15 +9,24 @@ declare(strict_types=1);
 
 namespace Friendica\Service\Addon;
 
+use Friendica\App\BaseURL;
+use Friendica\Contracts\Service;
 use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\Container;
 use Friendica\Core\Hooks\HookRegistry;
+use Friendica\Core\L10n;
+use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * helper functions to handle addons
@@ -28,6 +37,22 @@ final class AddonManager implements AddonHelper
 {
 	/** @var string[] */
 	private array $addons = [];
+
+	private ?Container $container = null;
+
+	/** What an addon with a bootstrap.php may ask for: contract => service of the core */
+	public const SERVICES = [
+		LoggerInterface::class        => LoggerInterface::class,
+		ClockInterface::class         => ClockInterface::class,
+		Service\Config::class         => IManageConfigValues::class,
+		Service\PersonalConfig::class => IManagePersonalConfigValues::class,
+		Service\UserSession::class    => IHandleUserSessions::class,
+		Service\L10n::class           => L10n::class,
+		Service\BaseUrl::class        => BaseURL::class,
+		Service\HttpClient::class     => ICanSendHttpRequests::class,
+		Service\ContentItem::class    => Service\ContentItem::class,
+		Service\Templates::class      => Service\Templates::class,
+	];
 
 	public function __construct(
 		private readonly AddonFactory $factory,
@@ -119,20 +144,38 @@ final class AddonManager implements AddonHelper
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'install', 'addon' => $addonId]);
 
-		$addon     = $this->factory->create($addonId);
-		$timestamp = @filemtime($this->factory->getMainFile($addonId));
+		$timestamp   = @filemtime($this->factory->getMainFile($addonId));
+		$isBootstrap = $this->factory->hasBootstrap($addonId);
 
 		try {
+			$addon = $this->factory->create($addonId);
+
 			if (!$addon->load()) {
 				return false;
 			}
-		} catch (\Error $e) {
+
+			if ($addon instanceof AddonProxy) {
+				// Fails here for a listener that can't be called, before anything is changed
+				$addon->getListeners();
+				$this->initAddon($addon);
+				// Rows of an older, hook-based version of the addon must not stay
+				$this->hookRegistry->deleteByAddon($addonId);
+				$addon->install();
+			}
+		} catch (\Throwable $e) {
+			// An addon with a <name>.php passes its exceptions on, as it always did
+			if (!$isBootstrap && !$e instanceof \Error) {
+				throw $e;
+			}
+
 			$this->logger->error('Addon {addon} could not be loaded', ['addon' => $addonId, 'exception' => $e]);
 
 			return false;
 		}
 
-		$addon->install();
+		if (!$addon instanceof AddonProxy) {
+			$addon->install();
+		}
 
 		$this->config->set('addons', $addonId, [
 			'last_update' => $timestamp,
@@ -158,17 +201,114 @@ final class AddonManager implements AddonHelper
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'uninstall', 'addon' => $addonId]);
 		$this->config->delete('addons', $addonId);
 
-		$addon = $this->factory->create($addonId);
+		try {
+			$addon = $this->factory->create($addonId);
 
-		// A missing or unreadable file is no reason to stop, the addon is removed anyway
-		$addon->load();
+			if ($addon instanceof AddonProxy) {
+				$this->initAddon($addon);
+			}
 
-		$addon->uninstall();
+			// A missing or unreadable file is no reason to stop, the addon is removed anyway
+			$addon->load();
+			$addon->uninstall();
+		} catch (\Throwable $e) {
+			if (!$this->factory->hasBootstrap($addonId)) {
+				throw $e;
+			}
+
+			// A broken addon must not stay enabled, it can't clean up after itself
+			$this->logger->error('Addon {addon} could not be uninstalled', ['addon' => $addonId, 'exception' => $e]);
+		}
 
 		// Remove registered hooks for the addon
 		$this->hookRegistry->deleteByAddon($addonId);
 
 		$this->addons = array_values(array_diff($this->addons, [$addonId]));
+	}
+
+	/**
+	 * Registers the listeners of the enabled addons with a bootstrap.php. A broken addon is logged and skipped.
+	 */
+	public function bootAddons(Container $container, EventDispatcherInterface $eventDispatcher): void
+	{
+		// The container of the request, it knows the rules added after this manager was created
+		$this->container = $container;
+
+		foreach ($this->addons as $addonId) {
+			if (!$this->factory->hasBootstrap($addonId)) {
+				continue;
+			}
+
+			try {
+				$addon = $this->factory->create($addonId);
+
+				if (!$addon instanceof AddonProxy) {
+					continue;
+				}
+
+				$this->assertServicesAllowed($addon);
+
+				// Check all listeners before one is registered, so a broken addon is skipped as a whole
+				foreach ($addon->getListeners() as $eventName => $listener) {
+					$eventDispatcher->addListener($eventName, $this->wrapListener($addonId, $addon, $listener));
+				}
+			} catch (\Throwable $th) {
+				$this->logger->error('Addon {addon} could not be started', ['addon' => $addonId, 'exception' => $th]);
+			}
+		}
+	}
+
+	private function wrapListener(string $addonId, AddonProxy $addon, callable $listener): \Closure
+	{
+		return function (object $event, string $eventName, EventDispatcherInterface $dispatcher) use ($addonId, $addon, $listener): void {
+			// The failure has been logged already, not once more for every event
+			if ($addon->hasFailed()) {
+				return;
+			}
+
+			// initAddon() has caused this event, it must not start the addon once more
+			if ($addon->isStarting()) {
+				return;
+			}
+
+			try {
+				$this->initAddon($addon);
+			} catch (\Throwable $th) {
+				$this->logger->error('Addon {addon} could not be started', ['addon' => $addonId, 'exception' => $th]);
+
+				return;
+			}
+
+			$listener($event, $eventName, $dispatcher);
+		};
+	}
+
+	/**
+	 * @throws \Throwable what initAddon() of the addon has thrown, or if the addon asks for a service it may not use
+	 */
+	private function initAddon(AddonProxy $addon): void
+	{
+		if ($this->container === null) {
+			throw new \LogicException('Addons have to be booted before one of them can be started');
+		}
+
+		$this->assertServicesAllowed($addon);
+
+		$services = array_intersect_key(self::SERVICES, array_flip($addon->getRequiredDependencies()));
+
+		$addon->init(new AddonContainer($this->container, $services));
+	}
+
+	/**
+	 * @throws \UnexpectedValueException if the addon asks for a service it may not use
+	 */
+	private function assertServicesAllowed(AddonProxy $addon): void
+	{
+		$denied = array_diff($addon->getRequiredDependencies(), array_keys(self::SERVICES));
+
+		if ($denied !== []) {
+			throw new \UnexpectedValueException('Addons may not use these services: ' . implode(', ', $denied));
+		}
 	}
 
 	/**
@@ -203,7 +343,9 @@ final class AddonManager implements AddonHelper
 			$this->logger->debug("Addon {addon}: {action}", ['action' => 'reload', 'addon' => $addonId]);
 
 			$this->uninstallAddon($addonId);
-			$this->installAddon($addonId);
+			if (!$this->installAddon($addonId)) {
+				$this->logger->warning('Addon {addon} has been disabled, it could not be installed again', ['addon' => $addonId]);
+			}
 		}
 	}
 

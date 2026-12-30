@@ -49,4 +49,49 @@ class DiceContainerTest extends TestCase
 
 		$this->assertInstanceOf(NullLogger::class, $container->create(LoggerInterface::class));
 	}
+
+	public function testItHasAClassItCanBuild(): void
+	{
+		$this->assertTrue($this->containerWithRules()->has(NullLogger::class));
+	}
+
+	public function testItHasAnInterfaceWithARule(): void
+	{
+		$this->assertTrue($this->containerWithRules()->has(LoggerInterface::class));
+	}
+
+	public function testItHasNoInterfaceWithoutARule(): void
+	{
+		$this->assertFalse($this->containerWithRules()->has(\Countable::class));
+	}
+
+	public function testItHasNothingForAnUnknownName(): void
+	{
+		$this->assertFalse($this->containerWithRules()->has('Friendica\\Unknown'));
+	}
+
+	public function testItHasNoInterfaceWhoseRuleNamesAMissingClass(): void
+	{
+		$container = $this->containerWithRules();
+		$container->addRule(\Countable::class, ['instanceOf' => 'Friendica\\Unknown']);
+
+		$this->assertFalse($container->has(\Countable::class));
+	}
+
+	private function containerWithRules(): DiceContainer
+	{
+		$root = vfsStream::setup('friendica', null, [
+			'static' => [
+				'dependencies.config.php' => <<< PHP
+					<?php return [
+						\Psr\Log\LoggerInterface::class => [
+							'instanceOf' => \Psr\Log\NullLogger::class,
+						],
+					];
+					PHP,
+			],
+		]);
+
+		return DiceContainer::fromBasePath($root->url());
+	}
 }

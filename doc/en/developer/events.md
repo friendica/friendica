@@ -2,13 +2,13 @@
 
 Friendica uses the PSR-14 EventDispatcher for extensibility. Addons and themes can subscribe to events to modify data or react to application state changes.
 
-> **Note:** All events are currently marked `@internal` and are not part of the public API yet. Addons cannot register PSR-14 listeners until a registration mechanism exists. Until then, addons keep using legacy hooks, which are still called through the `HookEventBridge`. This page documents the events so that they can be used once registration is possible.
+> **Note:** All events are currently marked `@internal` and are not part of the public API yet. Only the experimental addons with a `bootstrap.php`, described in [Addon Architecture](addon-architecture), can listen to them. All other addons keep using legacy hooks, which are still called through the `HookEventBridge`.
 
 ## Contracts
 
 Some events have an interface of the same name in `Friendica\Contracts\Event`.
 Addons and themes that should depend on nothing but `Friendica\Contracts` take the `NAME` from the interface and type their listener with it.
-The interfaces are `@internal` for now, there are no such addons or themes in a release yet.
+The interfaces are `@internal` for now.
 
 ## Migrating from Hooks
 

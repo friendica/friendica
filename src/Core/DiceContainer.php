@@ -43,6 +43,14 @@ final class DiceContainer implements Container
 		return $this->container->create($name, $args, $share);
 	}
 
+	public function has(string $name): bool
+	{
+		$class = $this->container->getRule($name)['instanceOf'] ?? $name;
+
+		// Dice can't build an interface or an abstract class without a rule that names another class
+		return class_exists($class) && (new \ReflectionClass($class))->isInstantiable();
+	}
+
 	/**
 	 * Add a rule $rule to the class $name
 	 * @param string $name The name of the class to add the rule for
