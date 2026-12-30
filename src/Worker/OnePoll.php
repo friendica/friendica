@@ -145,7 +145,7 @@ class OnePoll
 		}
 
 		// All entries would be published as posts of the user
-		if ($allEntries && ($contact['remote_self'] == LocalRelationship::MIRROR_OWN_POST)) {
+		if ($allEntries && ((int) $contact['remote_self'] === LocalRelationship::MIRROR_OWN_POST)) {
 			DI::logger()->notice('Contact is mirrored, only the latest entries are imported', ['id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
 			$allEntries = false;
 		}

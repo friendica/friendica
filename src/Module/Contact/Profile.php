@@ -590,7 +590,7 @@ class Profile extends BaseModule
 	private function canFetchAllPosts(array $contact, LocalRelationshipEntity $localRelationship): bool
 	{
 		return $contact['network'] === Protocol::FEED
-			&& in_array($localRelationship->rel, [ContactModel::SHARING, ContactModel::FRIEND])
+			&& in_array($localRelationship->rel, [ContactModel::SHARING, ContactModel::FRIEND], true)
 			&& !$localRelationship->blocked
 			&& $localRelationship->remoteSelf !== LocalRelationshipEntity::MIRROR_OWN_POST;
 	}

@@ -1053,8 +1053,8 @@ class Item
 			self::addShadowPost($post_user_id);
 		}
 
-		// Backfilled posts are old, so they are no sign of activity and nobody has to be informed about them
-		if (empty($orig_item['backfilled'])) {
+		// Older feed entries that are fetched later are stored as seen. They are no sign of activity and nobody has to be informed about them
+		if (!$posted_item['uid'] || $posted_item['unseen'] || ($posted_item['network'] !== Protocol::FEED)) {
 			self::updateContact($posted_item);
 
 			Post\UserNotification::setNotification($posted_item['uri-id'], $posted_item['uid']);

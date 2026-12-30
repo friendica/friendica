@@ -46,6 +46,8 @@ Friendica importiert nur die neuesten Einträge eines Feeds.
 Viele Feeds, vor allem die von Podcasts, enthalten auch ältere Einträge.
 Um sie zu importieren, öffne den Kontakt und wähle im Aktionsmenü "Fetch all posts".
 Die älteren Beiträge werden nach ihrem ursprünglichen Datum einsortiert und lösen keine Benachrichtigungen aus.
+Apps, die die Mastodon-API nutzen, können sie oben in der Home-Timeline anzeigen, da sie die Beiträge nach dem Zeitpunkt des Imports sortieren.
+Einträge ohne Datum werden nur importiert, wenn sie zu den neuesten Einträgen gehören.
 Beiträge, die älter als die Ablauffrist des Servers oder deines Kontos sind, werden nicht importiert.
 Bei Feeds, die als eigene Beiträge gespiegelt werden, steht diese Aktion nicht zur Verfügung.
 
