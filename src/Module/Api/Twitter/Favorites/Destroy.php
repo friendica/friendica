@@ -29,7 +29,7 @@ class Destroy extends BaseApi
 			throw new BadRequestException('Item id not specified');
 		}
 
-		$post = Post::selectFirst(['id'], ['uri-id' => $request['id'], 'uid' => [0, $uid]], ['order' => ['uid' => true]]);
+		$post = Post::selectFirst(['id'], ['uri-id' => $request['id'], 'uid' => [0, $uid], 'deleted' => false], ['order' => ['uid' => true]]);
 		if (empty($post['id'])) {
 			throw new BadRequestException('Item id not found');
 		}

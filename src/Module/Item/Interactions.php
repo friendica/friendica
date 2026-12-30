@@ -182,7 +182,7 @@ class Interactions extends BaseModule
 		}
 
 		if ($this->session->getRemoteUserId()) {
-			$item = Post::selectFirst($fields, ['guid' => $guid, 'private' => Item::PRIVATE, 'origin' => true]);
+			$item = Post::selectFirst($fields, ['guid' => $guid, 'private' => Item::PRIVATE, 'origin' => true, 'deleted' => false]);
 			if (!empty($item) && Contact::isFollower($this->session->getRemoteUserId(), $item['uid'])) {
 				return $item + ['view-uid' => $item['uid']];
 			}

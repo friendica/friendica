@@ -39,7 +39,7 @@ class Poll extends BaseFactory
 			throw new HTTPException\NotFoundException('Poll with id ' . $id . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
 
-		if (!Post::exists(['uri-id' => $question['uri-id'], 'uid' => [0, $uid]])) {
+		if (!Post::exists(['uri-id' => $question['uri-id'], 'uid' => [0, $uid], 'deleted' => false])) {
 			throw new HTTPException\NotFoundException('Poll with id ' . $id . ' not found' . ($uid ? ' for user ' . $uid : '.'));
 		}
 

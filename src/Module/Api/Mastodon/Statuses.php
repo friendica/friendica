@@ -107,6 +107,7 @@ class Statuses extends BaseApi
 			'contact-id' => $owner['id'],
 			'author-id'  => Contact::getPublicIdByUserId($uid),
 			'origin'     => true,
+			'deleted'    => false,
 		];
 
 		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network', 'wall'], $condition);
@@ -366,7 +367,7 @@ class Statuses extends BaseApi
 		}
 
 		if ($request['quote_id']) {
-			if (!Post::exists(['uri-id' => $request['quote_id'], 'uid' => [0, $uid]])) {
+			if (!Post::exists(['uri-id' => $request['quote_id'], 'uid' => [0, $uid], 'deleted' => false])) {
 				throw new HTTPException\NotFoundException('Item with URI ID ' . $request['quote_id'] . ' not found for user ' . $uid . '.');
 			}
 			$item['quote-uri-id'] = $request['quote_id'];

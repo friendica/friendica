@@ -90,7 +90,7 @@ class Tweets extends BaseApi
 			}
 
 			if (!empty($id)) {
-				$statuses = Post::select([], ['id' => $id]);
+				$statuses = Post::select([], ['id' => $id, 'deleted' => false]);
 			}
 		}
 

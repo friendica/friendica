@@ -45,7 +45,7 @@ class Reactions extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 
-		if (!Post::exists(['uri-id' => $this->parameters['id'], 'uid' => [0, $uid]])) {
+		if (!Post::exists(['uri-id' => $this->parameters['id'], 'uid' => [0, $uid], 'deleted' => false])) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
