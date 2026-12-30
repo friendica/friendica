@@ -12,15 +12,15 @@ namespace Friendica\Content\ProfileTheme;
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Repository\PostMedia;
 use Friendica\Content\ProfileTheme\Repository\BlogPosts;
+use Friendica\Content\ProfileTheme\ValueObject\Day;
+use Friendica\Content\ProfileTheme\ValueObject\Page;
+use Friendica\Content\ProfileTheme\ValueObject\Post;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Protocol\Activity;
 
 /**
  * Collects the posts for the pages of a blog.
- *
- * @phpstan-import-type Page from TumblrScopeBuilder
- * @phpstan-import-type Post from TumblrScopeBuilder
  */
 final readonly class BlogPageBuilder
 {
@@ -48,11 +48,7 @@ final readonly class BlogPageBuilder
 			return $this->buildList($owner, 'index', $this->urls->getHome($owner['nickname']), [], $page, $itemsPerPage, $withTotal);
 		}
 
-		$data = $this->buildList($owner, 'tag', $this->urls->getTag($owner['nickname'], $tag), $this->blogPosts->createTagFilter($owner['uid'], $tag), $page, $itemsPerPage, $withTotal);
-
-		$data['page']['tag'] = $tag;
-
-		return $data;
+		return $this->buildList($owner, 'tag', $this->urls->getTag($owner['nickname'], $tag), $this->blogPosts->createTagFilter($owner['uid'], $tag), $page, $itemsPerPage, $withTotal, $tag);
 	}
 
 	/**
@@ -69,18 +65,17 @@ final readonly class BlogPageBuilder
 		$first = $day->setTime(0, 0)->setTimezone($utc)->format('Y-m-d H:i:s');
 		$last  = $day->setTime(23, 59, 59)->setTimezone($utc)->format('Y-m-d H:i:s');
 
-		$data  = $this->buildList($owner, 'day', $this->urls->getDay($owner['nickname'], $day), $this->blogPosts->createPeriodFilter($first, $last), $page, $itemsPerPage, $withTotal);
 		$older = $this->blogPosts->selectOlder($owner['uid'], $first);
 		$newer = $this->blogPosts->selectNewer($owner['uid'], $last);
 
-		$data['page']['day'] = [
-			'date'     => $day,
-			'names'    => $this->postBuilder->getDateNames($day),
-			'previous' => $older !== null ? $this->urls->getDay($owner['nickname'], (new \DateTimeImmutable($older['received'], $utc))->setTimezone($day->getTimezone())) : '',
-			'next'     => $newer !== null ? $this->urls->getDay($owner['nickname'], (new \DateTimeImmutable($newer['received'], $utc))->setTimezone($day->getTimezone())) : '',
-		];
+		$displayed = new Day(
+			$day,
+			$this->postBuilder->getDateNames($day),
+			$older !== null ? $this->urls->getDay($owner['nickname'], (new \DateTimeImmutable($older['received'], $utc))->setTimezone($day->getTimezone())) : '',
+			$newer !== null ? $this->urls->getDay($owner['nickname'], (new \DateTimeImmutable($newer['received'], $utc))->setTimezone($day->getTimezone())) : '',
+		);
 
-		return $data;
+		return $this->buildList($owner, 'day', $this->urls->getDay($owner['nickname'], $day), $this->blogPosts->createPeriodFilter($first, $last), $page, $itemsPerPage, $withTotal, '', $displayed);
 	}
 
 	/**
@@ -96,20 +91,18 @@ final readonly class BlogPageBuilder
 			return null;
 		}
 
-		$newer = $this->blogPosts->selectNewer($owner['uid'], $entry['received']);
-		$older = $this->blogPosts->selectOlder($owner['uid'], $entry['received']);
+		$newer = $this->blogPosts->selectNewer($owner['uid'], $entry['received'], $entry['uri-id']);
+		$older = $this->blogPosts->selectOlder($owner['uid'], $entry['received'], $entry['uri-id']);
 
 		return [
-			'page' => [
-				'type'     => 'permalink',
-				'number'   => 1,
-				'total'    => 1,
-				'previous' => $newer !== null ? $this->urls->getPost($owner['nickname'], $newer['guid']) : '',
-				'next'     => $older !== null ? $this->urls->getPost($owner['nickname'], $older['guid']) : '',
-				'jumps'    => [],
-				'tag'      => '',
-				'day'      => null,
-			],
+			'page' => new Page(
+				type: 'permalink',
+				number: 1,
+				total: 1,
+				previous: $newer !== null ? $this->urls->getPost($owner['nickname'], $newer['guid']) : '',
+				next: $older !== null ? $this->urls->getPost($owner['nickname'], $older['guid']) : '',
+				isIndexable: !$this->blogPosts->hasUnsearchableAuthor($posts[0]->authorIds),
+			),
 			'posts' => $posts,
 		];
 	}
@@ -120,7 +113,7 @@ final readonly class BlogPageBuilder
 	 *
 	 * @return array{page: Page, posts: list<Post>}
 	 */
-	private function buildList(array $owner, string $type, string $url, array $filter, int $page, int $itemsPerPage, bool $withTotal): array
+	private function buildList(array $owner, string $type, string $url, array $filter, int $page, int $itemsPerPage, bool $withTotal, string $tag = '', ?Day $day = null): array
 	{
 		// One more post is fetched to know if there is a next page
 		$entries = $this->blogPosts->select($owner['uid'], ($page - 1) * $itemsPerPage, $itemsPerPage + 1, $filter);
@@ -135,16 +128,16 @@ final readonly class BlogPageBuilder
 		}
 
 		return [
-			'page' => [
-				'type'     => $type,
-				'number'   => $page,
-				'total'    => $total,
-				'previous' => $page > 1 ? $this->urls->getPage($url, $page - 1) : '',
-				'next'     => $hasNext ? $this->urls->getPage($url, $page + 1) : '',
-				'jumps'    => $jumps,
-				'tag'      => '',
-				'day'      => null,
-			],
+			'page' => new Page(
+				type: $type,
+				number: $page,
+				total: $total,
+				previous: $page > 1 ? $this->urls->getPage($url, $page - 1) : '',
+				next: $hasNext ? $this->urls->getPage($url, $page + 1) : '',
+				jumps: $jumps,
+				tag: $tag,
+				day: $day,
+			),
 			'posts' => $this->buildPosts($owner, array_slice($entries, 0, $itemsPerPage), false),
 		];
 	}
@@ -156,14 +149,22 @@ final readonly class BlogPageBuilder
 	 */
 	private function buildPosts(array $owner, array $entries, bool $withNotes): array
 	{
-		$contents = $this->resolveReshares($entries);
-		$quoted   = array_map($this->addHiddenMedia(...), $this->blogPosts->selectPublic($this->getQuoteIds($contents)));
+		$contents    = $this->resolveReshares($entries);
+		$quoted      = $this->blogPosts->selectPublic(array_values(array_unique(array_filter(array_map($this->getQuoteId(...), $contents)))));
+		$attachments = $this->selectAttachments([...$contents, ...$quoted]);
+		$quoted      = $this->addHiddenMedia($quoted, $attachments);
 
-		// A quote without an own text is a reshare
+		// A quote without own content is a reshare
 		foreach ($contents as $index => $content) {
-			$quote = $quoted[(int) $content['quote-uri-id']] ?? null;
-			if ($quote !== null && !$content['title'] && BBCode::removeSharedData((string) $content['body']) === '') {
-				$contents[$index] = ['quote-uri-id' => null] + $quote;
+			$quoteId = $this->getQuoteId($content);
+			if ($quoteId === 0 || $this->hasOwnContent($content, $attachments[$content['uri-id']])) {
+				continue;
+			}
+
+			if (isset($quoted[$quoteId])) {
+				$contents[$index] = ['quote-uri-id' => null] + $quoted[$quoteId];
+			} else {
+				unset($contents[$index]);
 			}
 		}
 
@@ -174,16 +175,18 @@ final readonly class BlogPageBuilder
 		$posts = [];
 		foreach ($contents as $index => $content) {
 			$uriId = $content['uri-id'];
+			$notes = $withNotes ? $this->blogPosts->selectNotes($owner['uid'], $uriId) : ['notes' => [], 'isComplete' => true];
 
 			$posts[] = $this->postBuilder->build(
 				$owner,
 				$entries[$index],
 				$content,
-				$quoted[(int) $content['quote-uri-id']] ?? null,
-				$this->splitAttachments($content),
+				$quoted[$this->getQuoteId($content)] ?? null,
+				$attachments[$uriId],
 				$tags[$uriId]      ?? [],
 				$reactions[$uriId] ?? 0,
-				$withNotes ? array_map($this->addHiddenMedia(...), $this->blogPosts->selectNotes($owner['uid'], $uriId)) : [],
+				$this->addHiddenMedia($notes['notes'], $this->selectAttachments($notes['notes'])),
+				$notes['isComplete'],
 			);
 		}
 
@@ -191,19 +194,48 @@ final readonly class BlogPageBuilder
 	}
 
 	/**
-	 * @return array<string, PostMedias>
+	 * Checks if a quote contains more than the quoted post
+	 *
+	 * @param array<string, PostMedias> $attachments
 	 */
-	private function splitAttachments(array $post): array
+	private function hasOwnContent(array $content, array $attachments): bool
 	{
-		return $this->postMedia->splitAttachments($post['uri-id'], [], (bool) $post['has-media'], (bool) $this->session->getLocalUserId());
+		return $content['title']
+			|| $content['content-warning']
+			|| $content['sensitive']
+			|| $content['question-id']
+			|| count($attachments['visual']) + count($attachments['hidden']) + count($attachments['additional']) > 0
+			|| BBCode::removeSharedData((string) $content['body']) !== '';
 	}
 
 	/**
-	 * @return array The post with the media that the visitor must not see in "hidden-media"
+	 * @param array[] $posts
+	 *
+	 * @return array<int, array<string, PostMedias>> Result of PostMedia::splitMedia() with the uri-id as key
 	 */
-	private function addHiddenMedia(array $post): array
+	private function selectAttachments(array $posts): array
 	{
-		return $post + ['hidden-media' => $this->splitAttachments($post)['hidden']];
+		$isLocal = (bool) $this->session->getLocalUserId();
+		$uriIds  = array_column(array_filter($posts, fn (array $post): bool => (bool) $post['has-media']), 'uri-id');
+		$media   = $this->postMedia->selectByUriIds(array_values(array_unique($uriIds)));
+
+		$attachments = [];
+		foreach ($posts as $post) {
+			$attachments[$post['uri-id']] ??= $this->postMedia->splitMedia(new PostMedias($media[$post['uri-id']] ?? []), [], $isLocal);
+		}
+
+		return $attachments;
+	}
+
+	/**
+	 * @param array[]                               $posts
+	 * @param array<int, array<string, PostMedias>> $attachments
+	 *
+	 * @return array[] The posts with the media that the visitor must not see in "hidden-media"
+	 */
+	private function addHiddenMedia(array $posts, array $attachments): array
+	{
+		return array_map(fn (array $post): array => $post + ['hidden-media' => $attachments[$post['uri-id']]['hidden']], $posts);
 	}
 
 	/**
@@ -230,14 +262,10 @@ final readonly class BlogPageBuilder
 	}
 
 	/**
-	 * @param array[] $contents
-	 *
-	 * @return int[]
+	 * @return int The uri-id of the quoted post, 0 if the post isn't a quote
 	 */
-	private function getQuoteIds(array $contents): array
+	private function getQuoteId(array $content): int
 	{
-		$quotes = array_filter($contents, fn (array $content): bool => $content['quote-uri-id'] && $content['quote-uri-id'] !== $content['uri-id']);
-
-		return array_values(array_unique(array_column($quotes, 'quote-uri-id')));
+		return $content['quote-uri-id'] !== $content['uri-id'] ? (int) $content['quote-uri-id'] : 0;
 	}
 }

@@ -16,6 +16,7 @@ use Friendica\BaseModule;
 use Friendica\Content\Conversation\ConversationRenderer;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\GroupManager;
+use Friendica\Content\ProfileTheme\BlogAccess;
 use Friendica\Content\ProfileTheme\ThemePage as ThemePageContent;
 use Friendica\Content\Widget\TagCloud;
 use Friendica\Core\Config\Capability\IManageConfigValues;
@@ -58,7 +59,9 @@ class Index extends BaseModule
 		private readonly EventDispatcherInterface $eventDispatcher,
 		private readonly GroupManager $groupManager,
 		private readonly TagCloud $tagCloud,
+		private readonly BlogAccess $blogAccess,
 		private readonly ThemePageContent $themePage,
+		private readonly ThemeResponseFactory $themeResponseFactory,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -81,8 +84,9 @@ class Index extends BaseModule
 		}
 
 		$owner = User::getOwnerDataByNick($this->parameters['nickname']);
-		if ($owner && $this->themePage->isAvailable($owner)) {
-			throw new EarlyExitException($this->themePage->createIndex($owner, $this->getRequestValue($request, 'page', 1, 1, 10000)));
+		if ($owner && $this->blogAccess->isAvailable($owner)) {
+			$page = $this->themePage->renderIndex($owner, $this->getRequestValue($request, 'page', 1, 1, 10000));
+			throw new EarlyExitException($this->themeResponseFactory->create($page));
 		}
 	}
 

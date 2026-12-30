@@ -13,6 +13,7 @@ use Friendica\App\BaseURL;
 use Friendica\Content\Item as ContentItem;
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Content\Post\PollRenderer;
 use Friendica\Content\ProfileTheme\ThemeHtmlRenderer;
 use Friendica\Core\L10n;
 use Friendica\Network\Entity\MimeType;
@@ -28,7 +29,8 @@ class ThemeHtmlRendererTest extends TestCase
 
 	public function testHiddenMediaIsRemovedFromBody(): void
 	{
-		$renderer = new ThemeHtmlRenderer(self::createStub(ContentItem::class), self::createStub(BaseURL::class), self::createStub(L10n::class));
+		$pollRenderer = (new \ReflectionClass(PollRenderer::class))->newInstanceWithoutConstructor();
+		$renderer     = new ThemeHtmlRenderer(self::createStub(ContentItem::class), $pollRenderer, self::createStub(BaseURL::class), self::createStub(L10n::class));
 
 		$body = 'A[img]https://remote.test/photo.png[/img] B[video]https://remote.test/video.mp4[/video] C[audio]https://remote.test/audio.ogg[/audio] D[img]https://remote.test/other.png[/img] E';
 

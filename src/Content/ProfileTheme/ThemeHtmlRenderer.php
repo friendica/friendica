@@ -13,6 +13,9 @@ use Friendica\App\BaseURL;
 use Friendica\Content\Item as ContentItem;
 use Friendica\Content\Post\Collection\PostMedias;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Content\Post\PollRenderer;
+use Friendica\Content\ProfileTheme\ValueObject\Link;
+use Friendica\Content\ProfileTheme\ValueObject\Photo;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
@@ -26,14 +29,15 @@ use Friendica\Util\Proxy;
  * Renders the HTML of posts for the use in a theme.
  *
  * The HTML has to work without JavaScript.
- *
- * @phpstan-import-type Photo from TumblrScopeBuilder
- * @phpstan-import-type Link from TumblrScopeBuilder
  */
 readonly class ThemeHtmlRenderer
 {
+	/** Placeholder for the author in translated texts */
+	private const AUTHOR = "\0";
+
 	public function __construct(
 		private ContentItem $contentItem,
+		private PollRenderer $pollRenderer,
 		private BaseURL $baseUrl,
 		private L10n $l10n,
 	) {}
@@ -70,12 +74,22 @@ readonly class ThemeHtmlRenderer
 	public function renderBody(int $uriId, string $body, ?array $quoted = null): string
 	{
 		if ($quoted !== null) {
-			$quoted['body'] = $this->removeMedia(Media::replaceImage((string) $quoted['body']), $quoted['hidden-media']);
+			// Hidden media is removed at the end, because the attachments can contain it as well
+			$quoted['body'] = Media::addAttachmentsToBody($quoted['uri-id'], (string) $quoted['body']);
+			$quoted['body'] = $this->removeMedia(Media::replaceImage($quoted['body']), $quoted['hidden-media']);
 
-			$body = BBCode::removeSharedData($body) . "\n" . $this->contentItem->createSharedBlockByArray($quoted, count($quoted['hidden-media']) === 0, true);
+			$body = BBCode::removeSharedData($body) . "\n" . $this->contentItem->createSharedBlockByArray($quoted, false, true);
 		}
 
 		return BBCode::convertForUriId($uriId, $body);
+	}
+
+	/**
+	 * @return string HTML of the poll with the results as guests see them, empty if the post has no poll
+	 */
+	public function renderPoll(array $post): string
+	{
+		return $this->pollRenderer->render($post, 0);
 	}
 
 	/**
@@ -175,7 +189,6 @@ readonly class ThemeHtmlRenderer
 	private function buildNote(array $note, \DateTimeZone $timezone): array
 	{
 		$body = (string) $note['body'];
-		$link = '<a href="' . htmlspecialchars($note['author-link'], ENT_QUOTES) . '">' . htmlspecialchars($note['author-name'], ENT_QUOTES) . '</a>';
 		$data = [
 			'name'   => $note['author-name'],
 			'url'    => $note['author-link'],
@@ -183,14 +196,14 @@ readonly class ThemeHtmlRenderer
 		];
 
 		if ($note['verb'] === Activity::ANNOUNCE) {
-			return $data + ['type' => 'reblog', 'action' => $this->l10n->tt('%2$s reshared this.', '%2$s reshared this.', 1, $link)];
+			return $data + ['type' => 'reblog'] + $this->splitAction($this->l10n->tt('%2$s reshared this.', '%2$s reshared this.', 1, self::AUTHOR));
 		}
 
 		if (in_array($note['verb'], [Activity::LIKE, Activity::EMOJIREACT], true)) {
 			// Likes can contain an emoji as well
-			$action = EmojiReaction::isReaction($body) ? $link . ' ' . $body : $this->l10n->tt('%2$s likes this.', '%2$s like this.', 1, $link);
+			$action = EmojiReaction::isReaction($body) ? self::AUTHOR . ' ' . $body : $this->l10n->tt('%2$s likes this.', '%2$s like this.', 1, self::AUTHOR);
 
-			return $data + ['type' => 'like', 'action' => $action];
+			return $data + ['type' => 'like'] + $this->splitAction($action);
 		}
 
 		$html = $this->renderBody($note['uri-id'], $this->removeMedia($body, $note['hidden-media']));
@@ -200,11 +213,24 @@ readonly class ThemeHtmlRenderer
 
 		return $data + [
 			'type'    => 'reply',
-			'action'  => $link,
+			'before'  => '',
+			'after'   => '',
 			'created' => $this->l10n->formatDateTimeBySkeleton($created, 'yMMMdjm'),
 			'warning' => $this->getWarning($note),
 			'html'    => $this->renderContent($html, [], [], [], '', $hint),
 		];
+	}
+
+	/**
+	 * The template inserts the link to the author, its position depends on the language
+	 *
+	 * @return array{before: string, after: string}
+	 */
+	private function splitAction(string $action): array
+	{
+		[$before, $after] = explode(self::AUTHOR, $action, 2) + ['', ''];
+
+		return ['before' => $before, 'after' => $after];
 	}
 
 	/**

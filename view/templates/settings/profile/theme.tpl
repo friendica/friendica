@@ -26,7 +26,7 @@
 	{{if $groups}}
 	<h2>{{$options_title}}</h2>
 	<p>{{$options_help}}</p>
-	<form action="settings/profile/theme" method="post" autocomplete="off">
+	<form id="profile-theme-options" action="settings/profile/theme" method="post" autocomplete="off">
 		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 		<input type="hidden" name="options_theme" value="{{$options_theme}}">
 		<div class="panel-group panel-group-settings">
@@ -73,22 +73,5 @@
 			<button type="submit" class="btn btn-primary settings-submit">{{$submit}}</button>
 		</div>
 	</form>
-	<script>
-		$(function() {
-			$('body')
-				.off('click.profile-theme')
-				.on('click.profile-theme', '.theme-image-select', function() {
-					Dialog.doImageBrowser('profiletheme', this.dataset.field);
-				})
-				.off('fbrowser.photo.profiletheme')
-				.on('fbrowser.photo.profiletheme', function(e, filename, embedcode, id, img) {
-					// The browser returns a preview, the scale 0 is the original size
-					$('#id_' + id).val(img.replace(/-\d+(\.\w+)?$/, '-0$1'));
-					if ($.colorbox) {
-						$.colorbox.close();
-					}
-				});
-		});
-	</script>
 	{{/if}}
 </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{block:Chinese}zh{/block:Chinese}{block:Dutch}nl{/block:Dutch}{block:English}en{/block:English}{block:French}fr{/block:French}{block:German}de{/block:German}{block:Hindi}hi{/block:Hindi}{block:Indonesian}id{/block:Indonesian}{block:Italian}it{/block:Italian}{block:Japanese}ja{/block:Japanese}{block:Korean}ko{/block:Korean}{block:Polish}pl{/block:Polish}{block:Portuguese}pt{/block:Portuguese}{block:Russian}ru{/block:Russian}{block:Spanish}es{/block:Spanish}{block:Turkish}tr{/block:Turkish}">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,7 +52,7 @@
 	{block:IfShowHeaderImage}{block:ShowHeaderImage}<img class="banner" src="{HeaderImage}" alt="">{/block:ShowHeaderImage}{/block:IfShowHeaderImage}
 	<div class="page">
 		<header class="blog">
-			{block:IfShowAvatar}<a href="{BlogURL}"><img class="avatar" src="{PortraitURL-128}" alt=""></a>{/block:IfShowAvatar}
+			{block:IfShowAvatar}<a href="{BlogURL}"><img class="avatar" src="{PortraitURL-128}" alt="{Title}"></a>{/block:IfShowAvatar}
 			<h1><a href="{BlogURL}">{Title}</a></h1>
 			{block:Description}<div>{Description}</div>{/block:Description}
 			{block:HasPages}<nav>{block:Pages}<a href="{URL}">{Label}</a> {/block:Pages}</nav>{/block:HasPages}

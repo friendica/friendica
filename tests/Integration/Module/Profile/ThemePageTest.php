@@ -14,11 +14,14 @@ use Friendica\Core\EarlyExitException;
 use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Model\Item;
+use Friendica\Model\Tag;
 use Friendica\Model\User;
+use Friendica\Model\Verb;
 use Friendica\Module\Profile\Index;
 use Friendica\Module\Profile\ThemePage;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\NotFoundException;
+use Friendica\Protocol\Activity;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -88,6 +91,34 @@ class ThemePageTest extends FixtureTestCase
 
 		$this->expectException(NotFoundException::class);
 		$this->handle(ThemePage::class, '~' . self::NICKNAME . '/post/' . self::GUID, ['guid' => self::GUID]);
+	}
+
+	public function testUnsearchableAuthorIsNotIndexed(): void
+	{
+		DI::dba()->update('profile', ['net-publish' => true], ['uid' => self::UID]);
+		$author = DI::dba()->selectFirst('post-user', ['author-id'], ['uri-id' => self::URI_ID, 'uid' => self::UID]);
+
+		DI::dba()->update('contact', ['unsearchable' => false], ['id' => $author['author-id']]);
+		self::assertSame('', $this->handleTheme(ThemePage::class, ['guid' => self::GUID])->getHeaderLine('X-Robots-Tag'));
+
+		DI::dba()->update('contact', ['unsearchable' => true], ['id' => $author['author-id']]);
+		self::assertSame('noindex, noarchive', $this->handleTheme(ThemePage::class, ['guid' => self::GUID])->getHeaderLine('X-Robots-Tag'));
+	}
+
+	public function testTagOfResharedPost(): void
+	{
+		$reshared = DI::dba()->selectFirst('post-user-view', ['uri-id'], ["`uid` = ? AND `gravity` = ? AND `private` != ? AND `visible` AND NOT `deleted` AND `uri-id` != ?", 0, Item::GRAVITY_PARENT, Item::PRIVATE, self::URI_ID]);
+		self::assertIsArray($reshared);
+
+		// Turns the own post into a reshare
+		$fields = ['gravity' => Item::GRAVITY_ACTIVITY, 'vid' => Verb::getID(Activity::ANNOUNCE), 'thr-parent-id' => $reshared['uri-id']];
+		DI::dba()->update('post-user', $fields, ['uri-id' => self::URI_ID, 'uid' => self::UID]);
+		DI::dba()->update('post-origin', $fields, ['uri-id' => self::URI_ID, 'uid' => self::UID]);
+		Tag::store($reshared['uri-id'], Tag::HASHTAG, 'resharedtag');
+
+		$body = (string) $this->handleTheme(ThemePage::class, ['tag' => 'resharedtag'])->getBody();
+
+		self::assertStringContainsString('/~' . self::NICKNAME . '/post/', $body);
 	}
 
 	public function testTagWithoutPosts(): void

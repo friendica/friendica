@@ -13,10 +13,10 @@
 {{$player nofilter}}
 {{/foreach}}
 {{foreach $photos as $photo}}
-<p><img src="{{$photo.url}}" alt="{{$photo.alt}}" loading="lazy" style="max-width: 100%"></p>
+<p><img src="{{$photo->url}}" alt="{{$photo->alt}}" loading="lazy" style="max-width: 100%"></p>
 {{/foreach}}
 {{foreach $links as $link}}
-<p><a href="{{$link.url}}">{{if $link.name}}{{$link.name}}{{else}}{{$link.url}}{{/if}}</a></p>
+<p><a href="{{$link->url}}">{{if $link->name}}{{$link->name}}{{else}}{{$link->url}}{{/if}}</a></p>
 {{/foreach}}
 {{if $hint}}
 <p><em>{{$hint nofilter}}</em></p>

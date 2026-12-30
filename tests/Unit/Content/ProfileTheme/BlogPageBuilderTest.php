@@ -18,6 +18,9 @@ use Friendica\Content\ProfileTheme\Repository\BlogPosts;
 use Friendica\Content\ProfileTheme\ThemeHtmlRenderer;
 use Friendica\Content\ProfileTheme\ThemePostBuilder;
 use Friendica\Content\ProfileTheme\ThemeUrls;
+use Friendica\Content\ProfileTheme\ValueObject\Page;
+use Friendica\Content\ProfileTheme\ValueObject\Person;
+use Friendica\Content\ProfileTheme\ValueObject\Reshare;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
@@ -34,6 +37,11 @@ class BlogPageBuilderTest extends TestCase
 	/** @var array<string, array> Conditions of the queries, the key is the name of the view */
 	private array $conditions = [];
 
+	/** @var list<int[]> The uri-ids of the queries for media */
+	private array $mediaQueries = [];
+
+	private bool $mayEmbed = true;
+
 	private static function post(int $uriId, array $fields = []): array
 	{
 		return array_merge([
@@ -42,6 +50,8 @@ class BlogPageBuilderTest extends TestCase
 			'verb'            => Activity::POST,
 			'thr-parent-id'   => $uriId,
 			'quote-uri-id'    => null,
+			'quote-uri'       => null,
+			'question-id'     => null,
 			'created'         => '2026-12-28 23:30:00',
 			'received'        => '2026-12-28 23:30:01',
 			'title'           => '',
@@ -54,6 +64,7 @@ class BlogPageBuilderTest extends TestCase
 			'author-name'     => 'Joe Doe',
 			'author-nick'     => 'joe',
 			'author-link'     => 'https://remote.test/joe',
+			'owner-id'        => 7,
 		], $fields);
 	}
 
@@ -89,8 +100,13 @@ class BlogPageBuilderTest extends TestCase
 		});
 
 		$media = self::createStub(PostMediaRepository::class);
-		$media->method('splitAttachments')->willReturnCallback(function (int $uriId, array $links, bool $hasMedia, bool $isLocal) use ($attachments): array {
-			$attachments = $hasMedia ? $attachments : [];
+		$media->method('selectByUriIds')->willReturnCallback(function (array $uriIds): array {
+			$this->mediaQueries[] = $uriIds;
+
+			return array_fill_keys($uriIds, [self::media(PostMedia::TYPE_IMAGE, 'any.png')]);
+		});
+		$media->method('splitMedia')->willReturnCallback(function (PostMedias $medias, array $links, bool $isLocal) use ($attachments): array {
+			$attachments = count($medias) > 0 ? $attachments : [];
 			$attachments += ['visual' => [], 'link' => [], 'additional' => [], 'hidden' => []];
 			if ($isLocal) {
 				$attachments = ['visual' => [...$attachments['visual'], ...$attachments['hidden']], 'hidden' => []] + $attachments;
@@ -98,6 +114,7 @@ class BlogPageBuilderTest extends TestCase
 
 			return array_map(fn (array $medias): PostMedias => new PostMedias($medias), $attachments);
 		});
+		$media->method('mayEmbedUrl')->willReturnCallback(fn (): bool => $this->mayEmbed);
 
 		$baseUrl = self::createStub(BaseURL::class);
 		$baseUrl->method('__toString')->willReturn('https://friendica.test');
@@ -107,8 +124,9 @@ class BlogPageBuilderTest extends TestCase
 		$renderer->method('getWarning')->willReturnCallback(fn (array $post): string => $post['sensitive'] ? 'Sensitive' : '');
 		$renderer->method('getHiddenMediaHint')->willReturnCallback(fn (array $post): string => $post['plink']);
 		$renderer->method('getPlink')->willReturnCallback(fn (array $post): string => $post['plink']);
+		$renderer->method('renderPoll')->willReturnCallback(fn (array $post): string => $post['question-id'] ? ' poll' : '');
 		$renderer->method('renderPlayer')->willReturn('<player>');
-		$renderer->method('renderNotes')->willReturnCallback(fn (array $notes): string => implode(',', array_map(fn (array $note): string => $note['uri-id'] . str_repeat('?', count($note['hidden-media'])), $notes)));
+		$renderer->method('renderNotes')->willReturnCallback(fn (array $notes, \DateTimeZone $timezone, string $moreUrl): string => ($moreUrl !== '' ? 'more:' : '') . implode(',', array_map(fn (array $note): string => $note['uri-id'] . str_repeat('?', count($note['hidden-media'])), $notes)));
 		$renderer->method('renderBody')->willReturnCallback(fn (int $uriId, string $body, ?array $quoted): string => $body . ($quoted ? ' quote:' . $quoted['uri-id'] : ''));
 		$renderer->method('renderContent')->willReturnCallback(
 			fn (string $html, array $photos, array $players, array $links, string $warning, string $hint): string => $html
@@ -125,31 +143,31 @@ class BlogPageBuilderTest extends TestCase
 
 		$urls = new ThemeUrls($baseUrl);
 
-		return new BlogPageBuilder(new BlogPosts($database), $media, new ThemePostBuilder($renderer, $urls, $baseUrl, $l10n, $session), $urls, $session);
+		return new BlogPageBuilder(new BlogPosts($database), $media, new ThemePostBuilder($renderer, $media, $urls, $baseUrl, $l10n, $session), $urls, $session);
 	}
 
 	public function testIndex(): void
 	{
 		$data = $this->createBuilder([self::post(1), self::post(2), self::post(3)])->buildIndex(self::OWNER, 1, 2);
 
-		self::assertSame(['type' => 'index', 'number' => 1, 'total' => 1, 'previous' => '', 'next' => 'https://friendica.test/~jane?page=2', 'jumps' => [], 'tag' => '', 'day' => null], $data['page']);
+		self::assertEquals(new Page('index', 1, 1, '', 'https://friendica.test/~jane?page=2'), $data['page']);
 		self::assertSame([1, 2], array_column($data['posts'], 'id'));
 
 		$post = $data['posts'][0];
-		self::assertSame('https://friendica.test/~jane/post/guid-1', $post['url']);
-		self::assertSame('2026-12-29 00:30', $post['created']->format('Y-m-d H:i'));
-		self::assertSame([['name' => 'New Year', 'url' => 'https://friendica.test/~jane/tagged/New%20Year']], $post['tags']);
-		self::assertSame(5, $post['reactions']);
-		self::assertNull($post['reshare']);
+		self::assertSame('https://friendica.test/~jane/post/guid-1', $post->url);
+		self::assertSame('2026-12-29 00:30', $post->created->format('Y-m-d H:i'));
+		self::assertSame([['name' => 'New Year', 'url' => 'https://friendica.test/~jane/tagged/New%20Year']], $post->tags);
+		self::assertSame(5, $post->reactions);
+		self::assertNull($post->reshare);
 	}
 
 	public function testTotalPages(): void
 	{
 		$builder = $this->createBuilder([self::post(1), self::post(2), self::post(3), self::post(4), self::post(5)]);
 
-		self::assertSame(3, $builder->buildIndex(self::OWNER, 1, 2, '', true)['page']['total']);
-		self::assertSame(3, $builder->buildIndex(self::OWNER, 3, 2, '', true)['page']['total']);
-		self::assertSame([1, 2, 3], array_column($builder->buildIndex(self::OWNER, 2, 2, '', true)['page']['jumps'], 'number'));
+		self::assertSame(3, $builder->buildIndex(self::OWNER, 1, 2, '', true)['page']->total);
+		self::assertSame(3, $builder->buildIndex(self::OWNER, 3, 2, '', true)['page']->total);
+		self::assertSame([1, 2, 3], array_column($builder->buildIndex(self::OWNER, 2, 2, '', true)['page']->jumps, 'number'));
 	}
 
 	public function testDay(): void
@@ -157,16 +175,16 @@ class BlogPageBuilderTest extends TestCase
 		$data = $this->createBuilder([self::post(1)])->buildDay(self::OWNER, '2026-12-29', 1, 2);
 
 		self::assertSame(['2026-12-28 23:00:00', '2026-12-29 22:59:59'], array_slice($this->conditions['post-origin-view'], -2));
-		self::assertSame('Monday', $data['page']['day']['names']['day']);
-		self::assertSame('https://friendica.test/~jane/day/2026/12/21', $data['page']['day']['previous']);
-		self::assertSame('', $data['page']['day']['next']);
+		self::assertSame('Monday', $data['page']->day->names->day);
+		self::assertSame('https://friendica.test/~jane/day/2026/12/21', $data['page']->day->previous);
+		self::assertSame('', $data['page']->day->next);
 	}
 
 	public function testLastPageOfTag(): void
 	{
 		$data = $this->createBuilder([self::post(1), self::post(2), self::post(3)])->buildIndex(self::OWNER, 2, 2, 'garden');
 
-		self::assertSame(['type' => 'tag', 'number' => 2, 'total' => 2, 'previous' => 'https://friendica.test/~jane/tagged/garden', 'next' => '', 'jumps' => [], 'tag' => 'garden', 'day' => null], $data['page']);
+		self::assertEquals(new Page('tag', 2, 2, 'https://friendica.test/~jane/tagged/garden', '', tag: 'garden'), $data['page']);
 		self::assertSame([3], array_column($data['posts'], 'id'));
 		self::assertSame(['garden', 42], array_slice($this->conditions['post-origin-view'], -2));
 	}
@@ -186,8 +204,8 @@ class BlogPageBuilderTest extends TestCase
 	{
 		$data = $this->createBuilder([self::post(1)], [self::post(8), self::post(9)])->buildPermalink(self::OWNER, 'guid-1');
 
-		self::assertSame(['type' => 'permalink', 'number' => 1, 'total' => 1, 'previous' => '', 'next' => 'https://friendica.test/~jane/post/older', 'jumps' => [], 'tag' => '', 'day' => null], $data['page']);
-		self::assertSame('8,9', $data['posts'][0]['notes']);
+		self::assertEquals(new Page('permalink', 1, 1, '', 'https://friendica.test/~jane/post/older'), $data['page']);
+		self::assertSame('8,9', $data['posts'][0]->notes);
 		self::assertNull($this->createBuilder([])->buildPermalink(self::OWNER, 'unknown'));
 	}
 
@@ -202,7 +220,7 @@ class BlogPageBuilderTest extends TestCase
 		];
 		$data = $this->createBuilder([self::post(1)], $notes)->buildPermalink(self::OWNER, 'guid-1');
 
-		self::assertSame('9,8,5,6', $data['posts'][0]['notes']);
+		self::assertSame('9,8,5,6', $data['posts'][0]->notes);
 		self::assertStringContainsString('`private` != ?', $this->conditions['post-user-view'][0]);
 	}
 
@@ -211,11 +229,11 @@ class BlogPageBuilderTest extends TestCase
 		$reshare = self::post(1, ['verb' => Activity::ANNOUNCE, 'thr-parent-id' => 9, 'title' => null, 'body' => null]);
 		$data    = $this->createBuilder([$reshare], [self::post(9, ['body' => 'Reshared'])])->buildIndex(self::OWNER, 1, 2);
 
-		self::assertSame('Reshared', $data['posts'][0]['body']);
-		self::assertSame('https://friendica.test/~jane/post/guid-1', $data['posts'][0]['url']);
-		self::assertSame(
-			['name' => 'joe', 'title' => 'Joe Doe', 'url' => 'https://remote.test/joe', 'avatar' => 'https://friendica.test/photo/contact/320/7', 'post' => 'https://remote.test/post/9'],
-			$data['posts'][0]['reshare'],
+		self::assertSame('Reshared', $data['posts'][0]->body);
+		self::assertSame('https://friendica.test/~jane/post/guid-1', $data['posts'][0]->url);
+		self::assertEquals(
+			new Reshare(new Person('joe', 'Joe Doe', 'https://remote.test/joe', 'https://friendica.test/photo/contact/320/7'), 'https://remote.test/post/9'),
+			$data['posts'][0]->reshare,
 		);
 	}
 
@@ -233,12 +251,82 @@ class BlogPageBuilderTest extends TestCase
 		$quoted = [self::post(9, ['body' => 'Quoted'])];
 
 		$post = $this->createBuilder([self::post(1, ['quote-uri-id' => 9])], $quoted)->buildIndex(self::OWNER, 1, 2)['posts'][0];
-		self::assertSame('Text quote:9', $post['body']);
-		self::assertNull($post['reshare']);
+		self::assertSame('Text quote:9', $post->body);
+		self::assertNull($post->reshare);
 
 		$post = $this->createBuilder([self::post(1, ['quote-uri-id' => 9, 'body' => "[share guid='guid-9']Quoted[/share]"])], $quoted)->buildIndex(self::OWNER, 1, 2)['posts'][0];
-		self::assertSame('Quoted', $post['body']);
-		self::assertSame('joe', $post['reshare']['name']);
+		self::assertSame('Quoted', $post->body);
+		self::assertSame('joe', $post->reshare->author->name);
+	}
+
+	public function testMissingQuoteWithoutTextIsSkipped(): void
+	{
+		$entries = [self::post(1, ['quote-uri-id' => 9, 'quote-uri' => 'https://remote.test/post/9', 'body' => '']), self::post(2)];
+
+		self::assertSame([2], array_column($this->createBuilder($entries)->buildIndex(self::OWNER, 1, 2)['posts'], 'id'));
+		self::assertNull($this->createBuilder($entries)->buildPermalink(self::OWNER, 'guid-1'));
+	}
+
+	public static function dataQuotesWithOwnContent(): array
+	{
+		return [
+			'warning'   => [['content-warning' => 'Spoiler'], []],
+			'sensitive' => [['sensitive' => 1], []],
+			'photo'     => [[], ['visual' => [self::media(PostMedia::TYPE_IMAGE, 'photo.png')]]],
+			'poll'      => [['question-id' => 3], []],
+		];
+	}
+
+	#[DataProvider('dataQuotesWithOwnContent')]
+	public function testQuoteWithOwnContentIsNoReshare(array $fields, array $attachments): void
+	{
+		$entries = [self::post(1, ['quote-uri-id' => 9, 'body' => ''] + $fields)];
+
+		$post = $this->createBuilder($entries, [self::post(9)], $attachments)->buildIndex(self::OWNER, 1, 2)['posts'][0];
+
+		self::assertNull($post->reshare);
+		self::assertStringContainsString('quote:9', $post->body);
+	}
+
+	public function testExternalMediaIsLinkedWhenDisabled(): void
+	{
+		$this->mayEmbed = false;
+
+		$video = ['visual' => [self::media(PostMedia::TYPE_VIDEO, 'video.mp4')]];
+		$post  = $this->createBuilder([self::post(1)], [], $video, 23)->buildIndex(self::OWNER, 1, 2)['posts'][0];
+
+		self::assertSame('link', $post->type);
+		self::assertSame('', $post->embed);
+		self::assertSame('https://remote.test/video.mp4', $post->link->url);
+	}
+
+	public function testPreviewImageOfLinksIsOnlyForUsers(): void
+	{
+		$link = ['link' => [new PostMedia(1, new Uri('https://remote.test/page'), PostMedia::TYPE_HTML, new MimeType('text', 'html'), null, preview: new Uri('https://remote.test/preview.png'), id: 5)]];
+
+		self::assertSame('', $this->createBuilder([self::post(1)], [], $link)->buildIndex(self::OWNER, 1, 2)['posts'][0]->link->image);
+		self::assertNotSame('', $this->createBuilder([self::post(1)], [], $link, 23)->buildIndex(self::OWNER, 1, 2)['posts'][0]->link->image);
+	}
+
+	public function testNotesAreLimited(): void
+	{
+		$comments   = array_map(fn (int $id): array => self::post($id), range(100, 159));
+		$activities = array_map(fn (int $id): array => self::post($id, ['verb' => Activity::LIKE, 'author-id' => $id]), range(200, 249));
+
+		$notes = $this->createBuilder([self::post(1)], [...$comments, ...$activities])->buildPermalink(self::OWNER, 'guid-1')['posts'][0]->notes;
+		self::assertCount(110, explode(',', $notes));
+		self::assertStringNotContainsString('more:', $notes);
+
+		$notes = $this->createBuilder([self::post(1)], array_map(fn (int $id): array => self::post($id), range(100, 200)))->buildPermalink(self::OWNER, 'guid-1')['posts'][0]->notes;
+		self::assertCount(100, explode(',', $notes));
+		self::assertStringStartsWith('more:', $notes);
+	}
+
+	public function testMediaOfAllNotesIsLoadedAtOnce(): void
+	{
+		$this->createBuilder([self::post(1)], [self::post(8), self::post(9)])->buildPermalink(self::OWNER, 'guid-1');
+
+		self::assertSame([[1], [8, 9]], $this->mediaQueries);
 	}
 
 	public function testHiddenMediaIsDisplayedToUsers(): void
@@ -246,8 +334,8 @@ class BlogPageBuilderTest extends TestCase
 		$hidden = ['hidden' => [self::media(PostMedia::TYPE_IMAGE, 'photo.png', 800)]];
 		$post   = $this->createBuilder([self::post(1)], [], $hidden, 23)->buildIndex(self::OWNER, 1, 2)['posts'][0];
 
-		self::assertSame('photo', $post['type']);
-		self::assertSame('Text', $post['body']);
+		self::assertSame('photo', $post->type);
+		self::assertSame('Text', $post->body);
 	}
 
 	public function testHiddenMediaOfQuotesAndComments(): void
@@ -257,12 +345,12 @@ class BlogPageBuilderTest extends TestCase
 		$public  = [self::post(9)];
 
 		$post = $this->createBuilder($entries, $public, $hidden)->buildPermalink(self::OWNER, 'guid-1')['posts'][0];
-		self::assertSame('Text quote:9 ?https://remote.test/post/9', $post['body']);
-		self::assertSame('9?', $post['notes']);
+		self::assertSame('Text quote:9 ?https://remote.test/post/9', $post->body);
+		self::assertSame('9?', $post->notes);
 
 		$post = $this->createBuilder($entries, $public, $hidden, 23)->buildPermalink(self::OWNER, 'guid-1')['posts'][0];
-		self::assertSame('Text quote:9', $post['body']);
-		self::assertSame('9', $post['notes']);
+		self::assertSame('Text quote:9', $post->body);
+		self::assertSame('9', $post->notes);
 	}
 
 	public static function dataTypes(): array
@@ -285,6 +373,10 @@ class BlogPageBuilderTest extends TestCase
 			'audio'           => [[], ['visual' => [$audio]], 'audio', 'Text'],
 			'stream'          => [[], ['visual' => [$hls]], 'link', 'Text'],
 			'link'            => [[], ['link' => [$link]], 'link', 'Text'],
+			'file'            => [[], ['additional' => [self::media(PostMedia::TYPE_DOCUMENT, 'file.pdf')]], 'link', 'Text'],
+			'photo and file'  => [[], ['visual' => [$photo], 'additional' => [self::media(PostMedia::TYPE_DOCUMENT, 'file.pdf')]], 'photo', 'Text +link'],
+			'poll'            => [['question-id' => 3], [], 'text', 'Text poll'],
+			'missing quote'   => [['quote-uri-id' => 9, 'quote-uri' => 'https://remote.test/post/9', 'body' => 'Text [share]Quoted[/share]'], [], 'text', 'Text +link'],
 			'link and title'  => [['title' => 'Title'], ['link' => [$link]], 'text', 'Text +link'],
 			'hidden photo'    => [[], ['hidden' => [$photo]], 'text', 'Text ?https://remote.test/post/1'],
 			'sensitive photo' => [['sensitive' => 1], ['visual' => [$photo]], 'text', 'Text +photo !Sensitive'],
@@ -296,10 +388,10 @@ class BlogPageBuilderTest extends TestCase
 	{
 		$post = $this->createBuilder([self::post(1, $fields)], [], $attachments)->buildIndex(self::OWNER, 1, 2)['posts'][0];
 
-		self::assertSame($type, $post['type']);
-		self::assertSame($body, $post['body']);
-		self::assertSame(in_array($type, ['video', 'audio'], true) ? '<player>' : '', $post['embed']);
-		self::assertCount(['photo' => 1, 'photoset' => 2][$type] ?? 0, $post['photos']);
-		self::assertSame($type === 'link', $post['link'] !== null);
+		self::assertSame($type, $post->type);
+		self::assertSame($body, $post->body);
+		self::assertSame(in_array($type, ['video', 'audio'], true) ? '<player>' : '', $post->embed);
+		self::assertCount(['photo' => 1, 'photoset' => 2][$type] ?? 0, $post->photos);
+		self::assertSame($type === 'link', $post->link !== null);
 	}
 }

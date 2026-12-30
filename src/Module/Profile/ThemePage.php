@@ -12,6 +12,7 @@ namespace Friendica\Module\Profile;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\ProfileTheme\BlogAccess;
 use Friendica\Content\ProfileTheme\ThemePage as ThemePageContent;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\L10n;
@@ -28,7 +29,9 @@ use Psr\Log\LoggerInterface;
 class ThemePage extends BaseModule
 {
 	public function __construct(
+		private readonly BlogAccess $blogAccess,
 		private readonly ThemePageContent $themePage,
+		private readonly ThemeResponseFactory $themeResponseFactory,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -53,7 +56,7 @@ class ThemePage extends BaseModule
 		}
 
 		// The regular pages handle everything that can't be displayed with a theme
-		if (($guid !== '' && ActivityPub::isRequest()) || !$this->themePage->isAvailable($owner)) {
+		if (($guid !== '' && ActivityPub::isRequest()) || !$this->blogAccess->isAvailable($owner)) {
 			$conversations = 'profile/' . rawurlencode($owner['nickname']) . '/conversations';
 			$this->baseUrl->redirect(match (true) {
 				$guid !== '' => 'display/' . rawurlencode($guid),
@@ -62,13 +65,13 @@ class ThemePage extends BaseModule
 			});
 		}
 
-		$page     = $this->getRequestValue($request, 'page', 1, 1, 10000);
-		$response = match (true) {
-			$guid !== '' => $this->themePage->createPermalink($owner, $guid),
-			$year !== '' => $this->themePage->createDay($owner, (int) $year, (int) $this->parameters['month'], (int) $this->parameters['day'], $page),
-			default      => $this->themePage->createIndex($owner, $page, $tag),
+		$number = $this->getRequestValue($request, 'page', 1, 1, 10000);
+		$page   = match (true) {
+			$guid !== '' => $this->themePage->renderPermalink($owner, $guid),
+			$year !== '' => $this->themePage->renderDay($owner, (int) $year, (int) $this->parameters['month'], (int) $this->parameters['day'], $number),
+			default      => $this->themePage->renderIndex($owner, $number, $tag),
 		};
 
-		throw $response !== null ? new EarlyExitException($response) : new HTTPException\NotFoundException($this->t('Page not found.'));
+		throw $page !== null ? new EarlyExitException($this->themeResponseFactory->create($page)) : new HTTPException\NotFoundException($this->t('Page not found.'));
 	}
 }

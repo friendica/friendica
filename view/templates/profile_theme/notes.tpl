@@ -9,7 +9,7 @@
 	<li class="note {{$note.type}}">
 		<a class="avatar_frame" href="{{$note.url}}" title="{{$note.name}}"><img class="avatar" src="{{$note.avatar}}" alt="" width="24" height="24" loading="lazy"></a>
 		<span class="action">
-			{{$note.action nofilter}}
+			{{$note.before}}<a href="{{$note.url}}">{{$note.name}}</a>{{$note.after}}
 			{{if $note.type == 'reply'}}
 			<time>{{$note.created}}</time>
 			{{if $note.warning}}

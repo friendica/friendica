@@ -9,9 +9,17 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Content\ProfileTheme;
 
+use Friendica\Content\ProfileTheme\TumblrHtmlRenderer;
 use Friendica\Content\ProfileTheme\TumblrScopeBuilder;
 use Friendica\Content\ProfileTheme\TumblrThemeParser;
 use Friendica\Content\ProfileTheme\TumblrThemeRenderer;
+use Friendica\Content\ProfileTheme\ValueObject\DateNames;
+use Friendica\Content\ProfileTheme\ValueObject\Day;
+use Friendica\Content\ProfileTheme\ValueObject\Page;
+use Friendica\Content\ProfileTheme\ValueObject\Person;
+use Friendica\Content\ProfileTheme\ValueObject\Photo;
+use Friendica\Content\ProfileTheme\ValueObject\Post;
+use Friendica\Content\ProfileTheme\ValueObject\Reshare;
 use Friendica\Core\L10n;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -31,14 +39,25 @@ class TumblrThemeRendererTest extends TestCase
 
 		return (new TumblrThemeRenderer($l10n))->render(
 			(new TumblrThemeParser())->parse($html),
-			(new TumblrScopeBuilder())->build($data['blog'], $data['page'], $data['posts']),
+			(new TumblrScopeBuilder(self::createStub(TumblrHtmlRenderer::class)))->build($data['blog'], $data['page'], $data['posts']),
 			$values,
 		);
 	}
 
+	/** @return list<Post> */
 	private function selectPost(int $id): array
 	{
-		return array_values(array_filter((require self::FIXTURES . 'data.php')['posts'], fn (array $post): bool => $post['id'] === $id));
+		return array_values(array_filter((require self::FIXTURES . 'data.php')['posts'], fn (Post $post): bool => $post->id === $id));
+	}
+
+	/**
+	 * @template T of object
+	 * @param T $object
+	 * @return T Copy of the object with other values
+	 */
+	private function with(object $object, array $values): object
+	{
+		return new ($object::class)(...array_merge(get_object_vars($object), $values));
 	}
 
 	public function testDefaultThemeHasNoUnknownTags(): void
@@ -48,6 +67,17 @@ class TumblrThemeRendererTest extends TestCase
 		self::assertDoesNotMatchRegularExpression('~\{/?(?:block|lang|color|font|if):~', $html);
 		self::assertStringContainsString('<article class="post photo">', $html);
 		self::assertStringNotContainsString('<script', $html);
+	}
+
+	public static function dataLanguage(): array
+	{
+		return ['default' => ['default'], 'minimal' => ['minimal'], 'simple' => ['simple']];
+	}
+
+	#[DataProvider('dataLanguage')]
+	public function testLanguageOfThePage(string $name): void
+	{
+		self::assertStringContainsString('<html lang="de">', $this->render(file_get_contents(__DIR__ . '/../../../../view/profile_themes/' . $name . '.tpl')));
 	}
 
 	public static function dataColorScheme(): array
@@ -104,7 +134,7 @@ class TumblrThemeRendererTest extends TestCase
 			. '{block:Pagination}pages{/block:Pagination}{block:PreviousPost}newer{/block:PreviousPost}{block:NextPost} {NextPost} {/block:NextPost}'
 			. '{block:Posts}{block:PostNotes}{PostNotes}{/block:PostNotes}{/block:Posts}';
 
-		$page = ['type' => 'permalink', 'number' => 1, 'total' => 1, 'previous' => '', 'next' => '/~jane/post/6', 'jumps' => [], 'tag' => '', 'day' => null];
+		$page = new Page('permalink', 1, 1, '', '/~jane/post/6');
 
 		self::assertSame(
 			'Winter &lt;break&gt; /~jane/post/6 <ol class="notes"><li class="note">Joe: Enjoy the break!</li></ol>',
@@ -115,11 +145,10 @@ class TumblrThemeRendererTest extends TestCase
 
 	public function testSummaryDoesNotContainHiddenContent(): void
 	{
-		$posts             = $this->selectPost(7);
-		$posts[0]['title'] = '';
-		$posts[0]['body']  = '<details><summary>Movie</summary><p>The end <details><summary>More</summary>x</details> is sad</p></details>';
+		$body  = '<details><summary>Movie</summary><p>The end <details><summary>More</summary>x</details> is sad</p></details>';
+		$posts = [$this->with($this->selectPost(7)[0], ['title' => '', 'body' => $body])];
 
-		$page = ['type' => 'permalink', 'number' => 1, 'total' => 1, 'previous' => '', 'next' => '', 'jumps' => [], 'tag' => '', 'day' => null];
+		$page = new Page('permalink', 1, 1, '', '');
 
 		self::assertSame('Movie', $this->render('{PostSummary}', ['page' => $page, 'posts' => $posts]));
 	}
@@ -202,7 +231,7 @@ class TumblrThemeRendererTest extends TestCase
 	#[DataProvider('dataExpensiveThemes')]
 	public function testTimeIsLimited(string $tag, int $count): void
 	{
-		$post = ['body' => str_repeat('<b></b>', 10000)] + $this->selectPost(7)[0];
+		$post = $this->with($this->selectPost(7)[0], ['body' => str_repeat('<b></b>', 10000)]);
 
 		$this->expectException(\OverflowException::class);
 
@@ -215,18 +244,14 @@ class TumblrThemeRendererTest extends TestCase
 		$theme = '{block:ShowHeaderImage}{HeaderImage}{block:StretchHeaderImage} cover{/block:StretchHeaderImage}{block:NoStretchHeaderImage} contain{/block:NoStretchHeaderImage}{/block:ShowHeaderImage}';
 
 		self::assertSame('', $this->render($theme));
-		self::assertSame('https://friendica.local/header.jpg cover', $this->render($theme, ['blog' => ['header' => 'https://friendica.local/header.jpg'] + $data['blog']]));
+		self::assertSame('https://friendica.local/header.jpg cover', $this->render($theme, ['blog' => $this->with($data['blog'], ['header' => 'https://friendica.local/header.jpg'])]));
 	}
 
 	public function testDayPage(): void
 	{
 		$data = require self::FIXTURES . 'data.php';
-		$page = ['type' => 'day', 'day' => [
-			'date'     => new \DateTimeImmutable('2026-12-28'),
-			'names'    => ['day' => 'Montag', 'short_day' => 'Mo', 'month' => 'Dezember', 'short_month' => 'Dez', 'suffix' => ''],
-			'previous' => 'https://friendica.local/~jane/day/2026/12/20',
-			'next'     => '',
-		]] + $data['page'];
+		$day  = new Day(new \DateTimeImmutable('2026-12-28'), new DateNames('Montag', 'Mo', 'Dezember', 'Dez', ''), 'https://friendica.local/~jane/day/2026/12/20', '');
+		$page = $this->with($data['page'], ['type' => 'day', 'day' => $day]);
 
 		self::assertSame(
 			'2026-12-28/yMMMMEEEEd https://friendica.local/~jane/day/2026/12/20',
@@ -237,18 +262,18 @@ class TumblrThemeRendererTest extends TestCase
 	public function testReblogTrail(): void
 	{
 		$data  = require self::FIXTURES . 'data.php';
-		$post  = ['body' => 'Text', 'reshare' => ['name' => 'joe', 'title' => 'Joe', 'url' => 'https://remote.test/joe', 'avatar' => '/joe.png', 'post' => 'https://remote.test/post/9']] + $data['posts'][0];
+		$post  = $this->with($data['posts'][0], ['body' => 'Text', 'reshare' => new Reshare(new Person('joe', 'Joe', 'https://remote.test/joe', '/joe.png'), 'https://remote.test/post/9')]);
 		$theme = '{block:Posts}{block:NotReblog}{Body}{/block:NotReblog}{block:Reblogs}{Username} {Permalink}{block:HasAvatar} {PortraitURL-64}{/block:HasAvatar}: {Body}{/block:Reblogs}{/block:Posts}';
 
 		self::assertSame('joe https://remote.test/post/9 /joe.png: Text', $this->render($theme, ['posts' => [$post]]));
-		self::assertSame('Text', $this->render($theme, ['posts' => [['reshare' => null] + $post]]));
+		self::assertSame('Text', $this->render($theme, ['posts' => [$this->with($post, ['reshare' => null])]]));
 	}
 
 	public function testTagHeading(): void
 	{
 		$data = require self::FIXTURES . 'data.php';
 
-		self::assertSame('#BlogURL', $this->render('{block:TagPage}{lang:TagResultCount posts tagged Tag 3}{/block:TagPage}', ['page' => ['type' => 'tag', 'tag' => 'BlogURL'] + $data['page']]));
+		self::assertSame('#BlogURL', $this->render('{block:TagPage}{lang:TagResultCount posts tagged Tag 3}{/block:TagPage}', ['page' => $this->with($data['page'], ['type' => 'tag', 'tag' => 'BlogURL'])]));
 	}
 
 	public static function dataDates(): array
@@ -271,11 +296,11 @@ class TumblrThemeRendererTest extends TestCase
 
 	public function testImagePageIsReplacedByImage(): void
 	{
-		$photo = ['url' => 'https://friendica.local/photo/a-0.jpg', 'width' => 1000, 'height' => 600, 'alt' => ''];
+		$photo = new Photo('https://friendica.local/photo/a-0.jpg', 1000, 600, '');
 
 		self::assertSame(
 			'<a href="https://friendica.local/photo/a-0.jpg">',
-			$this->render('{block:Posts}{block:Photo}<a href="/image/{PostID}">{/block:Photo}{/block:Posts}', ['posts' => [['photos' => [$photo]] + $this->selectPost(6)[0]]]),
+			$this->render('{block:Posts}{block:Photo}<a href="/image/{PostID}">{/block:Photo}{/block:Posts}', ['posts' => [$this->with($this->selectPost(6)[0], ['photos' => [$photo]])]]),
 		);
 	}
 

@@ -103,6 +103,32 @@ class ThemeTest extends FixtureTestCase
 		self::assertSame([], $this->themes->getOptions(self::UID));
 	}
 
+	/** @return array<string, array{string, string}> */
+	public static function photoPermissions(): array
+	{
+		return [
+			'only visible for the owner'    => ['<3042>', ''],
+			'shared with selected contacts' => ['<3042><3044>', '<3042><3044>'],
+			'public'                        => ['', ''],
+		];
+	}
+
+	#[DataProvider('photoPermissions')]
+	public function testPhotosOfOptionsArePublished(string $before, string $after): void
+	{
+		$photo = ['uid' => self::UID, 'resource-id' => 'themephoto'];
+		DI::dba()->insert('photo', $photo + ['contact-id' => 3042, 'guid' => 'themephoto', 'data' => '', 'allow_cid' => $before, 'allow_gid' => '', 'deny_cid' => '', 'deny_gid' => '']);
+
+		$this->themes->saveOwn(self::UID, '<meta name="image:Logo" content="">{block:Posts}{/block:Posts}');
+		$this->themes->select(self::UID, Themes::OWN);
+
+		$url = DI::baseUrl() . '/photo/themephoto-0.png';
+		$this->post(['options_theme' => Themes::OWN, 'option_' . md5('image:logo') => $url]);
+
+		self::assertSame(['image:logo' => $url], $this->themes->getOptions(self::UID));
+		self::assertSame($after, DI::dba()->selectFirst('photo', ['allow_cid'], $photo)['allow_cid']);
+	}
+
 	private function post(array $request): void
 	{
 		$request += ['form_security_token' => $this->dice->create(FormSecurityToken::class)->create('settings_profile_theme')];

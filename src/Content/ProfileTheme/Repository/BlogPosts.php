@@ -24,12 +24,13 @@ use Friendica\Protocol\Activity;
 final readonly class BlogPosts
 {
 	private const FIELDS = [
-		'uri-id', 'uri', 'guid', 'uid', 'verb', 'thr-parent-id', 'parent-uri-id', 'quote-uri-id', 'created', 'received', 'network', 'plink',
-		'title', 'body', 'content-warning', 'sensitive', 'has-media', 'author-id', 'author-name', 'author-nick', 'author-link', 'author-avatar',
+		'uri-id', 'uri', 'guid', 'uid', 'verb', 'thr-parent-id', 'parent-uri-id', 'quote-uri-id', 'quote-uri', 'created', 'received', 'network', 'plink',
+		'title', 'body', 'content-warning', 'sensitive', 'has-media', 'author-id', 'author-name', 'author-nick', 'author-link', 'author-avatar', 'owner-id',
+		'question-id', 'question-multiple', 'question-voters', 'question-end-time',
 	];
 
 	/** Highest number of comments and of other activities */
-	public const MAX_NOTES = 100;
+	private const MAX_NOTES = 100;
 
 	private const PUBLIC_CONDITION = '`uid` = ? AND `visible` AND NOT `deleted` AND `private` != ? AND NOT `author-blocked` AND NOT `owner-blocked`';
 
@@ -44,7 +45,7 @@ final readonly class BlogPosts
 	{
 		$condition = DBA::mergeConditions($this->getCondition($uid), $filter);
 
-		return $this->db->selectToArray('post-origin-view', self::FIELDS, $condition, ['order' => ['received' => true], 'limit' => [$start, $limit]]);
+		return $this->db->selectToArray('post-origin-view', self::FIELDS, $condition, ['order' => ['received' => true, 'uri-id' => true], 'limit' => [$start, $limit]]);
 	}
 
 	/**
@@ -57,7 +58,12 @@ final readonly class BlogPosts
 
 	public function createTagFilter(int $uid, string $tag): array
 	{
-		return ['`uri-id` IN (SELECT `uri-id` FROM `tag-search-view` WHERE `name` = ? AND `uid` = ?)', $tag, $uid];
+		// Reshares have no tags, the ones of the reshared post are displayed
+		return [
+			'((`verb` = ? AND `thr-parent-id` IN (SELECT `uri-id` FROM `tag-view` WHERE `name` = ? AND `type` = ?))
+			OR `uri-id` IN (SELECT `uri-id` FROM `tag-search-view` WHERE `name` = ? AND `uid` = ?))',
+			Activity::ANNOUNCE, $tag, Tag::HASHTAG, $tag, $uid,
+		];
 	}
 
 	/**
@@ -75,23 +81,27 @@ final readonly class BlogPosts
 	}
 
 	/**
+	 * @param int $uriId Post to start from, needed when several posts have the same time
+	 *
 	 * @return ?array GUID and time of the next newer post
 	 */
-	public function selectNewer(int $uid, string $received): ?array
+	public function selectNewer(int $uid, string $received, int $uriId = PHP_INT_MAX): ?array
 	{
-		$condition = DBA::mergeConditions($this->getCondition($uid), ['`received` > ?', $received]);
+		$condition = DBA::mergeConditions($this->getCondition($uid), ['(`received` > ? OR (`received` = ? AND `uri-id` > ?))', $received, $received, $uriId]);
 
-		return $this->db->selectFirst('post-origin-view', ['guid', 'received'], $condition, ['order' => ['received']]) ?: null;
+		return $this->db->selectFirst('post-origin-view', ['guid', 'received'], $condition, ['order' => ['received', 'uri-id']]) ?: null;
 	}
 
 	/**
+	 * @param int $uriId Post to start from, needed when several posts have the same time
+	 *
 	 * @return ?array GUID and time of the next older post
 	 */
-	public function selectOlder(int $uid, string $received): ?array
+	public function selectOlder(int $uid, string $received, int $uriId = 0): ?array
 	{
-		$condition = DBA::mergeConditions($this->getCondition($uid), ['`received` < ?', $received]);
+		$condition = DBA::mergeConditions($this->getCondition($uid), ['(`received` < ? OR (`received` = ? AND `uri-id` < ?))', $received, $received, $uriId]);
 
-		return $this->db->selectFirst('post-origin-view', ['guid', 'received'], $condition, ['order' => ['received' => true]]) ?: null;
+		return $this->db->selectFirst('post-origin-view', ['guid', 'received'], $condition, ['order' => ['received' => true, 'uri-id' => true]]) ?: null;
 	}
 
 	/**
@@ -115,17 +125,18 @@ final readonly class BlogPosts
 	 *
 	 * @param int $uid Contacts that are blocked or ignored by this user are left out
 	 *
-	 * @return array[] Oldest first
+	 * @return array{notes: list<array>, isComplete: bool} Notes with the oldest first, not complete when there are more than the limit
 	 */
 	public function selectNotes(int $uid, int $uriId): array
 	{
 		$author = ['NOT `author-id` IN (SELECT `cid` FROM `user-contact` WHERE `uid` = ? AND (`blocked` OR `ignored`))', $uid];
 
-		$notes = $this->db->selectToArray(
+		// One more than displayed is fetched to know if there are more
+		$comments = $this->db->selectToArray(
 			'post-user-view',
 			self::FIELDS,
 			DBA::mergeConditions($this->getPublicCondition(['parent-uri-id' => $uriId, 'gravity' => Item::GRAVITY_COMMENT]), $author),
-			['order' => ['created'], 'limit' => self::MAX_NOTES],
+			['order' => ['created'], 'limit' => self::MAX_NOTES + 1],
 		);
 
 		$activities = $this->db->selectToArray(
@@ -136,17 +147,30 @@ final readonly class BlogPosts
 				'gravity'       => Item::GRAVITY_ACTIVITY,
 				'verb'          => [Activity::LIKE, Activity::EMOJIREACT, Activity::ANNOUNCE],
 			]), $author),
-			['order' => ['received' => true], 'limit' => self::MAX_NOTES],
+			['order' => ['received' => true], 'limit' => self::MAX_NOTES + 1],
 		);
 
+		$isComplete = count($comments) <= self::MAX_NOTES && count($activities) <= self::MAX_NOTES;
+		$notes      = array_slice($comments, 0, self::MAX_NOTES);
+
 		// The same activity can exist more than once
-		foreach ($activities as $activity) {
+		foreach (array_slice($activities, 0, self::MAX_NOTES) as $activity) {
 			$notes[$activity['verb'] . $activity['body'] . $activity['author-id']] = $activity;
 		}
 
 		usort($notes, fn (array $a, array $b): int => $a['created'] <=> $b['created']);
 
-		return $notes;
+		return ['notes' => $notes, 'isComplete' => $isComplete];
+	}
+
+	/**
+	 * @param int[] $contactIds Public contacts
+	 *
+	 * @return bool Whether one of the contacts doesn't want to be found by search engines
+	 */
+	public function hasUnsearchableAuthor(array $contactIds): bool
+	{
+		return $this->db->exists('contact', ['unsearchable' => true, 'id' => $contactIds]);
 	}
 
 	/**
@@ -189,14 +213,17 @@ final readonly class BlogPosts
 		return $counts;
 	}
 
+	/**
+	 * The reshared posts are limited to the same networks as on the regular profile
+	 */
 	private function getCondition(int $uid): array
 	{
 		return [
 			'`uid` = ? AND `self` AND `origin` AND `visible` AND NOT `deleted` AND `private` != ? AND `network` IN (?, ?, ?)
 			AND ((`gravity` = ? AND `wall`) OR (`gravity` = ? AND `verb` = ?
-				AND EXISTS(SELECT `uri-id` FROM `post-user-view` WHERE `uri-id` = `post-origin-view`.`thr-parent-id` AND `gravity` = ? AND ' . self::PUBLIC_CONDITION . ')))',
+				AND EXISTS(SELECT `uri-id` FROM `post-user-view` WHERE `uri-id` = `post-origin-view`.`thr-parent-id` AND `gravity` = ? AND `network` IN (?, ?) AND ' . self::PUBLIC_CONDITION . ')))',
 			$uid, Item::PRIVATE, ...Protocol::FEDERATED,
-			...[Item::GRAVITY_PARENT, Item::GRAVITY_ACTIVITY, Activity::ANNOUNCE, Item::GRAVITY_PARENT, 0, Item::PRIVATE],
+			...[Item::GRAVITY_PARENT, Item::GRAVITY_ACTIVITY, Activity::ANNOUNCE, Item::GRAVITY_PARENT, Protocol::ACTIVITYPUB, Protocol::DFRN, 0, Item::PRIVATE],
 		];
 	}
 

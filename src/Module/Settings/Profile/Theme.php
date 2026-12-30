@@ -14,13 +14,13 @@ use Friendica\App\BaseURL;
 use Friendica\App\Page;
 use Friendica\Content\ProfileTheme\Repository\Themes;
 use Friendica\Content\ProfileTheme\ThemeOptions;
+use Friendica\Content\ProfileTheme\ThemeSettings;
 use Friendica\Content\ProfileTheme\ThemeUrls;
 use Friendica\Content\ProfileTheme\TumblrThemeParser;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Model\Photo;
-use Friendica\Model\User;
+use Friendica\Core\Theme as CoreTheme;
 use Friendica\Module\BaseSettings;
 use Friendica\Module\Response;
 use Friendica\Navigation\SystemMessages;
@@ -44,6 +44,7 @@ class Theme extends BaseSettings
 	public function __construct(
 		private readonly Themes $themes,
 		private readonly ThemeOptions $themeOptions,
+		private readonly ThemeSettings $themeSettings,
 		private readonly TumblrThemeParser $parser,
 		private readonly ThemeUrls $urls,
 		private readonly FormSecurityToken $formSecurityToken,
@@ -98,6 +99,8 @@ class Theme extends BaseSettings
 	protected function content(array $request = []): string
 	{
 		parent::content();
+
+		$this->page->registerFooterScript(CoreTheme::getPathForFile('js/module/settings/profile/theme.js'));
 
 		$uid    = $this->session->getLocalUserId();
 		$hasOwn = $this->themes->hasOwn($uid);
@@ -184,55 +187,22 @@ class Theme extends BaseSettings
 		}
 
 		$theme  = $this->parser->parse($this->themes->getHtml($uid));
-		$values = $this->themes->getOptions($uid);
+		$values = [];
 		foreach ($this->themeOptions->getEditable($theme) as $key => $option) {
 			$value = $request[$this->getFieldName($key)] ?? null;
-			if (!is_string($value)) {
-				continue;
-			}
-
-			// The values of a list have to match exactly
-			if ($option['type'] !== 'select') {
-				$value = str_replace("\r\n", "\n", trim($value));
-			}
-
-			if ($this->themeOptions->isValid($option, $value)) {
+			if (is_string($value)) {
 				$values[$key] = $value;
-				if ($option['type'] === 'image' && $value !== '') {
-					$this->publishPhoto($uid, $value, $option['name']);
-				}
-			} else {
-				$this->systemMessages->addNotice($this->t('The value for "%s" is invalid and was not saved.', $option['name']));
 			}
 		}
 
-		$this->themes->saveOptions($uid, $selected, $this->themeOptions->getChanged($theme, $values));
+		$result = $this->themeSettings->saveOptions($uid, $theme, $values);
+		foreach ($result['invalid'] as $name) {
+			$this->systemMessages->addNotice($this->t('The value for "%s" is invalid and was not saved.', $name));
+		}
+		foreach ($result['hiddenPhotos'] as $name) {
+			$this->systemMessages->addNotice($this->t('The photo for "%s" is not public, your visitors can\'t see it.', $name));
+		}
 		$this->systemMessages->addInfo($this->t('Settings updated.'));
-	}
-
-	/**
-	 * Uploaded photos are only visible for their owner until they are used in a post. For the blog they have to be public.
-	 */
-	private function publishPhoto(int $uid, string $url, string $optionName): void
-	{
-		$photo = ['resource-id' => Photo::ridFromURI($url), 'uid' => $uid];
-		if ($photo['resource-id'] === '' || !Photo::exists($photo)) {
-			return;
-		}
-
-		$public = ['allow_cid' => '', 'allow_gid' => '', 'deny_cid' => '', 'deny_gid' => ''];
-		if (Photo::exists($photo + $public)) {
-			return;
-		}
-
-		$onlyOwner = ['allow_cid' => '<' . User::getOwnerDataById($uid)['id'] . '>'] + $public;
-		if (Photo::exists($photo + $onlyOwner)) {
-			Photo::setPermissionForResource($photo['resource-id'], $uid, '', '', '', '');
-			return;
-		}
-
-		// Photos that had been shared with selected contacts keep their permissions
-		$this->systemMessages->addNotice($this->t('The photo for "%s" is not public, your visitors can\'t see it.', $optionName));
 	}
 
 	/**
@@ -251,14 +221,11 @@ class Theme extends BaseSettings
 			return;
 		}
 
-		$html = (string) file_get_contents($upload['tmp_name']);
-		if (!mb_check_encoding($html, 'UTF-8') || stripos($html, '{block:Posts') === false) {
+		if (!$this->themeSettings->saveTheme($uid, (string) file_get_contents($upload['tmp_name']))) {
 			$this->systemMessages->addNotice($this->t('The file is not a Tumblr theme.'));
 			return;
 		}
 
-		$this->themes->saveOwn($uid, $html);
-		$this->themes->select($uid, Themes::OWN);
 		$this->systemMessages->addInfo($this->t('Your theme has been uploaded.'));
 	}
 }
