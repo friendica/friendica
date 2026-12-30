@@ -9,15 +9,23 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Addon;
 
+use Friendica\App\Arguments;
 use Friendica\App\Mode;
+use Friendica\App\Router;
 use Friendica\Console\Addon;
 use Friendica\Core\Container;
 use Friendica\Core\DiceContainer;
 use Friendica\Core\Hook;
+use Friendica\Core\Renderer;
+use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\DI;
 use Friendica\Event\PageEndEvent;
 use Friendica\Module\Admin\Addons\Details;
+use Friendica\Module\Admin\Addons\Index;
+use Friendica\Module\HTTPException\PageNotFound;
+use Friendica\BaseModule;
 use Friendica\Network\HTTPException\FoundException;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Service\Addon\AddonManager;
 use Friendica\Test\FixtureTestCase;
 
@@ -116,12 +124,14 @@ class AddonBootstrapTest extends FixtureTestCase
 
 				public function install(): void
 				{
+					$GLOBALS['zzbootstrap']['calls'][] = 'install';
 					%install%
 					$GLOBALS['zzbootstrap']['installed'] = true;
 				}
 
 				public function uninstall(): void
 				{
+					$GLOBALS['zzbootstrap']['calls'][] = 'uninstall';
 					$GLOBALS['zzbootstrap']['installed'] = false;
 				}
 			};
@@ -149,6 +159,14 @@ class AddonBootstrapTest extends FixtureTestCase
 		$container->method('create')->willReturnCallback(fn (string $name): object => $this->dice->create($name));
 
 		$this->manager()->bootAddons($container, $dispatcher);
+	}
+
+	private function loginAsAdmin(): void
+	{
+		DI::userSession()->set('authenticated', true);
+		DI::userSession()->set('uid', 1042);
+		DI::dba()->update('user', ['email' => 'admin@example.test'], ['uid' => 1042]);
+		DI::config()->set('config', 'admin_email', 'admin@example.test');
 	}
 
 	private function pageEnd(): string
@@ -202,6 +220,100 @@ class AddonBootstrapTest extends FixtureTestCase
 		$this->assertSame(1, $GLOBALS['zzbootstrap']['starts']);
 	}
 
+	public function testAnEventDispatchedDuringTheStartIsNotHandledByTheStartingAddon(): void
+	{
+		$this->enable($this->createAddon(__FUNCTION__, start: <<<'PHP'
+			if ($GLOBALS['zzbootstrap']['starts'] === 1) {
+				$GLOBALS['zzbootstrap']['nested'] = \Friendica\DI::eventDispatcher()->dispatch(new \Friendica\Event\PageEndEvent('<nested>'))->getHtml();
+			}
+			PHP));
+		$this->boot();
+
+		$this->assertSame('<body>My node', $this->pageEnd());
+		$this->assertSame('<nested>', $GLOBALS['zzbootstrap']['nested']);
+		$this->assertSame(1, $GLOBALS['zzbootstrap']['starts']);
+	}
+
+	public function testABootstrapFileCannotChangeTheVariablesOfTheFactory(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__);
+		$file  = 'addon/' . $addon . '/bootstrap.php';
+		file_put_contents($file, str_replace('return new class', "\$addonId = 'other';\n\nreturn new class", (string) file_get_contents($file)));
+		$factory = $this->dice->create(AddonFactory::class);
+
+		$this->assertSame($factory->create($addon), $factory->create($addon));
+	}
+
+	public function testABootstrapFileThatReturnsSomethingElseIsNotEnabled(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__);
+		file_put_contents('addon/' . $addon . '/bootstrap.php', "<?php\n\nreturn new \\stdClass();\n");
+		$this->boot();
+
+		$this->assertFalse($this->manager()->installAddon($addon));
+
+		$this->assertFalse($this->manager()->isAddonEnabled($addon));
+	}
+
+	public function testAChangedAddonIsUninstalledAndInstalledAgain(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__);
+		$this->boot();
+		$this->manager()->installAddon($addon);
+		touch('addon/' . $addon . '/bootstrap.php', time() - 100);
+		// The manager reads the file by its absolute path, which may still be cached
+		clearstatcache();
+
+		$this->manager()->reloadAddons();
+
+		$this->assertSame(['install', 'uninstall', 'install'], $GLOBALS['zzbootstrap']['calls']);
+		$this->assertSame(1, $GLOBALS['zzbootstrap']['starts']);
+		$this->assertTrue($this->manager()->isAddonEnabled($addon));
+	}
+
+	public function testTheAdminPageNamesAnAddonThatTheReloadHasDisabled(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__, install: "throw new \\RuntimeException('broken');");
+		$this->enable($addon);
+		$this->boot();
+		$this->loginAsAdmin();
+		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
+		$module         = $this->dice->create(Index::class, [[]]);
+		$_GET['action'] = 'reload';
+		$_GET['t']      = $_REQUEST['t'] = BaseModule::getFormSecurityToken('admin_addons');
+
+		try {
+			(new \ReflectionMethod($module, 'content'))->invoke($module, []);
+		} catch (FoundException) {
+			// the page redirects after the reload
+		} finally {
+			unset($_GET['action'], $_GET['t'], $_REQUEST['t']);
+		}
+
+		$this->assertStringContainsString($addon, implode(' ', DI::sysmsg()->flushNotices()));
+	}
+
+	public function testALeftOverFileOfAnOlderVersionHasNoRoute(): void
+	{
+		$addon = $this->createAddon(__FUNCTION__);
+		file_put_contents('addon/' . $addon . '/' . $addon . '.php', "<?php\n\nfunction {$addon}_module(): void {}\n");
+		$this->enable($addon);
+		$router = new Router(
+			['REQUEST_METHOD' => 'GET'],
+			'',
+			DI::l10n(),
+			DI::cache(),
+			DI::lock(),
+			DI::config(),
+			new Arguments($addon, $addon, $addon, [$addon], 1, 'GET'),
+			DI::eventDispatcher(),
+			$this->manager(),
+			DI::userSession(),
+		);
+
+		$this->assertSame(PageNotFound::class, $router->getModuleClass());
+	}
+
 	public function testAnAddonThatAsksForAnUnknownServiceDoesNotListen(): void
 	{
 		$addon = $this->createAddon(__FUNCTION__, '[Config::class, \\Friendica\\Database\\Database::class]');
@@ -245,10 +357,7 @@ class AddonBootstrapTest extends FixtureTestCase
 	{
 		$addon = $this->createAddon(__FUNCTION__);
 		file_put_contents('addon/' . $addon . '/' . $addon . '.php', "<?php\n\n\$GLOBALS['zzbootstrap']['leftover'] = true;\n");
-		DI::userSession()->set('authenticated', true);
-		DI::userSession()->set('uid', 1042);
-		DI::dba()->update('user', ['email' => 'admin@example.test'], ['uid' => 1042]);
-		DI::config()->set('config', 'admin_email', 'admin@example.test');
+		$this->loginAsAdmin();
 		$module = $this->dice->create(Details::class, [[], ['addon' => $addon]]);
 
 		try {

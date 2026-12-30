@@ -32,8 +32,13 @@ class Index extends BaseAdmin
 
 			switch ($_GET['action']) {
 				case 'reload':
+					$enabled = $addonHelper->getEnabledAddons();
 					$addonHelper->reloadAddons();
 					DI::sysmsg()->addInfo(DI::l10n()->t('Addons reloaded'));
+
+					foreach (array_diff($enabled, $addonHelper->getEnabledAddons()) as $disabled) {
+						DI::sysmsg()->addNotice(DI::l10n()->t('Addon %s failed to install.', $disabled));
+					}
 					break;
 
 				case 'toggle':

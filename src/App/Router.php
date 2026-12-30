@@ -23,6 +23,7 @@ use Friendica\Event\CollectRoutesEvent;
 use Friendica\LegacyModule;
 use Friendica\Module\HTTPException\MethodNotAllowed;
 use Friendica\Module\HTTPException\PageNotFound;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Module\Special\Options;
 use Friendica\Network\HTTPException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
@@ -274,7 +275,12 @@ class Router
 		} catch (NotFoundException $e) {
 			$moduleName = $this->args->getModuleName();
 			// Then we try addon-provided modules that we wrap in the LegacyModule class
-			if ($this->addonHelper->isAddonEnabled($moduleName) && file_exists("addon/{$moduleName}/{$moduleName}.php")) {
+			// A <name>.php next to a bootstrap.php is a left over of an older version
+			if (
+				$this->addonHelper->isAddonEnabled($moduleName)
+				&& file_exists("addon/{$moduleName}/{$moduleName}.php")
+				&& !is_file("addon/{$moduleName}/" . AddonFactory::BOOTSTRAP_FILE)
+			) {
 				//Check if module is an app and if public access to apps is allowed or not
 				$privateapps = $this->config->get('config', 'private_addons', false);
 				if (!$this->isLocalUser && Hook::isAddonApp($moduleName) && $privateapps) {

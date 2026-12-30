@@ -164,10 +164,11 @@ class StartPage implements AddonBootstrap
 * The constructor does no work.
 * `initAddon()` is called once, before the first listener, job or installation step of the addon.
 * If it fails, the failure is logged and not retried in the same request. A broken addon is skipped, the others keep running.
+* While `initAddon()` runs, the addon gets no events. An event that `initAddon()` causes itself, for example through a service, is not handed to its listener.
 * An addon that has something to do when it is enabled or disabled also implements `InstallableAddon`. An update disables and enables the addon again, so `uninstall()` must not delete data that has to survive it.
 * If `install()` fails, the addon stays disabled.
 * Friendica notices an update of an addon by the modification time of its `bootstrap.php`. A release that needs `install()` to run again has to change that file, for example its `Version:` line.
-* An addon that replaces an enabled addon of the old kind listens as soon as `bootstrap.php` is there. `install()` runs with the next reload of the addons, so a listener must not rely on it.
+* An addon that replaces an enabled addon of the old kind listens as soon as `bootstrap.php` is there. The next reload of the addons runs its `uninstall()` and then its `install()`, the `<addon>_uninstall()` of the old version is not called. Neither a listener nor `uninstall()` must rely on an earlier `install()`.
 * Enabling a `bootstrap.php` addon removes the legacy hooks registered for it, for example by its predecessor.
 * An addon declares no minimum version of Friendica. The branches of the addon repository match the releases of the core.
 

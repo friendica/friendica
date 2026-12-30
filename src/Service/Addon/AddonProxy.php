@@ -23,6 +23,8 @@ final class AddonProxy implements ManagedAddon
 {
 	private bool $isInitialized = false;
 
+	private bool $isStarting = false;
+
 	private ?\Throwable $initError = null;
 
 	public function __construct(private readonly AddonBootstrap $bootstrap) {}
@@ -56,15 +58,25 @@ final class AddonProxy implements ManagedAddon
 			throw $this->initError;
 		}
 
+		$this->isStarting = true;
+
 		try {
 			$this->bootstrap->initAddon(new AddonStartEvent($container));
 		} catch (\Throwable $th) {
 			$this->initError = $th;
 
 			throw $th;
+		} finally {
+			$this->isStarting = false;
 		}
 
 		$this->isInitialized = true;
+	}
+
+	/** True while initAddon() runs, the addon can't handle events yet */
+	public function isStarting(): bool
+	{
+		return $this->isStarting;
 	}
 
 	public function hasFailed(): bool

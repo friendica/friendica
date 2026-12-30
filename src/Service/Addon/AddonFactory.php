@@ -73,7 +73,8 @@ final class AddonFactory
 		$file = $this->getMainFile($addonId);
 
 		try {
-			$bootstrap = require $file;
+			// A scope of its own, so the file can't change the variables of this method
+			$bootstrap = (static fn (string $file): mixed => require $file)($file);
 
 			if (!$bootstrap instanceof AddonBootstrap) {
 				throw new \UnexpectedValueException(sprintf('%s must return an instance of %s.', $file, AddonBootstrap::class));

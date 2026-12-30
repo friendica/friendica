@@ -266,6 +266,11 @@ final class AddonManager implements AddonHelper
 				return;
 			}
 
+			// initAddon() has caused this event, it must not start the addon once more
+			if ($addon->isStarting()) {
+				return;
+			}
+
 			try {
 				$this->initAddon($addon);
 			} catch (\Throwable $th) {
@@ -338,7 +343,9 @@ final class AddonManager implements AddonHelper
 			$this->logger->debug("Addon {addon}: {action}", ['action' => 'reload', 'addon' => $addonId]);
 
 			$this->uninstallAddon($addonId);
-			$this->installAddon($addonId);
+			if (!$this->installAddon($addonId)) {
+				$this->logger->warning('Addon {addon} has been disabled, it could not be installed again', ['addon' => $addonId]);
+			}
 		}
 	}
 
