@@ -31,7 +31,8 @@ class OAuth
 	protected static $current_token = [];
 
 	/**
-	 * Get current user id, returns 0 if not logged in
+	 * Get current user id, returns 0 if not logged in.
+	 * A token that only grants the "profile" scope doesn't log in the user, use the token to get the user id.
 	 *
 	 * @return int User ID
 	 */
@@ -39,7 +40,7 @@ class OAuth
 	{
 		if (empty(self::$current_user_id)) {
 			$token = self::getCurrentApplicationToken();
-			if (!empty($token['uid'])) {
+			if (!empty($token['uid']) && self::grantsMoreThanProfile($token)) {
 				self::$current_user_id = $token['uid'];
 			} else {
 				self::$current_user_id = 0;
@@ -83,11 +84,12 @@ class OAuth
 
 		$condition = ['access_token' => trim(substr((string) $authorization, 7))];
 
-		$token = DBA::selectFirst('application-view', ['uid', 'id', 'name', 'website', 'created_at', 'read', 'write', 'follow', 'push'], $condition);
+		$token = DBA::selectFirst('application-view', ['uid', 'id', 'name', 'website', 'created_at', 'scopes', 'read', 'write', 'follow', 'push'], $condition);
 		if (!DBA::isResult($token)) {
 			DI::logger()->notice('Token not found', $condition);
 			return [];
 		}
+		$token[BaseApi::SCOPE_PROFILE] = self::grantsProfile($token);
 		DI::logger()->debug('Token found', $token);
 
 		$user = User::getById($token['uid'], ['uid', 'parent-uid', 'last-activity', 'login_date']);
@@ -173,7 +175,8 @@ class OAuth
 	/**
 	 * Returns the supported scopes from the given list of scopes.
 	 * Granular scopes like "write:follows" are kept, they are supported via the part before the colon.
-	 * Unknown scopes like "profile" or "admin:read" are dropped.
+	 * The scope "profile" has no granular scopes.
+	 * Unknown scopes like "admin:read" are dropped.
 	 *
 	 * @param string $scope List of scopes, separated by whitespace
 	 * @return string[]
@@ -184,7 +187,7 @@ class OAuth
 
 		$scopes = [];
 		foreach (preg_split('/\s+/', trim($scope), -1, PREG_SPLIT_NO_EMPTY) as $entry) {
-			if (in_array(strtolower(explode(':', $entry, 2)[0]), $supported, true)) {
+			if (strtolower($entry) === BaseApi::SCOPE_PROFILE || in_array(strtolower(explode(':', $entry, 2)[0]), $supported, true)) {
 				$scopes[] = $entry;
 			}
 		}
@@ -192,7 +195,8 @@ class OAuth
 	}
 
 	/**
-	 * Returns the scope flags that are contained in the given list of scopes
+	 * Returns the scope flags that are contained in the given list of scopes.
+	 * The flags are stored in the fields with the same name, "profile" has no such field, see hasProfileScope().
 	 *
 	 * @param string $scope List of scopes, separated by whitespace
 	 * @return array<string, bool> Flag per scope, indexed by the scope name
@@ -201,9 +205,38 @@ class OAuth
 	{
 		$flags = [BaseApi::SCOPE_READ => false, BaseApi::SCOPE_WRITE => false, BaseApi::SCOPE_FOLLOW => false, BaseApi::SCOPE_PUSH => false];
 		foreach (self::parseScopes($scope) as $entry) {
-			$flags[strtolower(explode(':', $entry, 2)[0])] = true;
+			$name = strtolower(explode(':', $entry, 2)[0]);
+			if (isset($flags[$name])) {
+				$flags[$name] = true;
+			}
 		}
 		return $flags;
+	}
+
+	/**
+	 * Checks if the given list of scopes contains the "profile" scope
+	 *
+	 * @param string $scope List of scopes, separated by whitespace
+	 */
+	public static function hasProfileScope(string $scope): bool
+	{
+		return in_array(BaseApi::SCOPE_PROFILE, array_map(strtolower(...), self::parseScopes($scope)), true);
+	}
+
+	/**
+	 * Checks if the given token or application grants the "profile" scope, which is a part of "read"
+	 */
+	private static function grantsProfile(array $record): bool
+	{
+		return !empty($record[BaseApi::SCOPE_READ]) || self::hasProfileScope($record['scopes'] ?? '');
+	}
+
+	/**
+	 * Checks if the given token grants at least one of the scopes that are stored as flags
+	 */
+	private static function grantsMoreThanProfile(array $token): bool
+	{
+		return !empty($token[BaseApi::SCOPE_READ]) || !empty($token[BaseApi::SCOPE_WRITE]) || !empty($token[BaseApi::SCOPE_FOLLOW]) || !empty($token[BaseApi::SCOPE_PUSH]);
 	}
 
 	/**
@@ -220,7 +253,7 @@ class OAuth
 				return false;
 			}
 		}
-		return true;
+		return !self::hasProfileScope($scope) || self::grantsProfile($record);
 	}
 
 	/**

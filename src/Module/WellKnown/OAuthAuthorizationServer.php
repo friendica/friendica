@@ -47,7 +47,7 @@ class OAuthAuthorizationServer extends BaseModule
 			'token_endpoint'                             => $this->baseUrl . '/oauth/token',
 			'revocation_endpoint'                        => $this->baseUrl . '/oauth/revoke',
 			'app_registration_endpoint'                  => $this->baseUrl . '/api/v1/apps',
-			'scopes_supported'                           => [BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH],
+			'scopes_supported'                           => [BaseApi::SCOPE_READ, BaseApi::SCOPE_WRITE, BaseApi::SCOPE_FOLLOW, BaseApi::SCOPE_PUSH, BaseApi::SCOPE_PROFILE],
 			'response_types_supported'                   => ['code'],
 			'response_modes_supported'                   => ['query'],
 			'grant_types_supported'                      => ['authorization_code', 'client_credentials'],

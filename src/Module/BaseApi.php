@@ -38,11 +38,12 @@ abstract class BaseApi extends BaseModule
 {
 	public const LOG_PREFIX = 'API {action} - ';
 
-	public const SCOPE_READ   = 'read';
-	public const SCOPE_WRITE  = 'write';
-	public const SCOPE_FOLLOW = 'follow';
-	public const SCOPE_PUSH   = 'push';
-	public const SCOPE_ANY    = 'any';
+	public const SCOPE_READ    = 'read';
+	public const SCOPE_WRITE   = 'write';
+	public const SCOPE_FOLLOW  = 'follow';
+	public const SCOPE_PUSH    = 'push';
+	public const SCOPE_PROFILE = 'profile';
+	public const SCOPE_ANY     = 'any';
 
 	/**
 	 * @var array
@@ -524,7 +525,8 @@ abstract class BaseApi extends BaseModule
 	{
 		$uid = OAuth::getCurrentUserID();
 
-		if (empty($uid)) {
+		// A valid token without a user must not be treated as basic auth credentials
+		if (empty($uid) && empty(OAuth::getCurrentApplicationToken())) {
 			$uid = BasicAuth::getCurrentUserID(false);
 		}
 
@@ -551,7 +553,7 @@ abstract class BaseApi extends BaseModule
 	 * Check if the provided scope does exist.
 	 * halts execution on missing scope or when not logged in.
 	 *
-	 * @param string $scope the requested scope (read, write, follow, push, any)
+	 * @param string $scope the requested scope (read, write, follow, push, profile, any)
 	 */
 	public function checkAllowedScope(string $scope)
 	{

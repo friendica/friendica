@@ -92,7 +92,8 @@ class BasicAuth
 			'read'       => true,
 			'write'      => true,
 			'follow'     => true,
-			'push'       => false];
+			'push'       => false,
+			'profile'    => true];
 
 		return self::$current_token;
 	}

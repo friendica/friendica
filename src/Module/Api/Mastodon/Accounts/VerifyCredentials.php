@@ -22,8 +22,10 @@ class VerifyCredentials extends BaseApi
 	 */
 	protected function rawContent(array $request = [])
 	{
-		$this->checkAllowedScope(self::SCOPE_READ);
-		$uid = self::getCurrentUserID();
+		$this->checkAllowedScope(self::SCOPE_PROFILE);
+
+		// A token that only grants the "profile" scope doesn't log in the user, so the user id is taken from the token
+		$uid = (int) self::getCurrentApplication()['uid'];
 
 		$self = User::getOwnerDataById($uid);
 		if (empty($self)) {
