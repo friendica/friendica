@@ -8772,8 +8772,8 @@ msgstr ""
 msgid "Pick Rules"
 msgstr ""
 
-#: src/Module/Moderation/Report/Create.php:254
-msgid "Please pick below the node rules you believe this contact violated."
+#: src/Module/Moderation/Report/Create.php:239
+msgid "Please optionally pick the node rules you believe this contact violated."
 msgstr ""
 
 #: src/Module/Moderation/Report/Create.php:312
