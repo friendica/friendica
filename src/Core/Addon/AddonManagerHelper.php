@@ -156,7 +156,6 @@ final class AddonManagerHelper implements AddonHelper
 		$addonId = Strings::sanitizeFilePathItem($addonId);
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'uninstall', 'addon' => $addonId]);
-		$this->config->delete('addons', $addonId);
 
 		$addon_file_path = $this->getAddonPath() . '/' . $addonId . '/' . $addonId . '.php';
 
@@ -167,7 +166,19 @@ final class AddonManagerHelper implements AddonHelper
 			$func();
 		}
 
-		// Remove registered hooks for the addon
+		// The addon stays enabled if its uninstall function throws, e.g. because its storage backend is in use
+		$this->config->delete('addons', $addonId);
+
+		$this->deleteHooks($addonId);
+
+		$this->addons = array_values(array_diff($this->addons, [$addonId]));
+	}
+
+	/**
+	 * Removes all registered hooks of an addon
+	 */
+	private function deleteHooks(string $addonId): void
+	{
 		// Handles both relative and absolute file paths
 		$condition = ['`file` LIKE ?', "%/$addonId/$addonId.php"];
 
@@ -176,8 +187,6 @@ final class AddonManagerHelper implements AddonHelper
 		if ($result) {
 			$this->cache->delete('routerDispatchData');
 		}
-
-		unset($this->addons[array_search($addonId, $this->addons)]);
 	}
 
 	/**
@@ -213,7 +222,16 @@ final class AddonManagerHelper implements AddonHelper
 
 			$this->logger->debug("Addon {addon}: {action}", ['action' => 'reload', 'addon' => $addonId]);
 
-			$this->uninstallAddon($addonId);
+			try {
+				$this->uninstallAddon($addonId);
+			} catch (\Throwable $th) {
+				// Install it anyway, otherwise every following reload fails as well
+				$this->logger->warning('Addon {addon} could not be uninstalled for the reload', ['addon' => $addonId, 'exception' => $th]);
+
+				// The new version registers its own hooks
+				$this->deleteHooks($addonId);
+			}
+
 			$this->installAddon($addonId);
 		}
 	}

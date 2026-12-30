@@ -40,8 +40,13 @@ class Index extends BaseAdmin
 					$addon = $_GET['addon'] ?? '';
 
 					if ($addonHelper->isAddonEnabled($addon)) {
-						$addonHelper->uninstallAddon($addon);
-						DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+						try {
+							$addonHelper->uninstallAddon($addon);
+							DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
+						} catch (\Throwable $exception) {
+							$this->logger->error('Addon {addon} could not be disabled', ['addon' => $addon, 'exception' => $exception]);
+							DI::sysmsg()->addNotice(DI::l10n()->t('Addon %s could not be disabled: %s', $addon, $exception->getMessage()));
+						}
 					} elseif ($addonHelper->installAddon($addon)) {
 						DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s enabled.', $addon));
 					} else {

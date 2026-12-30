@@ -16,9 +16,11 @@ use Friendica\Core\Addon\Exception\AddonInvalidConfigFileException;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\Database\Database;
 use Friendica\Util\Profiler;
 use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamDirectory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -551,5 +553,137 @@ class AddonManagerHelperTest extends TestCase
 		$this->expectExceptionMessage('Addon reinstalled');
 
 		$addonManagerHelper->reloadAddons();
+	}
+
+	public function testUninstallAddonKeepsAddonEnabledIfUninstallFunctionThrows(): void
+	{
+		$addonName = __FUNCTION__;
+
+		$root = $this->createAddonWithFailingUninstall($addonName);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->method('get')->willReturn([$addonName => ['last_update' => 0, 'admin' => false]]);
+		$config->expects($this->never())->method('delete');
+
+		$database = $this->createMock(Database::class);
+		$database->expects($this->never())->method('delete');
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$database,
+			$config,
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->loadAddons();
+
+		try {
+			$addonManagerHelper->uninstallAddon($addonName);
+			$this->fail('The exception of the uninstall function was swallowed');
+		} catch (StorageException $exception) {
+			$this->assertSame('Backend in use', $exception->getMessage());
+		}
+
+		$this->assertSame([$addonName], $addonManagerHelper->getEnabledAddons());
+	}
+
+	public function testUninstallAddonRemovesAddonFromConfig(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+		]);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->once())->method('delete')->with('addons', 'helloaddon');
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$this->createStub(Database::class),
+			$config,
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->uninstallAddon('helloaddon');
+	}
+
+	public function testUninstallAddonKeepsOtherAddonsIfAddonIsNotEnabled(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(['otheraddon' => ['last_update' => 0, 'admin' => false]]);
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$this->createStub(Database::class),
+			$config,
+			$this->createStub(ICanCache::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->loadAddons();
+		$addonManagerHelper->uninstallAddon('missingaddon');
+
+		$this->assertSame(['otheraddon'], $addonManagerHelper->getEnabledAddons());
+	}
+
+	public function testReloadAddonsInstallsAddonIfUninstallFunctionThrows(): void
+	{
+		$addonName = __FUNCTION__;
+
+		$root = $this->createAddonWithFailingUninstall($addonName);
+		$root->getChild($addonName . '/' . $addonName . '.php')->lastModified(1234567890);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->method('get')->willReturn([$addonName => ['last_update' => 0, 'admin' => false]]);
+		// The new timestamp prevents that the next reload tries it again
+		$config->expects($this->once())->method('set')->with(
+			'addons',
+			$addonName,
+			['last_update' => 1234567890, 'admin' => false],
+		);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		// Hooks that the new version doesn't register anymore must not stay
+		$database = $this->createMock(Database::class);
+		$database->expects($this->once())->method('delete')->with('hook', ['`file` LIKE ?', "%/$addonName/$addonName.php"]);
+
+		$addonManagerHelper = new AddonManagerHelper(
+			$root->url(),
+			$database,
+			$config,
+			$this->createStub(ICanCache::class),
+			$logger,
+			$this->createStub(Profiler::class),
+		);
+
+		$addonManagerHelper->loadAddons();
+		$addonManagerHelper->reloadAddons();
+
+		$this->assertSame([$addonName], $addonManagerHelper->getEnabledAddons());
+	}
+
+	private function createAddonWithFailingUninstall(string $addonName): vfsStreamDirectory
+	{
+		return vfsStream::setup($addonName . '_addons', 0777, [
+			$addonName => [
+				$addonName . '.php' => <<<PHP
+					<?php
+					function {$addonName}_uninstall()
+					{
+						throw new \Friendica\Core\Storage\Exception\StorageException("Backend in use");
+					}
+					PHP,
+			],
+		]);
 	}
 }
