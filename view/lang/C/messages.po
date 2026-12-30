@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:04+0100\n"
+"POT-Creation-Date: 2026-12-30 10:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2159,7 +2159,7 @@ msgid "Posts"
 msgstr ""
 
 #: src/Content/Item.php:431 src/Content/Nav.php:296 src/Model/Contact.php:1298
-#: src/Model/Contact.php:1309 src/Module/Admin/Addons/Details.php:140
+#: src/Model/Contact.php:1309 src/Module/Admin/Addons/Details.php:145
 #: src/Module/Admin/Themes/Details.php:85 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:184 src/Module/Welcome.php:39
 #: view/theme/frio/theme.php:231
@@ -3177,6 +3177,11 @@ msgstr ""
 msgid "template engine is not registered!"
 msgstr ""
 
+#: src/Core/Storage/Repository/StorageManager.php:319
+#, php-format
+msgid "Cannot unregister %s, because it's currently active."
+msgstr ""
+
 #: src/Core/Storage/Type/FilesystemConfig.php:55
 msgid "Storage base path"
 msgstr ""
@@ -4112,31 +4117,36 @@ msgstr ""
 msgid "Addon not found."
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:63 src/Module/Admin/Addons/Index.php:44
+#: src/Module/Admin/Addons/Details.php:64 src/Module/Admin/Addons/Index.php:45
 #, php-format
 msgid "Addon %s disabled."
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:66 src/Module/Admin/Addons/Index.php:46
+#: src/Module/Admin/Addons/Details.php:67 src/Module/Admin/Addons/Index.php:48
+#, php-format
+msgid "Addon %s could not be disabled: %s"
+msgstr ""
+
+#: src/Module/Admin/Addons/Details.php:71 src/Module/Admin/Addons/Index.php:51
 #, php-format
 msgid "Addon %s enabled."
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:75
+#: src/Module/Admin/Addons/Details.php:80
 #: src/Module/Admin/Themes/Details.php:38
 msgid "Disable"
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:78
+#: src/Module/Admin/Addons/Details.php:83
 #: src/Module/Admin/Themes/Details.php:41
 msgid "Enable"
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:101
+#: src/Module/Admin/Addons/Details.php:106
 msgid "Invalid Addon found."
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:137 src/Module/Admin/Addons/Index.php:83
+#: src/Module/Admin/Addons/Details.php:142 src/Module/Admin/Addons/Index.php:88
 #: src/Module/Admin/Federation.php:225 src/Module/Admin/Logs/Settings.php:74
 #: src/Module/Admin/Logs/View.php:101 src/Module/Admin/Queue.php:64
 #: src/Module/Admin/Roles.php:124 src/Module/Admin/Site.php:459
@@ -4146,22 +4156,22 @@ msgstr ""
 msgid "Administration"
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:138 src/Module/Admin/Addons/Index.php:84
+#: src/Module/Admin/Addons/Details.php:143 src/Module/Admin/Addons/Index.php:89
 #: src/Module/BaseAdmin.php:78 src/Module/BaseSettings.php:127
 msgid "Addons"
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:139
+#: src/Module/Admin/Addons/Details.php:144
 #: src/Module/Admin/Themes/Details.php:84
 msgid "Toggle"
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:152
+#: src/Module/Admin/Addons/Details.php:157
 #: src/Module/Admin/Themes/Details.php:92
 msgid "Author: "
 msgstr ""
 
-#: src/Module/Admin/Addons/Details.php:153
+#: src/Module/Admin/Addons/Details.php:158
 #: src/Module/Admin/Themes/Details.php:93
 msgid "Maintainer: "
 msgstr ""
@@ -4170,12 +4180,12 @@ msgstr ""
 msgid "Addons reloaded"
 msgstr ""
 
-#: src/Module/Admin/Addons/Index.php:48
+#: src/Module/Admin/Addons/Index.php:53
 #, php-format
 msgid "Addon %s failed to install."
 msgstr ""
 
-#: src/Module/Admin/Addons/Index.php:85 src/Module/Admin/Features.php:69
+#: src/Module/Admin/Addons/Index.php:90 src/Module/Admin/Features.php:69
 #: src/Module/Admin/Logs/Settings.php:76 src/Module/Admin/Site.php:462
 #: src/Module/Admin/Themes/Index.php:105 src/Module/Admin/Tos.php:72
 #: src/Module/Settings/Addons.php:73 src/Module/Settings/Connectors.php:155
@@ -4187,11 +4197,11 @@ msgstr ""
 msgid "Save Settings"
 msgstr ""
 
-#: src/Module/Admin/Addons/Index.php:86
+#: src/Module/Admin/Addons/Index.php:91
 msgid "Reload active addons"
 msgstr ""
 
-#: src/Module/Admin/Addons/Index.php:90
+#: src/Module/Admin/Addons/Index.php:95
 #, php-format
 msgid "There are currently no addons available on your node. You can find the official addon repository at %1$s."
 msgstr ""
