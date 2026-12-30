@@ -363,6 +363,25 @@ class Feed
 		return $title;
 	}
 
+	/**
+	 * Posts that are mirrored as own posts get their guid from the link in the feed
+	 */
+	private static function getMirrorGuid(string $plink): string
+	{
+		return DI::postUriGenerator()->guidFromUri($plink, DI::baseUrl()->getHost());
+	}
+
+	/**
+	 * Check if there is already a stored or a delayed post with this uri
+	 */
+	private static function isKnownEntry(string $uri, int $uid): bool
+	{
+		// Posts are stored with a trimmed and shortened uri, see "ItemHelper::prepareItemData"
+		$stored = substr(trim($uri), 0, 255);
+
+		return Post::exists(['uid' => $uid, 'uri' => $stored]) || Post\Delayed::exists($uri, $uid);
+	}
+
 	private static function processEntries(DOMNodeList $entries, int $total_items, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, bool $dryRun): array
 	{
 		$postings       = [];
@@ -457,14 +476,6 @@ class Feed
 
 			$orig_plink = $item['plink'];
 
-			if (!$dryRun) {
-				try {
-					$item['plink'] = DI::httpClient()->finalUrl($item['plink']);
-				} catch (TransferException $exception) {
-					DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
-				}
-			}
-
 			$item['title'] = self::getTitleFromItemOrEntry($item, $xpath, $atomns, $entry);
 
 			$published = XML::getFirstNodeValue($xpath, $atomns . ':published/text()', $entry);
@@ -508,6 +519,21 @@ class Feed
 					continue;
 				}
 				$creation_dates[] = DateTimeFormat::utc($item['created']);
+
+				if (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
+					DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
+					continue;
+				}
+
+				$stored_uri = $item['uri'];
+				if ((int) $contact['remote_self'] === LocalRelationship::MIRROR_OWN_POST) {
+					$stored_uri = DI::postUriGenerator()->newURI(self::getMirrorGuid($orig_plink));
+				}
+
+				if (self::isKnownEntry($stored_uri, $item['uid'])) {
+					DI::logger()->info('Post already created or exists in the delayed posts queue', ['uid' => $item['uid'], 'uri' => $stored_uri]);
+					continue;
+				}
 			}
 
 			$creator = XML::getFirstNodeValue($xpath, 'author/text()', $entry);
@@ -614,9 +640,13 @@ class Feed
 			} elseif (!Item::isValid($item)) {
 				DI::logger()->info('Feed item is invalid', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
 				continue;
-			} elseif (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
-				DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
-				continue;
+			}
+
+			// This requests the page of the entry, so it is only done for entries that are going to be imported
+			try {
+				$item['plink'] = DI::httpClient()->finalUrl($item['plink']);
+			} catch (TransferException $exception) {
+				DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
 			}
 
 			if (!empty($item['plink'])) {
@@ -720,7 +750,7 @@ class Feed
 			// Distributed items should have a well-formatted URI.
 			// Additionally, we have to avoid conflicts with identical URI between imported feeds and these items.
 			if ($notify) {
-				$item['guid'] = DI::postUriGenerator()->guidFromUri($orig_plink, DI::baseUrl()->getHost());
+				$item['guid'] = self::getMirrorGuid($orig_plink);
 				$item['uri']  = DI::postUriGenerator()->newURI($item['guid']);
 				unset($item['plink']);
 				unset($item['thr-parent']);
@@ -730,8 +760,7 @@ class Feed
 				$notify = Worker::PRIORITY_MEDIUM;
 			}
 
-			$condition = ['uid' => $item['uid'], 'uri' => $item['uri']];
-			if (!Post::exists($condition) && !Post\Delayed::exists($item['uri'], $item['uid'])) {
+			if (!self::isKnownEntry($item['uri'], $item['uid'])) {
 				if (!$notify) {
 					Post\Delayed::publish($item, (int) $notify, $taglist, $attachments);
 				} else {
