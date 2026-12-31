@@ -337,6 +337,13 @@ Matching is exact, blocking a domain doesn't block subdomains.
 The federation statistics page gives you a short summery of the nodes/servers/pods of the decentralized social network federation your node knows.
 These numbers are not complete and only contain nodes from networks Friendica federates directly with.
 
+By default, only servers are counted that your node had reached in the last 180 days.
+Servers without contact in that time could have vanished without being noticed, especially when "Only update contacts/servers with local data" is enabled.
+The tab "All known" includes them as well.
+
+Every platform has its own page with the used versions, the size of the servers and the servers with the most active users.
+All numbers about users and posts are reported by the servers themselves and can't be verified.
+
 ## Delete Item
 
 Using this page an admin can delete postings and eventually associated discussion threads from their Friendica node.

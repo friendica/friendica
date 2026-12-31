@@ -409,28 +409,51 @@ a {
   font-weight: bold;
   color: #00a700;
 }
-.federation-graph {
-  margin: 0 auto;
-  float: right;
-}
-.federation-network-graph {
-  float: left;
-  margin: 20px;
-}
-ul.federation-stats,
 ul.credits {
   list-style: none;
 }
-ul.federation-stats li,
 ul.credits li {
   float: left;
   width: 240px;
 }
-table#federation-stats {
+.federation-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em 2em;
+  margin: 1em 0;
+}
+.federation-facts dt {
+  font-weight: normal;
+}
+.federation-facts dd {
+  margin: 0;
+  font-size: 1.5em;
+}
+.federation-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em 2em;
+}
+.federation-charts section {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.federation-chart {
+  position: relative;
+}
+.federation-table {
+  overflow-x: auto;
+}
+.federation-table table {
   width: 100%;
 }
-td.federation-data {
-  border-bottom: 1px solid #000;
+.federation-table .number {
+  text-align: right;
+}
+/* The themes break the table cells of the admin pages with !important */
+#adminpage .federation-table td.number,
+#adminpage .federation-table td.date {
+  white-space: nowrap !important;
 }
 
 .contact-entry-photo img {

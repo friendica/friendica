@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 13:57+0000\n"
+"POT-Creation-Date: 2027-01-02 12:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,7 +46,7 @@ msgid "Item not found."
 msgstr ""
 
 #: mod/item.php:526 mod/message.php:57 mod/message.php:141 mod/photos.php:117
-#: mod/photos.php:401 src/Model/Event.php:524 src/Module/Attach.php:40
+#: mod/photos.php:401 src/Model/Event.php:524 src/Module/Attach.php:47
 #: src/Module/BaseApi.php:97 src/Module/BaseNotifications.php:82
 #: src/Module/BaseSettings.php:38 src/Module/Calendar/Event/API.php:76
 #: src/Module/Calendar/Event/Form.php:73 src/Module/Calendar/Export.php:79
@@ -65,16 +65,17 @@ msgstr ""
 #: src/Module/Group.php:75 src/Module/Groups.php:54 src/Module/Groups.php:71
 #: src/Module/Groups/Discover.php:55 src/Module/Invite.php:28
 #: src/Module/Invite.php:117 src/Module/Item/Seen.php:56
-#: src/Module/Notifications/Notification.php:59
+#: src/Module/Media/Stream.php:74 src/Module/Notifications/Notification.php:59
 #: src/Module/Notifications/Notification.php:104
 #: src/Module/Photo/AlbumDownload.php:55 src/Module/Post/Edit.php:85
 #: src/Module/Profile/Common.php:52 src/Module/Profile/Contacts.php:52
 #: src/Module/Profile/Photos.php:75 src/Module/Profile/Schedule.php:27
 #: src/Module/Profile/Schedule.php:44 src/Module/Register.php:79
-#: src/Module/Register.php:277 src/Module/Register.php:314
-#: src/Module/Search/Directory.php:23 src/Module/Search/SavedList.php:57
-#: src/Module/Settings/Account.php:36 src/Module/Settings/Account.php:345
-#: src/Module/Settings/Channels.php:54 src/Module/Settings/Channels.php:135
+#: src/Module/Register.php:279 src/Module/Register.php:291
+#: src/Module/Register.php:328 src/Module/Search/Directory.php:23
+#: src/Module/Search/SavedList.php:57 src/Module/Settings/Account.php:36
+#: src/Module/Settings/Account.php:345 src/Module/Settings/Channels.php:54
+#: src/Module/Settings/Channels.php:135
 #: src/Module/Settings/ContactImport.php:45
 #: src/Module/Settings/ContactImport.php:110
 #: src/Module/Settings/Delegation.php:103 src/Module/Settings/Display.php:93
@@ -94,7 +95,7 @@ msgid "Permission denied."
 msgstr ""
 
 #: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:289
-#: src/Module/Deck.php:87 view/theme/frio/src/FrioTheme.php:306
+#: src/Module/Deck.php:87 view/theme/frio/src/FrioTheme.php:301
 msgid "Messages"
 msgstr ""
 
@@ -249,7 +250,7 @@ msgstr[1] ""
 #: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:231
 #: src/Module/Profile/Photos.php:66 src/Module/Profile/Posts.php:40
 #: src/Module/Profile/Posts.php:57 src/Module/Profile/RemoteFollow.php:47
-#: src/Module/Profile/ThemePage.php:55 src/Module/Register.php:335
+#: src/Module/Profile/ThemePage.php:55 src/Module/Register.php:349
 msgid "User not found."
 msgstr ""
 
@@ -1580,8 +1581,11 @@ msgid "Reply to %s"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:404
-#: src/Module/BaseProfile.php:136 src/Module/Contact.php:416
-#: src/Module/Contact.php:549 src/Module/Conversation/Channel.php:102
+#: src/Module/Admin/Federation/Index.php:69
+#: src/Module/Admin/Federation/Platform.php:52
+#: src/Module/Admin/Federation/Platform.php:131 src/Module/BaseProfile.php:136
+#: src/Module/Contact.php:416 src/Module/Contact.php:549
+#: src/Module/Conversation/Channel.php:102
 #: src/Module/Conversation/Community.php:91
 #: src/Module/Conversation/Network.php:393
 #: src/Module/Moderation/BaseUsers.php:122
@@ -2383,11 +2387,11 @@ msgstr ""
 msgid "%1$s tagged %2$s's %3$s with %4$s"
 msgstr ""
 
-#: src/Content/Item.php:428 view/theme/frio/src/FrioTheme.php:332
+#: src/Content/Item.php:428 view/theme/frio/src/FrioTheme.php:327
 msgid "Turn on notifications for this post"
 msgstr ""
 
-#: src/Content/Item.php:429 view/theme/frio/src/FrioTheme.php:349
+#: src/Content/Item.php:429 view/theme/frio/src/FrioTheme.php:344
 msgid "Fetch more replies"
 msgstr ""
 
@@ -2409,7 +2413,7 @@ msgstr ""
 #: src/Model/Contact.php:1370 src/Module/Admin/Addons/Details.php:149
 #: src/Module/Admin/Themes/Details.php:81 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:198 src/Module/Welcome.php:39
-#: view/theme/frio/src/FrioTheme.php:307
+#: view/theme/frio/src/FrioTheme.php:302
 msgid "Settings"
 msgstr ""
 
@@ -2467,7 +2471,7 @@ msgstr ""
 
 #: src/Content/Nav.php:105 src/Content/Nav.php:274
 #: src/Content/Widget/SidebarMenu.php:141 src/Module/Help.php:70
-#: view/theme/frio/src/FrioTheme.php:304
+#: view/theme/frio/src/FrioTheme.php:299
 msgid "Home"
 msgstr ""
 
@@ -2502,11 +2506,11 @@ msgstr ""
 #: src/Content/Nav.php:209 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
 #: src/Module/Settings/Profile/Theme.php:130
-#: view/theme/frio/src/FrioTheme.php:298
+#: view/theme/frio/src/FrioTheme.php:293
 msgid "Photos"
 msgstr ""
 
-#: src/Content/Nav.php:209 view/theme/frio/src/FrioTheme.php:298
+#: src/Content/Nav.php:209 view/theme/frio/src/FrioTheme.php:293
 msgid "My photos"
 msgstr ""
 
@@ -2532,11 +2536,11 @@ msgstr ""
 #: src/Content/Nav.php:218 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:501
 #: src/Module/Contact/Profile.php:454 src/Module/Profile/Profile.php:255
-#: src/Module/Welcome.php:44 view/theme/frio/src/FrioTheme.php:292
+#: src/Module/Welcome.php:44 view/theme/frio/src/FrioTheme.php:287
 msgid "Profile"
 msgstr ""
 
-#: src/Content/Nav.php:218 view/theme/frio/src/FrioTheme.php:292
+#: src/Content/Nav.php:218 view/theme/frio/src/FrioTheme.php:287
 msgid "My profile"
 msgstr ""
 
@@ -2581,7 +2585,7 @@ msgstr ""
 #: src/Content/Nav.php:242 src/Content/Nav.php:307
 #: src/Content/Text/HTML.php:892 src/Module/BaseProfile.php:60
 #: src/Module/Contact.php:205 src/Module/Contact.php:423
-#: src/Module/Contact.php:517 view/theme/frio/src/FrioTheme.php:308
+#: src/Module/Contact.php:517 view/theme/frio/src/FrioTheme.php:303
 msgid "Contacts"
 msgstr ""
 
@@ -2593,7 +2597,7 @@ msgstr ""
 #: src/Module/BaseProfile.php:81 src/Module/BaseProfile.php:84
 #: src/Module/BaseProfile.php:90 src/Module/BaseProfile.php:93
 #: src/Module/Calendar/Show.php:113 src/Module/Settings/Display.php:515
-#: view/theme/frio/src/FrioTheme.php:299 view/theme/frio/src/FrioTheme.php:305
+#: view/theme/frio/src/FrioTheme.php:294 view/theme/frio/src/FrioTheme.php:300
 msgid "Calendar"
 msgstr ""
 
@@ -2710,7 +2714,7 @@ msgstr ""
 msgid "Account settings"
 msgstr ""
 
-#: src/Content/Nav.php:307 view/theme/frio/src/FrioTheme.php:308
+#: src/Content/Nav.php:307 view/theme/frio/src/FrioTheme.php:303
 msgid "Manage/edit friends and contacts"
 msgstr ""
 
@@ -2894,28 +2898,28 @@ msgstr ""
 msgid "Results are shown when the poll ends."
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1017
+#: src/Content/Post/Repository/PostMedia.php:1023
 msgid "Show external content?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1017
+#: src/Content/Post/Repository/PostMedia.php:1023
 #, php-format
 msgid "Show external content from %s?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1018
+#: src/Content/Post/Repository/PostMedia.php:1024
 msgid "Once"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1019
+#: src/Content/Post/Repository/PostMedia.php:1025
 msgid "Always"
 msgstr ""
 
-#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:135 src/Model/Item.php:3650
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:135 src/Model/Item.php:3664
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:138 src/Model/Item.php:3648
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:138 src/Model/Item.php:3662
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
@@ -2970,8 +2974,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3713
-#: src/Model/Item.php:3719 src/Model/Item.php:3720
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3727
+#: src/Model/Item.php:3733 src/Model/Item.php:3734
 msgid "Link to source"
 msgstr ""
 
@@ -3626,7 +3630,7 @@ msgid "The debug logfile '%s' is not usable. No logging possible (error: '%s')"
 msgstr ""
 
 #: src/Core/Renderer.php:76 src/Core/Renderer.php:105 src/Core/Renderer.php:135
-#: src/Core/Renderer.php:170 src/Render/FriendicaSmartyEngine.php:46
+#: src/Core/Renderer.php:178 src/Render/FriendicaSmartyEngine.php:46
 msgid "Friendica can't display this page at the moment, please contact the administrator."
 msgstr ""
 
@@ -3634,7 +3638,7 @@ msgstr ""
 msgid "template engine cannot be registered without a name."
 msgstr ""
 
-#: src/Core/Renderer.php:166
+#: src/Core/Renderer.php:174
 msgid "template engine is not registered!"
 msgstr ""
 
@@ -4148,14 +4152,14 @@ msgstr ""
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3621
+#: src/Model/Item.php:3635
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3696 src/Model/Item.php:3697
+#: src/Model/Item.php:3710 src/Model/Item.php:3711
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -4567,12 +4571,15 @@ msgid "Invalid Addon found."
 msgstr ""
 
 #: src/Module/Admin/Addons/Details.php:146 src/Module/Admin/Addons/Index.php:93
-#: src/Module/Admin/Federation.php:225 src/Module/Admin/Logs/Settings.php:74
-#: src/Module/Admin/Logs/View.php:101 src/Module/Admin/Queue.php:64
-#: src/Module/Admin/Roles.php:124 src/Module/Admin/Site.php:463
-#: src/Module/Admin/Storage.php:118 src/Module/Admin/Summary.php:227
-#: src/Module/Admin/Themes/Details.php:78 src/Module/Admin/Themes/Index.php:103
-#: src/Module/Admin/Tos.php:63 src/Module/Moderation/Users/Pending.php:81
+#: src/Module/Admin/Federation/Index.php:65
+#: src/Module/Admin/Federation/Platform.php:47
+#: src/Module/Admin/Federation/Platform.php:126
+#: src/Module/Admin/Logs/Settings.php:74 src/Module/Admin/Logs/View.php:101
+#: src/Module/Admin/Queue.php:64 src/Module/Admin/Roles.php:124
+#: src/Module/Admin/Site.php:463 src/Module/Admin/Storage.php:118
+#: src/Module/Admin/Summary.php:227 src/Module/Admin/Themes/Details.php:78
+#: src/Module/Admin/Themes/Index.php:103 src/Module/Admin/Tos.php:63
+#: src/Module/Moderation/Users/Pending.php:81
 msgid "Administration"
 msgstr ""
 
@@ -4703,80 +4710,171 @@ msgstr ""
 msgid "Manage Additional Features"
 msgstr ""
 
-#: src/Module/Admin/Federation.php:70
-#: src/Module/Moderation/Report/Create.php:205
-#: src/Module/Moderation/Reports.php:584 src/Module/Moderation/Reports.php:595
-#: src/Module/Moderation/Utils/ReportUtil.php:25
-msgid "Other"
+#: src/Module/Admin/Federation/BaseFederation.php:70
+msgid "Recently reached"
 msgstr ""
 
-#: src/Module/Admin/Federation.php:157 src/Module/Admin/Federation.php:413
-msgid "unknown"
+#: src/Module/Admin/Federation/BaseFederation.php:71
+#, php-format
+msgid "Only servers that had been reached in the last %d days"
 msgstr ""
 
-#: src/Module/Admin/Federation.php:191
-#, php-format
-msgid "%2$s total system"
-msgid_plural "%2$s total systems"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:192
-#, php-format
-msgid "%2$s active user last month"
-msgid_plural "%2$s active users last month"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:193
-#, php-format
-msgid "%2$s active user last six months"
-msgid_plural "%2$s active users last six months"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:194
-#, php-format
-msgid "%2$s registered user"
-msgid_plural "%2$s registered users"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:195
-#, php-format
-msgid "%2$s locally created post or comment"
-msgid_plural "%2$s locally created posts and comments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:198
-#, php-format
-msgid "%2$s post per user"
-msgid_plural "%2$s posts per user"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:203
-#, php-format
-msgid "%2$s user per system"
-msgid_plural "%2$s users per system"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Module/Admin/Federation.php:213
-msgid "This page offers you some numbers to the known part of the federated social network your Friendica node is part of. These numbers are not complete but only reflect the part of the network your node is aware of."
+#: src/Module/Admin/Federation/BaseFederation.php:77
+msgid "All known"
 msgstr ""
 
-#: src/Module/Admin/Federation.php:226 src/Module/BaseAdmin.php:72
+#: src/Module/Admin/Federation/BaseFederation.php:78
+msgid "Includes servers that this node had no contact with for a long time"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:39
+#: src/Module/Admin/Federation/Index.php:71
+#: src/Module/Admin/Federation/Platform.php:72
+#: src/Module/Admin/Federation/Platform.php:110
+#: src/Module/Admin/Federation/Platform.php:135
+msgid "Servers"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:40
+#: src/Module/Admin/Federation/Index.php:73
+#: src/Module/Admin/Federation/Platform.php:73
+#: src/Module/Admin/Federation/Platform.php:111
+#: src/Module/Admin/Federation/Platform.php:136
+#: src/Module/Moderation/Summary.php:61
+msgid "Registered users"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:41
+#: src/Module/Admin/Federation/Index.php:74
+#: src/Module/Admin/Federation/Platform.php:74
+#: src/Module/Admin/Federation/Platform.php:112
+#: src/Module/Admin/Federation/Platform.php:137
+msgid "Active users last month"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:42
+#: src/Module/Admin/Federation/Index.php:76
+#: src/Module/Admin/Federation/Platform.php:76
+#: src/Module/Admin/Federation/Platform.php:138
+msgid "Posts and comments"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:66
+#: src/Module/Admin/Federation/Platform.php:49
+#: src/Module/Admin/Federation/Platform.php:128 src/Module/BaseAdmin.php:72
 msgid "Federation Statistics"
 msgstr ""
 
-#: src/Module/Admin/Federation.php:229
+#: src/Module/Admin/Federation/Index.php:67
+msgid "This page offers you some numbers to the known part of the federated social network your Friendica node is part of. These numbers are not complete but only reflect the part of the network your node is aware of."
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:72
+msgid "Platforms"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:75
+#: src/Module/Admin/Federation/Platform.php:75
+msgid "Active users last six months"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:79
+#: src/Module/Admin/Federation/Platform.php:132
+msgid "Platform"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:80
+#: src/Module/Admin/Federation/Platform.php:133
+msgid "Share of servers"
+msgstr ""
+
+#: src/Module/Admin/Federation/Index.php:83
 #, php-format
-msgid "Currently this node is aware of %2$s node (%3$s active users last month, %4$s active users last six months, %5$s registered users in total) from the following platforms:"
-msgid_plural "Currently this node is aware of %2$s nodes (%3$s active users last month, %4$s active users last six months, %5$s registered users in total) from the following platforms:"
+msgid "%d more platform"
+msgid_plural "%d more platforms"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/Module/Admin/Federation/Index.php:85
+#: src/Module/Admin/Federation/Platform.php:43
+#: src/Module/Admin/Federation/Platform.php:141
+msgid "No servers found."
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:41
+msgid "Unknown platform."
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:77
+msgid "Users per server"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:78
+msgid "Open registration"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:83
+msgid "Registration with approval"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:94
+#, php-format
+msgid "%1$s of %2$s servers report their active users."
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:96
+msgid "Servers by version"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:97
+msgid "Active users last month by version"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:98
+msgid "Servers by registered users"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:99
+msgid "Newly discovered servers per year"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:104
+msgid "All versions"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:105
+msgid "Servers with the most active users"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:106
+msgid "The reported numbers are implausible"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:108
+msgid "Server"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:109
+#: src/Module/Admin/Summary.php:230
+msgid "Version"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:113
+msgid "Last contact"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:127
+msgid "Other platforms"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:196
+msgid "unknown"
+msgstr ""
+
+#: src/Module/Admin/Federation/Platform.php:205
+#, php-format
+msgid "%1$s to %2$s"
+msgstr ""
 
 #: src/Module/Admin/Logs/Settings.php:33
 #, php-format
@@ -6271,10 +6369,6 @@ msgstr ""
 msgid "Server Settings"
 msgstr ""
 
-#: src/Module/Admin/Summary.php:230
-msgid "Version"
-msgstr ""
-
 #: src/Module/Admin/Summary.php:234
 msgid "Active addons"
 msgstr ""
@@ -6454,7 +6548,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: src/Module/Attach.php:34 src/Module/Attach.php:46
+#: src/Module/Attach.php:41 src/Module/Attach.php:53
 msgid "Item was not found."
 msgstr ""
 
@@ -9538,6 +9632,12 @@ msgid "This contact violated one or more rules of this node. You will be able to
 msgstr ""
 
 #: src/Module/Moderation/Report/Create.php:205
+#: src/Module/Moderation/Reports.php:584 src/Module/Moderation/Reports.php:595
+#: src/Module/Moderation/Utils/ReportUtil.php:25
+msgid "Other"
+msgstr ""
+
+#: src/Module/Moderation/Report/Create.php:205
 msgid "Please elaborate below why you submitted this report. The more details you provide, the better your report can be handled."
 msgstr ""
 
@@ -9902,10 +10002,6 @@ msgstr ""
 
 #: src/Module/Moderation/Summary.php:41 src/Module/Settings/Account.php:388
 msgid "Channel Relay"
-msgstr ""
-
-#: src/Module/Moderation/Summary.php:61
-msgid "Registered users"
 msgstr ""
 
 #: src/Module/Moderation/Summary.php:63
@@ -10605,7 +10701,7 @@ msgstr ""
 msgid "Remove post"
 msgstr ""
 
-#: src/Module/Register.php:86
+#: src/Module/Register.php:86 src/Module/Register.php:285
 msgid "Only parent users can create additional accounts."
 msgstr ""
 
@@ -10783,61 +10879,61 @@ msgstr ""
 msgid "Please enter the password of the parent account to legitimize your request."
 msgstr ""
 
-#: src/Module/Register.php:283
+#: src/Module/Register.php:297
 msgid "Password doesn't match."
 msgstr ""
 
-#: src/Module/Register.php:288
+#: src/Module/Register.php:302
 msgid "Please enter your password."
 msgstr ""
 
-#: src/Module/Register.php:327
+#: src/Module/Register.php:341
 msgid "You have entered too much information."
 msgstr ""
 
-#: src/Module/Register.php:352
+#: src/Module/Register.php:366
 msgid "Please enter the identical mail address in the second field."
 msgstr ""
 
-#: src/Module/Register.php:360
+#: src/Module/Register.php:374
 msgid "Username cannot start with a digit."
 msgstr ""
 
-#: src/Module/Register.php:362
+#: src/Module/Register.php:376
 msgid "Usernames can only contain US-ASCII characters."
 msgstr ""
 
-#: src/Module/Register.php:371 src/Module/Register.php:378
-#: src/Module/Register.php:506
+#: src/Module/Register.php:385 src/Module/Register.php:392
+#: src/Module/Register.php:520
 msgid "Your registration can not be processed."
 msgstr ""
 
-#: src/Module/Register.php:377
+#: src/Module/Register.php:391
 msgid "You have to leave a request note for the admin."
 msgstr ""
 
-#: src/Module/Register.php:454
+#: src/Module/Register.php:468
 msgid "The additional account was created."
 msgstr ""
 
-#: src/Module/Register.php:479
+#: src/Module/Register.php:493
 msgid "Registration successful. Please check your email for further instructions."
 msgstr ""
 
-#: src/Module/Register.php:487
+#: src/Module/Register.php:501
 #, php-format
 msgid "Failed to send email message. Here your accout details:<br> login: %s<br> password: %s<br><br>You can change your password after login."
 msgstr ""
 
-#: src/Module/Register.php:494
+#: src/Module/Register.php:508
 msgid "Registration successful."
 msgstr ""
 
-#: src/Module/Register.php:505
+#: src/Module/Register.php:519
 msgid "An internal error occured."
 msgstr ""
 
-#: src/Module/Register.php:527
+#: src/Module/Register.php:541
 msgid "Your registration is pending approval by the site owner."
 msgstr ""
 
@@ -11271,7 +11367,7 @@ msgstr ""
 msgid "Your Identity Address is <strong>'%s'</strong> or '%s'."
 msgstr ""
 
-#: src/Module/Settings/Account.php:519 view/theme/frio/src/FrioTheme.php:475
+#: src/Module/Settings/Account.php:519 view/theme/frio/src/FrioTheme.php:470
 msgid "Save settings"
 msgstr ""
 
@@ -12053,7 +12149,7 @@ msgstr ""
 msgid "Color/Black"
 msgstr ""
 
-#: src/Module/Settings/Display.php:344 view/theme/frio/php/scheme.php:96
+#: src/Module/Settings/Display.php:344 view/theme/frio/php/scheme.php:95
 msgid "Black"
 msgstr ""
 
@@ -12113,7 +12209,7 @@ msgstr ""
 msgid "Content Settings"
 msgstr ""
 
-#: src/Module/Settings/Display.php:509 view/theme/frio/src/FrioTheme.php:476
+#: src/Module/Settings/Display.php:509 view/theme/frio/src/FrioTheme.php:471
 #: view/theme/vier/config.php:146
 msgid "Theme settings"
 msgstr ""
@@ -14044,7 +14140,7 @@ msgstr ""
 msgid "You have already voted on this poll."
 msgstr ""
 
-#: src/Protocol/ActivityPub/Receiver.php:667
+#: src/Protocol/ActivityPub/Receiver.php:694
 msgid "Chat"
 msgstr ""
 
@@ -14290,131 +14386,131 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:94
+#: view/theme/frio/php/scheme.php:93
 msgid "Light"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:95
+#: view/theme/frio/php/scheme.php:94
 msgid "Dark"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:107
+#: view/theme/frio/php/scheme.php:106
 msgid "Custom"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:279
+#: view/theme/frio/src/FrioTheme.php:274
 msgid "Guest"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:282
+#: view/theme/frio/src/FrioTheme.php:277
 msgid "Visitor"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:299
+#: view/theme/frio/src/FrioTheme.php:294
 msgid "Your calendar"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:303
+#: view/theme/frio/src/FrioTheme.php:298
 msgid "Back home"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:303
+#: view/theme/frio/src/FrioTheme.php:298
 msgid "Back to my instance"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:470
+#: view/theme/frio/src/FrioTheme.php:465
 msgid "Note"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:470
+#: view/theme/frio/src/FrioTheme.php:465
 msgid "Ensure that the image has the correct permissions, allowing all users to view it."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:477
+#: view/theme/frio/src/FrioTheme.php:472
 msgid "Appearance"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:478
+#: view/theme/frio/src/FrioTheme.php:473
 msgid "Accent color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:479
+#: view/theme/frio/src/FrioTheme.php:474
 msgid "Copy or paste theme settings"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:479
+#: view/theme/frio/src/FrioTheme.php:474
 msgid "You can copy this text to share your theme settings with others. Pasting here updates the theme settings below. Afterwards, if you want, click the save button below to use the new settings."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:480
+#: view/theme/frio/src/FrioTheme.php:475
 msgid "Navigation bar background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:481
+#: view/theme/frio/src/FrioTheme.php:476
 msgid "Navigation bar icon color "
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:482
+#: view/theme/frio/src/FrioTheme.php:477
 msgid "Link color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:483
+#: view/theme/frio/src/FrioTheme.php:478
 msgid "Set the background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:484
+#: view/theme/frio/src/FrioTheme.php:479
 msgid "Content background opacity"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:485
+#: view/theme/frio/src/FrioTheme.php:480
 msgid "Set the background image"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:486
+#: view/theme/frio/src/FrioTheme.php:481
 msgid "Background image style"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:489
+#: view/theme/frio/src/FrioTheme.php:484
 msgid "Always open Compose page"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:489
+#: view/theme/frio/src/FrioTheme.php:484
 msgid "If enabled, the button to make a new post always opens a dedicated page (the <a href=\"/compose\">Compose page</a>) instead of a small window on top of the current page. When disabled, the \"Compose page\" can be accessed with a middle click on the button to make a new post, or via a button in the small window."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:490
+#: view/theme/frio/src/FrioTheme.php:485
 msgid "Enable Advanced Composer"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:490
+#: view/theme/frio/src/FrioTheme.php:485
 msgid "When enabled, the Advanced Composer writing assistant will be available in the compose view."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:491
+#: view/theme/frio/src/FrioTheme.php:486
 msgid "Show Navbar Button Labels"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:491
+#: view/theme/frio/src/FrioTheme.php:486
 msgid "Shows or hides the button labels under the main navigation bar buttons."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:492
+#: view/theme/frio/src/FrioTheme.php:487
 msgid "Show Action Button Labels"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:492
+#: view/theme/frio/src/FrioTheme.php:487
 msgid "Shows or hides the button labels under posts and replies."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:496
+#: view/theme/frio/src/FrioTheme.php:491
 msgid "Login page background image"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:500
+#: view/theme/frio/src/FrioTheme.php:495
 msgid "Login page background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:500
+#: view/theme/frio/src/FrioTheme.php:495
 msgid "Leave background image and color empty to use theme defaults."
 msgstr ""
 
