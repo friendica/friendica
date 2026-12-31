@@ -60,6 +60,11 @@ class Feed
 	private const YOUTUBE = 'http://www.youtube.com/xml/schemas/2015';
 
 	/**
+	 * Fields of a stored post that are needed to update it with a newer version of the entry
+	 */
+	private const ORIGINAL_FIELDS = ['id', 'uri-id', 'uri', 'contact-id', 'author-id', 'network', 'created', 'edited', 'deleted', 'title', 'body'];
+
+	/**
 	 * Read a RSS/RDF/Atom feed and create an item entry for it
 	 *
 	 * @param string $xml      The feed data
@@ -575,55 +580,115 @@ class Feed
 	}
 
 	/**
-	 * Fetch the post that had been created from an earlier version of the entry
+	 * Fetch the page from an uri that consists of a page and a counter (e.g. "https://domain.tld/article#1")
 	 *
-	 * The BBC adds a counter to the guid (e.g. "https://www.bbc.co.uk/news/articles/abc#1").
-	 * The counter changes over time and the same article can be in the feed with several counters.
-	 *
-	 * @param array $item
-	 * @param int   $uid
-	 * @return array The oldest post of the entry or an empty array
+	 * @param string $uri
+	 * @return string The page or an empty string when there is no counter
 	 */
-	private static function getOriginalPost(array $item, int $uid): array
+	private static function getCountedPage(string $uri): string
 	{
-		if (empty($item['plink']) || !preg_match('/#\d+$/', $item['uri'])) {
-			return [];
-		}
+		return preg_match('~^(https?://.+)#\d+$~i', $uri, $matches) ? $matches[1] : '';
+	}
 
-		$condition = ['uid' => $uid, 'contact-id' => $item['contact-id'], 'plink' => $item['plink'], 'network' => Protocol::FEED];
-		$posts     = Post::selectToArray(['uri-id', 'uri', 'author-id', 'created', 'edited', 'title', 'body'], $condition, ['order' => ['received']]);
-		foreach ($posts as $post) {
-			if (preg_replace('/#\d+$/', '', $post['uri']) === preg_replace('/#\d+$/', '', $item['uri'])) {
-				return $post;
+	/**
+	 * Fetch the pages that are used by different entries of the feed (e.g. the replies in a topic)
+	 *
+	 * The versions of a single entry have got the same date, different entries don't.
+	 *
+	 * @param DOMNodeList $entries
+	 * @param DOMXPath    $xpath
+	 * @param string      $atomns
+	 * @return array List of pages
+	 */
+	private static function getSharedPages(DOMNodeList $entries, DOMXPath $xpath, string $atomns): array
+	{
+		$dates = [];
+		foreach ($entries as $entry) {
+			$uri  = XML::getFirstNodeValue($xpath, $atomns . ':id/text()', $entry) ?: XML::getFirstNodeValue($xpath, 'guid/text()', $entry);
+			$page = self::getCountedPage($uri);
+			$date = self::setEntryDates($xpath, $atomns, $entry, [])['created'] ?? '';
+			if ($page !== '' && $date !== '') {
+				$dates[$page][DateTimeFormat::utc($date)] = true;
 			}
 		}
 
-		return [];
+		return array_keys(array_filter($dates, fn (array $list): bool => count($list) > 1));
+	}
+
+	/**
+	 * Fetch the post that had been created from an earlier version of the entry with another counter in the guid
+	 *
+	 * Some feeds (e.g. the BBC) add a counter to the guid that changes over time, while the link to the article stays the same.
+	 * The counter is only ignored when the guid is the link of the entry and when the page isn't used by different entries.
+	 *
+	 * @param array  $item
+	 * @param string $link        Link of the entry as provided by the feed
+	 * @param array  $sharedPages Pages from "getSharedPages"
+	 * @return array The oldest post of the entry or an empty array
+	 */
+	private static function getPostWithOtherCounter(array $item, string $link, array $sharedPages): array
+	{
+		$page = self::getCountedPage($item['uri']);
+		if ($page === '' || $item['plink'] === '' || in_array($page, $sharedPages, true)) {
+			return [];
+		}
+
+		// The link can contain additional tracking parameters
+		if (!Strings::compareLink($page, $link) && !Strings::compareLink($page, explode('?', $link)[0])) {
+			return [];
+		}
+
+		$condition = ['uid' => $item['uid'], 'contact-id' => $item['contact-id'], 'plink' => $item['plink'], 'network' => Protocol::FEED];
+		$posts     = Post::selectToArray(self::ORIGINAL_FIELDS, $condition, ['order' => ['received', 'id']]);
+		$posts     = array_values(array_filter($posts, fn (array $post): bool => self::getCountedPage($post['uri']) === $page));
+
+		if (count(array_unique(array_column($posts, 'created'))) > 1) {
+			DI::logger()->debug('Page is used by different entries', ['uri' => $item['uri'], 'page' => $page]);
+			return [];
+		}
+
+		return $posts[0] ?? [];
+	}
+
+	/**
+	 * Fetch the post that had been created from an earlier version of the entry
+	 *
+	 * @param array  $item
+	 * @param array  $contact
+	 * @param array  $previous    Post with the uri of the entry or an empty array
+	 * @param string $link        Link of the entry as provided by the feed
+	 * @param array  $sharedPages Pages from "getSharedPages"
+	 * @return array The post or an empty array when there is none that can be updated
+	 */
+	private static function getOriginalPost(array $item, array $contact, array $previous, string $link, array $sharedPages): array
+	{
+		// Mirrored entries are published as posts of the user, so a revised entry would be posted again
+		if ((int) $contact['remote_self'] === LocalRelationship::MIRROR_OWN_POST) {
+			return [];
+		}
+
+		if (empty($previous)) {
+			return self::getPostWithOtherCounter($item, $link, $sharedPages);
+		}
+
+		return ($previous['network'] === Protocol::FEED) && ($previous['contact-id'] === $item['contact-id']) ? $previous : [];
+	}
+
+	private static function isRevised(array $item, array $original): bool
+	{
+		return !empty($original) && !$original['deleted'] && (DateTimeFormat::utc($item['edited']) > $original['edited']);
 	}
 
 	/**
 	 * Update a post with the content of a newer version of the entry
 	 *
-	 * @param array $original Post from "getOriginalPost"
-	 * @param array $item     Post that is created from the current entry
+	 * @param array $original    Post that had been created from an earlier version of the entry
+	 * @param array $item        Post that is created from the current entry
 	 * @param array $taglist
-	 * @return void
+	 * @param array $attachments
 	 */
-	private static function updateOriginalPost(array $original, array $item, array $taglist)
+	private static function updateOriginalPost(array $original, array $item, array $taglist, array $attachments): void
 	{
-		// The attachment data is stored in the post media, see "Item::insert"
-		$body   = BBCode::removeAttachment($item['body']);
-		$edited = DateTimeFormat::utc($item['edited']);
-
-		if ($edited <= $original['edited']) {
-			if (($item['title'] === $original['title']) && (Item::setHashtags($body) === $original['body'])) {
-				DI::logger()->debug('Feed entry is unchanged', ['uri-id' => $original['uri-id'], 'uri' => $item['uri'], 'original' => $original['uri']]);
-				return;
-			}
-			// The content had been changed without a new date
-			$edited = DateTimeFormat::utcNow();
-		}
-
 		// The content is shared between all posts with this uri, so only the feed that created it is allowed to change it
 		$post = Post::selectFirstPost(['author-id'], ['uri-id' => $original['uri-id']]);
 		if (!DBA::isResult($post) || ($post['author-id'] !== $original['author-id'])) {
@@ -631,19 +696,31 @@ class Feed
 			return;
 		}
 
+		// The history compares the body with the stored one
+		$body = Item::getStoredBody($item['body']);
+
+		// Some feeds always provide the current time as the date of their entries
+		if (empty($attachments) && !str_contains($item['body'], '[attachment') && ($item['title'] === $original['title']) && ($body === $original['body'])) {
+			DI::logger()->debug('Only the date of the feed entry had been changed', ['uri-id' => $original['uri-id'], 'uri' => $item['uri']]);
+			return;
+		}
+
+		$edited = DateTimeFormat::utc($item['edited']);
 		$fields = ['title' => $item['title'], 'body' => $body, 'edited' => $edited, 'changed' => DateTimeFormat::utcNow()];
 
 		DI::logger()->info('Update post with the newer version of the feed entry', ['uri-id' => $original['uri-id'], 'uri' => $item['uri'], 'original' => $original['uri'], 'old' => $original['edited'], 'new' => $edited]);
 
 		Post\History::add($original['uri-id'], $fields);
 
-		if ($body !== trim($item['body'])) {
-			Post\Media::deleteByURIId($original['uri-id'], [PostMedia::TYPE_HTML]);
-			Post\Media::insertFromAttachmentData($original['uri-id'], $item['body']);
+		Post\Media::deleteByURIId($original['uri-id'], [PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_HTML, PostMedia::TYPE_HLS, PostMedia::TYPE_TORRENT, PostMedia::TYPE_DOCUMENT]);
+		foreach ($attachments as $attachment) {
+			Post\Media::insert(['uri-id' => $original['uri-id']] + $attachment);
 		}
+		Post\Media::insertFromAttachmentData($original['uri-id'], $item['body']);
 
 		Item::update($fields, ['uri-id' => $original['uri-id']]);
 
+		Tag::updateFromBody($original['uri-id'], $original['body'], $body);
 		foreach ($taglist as $tag) {
 			Tag::store($original['uri-id'], Tag::HASHTAG, $tag);
 		}
@@ -668,7 +745,8 @@ class Feed
 		$creation_dates = [];
 		$items          = [];
 
-		$feedLink = self::getFeedLink($xpath, $atomns, $basepath);
+		$feedLink    = self::getFeedLink($xpath, $atomns, $basepath);
+		$sharedPages = $dryRun ? [] : self::getSharedPages($entries, $xpath, $atomns);
 
 		$recent_date = self::getRecentDate($xpath, $entries, $atomns, $total_items, $last_recent);
 
@@ -783,9 +861,18 @@ class Feed
 					"`uid` = ? AND `uri` = ? AND `network` IN (?, ?)",
 					$importer['uid'], $item['uri'], Protocol::FEED, Protocol::DFRN,
 				];
-				$previous = Post::selectFirst(['id', 'created'], $condition);
+				$previous = Post::selectFirst(self::ORIGINAL_FIELDS, $condition);
+				$previous = DBA::isResult($previous) ? $previous : [];
+				// Entries without a date get the current time or the date of the feed, so they would be newer on every poll
+				$original = $dated && !empty($previous) ? self::getOriginalPost($item, $contact, $previous, $orig_plink, $sharedPages) : [];
+				if (!empty($previous) && !self::isRevised($item, $original)) {
+					// Use the creation date when the post had been stored. It can happen this date changes in the feed.
+					$creation_dates[] = $previous['created'];
+					DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $previous['id']);
+					continue;
+				}
 
-				if (!DBA::isResult($previous) && !$dated && ($i > $last_recent)) {
+				if (!$dated && ($i > $last_recent)) {
 					DI::logger()->info('Entry without a date is not backfilled', ['uid' => $item['uid'], 'uri' => $item['uri']]);
 					continue;
 				}
@@ -793,9 +880,9 @@ class Feed
 				// RDF feeds have got no default for the date
 				$item['created'] ??= '';
 
-				if (!DBA::isResult($previous) && DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
+				if (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
 					DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
-					$creation_dates[] = DateTimeFormat::utc($item['created']);
+					$creation_dates[] = $original['created'] ?? DateTimeFormat::utc($item['created']);
 					continue;
 				}
 			}
@@ -810,14 +897,14 @@ class Feed
 			}
 
 			if (!$dryRun) {
-				// The posts are stored with the expanded link
-				$original = self::getOriginalPost($item, $importer['uid']);
-				$revised  = !empty($original) && (DateTimeFormat::utc($item['edited']) > $original['edited']);
-				if (DBA::isResult($previous) && !$revised) {
-					// Use the creation date when the post had been stored. It can happen this date changes in the feed.
-					$creation_dates[] = $previous['created'];
-					DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $previous['id']);
-					continue;
+				// Posts of entries with another counter are searched by their expanded link
+				if ($dated && empty($previous)) {
+					$original = self::getOriginalPost($item, $contact, $previous, $orig_plink, $sharedPages);
+					if (!empty($original) && !self::isRevised($item, $original)) {
+						$creation_dates[] = $original['created'];
+						DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $original['id']);
+						continue;
+					}
 				}
 				$creation_dates[] = $original['created'] ?? DateTimeFormat::utc($item['created']);
 			}
@@ -1037,8 +1124,8 @@ class Feed
 				$notify = Worker::PRIORITY_MEDIUM;
 			}
 
-			if (!$notify && !empty($original)) {
-				self::updateOriginalPost($original, $item, $taglist);
+			if (!empty($original)) {
+				self::updateOriginalPost($original, $item, $taglist, $attachments);
 				continue;
 			}
 
