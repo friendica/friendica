@@ -89,6 +89,8 @@ class Delegation extends BaseSettings
 				return;
 			}
 		} else {
+			// The form sends "0" for "No parent user", but uid 0 is the system user.
+			$parent_uid = null;
 			$this->systemMessages->addInfo($this->t('Delegation successfully revoked.'));
 		}
 
@@ -151,6 +153,15 @@ class Delegation extends BaseSettings
 			$parent_users = $this->db->selectToArray('user', $fields, $condition);
 			foreach ($parent_users as $parent) {
 				if ($parent['uid'] != $this->session->getLocalUserId()) {
+					$parents[$parent['uid']] = sprintf('%s (%s)', $parent['username'], $parent['nickname']);
+				}
+			}
+
+			// The current parent may have another email address or be blocked by now.
+			// Without its entry the form would show "No parent user" and revoke the delegation on save.
+			if ($parent_uid && !isset($parents[$parent_uid])) {
+				$parent = User::getById($parent_uid, $fields);
+				if ($this->db->isResult($parent)) {
 					$parents[$parent['uid']] = sprintf('%s (%s)', $parent['username'], $parent['nickname']);
 				}
 			}
