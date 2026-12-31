@@ -1758,7 +1758,7 @@ class Processor
 	public static function getRestrictions(int $uriid, int $author_id, int $uid): ?int
 	{
 		$author = Contact::getAccountById($author_id, ['ap-following', 'ap-followers', 'ap-posting-restricted']);
-		if ($author['ap-posting-restricted']) {
+		if ($author && $author['ap-posting-restricted']) {
 			return Item::CANT_REPLY;
 		}
 
@@ -1777,10 +1777,10 @@ class Processor
 				if (User::getIdForURL($tag['url']) == $uid) {
 					continue;
 				}
-				if ($tag['url'] == $author['ap-following'] && Contact::isSharing($author_id, $uid, true)) {
+				if ($author && $tag['url'] == $author['ap-following'] && Contact::isSharing($author_id, $uid, true)) {
 					continue;
 				}
-				if ($tag['url'] == $author['ap-followers'] && Contact::isFollower($author_id, $uid, true)) {
+				if ($author && $tag['url'] == $author['ap-followers'] && Contact::isFollower($author_id, $uid, true)) {
 					continue;
 				}
 			}

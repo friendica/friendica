@@ -65,7 +65,7 @@ class XML
 				$element = $xml;
 			}
 
-			if (is_integer($key)) {
+			if (is_int($key)) {
 				if (isset($element)) {
 					if (is_scalar($value)) {
 						$element[0] = $value;

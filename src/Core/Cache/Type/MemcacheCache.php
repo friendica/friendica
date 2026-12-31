@@ -75,7 +75,7 @@ class MemcacheCache extends AbstractCache implements ICanCacheInMemory
 		$cached = $this->memcache->get($cacheKey);
 
 		// @see http://php.net/manual/en/memcache.get.php#84275
-		if (is_bool($cached) || is_double($cached) || is_long($cached)) {
+		if (is_bool($cached) || is_float($cached) || is_int($cached)) {
 			return null;
 		}
 
