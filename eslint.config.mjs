@@ -49,6 +49,7 @@ const friendicaGlobals = {
 	commentBusy: "writable",
 	commentClose: "readonly",
 	commentCloseUI: "readonly",
+	Dialog: "readonly", // view/js/main.js, view/theme/frio/js/modal.js
 	getActionToken: "readonly", // view/js/main.js
 	hideLoading: "readonly",
 	htmlToText: "readonly",

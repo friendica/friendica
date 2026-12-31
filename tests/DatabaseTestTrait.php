@@ -18,7 +18,10 @@ trait DatabaseTestTrait
 {
 	protected function setUpDb()
 	{
-		StaticDatabase::statConnect($_SERVER);
+		// A new connection per test would exceed the connection limit, old ones stay open until the garbage collection
+		if (StaticDatabase::getGlobConnection() === null) {
+			StaticDatabase::statConnect($_SERVER);
+		}
 		// Rollbacks every DB usage (in case the test couldn't call tearDown)
 		StaticDatabase::statRollback();
 		// Rollback the first, outer transaction just 2 be sure

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:27+0000\n"
+"POT-Creation-Date: 2026-12-30 14:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,8 +81,8 @@ msgstr ""
 #: src/Module/Settings/Display.php:264
 #: src/Module/Settings/Profile/Photo/Crop.php:177
 #: src/Module/Settings/Profile/Photo/Index.php:95
-#: src/Module/Settings/RemoveMe.php:93 src/Module/Settings/UserExport.php:73
-#: src/Module/Settings/UserExport.php:111
+#: src/Module/Settings/Profile/Theme.php:69 src/Module/Settings/RemoveMe.php:93
+#: src/Module/Settings/UserExport.php:73 src/Module/Settings/UserExport.php:111
 #: src/Module/Settings/UserExport.php:206
 #: src/Module/Settings/UserExport.php:226
 #: src/Module/Settings/UserExport.php:291 src/Module/User/Delegation.php:134
@@ -249,7 +249,7 @@ msgstr[1] ""
 #: src/Module/Profile/Contacts.php:46 src/Module/Profile/Conversations.php:231
 #: src/Module/Profile/Photos.php:66 src/Module/Profile/Posts.php:40
 #: src/Module/Profile/Posts.php:57 src/Module/Profile/RemoteFollow.php:47
-#: src/Module/Register.php:335
+#: src/Module/Profile/ThemePage.php:52 src/Module/Register.php:335
 msgid "User not found."
 msgstr ""
 
@@ -576,8 +576,10 @@ msgstr ""
 msgid "You can't upload any more files."
 msgstr ""
 
-#: src/App/Page.php:284 src/Content/Nav.php:237 src/Content/Text/HTML.php:881
-#: src/Module/Deck.php:98 src/Module/Moderation/Blocklist/Contact.php:112
+#: src/App/Page.php:284 src/Content/Nav.php:237
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:228
+#: src/Content/Text/HTML.php:881 src/Module/Deck.php:98
+#: src/Module/Moderation/Blocklist/Contact.php:112
 #: src/Module/Moderation/Blocklist/Server/Index.php:103
 #: src/Module/Search/Index.php:109
 msgid "Search"
@@ -668,8 +670,8 @@ msgid "Method not allowed for this module. Allowed method(s): %s"
 msgstr ""
 
 #: src/App/Router.php:270 src/Module/HTTPException/PageNotFound.php:36
-#: src/Module/Item/Interactions.php:67 src/Module/Stats.php:70
-#: src/Module/StatsCaching.php:46
+#: src/Module/Item/Interactions.php:67 src/Module/Profile/ThemePage.php:72
+#: src/Module/Stats.php:70 src/Module/StatsCaching.php:46
 msgid "Page not found."
 msgstr ""
 
@@ -941,10 +943,12 @@ msgid "Enter value: "
 msgstr ""
 
 #: src/Content/BoundariesPager.php:108 src/Content/Pager.php:157
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:216
 msgid "newer"
 msgstr ""
 
 #: src/Content/BoundariesPager.php:117 src/Content/Pager.php:162
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:222
 msgid "older"
 msgstr ""
 
@@ -1314,6 +1318,7 @@ msgstr ""
 
 #: src/Content/Conversation/Factory/Channel.php:36
 #: src/Module/Settings/Channels.php:193 src/Module/Settings/Channels.php:226
+#: src/Module/Settings/Profile/Theme.php:145
 msgid "Images"
 msgstr ""
 
@@ -1506,6 +1511,7 @@ msgid "to"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:339
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:231
 #: src/Module/Profile/Schedule.php:101
 msgid "via"
 msgstr ""
@@ -1548,6 +1554,7 @@ msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:397
 #: src/Content/Conversation/PostTemplateBuilder.php:869
+#: src/Content/ProfileTheme/ThemePostBuilder.php:74
 msgid "Like"
 msgstr ""
 
@@ -1563,6 +1570,7 @@ msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:400
 #: src/Content/Conversation/PostTemplateBuilder.php:879
+#: src/Content/ProfileTheme/ThemePostBuilder.php:75
 msgid "Reshare"
 msgstr ""
 
@@ -2179,6 +2187,7 @@ msgid "Display posts that have been distributed by the selected group."
 msgstr ""
 
 #: src/Content/Feature.php:165 src/Content/PagesManager.php:95
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:227
 msgid "Pages"
 msgstr ""
 
@@ -2213,7 +2222,7 @@ msgstr ""
 
 #: src/Content/Feature.php:169 src/Content/Widget.php:619
 #: src/Content/Widget/SidebarMenu.php:110 src/Module/Admin/Site.php:480
-#: src/Module/BaseSettings.php:120 src/Module/Channels.php:75
+#: src/Module/BaseSettings.php:127 src/Module/Channels.php:75
 #: src/Module/Settings/Channels.php:231 src/Module/Settings/Display.php:514
 #: src/Module/Videos.php:177
 msgid "Channels"
@@ -2224,6 +2233,7 @@ msgid "Display posts in the system channels and user defined channels."
 msgstr ""
 
 #: src/Content/Feature.php:170 src/Content/Nav.php:241
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:230
 #: src/Content/Text/HTML.php:891 src/Content/Widget/SavedSearches.php:46
 #: src/Content/Widget/SidebarMenu.php:111 src/Content/Widget/TagCloud.php:71
 #: src/Module/Search/SavedList.php:84
@@ -2327,6 +2337,7 @@ msgid "show less"
 msgstr ""
 
 #: src/Content/GroupManager.php:124 src/Content/PagesManager.php:102
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:168
 #: src/Content/Widget.php:444 src/Content/Widget.php:523
 msgid "show more"
 msgstr ""
@@ -2392,7 +2403,7 @@ msgstr ""
 #: src/Content/Item.php:434 src/Content/Nav.php:304 src/Model/Contact.php:1359
 #: src/Model/Contact.php:1370 src/Module/Admin/Addons/Details.php:144
 #: src/Module/Admin/Themes/Details.php:81 src/Module/BaseAdmin.php:89
-#: src/Module/BaseSettings.php:191 src/Module/Welcome.php:39
+#: src/Module/BaseSettings.php:198 src/Module/Welcome.php:39
 #: view/theme/frio/src/FrioTheme.php:307
 msgid "Settings"
 msgstr ""
@@ -2420,7 +2431,7 @@ msgstr ""
 msgid "Unable to fetch user."
 msgstr ""
 
-#: src/Content/Item.php:1443 src/Core/L10n.php:626
+#: src/Content/Item.php:1443 src/Core/L10n.php:628
 msgid "Undetermined"
 msgstr ""
 
@@ -2485,6 +2496,7 @@ msgstr ""
 
 #: src/Content/Nav.php:209 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
+#: src/Module/Settings/Profile/Theme.php:127
 #: view/theme/frio/src/FrioTheme.php:298
 msgid "Photos"
 msgstr ""
@@ -2493,7 +2505,7 @@ msgstr ""
 msgid "My photos"
 msgstr ""
 
-#: src/Content/Nav.php:210 src/Module/BaseSettings.php:155
+#: src/Content/Nav.php:210 src/Module/BaseSettings.php:162
 #: src/Module/Media/Attachment/Browser.php:31
 #: src/Module/Media/BaseBrowser.php:93 src/Module/Settings/Attachments.php:129
 msgid "Files"
@@ -2727,7 +2739,7 @@ msgstr ""
 msgid "Content and user moderation"
 msgstr ""
 
-#: src/Content/Nav.php:319
+#: src/Content/Nav.php:319 src/Content/ProfileTheme/TumblrThemeRenderer.php:225
 msgid "Navigation"
 msgstr ""
 
@@ -2894,12 +2906,58 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:121 src/Model/Item.php:3639
+msgid "The media in this post is not displayed to visitors. To view it, please log in."
+msgstr ""
+
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:124 src/Model/Item.php:3637
+#, php-format
+msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
+msgstr ""
+
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:186
+#, php-format
+msgid "%2$s reshared this."
+msgid_plural "%2$s reshared this."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:191
+#, php-format
+msgid "%2$s likes this."
+msgid_plural "%2$s like this."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:219 src/Model/Item.php:3018
+msgid "Sensitive content"
+msgstr ""
+
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:223
 #: src/Content/SpaBackButton.php:34 src/Module/Feeds.php:138
 #: src/Module/Feeds/Feed.php:93 src/Module/Group.php:202
 #: src/Module/Groups.php:141 src/Module/Groups/Discover.php:105
 #: src/Module/Item/Display.php:198 src/Module/Videos.php:179
 #: src/Module/Videos/Channel.php:115 src/Module/Videos/Discover.php:109
 msgid "Back"
+msgstr ""
+
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:224
+#: src/Module/Install.php:190
+msgid "Next"
+msgstr ""
+
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:226
+#: src/Module/BaseSearch.php:132 src/Module/Conversation/Channel.php:131
+#: src/Module/Conversation/Community.php:115 src/Module/Search/Index.php:150
+#: src/Module/Search/Index.php:202
+msgid "No results."
+msgstr ""
+
+#: src/Content/ProfileTheme/TumblrThemeRenderer.php:229
+#: src/Module/Admin/Logs/View.php:115 src/Module/Admin/Roles.php:131
+#: src/Module/Debug/ActivityPubConversion.php:53
+msgid "Source"
 msgstr ""
 
 #: src/Content/Text/BBCode.php:913
@@ -3543,11 +3601,11 @@ msgstr ""
 msgid "Could not connect to database."
 msgstr ""
 
-#: src/Core/L10n.php:151
+#: src/Core/L10n.php:153
 msgid "Auto"
 msgstr ""
 
-#: src/Core/L10n.php:636
+#: src/Core/L10n.php:638
 #, php-format
 msgid "%s (%s)"
 msgstr ""
@@ -4080,25 +4138,12 @@ msgstr ""
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3018
-msgid "Sensitive content"
-msgstr ""
-
 #: src/Model/Item.php:3610
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/Model/Item.php:3637
-#, php-format
-msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
-msgstr ""
-
-#: src/Model/Item.php:3639
-msgid "The media in this post is not displayed to visitors. To view it, please log in."
-msgstr ""
 
 #: src/Model/Item.php:3685 src/Model/Item.php:3686
 #: src/Module/Calendar/Event/Show.php:80
@@ -4517,7 +4562,7 @@ msgid "Administration"
 msgstr ""
 
 #: src/Module/Admin/Addons/Details.php:142 src/Module/Admin/Addons/Index.php:89
-#: src/Module/BaseAdmin.php:78 src/Module/BaseSettings.php:134
+#: src/Module/BaseAdmin.php:78 src/Module/BaseSettings.php:141
 msgid "Addons"
 msgstr ""
 
@@ -4549,6 +4594,7 @@ msgstr ""
 #: src/Module/Settings/Delegation.php:171 src/Module/Settings/Display.php:507
 #: src/Module/Settings/Features.php:82
 #: src/Module/Settings/Profile/Index.php:265
+#: src/Module/Settings/Profile/Theme.php:123
 msgid "Save Settings"
 msgstr ""
 
@@ -4821,11 +4867,6 @@ msgstr ""
 
 #: src/Module/Admin/Logs/View.php:114
 msgid "Data"
-msgstr ""
-
-#: src/Module/Admin/Logs/View.php:115 src/Module/Admin/Roles.php:131
-#: src/Module/Debug/ActivityPubConversion.php:53
-msgid "Source"
 msgstr ""
 
 #: src/Module/Admin/Logs/View.php:117
@@ -6423,7 +6464,7 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
-#: src/Module/BaseAdmin.php:80 src/Module/BaseSettings.php:98
+#: src/Module/BaseAdmin.php:80 src/Module/BaseSettings.php:105
 msgid "Additional features"
 msgstr ""
 
@@ -6634,12 +6675,6 @@ msgstr ""
 msgid "Group Search - %s"
 msgstr ""
 
-#: src/Module/BaseSearch.php:132 src/Module/Conversation/Channel.php:131
-#: src/Module/Conversation/Community.php:115 src/Module/Search/Index.php:150
-#: src/Module/Search/Index.php:202
-msgid "No results."
-msgstr ""
-
 #: src/Module/BaseSearch.php:141
 #, php-format
 msgid "%d result was filtered out because your node blocks the domain it is registered on. You can review the list of domains your node is currently blocking in the <a href=\"/friendica\">About page</a>."
@@ -6656,42 +6691,46 @@ msgstr ""
 msgid "Two-factor authentication"
 msgstr ""
 
-#: src/Module/BaseSettings.php:106
-msgid "Display"
+#: src/Module/BaseSettings.php:97 src/Module/Settings/Profile/Theme.php:116
+msgid "Blog Theme"
 msgstr ""
 
 #: src/Module/BaseSettings.php:113
+msgid "Display"
+msgstr ""
+
+#: src/Module/BaseSettings.php:120
 #: src/Module/Settings/TrustedHosts/Index.php:85
 msgid "External content"
 msgstr ""
 
-#: src/Module/BaseSettings.php:127 src/Module/Settings/Connectors.php:210
+#: src/Module/BaseSettings.php:134 src/Module/Settings/Connectors.php:210
 msgid "Social Networks"
 msgstr ""
 
-#: src/Module/BaseSettings.php:141 src/Module/Settings/Delegation.php:172
+#: src/Module/BaseSettings.php:148 src/Module/Settings/Delegation.php:172
 msgid "Manage Accounts"
 msgstr ""
 
-#: src/Module/BaseSettings.php:148
+#: src/Module/BaseSettings.php:155
 msgid "Connected apps"
 msgstr ""
 
-#: src/Module/BaseSettings.php:162
+#: src/Module/BaseSettings.php:169
 msgid "Remote servers"
 msgstr ""
 
-#: src/Module/BaseSettings.php:169
+#: src/Module/BaseSettings.php:176
 #: src/Module/Moderation/Blocklist/Contact/Import.php:108
 #: src/Module/Settings/ContactImport.php:117
 msgid "Import Contacts"
 msgstr ""
 
-#: src/Module/BaseSettings.php:176 src/Module/Settings/UserExport.php:95
+#: src/Module/BaseSettings.php:183 src/Module/Settings/UserExport.php:95
 msgid "Export personal data"
 msgstr ""
 
-#: src/Module/BaseSettings.php:183
+#: src/Module/BaseSettings.php:190
 msgid "Remove account"
 msgstr ""
 
@@ -8198,10 +8237,6 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/Module/Install.php:190
-msgid "Next"
-msgstr ""
-
 #: src/Module/Install.php:191
 msgid "Check again"
 msgstr ""
@@ -8793,12 +8828,14 @@ msgstr ""
 
 #: src/Module/Media/Attachment/Upload.php:84
 #: src/Module/Settings/Attachments.php:78
+#: src/Module/Settings/Profile/Theme.php:244
 #, php-format
 msgid "File exceeds size limit of %s"
 msgstr ""
 
 #: src/Module/Media/Attachment/Upload.php:94
 #: src/Module/Settings/Attachments.php:90
+#: src/Module/Settings/Profile/Theme.php:250
 msgid "File upload failed."
 msgstr ""
 
@@ -12076,6 +12113,7 @@ msgid "Reset order"
 msgstr ""
 
 #: src/Module/Settings/Display.php:529
+#: src/Module/Settings/Profile/Theme.php:119
 msgid "Theme"
 msgstr ""
 
@@ -12587,7 +12625,89 @@ msgid "skip this step"
 msgstr ""
 
 #: src/Module/Settings/Profile/Photo/Index.php:121
+#: src/Module/Settings/Profile/Theme.php:128
 msgid "select a photo from your photo albums"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:94
+#: src/Module/Settings/Profile/Theme.php:182
+#: src/Module/Settings/Profile/Theme.php:210
+msgid "Settings updated."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:106
+msgid "No theme, show the regular profile"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:111
+msgid "My uploaded theme"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:117
+msgid "A theme displays your public posts as a blog. Your regular profile page doesn't change."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:120
+msgid "Upload your own theme"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:121
+#, php-format
+msgid "HTML file of a Tumblr theme, up to %s. It replaces your previously uploaded theme and is used immediately. Scripts and forms in the theme don't work."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:122
+msgid "Delete my uploaded theme"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:124
+msgid "Options of the theme"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:125
+msgid "The theme defines these options and their names."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:129
+msgid "Images that you upload here become public when you save the options, otherwise your visitors could not see them."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:131
+msgid "Reset all options to the values of the theme"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:144
+msgid "Texts and links"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:146
+msgid "Colors"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:147
+msgid "Layout"
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:176
+msgid "The theme has been changed in the meantime. The options were not saved."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:205
+#, php-format
+msgid "The value for \"%s\" is invalid and was not saved."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:235
+#, php-format
+msgid "The photo for \"%s\" is not public, your visitors can't see it."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:256
+msgid "The file is not a Tumblr theme."
+msgstr ""
+
+#: src/Module/Settings/Profile/Theme.php:262
+msgid "Your theme has been uploaded."
 msgstr ""
 
 #: src/Module/Settings/RemoveMe.php:51

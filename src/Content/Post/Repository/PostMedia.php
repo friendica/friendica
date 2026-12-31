@@ -285,6 +285,19 @@ class PostMedia extends BaseRepository
 	 */
 	public function splitAttachments(int $uri_id, array $links = [], bool $has_media = true, bool $local_visitor = true): array
 	{
+		return $this->splitMedia($has_media ? $this->selectByUriId($uri_id) : new PostMediasCollection(), $links, $local_visitor);
+	}
+
+	/**
+	 * Split the already loaded media of a post, see splitAttachments()
+	 *
+	 * @param PostMediasCollection $PostMedias All media of the post
+	 * @param array $links List of link URLs that should be ignored
+	 * @param bool $local_visitor Whether the viewer is local (affects remote-media handling)
+	 * @return PostMediasCollection[] Associative array with keys `visual`, `link`, `additional`, 'hidden'
+	 */
+	public function splitMedia(PostMediasCollection $PostMedias, array $links = [], bool $local_visitor = true): array
+	{
 		$attachments = [
 			'visual'     => new PostMediasCollection(),
 			'link'       => new PostMediasCollection(),
@@ -292,11 +305,6 @@ class PostMedia extends BaseRepository
 			'hidden'     => new PostMediasCollection(),
 		];
 
-		if (!$has_media) {
-			return $attachments;
-		}
-
-		$PostMedias = $this->selectByUriId($uri_id);
 		if (!count($PostMedias)) {
 			return $attachments;
 		}

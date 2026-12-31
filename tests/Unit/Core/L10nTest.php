@@ -353,6 +353,26 @@ class L10nTest extends TestCase
 		self::assertSame(1, $l10n->getDateFormatCount());
 	}
 
+	public static function dataSkeleton(): array
+	{
+		return [
+			'german'  => ['de', '19. Dezember 2025'],
+			'english' => ['en-us', 'December 19, 2025'],
+			'french'  => ['fr', '19 décembre 2025'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataSkeleton')]
+	public function testFormatDateTimeBySkeleton(string $language, string $assert): void
+	{
+		unset($_GET['lang']);
+
+		$l10n = $this->createL10n([], ['language' => $language, 'timezone' => 'America/New_York']);
+		$date = new DateTimeImmutable('2025-12-19 01:43', new \DateTimeZone('Europe/Berlin'));
+
+		self::assertSame($assert, $l10n->formatDateTimeBySkeleton($date, 'yMMMMd'));
+	}
+
 	private function createL10n(array $server, array $sessionValues = [], ?DateTimeImmutable $now = null): L10n
 	{
 		$config = $this->createMock(IManageConfigValues::class);

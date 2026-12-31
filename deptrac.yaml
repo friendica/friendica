@@ -128,6 +128,10 @@ deptrac:
           collectors:
               - type: directory
                 value: src/Profile/.*
+        - name: Feature/ProfileTheme
+          collectors:
+              - type: directory
+                value: src/Content/ProfileTheme/((Repository|ValueObject)/.*|(BlogAccess|ThemeOptions|ThemeSettings|TumblrTheme)\.php)
         - name: Feature/Security
           collectors:
               - type: directory
@@ -154,6 +158,8 @@ deptrac:
                 must_not:
                     - type: directory
                       value: src/Content/(Contact|Conversation|Post)/(Collection|Entity|Factory|Repository)/.*
+                    - type: directory
+                      value: src/Content/ProfileTheme/((Repository|ValueObject)/.*|(BlogAccess|ThemeOptions|ThemeSettings|TumblrTheme)\.php)
               - type: directory
                 value: src/Factory/.*
               - type: directory
@@ -182,6 +188,7 @@ deptrac:
             - Feature/Navigation
             - Feature/Privacy
             - Feature/Profile
+            - Feature/ProfileTheme
             - Feature/Security
             - Feature/User
             - Domain
@@ -207,6 +214,7 @@ deptrac:
         Feature/Navigation: *feature
         Feature/Privacy: *feature
         Feature/Profile: *feature
+        Feature/ProfileTheme: *feature
         Feature/Security: *feature
         Feature/User: *feature
 
@@ -218,6 +226,7 @@ deptrac:
             - Feature/Navigation
             - Feature/Privacy
             - Feature/Profile
+            - Feature/ProfileTheme
             - Feature/Security
             - Feature/User
             - Domain
