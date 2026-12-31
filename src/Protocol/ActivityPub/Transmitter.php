@@ -7,6 +7,8 @@
 
 namespace Friendica\Protocol\ActivityPub;
 
+use DateTime;
+use DateTimeZone;
 use Friendica\App;
 use Friendica\Content\Feature;
 use Friendica\Content\Smilies;
@@ -1814,6 +1816,11 @@ class Transmitter
 		$event['content']   = BBCode::convertForUriId($item['uri-id'], $item['event-desc'], BBCode::ACTIVITYPUB);
 		$event['startTime'] = DateTimeFormat::utc($item['event-start'], 'c');
 
+		// Only the timezone of local users is known
+		if ($item['origin']) {
+			$event['timezone'] = self::getEventTimezone($item);
+		}
+
 		if (!$item['event-nofinish']) {
 			$event['endTime'] = DateTimeFormat::utc($item['event-finish'], 'c');
 		}
@@ -1827,6 +1834,40 @@ class Transmitter
 		$event['dfrn:adjust'] = true;
 
 		return $event;
+	}
+
+	/**
+	 * Creates the summary of an event with its date and place
+	 *
+	 * Mastodon displays only the name, the summary and the link of an event.
+	 *
+	 * @param array $item Item array
+	 * @return string plain text summary
+	 */
+	private static function createEventSummary(array $item): string
+	{
+		$user  = User::getById((int) $item['uid'], ['language']);
+		$start = new DateTime($item['event-start'], new DateTimeZone('UTC'));
+		$start->setTimezone(new DateTimeZone(self::getEventTimezone($item)));
+
+		$date     = DI::l10n()->formatDateTimeBySkeleton($start, 'yMMMMEEEEdjmz', ($user['language'] ?? '') ?: DI::config()->get('system', 'language'));
+		$location = trim((string) preg_replace('/\s+/u', ' ', BBCode::toPlaintext((string) $item['event-location'], false)));
+
+		return implode(' - ', array_filter([$date, $location], fn (string $part): bool => $part !== ''));
+	}
+
+	/**
+	 * Fetches the timezone in which the owner created the event
+	 *
+	 * @param array $item Item array
+	 * @return string IANA timezone identifier
+	 */
+	private static function getEventTimezone(array $item): string
+	{
+		$user     = User::getById((int) $item['uid'], ['timezone']);
+		$timezone = ($user['timezone'] ?? '') ?: DI::config()->get('system', 'default_timezone', 'UTC');
+
+		return in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true) ? $timezone : 'UTC';
 	}
 
 	/**
@@ -1982,6 +2023,10 @@ class Transmitter
 
 		if (!empty($title)) {
 			$data['name'] = BBCode::toPlaintext($title, false);
+		}
+
+		if ($type === 'Event' && $item['origin'] && empty($summary)) {
+			$summary = self::createEventSummary($item);
 		}
 
 		if (!empty($summary)) {

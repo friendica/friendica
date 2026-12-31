@@ -108,6 +108,7 @@ class ActivityPub
 			'votersCount'               => 'toot:votersCount',
 			'PropertyValue'             => 'schema:PropertyValue',
 			'value'                     => 'schema:value',
+			'timezone'                  => 'https://w3id.org/fep/8a8e/timezone',
 		],
 	];
 	public const ACCOUNT_TYPES = ['Person', 'Organization', 'Service', 'Group', 'Application', 'Tombstone'];

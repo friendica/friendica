@@ -3,9 +3,9 @@
     "@type": "http://schema.org/Event",
     "http://schema.org/location": {
         "@type": "http://schema.org/Place",
-        "http://schema.org/address": {
-            "@type": "http://schema.org/PostalAddress",
-            "http://schema.org/streetAddress": "Main street 1"
+        "sc:address": {
+            "@type": "sc:PostalAddress",
+            "sc:streetAddress": "Main street 1"
         },
         "http://schema.org/name": "Town hall"
     },
