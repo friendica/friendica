@@ -105,9 +105,7 @@ class Federation extends BaseAdmin
 		);
 		while ($version = DBA::fetch($versions)) {
 			$key = strtolower((string) $version['platform']);
-			if (!isset($gservers[$key])) {
-				$gservers[$key] = ['total' => 0, 'users' => 0, 'posts' => 0, 'month' => 0, 'halfyear' => 0, 'platform' => $version['platform'], 'network' => $version['network'], 'versions' => []];
-			}
+			$gservers[$key] ??= ['total' => 0, 'users' => 0, 'posts' => 0, 'month' => 0, 'halfyear' => 0, 'platform' => $version['platform'], 'network' => $version['network'], 'versions' => []];
 
 			foreach (['total', 'users', 'posts', 'month', 'halfyear'] as $field) {
 				$gservers[$key][$field] += $version[$field];
