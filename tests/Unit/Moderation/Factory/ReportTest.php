@@ -223,6 +223,26 @@ class ReportTest extends TestCase
 					]),
 				),
 			],
+			'violation-without-rules' => [
+				'clock'      => $clock,
+				'rules'      => ['', 'Rule 1', 'Rule 2', 'Rule 3'],
+				'reporterId' => 12,
+				'cid'        => 13,
+				'gsid'       => 14,
+				'comment'    => '',
+				'category'   => 'violation',
+				'forward'    => false,
+				'postUriIds' => [],
+				'ruleIds'    => [],
+				'uid'        => null,
+				'assertion'  => new Entity\Report(
+					12,
+					13,
+					14,
+					$clock->now(),
+					Entity\Report::CATEGORY_VIOLATION,
+				),
+			],
 			'unknown-category' => [
 				'clock'      => $clock,
 				'rules'      => ['', 'Rule 1', 'Rule 2', 'Rule 3'],
@@ -243,11 +263,31 @@ class ReportTest extends TestCase
 					Entity\Report::CATEGORY_OTHER,
 				),
 			],
+			'unknown-server' => [
+				'clock'      => $clock,
+				'rules'      => [],
+				'reporterId' => 12,
+				'cid'        => 13,
+				'gsid'       => null,
+				'comment'    => '',
+				'category'   => 'spam',
+				'forward'    => false,
+				'postUriIds' => [],
+				'ruleIds'    => [],
+				'uid'        => null,
+				'assertion'  => new Entity\Report(
+					12,
+					13,
+					null,
+					$clock->now(),
+					Entity\Report::CATEGORY_SPAM,
+				),
+			],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataCreateFromReportsRequest')]
-	public function testCreateFromReportsRequest(ClockInterface $clock, array $rules, int $reporterId, int $cid, int $gsid, string $comment, string $category, bool $forward, array $postUriIds, array $ruleIds, ?int $uid, Entity\Report $assertion): void
+	public function testCreateFromReportsRequest(ClockInterface $clock, array $rules, int $reporterId, int $cid, ?int $gsid, string $comment, string $category, bool $forward, array $postUriIds, array $ruleIds, ?int $uid, Entity\Report $assertion): void
 	{
 		$factory = new Factory\Report(new NullLogger(), $clock);
 

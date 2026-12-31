@@ -43,7 +43,7 @@ class Language extends BaseModule
 			$this->earlyJsonExit(['lang' => $lang]);
 		}
 
-		$item = Post::selectFirstForUser($this->session->getLocalUserId(), ['language'], ['uid' => [0, $this->session->getLocalUserId()], 'uri-id' => $this->parameters['id']]);
+		$item = Post::selectFirstForUser($this->session->getLocalUserId(), ['language'], Post::excludePrivateCopies(['uid' => [0, $this->session->getLocalUserId()], 'uri-id' => $this->parameters['id']]));
 		if (empty($item)) {
 			throw new HTTPException\NotFoundException();
 		}

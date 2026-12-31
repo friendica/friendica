@@ -19,6 +19,7 @@ use Friendica\Model\Photo;
 use Friendica\Model\Post;
 use Friendica\Model\User;
 use Friendica\Module\BaseApi;
+use Friendica\Network\HTTPException\BadRequestException;
 use Friendica\Protocol\Activity;
 use Friendica\Util\Images;
 use Friendica\Content\Post\Entity\PostMedia;
@@ -93,7 +94,10 @@ class Update extends BaseApi
 		}
 
 		if ($request['in_reply_to_status_id']) {
-			$parent = Post::selectFirst(['uri'], ['uri-id' => $request['in_reply_to_status_id'], 'uid' => [0, $uid]]);
+			$parent = Post::selectFirst(['uri'], Post::excludePrivateCopies(['uri-id' => $request['in_reply_to_status_id'], 'uid' => [0, $uid]]));
+			if (empty($parent)) {
+				throw new BadRequestException('Item id not found');
+			}
 
 			$item['thr-parent']  = $parent['uri'];
 			$item['gravity']     = Item::GRAVITY_COMMENT;

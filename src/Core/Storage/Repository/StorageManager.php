@@ -307,7 +307,7 @@ class StorageManager
 
 		/** @var class-string<ICanReadFromStorage> $class */
 		if ($this->currentBackend::getName() == $class::getName()) {
-			throw new StorageException(sprintf('Cannot unregister %s, because it\'s currently active.', $class::getName()));
+			throw new StorageException($this->l10n->t('Cannot unregister %s, because it\'s currently active.', $class::getName()));
 		}
 
 		$key = array_search($class::getName(), $this->validBackends);

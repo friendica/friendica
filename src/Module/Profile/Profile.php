@@ -306,12 +306,12 @@ class Profile extends BaseProfile
 		}
 
 		if (!empty($profile['openidserver'])) {
-			$htmlhead .= '<link rel="openid.server" href="' . $profile['openidserver'] . '" />' . "\n";
+			$htmlhead .= '<link rel="openid.server" href="' . htmlspecialchars((string) $profile['openidserver'], ENT_COMPAT, 'UTF-8', true) . '" />' . "\n";
 		}
 
 		if (!empty($profile['openid'])) {
 			$delegate = strstr((string) $profile['openid'], '://') ? $profile['openid'] : 'https://' . $profile['openid'];
-			$htmlhead .= '<link rel="openid.delegate" href="' . $delegate . '" />' . "\n";
+			$htmlhead .= '<link rel="openid.delegate" href="' . htmlspecialchars((string) $delegate, ENT_COMPAT, 'UTF-8', true) . '" />' . "\n";
 		}
 
 		// site block
@@ -320,7 +320,7 @@ class Profile extends BaseProfile
 		if (!$blocked && !$userblock) {
 			$keywords = str_replace(['#', ',', ' ', ',,'], ['', ' ', ',', ','], $profile['pub_keywords'] ?? '');
 			if (strlen($keywords)) {
-				$htmlhead .= '<meta name="keywords" content="' . $keywords . '" />' . "\n";
+				$htmlhead .= '<meta name="keywords" content="' . htmlspecialchars((string) $keywords, ENT_COMPAT, 'UTF-8', true) . '" />' . "\n";
 			}
 		}
 

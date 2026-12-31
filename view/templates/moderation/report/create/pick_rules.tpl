@@ -17,6 +17,7 @@
 			</label>
 		</div>
 	{{/foreach}}
+		<input type="hidden" name="rules_picked" value="1">
 		<p><button type="submit" class="btn btn-primary">{{$l10n.submit}}</button></p>
 	</form>
 </div>

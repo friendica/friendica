@@ -38,7 +38,7 @@ class Searchtext extends BaseModule
 			throw new HTTPException\BadRequestException();
 		}
 
-		$item = Post::selectFirstForUser($this->session->getLocalUserId(), ['uri-id'], ['uid' => [0, $this->session->getLocalUserId()], 'uri-id' => $this->parameters['id']]);
+		$item = Post::selectFirstForUser($this->session->getLocalUserId(), ['uri-id'], Post::excludePrivateCopies(['uid' => [0, $this->session->getLocalUserId()], 'uri-id' => $this->parameters['id']]));
 		if (empty($item)) {
 			throw new HTTPException\NotFoundException();
 		}

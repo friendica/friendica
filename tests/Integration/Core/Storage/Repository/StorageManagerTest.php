@@ -350,6 +350,8 @@ class StorageManagerTest extends DatabaseTestCase
 
 		self::assertInstanceOf(SampleStorageBackend::class, $storageManager->getBackend());
 
+		$this->l10n->method('t')->willReturnCallback(static fn (string $text, string ...$args): string => vsprintf($text, $args));
+
 		self::expectException(StorageException::class);
 		self::expectExceptionMessage('Cannot unregister Sample Storage, because it\'s currently active.');
 
