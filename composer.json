@@ -13,7 +13,7 @@
 		"issues": "https://github.com/friendica/friendica/issues"
 	},
 	"require": {
-		"php": "8.4.* || 8.5.* || 8.6.*",
+		"php": "8.3.* || 8.4.* || 8.5.* || 8.6.*",
 		"ext-ctype": "*",
 		"ext-curl": "*",
 		"ext-dom": "*",
@@ -122,7 +122,7 @@
 	},
 	"config": {
 		"platform": {
-			"php": "8.4.1"
+			"php": "8.3"
 		},
 		"process-timeout": 0,
 		"sort-packages": true,
@@ -173,7 +173,7 @@
 		"phpstan/phpstan-mockery": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.0",
 		"phpstan/phpstan-strict-rules": "^2.0.10",
-		"phpunit/phpunit": "^13.5",
+		"phpunit/phpunit": "^11.5 || ^13.5",
 		"rector/rector": "^2.2"
 	},
 	"scripts": {
