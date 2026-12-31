@@ -10,11 +10,13 @@ declare(strict_types=1);
 namespace Friendica\Test\Functional\Protocol;
 
 use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Post;
+use Friendica\Model\Tag;
 use Friendica\Protocol\Feed;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
@@ -176,5 +178,93 @@ class FeedUpdateTest extends FixtureTestCase
 		$this->import(self::entry('forecast-2', 'Two', self::NEW));
 
 		self::assertSame(['One', 'Two'], $this->getTitles());
+	}
+
+	private static function entryWith(string $description, string $date, string $enclosure = ''): string
+	{
+		return '<item><guid isPermaLink="false">abc</guid><link>' . self::PAGE . '</link><title>Title</title>'
+			. '<description>' . htmlspecialchars($description) . '</description><pubDate>' . $date . '</pubDate>'
+			. ($enclosure !== '' ? '<enclosure url="' . $enclosure . '" length="1000" type="image/png"/>' : '') . '</item>';
+	}
+
+	private function getPictures(): array
+	{
+		return array_column(DBA::selectToArray('post-media', ['url'], ['uri-id' => $this->getPosts()[0]['uri-id'], 'type' => PostMedia::TYPE_IMAGE]), 'url');
+	}
+
+	public function testUnchangedPictureInBodyIsKept(): void
+	{
+		$picture = 'https://feed.example/keep.png';
+		$this->import(self::entryWith('Old text <img src="' . $picture . '">', self::OLD));
+		Post\Link::getByLink($this->getPosts()[0]['uri-id'], $picture);
+		self::assertSame([$picture], $this->getPictures());
+
+		$this->import(self::entryWith('New text <img src="' . $picture . '">', self::NEW));
+
+		self::assertSame([$picture], $this->getPictures());
+	}
+
+	public function testUnchangedEnclosureKeepsDate(): void
+	{
+		$picture = 'https://feed.example/same.png';
+		$this->import(self::entryWith('Text', self::OLD, $picture));
+		$this->import(self::entryWith('Text', self::NEW, $picture));
+
+		self::assertSame('2026-12-30 10:00:00', $this->getPosts()[0]['edited']);
+	}
+
+	public function testNewEnclosureReplacesTheOldOne(): void
+	{
+		$this->import(self::entryWith('Text', self::OLD, 'https://feed.example/old.png'));
+		$this->import(self::entryWith('Text', self::NEW, 'https://feed.example/new.png'));
+
+		self::assertSame(['https://feed.example/new.png'], $this->getPictures());
+	}
+
+	public function testHashtagsAreReplaced(): void
+	{
+		$this->import(self::entryWith('Text #oldtag', self::OLD));
+		$this->import(self::entryWith('Text #newtag', self::NEW));
+
+		self::assertSame(['newtag'], array_column(Tag::getByURIId($this->getPosts()[0]['uri-id'], [Tag::HASHTAG]), 'name'));
+	}
+
+	public function testNewDateAloneWithHashtagCreatesNoHistory(): void
+	{
+		$this->import(self::entryWith('Text #tag', self::OLD));
+		$this->import(self::entryWith('Text #tag', self::NEW));
+
+		self::assertSame(0, DBA::count('post-history', ['uri-id' => $this->getPosts()[0]['uri-id']]));
+	}
+
+	public function testPictureThatIsAlsoThePagePreviewIsKept(): void
+	{
+		$picture = 'https://feed.example/preview.png';
+		DBA::insert('parsed_url', [
+			'url_hash' => hash('sha256', self::PAGE),
+			'url'      => self::PAGE,
+			'content'  => serialize(['url' => self::PAGE, 'type' => 'link', 'images' => [['src' => $picture, 'width' => 600, 'height' => 400]]]),
+			'created'  => DateTimeFormat::utcNow(),
+			'expires'  => DateTimeFormat::utc('now + 1 day'),
+		]);
+		$this->contact['fetch_further_information'] = LocalRelationship::FFI_INFORMATION;
+
+		$this->import(self::entryWith('Old text <img src="' . $picture . '">', self::OLD));
+		self::assertSame([$picture], $this->getPictures());
+
+		$this->import(self::entryWith('New text <img src="' . $picture . '">', self::NEW));
+
+		self::assertSame([$picture], $this->getPictures());
+	}
+
+	public function testUpdateWithUnchangedBodyResetsRenderedBody(): void
+	{
+		$this->import(self::entry('abc', 'Old', self::OLD));
+		$condition = ['uri-id' => $this->getPosts()[0]['uri-id']];
+		DBA::update('post-content', ['rendered-hash' => 'hash', 'rendered-html' => 'html'], $condition);
+
+		$this->import(self::entry('abc', 'New', self::NEW));
+
+		self::assertSame('', DBA::selectFirst('post-content', ['rendered-hash'], $condition)['rendered-hash']);
 	}
 }

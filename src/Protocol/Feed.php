@@ -699,8 +699,11 @@ class Feed
 		// The history compares the body with the stored one
 		$body = Item::getStoredBody($item['body']);
 
+		$storedMedia = array_column(DBA::selectToArray('post-media', ['url'], ['uri-id' => $original['uri-id']]), 'url');
+		$newMedia    = array_diff(array_column($attachments, 'url'), $storedMedia);
+
 		// Some feeds always provide the current time as the date of their entries
-		if (empty($attachments) && !str_contains($item['body'], '[attachment') && ($item['title'] === $original['title']) && ($body === $original['body'])) {
+		if (empty($newMedia) && !str_contains($item['body'], '[attachment') && ($item['title'] === $original['title']) && ($body === $original['body'])) {
 			DI::logger()->debug('Only the date of the feed entry had been changed', ['uri-id' => $original['uri-id'], 'uri' => $item['uri']]);
 			return;
 		}
@@ -713,12 +716,17 @@ class Feed
 		Post\History::add($original['uri-id'], $fields);
 
 		Post\Media::deleteByURIId($original['uri-id'], [PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_HTML, PostMedia::TYPE_HLS, PostMedia::TYPE_TORRENT, PostMedia::TYPE_DOCUMENT]);
+		// Pictures in the body are only stored again when there is no link for them
+		DBA::delete('post-link', ['uri-id' => $original['uri-id']]);
 		foreach ($attachments as $attachment) {
 			Post\Media::insert(['uri-id' => $original['uri-id']] + $attachment);
 		}
+		// The pictures have to be stored before the page information, since they can be used as its preview as well
+		Post\Media::insertFromBody($original['uri-id'], $body);
 		Post\Media::insertFromAttachmentData($original['uri-id'], $item['body']);
 
-		Item::update($fields, ['uri-id' => $original['uri-id']]);
+		// The rendered body can contain the ids of the removed links
+		Item::update($fields + ['rendered-hash' => ''], ['uri-id' => $original['uri-id']]);
 
 		Tag::updateFromBody($original['uri-id'], $original['body'], $body);
 		foreach ($taglist as $tag) {
