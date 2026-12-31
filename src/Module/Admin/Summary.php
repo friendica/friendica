@@ -301,7 +301,7 @@ class Summary extends BaseAdmin
 				$status      = DI::l10n()->t('Enabled and reachable');
 				$server_type = $stats['server_type'] ?? DI::l10n()->t('Unavailable');
 				$version     = $stats['server_version'] ?? DI::l10n()->t('Unavailable');
-			} catch (CachePersistenceException | InvalidCacheDriverException | \RedisException $exception) {
+			} catch (CachePersistenceException | InvalidCacheDriverException | \RedisException) {
 				$status = DI::l10n()->t('Enabled but unavailable');
 			}
 		}
