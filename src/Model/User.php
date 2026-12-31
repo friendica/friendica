@@ -650,8 +650,9 @@ class User
 	 */
 	public static function getDefaultGroupCircle(int $uid): int
 	{
-		$default_circle = DI::pConfig()->get($uid, 'system', 'default-group-gid');
-		if (empty($default_circle)) {
+		$default_circle = (int) DI::pConfig()->get($uid, 'system', 'default-group-gid');
+		// The setting still contains the circle id after the circle was deleted
+		if (!Circle::exists($default_circle, $uid)) {
 			$default_circle = self::getDefaultCircle($uid);
 		}
 

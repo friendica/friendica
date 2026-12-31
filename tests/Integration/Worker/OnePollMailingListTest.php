@@ -12,6 +12,7 @@ namespace Friendica\Test\Integration\Worker;
 use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Circle;
 use Friendica\Model\Contact;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Worker\OnePoll;
@@ -29,6 +30,7 @@ class OnePollMailingListTest extends FixtureTestCase
 	private const PUBLIC_CONTACT = 3923;
 	private const OTHER_CONTACT  = 3924;
 
+	// Circles of the user from the API fixture
 	private const CIRCLE       = 701;
 	private const GROUP_CIRCLE = 702;
 
@@ -153,6 +155,17 @@ class OnePollMailingListTest extends FixtureTestCase
 		self::assertTrue($this->isMember(self::GROUP_CIRCLE));
 
 		$this->receiveMail(self::UID, '', self::ADDR);
+		self::assertTrue($this->isMember(self::CIRCLE));
+		self::assertFalse($this->isMember(self::GROUP_CIRCLE));
+	}
+
+	public function testMailingListStaysInTheDefaultCircleWhenTheGroupCircleIsDeleted(): void
+	{
+		DBA::insert('group_member', ['gid' => self::CIRCLE, 'contact-id' => self::CONTACT]);
+		Circle::remove(self::GROUP_CIRCLE);
+
+		$this->receiveMail(self::UID, self::ADDR, 'bob@mail.example');
+
 		self::assertTrue($this->isMember(self::CIRCLE));
 		self::assertFalse($this->isMember(self::GROUP_CIRCLE));
 	}
