@@ -62,9 +62,16 @@ return [
 		['id' => 20905, 'uri' => 'https://social.example/groups/subscribed', 'guid' => 'media-type-20905'],
 		['id' => 20906, 'uri' => 'https://video.example/video-channels/public', 'guid' => 'media-type-20906'],
 		['id' => 20907, 'uri' => 'https://video.example/accounts/undetected', 'guid' => 'media-type-20907'],
+		['id' => 20930, 'uri' => 'mailto:list@lists.example', 'guid' => 'media-type-20930'],
+		['id' => 20931, 'uri' => 'mailto:alice@mail.example', 'guid' => 'media-type-20931'],
 		['id' => 20908, 'uri' => 'https://social.example/users/undetected', 'guid' => 'media-type-20908'],
 	],
 	'contact' => [
+		// A mailing list and a person that the user is connected with via mail
+		$contact(3920, 1042, 20930, 'mailto:list@lists.example', Protocol::MAIL, Contact::TYPE_COMMUNITY, Item::PT_ARTICLE),
+		$contact(3921, 0, 20930, 'mailto:list@lists.example', Protocol::MAIL, Contact::TYPE_COMMUNITY, Item::PT_ARTICLE),
+		$contact(3922, 1042, 20931, 'mailto:alice@mail.example', Protocol::MAIL, Contact::TYPE_PERSON, Item::PT_ARTICLE),
+		$contact(3923, 0, 20931, 'mailto:alice@mail.example', Protocol::MAIL, Contact::TYPE_PERSON, Item::PT_ARTICLE),
 		$contact(3900, 1042, 20900, 'https://news.example/feed.xml', Protocol::FEED, Contact::TYPE_NEWS, Item::PT_ARTICLE),
 		$contact(3901, 0, 20900, 'https://news.example/feed.xml', Protocol::FEED, Contact::TYPE_NEWS, Item::PT_ARTICLE),
 		$contact(3902, 1042, 20901, 'https://audio.example/podcast.xml', Protocol::FEED, Contact::TYPE_NEWS, Item::PT_AUDIO),

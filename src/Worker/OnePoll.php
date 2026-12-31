@@ -11,6 +11,7 @@ use Friendica\Core\Protocol;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Circle;
 use Friendica\Model\Contact;
 use Friendica\Model\Conversation;
 use Friendica\Model\Item;
@@ -408,9 +409,14 @@ class OnePoll
 					$datarray['author-link']   = 'mailto:' . $frommail;
 					$datarray['author-avatar'] = $contact['photo'];
 
-					$datarray['owner-name']   = $contact['name'];
-					$datarray['owner-link']   = 'mailto:' . $contact['addr'];
-					$datarray['owner-avatar'] = $contact['photo'];
+					// Like the audience of a group post, the mailing list is the owner of the post, no matter which contact the mail was fetched for
+					$list  = self::getMailingList($importer_uid, Email::getMailingListAddress((string) imap_fetchheader($mbox, $msg_uid, FT_UID)));
+					$owner = $list ?: $contact;
+
+					$datarray['contact-id']   = $owner['id'];
+					$datarray['owner-name']   = $owner['name'];
+					$datarray['owner-link']   = 'mailto:' . $owner['addr'];
+					$datarray['owner-avatar'] = $owner['photo'];
 
 					if (empty($datarray['thr-parent']) || ($datarray['thr-parent'] === $datarray['uri'])) {
 						$datarray['private'] = Item::PRIVATE;
@@ -418,7 +424,7 @@ class OnePoll
 
 					if (!DI::pConfig()->get($importer_uid, 'system', 'allow_public_email_replies')) {
 						$datarray['private']   = Item::PRIVATE;
-						$datarray['allow_cid'] = '<' . $contact['id'] . '>';
+						$datarray['allow_cid'] = '<' . $owner['id'] . '>';
 					}
 
 					$datarray = Email::getMessage($mbox, $msg_uid, (string) $reply, $datarray);
@@ -429,7 +435,12 @@ class OnePoll
 
 					DI::logger()->notice('Mail: Importing ' . $msg_uid . ' for ' . $mailconf['user']);
 
-					Item::insert($datarray);
+					$inserted = Item::insert($datarray);
+
+					// The public contact is created with the first post, so the type is set afterwards
+					if ($inserted) {
+						self::updateMailingListType($importer_uid, $list, $frommail);
+					}
 
 					switch ($mailconf['action']) {
 						case 0:
@@ -465,6 +476,119 @@ class OnePoll
 		imap_close($mbox);
 
 		return true;
+	}
+
+	/**
+	 * Fetches the contact of a mailing list that the user is connected with
+	 *
+	 * @param int    $uid  User id
+	 * @param string $addr Address of the mailing list
+	 *
+	 * @return array User contact, empty if the user has no contact for this list
+	 * @throws \Exception
+	 */
+	private static function getMailingList(int $uid, string $addr): array
+	{
+		if ($addr === '') {
+			return [];
+		}
+
+		return DBA::selectFirst('contact', [], [
+			'uid'     => $uid,
+			'network' => Protocol::MAIL,
+			'addr'    => $addr,
+			'rel'     => [Contact::SHARING, Contact::FRIEND],
+			'blocked' => false,
+			'pending' => false,
+			'deleted' => false,
+		]) ?: [];
+	}
+
+	/**
+	 * Detects from a received mail if contacts of the user are mailing lists or persons
+	 *
+	 * The list headers aren't authenticated, so a person can be detected as a list by mistake.
+	 * This is reverted with the next mail from this address that wasn't distributed by the list.
+	 *
+	 * @param int    $uid    User id
+	 * @param array  $list   User contact of the mailing list that distributed the mail, empty for other mails
+	 * @param string $sender Address of the sender
+	 *
+	 * @throws \Exception
+	 */
+	private static function updateMailingListType(int $uid, array $list, string $sender): void
+	{
+		if (!empty($list) && ($list['contact-type'] != Contact::TYPE_COMMUNITY)) {
+			self::setMailingListType($list);
+		}
+
+		$contact = self::getMailingList($uid, $sender);
+		if (!empty($contact) && ($contact['contact-type'] == Contact::TYPE_COMMUNITY) && (empty($list) || ($contact['id'] != $list['id']))) {
+			self::resetMailingListType($contact);
+		}
+	}
+
+	/**
+	 * Turns the contact of a mailing list into a group
+	 *
+	 * It is a private group, so that posts to the list are only sent to the list and not to the followers of the user.
+	 * The contacts of other users aren't changed, they are detected with their own mails.
+	 *
+	 * @param array $contact User contact of the mailing list
+	 *
+	 * @throws \Exception
+	 */
+	private static function setMailingListType(array $contact): void
+	{
+		DI::logger()->info('Mailing list detected', ['id' => $contact['id'], 'uid' => $contact['uid'], 'addr' => $contact['addr']]);
+
+		Contact::update(
+			['contact-type' => Contact::TYPE_COMMUNITY, 'manually-approve' => true, 'forum' => false, 'prv' => true],
+			['nurl' => $contact['nurl'], 'network' => Protocol::MAIL, 'uid' => [0, $contact['uid']]],
+		);
+
+		self::moveToCircle($contact['id'], User::getDefaultCircle($contact['uid']), User::getDefaultGroupCircle($contact['uid']));
+	}
+
+	/**
+	 * Turns a contact that had been detected as a mailing list back into a person
+	 *
+	 * @param array $contact User contact
+	 *
+	 * @throws \Exception
+	 */
+	private static function resetMailingListType(array $contact): void
+	{
+		DI::logger()->info('Contact is no mailing list', ['id' => $contact['id'], 'uid' => $contact['uid'], 'addr' => $contact['addr']]);
+
+		$fields = ['contact-type' => Contact::TYPE_PERSON, 'manually-approve' => null, 'forum' => false, 'prv' => false];
+		Contact::update($fields, ['id' => $contact['id']]);
+
+		// The public contact is shared, so it is kept as long as it is a mailing list for other users
+		if (!DBA::exists('contact', ["`nurl` = ? AND `network` = ? AND `contact-type` = ? AND `uid` != ?", $contact['nurl'], Protocol::MAIL, Contact::TYPE_COMMUNITY, 0])) {
+			Contact::update($fields, ['nurl' => $contact['nurl'], 'network' => Protocol::MAIL, 'uid' => 0]);
+		}
+
+		self::moveToCircle($contact['id'], User::getDefaultGroupCircle($contact['uid']), User::getDefaultCircle($contact['uid']));
+	}
+
+	/**
+	 * Moves a contact between the default circles, contacts that the user removed from the circle stay unchanged
+	 *
+	 * @param int $cid  User contact id
+	 * @param int $from Id of the previous circle
+	 * @param int $to   Id of the new circle
+	 *
+	 * @throws \Exception
+	 */
+	private static function moveToCircle(int $cid, int $from, int $to): void
+	{
+		if (($from === $to) || !DBA::exists('group_member', ['gid' => $from, 'contact-id' => $cid])) {
+			return;
+		}
+
+		Circle::removeMember($from, $cid);
+		Circle::addMember($to, $cid);
 	}
 
 	private static function removeReply(string $subject): string

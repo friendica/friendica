@@ -3732,7 +3732,8 @@ class Item
 		foreach (Tag::getByURIId($uri_id, [Tag::EXCLUSIVE_MENTION, Tag::AUDIENCE]) as $tag) {
 			// @todo Possibly check for a public audience in the future, see https://socialhub.activitypub.rocks/t/fep-1b12-group-federation/2724
 			// and https://codeberg.org/fediverse/fep/src/branch/main/feps/fep-1b12.md
-			if (DBA::exists('contact', ['uid' => 0, 'nurl' => Strings::normaliseLink($tag['url']), 'contact-type' => Contact::TYPE_COMMUNITY])) {
+			// Mailing lists don't distribute the post via our protocols, they are delivered directly like any other mail contact
+			if (DBA::exists('contact', ["`uid` = ? AND `nurl` = ? AND `contact-type` = ? AND `network` != ?", 0, Strings::normaliseLink($tag['url']), Contact::TYPE_COMMUNITY, Protocol::MAIL])) {
 				return true;
 			}
 		}

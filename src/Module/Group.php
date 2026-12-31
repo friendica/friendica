@@ -104,6 +104,11 @@ class Group extends BaseModule
 		$contact = $this->getGroup($uid);
 		$pcid    = $contact['id'];
 
+		// Mailing lists have no profile page, a redirect would expose their address
+		if (!$uid && $contact['network'] === Protocol::MAIL) {
+			throw new NotFoundException($this->t('Contact not found.'));
+		}
+
 		if (ActivityPub::isRequest()) {
 			System::externalRedirect($contact['url']);
 		}

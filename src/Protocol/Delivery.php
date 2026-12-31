@@ -470,6 +470,37 @@ class Delivery
 	}
 
 	/**
+	 * Fetches the address that a mail to the contact is sent to
+	 *
+	 * @param array $contact    Contact record of the receiver
+	 * @param array $thr_parent Item record of the direct parent in the thread
+	 *
+	 * @return string
+	 */
+	private static function getMailAddress(array $contact, array $thr_parent): string
+	{
+		// Replies in a mailing list always go to the list, not to the author of the thread parent
+		if (($contact['contact-type'] == Contact::TYPE_COMMUNITY) || empty($thr_parent['object'])) {
+			return $contact['addr'];
+		}
+
+		$data = json_decode((string) $thr_parent['object'], true);
+		if (!empty($data['reply_to'])) {
+			$addr = $data['reply_to'][0]['mailbox'] . '@' . $data['reply_to'][0]['host'];
+			DI::logger()->info('Use "reply-to" address of the thread parent', ['addr' => $addr]);
+			return $addr;
+		}
+
+		if (!empty($data['from'])) {
+			$addr = $data['from'][0]['mailbox'] . '@' . $data['from'][0]['host'];
+			DI::logger()->info('Use "from" address of the thread parent', ['addr' => $addr]);
+			return $addr;
+		}
+
+		return $contact['addr'];
+	}
+
+	/**
 	 * Deliver content via mail
 	 *
 	 * @param string $cmd         Command
@@ -488,8 +519,7 @@ class Delivery
 			return true;
 		}
 
-		$addr = $contact['addr'];
-		if (!strlen((string) $addr)) {
+		if (!strlen((string) $contact['addr'])) {
 			return true;
 		}
 
@@ -501,16 +531,7 @@ class Delivery
 			return true;
 		}
 
-		if (!empty($thr_parent['object'])) {
-			$data = json_decode((string) $thr_parent['object'], true);
-			if (!empty($data['reply_to'])) {
-				$addr = $data['reply_to'][0]['mailbox'] . '@' . $data['reply_to'][0]['host'];
-				DI::logger()->info('Use "reply-to" address of the thread parent', ['addr' => $addr]);
-			} elseif (!empty($data['from'])) {
-				$addr = $data['from'][0]['mailbox'] . '@' . $data['from'][0]['host'];
-				DI::logger()->info('Use "from" address of the thread parent', ['addr' => $addr]);
-			}
-		}
+		$addr = self::getMailAddress($contact, $thr_parent);
 
 		$local_user = DBA::selectFirst('user', [], ['uid' => $owner['uid']]);
 		if (!DBA::isResult($local_user)) {
