@@ -119,7 +119,6 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 	$fields = [
 		'title'           => $post['title'],
 		'content-warning' => $post['content-warning'],
-		'sensitive'       => $post['sensitive'],
 		'body'            => $post['body'],
 		'attach'          => $post['attach'],
 		'file'            => $post['file'],
@@ -249,7 +248,6 @@ function item_process(array $post, array $request, bool $preview, string $return
 	$post['attach']          = '';
 	$post['title']           = trim($request['title'] ?? '');
 	$post['content-warning'] = trim($request['summary'] ?? '');
-	$post['sensitive']       = !empty($request['sensitive'] ?? false);
 	$post['body']            = $request['body'] ?? '';
 	$post['location']        = trim($request['location'] ?? '');
 	$post['coord']           = trim($request['coord'] ?? '');

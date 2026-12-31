@@ -1874,11 +1874,6 @@ msgstr ""
 msgid "Categories (comma-separated list)"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:173
-#: src/Module/Item/Compose.php:204
-msgid "Sensitive post"
-msgstr ""
-
 #: src/Content/Conversation/StatusEditor.php:178
 #: src/Module/Item/Compose.php:209
 msgid "Scheduled at"

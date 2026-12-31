@@ -113,13 +113,12 @@ class Compose extends BaseModule
 				break;
 		}
 
-		$title     = $request['title']     ?? '';
-		$summary   = $request['summary']   ?? '';
-		$sensitive = $request['sensitive'] ?? false;
-		$category  = $request['category']  ?? '';
-		$body      = $request['body']      ?? '';
-		$location  = $request['location']  ?? $user['default-location'];
-		$wall      = $request['wall']      ?? $type == 'post';
+		$title    = $request['title']    ?? '';
+		$summary  = $request['summary']  ?? '';
+		$category = $request['category'] ?? '';
+		$body     = $request['body']     ?? '';
+		$location = $request['location'] ?? $user['default-location'];
+		$wall     = $request['wall']     ?? $type === 'post';
 
 		$jotplugins = $this->eventDispatcher->dispatch(
 			new HtmlFilterEvent(HtmlFilterEvent::JOT_TOOL, ''),
@@ -201,7 +200,6 @@ class Compose extends BaseModule
 			'$wall'         => $wall,
 			'$mylink'       => $this->baseUrl->remove($contact['url']),
 			'$myphoto'      => $this->baseUrl->remove($contact['thumb']),
-			'$sensitive'    => ['sensitive', $this->l10n->t('Sensitive post'), $request['sensitive'] ?? false],
 			'$scheduled_at' => Temporal::getDateTimeField(
 				new DateTime(),
 				new DateTime('now + 6 months'),
@@ -212,7 +210,6 @@ class Compose extends BaseModule
 			'$created_at' => $created_at,
 			'$title'      => $title,
 			'$summary'    => $summary,
-			'sensitive'   => $sensitive,
 			'$category'   => $category,
 			'$body'       => $body,
 			'$location'   => $location,
