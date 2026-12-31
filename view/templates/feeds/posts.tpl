@@ -22,7 +22,7 @@
 			{{if $post.text}}<p class="feed-post-text">{{$post.text}}</p>{{/if}}
 			<div class="feed-post-meta">
 				{{if $post.author}}<span class="feed-post-author">{{$post.author}}</span>{{/if}}
-				<a href="{{$post.display}}" class="feed-post-time" title="{{$post.date}}">{{$post.received}}</a>
+				<a href="{{$post.display}}" class="feed-post-time" title="{{$post.date}}">{{$post.received}}{{if $post.updated}} · <span title="{{$post.updated_date}}">{{$post.updated}}</span>{{/if}}</a>
 			</div>
 		</div>
 	</li>

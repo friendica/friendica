@@ -12,6 +12,7 @@ namespace Friendica\Test\Functional\Protocol;
 use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
 use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
 use Friendica\Model\ItemURI;
@@ -20,6 +21,7 @@ use Friendica\Model\Tag;
 use Friendica\Protocol\Feed;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Newer versions of feed entries have to update the existing post
@@ -266,5 +268,59 @@ class FeedUpdateTest extends FixtureTestCase
 		$this->import(self::entry('abc', 'New', self::NEW));
 
 		self::assertSame('', DBA::selectFirst('post-content', ['rendered-hash'], $condition)['rendered-hash']);
+	}
+
+	private function setPage(string $title): void
+	{
+		DBA::insert('parsed_url', [
+			'url_hash' => hash('sha256', self::PAGE),
+			'url'      => self::PAGE,
+			'content'  => serialize(['url' => self::PAGE, 'type' => 'link', 'title' => $title]),
+			'created'  => DateTimeFormat::utcNow(),
+			'expires'  => DateTimeFormat::utc('now + 1 day'),
+		], Database::INSERT_UPDATE);
+		$this->contact['fetch_further_information'] = LocalRelationship::FFI_INFORMATION;
+	}
+
+	public static function dataPageTitles(): array
+	{
+		return [
+			'title'              => ['Page'],
+			'special characters' => ['[Live] "Q&A" <b> \'Ä\''],
+			'long title'         => [str_repeat('Ä', 300)],
+			'no title'           => [''],
+		];
+	}
+
+	#[DataProvider('dataPageTitles')]
+	public function testUnchangedPageInformationKeepsDate(string $title): void
+	{
+		$this->setPage($title);
+
+		$this->import(self::entryWith('Text', self::OLD));
+		$this->import(self::entryWith('Text', self::NEW));
+
+		self::assertSame('2026-12-30 10:00:00', $this->getPosts()[0]['edited']);
+	}
+
+	public function testChangedPageInformationUpdatesPost(): void
+	{
+		$this->setPage('Old page');
+		$this->import(self::entryWith('Text', self::OLD));
+
+		$this->setPage('New page');
+		$this->import(self::entryWith('Text', self::NEW));
+
+		$post = $this->getPosts()[0];
+		self::assertSame('2026-12-30 11:00:00', $post['edited']);
+		self::assertSame(['New page'], array_column(DBA::selectToArray('post-media', ['name'], ['uri-id' => $post['uri-id']]), 'name'));
+	}
+
+	public function testDateInTheFutureDoesNotBlockLaterUpdates(): void
+	{
+		$this->import(self::entryWith('Text', self::OLD));
+		$this->import(self::entryWith('Wrong date', DateTimeFormat::utc('now + 10 hours', DATE_RSS)));
+
+		self::assertLessThanOrEqual(DateTimeFormat::utcNow(), $this->getPosts()[0]['edited']);
 	}
 }
