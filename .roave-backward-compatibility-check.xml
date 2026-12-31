@@ -51,6 +51,7 @@ The baseline has two parts:
         <!-- New optional parameters: callers need no change, overriding methods must add the parameter. -->
         <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method expandTags\(\) of class Friendica\\Content\\Item$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter groupPost was added to Method finalizePost\(\) of class Friendica\\Content\\Item$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter locale was added to Method formatDateTimeBySkeleton\(\) of class Friendica\\Core\\L10n$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter only_quotes was added to Method getPostsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter only_original was added to Method getThreadsFromId\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter reaction was added to Method performActivity\(\) of class Friendica\\Model\\Item$#</ignored-regex>
