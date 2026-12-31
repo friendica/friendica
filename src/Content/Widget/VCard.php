@@ -83,9 +83,9 @@ class VCard
 
 			if (!$hide_follow && empty($contact['self']) && Protocol::supportsFollow($contact['network'])) {
 				if (in_array($rel, [Contact::SHARING, Contact::FRIEND])) {
-					$unfollow_link = 'contact/unfollow?url=' . urlencode($contact_url) . '&auto=1';
+					$unfollow_link = Contact::getUnfollowLink($contact_url);
 				} elseif (!$pending) {
-					$follow_link = 'contact/follow?binurl=' . bin2hex($contact_url) . '&auto=1';
+					$follow_link = Contact::getFollowLink($contact_url);
 				}
 			}
 
@@ -117,7 +117,7 @@ class VCard
 			'$moderator_title'     => DI::l10n()->t('Moderator'),
 			'$photo'               => $photo,
 			'$url'                 => Contact::magicLinkByContact($contact, $contact_url),
-			'$about'               => BBCode::convertForUriId($contact['uri-id'] ?? 0, $contact['about'] ?? ''),
+			'$about'               => DI::renderedContent()->convert($contact['uri-id'] ?? 0, $contact['about'] ?? '', BBCode::INTERNAL),
 			'$xmpp'                => DI::l10n()->t('XMPP:'),
 			'$matrix'              => DI::l10n()->t('Matrix:'),
 			'$location'            => DI::l10n()->t('Location:'),

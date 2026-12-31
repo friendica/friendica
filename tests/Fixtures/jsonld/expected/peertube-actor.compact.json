@@ -1,0 +1,124 @@
+{
+    "@id": "https://server1.example/accounts/alice",
+    "@type": "as:Person",
+    "toot:discoverable": true,
+    "toot:indexable": true,
+    "ldp:inbox": {
+        "@id": "https://server1.example/accounts/alice/inbox"
+    },
+    "pt:playlists": {
+        "@id": "https://server1.example/accounts/alice/playlists"
+    },
+    "w3id:publicKey": {
+        "@id": "https://server1.example/accounts/alice#main-key",
+        "w3id:owner": {
+            "@id": "https://server1.example/accounts/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "as:endpoints": {
+        "as:sharedInbox": {
+            "@id": "https://server1.example/inbox"
+        }
+    },
+    "as:followers": {
+        "@id": "https://server1.example/accounts/alice/followers"
+    },
+    "as:following": {
+        "@id": "https://server1.example/accounts/alice/following"
+    },
+    "as:icon": [
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 120
+            },
+            "as:mediaType": "image/png",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/avatars/18f94f9f-b042-4e96-a9ca-14bbdf96cf9c.png"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 120
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1500
+            },
+            "as:mediaType": "image/png",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/avatars/5bcda318-5274-4682-9220-307f378f4382.png"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 1500
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 600
+            },
+            "as:mediaType": "image/png",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/avatars/3673fac2-f1d4-4d2d-b898-a99c4fbd70d0.png"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 600
+            }
+        },
+        {
+            "@type": "as:Image",
+            "as:height": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 48
+            },
+            "as:mediaType": "image/png",
+            "as:url": {
+                "@id": "https://server1.example/lazy-static/avatars/9a70edb0-3eed-4f84-8d72-e5e6632b513a.png"
+            },
+            "as:width": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 48
+            }
+        }
+    ],
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/accounts/alice/outbox"
+    },
+    "as:preferredUsername": "alice",
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2018-03-01T15:16:17.118Z"
+    },
+    "as:url": [
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/a/alice/video-channels"
+            },
+            "as:mediaType": "text/html"
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/a/alice"
+            },
+            "as:mediaType": "text/html"
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server1.example/accounts/alice"
+            },
+            "as:mediaType": "text/html"
+        }
+    ]
+}

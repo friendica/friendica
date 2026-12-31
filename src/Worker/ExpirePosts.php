@@ -13,6 +13,7 @@ use Friendica\Database\DBA;
 use Friendica\Database\DBStructure;
 use Friendica\DI;
 use Friendica\Model\Attach;
+use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Util\DateTimeFormat;
@@ -50,6 +51,9 @@ class ExpirePosts
 		DI::logger()->notice('Expire posts - delete external posts');
 		self::deleteExpiredExternalPosts();
 
+		DI::logger()->notice('Expire posts - delete expired listens');
+		self::deleteExpiredListens();
+
 		if (DI::config()->get('system', 'add_missing_posts')) {
 			DI::logger()->notice('Expire posts - add missing posts');
 			self::addMissingEntries();
@@ -72,7 +76,7 @@ class ExpirePosts
 	 */
 	private static function deleteExpiredOriginPosts()
 	{
-		$limit = DI::config()->get('system', 'dbclean-expire-limit');
+		$limit = (int) DI::config()->get('system', 'dbclean-expire-limit');
 		if (empty($limit)) {
 			return;
 		}
@@ -84,6 +88,7 @@ class ExpirePosts
 		do {
 			++$pass;
 			$rows           = DBA::select('post-user', ['uri-id', 'uid'], $condition, ['limit' => $limit]);
+			$total          = DBA::numRows($rows);
 			$affected_count = 0;
 			while ($row = Post::fetch($rows)) {
 				DI::logger()->info('Delete expired item', ['pass' => $pass, 'uri-id' => $row['uri-id']]);
@@ -95,7 +100,8 @@ class ExpirePosts
 			DBA::close($rows);
 			DBA::commit();
 			DI::logger()->notice('Delete expired posts - done', ['pass' => $pass, 'rows' => $affected_count]);
-		} while ($affected_count);
+			// When less than the limit had been found, a further pass wouldn't find anything new
+		} while ($affected_count && ($total >= $limit));
 	}
 
 	/**
@@ -168,9 +174,15 @@ class ExpirePosts
 			DI::logger()->notice('No post-thread entries added');
 		}
 
+		// Entries that exist but lack the link to "post-user"
+		DBA::e("UPDATE `post-thread-user` INNER JOIN `post-user` ON `post-user`.`uri-id` = `post-thread-user`.`uri-id` AND `post-user`.`uid` = `post-thread-user`.`uid`
+			SET `post-thread-user`.`post-user-id` = `post-user`.`id` WHERE `post-thread-user`.`post-user-id` IS NULL");
+
 		$rows      = 0;
-		$userposts = DBA::select('post-user', [], ["`gravity` = ? AND `id` not in (select `post-user-id` from `post-thread-user`)", Item::GRAVITY_PARENT]);
+		$userposts = DBA::p("SELECT `post-user`.* FROM `post-user` WHERE `gravity` = ? AND NOT EXISTS
+			(SELECT 1 FROM `post-thread-user` WHERE `post-thread-user`.`uri-id` = `post-user`.`uri-id` AND `post-thread-user`.`uid` = `post-user`.`uid`)", Item::GRAVITY_PARENT);
 		while ($fields = DBA::fetch($userposts)) {
+			$fields['post-user-id']   = $fields['id'];
 			$post_fields              = DI::dbaDefinition()->truncateFieldsForTable('post-thread-user', $fields);
 			$post_fields['commented'] = $post_fields['changed'] = $post_fields['created'];
 			DBA::insert('post-thread-user', $post_fields, Database::INSERT_IGNORE);
@@ -182,6 +194,33 @@ class ExpirePosts
 		} else {
 			DI::logger()->notice('No post-thread-user entries added');
 		}
+	}
+
+	/**
+	 * Delete listen activities that are older than the lifespan of remote items
+	 *
+	 * The tracks are kept, so that their later normalisation isn't lost.
+	 */
+	private static function deleteExpiredListens()
+	{
+		$limit       = (int) DI::config()->get('system', 'dbclean-expire-limit');
+		$expire_days = (int) DI::config()->get('system', 'dbclean-expire-days');
+		if (($limit === 0) || ($expire_days === 0)) {
+			return;
+		}
+
+		$condition = ["`received` < ?", DateTimeFormat::utc('now - ' . $expire_days . ' days')];
+		$pass      = 0;
+		do {
+			++$pass;
+			$ids = array_column(DBA::selectToArray('listen', ['id'], $condition, ['limit' => $limit]), 'id');
+			if (empty($ids)) {
+				break;
+			}
+			DBA::delete('listen', ['id' => $ids]);
+			$affected_count = DBA::affectedRows();
+			DI::logger()->notice('Deleted expired listens', ['pass' => $pass, 'rows' => $affected_count]);
+		} while ($affected_count);
 	}
 
 	/**
@@ -207,70 +246,69 @@ class ExpirePosts
 		}
 		DI::logger()->notice('Start collecting orphaned URI-ID', ['last-id' => $item['uri-id']]);
 
-		$sql = [
-			'SELECT i.id
-			FROM `item-uri` i
-			LEFT JOIN `post-user` pu1 ON i.id = pu1.`uri-id`
-			LEFT JOIN `post-user` pu2 ON i.id = pu2.`parent-uri-id`
-			LEFT JOIN `post-user` pu3 ON i.id = pu3.`thr-parent-id`
-			LEFT JOIN `post-user` pu4 ON i.id = pu4.`external-id`
-			LEFT JOIN `post-user` pu5 ON i.id = pu5.`replies-id`
-			LEFT JOIN `post-thread` pt1 ON i.id = pt1.`context-id`
-			LEFT JOIN `post-thread` pt2 ON i.id = pt2.`conversation-id`
-			LEFT JOIN `post-quote` pq ON i.id = pq.`quote-uri-id`
-			LEFT JOIN `mail` m1 ON i.id = m1.`uri-id`
-			LEFT JOIN `event` e ON i.id = e.`uri-id`
-			LEFT JOIN `user-contact` uc ON i.id = uc.`uri-id`
-			LEFT JOIN `contact` c ON i.id = c.`uri-id`
-			LEFT JOIN `apcontact` ac ON i.id = ac.`uri-id`
-			LEFT JOIN `diaspora-contact` dc ON i.id = dc.`uri-id`
-			LEFT JOIN `inbox-status` ins ON i.id = ins.`uri-id`
-			LEFT JOIN `post-delivery` pd1 ON i.id = pd1.`uri-id`
-			LEFT JOIN `post-delivery` pd2 ON i.id = pd2.`inbox-id`
-			LEFT JOIN `mail` m2 ON i.id = m2.`parent-uri-id`
-			LEFT JOIN `mail` m3 ON i.id = m3.`thr-parent-id`
-			WHERE
-			  i.id < ? AND
-			  pu1.`uri-id` IS NULL AND
-			  pu2.`parent-uri-id` IS NULL AND
-			  pu3.`thr-parent-id` IS NULL AND
-			  pu4.`external-id` IS NULL AND
-			  pu5.`replies-id` IS NULL AND
-			  pt1.`context-id` IS NULL AND
-			  pt2.`conversation-id` IS NULL AND
-			  pq.`quote-uri-id` IS NULL AND
-			  m1.`uri-id` IS NULL AND
-			  e.`uri-id` IS NULL AND
-			  uc.`uri-id` IS NULL AND
-			  c.`uri-id` IS NULL AND
-			  ac.`uri-id` IS NULL AND
-			  dc.`uri-id` IS NULL AND
-			  ins.`uri-id` IS NULL AND
-			  pd1.`uri-id` IS NULL AND
-			  pd2.`inbox-id` IS NULL AND
-			  m2.`parent-uri-id` IS NULL AND
-			  m3.`thr-parent-id` IS NULL
-			LIMIT ?',
-			$item['uri-id'],
-			$limit,
-		];
-		$pass = 0;
-		do {
-			++$pass;
-			$uris  = DBA::p(...$sql);
-			$total = DBA::numRows($uris);
-			DI::logger()->notice('Start deleting orphaned URI-ID', ['pass' => $pass, 'last-id' => $item['uri-id']]);
-			$affected_count = 0;
-			while ($rows = DBA::toArray($uris, false, 100)) {
-				$ids = array_column($rows, 'id');
-				DBA::delete('item-uri', ['id' => $ids]);
-				$affected_count += DBA::affectedRows();
-				DI::logger()->debug('Deleted', ['pass' => $pass, 'affected_count' => $affected_count, 'total' => $total]);
+		$affected_count = 0;
+		for ($start = 0; $start < $item['uri-id']; $start += $limit) {
+			$end  = min($start + $limit, $item['uri-id'] - 1);
+			$rows = self::getUnusedItemUriIds($start, $end);
+			if (empty($rows)) {
+				continue;
 			}
-			DBA::close($uris);
+
+			$deleted = 0;
+			foreach (array_chunk($rows, 100) as $ids) {
+				DBA::delete('item-uri', ['id' => $ids]);
+				$deleted += DBA::affectedRows();
+			}
 			DBA::commit();
-			DI::logger()->notice('Orphaned URI-ID entries removed', ['pass' => $pass, 'rows' => $affected_count]);
-		} while ($affected_count);
+
+			$affected_count += $deleted;
+			DI::logger()->debug('Deleted', ['start' => $start, 'end' => $end, 'deleted' => $deleted, 'affected_count' => $affected_count]);
+		}
+		DI::logger()->notice('Orphaned URI-ID entries removed', ['rows' => $affected_count]);
+	}
+
+	/**
+	 * Fetch the ids of unused item-uri entries in the given id range.
+	 *
+	 * The range should be small, so that the query is short.
+	 * Long running queries are holding metadata locks that can block other processes.
+	 *
+	 * @return int[] ids of unused item-uri entries
+	 */
+	private static function getUnusedItemUriIds(int $start, int $end): array
+	{
+		// Fields that are referencing "item-uri" entries that we must not delete
+		$references = [
+			['post-user', 'uri-id'],
+			['post-user', 'parent-uri-id'],
+			['post-user', 'thr-parent-id'],
+			['post-user', 'external-id'],
+			['post-user', 'replies-id'],
+			['post-thread', 'context-id'],
+			['post-thread', 'conversation-id'],
+			['post-quote', 'quote-uri-id'],
+			['contact', 'uri-id'],
+			['apcontact', 'uri-id'],
+			['diaspora-contact', 'uri-id'],
+			['user-contact', 'uri-id'],
+			['inbox-status', 'uri-id'],
+			['listen', 'uri-id'],
+			['post-delivery', 'uri-id'],
+			['post-delivery', 'inbox-id'],
+			['event', 'uri-id'],
+			['mail', 'uri-id'],
+			['mail', 'parent-uri-id'],
+			['mail', 'thr-parent-id'],
+		];
+
+		$condition = '';
+		foreach ($references as $reference) {
+			$condition .= ' AND NOT EXISTS (SELECT 1 FROM ' . DBA::buildTableString([$reference[0]]) . ' WHERE ' . DBA::quoteIdentifier($reference[1]) . ' = `item-uri`.`id`)';
+		}
+
+		$sql = 'SELECT `id` FROM `item-uri` WHERE `id` > ? AND `id` <= ?' . $condition;
+
+		return array_column(DBA::toArray(DBA::p($sql, $start, $end)), 'id');
 	}
 
 	/**
@@ -278,7 +316,7 @@ class ExpirePosts
 	 */
 	private static function deleteExpiredExternalPosts()
 	{
-		$limit = DI::config()->get('system', 'dbclean-expire-limit');
+		$limit = (int) DI::config()->get('system', 'dbclean-expire-limit');
 		if (empty($limit)) {
 			return;
 		}
@@ -299,18 +337,24 @@ class ExpirePosts
 					WHERE `uri-id` = `post-thread`.`uri-id`)
 				AND NOT `uri-id` IN (SELECT `uri-id` FROM `post-collection`
 					WHERE `uri-id` = `post-thread`.`uri-id`)
-				AND NOT `uri-id` IN (SELECT `parent-uri-id` FROM `post-user` INNER JOIN `contact` ON `contact`.`id` = `contact-id` AND `notify_new_posts`
+				AND NOT `uri-id` IN (SELECT `parent-uri-id` FROM `post-user` INNER JOIN `contact` ON `contact`.`id` = `contact-id` AND `notify_new_posts` != ?
 					WHERE `parent-uri-id` = `post-thread`.`uri-id`)
 				AND NOT `uri-id` IN (SELECT `parent-uri-id` FROM `post-user`
 					WHERE (`origin` OR `event-id` != 0 OR `post-type` = ?) AND `parent-uri-id` = `post-thread`.`uri-id`)
 				AND NOT `uri-id` IN (SELECT `uri-id` FROM `post-content`
-					WHERE `resource-id` != 0 AND `uri-id` = `post-thread`.`uri-id`)",
-				DateTimeFormat::utc('now - ' . (int) $expire_days . ' days'), Item::PT_PERSONAL_NOTE,
+					WHERE `resource-id` != 0 AND `uri-id` = `post-thread`.`uri-id`)
+				AND NOT `uri-id` IN (SELECT `post`.`parent-uri-id` FROM `post-quote`
+					INNER JOIN `post` ON `post`.`uri-id` = `post-quote`.`uri-id`
+					INNER JOIN `post-origin` ON `post-origin`.`uri-id` = `post-quote`.`quote-uri-id`
+					WHERE `post`.`parent-uri-id` = `post-thread`.`uri-id`)
+				AND NOT EXISTS (SELECT 1 FROM `contact` WHERE `contact`.`uri-id` = `post-thread`.`uri-id`)",
+				DateTimeFormat::utc('now - ' . (int) $expire_days . ' days'), Contact::NOTIFY_NEW_POSTS_NONE, Item::PT_PERSONAL_NOTE,
 			];
 			$pass = 0;
 			do {
 				++$pass;
-				$uris = DBA::select('post-thread', ['uri-id'], $condition, ['limit' => $limit]);
+				$uris  = DBA::select('post-thread', ['uri-id'], $condition, ['limit' => $limit]);
+				$total = DBA::numRows($uris);
 
 				DI::logger()->notice('Start deleting expired threads', ['pass' => $pass]);
 				$affected_count = 0;
@@ -322,7 +366,8 @@ class ExpirePosts
 				DBA::close($uris);
 				DBA::commit();
 				DI::logger()->notice('Deleted expired threads', ['pass' => $pass, 'rows' => $affected_count]);
-			} while ($affected_count);
+				// When less than the limit had been found, a further pass wouldn't find anything new
+			} while ($affected_count && ($total >= $limit));
 		}
 
 		if (!empty($expire_days_unclaimed)) {
@@ -332,7 +377,12 @@ class ExpirePosts
 				AND NOT `uri-id` IN (SELECT `parent-uri-id` FROM `post-user` AS `i` WHERE `i`.`uid` != ?
 					AND `i`.`parent-uri-id` = `post-user`.`uri-id`)
 				AND NOT `uri-id` IN (SELECT `parent-uri-id` FROM `post-user` AS `i` WHERE `i`.`uid` = ?
-					AND `i`.`parent-uri-id` = `post-user`.`uri-id` AND `i`.`received` > ?)",
+					AND `i`.`parent-uri-id` = `post-user`.`uri-id` AND `i`.`received` > ?)
+				AND NOT `uri-id` IN (SELECT `post`.`parent-uri-id` FROM `post-quote`
+					INNER JOIN `post` ON `post`.`uri-id` = `post-quote`.`uri-id`
+					INNER JOIN `post-origin` ON `post-origin`.`uri-id` = `post-quote`.`quote-uri-id`
+					WHERE `post`.`parent-uri-id` = `post-user`.`uri-id`)
+				AND NOT EXISTS (SELECT 1 FROM `contact` WHERE `contact`.`uri-id` = `post-user`.`uri-id`)",
 				Item::GRAVITY_PARENT, 0, DateTimeFormat::utc('now - ' . (int) $expire_days_unclaimed . ' days'), 0, 0, DateTimeFormat::utc('now - ' . (int) $expire_days_unclaimed . ' days'),
 			];
 			$pass = 0;
@@ -351,7 +401,8 @@ class ExpirePosts
 				DBA::close($uris);
 				DBA::commit();
 				DI::logger()->notice('Deleted unclaimed public items', ['pass' => $pass, 'rows' => $affected_count]);
-			} while ($affected_count);
+				// When less than the limit had been found, a further pass wouldn't find anything new
+			} while ($affected_count && ($total >= $limit));
 		}
 	}
 

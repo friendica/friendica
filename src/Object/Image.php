@@ -14,6 +14,7 @@ use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\System;
 use Friendica\DI;
 use Friendica\Util\Images;
+use Friendica\Util\Strings;
 use Imagick;
 use ImagickDraw;
 use ImagickPixel;
@@ -37,6 +38,8 @@ class Image implements \Stringable
 	private $valid = false;
 	private $outputType;
 	private $originType;
+	/** @var int|null Quality for lossy formats, the configured JPEG quality is used when not set */
+	private $quality = null;
 
 	/**
 	 * Constructor
@@ -217,6 +220,12 @@ class Image implements \Stringable
 
 		if (($this->originType == IMAGETYPE_WEBP) && $this->isAnimatedWebP(substr($data, 0, 90))) {
 			DI::logger()->notice('Animated WebP images are unsupported by GDlib. Please install Imagick.', ['file' => $this->filename]);
+			return false;
+		}
+
+		$memory_limit = Strings::getBytesFromShorthand((string) ini_get('memory_limit'));
+		if ($memory_limit > 0 && !Images::fitsIntoMemory($data, $memory_limit - memory_get_usage())) {
+			DI::logger()->notice('Image is too large to be decoded within the memory limit', ['memory_limit' => $memory_limit, 'file' => $this->filename]);
 			return false;
 		}
 
@@ -554,6 +563,9 @@ class Image implements \Stringable
 	/**
 	 * Scales image to square
 	 *
+	 * Images that aren't square are cropped to their center. Images with a transparent background
+	 * are mostly logos, they are padded instead so that nothing is cut off.
+	 *
 	 * @param integer $dim Dimension
 	 * @return mixed
 	 */
@@ -563,7 +575,77 @@ class Image implements \Stringable
 			return false;
 		}
 
+		$width  = $this->getWidth();
+		$height = $this->getHeight();
+		if (($width !== $height) && $this->hasTransparentBackground()) {
+			// Scaled first, so that the square never gets larger than the target
+			$ratio = $dim / max($width, $height);
+			$this->scale(max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
+			$this->padToSquare();
+		} elseif ($width !== $height) {
+			$size = min($width, $height);
+			$this->crop($size, intdiv($width - $size, 2), intdiv($height - $size, 2), $size, $size);
+		}
+
 		return $this->scale($dim, $dim);
+	}
+
+	/**
+	 * Checks if all corners of the image are fully transparent
+	 *
+	 * @return bool
+	 */
+	private function hasTransparentBackground(): bool
+	{
+		if ($this->isImagick()) {
+			$this->image->setFirstIterator();
+		}
+
+		foreach ([0, $this->width - 1] as $x) {
+			foreach ([0, $this->height - 1] as $y) {
+				if ($this->isImagick()) {
+					$transparent = $this->image->getImagePixelColor($x, $y)->getColorValue(Imagick::COLOR_ALPHA) == 0;
+				} else {
+					$transparent = imagecolorsforindex($this->image, imagecolorat($this->image, $x, $y))['alpha'] === 127;
+				}
+
+				if (!$transparent) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Centers the image on a transparent square
+	 */
+	private function padToSquare(): void
+	{
+		$size = max($this->width, $this->height);
+		$x    = intdiv($size - $this->width, 2);
+		$y    = intdiv($size - $this->height, 2);
+
+		if ($this->isImagick()) {
+			$this->image->setFirstIterator();
+			do {
+				$this->image->setImageBackgroundColor(new ImagickPixel('transparent'));
+				$this->image->extentImage($size, $size, -$x, -$y);
+				$this->image->setImagePage(0, 0, 0, 0);
+			} while ($this->image->nextImage());
+		} else {
+			$dest = imagecreatetruecolor($size, $size);
+			imagealphablending($dest, false);
+			imagesavealpha($dest, true);
+			imagefill($dest, 0, 0, imagecolorallocatealpha($dest, 0, 0, 0, 127));
+			imagecopy($dest, $this->image, $x, $y, 0, 0, $this->width, $this->height);
+
+			$this->image = $dest;
+		}
+
+		$this->width  = $size;
+		$this->height = $size;
 	}
 
 	/**
@@ -639,6 +721,63 @@ class Image implements \Stringable
 	}
 
 	/**
+	 * Change the format in which the image is stored
+	 *
+	 * @param int      $type    Image type (IMAGETYPE_* constant)
+	 * @param int|null $quality Quality for lossy formats, the configured JPEG quality is used when not set
+	 * @return boolean false if the image type is unsupported
+	 */
+	public function convertTo(int $type, ?int $quality = null): bool
+	{
+		if (!$this->isValid()) {
+			return false;
+		}
+
+		if (($this->outputType == $type) && ($this->quality === $quality)) {
+			return true;
+		}
+
+		if ($this->isImagick()) {
+			$format = Images::getImagickFormatByImageType($type);
+			if (empty($format) || empty(Imagick::queryFormats($format))) {
+				return false;
+			}
+
+			$this->image->setFirstIterator();
+			do {
+				$this->image->setImageFormat($format);
+				if (in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_WEBP, IMAGETYPE_AVIF])) {
+					$this->image->setImageCompressionQuality($quality ?? (int) DI::config()->get('system', 'jpeg_quality'));
+				}
+			} while ($this->image->nextImage());
+			$this->image->setFormat($format);
+		} else {
+			$functions = [
+				IMAGETYPE_AVIF => 'imageavif',
+				IMAGETYPE_WEBP => 'imagewebp',
+				IMAGETYPE_PNG  => 'imagepng',
+				IMAGETYPE_JPEG => 'imagejpeg',
+				IMAGETYPE_GIF  => 'imagegif',
+				IMAGETYPE_BMP  => 'imagebmp',
+			];
+			if (empty($functions[$type]) || !function_exists($functions[$type])) {
+				return false;
+			}
+
+			// WebP and AVIF can't be created out of palette images
+			if (!imageistruecolor($this->image)) {
+				imagepalettetotruecolor($this->image);
+				imagealphablending($this->image, false);
+				imagesavealpha($this->image, true);
+			}
+		}
+
+		$this->outputType = $type;
+		$this->quality    = $quality;
+		return true;
+	}
+
+	/**
 	 * Crops image
 	 *
 	 * @param integer $max maximum
@@ -665,6 +804,10 @@ class Image implements \Stringable
 				 */
 				$this->image->setImagePage(0, 0, 0, 0);
 			} while ($this->image->nextImage());
+
+			$this->width  = $this->image->getImageWidth();
+			$this->height = $this->image->getImageHeight();
+
 			return $this->scaleDown($max);
 		}
 
@@ -731,7 +874,7 @@ class Image implements \Stringable
 				break;
 
 			case IMAGETYPE_JPEG:
-				$quality = DI::config()->get('system', 'jpeg_quality');
+				$quality = $this->quality ?? DI::config()->get('system', 'jpeg_quality');
 				imagejpeg($this->image, $stream, $quality);
 				break;
 
@@ -740,11 +883,11 @@ class Image implements \Stringable
 				break;
 
 			case IMAGETYPE_WEBP:
-				@imagewebp($this->image, $stream, DI::config()->get('system', 'jpeg_quality'));
+				@imagewebp($this->image, $stream, $this->quality ?? DI::config()->get('system', 'jpeg_quality'));
 				break;
 
 			case IMAGETYPE_AVIF:
-				@imageavif($this->image, $stream, DI::config()->get('system', 'jpeg_quality'));
+				@imageavif($this->image, $stream, $this->quality ?? DI::config()->get('system', 'jpeg_quality'));
 				break;
 
 			case IMAGETYPE_BMP:

@@ -57,8 +57,8 @@ class StatsCaching extends BaseModule
 		$data = [];
 
 		// OPcache
-		if (function_exists('opcache_get_status')) {
-			$status          = opcache_get_status(false);
+		$status = $this->getOpcacheStatus();
+		if ($status !== null) {
 			$data['opcache'] = [
 				'enabled'            => $status['opcache_enabled']                          ?? false,
 				'hit_rate'           => $status['opcache_statistics']['opcache_hit_rate']   ?? null,
@@ -96,5 +96,17 @@ class StatsCaching extends BaseModule
 
 		$this->response->setType('json', 'application/json; charset=utf-8');
 		$this->response->addContent(json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+	}
+
+	/**
+	 * @internal Only protected for integration test overrides. Do not call directly.
+	 */
+	protected function getOpcacheStatus(): array|false|null
+	{
+		if (!function_exists('opcache_get_status')) {
+			return null;
+		}
+
+		return opcache_get_status(false);
 	}
 }

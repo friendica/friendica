@@ -17,6 +17,7 @@ use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Listen\TrackMetadata;
 use Friendica\Model\APContact;
 use Friendica\Model\Contact;
 use Friendica\Model\Conversation;
@@ -34,6 +35,7 @@ use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Delivery;
 use Friendica\Protocol\Relay;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Util\EmojiReaction;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\JsonLD;
 use Friendica\Util\Network;
@@ -49,6 +51,11 @@ class Processor
 {
 	public const CACHEKEY_FETCH_ACTIVITY = 'processor:fetchMissingActivity:';
 	public const CACHEKEY_JUST_FETCHED   = 'processor:isJustFetched:';
+	public const CACHEKEY_HOST_FAILURES  = 'processor:hostFailures:';
+	public const CACHEKEY_HOST_SUSPENDED = 'processor:hostSuspended:';
+
+	// Consecutive server errors of a host after which fetching from this host is suspended
+	public const HOST_FAILURE_LIMIT = 10;
 
 	public const FETCH_REPLIES_ALL         = 0;
 	public const FETCH_REPLIES_NONE        = 1;
@@ -128,9 +135,7 @@ class Processor
 			$body,
 			array_combine(
 				array_column($emojis, 'name'),
-				array_map(function ($emoji) {
-					return '[emoji=' . $emoji['href'] . ']' . $emoji['name'] . '[/emoji]';
-				}, $emojis),
+				array_map(fn ($emoji): string => '[emoji=' . $emoji['href'] . ']' . $emoji['name'] . '[/emoji]', $emojis),
 			),
 		);
 
@@ -161,6 +166,7 @@ class Processor
 		$data['height']        = $attachment['height']        ?? null;
 		$data['width']         = $attachment['width']         ?? null;
 		$data['size']          = $attachment['size']          ?? null;
+		$data['duration']      = $attachment['duration']      ?? null;
 		$data['blurhash']      = $attachment['blurhash']      ?? null;
 		$data['preview']       = $attachment['image']         ?? null;
 		$data['description']   = $attachment['name']          ?? null;
@@ -203,24 +209,227 @@ class Processor
 		if (empty($activity['question'])) {
 			return;
 		}
-		$question = ['multiple' => $activity['question']['multiple']];
+		$options = array_map(fn (array $option): array => ['name' => $option['name'], 'replies' => (int) $option['replies']], $activity['question']['options']);
 
-		if (!empty($activity['question']['voters'])) {
-			$question['voters'] = $activity['question']['voters'];
-		}
-
-		if (!empty($activity['question']['end-time'])) {
-			$question['end-time'] = DateTimeFormat::utc($activity['question']['end-time']);
-		}
-
-		Post\Question::update($item['uri-id'], $question);
-
-		foreach ($activity['question']['options'] as $key => $option) {
-			$option = ['name' => $option['name'], 'replies' => $option['replies']];
-			Post\QuestionOption::update($item['uri-id'], $key, $option);
-		}
+		DI::pollEditing()->receive(
+			$item['uri-id'],
+			(bool) $activity['question']['multiple'],
+			isset($activity['question']['voters']) ? (int) $activity['question']['voters'] : null,
+			empty($activity['question']['end-time']) ? null : DateTimeFormat::utc($activity['question']['end-time']),
+			$options,
+		);
 
 		DI::logger()->debug('Storing incoming question', ['type' => $activity['type'], 'uri-id' => $item['uri-id'], 'question' => $activity['question']]);
+	}
+
+	/**
+	 * Fetch the current poll data of a remote question and store it.
+	 * The cache isn't used, since the counts have to be current.
+	 * A failed attempt on a running poll is stored as well, so an unreachable remote system isn't fetched on every request.
+	 * An ended poll is fetched again by the cron job until the final counts have arrived.
+	 *
+	 * @param string $url   Id of the question
+	 * @param int    $uriId Id of the item-uri table entry of the question
+	 * @param int    $uid   User id that is used to fetch the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestion(string $url, int $uriId, int $uid): bool
+	{
+		$object = JsonLD::compact(HTTPSignature::fetch($url, $uid));
+		if (empty($object) || (JsonLD::fetchElement($object, '@id') !== $url)) {
+			DI::logger()->notice('Question could not be fetched', ['url' => $url, 'uid' => $uid]);
+			self::storeFailedFetch($uriId);
+			return false;
+		}
+
+		$question = Receiver::processQuestion($object);
+		if (empty($question)) {
+			DI::logger()->notice('Fetched object contains no poll', ['url' => $url, 'type' => JsonLD::fetchElement($object, '@type')]);
+			self::storeFailedFetch($uriId);
+			return false;
+		}
+
+		self::storeQuestion(['type' => JsonLD::fetchElement($object, '@type'), 'question' => $question], ['uri-id' => $uriId]);
+		return true;
+	}
+
+	/**
+	 * Store the time of a failed fetch of a running poll. The time isn't stored for an ended poll,
+	 * since a fetch time after the end marks the final counts as fetched.
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @throws \Exception
+	 */
+	private static function storeFailedFetch(int $uriId): void
+	{
+		$endTime = (string) (Post\Question::getByURIId($uriId, ['end-time'])['end-time'] ?? DBA::NULL_DATETIME);
+		if (($endTime <= DBA::NULL_DATETIME) || ($endTime > DateTimeFormat::utcNow())) {
+			Post\Question::update($uriId, ['last-fetched' => DateTimeFormat::utcNow()], false);
+		}
+	}
+
+	/**
+	 * Fetch the current poll data of a remote question with the signature of a user that has got the post,
+	 * since the question might not be public
+	 *
+	 * @param int $uriId Id of the item-uri table entry of the question
+	 * @return bool true if the poll data has been updated
+	 * @throws \Exception
+	 */
+	public static function refreshQuestionByUriId(int $uriId): bool
+	{
+		$question = Post::selectFirst(['uri'], ['uri-id' => $uriId, 'deleted' => false]);
+		if (empty($question) || Post::exists(['uri-id' => $uriId, 'origin' => true])) {
+			return false;
+		}
+
+		$user = Post::selectFirst(['uid'], ["`uri-id` = ? AND `uid` != ?", $uriId, 0]);
+
+		return self::refreshQuestion($question['uri'], $uriId, (int) ($user['uid'] ?? 0));
+	}
+
+	/**
+	 * Check if the activity is a vote for a local question.
+	 * Votes are notes without content that reply to the question and contain the name of the selected option.
+	 *
+	 * @param array $activity
+	 * @return bool
+	 * @throws \Exception
+	 */
+	public static function isVote(array $activity): bool
+	{
+		if (($activity['object_type'] != 'as:Note') || empty($activity['name']) || ($activity['reply-to-id'] == $activity['id'])) {
+			return false;
+		}
+
+		if ((trim(strip_tags($activity['content'] ?? '')) !== '') || !empty($activity['attachments']) || ($activity['author'] != $activity['actor'])) {
+			return false;
+		}
+
+		$question = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true, 'post-type' => Item::PT_POLL]);
+		if (empty($question)) {
+			return false;
+		}
+
+		return in_array($activity['name'], array_column(Post\QuestionOption::getByURIId($question['uri-id']), 'name'), true);
+	}
+
+	/**
+	 * Store a vote for a local question
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function storeVote(array $activity): void
+	{
+		$question  = Post::selectFirst(['uri-id'], ['uri' => $activity['reply-to-id'], 'origin' => true]);
+		$author_id = Contact::getIdForURL($activity['author']);
+
+		if (!empty($question) && !empty($author_id) && DI::pollVoting()->receive($question['uri-id'], $author_id, $activity['name'])) {
+			DI::logger()->info('Vote stored', ['uri-id' => $question['uri-id'], 'author' => $activity['author']]);
+		} else {
+			DI::logger()->info('Vote rejected', ['question' => $activity['reply-to-id'], 'author' => $activity['author']]);
+		}
+
+		Queue::remove($activity);
+	}
+
+	/**
+	 * Store a listen activity (scrobble)
+	 *
+	 * Supported are the formats of Pleroma, where the track data is embedded in the object,
+	 * and Funkwhale, where the referenced track is fetched.
+	 *
+	 * @param array $activity
+	 * @throws \Exception
+	 */
+	public static function processListen(array $activity): void
+	{
+		// The listens are displayed to every local user, so only public listens are stored
+		if (!isset($activity['receiver'][0])) {
+			DI::logger()->info('Non public listen ignored', ['id' => $activity['id'], 'actor' => $activity['actor']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		// The id of the listen is unique, so a listen with a foreign id could suppress the real one
+		$id_host    = strtolower((string) parse_url($activity['id'], PHP_URL_HOST));
+		$actor_host = strtolower((string) parse_url($activity['actor'], PHP_URL_HOST));
+		if (($id_host === '') || ($id_host !== $actor_host)) {
+			DI::logger()->info('Listen id and actor are on different hosts', ['id' => $activity['id'], 'actor' => $activity['actor']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		$listen = $activity['listen'] ?? [];
+		if (empty($listen['artist']) || empty($listen['title'])) {
+			$listen = self::getFunkwhaleListen($activity) ?: $listen;
+		}
+
+		$artist = is_string($listen['artist'] ?? null) ? trim($listen['artist']) : '';
+		$title  = is_string($listen['title'] ?? null) ? trim($listen['title']) : '';
+		$album  = is_string($listen['album'] ?? null) ? trim($listen['album']) : '';
+		$length = is_numeric($listen['length'] ?? null) ? (int) $listen['length'] : null;
+		$mbid   = is_string($listen['musicbrainz-id'] ?? null) ? strtolower(trim($listen['musicbrainz-id'])) : '';
+
+		if (($artist === '') || ($title === '')) {
+			DI::logger()->info('Unsupported Listen format', ['id' => $activity['id'], 'actor' => $activity['actor'], 'object_type' => $activity['object_type'], 'raw' => $activity['raw'] ?? '']);
+			Queue::remove($activity);
+			return;
+		}
+
+		$author_id = Contact::getIdForURL($activity['actor']);
+		$uri_id    = ItemURI::getIdByURI($activity['id']);
+		if (empty($author_id) || empty($uri_id) || Contact::isBlocked($author_id)) {
+			DI::logger()->info('Listen rejected', ['id' => $activity['id'], 'actor' => $activity['actor'], 'author-id' => $author_id, 'uri-id' => $uri_id]);
+			Queue::remove($activity);
+			return;
+		}
+
+		if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $mbid)) {
+			$mbid = '';
+		}
+
+		$track = new TrackMetadata($artist, $title, $album !== '' ? $album : null, ($length !== null) && ($length >= 0) ? $length : null, $mbid !== '' ? $mbid : null);
+
+		// Listens from the future would stay on top of the list
+		$created = DateTimeFormat::utc($activity['published'] ?? 'now');
+		if ($created > DateTimeFormat::utcNow()) {
+			$created = DateTimeFormat::utcNow();
+		}
+
+		if (DI::listenRepository()->insert($uri_id, $author_id, $track, $created)) {
+			DI::logger()->info('Listen stored', ['id' => $activity['id'], 'author-id' => $author_id, 'artist' => $artist, 'title' => $title]);
+		} else {
+			DI::logger()->info('Listen not stored', ['id' => $activity['id'], 'author-id' => $author_id]);
+		}
+
+		Queue::remove($activity);
+	}
+
+	/**
+	 * Track data of a listen activity from Funkwhale
+	 *
+	 * Funkwhale only sends the type and the id of the track, so the track has to be fetched.
+	 *
+	 * @param array $activity Activity array
+	 * @return array Track data in the format of $activity['listen'], empty if the object isn't a Funkwhale track
+	 */
+	private static function getFunkwhaleListen(array $activity): array
+	{
+		// Type and id come from the trusted activity, the raw body could be forged
+		if ((($activity['object_type'] ?? '') !== 'fw:Track') || !is_string($activity['object_id'] ?? null)) {
+			return [];
+		}
+
+		$track = self::fetchCachedActivity($activity['object_id'], 0);
+		if (empty($track)) {
+			DI::logger()->info('Funkwhale track could not be fetched', ['id' => $activity['id'], 'object' => $activity['object_id']]);
+			return [];
+		}
+
+		return (new FunkwhaleTrackParser())->parse(JsonLD::compact($track));
 	}
 
 	/**
@@ -245,6 +454,20 @@ class Processor
 			return;
 		}
 
+		// Local posts are only changed locally
+		if (DI::baseUrl()->isLocalUrl($item['uri'])) {
+			DI::logger()->notice('Update of a local post, skipping update', ['uri' => $activity['id'], 'actor' => $activity['actor'] ?? '']);
+			Queue::remove($activity);
+			return;
+		}
+
+		$author_id = Contact::getIdForURL($activity['author'] ?? '');
+		if (empty($author_id) || ($author_id !== (int) $item['author-id'])) {
+			DI::logger()->notice('Update is not from the author of the post, skipping update', ['uri' => $activity['id'], 'author-id' => $item['author-id'], 'author-link' => $item['author-link'], 'update-author' => $activity['author'] ?? '', 'update-author-id' => $author_id]);
+			Queue::remove($activity);
+			return;
+		}
+
 		$item['changed'] = DateTimeFormat::utcNow();
 		$item['edited']  = DateTimeFormat::utc($activity['updated']);
 
@@ -256,7 +479,13 @@ class Processor
 		}
 
 		self::storeAttachments($activity, $item);
-		self::storeQuestion($activity, $item);
+
+		// Like on Mastodon, the poll is removed when the edited post isn't a question anymore
+		if ($activity['object_type'] === 'as:Question') {
+			self::storeQuestion($activity, $item);
+		} elseif (DI::pollEditing()->remove($item['uri-id'])) {
+			DI::logger()->info('Poll has been removed by an edit', ['uri-id' => $item['uri-id']]);
+		}
 
 		Post\History::add($item['uri-id'], $item);
 		Item::update($item, ['uri' => $activity['id']]);
@@ -503,7 +732,11 @@ class Processor
 
 		if (isset($activity['receiver_urls']) && isset($activity['receiver_urls']['as:audience']) && is_array($activity['receiver_urls']['as:audience'])) {
 			foreach ($activity['receiver_urls']['as:audience'] as $audience) {
-				$actor = APContact::getByURL($audience, false);
+				if ($audience === ActivityPub::PUBLIC_COLLECTION) {
+					continue;
+				}
+
+				$actor = APContact::getByURL($audience);
 				if (($actor['type'] ?? 'Person') == 'Group') {
 					DI::logger()->debug('Group post detected via audience.', ['audience' => $audience, 'actor' => $activity['actor'], 'author' => $activity['author']]);
 					$item['isGroup']    = true;
@@ -750,7 +983,7 @@ class Processor
 		$owner = Contact::getIdForURL($activity['actor']);
 
 		DI::logger()->info('Deleting item', ['object' => $activity['object_id'], 'owner' => $owner]);
-		Item::markForDeletion(['uri' => $activity['object_id'], 'owner-id' => $owner]);
+		DI::postDeletion()->markForDeletion(['uri' => $activity['object_id'], 'owner-id' => $owner]);
 		Queue::remove($activity);
 	}
 
@@ -774,8 +1007,10 @@ class Processor
 				continue;
 			}
 
-			if (($item['author-link'] != $activity['actor']) && !$item['origin']) {
-				DI::logger()->info('Not origin, not from the author, skipping update', ['id' => $item['id'], 'author' => $item['author-link'], 'actor' => $activity['actor']]);
+			// Local posts can also be tagged by contacts of the user
+			$tagger_is_contact = $item['origin'] && (Contact::isFollowerByURL($activity['actor'], $receiver, true) || Contact::isSharingByURL($activity['actor'], $receiver, true));
+			if (($item['author-link'] != $activity['actor']) && !$tagger_is_contact) {
+				DI::logger()->info('Not from the author or a contact, skipping update', ['id' => $item['id'], 'author' => $item['author-link'], 'actor' => $activity['actor']]);
 				continue;
 			}
 
@@ -794,6 +1029,18 @@ class Processor
 	 */
 	public static function createActivity(array $activity, string $verb)
 	{
+		$reaction = '';
+		if (in_array($verb, [Activity::LIKE, Activity::DISLIKE, Activity::EMOJIREACT]) && !empty($activity['content'])) {
+			$reaction = trim(HTML::toBBCode($activity['content']));
+			if (!EmojiReaction::isReaction($reaction)) {
+				// Custom emojis aren't supported, since they aren't accessible
+				DI::logger()->info('Unsupported reaction content, processing it as a plain activity', ['id' => $activity['id'], 'verb' => $verb, 'content' => $activity['content']]);
+				$reaction = '';
+			} else {
+				DI::logger()->info('Emoji reaction received', ['id' => $activity['id'], 'verb' => $verb, 'reaction' => $reaction]);
+			}
+		}
+
 		$activity['reply-to-id'] = $activity['object_id'];
 		$item                    = self::createItem($activity, false);
 		if (empty($item)) {
@@ -807,7 +1054,9 @@ class Processor
 		unset($item['post-type']);
 		$item['object-type'] = Activity\ObjectType::NOTE;
 
-		if (!empty($activity['content'])) {
+		if (in_array($verb, [Activity::LIKE, Activity::DISLIKE, Activity::EMOJIREACT])) {
+			$item['body'] = $reaction;
+		} elseif (!empty($activity['content'])) {
 			$item['body'] = HTML::toBBCode($activity['content']);
 		}
 
@@ -840,10 +1089,11 @@ class Processor
 			}
 		}
 
-		$parent = Post::selectFirst(['uri-id', 'author-id'], ['uri' => $activity['object_id']]);
+		$fields = ['uri-id', 'author-id', 'owner-id', 'owner-link', 'owner-contact-type'];
+		$parent = Post::selectFirst($fields, ['uri' => $activity['object_id']]);
 		if (empty($parent['uri-id'])) {
 			if (self::fetchMissingActivity($activity['object_id'], $activity, '', Receiver::COMPLETION_AUTO)) {
-				$parent = Post::selectFirst(['uri-id'], ['uri' => $activity['object_id']]);
+				$parent = Post::selectFirst($fields, ['uri' => $activity['object_id']]);
 			}
 		}
 
@@ -855,6 +1105,29 @@ class Processor
 	}
 
 	/**
+	 * Checks if the actor may add or remove the post from a "featured" collection
+	 *
+	 * This is allowed for the author, the owner and - for groups - people on the system of the owner (group moderators).
+	 *
+	 * @param string $actor
+	 * @param array  $post
+	 */
+	private static function mayFeaturePost(string $actor, array $post): bool
+	{
+		if (in_array(Contact::getIdForURL($actor), [(int) $post['author-id'], (int) $post['owner-id']], true)) {
+			return true;
+		}
+
+		$actor_host = strtolower((string) parse_url($actor, PHP_URL_HOST));
+		if (((int) $post['owner-contact-type'] === Contact::TYPE_COMMUNITY) && ($actor_host !== '') && ($actor_host === strtolower((string) parse_url((string) $post['owner-link'], PHP_URL_HOST)))) {
+			return true;
+		}
+
+		DI::logger()->notice('Actor may not change the featured state of this post', ['actor' => $actor, 'uri-id' => $post['uri-id']]);
+		return false;
+	}
+
+	/**
 	 * Add a post to the "Featured" collection
 	 *
 	 * @param array $activity
@@ -862,7 +1135,7 @@ class Processor
 	public static function addToFeaturedCollection(array $activity)
 	{
 		$post = self::getUriIdForFeaturedCollection($activity);
-		if (empty($post) || empty($post['author-id'])) {
+		if (empty($post) || empty($post['author-id']) || !self::mayFeaturePost($activity['actor'], $post)) {
 			Queue::remove($activity);
 			return;
 		}
@@ -881,7 +1154,7 @@ class Processor
 	public static function removeFromFeaturedCollection(array $activity)
 	{
 		$post = self::getUriIdForFeaturedCollection($activity);
-		if (empty($post)) {
+		if (empty($post) || !self::mayFeaturePost($activity['actor'], $post)) {
 			Queue::remove($activity);
 			return;
 		}
@@ -1022,7 +1295,7 @@ class Processor
 
 		if (!empty($item['author-id']) && ($item['author-id'] == $item['owner-id'])) {
 			foreach (Tag::getFromBody($item['body'], Tag::TAG_CHARACTER[Tag::EXCLUSIVE_MENTION]) as $tag) {
-				$actor = APContact::getByURL($tag[2], false);
+				$actor = APContact::getByURL($tag[2]);
 				if (($actor['type'] ?? 'Person') == 'Group') {
 					DI::logger()->debug('Group post detected via exclusive mention.', ['mention' => $actor['url'], 'actor' => $activity['actor'], 'author' => $activity['author']]);
 					$item['isGroup']    = true;
@@ -1035,6 +1308,20 @@ class Processor
 
 		self::storeFromBody($item);
 		self::storeTags($item['uri-id'], $activity['tags']);
+
+		$post_host = strtolower((string) parse_url($item['uri'], PHP_URL_HOST));
+
+		// Activities that had been queued before an update don't contain these fields
+		foreach ($activity['categories'] ?? [] as $category) {
+			Tag::store($item['uri-id'], Tag::CATEGORY, $category['name'], $category['id']);
+
+			// The relations apply to all posts with this category, so only the server of the category is allowed to define them
+			if (strtolower((string) parse_url($category['id'], PHP_URL_HOST)) === $post_host) {
+				Tag::storeCategoryRelations($category['name'], $category['id'], $category['relations'] ?? []);
+			} else {
+				DI::logger()->debug('Category belongs to a different host, relations are ignored', ['uri' => $item['uri'], 'category' => $category]);
+			}
+		}
 
 		self::storeReceivers($item['uri-id'], $activity['receiver_urls'] ?? []);
 
@@ -1162,7 +1449,8 @@ class Processor
 		ksort($activity['receiver']);
 
 		if (!self::isSolicitedMessage($activity, $item)) {
-			DBA::delete('item-uri', ['id' => $item['uri-id']]);
+			// The item-uri can be in use by a parallel insert, ExpirePosts removes it once it is unused.
+			DI::logger()->notice('Unsolicited message dropped', ['uri-id' => $item['uri-id'], 'uri' => $item['uri']]);
 			if (!empty($activity['entry-id'])) {
 				Queue::deleteById($activity['entry-id']);
 			}
@@ -1773,6 +2061,12 @@ class Processor
 			return null;
 		}
 
+		$host = (string) parse_url($url, PHP_URL_HOST);
+		if (DI::distributedCache()->get(self::CACHEKEY_HOST_SUSPENDED . $host)) {
+			DI::logger()->info('Fetching from host is suspended after repeated server errors', ['url' => $url]);
+			return '';
+		}
+
 		try {
 			$curlResult = HTTPSignature::fetchRaw($url, $uid);
 		} catch (\Exception $exception) {
@@ -1780,9 +2074,12 @@ class Processor
 			return '';
 		}
 
+		self::trackHostFailures($host, (int) $curlResult->getReturnCode());
+
 		$body = $curlResult->getBodyString();
 		if (!$curlResult->isSuccess() || empty($body)) {
-			if (in_array($curlResult->getReturnCode(), [403, 404, 406, 410])) {
+			// A 401 is returned after the request had been signed in every supported variant
+			if (in_array($curlResult->getReturnCode(), [401, 403, 404, 406, 410])) {
 				return null;
 			}
 			return '';
@@ -1808,6 +2105,32 @@ class Processor
 		}
 
 		return self::processActivity($object, $url, $child, $relay_actor, $completion, $uid);
+	}
+
+	/**
+	 * Count consecutive server errors of a host and suspend fetching from it for an hour when the limit is reached
+	 * A return code of 0 counts as well, the host couldn't be reached at all (e.g. it doesn't resolve).
+	 *
+	 * @param string $host        Host of the fetched URL
+	 * @param int    $return_code HTTP return code of the fetch
+	 * @return void
+	 */
+	private static function trackHostFailures(string $host, int $return_code)
+	{
+		if ($return_code !== 0 && $return_code < 500) {
+			if ($return_code >= 200 && $return_code < 300) {
+				DI::distributedCache()->delete(self::CACHEKEY_HOST_FAILURES . $host);
+			}
+			return;
+		}
+
+		$failures = (int) DI::distributedCache()->get(self::CACHEKEY_HOST_FAILURES . $host) + 1;
+		DI::distributedCache()->set(self::CACHEKEY_HOST_FAILURES . $host, $failures, Duration::DAY);
+
+		if ($failures >= self::HOST_FAILURE_LIMIT) {
+			DI::logger()->notice('Suspend fetching from host after repeated server errors', ['host' => $host, 'failures' => $failures]);
+			DI::distributedCache()->set(self::CACHEKEY_HOST_SUSPENDED . $host, true, Duration::HOUR);
+		}
 	}
 
 	private static function processActivity(array $object, string $url, array $child, string $relay_actor, int $completion, int $uid = 0): ?string
@@ -2030,7 +2353,16 @@ class Processor
 		}
 
 		DI::logger()->notice('Refetch activity because of a host mismatch between requested and received id', ['url-host' => $url_host, 'id-host' => $id_host, 'url' => $url, 'id' => $id]);
-		return HTTPSignature::fetch($id);
+		$refetched = HTTPSignature::fetch($id);
+
+		// The refetched document has to belong to the system that delivered it
+		$refetched_id = (string) JsonLD::fetchElement(JsonLD::compact($refetched), '@id');
+		if (parse_url($refetched_id, PHP_URL_HOST) != $id_host) {
+			DI::logger()->notice('Refetched document belongs to a different host', ['url' => $url, 'id' => $id, 'refetched-id' => $refetched_id]);
+			return [];
+		}
+
+		return $refetched;
 	}
 
 	private static function isValidObject(array $object): bool
@@ -2272,7 +2604,7 @@ class Processor
 	 */
 	public static function processQuoteRequest(array $activity)
 	{
-		if (!($post = Post::selectFirst(['author-link', 'uid'], ['uri' => $activity['object_id'], 'origin' => true, 'private' => [Item::PUBLIC, Item::UNLISTED]]))) {
+		if (!($post = Post::selectFirst(['uri-id', 'author-link', 'uid'], ['uri' => $activity['object_id'], 'origin' => true, 'private' => [Item::PUBLIC, Item::UNLISTED]]))) {
 			DI::logger()->info('Quoted post not found locally or it is not public', ['uri' => $activity['object_id']]);
 			Queue::remove($activity);
 			return;
@@ -2287,14 +2619,32 @@ class Processor
 			return;
 		}
 
-		$quote = Post::selectFirst(['guid'], ['uri' => $activity['target_id']]);
+		if (empty($activity['target_id'])) {
+			DI::logger()->info('Quote request without quoting post', ['id' => $activity['id']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		$quote = Post::selectFirst(['uri-id', 'guid', 'author-link'], ['uri' => $activity['target_id']]);
 		if (!isset($quote['guid'])) {
 			if (Processor::fetchMissingActivity($activity['target_id'], $activity, '', Receiver::COMPLETION_ANNOUNCE)) {
-				$quote = Post::selectFirst(['guid'], ['uri' => $activity['target_id']]);
+				$quote = Post::selectFirst(['uri-id', 'guid', 'author-link'], ['uri' => $activity['target_id']]);
 			}
 		}
 		if (!isset($quote['guid'])) {
 			DI::logger()->debug('Remote quote was not found', ['uri' => $activity['target_id']]);
+			return;
+		}
+
+		if ($quote['author-link'] !== $contact['url']) {
+			DI::logger()->info('Quote request actor is not the author of the quoting post', ['actor' => $contact['url'], 'author' => $quote['author-link'], 'uri' => $activity['target_id']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		if (!Post\Quote::isQuoting($quote['uri-id'], $post['uri-id'])) {
+			DI::logger()->info('Remote post does not quote the requested post', ['uri' => $activity['target_id'], 'quote-id' => $activity['object_id']]);
+			Queue::remove($activity);
 			return;
 		}
 
@@ -2397,20 +2747,74 @@ class Processor
 			return;
 		}
 
-		$from = Contact::getByURL($activity['object_id'], false, ['uri-id']);
+		$from = Contact::getByURL($activity['object_id'], false, ['id', 'uri-id']);
 		if (empty($from['uri-id'])) {
 			DI::logger()->info('Object not found', ['activity' => $activity]);
 			Queue::remove($activity);
 			return;
 		}
 
+		if (!self::hasAlias($activity['target_id'], $activity['object_id'])) {
+			DI::logger()->notice('The new account has no alias for the old one', ['actor' => $activity['actor'], 'target' => $activity['target_id']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		$target_cid = Contact::getIdForURL($activity['target_id']);
+		if (!$target_cid) {
+			DI::logger()->info('The new account is unknown', ['activity' => $activity]);
+			Queue::remove($activity);
+			return;
+		}
+
 		$contacts = DBA::select('contact', ['uid', 'url'], ["`uri-id` = ? AND `uid` != ? AND `rel` IN (?, ?)", $from['uri-id'], 0, Contact::FRIEND, Contact::SHARING]);
 		while ($from_contact = DBA::fetch($contacts)) {
+			if (!self::shouldFollowMovedContact($from_contact['uid'], $from['id'], $target_cid)) {
+				DI::logger()->info('The user does not follow the new account', ['from' => $from_contact, 'target' => $activity['target_id']]);
+				continue;
+			}
+
 			$result = Contact::createFromProbeForUser($from_contact['uid'], $activity['target_id']);
 			DI::logger()->debug('Follower added', ['from' => $from_contact, 'result' => $result]);
 		}
 		DBA::close($contacts);
 		Queue::remove($activity);
+	}
+
+	/**
+	 * Check if a user should follow the new account of a moved contact
+	 * A pending follow request of the new account is left to the user, since following back would accept it.
+	 *
+	 * @param int $from_cid   Public contact id of the old account
+	 * @param int $target_cid Public contact id of the new account
+	 */
+	private static function shouldFollowMovedContact(int $uid, int $from_cid, int $target_cid): bool
+	{
+		foreach ([$from_cid, $target_cid] as $cid) {
+			if (Contact\User::isBlocked($cid, $uid) || Contact\User::isIgnored($cid, $uid)) {
+				return false;
+			}
+		}
+
+		$target = Contact::getPublicAndUserContactID($target_cid, $uid);
+		if (empty($target['user'])) {
+			return true;
+		}
+
+		return !DBA::exists('contact', ["`id` = ? AND (`pending` OR `rel` IN (?, ?))", $target['user'], Contact::FRIEND, Contact::SHARING]);
+	}
+
+	/**
+	 * Check if an account names another account as its alias
+	 * The account is always fetched from its server, since the alias is usually created right before a move.
+	 */
+	private static function hasAlias(string $url, string $alias): bool
+	{
+		$data  = HTTPSignature::fetch($url);
+		$actor = $data === [] ? [] : JsonLD::compact($data);
+
+		return ($actor['@id'] ?? '') === $url
+			&& in_array($alias, JsonLD::fetchElementArray($actor, 'as:alsoKnownAs', '@id') ?? [], true);
 	}
 
 	/**
@@ -2614,7 +3018,13 @@ class Processor
 			return;
 		}
 
-		Item::markForDeletion(['uri' => $activity['object_id'], 'author-id' => $author_id, 'gravity' => Item::GRAVITY_ACTIVITY]);
+		if (Contact::getIdForURL($activity['actor']) !== $author_id) {
+			DI::logger()->notice('Undo is not from the actor of the activity, skipping', ['uri' => $activity['object_id'], 'actor' => $activity['actor'], 'object-actor' => $activity['object_actor']]);
+			Queue::remove($activity);
+			return;
+		}
+
+		DI::postDeletion()->markForDeletion(['uri' => $activity['object_id'], 'author-id' => $author_id, 'gravity' => Item::GRAVITY_ACTIVITY]);
 		Queue::remove($activity);
 	}
 

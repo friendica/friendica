@@ -87,6 +87,21 @@ By default, OpenID may be used for both registration and logins.
 If you do not wish to make OpenID facilities available on your system (at all), set 'no_openid' to true.
 Default is false.
 
+#### Login with an e-mail code
+
+Users can sign in without a password by requesting a one time code that is sent to their e-mail address.
+The code is valid for ten minutes and can only be used once.
+If the user has enabled two-factor authentication, it is still requested afterwards.
+A code can only be used in the browser session that requested it.
+After ten failed attempts within 24 hours the account accepts no more codes until the failures have expired.
+Only one code per minute is sent for an account.
+You can switch this on in the admin settings (Registration section) or by setting 'enable_login_code' to true.
+Default is off.
+
+Please note that an e-mail code as the only factor doesn't meet the requirements of NIST 800-63B or OWASP ASVS.
+It is as strong as the password reset by e-mail, so the security of an account then depends on the security of its mailbox.
+Users should enable two-factor authentication, which is still requested after the code.
+
 #### Multiple Registrations
 
 The ability to create "Pages" requires a person to register more than once.
@@ -274,6 +289,17 @@ Should the theme offer special settings, admins can set a global default value h
 
 You can activate and deactivate themes on their dedicated sub-pages thus making them available for the users of the node.
 To select a default theme for the Friendica node, see the *Site* section of the admin panel.
+
+### Blog themes
+
+Users can display their public posts as a blog at `/~nickname` with a theme that was made for Tumblr.
+To provide a theme for all users, put its HTML file into the `/view/profile_themes` subdirectory of your Friendica installation and change the extension to `.tpl`.
+Files with the extension `.html` are ignored, don't store them there.
+The web server would deliver them directly, and scripts in the theme could access the session of your users.
+The sample configurations for Apache and nginx block files with the extension `.tpl`, please make sure that your web server does the same.
+The file name without `.tpl` is displayed as the name of the theme, `my-theme.tpl` becomes "My theme".
+When you delete a file, the users of this theme get back their regular profile page.
+The files `default.tpl`, `minimal.tpl`, `shermy.tpl` and `simple.tpl` are part of Friendica, please don't change or delete them.
 
 ## Additional Features
 

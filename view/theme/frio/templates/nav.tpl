@@ -4,7 +4,7 @@
   *
   * SPDX-License-Identifier: AGPL-3.0-or-later
   *}}
-{{* we have modified the navmenu (look at function frio_remote_nav() ) to have remote links. *}}
+{{* we have modified the navmenu (look at FrioTheme::onNavInfo() ) to have remote links. *}}
 {{if $userinfo}}
 	<nav id="topbar-first" class="topbar" role="menubar">
 		<div class="container-fluid">
@@ -15,15 +15,15 @@
 					{{* Buttons for the mobile view *}}
 					{{* Mobile left menu dropdown button *}}
 					<button type="button" id="mobile-left-menu" class="navbar-toggle collapsed visible-sm visible-xs"
-						data-toggle="offcanvas" data-target="aside" aria-haspopup="true">
+						data-toggle="offcanvas" data-target="aside" aria-haspopup="true" aria-expanded="false">
 						<span class="sr-only">Toggle navigation</span>
 						<i class="ri ri-arrow-right-double-line ri-fw ri-lg" aria-hidden="true"></i>
 					</button>
 
 					<div id="site-location" aria-hidden="true">{{$sitelocation}}</div>
 					<div id="banner" class="hidden-sm hidden-xs">
-						<a href="{{$baseurl}}/" aria-hidden="true">
-							<i id="logo-img" aria-label="{{$home}}" class="ri ri-friendica-fill ri-fw ri-lg" aria-hidden="true"></i>
+						<a href="{{$baseurl}}/" aria-label="{{$home}}">
+							<i id="logo-img" class="ri ri-friendica-fill ri-fw ri-lg" aria-hidden="true"></i>
 						</a>
 					</div>
 					{{* The search box *}}
@@ -31,7 +31,7 @@
 						<form id="search-box" class="navbar-form hidden-sm hidden-xs form-group form-group-search" role="search" method="get" action="{{$nav.search.0}}">
 							<div class="form-group form-group-search">
 								<input accesskey="s" id="nav-search-input-field" class="form-control form-search"
-									type="search" name="q" placeholder="{{$search_placeholder}}">
+									type="search" name="q" placeholder="{{$search_placeholder}}" aria-label="{{$search_placeholder}}">
 								<button class="btn btn-primary form-button-search" type="submit">
 									<i class="ri ri-search-line ri-lg" aria-hidden="true"></i>
 									<span class="sr-only">{{$nav.search.1}}</span>
@@ -70,13 +70,52 @@
 
 						{{if $nav.network}}
 							<li class="nav-segment">
-								<a accesskey="n" class="nav-menu {{$sel.network}}" href="{{$nav.network.0}}"
+								<a accesskey="n" id="nav-network-link" class="nav-menu {{$sel.network}}" href="{{$nav.network.0}}"
 									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.network.3}}" title="{{$nav.network.3}}">
 									<span class="icon-badge-container">
 										<i class="ri ri-xl ri-home-5-{{if $sel.network}}fill{{else}}line{{/if}} ri-fw" aria-hidden="true"></i>
 										<span id="net-update" class="badge nav-notification"></span>
 									</span>
 									<span class="nav-label">{{$nav.network.1}}</span>
+								</a>
+							</li>
+						{{/if}}
+
+						{{if $nav.groups}}
+							<li class="nav-segment">
+								<a class="nav-menu {{$sel.groups}}" href="{{$nav.groups.0}}"
+									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.groups.3}}" title="{{$nav.groups.3}}">
+									<span class="icon-badge-container">
+										<i class="ri ri-xl ri-discuss-{{if $sel.groups}}fill{{else}}line{{/if}} ri-fw" aria-hidden="true"></i>
+										<span id="groups-update" class="badge nav-notification"></span>
+									</span>
+									<span class="nav-label">{{$nav.groups.1}}</span>
+								</a>
+							</li>
+						{{/if}}
+
+						{{if $nav.videos}}
+							<li class="nav-segment">
+								<a class="nav-menu {{$sel.videos}}" href="{{$nav.videos.0}}"
+									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.videos.3}}" title="{{$nav.videos.3}}">
+									<span class="icon-badge-container">
+										<i class="ri ri-xl ri-play-circle-{{if $sel.videos}}fill{{else}}line{{/if}} ri-fw" aria-hidden="true"></i>
+										<span id="videos-update" class="badge nav-notification"></span>
+									</span>
+									<span class="nav-label">{{$nav.videos.1}}</span>
+								</a>
+							</li>
+						{{/if}}
+
+						{{if $nav.feeds}}
+							<li class="nav-segment">
+								<a class="nav-menu {{$sel.feeds}}" href="{{$nav.feeds.0}}"
+									data-toggle="tooltip" data-viewport="#topbar-first" aria-label="{{$nav.feeds.3}}" title="{{$nav.feeds.3}}">
+									<span class="icon-badge-container">
+										<i class="ri ri-xl ri-rss-{{if $sel.feeds}}fill{{else}}line{{/if}} ri-fw" aria-hidden="true"></i>
+										<span id="feeds-update" class="badge nav-notification"></span>
+									</span>
+									<span class="nav-label">{{$nav.feeds.1}}</span>
 								</a>
 							</li>
 						{{/if}}
@@ -155,13 +194,18 @@
 									<li id="nav-notifications-mark-all" class="dropdown-header">
 										<div class="arrow"></div>
 										<header id="notifications-header">
-											<p id="notifications-title">{{$nav.notifications.1}}</p>
-											<header id="notifications-subheader">
+											<h3 id="notifications-title">{{$nav.notifications.1}}</h3>
+											<div id="notifications-subheader">
 												<a href="{{$nav.notifications.all.0}}">{{$nav.notifications.all.1}}</a>
+												<button role="menuitemcheckbox" type="button" id="notifications-pause" class="btn-link"
+													aria-checked="false" data-toggle="tooltip"
+													data-label-pause="{{$nav.notifications.pause.3}}" data-label-resume="{{$nav.notifications.resume.3}}"
+													title="{{$nav.notifications.pause.3}}" aria-label="{{$nav.notifications.pause.3}}"><i class="ri ri-notification-off-line" aria-hidden="true"></i>
+												</button>
 												<button role="menuitem" type="button" id="notifications-mark-as-read" class="btn-link"
 													onclick="notificationMarkAll();" data-toggle="tooltip">{{$nav.notifications.mark.1}}
 												</button>
-											</header>
+											</div>
 										</header>
 									</li>
 
@@ -185,13 +229,11 @@
 										<strong>{{$userinfo.name}}</strong><br>
 										{{if $nav.remote}}<span class="truncate">{{$nav.remote}}</span>{{/if}}
 									</div>
-									<div class="user-avatar hidden-xs">
-									<img id="avatar" src="{{$userinfo.icon}}" alt="{{$userinfo.name}}">
-									<span class="caret"></span>
-									</div>
-									<div aria-hidden="true" class="mobile-toggle visible-xs">
-										<span class="sr-only">Toggle navigation</span>
-										<i class="ri ri-more-2-line ri-fw ri-lg" aria-hidden="true"></i>
+									<div class="user-avatar">
+										<img id="avatar" src="{{$userinfo.icon}}" alt="{{$userinfo.name}}">
+										<span class="dropdown-indicator" aria-hidden="true">
+											<i class="ri ri-arrow-down-s-line ri-xl" aria-hidden="true"></i>
+										</span>
 									</div>
 								</button>
 
@@ -205,9 +247,10 @@
 									{{/if}}
 									<li>
 										<a role="menuitem" id="nav-profile-link" href="{{$userinfo.link.0}}" title="{{$userinfo.link.3}}">
-										<img src="{{$userinfo.icon}}" alt="{{$userinfo.name}}"
-											style="max-width:15px; max-height:15px; min-width:15px; min-height:15px; width:15px; height:15px;"/>&nbsp;
-										{{$userinfo.name}}{{if $nav.remote}} ({{$nav.remote}}) {{/if}}
+										<img src="{{$userinfo.icon}}" alt="{{$userinfo.name}}"/>&nbsp;
+											<strong>
+											{{$userinfo.name}}{{if $nav.remote}} ({{$nav.remote}}) {{/if}}
+											</strong>
 										</a>
 									</li>
 									{{if $nav.delegation}}
@@ -362,13 +405,13 @@
 		<div class="container-fluid">
 		<div class="navbar-header pull-left">
 			<button type="button" class="navbar-toggle collapsed pull-left visible-sm visible-xs"
-					data-toggle="offcanvas" data-target="aside" aria-haspopup="true">
+					data-toggle="offcanvas" data-target="aside" aria-haspopup="true" aria-expanded="false">
 				<span class="sr-only">Toggle navigation</span>
 				<i class="ri ri-more-2-line ri-fw ri-lg" aria-hidden="true"></i>
 			</button>
-			<a class="navbar-brand" href="#">
+			<a class="navbar-brand" href="{{$baseurl}}/">
 				<div id="navbrand-container">
-					<i id="logo-img" aria-label="{{$home}}" class="ri ri-friendica-fill ri-fw ri-lg" aria-hidden="true"></i>
+					<i id="logo-img" class="ri ri-friendica-fill ri-fw ri-lg" aria-hidden="true"></i>
 					<div id="navbar-brand-text"> Friendica</div>
 				</div>
 			</a>
@@ -399,7 +442,7 @@
 		<form class="navbar-form" role="search" method="get" action="{{$nav.search.0}}">
 			<div class="form-group form-group-search">
 				<input id="nav-search-input-field-mobile" class="form-control form-search" type="search" name="q"
-					placeholder="{{$search_placeholder}}">
+					placeholder="{{$search_placeholder}}" aria-label="{{$search_placeholder}}">
 				<button class="btn btn-primary btn-sm form-button-search" type="submit">
 					<i class="ri ri-search-line ri-fw ri-lg" aria-hidden="true"></i>
 					<span class="sr-only">{{$nav.search.1}}</span>

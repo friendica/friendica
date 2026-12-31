@@ -1,0 +1,20 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        "https://schema.org/"
+    ],
+    "id": "https://events.example/?p=42",
+    "type": "Event",
+    "name": "Meetup",
+    "startTime": "2026-11-01T18:00:00Z",
+    "location": {
+        "type": "Place",
+        "name": "Town hall",
+        "address": {
+            "type": "PostalAddress",
+            "streetAddress": "Main street 1"
+        }
+    },
+    "attributedTo": "https://events.example/author/alice/"
+}

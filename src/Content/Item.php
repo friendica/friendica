@@ -10,6 +10,7 @@ namespace Friendica\Content;
 use Friendica\App\BaseURL;
 use Friendica\Content\Post\Factory\PostMedia as PostMediaFactory;
 use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
+use Friendica\Contracts\Service\ContentItem;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\BBCode\Video;
 use Friendica\Content\Text\HTML;
@@ -20,7 +21,9 @@ use Friendica\Core\Protocol;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\DetectLanguagesEvent;
+use Friendica\Event\InsertPostLocalEndEvent;
+use Friendica\Event\ItemPhotoMenuEvent;
 use Friendica\Model\Attach;
 use Friendica\Model\Circle;
 use Friendica\Model\Contact;
@@ -52,7 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A content helper class for displaying items
  */
-class Item
+class Item implements ContentItem
 {
 	/** @var LoggerInterface */
 	protected $logger;
@@ -445,19 +448,15 @@ class Item
 			if ((($cid == 0) || ($rel == Contact::FOLLOWER))
 				&& in_array($item['network'], Protocol::FEDERATED)
 			) {
-				$menu[$this->l10n->t('Connect/Follow')] = 'contact/follow?url=' . urlencode((string) $item['author-link']) . '&auto=1';
+				$menu[$this->l10n->t('Connect/Follow')] = Contact::getFollowLink((string) $item['author-link']);
 			}
 		} else {
 			$menu = [$this->l10n->t('View Profile') => $item['author-link']];
 		}
 
-		$args = ['item' => $item, 'menu' => $menu];
-
-		$args = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ITEM_PHOTO_MENU, $args),
-		)->getArray();
-
-		$menu = $args['menu'];
+		$menu = $this->eventDispatcher->dispatch(
+			new ItemPhotoMenuEvent($item, $menu),
+		)->getMenuArray();
 
 		$o = '';
 		foreach ($menu as $k => $v) {
@@ -493,7 +492,7 @@ class Item
 		);
 	}
 
-	public function expandTags(array $item, bool $setPermissions = false): array
+	public function expandTags(array $item, bool $setPermissions = false, bool $groupPost = false): array
 	{
 		// Look for any tags and linkify them
 		$item['inform'] = '';
@@ -504,9 +503,7 @@ class Item
 		$receivers      = [];
 
 		// Mentions prefixed with "@!" address the contact privately
-		$private_tags = array_filter(BBCode::getTags($item['body']), function ($tag) {
-			return str_starts_with($tag, '@!') && (strlen($tag) > 2);
-		});
+		$private_tags = array_filter(BBCode::getTags($item['body']), fn ($tag): bool => str_starts_with($tag, '@!') && (strlen($tag) > 2));
 
 		// Convert mentions in the body to a unified format
 		$private_contacts = [];
@@ -546,19 +543,40 @@ class Item
 				$this->logger->info('Post with group mention will not be converted to a group post', ['url' => $tag[2], 'mention' => $tag[1]]);
 			}
 		}
+
+		// A top-level post from the group editor is a group post, even without a mention in the body
+		if ($groupPost && ($item['gravity'] == ItemModel::GRAVITY_PARENT) && empty($group_contact) && preg_match('/^<(\d+)>$/', $item['allow_cid'] ?? '', $matches)) {
+			$contact = Contact::selectFirst(['id', 'url', 'prv'], ['id' => $matches[1], 'uid' => $item['uid'], 'contact-type' => Contact::TYPE_COMMUNITY]);
+			if (!empty($contact) && Contact::isSharing($contact['id'], $item['uid'], true)) {
+				$private_group = $contact['prv'];
+				$only_to_group = true;
+				$private_id    = $contact['id'];
+				$group_contact = $contact;
+
+				// Stored as audience after the post has been created
+				$item['audience'] = $contact['url'];
+
+				if (!empty($item['inform'])) {
+					$item['inform'] .= ',';
+				}
+				$item['inform'] .= 'cid:' . $contact['id'];
+				$this->logger->info('Post is only addressed to a group', ['url' => $contact['url'], 'private' => $private_group]);
+			}
+		}
 		$this->logger->info('Got inform', ['inform' => $item['inform']]);
 
 		if (($item['gravity'] == ItemModel::GRAVITY_PARENT) && !empty($group_contact) && ($private_group || $only_to_group)) {
 			// we tagged a group in a top level post. Now we change the post
 			$item['private'] = $private_group ? ItemModel::PRIVATE : ItemModel::UNLISTED;
 
-			if ($only_to_group) {
-				$pcid = Contact::getPublicContactId($group_contact['id'], $item['uid']);
-				if ($pcid) {
-					$item['owner-id'] = $pcid;
-					unset($item['owner-link']);
-					unset($item['owner-name']);
-					unset($item['owner-avatar']);
+			if ($only_to_group && $pcid = Contact::getPublicContactId($group_contact['id'], $item['uid'])) {
+				$owner = Contact::getById($pcid, ['url', 'name', 'avatar', 'alias', 'network', 'contact-type']);
+				if ($owner) {
+					$item['owner-id']      = $pcid;
+					$item['owner-link']    = $owner['url'];
+					$item['owner-name']    = $owner['name'];
+					$item['owner-alias']   = $owner['alias'];
+					$item['owner-network'] = $owner['network'];
 				}
 
 				$item['postopts'] = '';
@@ -1018,16 +1036,18 @@ class Item
 		return $post;
 	}
 
-	public function finalizePost(array $post, bool $preview): array
+	public function finalizePost(array $post, bool $preview, bool $groupPost = false): array
 	{
 		if ($preview) {
 			$post['body'] = Attach::addAttachmentToBody($post['body'], $post['uid']);
 		} else {
 			Attach::setPermissionFromBody($post);
 		}
-		$post['body'] = preg_replace_callback("/\[attachment\](.*?)\[\/attachment\]/ism", function ($matches) {
-			return PageInfo::getFooterFromUrl($matches[1]);
-		}, (string) $post['body']);
+		$post['body'] = preg_replace_callback(
+			"/\[attachment\](.*?)\[\/attachment\]/ism",
+			fn ($matches): string => PageInfo::getFooterFromUrl($matches[1]),
+			(string) $post['body'],
+		);
 
 		// Convert links with empty descriptions to links without an explicit description
 		$post['body'] = trim((string) preg_replace('#\[url=([^\]]*?)\]\[/url\]#ism', '[url]$1[/url]', (string) $post['body']));
@@ -1037,7 +1057,7 @@ class Item
 		// Personal notes must never be altered to a group post.
 		if ($post['post-type'] != ItemModel::PT_PERSONAL_NOTE) {
 			// Look for any tags and linkify them
-			$post = $this->expandTags($post);
+			$post = $this->expandTags($post, false, $groupPost);
 		}
 
 		return $post;
@@ -1098,15 +1118,11 @@ class Item
 			Tag::createImplicitMentions($post['uri-id'], $post['thr-parent-id']);
 		}
 
-		$hook_data = [
-			'item' => $post,
-		];
+		$event = $this->eventDispatcher->dispatch(
+			new InsertPostLocalEndEvent($post),
+		);
 
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_LOCAL_END, $hook_data),
-		)->getArray();
-
-		$post = $hook_data['item'] ?? $post;
+		$post = $event->getItemArray();
 
 		$author = DBA::selectFirst('contact', ['thumb'], ['uid' => $post['uid'], 'self' => true]);
 
@@ -1301,18 +1317,11 @@ class Item
 		foreach ($this->splitByBlocks($searchtext) as $block) {
 			$languages = $ld->detect($block)->close() ?: [];
 
-			$hook_data = [
-				'text'      => $block,
-				'detected'  => $languages,
-				'uri-id'    => $uri_id,
-				'author-id' => $author_id,
-			];
+			$event = $this->eventDispatcher->dispatch(
+				new DetectLanguagesEvent($block, $languages, $uri_id, $author_id),
+			);
 
-			$hook_data = $this->eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::DETECT_LANGUAGES, $hook_data),
-			)->getArray();
-
-			foreach ($hook_data['detected'] as $language => $quality) {
+			foreach ($event->getDetected() as $language => $quality) {
 				$result[$language] = max($result[$language] ?? 0, $quality * (strlen((string) $block) / strlen($searchtext)));
 			}
 		}

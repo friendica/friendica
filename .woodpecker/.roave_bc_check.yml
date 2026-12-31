@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2010-2026 the Friendica project
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Compares a pull request with its target branch and reports the backward compatibility breaks (Roave BC Check).
+# Breaks that are already in the baseline of .roave-backward-compatibility-check.xml are not reported.
+# See doc/en/developer/index.md#automated-bc-check.
+when:
+  event: pull_request
+  branch:
+    exclude: [ stable ]
+
+# Composer needs git.friendi.ca for friendica/php-json-ld
+labels:
+  location: opensocial
+
+clone:
+  git:
+    # Setting the options of the clone plugin needs its image
+    image: woodpeckerci/plugin-git
+    settings:
+      # Roave clones the repository locally and checks out two revisions, a partial clone is not enough
+      partial: false
+
+steps:
+  roave_bc_check:
+    image: friendicaci/php8.5:php8.5.5
+    # A break that is not in the baseline fails this check.
+    # It blocks the merge only where the branch protection requires "roave_bc_check".
+    # See doc/en/developer/index.md#automated-bc-check for how to add it to the baseline.
+    commands:
+      - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_TARGET_BRANCH}:refs/remotes/origin/${CI_COMMIT_TARGET_BRANCH}"
+      # The changes of the pull request only, not the ones the target branch got since it was opened.
+      # An explicit --from is required: Roave can't detect calendar version tags like 2026.05.
+      - BC_CHECK_FROM="$(git merge-base "origin/${CI_COMMIT_TARGET_BRANCH}" HEAD)"
+      - echo "Comparing $${BC_CHECK_FROM} with $(git rev-parse HEAD)"
+      # The composer of the image is too old for PHP 8.5, and Roave runs "composer install" for both revisions.
+      - ln -sf "$(pwd)/bin/composer.phar" /usr/local/bin/composer
+      # Installed globally, its dependencies would conflict with Friendica's require-dev.
+      - export COMPOSER_HOME=/tmp/composer-roave
+      - composer global require --no-interaction --no-progress roave/backward-compatibility-check:^8.27
+      - php -d memory_limit=-1 "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" --from="$${BC_CHECK_FROM}" --to=HEAD

@@ -20,9 +20,6 @@ composer run test              # all suites at once
 ```
 
 Only `composer run test:unit` runs without any setup. Everything else needs a database — see below.
-That includes the functional suite: its only test (`DependencyCheckTest`) extends `FixtureTestCase` and therefore boots a real database connection.
-
-> **Note:** `tests/Integration/` does not contain any test yet, so `composer run test:integration` currently aborts with `No tests executed!` (exit code 1) until the first test is added there.
 
 ## Running the DB-dependent tests with the Docker stack
 

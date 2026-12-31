@@ -7,6 +7,7 @@
 
 namespace Friendica\Contact\LocalRelationship\Entity;
 
+use Friendica\Contact\Enum\ContactRelation;
 use Friendica\Core\Protocol;
 use Friendica\Model\Contact;
 
@@ -21,7 +22,7 @@ use Friendica\Model\Contact;
  * @property-read bool   $pending
  * @property-read int    $rel
  * @property-read string $info
- * @property-read bool   $notifyNewPosts
+ * @property-read int    $notifyNewPosts
  * @property-read int    $remoteSelf
  * @property-read int    $fetchFurtherInformation
  * @property-read string $ffiKeywordDenylist
@@ -60,7 +61,7 @@ class LocalRelationship extends \Friendica\BaseEntity
 	protected $rel;
 	/** @var string */
 	protected $info;
-	/** @var bool */
+	/** @var int One of NOTIFY_NEW_POSTS_* */
 	protected $notifyNewPosts;
 	/** @var int One of MIRROR_* */
 	protected $remoteSelf;
@@ -77,7 +78,7 @@ class LocalRelationship extends \Friendica\BaseEntity
 	/** @var int */
 	protected $priority;
 
-	public function __construct(int $userId, int $contactId, bool $blocked = false, bool $ignored = false, bool $collapsed = false, bool $hidden = false, bool $pending = false, int $rel = Contact::NOTHING, string $info = '', bool $notifyNewPosts = false, int $remoteSelf = self::MIRROR_DEACTIVATED, int $fetchFurtherInformation = self::FFI_NONE, string $ffiKeywordDenylist = '', string $hubVerify = '', string $protocol = Protocol::PHANTOM, ?int $rating = null, ?int $priority = null)
+	public function __construct(int $userId, int $contactId, bool $blocked = false, bool $ignored = false, bool $collapsed = false, bool $hidden = false, bool $pending = false, int $rel = Contact::NOTHING, string $info = '', int $notifyNewPosts = Contact::NOTIFY_NEW_POSTS_NONE, int $remoteSelf = self::MIRROR_DEACTIVATED, int $fetchFurtherInformation = self::FFI_NONE, string $ffiKeywordDenylist = '', string $hubVerify = '', string $protocol = Protocol::PHANTOM, ?int $rating = null, ?int $priority = null)
 	{
 		$this->userId                  = $userId;
 		$this->contactId               = $contactId;
@@ -100,21 +101,26 @@ class LocalRelationship extends \Friendica\BaseEntity
 
 	public function addFollow()
 	{
-		$this->rel = in_array($this->rel, [Contact::FOLLOWER, Contact::FRIEND]) ? Contact::FRIEND : Contact::SHARING;
+		$this->rel = $this->relation()->addSharer()->value;
 	}
 
 	public function removeFollow()
 	{
-		$this->rel = in_array($this->rel, [Contact::FOLLOWER, Contact::FRIEND]) ? Contact::FOLLOWER : Contact::NOTHING;
+		$this->rel = $this->relation()->removeSharer()->value;
 	}
 
 	public function addFollower()
 	{
-		$this->rel = in_array($this->rel, [Contact::SHARING, Contact::FRIEND]) ? Contact::FRIEND : Contact::FOLLOWER;
+		$this->rel = $this->relation()->addFollower()->value;
 	}
 
 	public function removeFollower()
 	{
-		$this->rel = in_array($this->rel, [Contact::SHARING, Contact::FRIEND]) ? Contact::SHARING : Contact::NOTHING;
+		$this->rel = $this->relation()->removeFollower()->value;
+	}
+
+	private function relation(): ContactRelation
+	{
+		return ContactRelation::tryFrom($this->rel) ?? ContactRelation::Nothing;
 	}
 }

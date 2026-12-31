@@ -19,17 +19,24 @@ use Friendica\App\Router as R;
 use Friendica\Module;
 
 $profileRoutes = [
-	''                                                => [Module\Profile\Index::class,         [R::GET]],
-	'/contacts/common'                                => [Module\Profile\Common::class,        [R::GET]],
-	'/contacts[/{type}]'                              => [Module\Profile\Contacts::class,      [R::GET]],
-	'/circles/{circle_id:\d+}/download'               => [Module\Profile\CircleExport::class,  [R::GET]],
-	'/media'                                          => [Module\Profile\Media::class,         [R::GET]],
-	'/photos'                                         => [Module\Profile\Photos::class,        [R::GET, R::POST]],
-	'/profile'                                        => [Module\Profile\Profile::class,       [R::GET]],
-	'/remote_follow'                                  => [Module\Profile\RemoteFollow::class,  [R::GET, R::POST]],
-	'/restricted'                                     => [Module\Profile\Restricted::class,    [R::GET         ]],
-	'/schedule'                                       => [Module\Profile\Schedule::class,      [R::GET, R::POST]],
-	'/conversations[/{category}[/{date1}[/{date2}]]]' => [Module\Profile\Conversations::class, [R::GET]],
+	''                                                                => [Module\Profile\Index::class,         [R::GET, R::HEAD]],
+	'/contacts/common'                                                => [Module\Profile\Common::class,        [R::GET]],
+	'/contacts[/{type}]'                                              => [Module\Profile\Contacts::class,      [R::GET]],
+	'/circles/{circle_id:\d+}/download'                               => [Module\Profile\CircleExport::class,  [R::GET]],
+	'/{filter:activities|media|original|posts|quotes|reshares|votes}' => [Module\Profile\Posts::class, [R::GET]],
+	'/photos'                                                         => [Module\Profile\Photos::class,        [R::GET, R::POST]],
+	'/profile'                                                        => [Module\Profile\Profile::class,       [R::GET]],
+	'/remote_follow'                                                  => [Module\Profile\RemoteFollow::class,  [R::GET, R::POST]],
+	'/restricted'                                                     => [Module\Profile\Restricted::class,    [R::GET         ]],
+	'/schedule'                                                       => [Module\Profile\Schedule::class,      [R::GET, R::POST]],
+	'/conversations[/{category}[/{date1}[/{date2}]]]'                 => [Module\Profile\Conversations::class, [R::GET, R::HEAD]],
+];
+
+// Only available for https://domain.tld/~username
+$themeRoutes = [
+	'/post/{guid}'                            => [Module\Profile\ThemePage::class, [R::GET]],
+	'/tagged/{tag}'                           => [Module\Profile\ThemePage::class, [R::GET]],
+	'/day/{year:\d{4}}/{month:\d+}/{day:\d+}' => [Module\Profile\ThemePage::class, [R::GET]],
 ];
 
 $apiRoutes = [
@@ -162,12 +169,12 @@ return [
 	'/' => [Module\Home::class, [R::GET]],
 
 	'/.well-known' => [
-		'/nodeinfo'                   => [Module\WellKnown\NodeInfo::class,         [R::GET]],
-		'/oauth-authorization-server' => [Module\Api\Mastodon\Unimplemented::class, [R::GET]], // not supported
-		'/security.txt'               => [Module\WellKnown\SecurityTxt::class,      [R::GET]],
-		'/webfinger'                  => [Module\Xrd::class,                        [R::GET]],
-		'/x-nodeinfo2'                => [Module\NodeInfo210::class,                [R::GET]],
-		'/x-social-relay'             => [Module\WellKnown\XSocialRelay::class,     [R::GET]],
+		'/nodeinfo'                   => [Module\WellKnown\NodeInfo::class,                 [R::GET]],
+		'/oauth-authorization-server' => [Module\WellKnown\OAuthAuthorizationServer::class, [R::GET]],
+		'/security.txt'               => [Module\WellKnown\SecurityTxt::class,              [R::GET]],
+		'/webfinger'                  => [Module\Xrd::class,                                [R::GET]],
+		'/x-nodeinfo2'                => [Module\NodeInfo210::class,                        [R::GET]],
+		'/x-social-relay'             => [Module\WellKnown\XSocialRelay::class,             [R::GET]],
 	],
 
 	'/2fa' => [
@@ -295,8 +302,10 @@ return [
 			'/notifications/requests/{id:\d+}/accept'                => [Module\Api\Mastodon\Unimplemented::class,                [        R::POST]], // not supported
 			'/notifications/requests/{id:\d+}/dismiss'               => [Module\Api\Mastodon\Unimplemented::class,                [        R::POST]], // not supported
 			'/notifications/unread_count'                            => [Module\Api\Mastodon\Unimplemented::class,                [R::GET         ]], // not supported
+			'/pleroma/statuses/{id:\d+}/reactions'                   => [Module\Api\Mastodon\Statuses\Reactions::class,           [R::GET         ]],
+			'/pleroma/statuses/{id:\d+}/reactions/{emoji}'           => [Module\Api\Mastodon\Statuses\Reactions::class,           [R::GET, R::PUT, R::DELETE]],
 			'/polls/{id:\d+}'                                        => [Module\Api\Mastodon\Polls::class,                        [R::GET         ]],
-			'/polls/{id:\d+}/votes'                                  => [Module\Api\Mastodon\Unimplemented::class,                [        R::POST]], // not supported
+			'/polls/{id:\d+}/votes'                                  => [Module\Api\Mastodon\Polls\Votes::class,                  [        R::POST]],
 			'/preferences'                                           => [Module\Api\Mastodon\Preferences::class,                  [R::GET         ]],
 			'/profile'                                               => [Module\Api\Mastodon\Unimplemented::class,                [R::GET, R::PATCH]], // not supported
 			'/profile/avatar'                                        => [Module\Api\Mastodon\Unimplemented::class,                [R::DELETE      ]], // not supported
@@ -309,8 +318,10 @@ return [
 			'/statuses/{id:\d+}'                                     => [Module\Api\Mastodon\Statuses::class,                     [R::GET, R::PUT, R::DELETE]],
 			'/statuses/{id:\d+}/card'                                => [Module\Api\Mastodon\Statuses\Card::class,                [R::GET         ]],
 			'/statuses/{id:\d+}/context'                             => [Module\Api\Mastodon\Statuses\Context::class,             [R::GET         ]],
+			'/statuses/{id:\d+}/{action:react|unreact}/{emoji}'      => [Module\Api\Mastodon\Statuses\Reactions::class,           [        R::POST]],
 			'/statuses/{id:\d+}/reblogged_by'                        => [Module\Api\Mastodon\Statuses\RebloggedBy::class,         [R::GET         ]],
 			'/statuses/{id:\d+}/favourited_by'                       => [Module\Api\Mastodon\Statuses\FavouritedBy::class,        [R::GET         ]],
+			'/statuses/{id:\d+}/quotes'                              => [Module\Api\Mastodon\Statuses\Quotes::class,              [R::GET         ]],
 			'/statuses/{id:\d+}/favourite'                           => [Module\Api\Mastodon\Statuses\Favourite::class,           [        R::POST]],
 			'/statuses/{id:\d+}/unfavourite'                         => [Module\Api\Mastodon\Statuses\Unfavourite::class,         [        R::POST]],
 			'/statuses/{id:\d+}/reblog'                              => [Module\Api\Mastodon\Statuses\Reblog::class,              [        R::POST]],
@@ -385,7 +396,7 @@ return [
 		'/addons'         => [Module\Admin\Addons\Index::class,   [R::GET, R::POST]],
 		'/addons/{addon}' => [Module\Admin\Addons\Details::class, [R::GET, R::POST]],
 
-		'/dbsync[/{action}[/{update:\d+}]]' => [Module\Admin\DBSync::class, [R::GET]],
+		'/dbsync[/{action}[/{update:\d+}]]' => [Module\Admin\DBSync::class, [R::GET, R::POST]],
 
 		'/features'   => [Module\Admin\Features::class,   [R::GET, R::POST]],
 		'/federation' => [Module\Admin\Federation::class, [R::GET]],
@@ -424,14 +435,16 @@ return [
 	'/blocklist/domain/download' => [Module\Blocklist\Domain\Download::class, [R::GET]],
 
 	'/bookmarklet' => [Module\Bookmarklet::class,  [R::GET]],
+	'/share'       => [Module\Bookmarklet::class,  [R::GET]],
 
 	'/calendar' => [
 		'[/]'                                           => [Module\Calendar\Show::class,       [R::GET         ]],
 		'/show/{nickname}'                              => [Module\Calendar\Show::class,       [R::GET         ]],
 		'/export/{nickname}[/{format:csv|ical}]'        => [Module\Calendar\Export::class,     [R::GET         ]],
-		'/api/{action:ignore|unignore|delete}/{id:\d+}' => [Module\Calendar\Event\API::class,  [R::GET         ]],
+		'/api/{action:ignore|unignore|delete}/{id:\d+}' => [Module\Calendar\Event\API::class,  [         R::POST]],
 		'/api/{action:create}'                          => [Module\Calendar\Event\API::class,  [        R::POST]],
 		'/api/get[/{nickname}]'                         => [Module\Calendar\Event\Get::class,  [R::GET         ]],
+		'/api/view'                                     => [Module\Calendar\View::class,       [        R::POST]],
 		'/event/show/{id:\d+}'                          => [Module\Calendar\Event\Show::class, [R::GET         ]],
 		'/event/show/{nickname}/{id:\d+}'               => [Module\Calendar\Event\Show::class, [R::GET         ]],
 		'/event/{mode:new}'                             => [Module\Calendar\Event\Form::class, [R::GET         ]],
@@ -449,11 +462,16 @@ return [
 
 		'/{id:\d+}/{action:block|ignore|collapse|update|updateprofile|fetchoutbox}' => [Module\Contact\Profile::class,        [R::GET]],
 
+		'/{id:\d+}/activities'        => [Module\Contact\Activities::class,     [R::GET]],
 		'/{id:\d+}/advanced'          => [Module\Contact\Advanced::class,       [R::GET, R::POST]],
 		'/{id:\d+}/conversations'     => [Module\Contact\Conversations::class,  [R::GET]],
 		'/{id:\d+}/contacts[/{type}]' => [Module\Contact\Contacts::class,       [R::GET]],
+		'/{id:\d+}/listens'           => [Module\Contact\Listens::class,        [R::GET]],
 		'/{id:\d+}/media'             => [Module\Contact\Media::class,          [R::GET]],
+		'/{id:\d+}/original'          => [Module\Contact\Original::class,       [R::GET]],
 		'/{id:\d+}/posts'             => [Module\Contact\Posts::class,          [R::GET]],
+		'/{id:\d+}/quotes'            => [Module\Contact\Quotes::class,         [R::GET]],
+		'/{id:\d+}/reshares'          => [Module\Contact\Reshares::class,       [R::GET]],
 		'/{id:\d+}/revoke'            => [Module\Contact\Revoke::class,         [R::GET, R::POST]],
 		'/archived'                   => [Module\Contact::class,                [R::GET]],
 		'/batch'                      => [Module\Contact::class,                [R::GET, R::POST]],
@@ -471,19 +489,26 @@ return [
 	],
 
 	'/credits'                  => [Module\Credits::class,          [R::GET]],
+	'/deck'                     => [Module\Deck::class,             [R::GET]],
 	'/delegation'               => [Module\User\Delegation::class,  [R::GET, R::POST]],
 	'/dfrn_notify[/{nickname}]' => [Module\DFRN\Notify::class,      [        R::POST]],
 	'/dfrn_poll/{nickname}'     => [Module\Feed::class,            [R::GET]],
 	'/dirfind'                  => [Module\Search\Directory::class, [R::GET]],
 	'/directory'                => [Module\Directory::class,        [R::GET]],
 
-	'/display/{guid}'                                        => [Module\Item\Display::class, [R::GET]],
-	'/display/feed-item/{uri-id}[.atom]'                     => [Module\Item\Feed::class,    [R::GET]],
-	'/display/feed-item/{uri-id}/{mode:conversation}[.atom]' => [Module\Item\Feed::class,    [R::GET]],
+	'/display/{guid}'                                                 => [Module\Item\Display::class, [R::GET]],
+	'/display/{guid}/{type:reshares|quotes|likes|dislikes|reactions}' => [Module\Item\Interactions::class, [R::GET]],
+	'/display/feed-item/{uri-id}[.atom]'                              => [Module\Item\Feed::class,    [R::GET]],
+	'/display/feed-item/{uri-id}/{mode:conversation}[.atom]'          => [Module\Item\Feed::class,    [R::GET]],
 
 	'/featured/{nickname}' => [Module\ActivityPub\Featured::class, [R::GET]],
 
 	'/feed/{nickname}[/{type:posts|comments|replies|activity}]' => [Module\Feed::class, [R::GET]],
+
+	'/feeds'               => [Module\Feeds::class,      [R::GET, R::POST]],
+	'/feeds/feed/{id:\d+}' => [Module\Feeds\Feed::class, [R::GET, R::POST]],
+	'/feeds/seen/{id:\d+}' => [Module\Feeds\Seen::class, [R::POST]],
+	'/feeds/{host}'        => [Module\Feeds::class,      [R::GET, R::POST]],
 
 	'/feedtest' => [Module\Debug\Feed::class, [R::GET]],
 
@@ -493,8 +518,8 @@ return [
 		'/reshare/{guid}'        => [Module\Diaspora\Fetch::class, [R::GET]],
 	],
 	'/filed'                     => [Module\Search\Filed::class,          [R::GET]],
-	'/filer[/{id:\d+}]'          => [Module\Filer\SaveTag::class,         [R::GET]],
-	'/filerm/{id:\d+}'           => [Module\Filer\RemoveTag::class,       [R::GET, R::POST]],
+	'/filer[/{id:\d+}]'          => [Module\Filer\SaveTag::class,         [R::GET, R::POST]],
+	'/filerm/{id:\d+}'           => [Module\Filer\RemoveTag::class,       [        R::POST]],
 	'/follow_confirm'            => [Module\FollowConfirm::class,         [R::POST]],
 	'/followers/{nickname}'      => [Module\ActivityPub\Followers::class, [R::GET]],
 	'/following/{nickname}'      => [Module\ActivityPub\Following::class, [R::GET]],
@@ -514,6 +539,18 @@ return [
 		'/{circle:\d+}/{contact:\d+}'                      => [Module\Circle::class, [R::GET, R::POST]],
 		'/{circle:\d+}/{command:add|remove}/{contact:\d+}' => [Module\Circle::class, [R::GET, R::POST]],
 	],
+	'/circles'  => [Module\Circles::class,         [R::GET]],
+	'/channels' => [Module\Channels::class,        [R::GET]],
+	'/folders'  => [
+		'[/]'     => [Module\Folders::class,         [R::GET]],
+		'/remove' => [Module\Folders\Remove::class, [R::GET]],
+		'/rename' => [Module\Folders\Rename::class, [R::GET, R::POST]],
+	],
+	'/group/{id}'                   => [Module\Group::class,            [R::GET, R::POST]],
+	'/groups'                       => [Module\Groups::class,           [R::GET, R::POST]],
+	'/groups/discover[/{gsid:\d+}]' => [Module\Groups\Discover::class, [R::GET]],
+	'/groups/{host}'                => [Module\Groups::class,           [R::GET, R::POST]],
+
 	'/hashtag'                    => [Module\Hashtag::class,           [R::GET]],
 	'/help[/{doc:.+}]'            => [Module\Help::class,              [R::GET]],
 	'/home'                       => [Module\Home::class,              [R::GET]],
@@ -525,6 +562,9 @@ return [
 		'[/]'          => [Module\Install::class, [R::GET, R::POST]],
 		'/testrewrite' => [Module\Install::class, [R::GET]],
 	],
+
+	'/item/language' => [Module\Item\Language::class, [R::POST]],
+	'/item/seen'     => [Module\Item\Seen::class,     [R::POST]],
 
 	'/item/{id:\d+}' => [
 		'/activity/{verb}' => [Module\Item\Activity::class,    [        R::POST]],
@@ -538,12 +578,15 @@ return [
 		'/pin'             => [Module\Item\Pin::class,         [        R::POST]],
 		'/searchtext'      => [Module\Item\Searchtext::class,  [R::GET]],
 		'/star'            => [Module\Item\Star::class,        [        R::POST]],
+		'/vote'            => [Module\Item\Vote::class,        [        R::POST]],
 	],
 
 	'/localtime'             => [Module\Debug\Localtime::class, [R::GET, R::POST]],
 	'/login'                 => [Module\Security\Login::class,  [R::GET, R::POST]],
+	'/login/code'            => [Module\Security\LoginCode::class, [R::GET, R::POST]],
 	'/logout'                => [Module\Security\Logout::class, [R::GET, R::POST]],
-	'/lostpass[/{token}]'    => [Module\LostPass::class, [R::GET, R::POST]],
+	'/lostpass'              => [Module\LostPass::class, [R::GET, R::POST]],
+	'/lostpass/{token}'      => [Module\Security\ResetPassword::class, [R::GET, R::POST]],
 	'/magic'                 => [Module\Magic::class,           [R::GET]],
 	'/manifest'              => [Module\Manifest::class,        [R::GET]],
 	'/manifest.json'         => [Module\Manifest::class,        [R::GET]],
@@ -554,6 +597,7 @@ return [
 		'/attachment/upload'       => [Module\Media\Attachment\Upload::class,  [       R::POST]],
 		'/photo/browser[/{album}]' => [Module\Media\Photo\Browser::class,      [R::GET]],
 		'/photo/upload'            => [Module\Media\Photo\Upload::class,       [       R::POST]],
+		'/player/{id:\d+}'         => [Module\Media\Player::class,             [R::GET]],
 	],
 
 	'/moderation' => [
@@ -599,6 +643,7 @@ return [
 		'/system[/json]'               => [Module\Notifications\Notifications::class, [R::GET, R::POST]],
 		'/personal[/json]'             => [Module\Notifications\Notifications::class, [R::GET, R::POST]],
 		'/home[/json]'                 => [Module\Notifications\Notifications::class, [R::GET, R::POST]],
+		'/stream'                      => [Module\Notifications\Stream::class,        [R::GET]],
 		'/intros[/json]'               => [Module\Notifications\Introductions::class, [R::GET, R::POST]],
 		'/intros/all[/json]'           => [Module\Notifications\Introductions::class, [R::GET, R::POST]],
 		'/intros/{contact:\d+}[/json]' => [Module\Notifications\Introductions::class, [R::GET, R::POST]],
@@ -606,7 +651,7 @@ return [
 
 	'/notification' => [
 		'[/]'       => [Module\Notifications\Notification::class, [R::GET]],
-		'/mark/all' => [Module\Notifications\Notification::class, [R::GET]],
+		'/mark/all' => [Module\Notifications\Notification::class, [R::POST]],
 		'/{id:\d+}' => [Module\Notifications\Notification::class, [R::GET, R::POST]],
 	],
 
@@ -646,6 +691,10 @@ return [
 		'/{type}/{customsize:\d+}/{nickname_ext}'                  => [Module\Photo::class, [R::GET]],
 	],
 
+	'/photos/{nickname}' => [
+		'/album/{album}/download' => [Module\Photo\AlbumDownload::class, [R::GET]],
+	],
+
 	'/ping' => [Module\Notifications\Ping::class, [R::GET]],
 
 	'/post' => [
@@ -660,16 +709,17 @@ return [
 
 	'/profile/{nickname}' => $profileRoutes,
 	'/u/{nickname}'       => $profileRoutes,
-	'/~{nickname}'        => $profileRoutes,
+	'/~{nickname}'        => $themeRoutes + $profileRoutes,
 
 	'/poco' => [Module\User\PortableContacts::class,    [R::GET         ]],
 
 	'/search' => [
-		'[/]'           => [Module\Search\Index::class, [R::GET         ]],
-		'/acl'          => [Module\Search\Acl::class,   [R::GET, R::POST]],
-		'/saved/add'    => [Module\Search\Saved::class, [R::GET         ]],
-		'/saved/remove' => [Module\Search\Saved::class, [R::GET         ]],
-		'/user/tags'    => [Module\Search\Tags::class,  [        R::POST]],
+		'[/]'           => [Module\Search\Index::class,     [R::GET         ]],
+		'/acl'          => [Module\Search\Acl::class,       [R::GET, R::POST]],
+		'/saved'        => [Module\Search\SavedList::class, [R::GET         ]],
+		'/saved/add'    => [Module\Search\Saved::class,     [        R::POST]],
+		'/saved/remove' => [Module\Search\Saved::class,     [        R::POST]],
+		'/user/tags'    => [Module\Search\Tags::class,      [        R::POST]],
 	],
 
 	'/receive' => [
@@ -706,8 +756,13 @@ return [
 			'[/]'                => [Module\Settings\Profile\Index::class,       [R::GET, R::POST]],
 			'/photo[/new]'       => [Module\Settings\Profile\Photo\Index::class, [R::GET, R::POST]],
 			'/photo/crop/{guid}' => [Module\Settings\Profile\Photo\Crop::class,  [R::GET, R::POST]],
+			'/theme'             => [Module\Settings\Profile\Theme::class,       [R::GET, R::POST]],
 		],
-		'/removeme'              => [Module\Settings\RemoveMe::class,              [R::GET, R::POST]],
+		'/removeme'     => [Module\Settings\RemoveMe::class,              [R::GET, R::POST]],
+		'/trustedhosts' => [
+			'[/]'  => [Module\Settings\TrustedHosts\Index::class, [R::GET, R::POST]],
+			'/add' => [Module\Settings\TrustedHosts\Add::class,   [        R::POST]],
+		],
 		'/userexport[/{action}]' => [Module\Settings\UserExport::class,            [R::GET         ]],
 		'/2fa'                   => [
 			'[/]'           => [Module\Settings\TwoFactor\Index::class,       [R::GET, R::POST]],
@@ -743,6 +798,10 @@ return [
 		'/circle/{circle_id:\d+}'                                          => [Module\Ping\Network::class, [R::GET]],
 	],
 
+	'/ping_contact/{id:\d+}/conversations' => [Module\Ping\Contact::class,       [R::GET]],
+	'/ping_notifications[/]'               => [Module\Ping\Notifications::class, [R::GET]],
+	'/ping_search[/]'                      => [Module\Ping\Search::class,        [R::GET]],
+
 	'/update_channel[/{content}]'   => [Module\Update\Channel::class,        [R::GET]],
 	'/update_community[/{content}]' => [Module\Update\Community::class,      [R::GET]],
 
@@ -757,10 +816,17 @@ return [
 		'/circle/{circle_id:\d+}'                                          => [Module\Update\Network::class, [R::GET]],
 	],
 
-	'/update_notes'   => [Module\Update\Notes::class,          [R::GET]],
-	'/update_profile' => [Module\Update\Profile::class,        [R::GET]],
+	'/update_notes'            => [Module\Update\Notes::class,         [R::GET]],
+	'/update_notifications[/]' => [Module\Update\Notifications::class, [R::GET]],
+	'/update_profile'          => [Module\Update\Profile::class,       [R::GET]],
+	'/update_search[/]'        => [Module\Update\Search::class,        [R::GET]],
 
 	'/user/import' => [Module\User\Import::class,           [R::GET, R::POST]],
+
+	'/videos'                       => [Module\Videos::class,           [R::GET, R::POST]],
+	'/videos/channel/{id}'          => [Module\Videos\Channel::class,  [R::GET, R::POST]],
+	'/videos/discover[/{gsid:\d+}]' => [Module\Videos\Discover::class, [R::GET]],
+	'/videos/{host}'                => [Module\Videos::class,           [R::GET, R::POST]],
 
 	'/view/theme/{theme}/style.pcss' => [Module\Theme::class,                 [R::GET]],
 	'/viewsrc/{item:\d+}'            => [Module\Debug\ItemBody::class,        [R::GET]],

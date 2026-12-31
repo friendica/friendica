@@ -7,12 +7,13 @@
 
 namespace Friendica\Core\PConfig\Capability;
 
+use Friendica\Contracts\Service\PersonalConfig;
 use Friendica\Core\PConfig\ValueObject;
 
 /**
  * Interface for accessing user specific configurations
  */
-interface IManagePersonalConfigValues
+interface IManagePersonalConfigValues extends PersonalConfig
 {
 	/**
 	 * Loads all configuration values of a user's config family into a cached storage.

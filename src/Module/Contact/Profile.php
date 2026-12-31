@@ -15,7 +15,6 @@ use Friendica\Contact\LocalRelationship\Entity\LocalRelationship as LocalRelatio
 use Friendica\Contact\LocalRelationship\Repository\LocalRelationship as LocalRelationshipRepository;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Nav;
-use Friendica\Content\Text\BBCode;
 use Friendica\Content\Widget;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
@@ -25,7 +24,8 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\EditContactFormEvent;
+use Friendica\Event\EditContactPostEvent;
 use Friendica\Model\Circle;
 use Friendica\Model\Contact as ContactModel;
 use Friendica\Model\Contact\User as UserContact;
@@ -83,8 +83,8 @@ class Profile extends BaseModule
 		}
 
 		$request = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::EDIT_CONTACT_POST, $request),
-		)->getArray();
+			new EditContactPostEvent($request),
+		)->getRequestArray();
 
 		$fields = [];
 
@@ -93,7 +93,14 @@ class Profile extends BaseModule
 		}
 
 		if (isset($request['notify_new_posts'])) {
-			$fields['notify_new_posts'] = !empty($request['notify_new_posts']);
+			$notifyNewPosts = intval($request['notify_new_posts']);
+
+			$fields['notify_new_posts'] = in_array($notifyNewPosts, [
+				ContactModel::NOTIFY_NEW_POSTS_NONE,
+				ContactModel::NOTIFY_NEW_POSTS_ALL,
+				ContactModel::NOTIFY_NEW_POSTS_POSTS,
+				ContactModel::NOTIFY_NEW_POSTS_SHARES,
+			], true) ? $notifyNewPosts : ContactModel::NOTIFY_NEW_POSTS_NONE;
 		}
 
 		if (isset($request['fetch_further_information'])) {
@@ -182,8 +189,8 @@ class Profile extends BaseModule
 			self::checkFormSecurityTokenRedirectOnError('contact/' . $contact['id'], 'contact_action', 't');
 
 			$cmd = $this->parameters['action'];
-			if ($cmd === 'update' && $localRelationship->rel !== ContactModel::NOTHING) {
-				ContactModule::updateContactFromPoll($contact['id']);
+			if ($cmd === 'update' && $localRelationship->rel !== ContactModel::NOTHING && !empty($data['user'])) {
+				ContactModule::updateContactFromPoll($data['user']);
 			}
 
 			if ($cmd === 'updateprofile') {
@@ -378,41 +385,52 @@ class Profile extends BaseModule
 
 		$tpl = Renderer::getMarkupTemplate('contact_edit.tpl');
 		$o .= Renderer::replaceMacros($tpl, [
-			'$header'                    => $this->t('Contact'),
-			'$tab_str'                   => $tab_str,
-			'$submit'                    => $this->t('Submit'),
-			'$lbl_info1'                 => $lbl_info1,
-			'$lbl_info2'                 => $this->t('Their personal note'),
-			'$reason'                    => trim($contact['reason'] ?? ''),
-			'$infedit'                   => $this->t('Edit contact notes'),
-			'$common_link'               => 'contact/' . $contact['id'] . '/contacts/common',
-			'$con'                       => $con,
-			'$relation_text'             => $relation_text,
-			'$visit'                     => $this->t('Visit %s\'s profile [%s]', $contact['name'], $contact['url']),
-			'$blockunblock'              => $this->t('Block/Unblock contact'),
-			'$ignorecont'                => $this->t('Ignore contact'),
-			'$lblrecent'                 => $this->t('View conversations'),
-			'$lblsuggest'                => $lblsuggest,
-			'$nettype'                   => $nettype,
-			'$poll_interval'             => $poll_interval,
-			'$poll_enabled'              => $poll_enabled,
-			'$lastupdtext'               => $this->t('Last update:'),
-			'$lost_contact'              => $lost_contact,
-			'$updpub'                    => $this->t('Update public posts'),
-			'$last_update'               => $last_update,
-			'$udnow'                     => $this->t('Update now'),
-			'$contact_id'                => $contact['id'],
-			'$pending'                   => $localRelationship->pending   ? $this->t('Awaiting connection acknowledge') : '',
-			'$blocked'                   => $localRelationship->blocked   ? $this->t('Currently blocked') : '',
-			'$ignored'                   => $localRelationship->ignored   ? $this->t('Currently ignored') : '',
-			'$collapsed'                 => $localRelationship->collapsed ? $this->t('Currently collapsed') : '',
-			'$archived'                  => ($contact['archive'] ? $this->t('Currently archived') : ''),
-			'$insecure'                  => (in_array($contact['network'], [Protocol::ACTIVITYPUB, Protocol::DFRN, Protocol::MAIL, Protocol::DIASPORA]) ? '' : $insecure),
-			'$serverIgnored'             => $serverIgnored,
-			'$manageServers'             => $this->t('Manage remote servers'),
-			'$cinfo'                     => ['info', '', $localRelationship->info, ''],
-			'$hidden'                    => ['hidden', $this->t('Hide this contact from others'), $localRelationship->hidden, $this->t('Replies/likes to your public posts <strong>may</strong> still be visible')],
-			'$notify_new_posts'          => ['notify_new_posts', $this->t('Notification for new posts'), ($localRelationship->notifyNewPosts), $this->t('Send a notification of every new post of this contact')],
+			'$header'           => $this->t('Contact'),
+			'$tab_str'          => $tab_str,
+			'$submit'           => $this->t('Submit'),
+			'$lbl_info1'        => $lbl_info1,
+			'$lbl_info2'        => $this->t('Their personal note'),
+			'$reason'           => trim($contact['reason'] ?? ''),
+			'$infedit'          => $this->t('Edit contact notes'),
+			'$common_link'      => 'contact/' . $contact['id'] . '/contacts/common',
+			'$con'              => $con,
+			'$relation_text'    => $relation_text,
+			'$visit'            => $this->t('Visit %s\'s profile [%s]', $contact['name'], $contact['url']),
+			'$blockunblock'     => $this->t('Block/Unblock contact'),
+			'$ignorecont'       => $this->t('Ignore contact'),
+			'$lblrecent'        => $this->t('View conversations'),
+			'$lblsuggest'       => $lblsuggest,
+			'$nettype'          => $nettype,
+			'$poll_interval'    => $poll_interval,
+			'$poll_enabled'     => $poll_enabled,
+			'$lastupdtext'      => $this->t('Last update:'),
+			'$lost_contact'     => $lost_contact,
+			'$updpub'           => $this->t('Update public posts'),
+			'$last_update'      => $last_update,
+			'$udnow'            => $this->t('Update now'),
+			'$contact_id'       => $contact['id'],
+			'$pending'          => $localRelationship->pending   ? $this->t('Awaiting connection acknowledge') : '',
+			'$blocked'          => $localRelationship->blocked   ? $this->t('Currently blocked') : '',
+			'$ignored'          => $localRelationship->ignored   ? $this->t('Currently ignored') : '',
+			'$collapsed'        => $localRelationship->collapsed ? $this->t('Currently collapsed') : '',
+			'$archived'         => ($contact['archive'] ? $this->t('Currently archived') : ''),
+			'$insecure'         => (in_array($contact['network'], [Protocol::ACTIVITYPUB, Protocol::DFRN, Protocol::MAIL, Protocol::DIASPORA]) ? '' : $insecure),
+			'$serverIgnored'    => $serverIgnored,
+			'$manageServers'    => $this->t('Manage remote servers'),
+			'$cinfo'            => ['info', '', $localRelationship->info, ''],
+			'$hidden'           => ['hidden', $this->t('Hide this contact from others'), $localRelationship->hidden, $this->t('Replies/likes to your public posts <strong>may</strong> still be visible')],
+			'$notify_new_posts' => [
+				'notify_new_posts',
+				$this->t('Notification for new posts'),
+				$localRelationship->notifyNewPosts,
+				$this->t('Send a notification when this contact posts or shares something'),
+				[
+					ContactModel::NOTIFY_NEW_POSTS_NONE   => $this->t('Never'),
+					ContactModel::NOTIFY_NEW_POSTS_ALL    => $this->t('New posts and reshares'),
+					ContactModel::NOTIFY_NEW_POSTS_POSTS  => $this->t('New posts only'),
+					ContactModel::NOTIFY_NEW_POSTS_SHARES => $this->t('Reshares only'),
+				],
+			],
 			'$fetch_further_information' => $fetch_further_information,
 			'$ffi_keyword_denylist'      => ['ffi_keyword_denylist', $this->t('Keyword Deny List'), $localRelationship->ffiKeywordDenylist, $this->t('Comma separated list of keywords that should not be converted to hashtags, when "Fetch information and keywords" is selected')],
 			'$photo'                     => ContactModel::getPhoto($contact),
@@ -422,14 +440,6 @@ class Profile extends BaseModule
 			'$profileurllabel'           => $this->t('Profile URL'),
 			'$profileurl'                => ContactModel::getProfileLink($contact),
 			'$account_type'              => ContactModel::getAccountType($contact['contact-type']),
-			'$location'                  => BBCode::convertForUriId($contact['uri-id'] ?? 0, $contact['location']),
-			'$location_label'            => $this->t('Location:'),
-			'$xmpp'                      => BBCode::convertForUriId($contact['uri-id'] ?? 0, $contact['xmpp']),
-			'$xmpp_label'                => $this->t('XMPP:'),
-			'$matrix'                    => BBCode::convertForUriId($contact['uri-id'] ?? 0, $contact['matrix']),
-			'$matrix_label'              => $this->t('Matrix:'),
-			'$about'                     => BBCode::convertForUriId($contact['uri-id'] ?? 0, $contact['about'], BBCode::EXTERNAL),
-			'$about_label'               => $this->t('About:'),
 			'$keywords'                  => $contact['keywords'],
 			'$keywords_label'            => $this->t('Tags:'),
 			'$contact_action_button'     => $this->t('Actions'),
@@ -455,16 +465,11 @@ class Profile extends BaseModule
 			'$channel_only'           => ['channel_only', $this->t('Channel Only'), $channel_only, $this->t('If enabled, posts from this contact will only appear in channels and network streams in circles, but not in the general network stream.')],
 		]);
 
-		$hook_data = [
-			'contact' => $contact,
-			'output'  => $o,
-		];
+		$event = $this->eventDispatcher->dispatch(
+			new EditContactFormEvent($contact, $o),
+		);
 
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::EDIT_CONTACT_FORM, $hook_data),
-		)->getArray();
-
-		return $hook_data['output'] ?? $o;
+		return $event->getOutput();
 	}
 
 	/**
@@ -483,24 +488,6 @@ class Profile extends BaseModule
 		$contact_actions = [];
 
 		$formSecurityToken = self::getFormSecurityToken('contact_action');
-
-		if ($localRelationship->rel & ContactModel::SHARING) {
-			$contact_actions['unfollow'] = [
-				'label' => $this->t('Unfollow'),
-				'url'   => 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1',
-				'title' => '',
-				'sel'   => '',
-				'id'    => 'unfollow',
-			];
-		} else {
-			$contact_actions['follow'] = [
-				'label' => $this->t('Follow'),
-				'url'   => 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1',
-				'title' => '',
-				'sel'   => '',
-				'id'    => 'follow',
-			];
-		}
 
 		// Provide friend suggestion only for Friendica contacts
 		if ($contact['network'] === Protocol::DFRN) {

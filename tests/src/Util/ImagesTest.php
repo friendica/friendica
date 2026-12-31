@@ -7,6 +7,7 @@
 
 namespace Friendica\Test\src\Util;
 
+use Friendica\DI;
 use Friendica\Test\DiceHttpMockHandlerTrait;
 use Friendica\Test\MockedTestCase;
 use Friendica\Util\Images;
@@ -22,6 +23,9 @@ class ImagesTest extends MockedTestCase
 		parent::setUp();
 
 		$this->setupHttpMockHandler();
+
+		// The test URL uses a documentation address, so that no DNS lookup is needed.
+		DI::config()->set('system', 'block_private_addresses', false);
 	}
 
 	protected function tearDown(): void
@@ -35,7 +39,7 @@ class ImagesTest extends MockedTestCase
 	{
 		return [
 			'image' => [
-				'url'     => 'https://pbs.twimg.com/profile_images/2365515285/9re7kx4xmc0eu9ppmado.png',
+				'url'     => 'https://192.0.2.1/image.png',
 				'headers' => [
 					'Server'                        => 'tsa_b',
 					'Content-Type'                  => 'image/png',

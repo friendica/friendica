@@ -17,7 +17,7 @@ use Friendica\Core\Search;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\AclLookupEndEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
 use Friendica\Module\Response;
@@ -108,8 +108,8 @@ class Acl extends BaseModule
 
 	private function regularContactSearch(array $request, string $type): array
 	{
-		$start   = $request['start']        ?? 0;
-		$count   = $request['count']        ?? 100;
+		$start   = max(0, (int) ($request['start'] ?? 0));
+		$count   = max(0, (int) ($request['count'] ?? 100));
 		$search  = $request['search']       ?? '';
 		$conv_id = $request['conversation'] ?? null;
 
@@ -123,12 +123,10 @@ class Acl extends BaseModule
 
 		$this->logger->info('ACL {action} - {subaction} - start', ['module' => 'acl', 'action' => 'content', 'subaction' => 'search', 'search' => $search, 'type' => $type, 'conversation' => $conv_id]);
 
-		$sql_extra        = '';
 		$condition        = ["`uid` = ? AND NOT `deleted` AND NOT `pending` AND NOT `archive`", $this->session->getLocalUserId()];
 		$condition_circle = ["`uid` = ? AND NOT `deleted`", $this->session->getLocalUserId()];
 
 		if ($search != '') {
-			$sql_extra = "AND `name` LIKE '%%" . $this->database->escape($search) . "%%'";
 			$condition = DBA::mergeConditions($condition, ["(`attag` LIKE ? OR `name` LIKE ? OR `nick` LIKE ?)",
 				'%' . $search . '%', '%' . $search . '%', '%' . $search . '%']);
 			$condition_circle = DBA::mergeConditions($condition_circle, ["`name` LIKE ?", '%' . $search . '%']);
@@ -164,7 +162,7 @@ class Acl extends BaseModule
 			case self::TYPE_PRIVATE_MESSAGE:
 				$condition = DBA::mergeConditions(
 					$condition,
-					["NOT `self` AND NOT `blocked` AND `network` IN (?, ?, ?)", Protocol::ACTIVITYPUB, Protocol::DFRN, Protocol::DIASPORA,
+					["NOT `self` AND NOT `blocked` AND `network` IN (?, ?, ?) AND `contact-type` != ?", Protocol::ACTIVITYPUB, Protocol::DFRN, Protocol::DIASPORA, Contact::TYPE_COMMUNITY,
 					],
 				);
 				break;
@@ -180,19 +178,13 @@ class Acl extends BaseModule
 		if ($type == self::TYPE_MENTION_CONTACT_CIRCLE || $type == self::TYPE_MENTION_CIRCLE) {
 			/// @todo We should cache this query.
 			// This can be done when we can delete cache entries via wildcard
-			$circles = $this->database->toArray($this->database->p(
-				"SELECT `circle`.`id`, `circle`.`name`, GROUP_CONCAT(DISTINCT `circle_member`.`contact-id` SEPARATOR ',') AS uids
-				FROM `group` AS `circle`
-				INNER JOIN `group_member` AS `circle_member` ON `circle_member`.`gid` = `circle`.`id`
-				WHERE NOT `circle`.`deleted` AND `circle`.`uid` = ?
-					$sql_extra
-				GROUP BY `circle`.`name`, `circle`.`id`
-				ORDER BY `circle`.`name`
-				LIMIT ?, ?",
-				$this->session->getLocalUserId(),
-				$start,
-				$count,
-			));
+			// Circles without members are not offered
+			$circles = $this->database->selectToArray(
+				'group',
+				['id', 'name'],
+				DBA::mergeConditions($condition_circle, ["`id` IN (SELECT `gid` FROM `group_member`)"]),
+				['order' => ['name'], 'limit' => [$start, $count]],
+			);
 
 			foreach ($circles as $circle) {
 				$resultCircles[] = [
@@ -200,7 +192,6 @@ class Acl extends BaseModule
 					'photo' => 'images/twopeople.png',
 					'name'  => htmlspecialchars((string) $circle['name']),
 					'id'    => intval($circle['id']),
-					'uids'  => array_map(intval(...), explode(',', (string) $circle['uids'])),
 					'link'  => '',
 					'group' => '0',
 				];
@@ -291,26 +282,15 @@ class Acl extends BaseModule
 			$resultTotal += count($unknown_contacts);
 		}
 
-		$hook_data = [
-			'tot'      => $resultTotal,
-			'start'    => $start,
-			'count'    => $count,
-			'circles'  => $resultCircles,
-			'contacts' => $resultContacts,
-			'items'    => $resultItems,
-			'type'     => $type,
-			'search'   => $search,
-		];
-
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ACL_LOOKUP_END, $hook_data),
-		)->getArray();
+		$event = $this->eventDispatcher->dispatch(
+			new AclLookupEndEvent($resultTotal, $start, $count, $resultCircles, $resultContacts, $resultItems, $type, $search),
+		);
 
 		$o = [
-			'tot'   => $hook_data['tot'],
-			'start' => $hook_data['start'],
-			'count' => $hook_data['count'],
-			'items' => $hook_data['items'],
+			'tot'   => $event->getTotal(),
+			'start' => $event->getStart(),
+			'count' => $event->getCount(),
+			'items' => $event->getItems(),
 		];
 
 		$this->logger->info('ACL {action} - {subaction} - done', ['module' => 'acl', 'action' => 'content', 'subaction' => 'search', 'search' => $search, 'type' => $type, 'conversation' => $conv_id]);

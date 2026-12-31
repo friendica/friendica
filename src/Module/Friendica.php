@@ -18,7 +18,7 @@ use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\PostUpdate;
-use Friendica\Event\HtmlFilterEvent;
+use Friendica\Event\ModAboutContentEvent;
 use Friendica\Model\User;
 use Friendica\Network\HTTPException;
 use Friendica\Protocol\ActivityPub;
@@ -100,16 +100,14 @@ class Friendica extends BaseModule
 
 		$hooked = '';
 
-		$hooked = $this->eventDispatcher->dispatch(
-			new HtmlFilterEvent(HtmlFilterEvent::MOD_ABOUT_CONTENT, $hooked),
-		)->getHtml();
+		$hooked = $this->eventDispatcher->dispatch(new ModAboutContentEvent($hooked))->getHtml();
 
 		$tpl = Renderer::getMarkupTemplate('friendica.tpl');
 
 		return Renderer::replaceMacros($tpl, [
 			'about' => $this->t(
 				'This is Friendica, version %s that is running at the web location %s. The database version is %s, the post update version is %s.',
-				'<strong>' . App::VERSION . '</strong>',
+				'<strong>' . App::version() . '</strong>',
 				$this->baseUrl,
 				'<strong>' . $this->config->get('system', 'build') . '/' . DB_UPDATE_VERSION . '</strong>',
 				'<strong>' . $this->keyValue->get('post_update_version') . '/' . PostUpdate::VERSION . '</strong>',
@@ -180,7 +178,7 @@ class Friendica extends BaseModule
 		}
 
 		$data = [
-			'version'          => App::VERSION,
+			'version'          => App::version(),
 			'url'              => (string) $this->baseUrl,
 			'addons'           => $visible_addons,
 			'locked_features'  => $locked_features,

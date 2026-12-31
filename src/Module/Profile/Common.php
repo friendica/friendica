@@ -60,7 +60,7 @@ class Common extends BaseProfile
 
 		$o = self::getTabsHTML('contacts', false, $profile['nickname'], $profile['hide-friends']);
 
-		$tabs = self::getContactFilterTabs('profile/' . $nickname, 'common', $displayCommonTab);
+		$tabs = $this->getContactFilterTabs('profile/' . $nickname, 'common', $displayCommonTab);
 
 		$sourceId = Contact::getIdForURL($this->userSession->getMyUrl());
 		$targetId = Contact::getPublicIdByUserId($profile['uid']);
@@ -83,7 +83,7 @@ class Common extends BaseProfile
 				$contact = Contact::selectFirst(
 					[],
 					['uri-id' => $contact['uri-id'], 'uid' => [0, $this->userSession->getLocalUserId()]],
-					['order'  => ['uid' => 'DESC']],
+					['order' => ['uid' => 'DESC']],
 				);
 				return Module\Contact::getContactTemplateVars($contact);
 			},

@@ -62,7 +62,7 @@ class APCuCache extends AbstractCache implements ICanCacheInMemory
 			return null;
 		}
 
-		$value = unserialize($cached);
+		$value = unserialize($cached, ['allowed_classes' => [\stdClass::class]]);
 
 		// Only return a value if the serialized value is valid.
 		// We also check if the db entry is a serialized
@@ -131,7 +131,7 @@ class APCuCache extends AbstractCache implements ICanCacheInMemory
 		$cacheKey = $this->getCacheKey($key);
 		$cached   = serialize($value);
 
-		return apcu_add($cacheKey, $cached);
+		return apcu_add($cacheKey, $cached, $ttl);
 	}
 
 	public static function isAvailable(): bool

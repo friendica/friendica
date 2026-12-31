@@ -7,10 +7,12 @@
 
 namespace Friendica\App;
 
+use Friendica\Contracts\Service\BaseUrl as BaseUrlContract;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\System;
 use Friendica\Util\Strings;
 use Friendica\Network\HTTPException;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\Psr7\ServerRequest;
 use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\UriInterface;
@@ -19,7 +21,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A class which checks and contains the basic environment for the BaseURL (url)
  */
-class BaseURL extends Uri implements UriInterface
+class BaseURL extends Uri implements UriInterface, BaseUrlContract
 {
 	public function __construct(IManageConfigValues $config, LoggerInterface $logger, array $server = [])
 	{
@@ -31,7 +33,12 @@ class BaseURL extends Uri implements UriInterface
 								->withPath($this->determineURLPath($server));
 		}
 
-		parent::__construct($url);
+		// MalformedUriException is an InvalidArgumentException, which Dice swallows while resolving constructor parameters.
+		try {
+			parent::__construct($url);
+		} catch (MalformedUriException $exception) {
+			throw new \UnexpectedValueException(sprintf('Invalid system.url "%s"', $url), 0, $exception);
+		}
 	}
 
 	/**
@@ -101,10 +108,8 @@ class BaseURL extends Uri implements UriInterface
 	 * @throws HTTPException\TemporaryRedirectException
 	 *
 	 * @throws HTTPException\InternalServerErrorException In Case the given URL is not relative to the Friendica node
-	 *
-	 * @return never
 	 */
-	public function redirect(string $toUrl = '', bool $ssl = false)
+	public function redirect(string $toUrl = '', bool $ssl = false): never
 	{
 		if (!empty(parse_url($toUrl, PHP_URL_SCHEME))) {
 			throw new HTTPException\InternalServerErrorException("$toUrl is not a relative path, please use System::externalRedirectTo");
@@ -116,11 +121,23 @@ class BaseURL extends Uri implements UriInterface
 
 	public function isLocalUrl(string $url): bool
 	{
-		return str_starts_with(Strings::normaliseLink($url), Strings::normaliseLink((string) $this));
+		try {
+			return $this->isLocalUri(new Uri($url));
+		} catch (\InvalidArgumentException) {
+			// Malformed URLs and AT URIs (at://did:plc:...) can't be parsed, they are never local
+			return false;
+		}
 	}
 
 	public function isLocalUri(UriInterface $uri): bool
 	{
-		return $this->isLocalUrl((string) $uri);
+		return
+			// The leading www. stripping comes from Strings::normaliseLink it used to call
+			(str_starts_with($uri->getHost(), 'www.') ? substr($uri->getHost(), 4) : $uri->getHost())
+				== (str_starts_with($this->getHost(), 'www.') ? substr($this->getHost(), 4) : $this->getHost())
+			&& str_starts_with($uri->getPath() . '/', rtrim($this->getPath(), '/') . '/')
+			&& in_array($uri->getScheme(), ['http', 'https'], true) // We do not support serving Friendica on anything other than HTTP
+			&& $uri->getPort() == $this->getPort()
+			&& $uri->getUserInfo() == $this->getUserInfo();
 	}
 }

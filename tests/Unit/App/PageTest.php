@@ -7,6 +7,7 @@
 
 namespace Friendica\Test\Unit\App;
 
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\App\Page;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -24,7 +25,7 @@ class PageTest extends TestCase
 		$basePath        = '/var/www';
 		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
 
-		$page = new Page($basePath, $eventDispatcher);
+		$page = new Page($basePath, $eventDispatcher, $this->createStub(ThemeHelper::class));
 
 		// Test setting and getting values via ArrayAccess
 		$page['content']  = '<div>Array Access Test</div>';
@@ -57,7 +58,7 @@ class PageTest extends TestCase
 		$basePath        = '/var/www';
 		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
 
-		$page = new Page($basePath, $eventDispatcher);
+		$page = new Page($basePath, $eventDispatcher, $this->createStub(ThemeHelper::class));
 
 		// Test with empty content
 		$page['content'] = '';
@@ -85,7 +86,7 @@ class PageTest extends TestCase
 		$basePath        = '/var/www';
 		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
 
-		$page = new Page($basePath, $eventDispatcher);
+		$page = new Page($basePath, $eventDispatcher, $this->createStub(ThemeHelper::class));
 
 		// Set initial content
 		$page['content']  = 'Initial Content';
@@ -114,7 +115,7 @@ class PageTest extends TestCase
 		$basePath        = '/var/www';
 		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
 
-		$page = new Page($basePath, $eventDispatcher);
+		$page = new Page($basePath, $eventDispatcher, $this->createStub(ThemeHelper::class));
 
 		// Set null values
 		$page['content'] = null;
@@ -139,7 +140,7 @@ class PageTest extends TestCase
 		$basePath        = '/var/www';
 		$eventDispatcher = $this->createStub(EventDispatcherInterface::class);
 
-		$page = new Page($basePath, $eventDispatcher);
+		$page = new Page($basePath, $eventDispatcher, $this->createStub(ThemeHelper::class));
 
 		// Test with numeric keys (some internal page data uses numeric indices)
 		$page[0] = 'numeric zero';

@@ -167,7 +167,7 @@ class DateTimeFormat
 	 * Note: This method isn't meant to sanitize valid date/time strings, for example it will mangle relative date
 	 * strings like "now - 3 days".
 	 *
-	 * @see \Friendica\Test\src\Util\DateTimeFormatTest::dataFix() for a list of examples handled by this method.
+	 * @see \Friendica\Test\Unit\Util\DateTimeFormatTest::dataFix() for a list of examples handled by this method.
 	 * @param string $dateString
 	 * @return string
 	 */
@@ -247,5 +247,37 @@ class DateTimeFormat
 		}
 
 		return true;
+	}
+
+	/**
+	 * Converts an ISO 8601 duration like "PT3361S" or "PT1H2M3S" into seconds
+	 *
+	 * @param string $duration ISO 8601 duration
+	 * @return int|null Duration in seconds, null if it is missing or invalid
+	 */
+	public static function parseDuration(string $duration): ?int
+	{
+		if (($duration === '') || !preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/', $duration, $matches)) {
+			return null;
+		}
+
+		$seconds = round((float) ($matches[1] ?? 0) * 86400 + (float) ($matches[2] ?? 0) * 3600 + (float) ($matches[3] ?? 0) * 60 + (float) ($matches[4] ?? 0));
+
+		return ($seconds >= 1 && $seconds <= 4294967295) ? (int) $seconds : null;
+	}
+
+	/**
+	 * Formats a duration like "39:09" or "1:02:03"
+	 *
+	 * @param int $seconds Duration in seconds
+	 * @return string
+	 */
+	public static function formatDuration(int $seconds): string
+	{
+		if ($seconds >= 3600) {
+			return sprintf('%d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+		}
+
+		return sprintf('%d:%02d', intdiv($seconds, 60), $seconds % 60);
 	}
 }

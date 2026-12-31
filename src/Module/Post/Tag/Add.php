@@ -8,11 +8,12 @@
 namespace Friendica\Module\Post\Tag;
 
 use Friendica\App;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\InsertPostLocalEndEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
@@ -35,6 +36,7 @@ class Add extends \Friendica\BaseModule
 		private readonly IHandleUserSessions $session,
 		private readonly EventDispatcherInterface $eventDispatcher,
 		private readonly UriGenerator $postUriGenerator,
+		private readonly ICanCache $cache,
 		L10n $l10n,
 		App\BaseURL $baseUrl,
 		App\Arguments $args,
@@ -156,17 +158,17 @@ EOT;
 
 		Tag::store($item['uri-id'], Tag::HASHTAG, $term);
 
+		if ($item['origin'] && $item['wall']) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $owner_uid);
+		}
+
 		$post['id'] = $post_id;
 
-		$hook_data = [
-			'item' => $post,
-		];
+		$event = $this->eventDispatcher->dispatch(
+			new InsertPostLocalEndEvent($post),
+		);
 
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_LOCAL_END, $hook_data),
-		)->getArray();
-
-		$post = $hook_data['item'] ?? $post;
+		$post = $event->getItemArray();
 
 		$post = Post::selectFirst(['uri-id', 'uid'], ['id' => $post_id]);
 

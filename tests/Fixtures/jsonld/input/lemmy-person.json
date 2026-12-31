@@ -1,0 +1,33 @@
+{
+    "@context": [
+        "https://join-lemmy.org/context.json",
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1"
+    ],
+    "type": "Person",
+    "id": "https://server1.example/u/alice",
+    "preferredUsername": "alice",
+    "inbox": "https://server1.example/u/alice/inbox",
+    "outbox": "https://server1.example/u/alice/outbox",
+    "publicKey": {
+        "id": "https://server1.example/u/alice#main-key",
+        "owner": "https://server1.example/u/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "name": "Example text",
+    "summary": "<p>Example text</p>",
+    "source": {
+        "content": "Example text",
+        "mediaType": "text/markdown"
+    },
+    "icon": {
+        "type": "Image",
+        "url": "https://server1.example/pictrs/image/24716431-8f92-417a-8492-06d5d3fe9fab.jpeg"
+    },
+    "matrixUserId": "@alice:matrix.example",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "published": "2020-01-17T01:38:22.348392Z",
+    "updated": "2022-09-14T09:59:20.428102Z"
+}

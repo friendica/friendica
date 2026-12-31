@@ -9,6 +9,7 @@ namespace Friendica\Module\Post\Tag;
 
 use Friendica\App;
 use Friendica\Content\Text\BBCode;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
@@ -22,6 +23,7 @@ class Remove extends \Friendica\BaseModule
 {
 	public function __construct(
 		private readonly IHandleUserSessions $session,
+		private readonly ICanCache $cache,
 		L10n $l10n,
 		App\BaseURL $baseUrl,
 		App\Arguments $args,
@@ -45,6 +47,13 @@ class Remove extends \Friendica\BaseModule
 			$this->baseUrl->redirect($request['return'] ?? '');
 		}
 
+		self::checkFormSecurityTokenRedirectOnError($request['return'] ?? '', 'action');
+
+		if (isset($this->parameters['tag_name'])) {
+			$this->removeTagsFromItem($this->parameters['item_id'], [trim(hex2bin($this->parameters['tag_name']))]);
+			$this->baseUrl->redirect($request['return'] ?? '');
+		}
+
 		$requestTags = array_key_exists('tag', $request) ? (array) $request['tag'] : [];
 		$tags        = [];
 		foreach ($requestTags as $tag => $checked) {
@@ -65,17 +74,16 @@ class Remove extends \Friendica\BaseModule
 			$this->baseUrl->redirect($returnUrl);
 		}
 
-		if (isset($this->parameters['tag_name'])) {
-			$this->removeTagsFromItem($this->parameters['item_id'], [trim(hex2bin($this->parameters['tag_name']))]);
-			$this->baseUrl->redirect($returnUrl);
-		}
-
 		$item_id = intval($this->parameters['item_id']);
 		if (!$item_id) {
 			$this->baseUrl->redirect($returnUrl);
 		}
 
-		$item = Post::selectFirst(['uri-id'], ['id' => $item_id, 'uid' => $this->session->getLocalUserId()]);
+		$item = Post::selectOriginFirst(['uri-id'], [
+			'id'        => $item_id,
+			'uid'       => $this->session->getLocalUserId(),
+			'author-id' => $this->session->getPublicContactId(),
+		]);
 		if (!$item) {
 			$this->baseUrl->redirect($returnUrl);
 		}
@@ -88,9 +96,7 @@ class Remove extends \Friendica\BaseModule
 
 		$tags = explode(',', $tag_text);
 
-		$tag_checkboxes = array_map(function ($tag_text) {
-			return ['tag[' . bin2hex($tag_text) . ']', BBCode::toPlaintext($tag_text)];
-		}, $tags);
+		$tag_checkboxes = array_map(fn ($tag_text): array => ['tag[' . bin2hex($tag_text) . ']', BBCode::toPlaintext($tag_text)], $tags);
 
 		$tpl = Renderer::getMarkupTemplate('post/tag/remove.tpl');
 		return Renderer::replaceMacros($tpl, [
@@ -101,9 +107,10 @@ class Remove extends \Friendica\BaseModule
 				'cancel' => $this->t('Cancel'),
 			],
 
-			'$item_id'        => $item_id,
-			'$return'         => urlencode($returnUrl),
-			'$tag_checkboxes' => $tag_checkboxes,
+			'$form_security_token' => self::getFormSecurityToken('action'),
+			'$item_id'             => $item_id,
+			'$return'              => urlencode($returnUrl),
+			'$tag_checkboxes'      => $tag_checkboxes,
 		]);
 	}
 
@@ -118,7 +125,11 @@ class Remove extends \Friendica\BaseModule
 			return;
 		}
 
-		$item = Post::selectFirst(['uri-id'], ['id' => $item_id, 'uid' => $this->session->getLocalUserId()]);
+		$item = Post::selectOriginFirst(['uri-id', 'wall'], [
+			'id'        => $item_id,
+			'uid'       => $this->session->getLocalUserId(),
+			'author-id' => $this->session->getPublicContactId(),
+		]);
 		if (empty($item)) {
 			return;
 		}
@@ -127,6 +138,10 @@ class Remove extends \Friendica\BaseModule
 			if (preg_match('~([#@!])\[url=([^\[\]]*)]([^\[\]]*)\[/url]~im', (string) $tag, $results)) {
 				Tag::removeByHash($item['uri-id'], $results[1], $results[3], $results[2]);
 			}
+		}
+
+		if ($item['wall']) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $this->session->getLocalUserId());
 		}
 	}
 }

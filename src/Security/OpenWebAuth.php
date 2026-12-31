@@ -9,7 +9,9 @@ namespace Friendica\Security;
 
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\System;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Core\Worker;
+use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\ZrlInitEvent;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
@@ -18,6 +20,7 @@ use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\Network;
 use Friendica\Util\Strings;
+use Friendica\Worker\AddContact;
 
 /**
  * Authentication via OpenWebAuth
@@ -54,8 +57,7 @@ class OpenWebAuth
 
 		$addr = $_GET['addr'] ?? $my_url;
 
-		$arr = ['zrl' => $my_url, 'url' => DI::args()->getCommand()];
-		DI::eventDispatcher()->dispatch(new ArrayFilterEvent(ArrayFilterEvent::ZRL_INIT, $arr));
+		DI::eventDispatcher()->dispatch(new ZrlInitEvent($my_url, DI::args()->getCommand()));
 
 		// Try to find the public contact entry of the visitor.
 		$contact = Contact::getByURL($my_url, null, ['id', 'url', 'gsid']);
@@ -132,21 +134,17 @@ class OpenWebAuth
 			return;
 		}
 
-		$arr = [
-			'visitor' => $visitor,
-			'url'     => DI::args()->getQueryString(),
-		];
 		/**
 		 * @hooks magic_auth_success
 		 *   Called when a magic-auth was successful.
 		 *   * \e array \b visitor
 		 *   * \e string \b url
 		 */
-		$arr = DI::eventDispatcher()->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::MAGIC_AUTH_SUCCESS, $arr),
-		)->getArray();
+		$event = DI::eventDispatcher()->dispatch(
+			new MagicAuthSuccessEvent($visitor, DI::args()->getQueryString()),
+		);
 
-		$appHelper->setContactId($arr['visitor']['id']);
+		$appHelper->setContactId($event->getVisitorArray()['id']);
 
 		DI::sysmsg()->addInfo(DI::l10n()->t('OpenWebAuth: %1$s welcomes %2$s', DI::baseUrl()->getHost(), $visitor['name']));
 
@@ -156,17 +154,22 @@ class OpenWebAuth
 	/**
 	 * Set the visitor cookies (see remote_user()) for the given handle
 	 *
-	 * @param string $handle Visitor handle
+	 * @param string    $handle Visitor handle
+	 * @param bool|null $update true = always probe, false = probe unknown contacts in the background, null = probe when the contact is unknown or incomplete
 	 *
 	 * @return array Visitor contact array
 	 */
-	public static function addVisitorCookieForHandle(string $handle): array
+	public static function addVisitorCookieForHandle(string $handle, ?bool $update = null): array
 	{
 		$appHelper = DI::appHelper();
 
 		// Try to find the public contact entry of the visitor.
-		$cid = Contact::getIdForURL($handle);
+		$cid = Contact::getIdForURL($handle, 0, $update);
 		if (!$cid) {
+			if ($update === false) {
+				// Probe in the background, so that the contact is known at the next request.
+				AddContact::add(Worker::PRIORITY_LOW, 0, $handle);
+			}
 			DI::logger()->info('Handle not found', ['handle' => $handle]);
 			return [];
 		}
@@ -205,7 +208,8 @@ class OpenWebAuth
 		if (empty($requester)) {
 			return [];
 		}
-		return self::addVisitorCookieForHandle($requester);
+		// Probing the signer calls back the remote system, which can wait on this request.
+		return self::addVisitorCookieForHandle($requester, false);
 	}
 
 	/**

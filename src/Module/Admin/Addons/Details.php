@@ -7,6 +7,7 @@
 
 namespace Friendica\Module\Admin\Addons;
 
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
@@ -26,7 +27,8 @@ class Details extends BaseAdmin
 
 		$redirect = 'admin/addons/' . $addon;
 
-		if (is_file('addon/' . $addon . '/' . $addon . '.php')) {
+		// A <name>.php next to a bootstrap.php is a left over of an older version
+		if (is_file('addon/' . $addon . '/' . $addon . '.php') && !is_file('addon/' . $addon . '/' . AddonFactory::BOOTSTRAP_FILE)) {
 			include_once 'addon/' . $addon . '/' . $addon . '.php';
 
 			if (function_exists($addon . '_addon_admin_post')) {
@@ -48,7 +50,7 @@ class Details extends BaseAdmin
 
 		$addon = Strings::sanitizeFilePathItem($this->parameters['addon']);
 
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Addon not found.'));
 			$addonHelper->uninstallAddon($addon);
 			DI::baseUrl()->redirect('admin/addons');
@@ -61,9 +63,10 @@ class Details extends BaseAdmin
 			if ($addonHelper->isAddonEnabled($addon)) {
 				$addonHelper->uninstallAddon($addon);
 				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s disabled.', $addon));
-			} else {
-				$addonHelper->installAddon($addon);
+			} elseif ($addonHelper->installAddon($addon)) {
 				DI::sysmsg()->addInfo(DI::l10n()->t('Addon %s enabled.', $addon));
+			} else {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Addon %s failed to install.', $addon));
 			}
 
 			DI::baseUrl()->redirect('admin/addons/' . $addon);
@@ -88,7 +91,8 @@ class Details extends BaseAdmin
 		$addons_admin = $addonHelper->getEnabledAddonsWithAdminSettings();
 
 		$admin_form = '';
-		if (in_array($addon, $addons_admin)) {
+		// An addon that just got a bootstrap.php may still be listed until it is reloaded
+		if (in_array($addon, $addons_admin) && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			require_once "addon/$addon/$addon.php";
 			$func = $addon . '_addon_admin';
 			$func($admin_form);

@@ -115,9 +115,7 @@ final class ATProtocol
 			$url .= '?' . http_build_query($parameters);
 		}
 
-		if (is_null($uid)) {
-			$uid = $this->getUser();
-		}
+		$uid ??= $this->getUser();
 
 		$pds = $this->getUserPds($uid);
 		if (empty($pds)) {
@@ -599,11 +597,11 @@ final class ATProtocol
 	 * Get the web address for a given user ID
 	 *
 	 * @param integer $uid
-	 * @return string
+	 * @return string Empty if no frontend is configured
 	 */
 	public function getWebForUser(int $uid): string
 	{
-		return $this->pConfig->get($uid, 'bluesky', 'web') ?? $this->config->get('atprotocol', 'web');
+		return (string) ($this->pConfig->get($uid, 'bluesky', 'web') ?? $this->config->get('atprotocol', 'web'));
 	}
 
 	/**

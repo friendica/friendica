@@ -8,6 +8,7 @@
 namespace Friendica;
 
 use Dice\Dice;
+use Friendica\Service\Addon\AddonManager;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Mode;
@@ -33,20 +34,21 @@ use Friendica\Core\Logger\Capability\LogChannel;
 use Friendica\Core\Logger\Handler\ErrorHandler;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\System;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Update;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Event\ConfigLoadedEvent;
-use Friendica\Event\Event;
+use Friendica\Event\InitEvent;
+use Friendica\Event\WorkerJobStartEvent;
+use Friendica\Model\Contact\User as ContactUser;
 use Friendica\Module\Maintenance;
 use Friendica\Module\Response;
 use Friendica\Module\Special\HTTPException as ModuleHTTPException;
 use Friendica\Network\HTTPException;
 use Friendica\Protocol\ATProtocol\DID;
 use Friendica\Security\Authentication;
-use Friendica\Security\ExAuth;
 use Friendica\Security\OpenWebAuth;
-use Friendica\Util\BasePath;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\HTTPInputData;
 use Friendica\Util\HTTPSignature;
@@ -70,7 +72,28 @@ class App
 {
 	public const PLATFORM = 'Friendica';
 	public const CODENAME = 'Blutwurz';
-	public const VERSION  = '2026.08-rc';
+	/**
+	 * @deprecated 2026.11 - Use App::version(), this value is no longer updated
+	 */
+	public const VERSION = '2026.11-dev';
+
+	private static ?string $version = null;
+
+	/**
+	 * Returns the version from the VERSION file, the single source of the Friendica version.
+	 */
+	public static function version(): string
+	{
+		if (self::$version === null) {
+			$version = file_get_contents(dirname(__DIR__) . '/VERSION');
+			if ($version === false) {
+				throw new \RuntimeException('The VERSION file is not readable');
+			}
+			self::$version = trim($version);
+		}
+
+		return self::$version;
+	}
 
 	/**
 	 * @internal
@@ -233,48 +256,6 @@ class App
 		(\Friendica\Core\Console::create($this->container, $argv))->execute();
 	}
 
-	/**
-	 * @internal
-	 */
-	public function processEjabberd(array $serverParams): void
-	{
-		$this->setupContainerForAddons();
-
-		$this->setupLogChannel(LogChannel::AUTH_JABBERED);
-
-		$this->setupLegacyServiceLocator();
-
-		$this->registerErrorHandler();
-
-		$this->registerEventDispatcher();
-
-		$this->load(
-			$serverParams,
-			$this->container->create(DbaDefinition::class),
-			$this->container->create(ViewDefinition::class),
-			$this->container->create(Mode::class),
-			$this->container->create(IManageConfigValues::class),
-			$this->container->create(Profiler::class),
-			$this->container->create(EventDispatcherInterface::class),
-			$this->container->create(AppHelper::class),
-			$this->container->create(AddonHelper::class),
-		);
-
-		/** @var BasePath */
-		$basePath = $this->container->create(BasePath::class);
-
-		// Check the database structure and possibly fixes it
-		Update::check($basePath->getPath(), true);
-
-		$appMode = $this->container->create(Mode::class);
-
-		if ($appMode->isNormal()) {
-			/** @var ExAuth $oAuth */
-			$oAuth = $this->container->create(ExAuth::class);
-			$oAuth->readStdin();
-		}
-	}
-
 	private function setupContainerForAddons(): void
 	{
 		/** @var AddonHelper $addonHelper */
@@ -305,6 +286,10 @@ class App
 			return LogChannel::JETSTREAM;
 		}
 
+		if ($command === 'auth_ejabberd') {
+			return LogChannel::AUTH_JABBERED;
+		}
+
 		return LogChannel::CONSOLE;
 	}
 
@@ -329,12 +314,35 @@ class App
 
 	private function registerEventDispatcher(): void
 	{
-		/** @var \Friendica\Event\EventDispatcher */
+		/** @var \Friendica\Core\Event\EventDispatcher */
 		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {
 			$eventDispatcher->addListener($eventName, [HookEventBridge::class, $methodName]);
 		}
+
+		$eventDispatcher->addListener(WorkerJobStartEvent::NAME, ContactUser::resetIsBlockedCache(...));
+	}
+
+	private function bootAddons(AddonHelper $addonHelper): void
+	{
+		// Not part of AddonHelper, a new method there would break BC
+		if (!$addonHelper instanceof AddonManager) {
+			return;
+		}
+
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
+
+		$addonHelper->bootAddons($this->container, $eventDispatcher);
+	}
+
+	private function bootThemes(): void
+	{
+		/** @var \Friendica\Core\Event\EventDispatcher */
+		$eventDispatcher = $this->container->create(EventDispatcherInterface::class);
+
+		$this->container->create(ThemeHelper::class)->bootThemes($eventDispatcher);
 	}
 
 	private function registerTemplateEngine(): void
@@ -376,9 +384,11 @@ class App
 
 		if ($mode->has(Mode::DBAVAILABLE)) {
 			Core\Hook::loadHooks();
+			$this->bootAddons($addonHelper);
+			$this->bootThemes();
 			$loader = (new Config())->createConfigFileManager($appHelper->getBasePath(), $addonHelper->getAddonPath(), $serverParams);
 
-			$eventDispatcher->dispatch(new ConfigLoadedEvent(ConfigLoadedEvent::CONFIG_LOADED, $loader));
+			$eventDispatcher->dispatch(new ConfigLoadedEvent($loader));
 
 			// Hooks are now working, reload the whole definitions with hook enabled
 			$dbaDefinition->load(true);
@@ -442,7 +452,8 @@ class App
 		if ($this->mode->isNormal() && !$this->mode->isBackend()) {
 			$requester = HTTPSignature::getSigner('', $serverVars);
 			if (!empty($requester)) {
-				OpenWebAuth::addVisitorCookieForHandle($requester);
+				// Probing the signer calls back the remote system, which can wait on this request.
+				OpenWebAuth::addVisitorCookieForHandle($requester, false);
 			}
 		} else {
 			$requester = '';
@@ -475,7 +486,7 @@ class App
 					System::externalRedirect($this->baseURL . '/' . $this->args->getQueryString());
 				}
 
-				$eventDispatcher->dispatch(new Event(Event::INIT));
+				$eventDispatcher->dispatch(new InitEvent());
 			}
 
 			DID::routeRequest($this->args->getCommand(), $serverVars);

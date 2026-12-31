@@ -79,13 +79,13 @@ class Attachment extends BaseFactory
 
 		$remote = $attachment['url'];
 		if ($type == 'image') {
-			$url     = Post\Media::getPreviewUrlForId($attachment['id']);
-			$preview = Post\Media::getPreviewUrlForId($attachment['id'], Proxy::SIZE_MEDIUM);
+			$url     = Post\Media::getPreviewUrlForId($attachment['id'], $attachment['url']);
+			$preview = Post\Media::getPreviewUrlForId($attachment['id'], $attachment['url'], Proxy::SIZE_MEDIUM);
 		} else {
 			$url = $attachment['url'];
 
 			if (!empty($attachment['preview'])) {
-				$preview = Post\Media::getPreviewUrlForId($attachment['id'], Proxy::SIZE_MEDIUM);
+				$preview = Post\Media::getPreviewUrlForId($attachment['id'], $attachment['url'], Proxy::SIZE_MEDIUM);
 			} else {
 				$preview = '';
 			}

@@ -16,6 +16,7 @@ use Friendica\Util\HTTPSignature;
 use Friendica\Util\Images;
 use Friendica\Util\Proxy;
 use Friendica\Object\Image;
+use Friendica\Post\MediaUrlHash;
 use Friendica\Util\Network;
 use Friendica\Util\ParseUrl;
 
@@ -57,9 +58,10 @@ class Link
 			return $url;
 		}
 
-		$link = DBA::selectFirst('post-link', ['id'], ['uri-id' => $uriId, 'url' => $url]);
+		$link = DBA::selectFirst('post-link', ['id', 'url'], ['uri-id' => $uriId, 'url' => $url]);
 		if (!empty($link['id'])) {
-			$id = $link['id'];
+			$id         = $link['id'];
+			$stored_url = $link['url'];
 			DI::logger()->info('Found', ['id' => $id, 'uri-id' => $uriId, 'url' => $url]);
 		} else {
 			$fields           = self::fetchMimeType($uriId, $url);
@@ -67,7 +69,8 @@ class Link
 			$fields['url']    = Network::sanitizeUrl($url);
 
 			DBA::insert('post-link', $fields, Database::INSERT_IGNORE);
-			$id = DBA::lastInsertId();
+			$id         = DBA::lastInsertId();
+			$stored_url = $fields['url'];
 			DI::logger()->info('Inserted', $fields);
 		}
 
@@ -75,16 +78,16 @@ class Link
 			return $url;
 		}
 
-		$url = DI::baseUrl() . '/photo/link/';
+		$photoUrl = DI::baseUrl() . '/photo/link/';
 		match ($size) {
-			Proxy::SIZE_MICRO  => $url .= Proxy::PIXEL_MICRO . '/',
-			Proxy::SIZE_THUMB  => $url .= Proxy::PIXEL_THUMB . '/',
-			Proxy::SIZE_SMALL  => $url .= Proxy::PIXEL_SMALL . '/',
-			Proxy::SIZE_MEDIUM => $url .= Proxy::PIXEL_MEDIUM . '/',
-			Proxy::SIZE_LARGE  => $url .= Proxy::PIXEL_LARGE . '/',
-			default            => $url . $id,
+			Proxy::SIZE_MICRO  => $photoUrl .= Proxy::PIXEL_MICRO . '/',
+			Proxy::SIZE_THUMB  => $photoUrl .= Proxy::PIXEL_THUMB . '/',
+			Proxy::SIZE_SMALL  => $photoUrl .= Proxy::PIXEL_SMALL . '/',
+			Proxy::SIZE_MEDIUM => $photoUrl .= Proxy::PIXEL_MEDIUM . '/',
+			Proxy::SIZE_LARGE  => $photoUrl .= Proxy::PIXEL_LARGE . '/',
+			default            => $photoUrl,
 		};
-		return $url . $id;
+		return MediaUrlHash::append($photoUrl . $id, $stored_url);
 	}
 
 	/**

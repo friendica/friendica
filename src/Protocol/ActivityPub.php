@@ -9,12 +9,14 @@ namespace Friendica\Protocol;
 
 use Friendica\Core\Protocol;
 use Friendica\Core\System;
+use Friendica\Core\Worker;
 use Friendica\DI;
 use Friendica\Model\APContact;
 use Friendica\Model\Contact;
 use Friendica\Model\User;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\JsonLD;
+use Friendica\Worker\AddContact;
 
 /**
  * ActivityPub Protocol class
@@ -62,7 +64,17 @@ class ActivityPub
 				'@id'   => 'https://w3id.org/fep/044f#quoteAuthorization',
 				'@type' => '@id',
 			],
-			'gts'               => 'https://gotosocial.org/ns#',
+			'QuoteAuthorization' => 'https://w3id.org/fep/044f#QuoteAuthorization',
+			'QuoteRequest'       => 'https://w3id.org/fep/044f#QuoteRequest',
+			'gts'                => 'https://gotosocial.org/ns#',
+			'interactingObject'  => [
+				'@id'   => 'gts:interactingObject',
+				'@type' => '@id',
+			],
+			'interactionTarget' => [
+				'@id'   => 'gts:interactionTarget',
+				'@type' => '@id',
+			],
 			'interactionPolicy' => [
 				'@id'   => 'gts:interactionPolicy',
 				'@type' => '@id',
@@ -89,8 +101,11 @@ class ActivityPub
 			'quoteUrl'                  => 'as:quoteUrl',
 			'conversation'              => 'ostatus:conversation',
 			'directMessage'             => 'litepub:directMessage',
+			'EmojiReact'                => 'litepub:EmojiReact',
+			'emojiReactions'            => ['@id' => 'http://fedibird.com/ns#emojiReactions', '@type' => '@id'],
 			'discoverable'              => 'toot:discoverable',
 			'indexable'                 => 'toot:indexable',
+			'votersCount'               => 'toot:votersCount',
 			'PropertyValue'             => 'schema:PropertyValue',
 			'value'                     => 'schema:value',
 		],
@@ -100,6 +115,9 @@ class ActivityPub
 	public const ARTICLE_DEFAULT     = 0;
 	public const ARTICLE_USE_SUMMARY = 1;
 	public const ARTICLE_EMBED_TITLE = 2;
+
+	/** Maximum number of pages that are followed when fetching an outbox */
+	public const MAX_OUTBOX_PAGES = 20;
 
 	/**
 	 * Checks if the web request is done for the AP protocol
@@ -206,25 +224,59 @@ class ActivityPub
 	/**
 	 * Fetches activities from the outbox of a given profile and processes it
 	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
+	 *
 	 * @param string  $url
 	 * @param integer $uid User ID
 	 * @param integer $max Maximum number of activities to fetch (0 = all)
+	 * @param boolean $latest Fetch the latest activities from the last page of outboxes that are sorted ascending (like NodeBB)
 	 * @return void
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 */
-	public static function fetchOutbox(string $url, int $uid, int $max = 0)
+	public static function fetchOutbox(string $url, int $uid, int $max = 0, bool $latest = false)
 	{
+		self::fetchOutboxPage($url, $uid, $max, 1, $latest);
+	}
+
+	/**
+	 * Fetches a single outbox page and follows the "first" link up to a maximum number of pages
+	 *
+	 * The number of followed pages is always capped at self::MAX_OUTBOX_PAGES, even when $max is 0 (unlimited items).
+	 *
+	 * @param string  $url
+	 * @param integer $uid  User ID
+	 * @param integer $max  Maximum number of activities to fetch (0 = all)
+	 * @param integer $page Number of the page that is fetched
+	 * @param boolean $latest Fetch the latest activities from the last page of outboxes that are sorted ascending (like NodeBB)
+	 * @return void
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	private static function fetchOutboxPage(string $url, int $uid, int $max, int $page, bool $latest = false): void
+	{
+		if ($page > self::MAX_OUTBOX_PAGES) {
+			DI::logger()->info('Reached maximum number of outbox pages', ['url' => $url, 'uid' => $uid, 'pages' => self::MAX_OUTBOX_PAGES]);
+			return;
+		}
+
 		$data = HTTPSignature::fetch($url, $uid);
 		if (empty($data)) {
 			return;
+		}
+
+		if ($latest && !empty($data['last']) && is_string($data['last'])) {
+			$data = HTTPSignature::fetch($data['last'], $uid);
+			if (empty($data)) {
+				return;
+			}
+			$data['orderedItems'] = array_reverse($data['orderedItems'] ?? []);
 		}
 
 		if (!empty($data['orderedItems'])) {
 			$items = $data['orderedItems'];
 		} elseif (!empty($data['first']['orderedItems'])) {
 			$items = $data['first']['orderedItems'];
-		} elseif (!empty($data['first'])) {
-			self::fetchOutbox($data['first'], $uid);
+		} elseif (!empty($data['first']) && is_string($data['first'])) {
+			self::fetchOutboxPage($data['first'], $uid, $max, $page + 1);
 			return;
 		} else {
 			$items = [];
@@ -312,8 +364,10 @@ class ActivityPub
 			return false;
 		}
 
-		$apcontact = APContact::getByURL($signer);
+		// Fetching the signer calls back the remote system, which can wait on this request.
+		$apcontact = APContact::getByURL($signer, false);
 		if (empty($apcontact)) {
+			AddContact::add(Worker::PRIORITY_LOW, 0, $signer);
 			DI::logger()->info('APContact not found', ['uid' => $uid, 'handle' => $signer, 'called_by' => $called_by]);
 			return false;
 		}

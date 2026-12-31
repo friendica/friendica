@@ -353,7 +353,7 @@ class DFRN
 		XML::addElement($doc, $root, 'id', DI::baseUrl() . '/profile/' . $owner['nick']);
 		XML::addElement($doc, $root, 'title', $owner['name']);
 
-		$attributes = ['uri' => 'https://friendi.ca', 'version' => App::VERSION . '-' . DB_UPDATE_VERSION];
+		$attributes = ['uri' => 'https://friendi.ca', 'version' => App::version() . '-' . DB_UPDATE_VERSION];
 		XML::addElement($doc, $root, 'generator', App::PLATFORM, $attributes);
 
 		$attributes = ['rel' => 'license', 'href' => 'http://creativecommons.org/licenses/by/3.0/'];
@@ -992,7 +992,7 @@ class DFRN
 		$xml = $postResult->getBodyString();
 
 		$curl_stat = $postResult->getReturnCode();
-		if (!empty($contact['gsid']) && ($postResult->isTimeout() || empty($curl_stat))) {
+		if (!empty($contact['gsid']) && empty($curl_stat)) {
 			GServer::setFailureById($contact['gsid']);
 		}
 
@@ -1390,12 +1390,12 @@ class DFRN
 		$suggest['title']   = '';
 		$suggest['body']    = $note;
 
+		// The suggested contact has to go into "suggest-cid", or it is shown as a normal introduction
 		DI::intro()->save(DI::introFactory()->createNew(
 			$suggest['uid'],
 			$suggest['cid'],
 			$suggest['body'],
-			null,
-			(bool) $cid,
+			$cid,
 		));
 
 		DI::notify()->createFromArray([
@@ -1926,7 +1926,8 @@ class DFRN
 
 		// Check if the message is wanted
 		if (!self::isSolicitedMessage($item, $importer)) {
-			DBA::delete('item-uri', ['uri' => $item['uri']]);
+			// The item-uri can be in use by a parallel insert, ExpirePosts removes it once it is unused.
+			DI::logger()->notice('Unsolicited message dropped', ['uri-id' => $item['uri-id'], 'uri' => $item['uri']]);
 			return;
 		}
 
@@ -1937,9 +1938,7 @@ class DFRN
 		if (in_array($entrytype, [self::REPLY, self::REPLY_RC])) {
 			$item['gravity'] = Item::GRAVITY_COMMENT;
 
-			if (!isset($item['object-type'])) {
-				$item['object-type'] = Activity\ObjectType::COMMENT;
-			}
+			$item['object-type'] ??= Activity\ObjectType::COMMENT;
 
 			if ($item['contact-id'] != $owner['contact-id']) {
 				$item['contact-id'] = $owner['contact-id'];
@@ -1963,9 +1962,7 @@ class DFRN
 		} elseif ($entrytype == self::TOP_LEVEL) {
 			$item['gravity'] = Item::GRAVITY_PARENT;
 
-			if (!isset($item['object-type'])) {
-				$item['object-type'] = Activity\ObjectType::NOTE;
-			}
+			$item['object-type'] ??= Activity\ObjectType::NOTE;
 
 			// Is it an event?
 			if (($item['object-type'] == Activity\ObjectType::EVENT) && !$owner_unknown) {
@@ -2139,7 +2136,7 @@ class DFRN
 
 		DI::logger()->info('deleting item ' . $item['id'] . ' uri=' . $uri);
 
-		Item::markForDeletion(['id' => $item['id']]);
+		DI::postDeletion()->markForDeletion(['id' => $item['id']]);
 	}
 
 	/**

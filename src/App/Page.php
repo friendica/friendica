@@ -12,6 +12,7 @@ use DOMDocument;
 use DOMXPath;
 use Friendica\App;
 use Friendica\AppHelper;
+use Friendica\BaseModule;
 use Friendica\Content\Nav;
 use Friendica\Content\Text\HTML;
 use Friendica\Core\Config\Capability\IManageConfigValues;
@@ -21,8 +22,12 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
 use Friendica\Core\Theme;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\DI;
-use Friendica\Event\HtmlFilterEvent;
+use Friendica\Event\FooterEvent;
+use Friendica\Event\HeadEvent;
+use Friendica\Event\PageContentTopEvent;
+use Friendica\Event\PageEndEvent;
 use Friendica\Network\HTTPException;
 use Friendica\Util\Images;
 use Friendica\Util\Network;
@@ -42,6 +47,18 @@ use Psr\Http\Message\ResponseInterface;
  */
 class Page implements ArrayAccess
 {
+	/**
+	 * @var string[] Fonts a user can select in the accessibility settings, each backed by view/fonts/accessibility/<name>.css
+	 */
+	public const ACCESSIBILITY_FONTS = ['opendyslexic', 'atkinson-hyperlegible', 'lexend', 'luciole', 'andika'];
+
+	/**
+	 * @var string[] Text spacings a user can select in the accessibility settings, each backed by view/accessibility/text-spacing-<name>.css
+	 */
+	public const ACCESSIBILITY_TEXT_SPACINGS = ['increased', 'large'];
+
+	public const ACCESSIBILITY_ATTACHMENT_ICONS = ['monochrome', 'none'];
+
 	/**
 	 * @var array Contains all stylesheets, which should get loaded during page
 	 */
@@ -79,6 +96,7 @@ class Page implements ArrayAccess
 	public function __construct(
 		private readonly string $basePath,
 		private readonly EventDispatcherInterface $eventDispatcher,
+		private readonly ThemeHelper $themeHelper,
 	) {
 		$this->timestamp = microtime(true);
 	}
@@ -156,7 +174,7 @@ class Page implements ArrayAccess
 	 */
 	public function registerStylesheet(string $path, string $media = 'screen')
 	{
-		$path = Network::appendQueryParam($path, ['v' => App::VERSION]);
+		$path = Network::appendQueryParam($path, ['v' => App::version()]);
 
 		if (mb_strpos($path, $this->basePath . DIRECTORY_SEPARATOR) === 0) {
 			$path = mb_substr($path, mb_strlen($this->basePath . DIRECTORY_SEPARATOR));
@@ -217,9 +235,7 @@ class Page implements ArrayAccess
 			$touch_icon = 'images/friendica-192.png';
 		}
 
-		$this->page['htmlhead'] = $this->eventDispatcher->dispatch(
-			new HtmlFilterEvent(HtmlFilterEvent::HEAD, $this->page['htmlhead']),
-		)->getHtml();
+		$this->page['htmlhead'] = $this->eventDispatcher->dispatch(new HeadEvent($this->page['htmlhead']))->getHtml();
 
 		$tpl = Renderer::getMarkupTemplate('head.tpl');
 		/* put the head template at the beginning of page['htmlhead']
@@ -234,6 +250,7 @@ class Page implements ArrayAccess
 				'collapseAuthor'   => $l10n->t("Collapse this author's posts?"),
 				'ignoreServer'     => $l10n->t("Ignore this author's server?"),
 				'ignoreServerDesc' => $l10n->t("You won't see any content from this server including reshares in your Network page, the community pages and individual conversations."),
+				'unfollowContact'  => $l10n->t('Do you really want to unfollow this contact?'),
 
 				'likeError'     => $l10n->t('Like not successful'),
 				'dislikeError'  => $l10n->t('Dislike not successful'),
@@ -257,15 +274,31 @@ class Page implements ArrayAccess
 			],
 
 			'$local_user'     => $localUID,
-			'$generator'      => 'Friendica' . ' ' . App::VERSION,
+			'$action_token'   => BaseModule::getFormSecurityToken('action'),
+			'$generator'      => 'Friendica' . ' ' . App::version(),
 			'$update_content' => (int) $pConfig->get($localUID, 'system', 'update_content'),
-			'$spa_mode'       => (int) $pConfig->get($localUID, 'system', 'enable_spa'),
+			'$seen_delay'     => (int) $pConfig->get($localUID, 'system', 'seen_delay', 5),
+			'$spa_mode'       => ($_GET['mode'] ?? '') === 'column' ? 0 : (int) $pConfig->get($localUID, 'system', 'enable_spa'),
 			'$spa_router_ts'  => $this->getSpaModuleTimestamp(),
-			'$shortcut_icon'  => $shortcut_icon,
-			'$touch_icon'     => $touch_icon,
-			'$block_public'   => intval($config->get('system', 'block_public')),
-			'$stylesheets'    => $this->stylesheets,
-			'$loading'        => [
+			'$emoji_l10n'     => json_encode([
+				'search'        => $l10n->t('Search'),
+				'skintone'      => $l10n->t('Skin tone'),
+				'Frequent'      => $l10n->t('Frequently used'),
+				'Smileys'       => $l10n->t('Smileys & Emotion'),
+				'People'        => $l10n->t('People & Body'),
+				'Nature'        => $l10n->t('Animals & Nature'),
+				'Food-dring'    => $l10n->t('Food & Drink'),
+				'Activity'      => $l10n->t('Activities'),
+				'Travel-places' => $l10n->t('Travel & Places'),
+				'Objects'       => $l10n->t('Objects'),
+				'Symbols'       => $l10n->t('Symbols'),
+				'Flags'         => $l10n->t('Flags'),
+			], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+			'$shortcut_icon' => $shortcut_icon,
+			'$touch_icon'    => $touch_icon,
+			'$block_public'  => intval($config->get('system', 'block_public')),
+			'$stylesheets'   => $this->stylesheets,
+			'$loading'       => [
 				'fetching'            => $l10n->t('Fetching...'),
 				'receiving'           => $l10n->t('Receiving data...'),
 				'processing'          => $l10n->t('Processing...'),
@@ -284,8 +317,20 @@ class Page implements ArrayAccess
 
 		]) . $this->page['htmlhead'];
 
+		$font = $pConfig->get($localUID, 'accessibility', 'font');
+		if (in_array($font, self::ACCESSIBILITY_FONTS, true)) {
+			$this->page['htmlhead'] .= '<link rel="stylesheet" href="view/fonts/accessibility/' . $font . '.css?v=' . App::version() . '" type="text/css" media="all" />' . "\n";
+		}
+		$text_spacing = $pConfig->get($localUID, 'accessibility', 'text_spacing');
+		if (in_array($text_spacing, self::ACCESSIBILITY_TEXT_SPACINGS, true)) {
+			$this->page['htmlhead'] .= '<link rel="stylesheet" href="view/accessibility/text-spacing-' . $text_spacing . '.css?v=' . App::version() . '" type="text/css" media="all" />' . "\n";
+		}
 		if ($pConfig->get($localUID, 'accessibility', 'hide_empty_descriptions')) {
 			$this->page['htmlhead'] .= "<style>a[data-alt='']{display:none;} a:has(.empty-description){display:none;} .empty-description {display: none;}</style>\n";
+		}
+		$attachment_icons = $pConfig->get($localUID, 'accessibility', 'attachment_icons');
+		if (in_array($attachment_icons, self::ACCESSIBILITY_ATTACHMENT_ICONS, true)) {
+			$this->page['htmlhead'] .= '<link rel="stylesheet" href="view/accessibility/attachment-icons-' . $attachment_icons . '.css?v=' . App::version() . '" type="text/css" media="all" />' . "\n";
 		}
 		if ($pConfig->get($localUID, 'accessibility', 'hide_custom_emojis')) {
 			$this->page['htmlhead'] .= "<style>span.emoji.mastodon img {display: none;}</style>\n";
@@ -356,9 +401,7 @@ class Page implements ArrayAccess
 			]);
 		}
 
-		$this->page['footer'] = $this->eventDispatcher->dispatch(
-			new HtmlFilterEvent(HtmlFilterEvent::FOOTER, $this->page['footer']),
-		)->getHtml();
+		$this->page['footer'] = $this->eventDispatcher->dispatch(new FooterEvent($this->page['footer']))->getHtml();
 
 		$tpl                  = Renderer::getMarkupTemplate('footer.tpl');
 		$this->page['footer'] = Renderer::replaceMacros($tpl, [
@@ -384,7 +427,7 @@ class Page implements ArrayAccess
 		// initialise content region
 		if ($mode->isNormal()) {
 			$this->page['content'] = $this->eventDispatcher->dispatch(
-				new HtmlFilterEvent(HtmlFilterEvent::PAGE_CONTENT_TOP, $this->page['content']),
+				new PageContentTopEvent($this->page['content']),
 			)->getHtml();
 		}
 
@@ -403,7 +446,7 @@ class Page implements ArrayAccess
 	 */
 	public function registerFooterScript($path)
 	{
-		$path = Network::appendQueryParam($path, ['v' => App::VERSION]);
+		$path = Network::appendQueryParam($path, ['v' => App::version()]);
 
 		$url = str_replace($this->basePath . DIRECTORY_SEPARATOR, '', $path);
 
@@ -419,7 +462,7 @@ class Page implements ArrayAccess
 	 */
 	private function getSpaModuleTimestamp(): string
 	{
-		return (filemtime($this->basePath . '/view/js/spa') ?: 0) . '-' . App::VERSION;
+		return (filemtime($this->basePath . '/view/js/spa') ?: 0) . '-' . App::version();
 	}
 
 	/**
@@ -467,15 +510,19 @@ class Page implements ArrayAccess
 		$this->initContent($response, $mode);
 
 		// Load current theme info after module has been initialized as theme could have been set in module
-		$currentTheme    = $appHelper->getCurrentTheme();
-		$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
-		if (file_exists($theme_info_file)) {
-			require_once $theme_info_file;
-		}
+		$currentTheme = $appHelper->getCurrentTheme();
 
-		if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
-			$func = str_replace('-', '_', $currentTheme) . '_init';
-			$func($appHelper, $pconfig, $session, $this, $mode);
+		// A theme with a bootstrap.php is driven by events, all others still use the functions of their theme.php
+		if (!$this->themeHelper->startTheme($currentTheme)) {
+			$theme_info_file = 'view/theme/' . $currentTheme . '/theme.php';
+			if (file_exists($theme_info_file)) {
+				require_once $theme_info_file;
+			}
+
+			if (function_exists(str_replace('-', '_', $currentTheme) . '_init')) {
+				$func = str_replace('-', '_', $currentTheme) . '_init';
+				$func($appHelper, $pconfig, $session, $this, $mode);
+			}
 		}
 
 		/* Create the page head after setting the language
@@ -495,9 +542,7 @@ class Page implements ArrayAccess
 		$profiler->set(microtime(true) - $timestamp, 'aftermath');
 
 		if (!$mode->isAjax()) {
-			$this->page['content'] = $this->eventDispatcher->dispatch(
-				new HtmlFilterEvent(HtmlFilterEvent::PAGE_END, $this->page['content']),
-			)->getHtml();
+			$this->page['content'] = $this->eventDispatcher->dispatch(new PageEndEvent($this->page['content']))->getHtml();
 		}
 
 		// Add the navigation (menu) template
@@ -545,7 +590,7 @@ class Page implements ArrayAccess
 		$page['section'] = htmlspecialchars($args->get(0) ?? 'generic');
 		$page['module']  = htmlspecialchars($args->getModuleName());
 
-		header("X-Friendica-Version: " . App::VERSION);
+		header("X-Friendica-Version: " . App::version());
 		header("Content-type: text/html; charset=utf-8");
 
 		if ($config->get('system', 'hsts') && ($baseURL->getScheme() === 'https')) {

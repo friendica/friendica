@@ -8,6 +8,7 @@
 namespace Friendica\Model;
 
 use BadMethodCallException;
+use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -100,6 +101,17 @@ class Post
 		DBA::close($stmt);
 
 		return $data;
+	}
+
+	/**
+	 * Excludes the shared copies (uid = 0) of private posts from a condition.
+	 *
+	 * Private comments in public threads are stored with uid = 0 as well.
+	 * Only users with their own copy may read them.
+	 */
+	public static function excludePrivateCopies(array $condition): array
+	{
+		return DBA::mergeConditions($condition, ["(`uid` != ? OR `private` != ?)", 0, Item::PRIVATE]);
 	}
 
 	/**
@@ -469,13 +481,21 @@ class Post
 			$selected = Item::DISPLAY_FIELDLIST;
 		}
 
+		// Threads the user already participated in stay reachable, so that they can still edit or delete their own posts
+		if (in_array($view, ['post-user-view', 'post-thread-user-view'])) {
+			// "mention" can be NULL in "post-user-view" because of the left join on "post-thread-user"
+			$is_blocked = '(`is-blocked` AND NOT COALESCE(' . DBA::quoteIdentifier($view) . '.`mention`, false))';
+		} else {
+			$is_blocked = '`is-blocked`';
+		}
+
 		$condition = DBA::mergeConditions(
 			$condition,
 			["`visible` AND NOT `deleted`
 			AND NOT `author-blocked` AND NOT `owner-blocked`
 			AND (NOT `causer-blocked` OR `causer-id` = ? OR `causer-id` IS NULL) AND NOT `contact-blocked`
 			AND NOT EXISTS(SELECT `uri-id` FROM `post-user`    WHERE `uid` = ? AND `uri-id` = " . DBA::quoteIdentifier($view) . ".`uri-id` AND `hidden`)
-			AND NOT EXISTS(SELECT `cid`    FROM `user-contact` WHERE `uid` = ? AND `cid` IN (`author-id`, `owner-id`) AND (`blocked` OR `ignored` OR `is-blocked`))
+			AND NOT EXISTS(SELECT `cid`    FROM `user-contact` WHERE `uid` = ? AND `cid` IN (`author-id`, `owner-id`) AND (`blocked` OR `ignored` OR " . $is_blocked . "))
 			AND NOT EXISTS(SELECT `gsid`   FROM `user-gserver` WHERE `uid` = ? AND `gsid` IN (`author-gsid`, `owner-gsid`, `causer-gsid`) AND `ignored`)",
 				0, $uid, $uid, $uid],
 		);
@@ -489,6 +509,28 @@ class Post
 		$sql = DBA::cleanQuery($sql);
 
 		return DBA::p($sql, $condition);
+	}
+
+	/**
+	 * Condition for the entries that a user can see in "post-user-view" and similar views, every entry is only selected once.
+	 *
+	 * The public copy (uid = 0) of an activity or comment can be private as well.
+	 * Such an entry is only visible for the users that have an own copy of it.
+	 *
+	 * @param int $uid User ID of the viewer, 0 for guests
+	 *
+	 * @return array Condition array
+	 */
+	public static function getVisibilityCondition(int $uid): array
+	{
+		if ($uid === 0) {
+			return ["(`uid` = ? AND `global` AND `private` != ?)", 0, Item::PRIVATE];
+		}
+
+		return [
+			"((`uid` = ? AND `global` AND `private` != ?) OR (`uid` = ? AND (NOT `global` OR `private` = ?)))",
+			0, Item::PRIVATE, $uid, Item::PRIVATE,
+		];
 	}
 
 	/**
@@ -650,8 +692,47 @@ class Post
 	 */
 	public static function getUnseenPosts(int $uid): array
 	{
-		$posts = DBA::selectToArray('post-user', ['uri-id'], ['unseen' => true, 'uid' => $uid], ['limit' => 100]);
+		$posts = DBA::selectToArray('post-user', ['uri-id'], self::getUnseenCondition($uid), ['limit' => 100]);
 		return array_column($posts, 'uri-id');
+	}
+
+	/**
+	 * Condition for unseen posts that can be set to seen when a timeline is displayed.
+	 * Group posts, feed posts and videos are excluded, they stay unseen until the group, the feed, the video channel or the post itself is opened,
+	 * or until the user has looked at them for some seconds or interacted with them in a timeline (see \Friendica\Module\Item\Seen).
+	 *
+	 * @param int $uid User ID
+	 * @return array
+	 */
+	public static function getUnseenCondition(int $uid): array
+	{
+		// Feeds are filtered like in the feed list, otherwise posts of archived or blocked feeds would stay unseen without a way to mark them as seen
+		$pcids = array_column(DBA::selectToArray('account-user-view', ['pid'], [
+			"`uid` = ? AND (`contact-type` = ? OR (`network` = ? AND `rel` IN (?, ?) AND NOT `blocked` AND NOT `pending` AND NOT `archive`))",
+			$uid, Contact::TYPE_COMMUNITY, Protocol::FEED, Contact::SHARING, Contact::FRIEND,
+		]), 'pid');
+
+		// Following an account on a video platform subscribes to all of its channels. The videos in these channels are authored by the account.
+		// Feeds of these platforms (e.g. the RSS feed of a PeerTube channel) are no such accounts.
+		$authors = array_column(DBA::selectToArray('account-user-view', ['pid'], ['uid' => $uid, 'contact-type' => Contact::TYPE_PERSON, 'platform' => GServer::VIDEO_PLATFORMS, 'network' => Protocol::ACTIVITYPUB]), 'pid');
+
+		$threads = [];
+		if (!empty($pcids)) {
+			$threads[] = "`owner-id` IN (" . implode(', ', array_fill(0, count($pcids), '?')) . ")";
+		}
+		if (!empty($authors)) {
+			$threads[] = "`author-id` IN (" . implode(', ', array_fill(0, count($authors), '?')) . ")";
+		}
+
+		if (empty($threads)) {
+			return ['uid' => $uid, 'unseen' => true];
+		}
+
+		return array_merge(
+			["`uid` = ? AND `unseen` AND NOT EXISTS (SELECT `uri-id` FROM `post-thread-user` WHERE `post-thread-user`.`uid` = ? AND `post-thread-user`.`uri-id` = `parent-uri-id` AND (" . implode(' OR ', $threads) . "))", $uid, $uid],
+			$pcids,
+			$authors,
+		);
 	}
 
 	/**

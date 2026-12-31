@@ -89,26 +89,27 @@ class Profiler implements ContainerInterface
 
 		$timestamp = array_pop($this->timestamps);
 
-		$duration = floatval(microtime(true) - $timestamp['stamp'] - $timestamp['credit']);
+		$end      = microtime(true);
+		$duration = floatval($end - $timestamp['stamp'] - $timestamp['credit']);
 		$value    = $timestamp['value'];
-
-		foreach ($this->timestamps as $key => $stamp) {
-			$this->timestamps[$key]['credit'] += $duration;
-		}
 
 		$callstack = $callstack ?: System::callstack(4, $value == 'rendering' ? 0 : 1);
 
-		if (!isset($this->performance[$value])) {
-			$this->performance[$value] = 0;
+		// Creating the callstack is the profiler's own overhead. It must not be attributed to the enclosing recordings.
+		$overhead = microtime(true) - $end;
+		$this->performance['profiler'] += $overhead;
+		$credit = $duration + $overhead;
+		foreach ($this->timestamps as $key => $stamp) {
+			$this->timestamps[$key]['credit'] += $credit;
 		}
+
+		$this->performance[$value] ??= 0;
 
 		$this->performance[$value] += (float) $duration;
 		$this->performance['marktime'] += (float) $duration;
 
-		if (!isset($this->callstack[$value][$callstack])) {
-			// Prevent ugly E_NOTICE
-			$this->callstack[$value][$callstack] = 0;
-		}
+		// Prevent ugly E_NOTICE
+		$this->callstack[$value][$callstack] ??= 0;
 
 		$this->callstack[$value][$callstack] += (float) $duration;
 	}
@@ -129,22 +130,21 @@ class Profiler implements ContainerInterface
 			return;
 		}
 
+		$start     = microtime(true);
 		$callstack = $callstack ?: System::callstack(4, 1);
+
+		$this->performance['profiler'] += microtime(true) - $start;
 
 		$duration = floatval(microtime(true) - $timestamp);
 
-		if (!isset($this->performance[$value])) {
-			// Prevent ugly E_NOTICE
-			$this->performance[$value] = 0;
-		}
+		// Prevent ugly E_NOTICE
+		$this->performance[$value] ??= 0;
 
 		$this->performance[$value] += (float) $duration;
 		$this->performance['marktime'] += (float) $duration;
 
-		if (!isset($this->callstack[$value][$callstack])) {
-			// Prevent ugly E_NOTICE
-			$this->callstack[$value][$callstack] = 0;
-		}
+		// Prevent ugly E_NOTICE
+		$this->callstack[$value][$callstack] ??= 0;
 
 		$this->callstack[$value][$callstack] += (float) $duration;
 	}
@@ -177,7 +177,9 @@ class Profiler implements ContainerInterface
 		$this->performance['network']        = 0;
 		$this->performance['file']           = 0;
 		$this->performance['rendering']      = 0;
+		$this->performance['hook']           = 0;
 		$this->performance['session']        = 0;
+		$this->performance['profiler']       = 0;
 		$this->performance['marktime']       = microtime(true);
 		$this->performance['classcreate']    = 0;
 		$this->performance['classinit']      = 0;
@@ -200,6 +202,7 @@ class Profiler implements ContainerInterface
 		$this->callstack['network']        = [];
 		$this->callstack['file']           = [];
 		$this->callstack['rendering']      = [];
+		$this->callstack['hook']           = [];
 		$this->callstack['session']        = [];
 	}
 
@@ -278,7 +281,34 @@ class Profiler implements ContainerInterface
 			}
 		}
 
+		if (isset($this->callstack['hook'])) {
+			$output .= "\nHooks:\n";
+			foreach ($this->callstack['hook'] as $func => $time) {
+				$time = round($time, 3);
+				if ($time > $limit) {
+					$output .= $func . ': ' . $time . "\n";
+				}
+			}
+		}
+
 		return $output;
+	}
+
+	/**
+	 * Returns the callstack data as JSON array string
+	 *
+	 * @return string JSON array of objects with the keys "type", "function" and "time"
+	 */
+	private function getCallstackJson(): string
+	{
+		$entries = [];
+		foreach ($this->callstack as $type => $functions) {
+			foreach ($functions as $function => $time) {
+				$entries[] = ['type' => $type, 'function' => $function, 'time' => round($time, 3)];
+			}
+		}
+
+		return json_encode($entries);
 	}
 
 	/**
@@ -305,7 +335,8 @@ class Profiler implements ContainerInterface
 				'other_io'       => round($duration - ($this->get('database')
 													   + $this->get('cache') + $this->get('cache_write')
 													   + $this->get('network') + $this->get('file')), 2),
-				'total' => round($duration, 2),
+				'total'     => round($duration, 2),
+				'callstack' => $this->getCallstackJson(),
 			],
 		);
 

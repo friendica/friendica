@@ -63,7 +63,7 @@ class Instance extends BaseApi
 		$image_size_limit = Strings::getBytesFromShorthand($this->config->get('system', 'maximagesize') ?? 0);
 		$max_image_length = $this->config->get('system', 'max_image_length');
 		if ($max_image_length > 0) {
-			$image_matrix_limit = pow($max_image_length, 2);
+			$image_matrix_limit = $max_image_length ** 2;
 		} else {
 			$image_matrix_limit = 33177600; // 5760^2
 		}
@@ -76,7 +76,12 @@ class Instance extends BaseApi
 		return new InstanceV2Entity\Configuration(
 			$statuses_config,
 			new InstanceV2Entity\MediaAttachmentsConfig(Images::supportedMimeTypes(), $image_size_limit, $image_matrix_limit, $media_size_limit),
-			new InstanceV2Entity\Polls(),
+			new InstanceV2Entity\Polls(
+				(int) $this->config->get('poll', 'max_options'),
+				(int) $this->config->get('poll', 'max_characters_per_option'),
+				(int) $this->config->get('poll', 'min_expiration'),
+				(int) $this->config->get('poll', 'max_expiration'),
+			),
 			new InstanceV2Entity\Accounts(),
 		);
 	}

@@ -50,10 +50,36 @@ class Tag
 	public const CAN_REPLY    = 22;
 	public const CAN_QUOTE    = 23;
 
+	/**
+	 * A category that the author had assigned to the post (FEP-2fa1). The url of the tag is the id of the category.
+	 * Not to be confused with the personal categories of a user, see Post\Category
+	 */
+	public const CATEGORY = 30;
+
+	/**
+	 * Relations of a federated category to other categories or schemes (FEP-2fa1), stored in the table "tag-relation"
+	 */
+	public const RELATIONS = [
+		'inScheme'   => 1,
+		'exactMatch' => 2,
+		'closeMatch' => 3,
+		'broader'    => 4,
+	];
+
 	public const ACCOUNT             = 1;
 	public const GENERAL_COLLECTION  = 2;
 	public const FOLLOWER_COLLECTION = 3;
 	public const PUBLIC_COLLECTION   = 4;
+
+	/**
+	 * Prefix of the cache key for the tag cloud of a user, followed by the user id
+	 */
+	public const TAG_CLOUD_CACHE_KEY = 'TagCloud:';
+
+	/**
+	 * Maximum length of the field "url" in the table "tag"
+	 */
+	public const MAX_URL_LENGTH = 383;
 
 	public const TAG_CHARACTER = [
 		self::HASHTAG           => '#',
@@ -91,6 +117,11 @@ class Tag
 			return;
 		}
 
+		if ($type == self::CATEGORY) {
+			// The name is cut in getID by bytes, this must not split a multibyte character
+			$name = mb_strcut($name, 0, 96);
+		}
+
 		$cid   = 0;
 		$tagid = 0;
 
@@ -108,9 +139,13 @@ class Tag
 			DI::logger()->debug('Got id for contact', ['cid' => $cid, 'url' => $url]);
 
 			if (empty($cid)) {
-				$tag = DBA::selectFirst('tag', ['name', 'type'], ['url' => $url]);
+				$tag = DBA::selectFirst('tag', ['id', 'name', 'type'], ['url' => $url]);
 				if (!empty($tag)) {
-					if ($tag['name'] != substr($name, 0, 96)) {
+					// A federated category id is a shared tag row keyed by url. A mention (or a to/cc id)
+					// with the same url must not rename the category, so the name update is skipped
+					// when a post-tag of type category already uses this tag.
+					// The names are compared first, since the query is slow for tags with many posts like "as:Public".
+					if (($tag['name'] != substr($name, 0, 96)) && !DBA::exists('post-tag', ['type' => self::CATEGORY, 'tid' => $tag['id']])) {
 						DBA::update('tag', ['name' => substr($name, 0, 96)], ['url' => $url, 'type' => $tag['type']]);
 					}
 					if (!empty($target) && ($tag['type'] != $target)) {
@@ -121,7 +156,7 @@ class Tag
 		}
 
 		if (empty($cid)) {
-			if (!in_array($type, [self::TO, self::CC, self::BTO, self::BCC, self::AUDIENCE, self::ATTRIBUTED, self::CAN_ANNOUNCE, self::CAN_LIKE, self::CAN_REPLY, self::CAN_QUOTE])) {
+			if (!in_array($type, [self::TO, self::CC, self::BTO, self::BCC, self::AUDIENCE, self::ATTRIBUTED, self::CAN_ANNOUNCE, self::CAN_LIKE, self::CAN_REPLY, self::CAN_QUOTE, self::CATEGORY])) {
 				if (($type != self::HASHTAG) && !empty($url) && ($url != $name)) {
 					$url = strtolower($url);
 				} else {
@@ -149,6 +184,79 @@ class Tag
 		DBA::insert('post-tag', $fields, Database::INSERT_IGNORE);
 
 		DI::logger()->debug('Stored tag/mention', ['uri-id' => $uriId, 'tag-id' => $tagid, 'contact-id' => $cid, 'name' => $name, 'type' => $type]);
+	}
+
+	/**
+	 * Store the relations of a federated category
+	 *
+	 * Only the given types are replaced, since a post can contain a shortened version of the category.
+	 *
+	 * @param string $name      Name of the category
+	 * @param string $url       Id of the category
+	 * @param array  $relations Lists of target urls, the keys are the ones from self::RELATIONS
+	 * @return void
+	 */
+	public static function storeCategoryRelations(string $name, string $url, array $relations)
+	{
+		if (!$relations) {
+			return;
+		}
+
+		$tid = self::getID(mb_strcut($name, 0, 96), $url);
+		if (!$tid) {
+			return;
+		}
+
+		$target_ids = self::getCategoryTargetIds(array_unique(array_merge(...array_values($relations))));
+
+		// The same category can exist with several names, outdated relations have to be removed from all of them
+		$existing = DBA::selectToArray('tag-relation', ['tid', 'type', 'target-tid'], ["`tid` IN (SELECT `id` FROM `tag` WHERE `url` = ?)", $url]);
+
+		foreach ($relations as $relation => $targets) {
+			$type   = self::RELATIONS[$relation];
+			$wanted = array_values(array_intersect_key($target_ids, array_flip($targets)));
+			$stored = [];
+
+			foreach ($existing as $row) {
+				if ($row['type'] !== $type) {
+					continue;
+				}
+
+				if (!in_array($row['target-tid'], $wanted, true)) {
+					DBA::delete('tag-relation', $row);
+				} elseif ($row['tid'] === $tid) {
+					$stored[] = $row['target-tid'];
+				}
+			}
+
+			foreach (array_diff($wanted, $stored) as $target_id) {
+				DBA::insert('tag-relation', ['tid' => $tid, 'type' => $type, 'target-tid' => $target_id], Database::INSERT_IGNORE);
+			}
+		}
+
+		DI::logger()->debug('Stored category relations', ['tag-id' => $tid, 'url' => $url, 'relations' => $relations]);
+	}
+
+	/**
+	 * Get the tag ids for the targets of category relations, missing ones are created
+	 *
+	 * Targets are mostly only known by their url, so they are always stored without a name.
+	 *
+	 * @param string[] $urls
+	 * @return array<string, int> Tag ids with the url as key
+	 */
+	private static function getCategoryTargetIds(array $urls): array
+	{
+		if (!$urls) {
+			return [];
+		}
+
+		$ids = array_column(DBA::selectToArray('tag', ['id', 'url'], ['name' => '', 'url' => $urls]), 'id', 'url');
+		foreach (array_diff($urls, array_keys($ids)) as $url) {
+			$ids[$url] = self::getID('', $url);
+		}
+
+		return array_filter($ids);
 	}
 
 	/**
@@ -271,9 +379,7 @@ class Tag
 	 */
 	public static function getFromBody(string $body, ?string $tags = null): array
 	{
-		if (is_null($tags)) {
-			$tags = self::TAG_CHARACTER[self::HASHTAG] . self::TAG_CHARACTER[self::MENTION] . self::TAG_CHARACTER[self::EXCLUSIVE_MENTION];
-		}
+		$tags ??= self::TAG_CHARACTER[self::HASHTAG] . self::TAG_CHARACTER[self::MENTION] . self::TAG_CHARACTER[self::EXCLUSIVE_MENTION];
 
 		if (!preg_match_all("/([" . $tags . "])\[url\=([^\[\]]*)\]([^\[\]]*)\[\/url\]/ism", $body, $result, PREG_SET_ORDER)) {
 			return [];
@@ -297,6 +403,66 @@ class Tag
 	}
 
 	/**
+	 * Replace the tags and mentions that had been derived from the old body with the ones from the new body
+	 *
+	 * Only hashtags, mentions and exclusive mentions are removed, since these are the only types that are set from the body.
+	 * All other types (implicit mentions, receivers, capabilities and so on) are set by other means and are kept.
+	 *
+	 * @param integer $uriId   URI-Id
+	 * @param string  $oldBody Body of the post before the change
+	 * @param string  $newBody Body of the post after the change
+	 * @return void
+	 */
+	public static function updateFromBody(int $uriId, string $oldBody, string $newBody)
+	{
+		foreach (self::getFromBody($oldBody) as $tag) {
+			self::removeFromBodyTag($uriId, $tag[1], $tag[3], $tag[2]);
+		}
+
+		self::storeFromBody($uriId, $newBody);
+	}
+
+	/**
+	 * Remove a tag or mention that had been found in a post body
+	 *
+	 * @param integer $uriId URI-Id
+	 * @param string  $hash  Tag character
+	 * @param string  $name  Name of the tag or mention
+	 * @param string  $url   URL of the tag or mention
+	 * @return void
+	 */
+	private static function removeFromBodyTag(int $uriId, string $hash, string $name, string $url)
+	{
+		$type = self::getTypeForHash($hash);
+
+		if ($type == self::HASHTAG) {
+			$name = preg_replace('/(^\W+)|(\W+$)/us', '', $name);
+			foreach (explode(self::TAG_CHARACTER[self::HASHTAG], (string) $name) as $hashtag) {
+				$tid = DBA::selectFirst('tag', ['id'], ['name' => substr($hashtag, 0, 96), 'url' => '']);
+				if (!empty($tid['id'])) {
+					DBA::delete('post-tag', ['uri-id' => $uriId, 'type' => self::HASHTAG, 'tid' => $tid['id'], 'cid' => 0]);
+				}
+			}
+			return;
+		}
+
+		if (!in_array($type, [self::MENTION, self::EXCLUSIVE_MENTION]) || empty($url)) {
+			return;
+		}
+
+		$cid = Contact::getIdForURL($url, 0, false);
+		if (!empty($cid)) {
+			DBA::delete('post-tag', ['uri-id' => $uriId, 'type' => [self::MENTION, self::EXCLUSIVE_MENTION], 'cid' => $cid]);
+			return;
+		}
+
+		$tag = DBA::selectFirst('tag', ['id'], ['name' => substr($name, 0, 96), 'url' => strtolower($url)]);
+		if (!empty($tag['id'])) {
+			DBA::delete('post-tag', ['uri-id' => $uriId, 'type' => [self::MENTION, self::EXCLUSIVE_MENTION], 'tid' => $tag['id'], 'cid' => 0]);
+		}
+	}
+
+	/**
 	 * Store tags and mentions from the item array
 	 *
 	 * @param array   $item    Item array
@@ -307,9 +473,7 @@ class Tag
 	{
 		DI::logger()->info('Check for tags', ['uri-id' => $item['uri-id'], 'hash' => $tags]);
 
-		if (is_null($tags)) {
-			$tags = self::TAG_CHARACTER[self::HASHTAG] . self::TAG_CHARACTER[self::MENTION] . self::TAG_CHARACTER[self::EXCLUSIVE_MENTION];
-		}
+		$tags ??= self::TAG_CHARACTER[self::HASHTAG] . self::TAG_CHARACTER[self::MENTION] . self::TAG_CHARACTER[self::EXCLUSIVE_MENTION];
 
 		foreach (self::getFromBody($item['body'], $tags) as $tag) {
 			self::storeByHash($item['uri-id'], $tag[1], $tag[3], $tag[2]);
@@ -442,6 +606,22 @@ class Tag
 	}
 
 	/**
+	 * Checks if a local comment replies to a public post that is addressed to an audience (group).
+	 * Such comments have to be unlisted to prevent them from being added to the public timeline.
+	 *
+	 * @param array $item
+	 * @return boolean
+	 */
+	public static function isUnlistedGroupReply(array $item): bool
+	{
+		if (empty($item['origin']) || ($item['gravity'] != Item::GRAVITY_COMMENT) || (($item['private'] ?? Item::PUBLIC) != Item::PUBLIC)) {
+			return false;
+		}
+
+		return Post::exists(['uri-id' => $item['parent-uri-id'], 'private' => Item::PUBLIC]) && Post\Group::isGroupPost($item['parent-uri-id']);
+	}
+
+	/**
 	 * Create implicit mentions for a given post
 	 *
 	 * @param integer $uriId
@@ -454,7 +634,8 @@ class Tag
 		$parent = Post::selectFirst(['author-link', 'author-name'], ['uri-id' => $parentUriId]);
 		self::store($uriId, self::IMPLICIT_MENTION, $parent['author-name'], $parent['author-link']);
 
-		if (DI::config()->get('system', 'disable_implicit_mentions')) {
+		// For replies to group posts only the direct parent author is mentioned (to notify them), not the other participants
+		if (DI::config()->get('system', 'disable_implicit_mentions') || Post\Group::isGroupPost($parentUriId)) {
 			return;
 		}
 
@@ -529,10 +710,11 @@ class Tag
 	public static function populateFromItem(array &$item): array
 	{
 		$return = [
-			'tags'              => [],
-			'hashtags'          => [],
-			'mentions'          => [],
-			'implicit_mentions' => [],
+			'tags'                 => [],
+			'hashtags'             => [],
+			'mentions'             => [],
+			'implicit_mentions'    => [],
+			'federated_categories' => [],
 		];
 
 		$searchpath = DI::baseUrl() . '/search?tag=';
@@ -540,9 +722,14 @@ class Tag
 		$taglist = DBA::select(
 			'tag-view',
 			['type', 'name', 'url', 'cid'],
-			['uri-id' => $item['uri-id'], 'type' => [self::HASHTAG, self::MENTION, self::EXCLUSIVE_MENTION, self::IMPLICIT_MENTION]],
+			['uri-id' => $item['uri-id'], 'type' => [self::HASHTAG, self::MENTION, self::EXCLUSIVE_MENTION, self::IMPLICIT_MENTION, self::CATEGORY]],
 		);
 		while ($tag = DBA::fetch($taglist)) {
+			if ($tag['type'] == self::CATEGORY) {
+				$return['federated_categories'][] = ['name' => $tag['name'], 'url' => $tag['url']];
+				continue;
+			}
+
 			if ($tag['url'] == '') {
 				$tag['url'] = $searchpath . urlencode((string) $tag['name']);
 			}
@@ -610,9 +797,10 @@ class Tag
 	 * @param integer $start Starting record
 	 * @param integer $limit Maximum count of records
 	 * @param integer $last_uriid
+	 * @param integer $first_uriid Only posts that are newer than this URI-ID
 	 * @return array with URI-ID
 	 */
-	public static function getURIIdListByTag(string $search, int $uid = 0, int $start = 0, int $limit = 100, int $last_uriid = 0): array
+	public static function getURIIdListByTag(string $search, int $uid = 0, int $start = 0, int $limit = 100, int $last_uriid = 0, int $first_uriid = 0): array
 	{
 		$condition = ["`name` = ? AND (`uid` = ? OR (`uid` = ? AND NOT `global`))
 			AND (`network` IN (?, ?, ?) OR (`uid` = ? AND `uid` != ?))",
@@ -622,6 +810,10 @@ class Tag
 
 		if (!empty($last_uriid)) {
 			$condition = DBA::mergeConditions($condition, ["`uri-id` < ?", $last_uriid]);
+		}
+
+		if (!empty($first_uriid)) {
+			$condition = DBA::mergeConditions($condition, ["`uri-id` > ?", $first_uriid]);
 		}
 
 		$params = [

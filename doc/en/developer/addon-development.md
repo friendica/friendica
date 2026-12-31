@@ -4,10 +4,13 @@ Please see the sample addon 'randplace' for a working example of using some of t
 Addons work by intercepting event hooks - which must be registered.
 Modules work by intercepting specific page requests (by URL path).
 
+How addons will be built in the future is described in the [Addon Architecture](help/developer/addon-architecture) draft.
+
 ## Upgrade notes
 
 Addon developers should check the following upgrade notes for breaking changes and deprecations:
 
+- [Upgrade from 2026.08 to 2026.11](help/developer/upgrade-2026.11)
 - [Upgrade from 2026.05 to 2026.08](help/developer/upgrade-2026.08)
 - [Upgrade from 2026.01 to 2026.05](help/developer/upgrade-2026.05)
 - [Upgrade from 2024.12-1 to 2026.01](help/developer/upgrade-2026.01)
@@ -567,6 +570,20 @@ Hook data is a `\FastRoute\RouterCollector` object that should be used to add ad
 
 **Notice**: The class whose name is provided in the route handler must be reachable via autoloader.
 
+### block_player
+
+Called before a media with an embeddable player is displayed.
+It can be used to block players that can't be used on other sites, or to allow a player that is blocked by default.
+Media with a blocked player is displayed with a link to its page.
+The hook is called for every media that is displayed, so hook functions must be fast and must not perform network requests.
+
+Hook data:
+
+- **url** (input): the URL of the media.
+- **player_url** (input): the URL of the player (can be empty).
+- **embed_html** (input): the HTML of the player (can be empty).
+- **blocked** (input/output): whether the player is blocked.
+
 ### probe_detect
 
 Called before trying to detect the target network of a URL.
@@ -579,6 +596,16 @@ Hook data:
 - **network** (input): the target network (can be empty for auto-detection).
 - **uid** (input): the user to return the contact data for (can be empty for public contacts).
 - **result** (output): Leave null if address isn't relevant to the connector, set to contact array if probe is successful, false otherwise.
+
+### probe_url
+
+Called before a URL is probed.
+It can be used to replace the URL of a page with a URL that can be probed, e.g. the URL of a feed that isn't linked on the page.
+The hook can be called several times for the same contact, also with a URL that has already been replaced.
+
+Hook data:
+
+- **url** (input/output): the URL or address that will be probed.
 
 ### item_by_link
 
@@ -872,10 +899,6 @@ Here is a complete list of all hook callbacks with file locations (as of 24-Sep-
     Hook::callAll('authenticate', $addon_auth);
 
 ### src/Security/Authenticate.php
-
-    Hook::callAll('authenticate', $addon_auth);
-
-### src/Security/ExAuth.php
 
     Hook::callAll('authenticate', $addon_auth);
 

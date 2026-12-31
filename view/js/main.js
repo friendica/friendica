@@ -20,6 +20,56 @@ if (!Element.prototype.matches) {
 		};
 }
 
+// Unfollowing a contact is confirmed on every page. The links are created by Contact::getUnfollowLink(),
+// they are also part of generic menus, so the confirmation is bound to the address and not to the templates.
+// Without "auto" the link leads to a confirmation page, so it isn't confirmed twice.
+// The handlers run in the capture phase, so that a cancelled click doesn't reach the SPA navigation.
+// A middle click would open the link in a new tab, so it is confirmed as well.
+function confirmUnfollow(event) {
+	if (event.type === 'auxclick' && event.button !== 1) {
+		return;
+	}
+
+	var link = event.target.closest('a[href]');
+	if (!link) {
+		return;
+	}
+
+	var url = new URL(link.href, document.baseURI);
+	if (url.origin !== window.location.origin || !url.pathname.endsWith('/contact/unfollow') || !url.searchParams.get('auto')) {
+		return;
+	}
+
+	if (!confirm(window.aStr.unfollowContact)) {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}
+}
+
+document.addEventListener('click', confirmUnfollow, true);
+document.addEventListener('auxclick', confirmUnfollow, true);
+
+// Announce jGrowl toasts to screen readers instead of only showing them visually.
+// Screen readers only announce changes inside a live region that already exists,
+// so the shared container is created up front with aria-live, jGrowl reuses it.
+// Error notices additionally keep role="alert" so they are announced assertively.
+if (typeof $ !== 'undefined' && $.fn.jGrowl) {
+	$.jGrowl.defaults.beforeOpen = function (element, message, options) {
+		if (options && options.theme === 'notice') {
+			$(element).attr('role', 'alert');
+		}
+		$(element).parent().attr('aria-live', 'polite');
+	};
+
+	$(function () {
+		if ($('#jGrowl').length === 0) {
+			$('<div id="jGrowl" aria-live="polite"></div>')
+				.addClass($.jGrowl.defaults.position)
+				.appendTo($.jGrowl.defaults.appendTo);
+		}
+	});
+}
+
 const ModuleLifecycleReadyEvent = Object.freeze({
 	DOCUMENT: 'document',
 	WINDOW: 'window'
@@ -145,6 +195,63 @@ function openCloseWidget(name) {
 	}
 }
 
+/**
+ * Hides all entries of an overview page that don't contain the entered text
+ */
+document.addEventListener("input", function (event) {
+	const input = event.target.closest(".overview-filter");
+	if (!input) {
+		return;
+	}
+
+	const term = input.value.trim().toLowerCase();
+	const page = input.closest(".generic-page-wrapper");
+
+	page.querySelectorAll("[data-filter-item]").forEach(function (entry) {
+		entry.hidden = term !== "" && !entry.textContent.toLowerCase().includes(term);
+	});
+});
+
+/**
+ * Asks for confirmation before an action link of an overview page is followed
+ */
+document.addEventListener("click", function (event) {
+	const action = event.target.closest(".overview-action-confirm");
+	if (action && !confirmDelete()) {
+		event.preventDefault();
+	}
+});
+
+/**
+ * Sends action links as POST request, a declined confirmation cancels them
+ */
+document.addEventListener("click", function (event) {
+	const action = event.target.closest("a.post-action");
+	if (!action || event.defaultPrevented) {
+		return;
+	}
+
+	event.preventDefault();
+
+	// Never send the token to another origin
+	if (action.origin !== window.location.origin) {
+		return;
+	}
+
+	const form = document.createElement("form");
+	form.method = "post";
+	form.action = action.href;
+
+	const token = document.createElement("input");
+	token.type = "hidden";
+	token.name = "form_security_token";
+	token.value = action.dataset.token || getActionToken();
+	form.appendChild(token);
+
+	document.body.appendChild(form);
+	form.submit();
+});
+
 function openClose(theID) {
 	var el = document.getElementById(theID);
 	if (el) {
@@ -202,6 +309,7 @@ var force_update = false;
 var update_item = 0;
 var stopped = false;
 var totStopped = false;
+var doNotDisturb = false;
 var timer = null;
 var pr = 0;
 var liking = 0;
@@ -214,10 +322,21 @@ var originalTitle = document.title;
 
 // Update original title on SPA navigation to prevent ping handler from resetting to stale title
 if (window.addEventListener) {
-	window.addEventListener('spa:navigate', function () {
-		originalTitle = document.title;
+	['spa:navigate', 'spa:restore'].forEach(function (name) {
+		window.addEventListener(name, function () {
+			originalTitle = document.title;
+		});
 	});
 }
+
+// Pages can mark their main block with data-scroll-to-content, so that the visitor lands on the content and not on the page header
+window.onDocumentReady('[data-scroll-to-content]', function(element) {
+	// Same offset as in scrollToItem(), so that the content ends up in the same place as on the display page
+	var top = $(element).offset().top - 100;
+	if (top > 0) {
+		$('html, body').animate({scrollTop: top}, 400);
+	}
+});
 
 // Scroll to item deduplication flags
 var scrollToItemInProgress = false;
@@ -358,8 +477,8 @@ window.onDocumentReady('body', function() {
 			document.title = originalTitle;
 		}
 
-		['home', 'intro', 'mail', 'events', 'birthdays', 'notification'].forEach(function(type) {
-			var number = data[type];
+		['home', 'intro', 'mail', 'events', 'birthdays', 'notification', 'groups', 'videos', 'feeds'].forEach(function(type) {
+			var number = (type === 'groups') ? data['groups-unread'] : ((type === 'videos' || type === 'feeds') ? data[type + '-new'] : data[type]);
 			updateCounter(type, number);
 		});
 
@@ -447,7 +566,13 @@ window.onDocumentReady('body', function() {
 						});
 						notification['url'] = navNotif.href;
 						notification.addEventListener("click", function(ev) {
-							window.location = ev.target.url;
+							// In the deck the target opens in a new column instead of replacing the deck
+							if (typeof window.deckOpen === 'function') {
+								window.deckOpen(ev.target.url);
+								window.focus();
+							} else {
+								window.location = ev.target.url;
+							}
 						});
 					}
 				}
@@ -485,6 +610,17 @@ window.onDocumentReady('body', function() {
 		// Update the js scrollbars
 		$('#nav-notifications-menu').perfectScrollbar('update');
 	});
+
+	// Restore a "do not disturb" state set before the last page reload
+	try {
+		if ($('#notifications-pause').length && localStorage.getItem('donotdisturb') === '1') {
+			pause();
+		}
+	} catch (e) {
+		// localStorage is not available, the state is then only kept until the next reload
+	}
+
+	$(document).off('click.friendica-dnd').on('click.friendica-dnd', '#notifications-pause', toggleDoNotDisturb);
 
 	// Asynchronous calls are deferred until the very end of the page load to ease on slower connections
 	// Only register once, not on every SPA navigation
@@ -576,6 +712,74 @@ if (window.addEventListener) {
 }
 
 /**
+ * Connects a post textarea with a language selector.
+ *
+ * While the user hasn't picked a language, the server is asked to detect the
+ * language of the text and the result is shown in the selector.
+ * The selector only gets a name, and with that is only submitted, once the
+ * user has picked a language by hand. Otherwise the server detects the
+ * language when the post is stored.
+ *
+ * @param {jQuery} $textarea
+ * @param {jQuery} $select
+ * @param {string} [inputEvent] Event on the textarea that triggers the detection
+ * @returns {{isManual: function(): boolean, setManual: function(boolean), reset: function(), detect: function()}|null}
+ */
+function initLanguageDetection($textarea, $select, inputEvent) {
+	if (!$textarea.length || !$select.length) {
+		return null;
+	}
+
+	let manuallySet = false;
+	let timer = null;
+
+	function setManual(value) {
+		manuallySet = value;
+		if (value) {
+			$select.attr('name', 'language');
+		} else {
+			$select.removeAttr('name');
+		}
+	}
+
+	function detect() {
+		const body = $textarea.val();
+		// When editing, the stored language stays unless it is changed by hand
+		if (manuallySet || $select.data('no-detect') || $.trim(body).length < 10) {
+			return;
+		}
+
+		$.post(baseurl + '/item/language', {body: body}, function (data) {
+			if (!manuallySet && data && data.lang) {
+				$select.val(data.lang);
+			}
+		}, 'json');
+	}
+
+	setManual(false);
+
+	$select.off('change.language-detection').on('change.language-detection', function () {
+		setManual(true);
+	});
+
+	$textarea.off(inputEvent + '.language-detection').on(inputEvent + '.language-detection', function () {
+		clearTimeout(timer);
+		timer = setTimeout(detect, 800);
+	});
+
+	return {
+		isManual: function () { return manuallySet; },
+		setManual: setManual,
+		reset: function () {
+			clearTimeout(timer);
+			setManual(false);
+			$select.val('un');
+		},
+		detect: detect
+	};
+}
+
+/**
  * Inserts a BBCode tag in the comment textarea identified by id
  *
  * @param {string} BBCode
@@ -637,8 +841,10 @@ function triggerLiveUpdates(force, guid) {
 		showProcessing();
 	}
 	force_update = force;
-	['network', 'profile', 'channel', 'community', 'notes', 'display', 'contact'].forEach(function (src) {
-		if ($('#live-' + src).length && (force || (updateContent && src !== 'display'))) {
+	['network', 'profile', 'channel', 'community', 'notes', 'display', 'contact', 'notifications', 'search'].forEach(function (src) {
+		// updateContent: 0 = never, 1 = only at the top of the page, 2 = always. The display page is never updated automatically.
+		var autoUpdate = src !== 'display' && (updateContent === 2 || (updateContent === 1 && $(window).scrollTop() === 0));
+		if ($('#live-' + src).length && (force || autoUpdate)) {
 			liveUpdate(src, force, guid);
 		}
 	});
@@ -712,15 +918,57 @@ function scrollToItem(elementId, fallbackId) {
 		});
 }
 
+/**
+ * Whether the page is embedded as a column of the deck (see view/theme/frio/php/column.php)
+ */
+function isColumnMode() {
+	return document.body.classList.contains('column-view');
+}
+
+/**
+ * Returns the security token for action requests
+ */
+function getActionToken() {
+	// The columns of the deck don't fetch new tokens, only the deck itself does
+	if (isColumnMode() && window.parent !== window) {
+		try {
+			return window.parent.getActionToken();
+		} catch (error) {
+			return actionToken;
+		}
+	}
+	return actionToken;
+}
+
+/**
+ * Stores a new security token at the place where getActionToken() reads it
+ */
+function setActionToken(token) {
+	if (isColumnMode() && window.parent !== window) {
+		try {
+			window.parent.setActionToken(token);
+			return;
+		} catch (error) {
+			// The parent page is not accessible, the token of this page is used
+		}
+	}
+	actionToken = token;
+}
+
 function NavUpdate() {
-	if (!stopped) {
+	if (!stopped && !doNotDisturb) {
 		if (force_update) {
 			showFetching();
 		}
-		var pingCmd = 'ping';
-		$.get(pingCmd)
+		// In a column of the deck only the page itself is updated, the notification counters are fetched by the deck.
+		var pingRequest = isColumnMode() ? $.Deferred().resolve({ result: {} }) : $.get('ping');
+		pingRequest
 			.done(function(data) {
 				if (data.result) {
+					if (data.result.token) {
+						actionToken = data.result.token;
+					}
+
 					if (force_update) {
 						showProcessing();
 					}
@@ -734,9 +982,15 @@ function NavUpdate() {
 					// start live update
 					triggerLiveUpdates(force_update);
 
+					['notifications', 'contact', 'search'].forEach(function (src) {
+						if ($('#live-' + src).length) {
+							columnUpdate(src);
+						}
+					});
+
 					if ($('#live-network').length && !$('#live-display').length) {
 						networkUpdate(force_update);
-					} else if (!$('#live-display').length) {
+					} else if (!$('#live-display').length && !isColumnMode()) {
 						var update_url = 'ping_network?ping=1';
 						if (force_update) {
 							showFetching();
@@ -816,13 +1070,33 @@ function updateConvItems(data, guid) {
 	}
 }
 
+/**
+ * Adds the new notifications of the notification stream above the existing ones
+ *
+ * @param {string} data The response of the update
+ */
+function updateNotificationItems(data) {
+	$('.notification-stream-item', data).each(function() {
+		var id = $(this).data('notification-id');
+
+		if ($('.notification-stream-item[data-notification-id="' + id + '"]').length === 0) {
+			$('#notification-stream-empty').remove();
+			$('#' + prev).after($(this));
+			prev = this.id;
+		}
+	});
+}
+
 function getUpdateUrl(src)
 {
-	let force = force_update || $(document).scrollTop() === 0;
-
+	var match;
 	var udargs = ((netargs.length) ? '/' + netargs : '');
 
-	var update_url = src + udargs + '&p=' + profile_uid + '&force=' + (force ? 1 : 0) + '&item=' + update_item;
+	var update_url = src + udargs + '&p=' + profile_uid + '&force=1&item=' + update_item;
+
+	if (isColumnMode()) {
+		update_url += '&column=1';
+	}
 
 	if (getUrlParameter('page')) {
 		update_url += '&page=' + getUrlParameter('page');
@@ -834,24 +1108,36 @@ function getUpdateUrl(src)
 		update_url += '&max_id=' + getUrlParameter('max_id');
 	}
 
-	match = $("span.received").first();
-	if (match.length > 0) {
-		update_url += '&first_received=' + match[0].innerHTML;
+	var firstNotification = $(".notification-stream-item").first();
+	if (firstNotification.length > 0) {
+		update_url += '&first_id=' + firstNotification.data('notification-id');
 	}
 
-	match = $("span.created").first();
-	if (match.length > 0) {
-		update_url += '&first_created=' + match[0].innerHTML;
+	// In a column without any post (yet) everything is new
+	var emptyTime = isColumnMode() ? '1970-01-01 00:00:00' : '';
+	var emptyUriId = isColumnMode() ? '1' : '';
+
+	match = $("span.received").first();
+	if (match.length > 0 || emptyTime) {
+		update_url += '&first_received=' + (match.length > 0 ? match[0].innerHTML : emptyTime);
+	}
+
+	// Pinned posts are shown first and are older than the newest post
+	match = $("span.created").filter(function() {
+		return $(this).closest('.wall-item-container').find('.ri-pushpin-line').length === 0;
+	}).first();
+	if (match.length > 0 || emptyTime) {
+		update_url += '&first_created=' + (match.length > 0 ? match[0].innerHTML : emptyTime);
 	}
 
 	match = $("span.commented").first();
-	if (match.length > 0) {
-		update_url += '&first_commented=' + match[0].innerHTML;
+	if (match.length > 0 || emptyTime) {
+		update_url += '&first_commented=' + (match.length > 0 ? match[0].innerHTML : emptyTime);
 	}
 
 	match = $("span.uriid").first();
-	if (match.length > 0) {
-		update_url += '&first_uriid=' + match[0].innerHTML;
+	if (match.length > 0 || emptyUriId) {
+		update_url += '&first_uriid=' + (match.length > 0 ? match[0].innerHTML : emptyUriId);
 	}
 	return update_url;
 }
@@ -876,43 +1162,70 @@ function liveUpdate(src, force, guid) {
 
 	in_progress = true;
 
-	var orgHeight = $(document).height();
-
 	var update_url = getUpdateUrl(src);
 
 	if (force_update) {
 		force_update = false;
 	}
 
-	showFetching();
+	var showIndicator = !!(force || guid);
+	if (showIndicator) {
+		showFetching();
+	}
 	$.get('update_' + update_url)
 		.done(function(data) {
-			showProcessing();
+			if (showIndicator) {
+				showProcessing();
+			}
 			in_progress = false;
 			update_item = 0;
 
-			if ($('.wall-item-body', data).length == 0) {
+			if ($('.wall-item-body, .notification-stream-item', data).length == 0) {
 				return;
 			}
 
-			$('.wall-item-body', data).imagesLoaded(function() {
-				updateConvItems(data, guid);
+			$('.wall-item-body, .notification-stream-item', data).imagesLoaded(function() {
+				var atTop = $(window).scrollTop() === 0;
+
+				// Remember the first visible thread, so it can be kept at the same screen position.
+				var anchorId = null;
+				var anchorTop = 0;
+				if (!guid && !force && !atTop) {
+					$('.toplevel_item').each(function() {
+						var rect = this.getBoundingClientRect();
+						if (rect.bottom > 0) {
+							anchorId = this.id;
+							anchorTop = rect.top;
+							return false;
+						}
+					});
+				}
+
+				if (src === 'notifications') {
+					updateNotificationItems(data);
+				} else {
+					updateConvItems(data, guid);
+				}
 
 				document.dispatchEvent(new Event('postprocess_liveupdate'));
 
 				// Update the scroll position.
 				if (guid) {
 					scrollToItem("item-" + guid);
-				} else if (!force) {
+				} else if (anchorId) {
 					// Keep the current reading position when new items are inserted above it.
-					var delta = $(document).height() - orgHeight;
-					$('html, body').animate({scrollTop: $(window).scrollTop() + delta}, 200);
+					var anchor = document.getElementById(anchorId);
+					if (anchor) {
+						window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
+					}
 				}
 			})
 		})
 		.always(function() {
 			in_progress = false;
-			hideLoading();
+			if (showIndicator) {
+				hideLoading();
+			}
 		});
 }
 
@@ -934,8 +1247,26 @@ function networkUpdate(force) {
 		});
 }
 
+/**
+ * Checks for new entries on pages without a ping of their own, like the notification stream, the posts of a contact
+ * or a search. The number is shown in the element "column-update" if the page has one (like the columns of the deck).
+ *
+ * @param {string} src The type of the page, as in the element "live-<src>"
+ */
+function columnUpdate(src) {
+	if (!$('#column-update').length) {
+		return;
+	}
+
+	$.get('ping_' + getUpdateUrl(src))
+		.done(function(count) {
+			updateCounter('column', count);
+		});
+}
+
 function updateCounter(type, counter) {
-	if (counter < 0) {
+	// An empty answer means that the server skipped the check (e.g. a busy lock), not that there is nothing new
+	if (counter === '' || counter < 0) {
 		return;
 	}
 
@@ -959,6 +1290,61 @@ function imgbright(node) {
 
 function imgdull(node) {
 	$(node).removeClass("drop").addClass("drophide");
+}
+
+function iframePlaceholderOnce(button) {
+	var placeholder = button.closest('.iframe-placeholder');
+	var fragment = placeholder.querySelector('template').content.cloneNode(true);
+	// Scripts cloned out of a <template> don't run reliably (never when the page part had been loaded via Ajax),
+	// so the scripts of the players and embeds are re-created in their original order.
+	var scripts = [];
+	fragment.querySelectorAll('script').forEach(function(oldScript) {
+		var marker = document.createComment('');
+		oldScript.replaceWith(marker);
+		scripts.push({marker: marker, old: oldScript});
+	});
+	var dialog = placeholder.closest('.fancybox-container');
+	placeholder.replaceWith(fragment);
+	if (dialog) {
+		dialog.focus();
+	}
+
+	function runNext() {
+		var entry = scripts.shift();
+		if (!entry) {
+			return;
+		}
+		var newScript = document.createElement('script');
+		Array.from(entry.old.attributes).forEach(function(attribute) {
+			newScript.setAttribute(attribute.name, attribute.value);
+		});
+		newScript.textContent = entry.old.textContent;
+		if (newScript.src) {
+			newScript.onload = runNext;
+			newScript.onerror = runNext;
+		}
+		entry.marker.replaceWith(newScript);
+		if (!newScript.src) {
+			runNext();
+		}
+	}
+	runNext();
+}
+
+function iframePlaceholderAlways(button) {
+	var placeholder = button.closest('.iframe-placeholder');
+	var host = placeholder.dataset.host;
+	$.post('settings/trustedhosts/add', {hostname: host, form_security_token: placeholder.dataset.token}).done(function() {
+		// The host is trusted now, so open all other placeholders of this host as well
+		document.querySelectorAll('.iframe-placeholder').forEach(function(other) {
+			if (other.dataset.host === host) {
+				iframePlaceholderOnce(other.querySelector('button'));
+			}
+		});
+	}).fail(function() {
+		console.warn('Could not store the trusted host', host);
+		iframePlaceholderOnce(button);
+	});
 }
 
 // Since our ajax calls are asynchronous, we will give a few
@@ -1091,6 +1477,54 @@ function doIgnoreThread(ident) {
 				$('#unignore-' + ident).addClass('hidden');
 			}
 			$('#like-rotator-' + ident).hide();
+		})
+		.always(function() {
+			hideLoading();
+		});
+}
+
+/**
+ * Submits the checked options of a poll in a single request
+ *
+ * The listener is delegated, so it also covers polls that are loaded later on.
+ */
+$(document).on('submit', '.poll-form', function(e) {
+	e.preventDefault();
+	doPollVote(this);
+});
+
+function doPollVote(form) {
+	var $form = $(form);
+	var $button = $form.find('.poll-vote-button');
+	if ($button.prop('disabled')) {
+		return;
+	}
+
+	var choices = [];
+	$form.find('input[name="poll-option-' + form.dataset.item + '"]:checked').each(function() {
+		choices.push($(this).val());
+	});
+	if (choices.length === 0) {
+		return;
+	}
+
+	$button.prop('disabled', true);
+	showPosting();
+
+	$.post('item/' + form.dataset.item + '/vote', {choices: choices, form_security_token: form.dataset.token})
+		.done(function(response) {
+			// Show the current results in place of the form
+			var $poll = $('<div>').html(response.html).find('.poll');
+			if ($poll.length) {
+				$form.closest('.poll').replaceWith($poll);
+			} else {
+				$form.find('input, .poll-vote-button').remove();
+			}
+			$.jGrowl(form.dataset.voted, {sticky: false, theme: 'info', life: 5000});
+		})
+		.fail(function() {
+			$button.prop('disabled', false);
+			$.jGrowl(form.dataset.failed, {sticky: false, theme: 'info', life: 5000});
 		})
 		.always(function() {
 			hideLoading();
@@ -1239,6 +1673,64 @@ function showHideComments(id) {
 	}
 }
 
+// Opens a post's display page from a click on its text, unless the click hit
+// an interactive element or embedded media inside it, or the user is selecting
+// text. On the display page this focuses the clicked post or comment, so a
+// click on the one that is already focused does nothing, the query (like
+// "from" or the deck column parameters) is kept and the page isn't left while
+// a comment is being written. The target url is taken from the data-display-url
+// attribute of the clicked content.
+// Ctrl/Cmd/Shift/middle clicks open a new tab or window like a real link. A
+// plain element.click() on a synthesized link isn't picked up by Unpoly - it
+// only forwards clicks that either came from a real mouse hit or lack
+// coordinates entirely (keyboard activation), so up.visit() is used directly
+// when SPA mode is active.
+$(document).on('click', '.click-to-display[data-display-url]', function(event) {
+	if (event.target.closest('a, button, summary, details, label, input, select, textarea, img, video, audio, iframe')) {
+		return;
+	}
+	if (String(window.getSelection()).length) {
+		return;
+	}
+
+	var url = $(this).data('display-url');
+	if (event.ctrlKey || event.metaKey || event.shiftKey) {
+		window.open(url, '_blank');
+		return;
+	}
+	if (onDisplayPage()) {
+		var target = new URL(url, document.baseURI);
+		if (target.pathname === window.location.pathname) {
+			return;
+		}
+		// Don't leave the page while a comment is being written
+		if ($('textarea[id^="comment-edit-text-"]').filter(function() { return this.value !== this.defaultValue; }).length) {
+			return;
+		}
+		target.search = window.location.search;
+		if (isColumnMode()) {
+			window.location.href = target.href;
+			return;
+		}
+		url = target.href;
+	}
+	// Inside a deck column the post opens in a new column (see column-frame.js)
+	if (typeof window.columnFrameOpen === 'function' && window.columnFrameOpen(url)) {
+		return;
+	}
+	if (typeof window.up !== 'undefined' && typeof up.visit === 'function') {
+		window.dispatchEvent(new CustomEvent('spa:before-visit', { detail: { url: new URL(url, document.baseURI).href } }));
+		up.error.muteUncriticalRejection(up.visit(url));
+		return;
+	}
+	window.location.href = url;
+});
+
+// The display page shows the whole conversation, clicking a post there only focuses it
+function onDisplayPage() {
+	return /(^|\/)display\//.test(window.location.pathname);
+}
+
 // Load more comments for a specific post
 function loadMoreComments(uriId, itemId, existing) {
 	var button = $('#load-more-comments-' + itemId);
@@ -1261,6 +1753,7 @@ function loadMoreComments(uriId, itemId, existing) {
 		url: 'item/' + uriId + '/comments',
 		data: {
 			'mode': 'raw',
+			'column': isColumnMode() ? 1 : 0,
 			'existing': existingArray.join(',')
 		}
 	})
@@ -1279,8 +1772,22 @@ function loadMoreComments(uriId, itemId, existing) {
 			});
 
 			if (newItems.length > 0) {
-				// Replace the button with the new comments
-				button.replaceWith(newItems);
+				// Under a thread starter the comments go into a comment container, as a full
+				// render has it, so later replies to the thread starter find it
+				var $bottom = button.closest('.wall-item-bottom');
+				var $root   = $bottom.parent('.wall-item-container.thread_level_1');
+				if ($root.length && $root.children('.wall-item-comment-wrapper').length) {
+					var $container = $root.children('.comment-container').last();
+					if ($container.length) {
+						$container.prepend(newItems);
+						$bottom.remove();
+					} else {
+						$bottom.replaceWith($('<div class="comment-container">').append(newItems));
+					}
+				} else {
+					// Replace the button with the new comments
+					button.replaceWith(newItems);
+				}
 			} else {
 				// No new comments to add
 				button.hide();
@@ -1326,15 +1833,24 @@ function insertPostedComment(parentItemId, data) {
 				return;
 			}
 
-			// The base theme wraps a comment and its children in a .children div
-			var $old     = $(parent);
-			var $oldWrap = $old.closest('.children');
-			var $newWrap = $new.closest('.children');
+			var $old = $(parent);
 
-			if ($oldWrap.length && $newWrap.length) {
-				$oldWrap.replaceWith($newWrap);
+			if ($new.hasClass('thread_level_1')) {
+				// A reply to the thread starter: there is no subtree to swap, the reply is appended
+				if (!insertRootComment($old, $new, data['comment-uri-id'])) {
+					updateItem(parentItemId, data.guid);
+					return;
+				}
 			} else {
-				$old.replaceWith($new);
+				// The base theme wraps a comment and its children in a .children div
+				var $oldWrap = $old.closest('.children');
+				var $newWrap = $new.closest('.children');
+
+				if ($oldWrap.length && $newWrap.length) {
+					$oldWrap.replaceWith($newWrap);
+				} else {
+					$old.replaceWith($new);
+				}
 			}
 
 			document.dispatchEvent(new Event('postprocess_liveupdate'));
@@ -1348,6 +1864,53 @@ function insertPostedComment(parentItemId, data) {
 			updateItem(parentItemId, data.guid);
 		});
 
+	return true;
+}
+
+// Append a freshly posted reply to the thread starter. $newRoot is the thread
+// starter as rendered by the server with the new reply as its only comment.
+// Returns false when the live markup doesn't have the expected structure
+// (e.g. the vier theme, which has no comment container), so the caller can
+// fall back to updating the thread.
+function insertRootComment($oldRoot, $newRoot, commentUriId) {
+	var $comment = $newRoot.find('[data-uri-id="' + commentUriId + '"]').first();
+	var $box     = $oldRoot.children('.wall-item-comment-wrapper').last();
+	if (!$comment.length || !$box.length) {
+		return false;
+	}
+
+	// Don't add a reply twice, e.g. when it has been loaded in the meantime
+	if ($oldRoot.find('[data-uri-id="' + commentUriId + '"]').length) {
+		return true;
+	}
+
+	var $container = $oldRoot.children('.comment-container').last();
+	if ($container.length) {
+		$container.append($comment);
+
+		// The thread starter has no fake comment form until it is rendered with comments
+		var $newFakeForm = $newRoot.children('.comment-fake-form').first();
+		if ($newFakeForm.length && !$oldRoot.children('.comment-fake-form').length) {
+			$box.before($newFakeForm);
+		}
+
+		return true;
+	}
+
+	// First comment: the thread starter has neither the comment container nor the fake comment form yet
+	var $newContainer = $comment.parent('.comment-container');
+	if (!$newContainer.length) {
+		return false;
+	}
+
+	var $fakeForm = $newRoot.children('.comment-fake-form').first();
+	if ($fakeForm.length && !$oldRoot.children('.comment-fake-form').length) {
+		$box.before($fakeForm);
+	} else {
+		$fakeForm = $oldRoot.children('.comment-fake-form').first();
+	}
+
+	($fakeForm.length ? $fakeForm : $box).before($newContainer);
 	return true;
 }
 
@@ -1370,7 +1933,7 @@ function refreshItemActivity(itemId, data) {
 		return false;
 	}
 
-	$.get('item/' + data['uri-id'] + '/node')
+	$.get('item/' + data['uri-id'] + '/node', {'column': isColumnMode() ? 1 : 0})
 		.done(function(html) {
 			var $newArticle = $('<div>').append($.parseHTML(html)).find(item + ' > article.media').first();
 			if (!$newArticle.length) {
@@ -1379,7 +1942,7 @@ function refreshItemActivity(itemId, data) {
 			}
 
 			// Swap the per-button counters (the caller only toggled the pressed
-			// state) plus the two response blocks - but not the buttons, body or
+			// state) plus the interaction summary - but not the buttons, body or
 			// comment box, which carry state and init the fresh markup would lose.
 			// A like can promote the viewer's own copy of a public post, changing
 			// its item id, so match the buttons by their stable verb prefix.
@@ -1390,16 +1953,16 @@ function refreshItemActivity(itemId, data) {
 				$shown.replaceWith($fresh);
 			});
 
-			var $shownEmoji = $liveArticle.find('.wall-emoji-responses').first();
-			var $freshEmoji = $newArticle.find('.wall-emoji-responses').first();
+			var $shownEmoji = $liveArticle.find('.wall-item-reactions').first();
+			var $freshEmoji = $newArticle.find('.wall-item-reactions').first();
 			if ($shownEmoji.length && $freshEmoji.length) {
 				$shownEmoji.replaceWith($freshEmoji);
 			}
 
-			var $shownResponses = $liveArticle.find('div.wall-item-responses').first();
-			var $freshResponses = $newArticle.find('div.wall-item-responses').first();
-			if ($shownResponses.length && $freshResponses.length) {
-				$shownResponses.replaceWith($freshResponses);
+			var $shownInteractions = $liveArticle.find('div.wall-item-interactions').first();
+			var $freshInteractions = $newArticle.find('div.wall-item-interactions').first();
+			if ($shownInteractions.length && $freshInteractions.length) {
+				$shownInteractions.replaceWith($freshInteractions);
 			}
 
 			clearTimeout(timer);
@@ -1472,6 +2035,13 @@ function fix_preview_img_wrap(index){
 }
 
 
+// Images rendered by the server, e.g. those of a quoted post, already sit in a <figure> and keep their layout.
+function preview_raw_images($scope){
+	return $scope.find('img.empty-description, img.has-alt-description').filter(function(){
+		return $(this).closest('figure').length === 0;
+	});
+}
+
 function masonry_or_not(parentElement){
 	/* This convoluted function grabs the preview contents as rendered by Friendica
 	   and then tries to determine if it is one of the scenarios in which masonry
@@ -1489,7 +2059,7 @@ function masonry_or_not(parentElement){
 	*/
 
 	var gallery = true;
-	$(parentElement+" .wall-item-body").find('img.empty-description, img.has-alt-description').each(function(index, element){
+	preview_raw_images($(parentElement+" .wall-item-body")).each(function(index, element){
 			if ( $(element).parent('a').length > 0 ){
 				// check if img has other stuff in with it
 				$(element).parent().parent().contents().filter(function(){
@@ -1561,7 +2131,7 @@ function preview_post_img(index){
 	} else {
 		parentElement = '#comment-edit-preview-'+index;
 	}
-	var $images = $(parentElement+" img.empty-description, "+parentElement+" img.has-alt-description");
+	var $images = preview_raw_images($(parentElement));
 	if ($images.length === 0){
 		// no images to process
 		return;
@@ -1574,9 +2144,9 @@ function preview_post_img(index){
 			gallery = false;
 		}
 		// wrap attached images like they would be in feed
-		$images.parent().wrap('<div></div>').wrap('<figure></figure>');
+		$images.parent().wrap('<div></div>').wrap('<figure class="preview-figure"></figure>');
 		// get images with alt text
-		$(parentElement+" img.has-alt-description").each(function(index, element){
+		$images.filter(".has-alt-description").each(function(index, element){
 			var $alt_text = $(element).attr("alt");
 			$(element).parent().parent().append('<button class="alt-text-button" type="button" aria-hidden="true">ALT<span class="alt-text-block" dir="auto">'+$alt_text+'</span></button>');
 		});
@@ -1597,7 +2167,7 @@ function preview_post_img(index){
 			   tags to the original IMAGE count. If they match, it's done.
 			*/
 			var condition = setInterval(function(){
-				if( $(parentElement+" figure").length === $images.length ){
+				if( $(parentElement+" figure.preview-figure").length === $images.length ){
 					clearInterval(condition);
 					preview_masonry_rows(index);
 				}
@@ -1617,7 +2187,7 @@ function preview_masonry_rows(index) {
 	} else {
 		parentElement = "#comment-edit-preview-"+index;
 	}
-	var $images = $(parentElement+" .wall-item-content").find("figure");
+	var $images = $(parentElement+" .wall-item-content").find("figure.preview-figure");
 	// if called by preview_post_image we should never have zero or one image but catch them anyway...
 	if ($images.length === 0){
 		$(parentElement+" .wall-item-decor img").hide();
@@ -1701,11 +2271,11 @@ function preview_masonry_rows(index) {
 				$newRow.addClass('masonry-row');
 				$newRow.css('height', rows[r][4]+'%');
 				rows[r][5][0].setAttribute('style','width: '+rows[r][5][1]+'%; padding-bottom: calc('+(rows[r][5][1] * rows[r][5][2] / 100)+'% - 5px / 2)');
-				rows[r][5][0].className = "img-allocated-height";
+				rows[r][5][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][5][0]);
 			if (rows[r][6].length > 0){ // do not assume a matching image
 				rows[r][6][0].setAttribute('style','width: '+rows[r][6][1]+'%; padding-bottom: calc('+(rows[r][6][1] * rows[r][6][2] / 100)+'% - 5px / 2)');
-				rows[r][6][0].className = "img-allocated-height";
+				rows[r][6][0].classList.add("img-allocated-height");
 				$newRow.append(rows[r][6][0]);
 			}
 			$attachbox.append($newRow);
@@ -1722,6 +2292,39 @@ function unpause() {
 	totStopped = false;
 	stopped = false;
 	$('#pause').html('');
+}
+function pause() {
+	// stop the periodic polling until resume() is called explicitly
+	doNotDisturb = true;
+	var $btn = $('#notifications-pause');
+	var label = $btn.data('label-resume');
+	$btn.addClass('active').attr('aria-checked', 'true').attr('aria-label', label).attr('data-original-title', label).attr('title', label);
+	$btn.find('i').removeClass('ri-notification-off-line').addClass('ri-notification-off-fill');
+	try {
+		localStorage.setItem('donotdisturb', '1');
+	} catch (e) {
+		// localStorage is not available, the state is then only kept until the next reload
+	}
+}
+function resume() {
+	doNotDisturb = false;
+	var $btn = $('#notifications-pause');
+	var label = $btn.data('label-pause');
+	$btn.removeClass('active').attr('aria-checked', 'false').attr('aria-label', label).attr('data-original-title', label).attr('title', label);
+	$btn.find('i').removeClass('ri-notification-off-fill').addClass('ri-notification-off-line');
+	try {
+		localStorage.removeItem('donotdisturb');
+	} catch (e) {
+		// localStorage is not available, the state is then only kept until the next reload
+	}
+	NavUpdate();
+}
+function toggleDoNotDisturb() {
+	if (doNotDisturb) {
+		resume();
+	} else {
+		pause();
+	}
 }
 
 // load more network content (used for infinite scroll)
@@ -1768,18 +2371,27 @@ function loadScrollContent() {
 		uriid = "0";
 	}
 
+	var scrollData = {
+		'mode'          : 'raw',
+		'column'        : isColumnMode() ? 1 : 0,
+		'last_received' : received,
+		'last_commented': commented,
+		'last_created'  : created,
+		'last_uriid'    : uriid
+	};
+
+	// The notification stream continues after its last notification
+	var lastNotification = $(".notification-stream-item").last();
+	if (lastNotification.length > 0) {
+		scrollData.max_id = lastNotification.data('notification-id');
+	}
+
 	// get the raw content from the next page and insert this content
 	// right before "#conversation-end"
 	showFetching();
 	$.get({
 		url: infinite_scroll.reload_uri,
-		data: {
-			'mode'          : 'raw',
-			'last_received' : received,
-			'last_commented': commented,
-			'last_created'  : created,
-			'last_uriid'    : uriid
-		}
+		data: scrollData
 	})
 	.done(function(data) {
 		showProcessing();
@@ -1872,7 +2484,7 @@ function checkboxhighlight(box) {
 
 function notificationMarkAll() {
 	showFetching();
-	$.get('notification/mark/all')
+	$.post('notification/mark/all', {form_security_token: getActionToken()})
 		.done(function(data) {
 			showProcessing();
 			if (timer) {
@@ -2009,5 +2621,177 @@ var Dialog = {
 			height: window.innerHeight-100
 		};
 	}
-}
+};
+
+// Marks unseen posts as seen after they were visible for some seconds, or at once when the user interacts with them.
+// The server adds "data-unseen-id" to the posts that weren't already set to seen by displaying the timeline,
+// these are the posts from groups, feeds and video channels.
+(function() {
+	var visiblePosts = new Map();
+	var seenIds      = new Map(); // The values are the numbers of failed requests
+	var sendTimer    = null;
+	var scanTimer    = null;
+	var sendDelay    = 2000;
+	var maxFailures  = 4;
+
+	// Fine steps, so that posts much longer than the window are noticed as well
+	var thresholds = Array.from({length: 101}, function(_, index) {
+		return index / 100;
+	});
+
+	var observer = new IntersectionObserver(function(entries) {
+		entries.forEach(function(entry) {
+			if (isVisible(entry)) {
+				startTimer(entry.target);
+			} else {
+				stopTimer(entry.target);
+				visiblePosts.delete(entry.target);
+			}
+		});
+	}, {threshold: thresholds});
+
+	function sendSeen() {
+		clearTimeout(sendTimer);
+		sendTimer = null;
+		if (!seenIds.size) {
+			return;
+		}
+
+		var data = new FormData();
+		data.append('uri-ids', Array.from(seenIds.keys()).join(','));
+		data.append('form_security_token', getActionToken());
+
+		var sentIds = seenIds;
+		seenIds     = new Map();
+
+		// With "keepalive" the request is still sent when the user leaves the page
+		fetch('item/seen', {method: 'POST', body: data, keepalive: true})
+			.then(function(response) {
+				if (response.ok) {
+					return;
+				}
+				console.error('Posts could not be marked as seen', response.status);
+				if (response.status !== 403) {
+					retrySeen(sentIds, false);
+					return;
+				}
+				// An expired token is answered with a new one, but there is none when the user is logged out
+				return response.json()
+					.catch(function() {
+						return {};
+					})
+					.then(function(result) {
+						if (result.token) {
+							setActionToken(result.token);
+						}
+						retrySeen(sentIds, Boolean(result.token));
+					});
+			})
+			.catch(function(error) {
+				console.error('Posts could not be marked as seen', error);
+				retrySeen(sentIds, false);
+			});
+	}
+
+	// Puts the ids of a failed request back. The delay grows with every failure, except when there is a new token.
+	function retrySeen(ids, hasNewToken) {
+		var failures = 0;
+		ids.forEach(function(count, id) {
+			if (count + 1 < maxFailures) {
+				seenIds.set(id, count + 1);
+				failures = Math.max(failures, count + 1);
+			}
+		});
+		if (failures) {
+			scheduleSend(hasNewToken ? sendDelay : sendDelay * Math.pow(4, failures));
+		}
+	}
+
+	function scheduleSend(delay) {
+		if (sendTimer === null) {
+			sendTimer = setTimeout(sendSeen, delay);
+		}
+	}
+
+	function markSeen(post) {
+		stopTimer(post);
+		visiblePosts.delete(post);
+		observer.unobserve(post);
+
+		if (!post.dataset.unseenId) {
+			return;
+		}
+		seenIds.set(post.dataset.unseenId, 0);
+		post.removeAttribute('data-unseen-id');
+
+		scheduleSend(sendDelay);
+	}
+
+	function startTimer(post) {
+		if (visiblePosts.get(post)) {
+			return;
+		}
+		// Posts without a running timer are remembered as well, their timer starts when the tab is shown again
+		visiblePosts.set(post, null);
+		if (document.hidden || !(window.seenDelay > 0)) {
+			return;
+		}
+		visiblePosts.set(post, setTimeout(markSeen, window.seenDelay * 1000, post));
+	}
+
+	function stopTimer(post) {
+		clearTimeout(visiblePosts.get(post));
+		visiblePosts.set(post, null);
+	}
+
+	// Half of the post has to be visible. Posts that are too long for this have to fill half of the window.
+	function isVisible(entry) {
+		return entry.isIntersecting
+			&& (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= window.innerHeight / 2);
+	}
+
+	// Posts are added in many ways (infinite scroll, live update, loaded comments, SPA navigation), this covers all of them
+	function scanPosts() {
+		scanTimer = null;
+		document.querySelectorAll('[data-unseen-id]').forEach(function(post) {
+			observer.observe(post);
+		});
+	}
+
+	new MutationObserver(function() {
+		if (scanTimer === null) {
+			scanTimer = setTimeout(scanPosts, 250);
+		}
+	}).observe(document.documentElement, {childList: true, subtree: true});
+
+	document.addEventListener('visibilitychange', function() {
+		Array.from(visiblePosts.keys()).forEach(document.hidden ? stopTimer : startTimer);
+		if (document.hidden) {
+			sendSeen();
+		}
+	});
+	window.addEventListener('pagehide', sendSeen);
+
+	// Buttons like "Load more comments" are beside the content of their post, so the search starts at the container
+	function interact(event) {
+		if (!(event.target instanceof Element) || (event.type === 'auxclick' && event.button !== 1)) {
+			return;
+		}
+		// Animations start on their own
+		if (event.type === 'play' && event.target.autoplay) {
+			return;
+		}
+
+		var container = event.target.closest('.wall-item-container');
+		var post      = container ? container.querySelector(':scope > [data-unseen-id]') : null;
+		if (post) {
+			markSeen(post);
+		}
+	}
+
+	// The capture phase is needed since the play event doesn't bubble and some click handlers stop the propagation
+	['click', 'auxclick', 'play'].forEach(function(type) {
+		document.addEventListener(type, interact, true);
+	});
+})();
 // @license-end

@@ -9,9 +9,30 @@ namespace Friendica\Content\Text;
 
 use Friendica\Util\Strings;
 use Michelf\MarkdownExtra;
+use ReflectionClass;
+use TypeError;
+use UnexpectedValueException;
 
 class MarkdownParser extends MarkdownExtra
 {
+	/**
+	 * The library ignores a failing preg_split(), e.g. on a PCRE backtrack or JIT stack limit, and then dies with a TypeError.
+	 *
+	 * @throws UnexpectedValueException if the library failed on the text
+	 */
+	public function transform($text): string
+	{
+		try {
+			return parent::transform($text);
+		} catch (TypeError $e) {
+			if (!str_starts_with($e->getFile(), dirname((new ReflectionClass(MarkdownExtra::class))->getFileName()))) {
+				throw $e;
+			}
+
+			throw new UnexpectedValueException('Markdown parsing failed: ' . $e->getMessage(), 0, $e);
+		}
+	}
+
 	protected function doAutoLinks($text)
 	{
 		$text = parent::doAutoLinks($text);

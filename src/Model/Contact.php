@@ -9,6 +9,7 @@ namespace Friendica\Model;
 
 use Exception;
 use Friendica\Contact\Avatar;
+use Friendica\Contact\Enum\ContactRelation;
 use Friendica\Contact\Header;
 use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
 use Friendica\Content\Conversation\ConversationRenderer;
@@ -20,13 +21,16 @@ use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\AvatarLookupEvent;
+use Friendica\Event\ContactPhotoMenuEvent;
+use Friendica\Event\FollowContactEvent;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\Probe;
 use Friendica\Object\Image;
+use Friendica\Post\Repository\PollVote;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Util\DateTimeFormat;
@@ -94,11 +98,17 @@ class Contact
 	 * Relationship types
 	 * @{
 	 */
-	public const NOTHING  = 0; // There is no relationship between the contact and the user
-	public const FOLLOWER = 1; // The contact is following this user (the contact is the subscriber)
-	public const SHARING  = 2; // The contact shares their content with this user (the user is the subscriber)
-	public const FRIEND   = 3; // There is a mutual relationship between the contact and the user
-	public const SELF     = 4; // This is the user theirself
+	public const NOTHING  = ContactRelation::Nothing->value;
+	public const FOLLOWER = ContactRelation::Follower->value;
+	public const SHARING  = ContactRelation::Sharing->value;
+	public const FRIEND   = ContactRelation::Friend->value;
+	public const SELF     = ContactRelation::Self->value;
+
+	// Notify New Posts options, not a binary flag
+	public const NOTIFY_NEW_POSTS_NONE   = 0;
+	public const NOTIFY_NEW_POSTS_ALL    = 1;
+	public const NOTIFY_NEW_POSTS_POSTS  = 2;
+	public const NOTIFY_NEW_POSTS_SHARES = 3;
 	/**
 	 * @}
 	 */
@@ -526,6 +536,30 @@ class Contact
 	}
 
 	/**
+	 * Creates the link that lets the local user follow the contact with the given URL right away
+	 *
+	 * @param string $url        Profile URL of the contact
+	 * @param string $returnPath Relative path of the page the user is sent back to, the page of the contact when it is empty
+	 * @return string Relative link
+	 */
+	public static function getFollowLink(string $url, string $returnPath = ''): string
+	{
+		return 'contact/follow?binurl=' . bin2hex($url) . '&auto=1' . ($returnPath !== '' ? '&return=' . rawurlencode($returnPath) : '');
+	}
+
+	/**
+	 * Creates the link that lets the local user unfollow the contact with the given URL right away
+	 *
+	 * @param string $url        Profile URL of the contact
+	 * @param string $returnPath Relative path of the page the user is sent back to, the page of the contact when it is empty
+	 * @return string Relative link
+	 */
+	public static function getUnfollowLink(string $url, string $returnPath = ''): string
+	{
+		return 'contact/unfollow?url=' . urlencode($url) . '&auto=1' . ($returnPath !== '' ? '&return=' . rawurlencode($returnPath) : '');
+	}
+
+	/**
 	 * Tests if the given user shares with the given contact
 	 *
 	 * @param int  $cid    Either public contact id or user's contact id
@@ -684,8 +718,19 @@ class Contact
 	 */
 	public static function getPublicIdByUserId(int $uid)
 	{
+		// The public contact of a user never changes, so it is safe to remember it for the whole process
+		static $publicIds = [];
+
+		if (isset($publicIds[$uid])) {
+			return $publicIds[$uid];
+		}
+
 		$self = self::selectFirstAccountUser(['pid'], ['self' => true, 'uid' => $uid]);
-		return $self['pid'] ?? false;
+		if (!isset($self['pid'])) {
+			return false;
+		}
+
+		return $publicIds[$uid] = $self['pid'];
 	}
 
 	/**
@@ -753,6 +798,22 @@ class Contact
 	{
 		$data = self::getPublicAndUserContactID($cid, $uid);
 		return $data['user'] ?? 0;
+	}
+
+	/**
+	 * Checks if a given contact id (public or user's own) represents the given user's own identity
+	 *
+	 * @param integer $cid Either public contact id or user's contact id
+	 * @param integer $uid User ID
+	 * @return boolean
+	 */
+	public static function isSelf(int $cid, int $uid): bool
+	{
+		if (empty($cid) || empty($uid)) {
+			return false;
+		}
+
+		return self::getPublicContactId($cid, $uid) === self::getPublicIdByUserId($uid);
 	}
 
 	/**
@@ -1279,9 +1340,9 @@ class Contact
 		$unfollow_link = '';
 		if (!$contact['self'] && Protocol::supportsFollow($contact['network'])) {
 			if ($contact['uid'] && in_array($contact['rel'], [self::SHARING, self::FRIEND])) {
-				$unfollow_link = 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1';
+				$unfollow_link = self::getUnfollowLink((string) $contact['url']);
 			} elseif (!$contact['pending']) {
-				$follow_link = 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1';
+				$follow_link = self::getFollowLink((string) $contact['url']);
 			}
 		}
 
@@ -1323,17 +1384,13 @@ class Contact
 			}
 		}
 
-		$args = ['contact' => $contact, 'menu' => $menu];
-
 		$eventDispatcher = DI::eventDispatcher();
 
-		$args = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::CONTACT_PHOTO_MENU, $args),
-		)->getArray();
+		$event = $eventDispatcher->dispatch(
+			new ContactPhotoMenuEvent($contact, $menu),
+		);
 
-		if (is_array($args['menu'])) {
-			$menu = $args['menu'];
-		}
+		$menu = $event->getMenu();
 
 		$menucondensed = [];
 
@@ -1643,10 +1700,11 @@ class Contact
 	 * @param int  $uid        User ID
 	 * @param bool $only_media Only display media content
 	 * @param array $request   Request variables
+	 * @param bool $only_quotes Only display posts that quote another post and add their own content
 	 * @return string posts in HTML
 	 * @throws Exception
 	 */
-	public static function getPostsFromId(int $cid, int $uid, bool $only_media = false, array $request = []): string
+	public static function getPostsFromId(int $cid, int $uid, bool $only_media = false, array $request = [], bool $only_quotes = false): string
 	{
 		$contact = DBA::selectFirst('contact', ['contact-type', 'network', 'name', 'nick'], ['id' => $cid]);
 		if (!DBA::isResult($contact)) {
@@ -1678,6 +1736,10 @@ class Contact
 			]);
 		}
 
+		if ($only_quotes) {
+			$condition = DBA::mergeConditions($condition, ["`quote-uri-id` IS NOT NULL AND COALESCE(`body`, '') != ''"]);
+		}
+
 		if (DI::mode()->isMobile()) {
 			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_mobile_network', DI::config()->get('system', 'itemspage_network_mobile'));
 		} else {
@@ -1702,16 +1764,266 @@ class Contact
 	}
 
 	/**
+	 * Returns the posts and comments of a given contact that quote another post
+	 *
+	 * @param int   $cid     Contact ID
+	 * @param int   $uid     User ID
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	public static function getQuotesFromId(int $cid, int $uid, array $request = []): string
+	{
+		return self::getPostsFromId($cid, $uid, false, $request, true);
+	}
+
+	/**
+	 * Returns the posts a given contact has liked, disliked or reacted to with an emoji
+	 *
+	 * @param int   $cid     Contact ID
+	 * @param int   $uid     User ID
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	public static function getActivitiesFromId(int $cid, int $uid, array $request = []): string
+	{
+		$verbs = [Verb::getID(Activity::LIKE), Verb::getID(Activity::DISLIKE), Verb::getID(Activity::EMOJIREACT)];
+
+		return self::getActivityTargetsFromId($cid, $uid, $verbs, $request);
+	}
+
+	/**
+	 * Returns the polls a given contact has voted on, newest vote first
+	 *
+	 * @param int      $cid       Contact ID
+	 * @param int      $uid       User ID
+	 * @param PollVote $pollVotes Repository of the poll votes
+	 * @param array    $request   Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	public static function getVotesFromId(int $cid, int $uid, PollVote $pollVotes, array $request = []): string
+	{
+		$before = '';
+		if (!empty($request['last_uriid'])) {
+			$before = $pollVotes->getVoteDate((int) $request['last_uriid'], $cid) ?? '';
+		}
+
+		$pager  = self::getActivityPager($uid);
+		$uriIds = array_keys($pollVotes->getVotedPolls($cid, $pager->getStart(), $pager->getItemsPerPage(), $before));
+
+		return self::renderActivityTargets($uriIds, $uid, $pager, $request);
+	}
+
+	/**
+	 * Returns the posts a given contact has reshared
+	 *
+	 * @param int   $cid     Contact ID
+	 * @param int   $uid     User ID
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	public static function getResharesFromId(int $cid, int $uid, array $request = []): string
+	{
+		// Diaspora doesn't use announce activities, a reshare is a post without own content that quotes the original post
+		if (DBA::exists('contact', ['id' => $cid, 'network' => Protocol::DIASPORA])) {
+			return self::getActivityTargetsFromId($cid, $uid, null, $request);
+		}
+
+		return self::getActivityTargetsFromId($cid, $uid, [Verb::getID(Activity::ANNOUNCE)], $request);
+	}
+
+	/**
+	 * Returns the posts a given contact has interacted with via the given activity verbs
+	 *
+	 * @param int   $cid     Contact ID
+	 * @param int   $uid     User ID
+	 * @param ?array $vids   Verb IDs of the activities, null for Diaspora style reshares (posts that only quote another post)
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	private static function getActivityTargetsFromId(int $cid, int $uid, ?array $vids, array $request): string
+	{
+		$contact = DBA::selectFirst('contact', ['network', 'name', 'nick'], ['id' => $cid]);
+		if (!DBA::isResult($contact)) {
+			return '';
+		}
+
+		if (Contact\User::isIsBlocked($cid, $uid)) {
+			return DI::l10n()->t('%s has blocked you', $contact['name'] ?: $contact['nick']);
+		}
+
+		if (empty($contact['network']) || in_array($contact['network'], Protocol::FEDERATED)) {
+			$condition = Post::getVisibilityCondition($uid);
+		} else {
+			$condition = ["`uid` = ?", $uid];
+		}
+
+		if (is_null($vids)) {
+			$condition = DBA::mergeConditions($condition, [
+				"`author-id` = ? AND `gravity` = ? AND `protocol` = ? AND COALESCE(`body`, '') = '' AND `quote-uri-id` IS NOT NULL",
+				$cid, Item::GRAVITY_PARENT, Conversation::PARCEL_DIASPORA,
+			]);
+		} else {
+			$condition = DBA::mergeConditions($condition, ['author-id' => $cid, 'gravity' => Item::GRAVITY_ACTIVITY, 'vid' => $vids, 'deleted' => false]);
+		}
+
+		if (!empty($request['last_uriid']) && !is_null($vids)) {
+			$last = Post::selectFirst(['created'], DBA::mergeConditions($condition, ['thr-parent-id' => $request['last_uriid']]), ['order' => ['created']]);
+			if (!empty($last['created'])) {
+				$condition = DBA::mergeConditions($condition, ["`created` < ?", $last['created']]);
+			}
+		} elseif (!empty($request['last_created'])) {
+			$condition = DBA::mergeConditions($condition, ["`created` < ?", $request['last_created']]);
+		}
+
+		$pager = self::getActivityPager($uid);
+
+		$activities = Post::selectToArray(['uri-id', 'thr-parent-id'], $condition, ['order' => ['created' => true], 'limit' => [$pager->getStart(), $pager->getItemsPerPage()]]);
+
+		// The Diaspora style reshares are displayed themselves, for the other activities the target is displayed
+		$uriIds = array_column($activities, is_null($vids) ? 'uri-id' : 'thr-parent-id');
+
+		return self::renderActivityTargets($uriIds, $uid, $pager, $request);
+	}
+
+	/**
+	 * @param int $uid User ID
+	 * @return Pager Pager with the number of items per page of the user
+	 */
+	private static function getActivityPager(int $uid): Pager
+	{
+		if (DI::mode()->isMobile()) {
+			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_mobile_network', DI::config()->get('system', 'itemspage_network_mobile'));
+		} else {
+			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_network', DI::config()->get('system', 'itemspage_network'));
+		}
+
+		return new Pager(DI::l10n(), DI::args()->getQueryString(), $itemsPerPage);
+	}
+
+	/**
+	 * Renders the posts that are the targets of activities in the order of the activities
+	 *
+	 * @param array $uriIds  URI-IDs of the posts, a post can appear multiple times
+	 * @param int   $uid     User ID
+	 * @param Pager $pager   Pager of the page
+	 * @param array $request Request variables
+	 * @return string posts in HTML
+	 * @throws Exception
+	 */
+	private static function renderActivityTargets(array $uriIds, int $uid, Pager $pager, array $request): string
+	{
+		$items = [];
+		if (!empty($uriIds)) {
+			$uniqueIds = array_unique($uriIds);
+			$fields    = array_merge(Item::DISPLAY_FIELDLIST, ['featured']);
+			$posts     = [];
+			foreach (Post::toArray(Post::selectForUser($uid, $fields, ['uri-id' => $uniqueIds])) as $post) {
+				$posts[$post['uri-id']] = $post;
+			}
+
+			// Keep the order of the activities
+			foreach ($uniqueIds as $uriId) {
+				if (isset($posts[$uriId])) {
+					$items[] = $posts[$uriId];
+				}
+			}
+		}
+
+		$o = DI::conversationRenderer()->renderFlat($items, ConversationRenderer::MODE_CONTACT_POSTS, false, $uid);
+
+		if (DI::pConfig()->get($uid, 'system', 'infinite_scroll', true)) {
+			$o .= HTML::scrollLoader($request);
+		} else {
+			$o .= $pager->renderMinimal(count($uriIds));
+		}
+
+		return $o;
+	}
+
+	/**
+	 * Selects the threads of a contact, newest first
+	 *
+	 * @param array $contact     Fields 'contact-type' and 'network' of the contact
+	 * @param bool  $update      Update mode, 'first_created' of the request limits the result to newer threads
+	 * @param int   $parentUriId Thread parent URI-ID for the update mode
+	 * @param bool  $only_original Only select posts that aren't reshares or quotes
+	 * @return array List of posts
+	 */
+	private static function selectThreadItems(array $contact, int $cid, int $uid, int $parentUriId, array $request, bool $update, int $start, int $limit, bool $only_original = false): array
+	{
+		if (empty($contact["network"]) || in_array($contact["network"], Protocol::FEDERATED)) {
+			$condition = Post::getVisibilityCondition($uid);
+		} else {
+			$condition = ["`uid` = ?", $uid];
+		}
+
+		if (!empty($parentUriId)) {
+			$condition = DBA::mergeConditions($condition, ['parent-uri-id' => $parentUriId]);
+		} elseif (isset($request['last_created'])) {
+			$condition = DBA::mergeConditions($condition, ["`created` < ?", $request['last_created']]);
+		} elseif ($update && !empty($request['first_created'])) {
+			$condition = DBA::mergeConditions($condition, ["`created` > ?", $request['first_created']]);
+		}
+
+		$contact_field = ((($contact["contact-type"] == self::TYPE_COMMUNITY) || ($contact['network'] == Protocol::MAIL)) ? 'owner-id' : 'author-id');
+
+		$condition1 = DBA::mergeConditions($condition, ["`$contact_field` = ? AND `gravity` = ?", $cid, Item::GRAVITY_PARENT]);
+
+		if ($only_original) {
+			$condition1 = DBA::mergeConditions($condition1, ["`quote-uri-id` IS NULL"]);
+
+			$sql   = "SELECT `uri-id`, `created` FROM `post-thread-user-view` WHERE " . array_shift($condition1);
+			$union = $condition1;
+		} else {
+			$condition2 = DBA::mergeConditions($condition, [
+				"`author-id` = ? AND `gravity` = ? AND `vid` = ? AND `protocol` != ? AND `thr-parent-id` = `parent-uri-id` AND NOT `deleted`",
+				$cid, Item::GRAVITY_ACTIVITY, Verb::getID(Activity::ANNOUNCE), Conversation::PARCEL_DIASPORA,
+			]);
+
+			$sql1 = "SELECT `uri-id`, `created` FROM `post-thread-user-view` WHERE " . array_shift($condition1);
+			$sql2 = "SELECT `thr-parent-id` AS `uri-id`, `created` FROM `post-user-view` WHERE " . array_shift($condition2);
+
+			$union = array_merge($condition1, $condition2);
+			$sql   = $sql1 . " UNION " . $sql2;
+		}
+
+		$sql .= " ORDER BY `created` DESC LIMIT ? OFFSET ?";
+		$union = array_merge($union, [$limit, $start]);
+		return Post::toArray(DBA::p($sql, $union));
+	}
+
+	/**
+	 * Number of threads of a contact that are newer than the given creation date
+	 *
+	 * @return int Number of threads, limited to 100
+	 */
+	public static function countNewThreadsFromId(int $cid, int $uid, string $firstCreated): int
+	{
+		$contact = DBA::selectFirst('contact', ['contact-type', 'network'], ['id' => $cid]);
+		if (!DBA::isResult($contact) || Contact\User::isIsBlocked($cid, $uid)) {
+			return 0;
+		}
+
+		return count(self::selectThreadItems($contact, $cid, $uid, 0, ['first_created' => $firstCreated], true, 0, 100));
+	}
+
+	/**
 	 * Returns threads from a given contact id
 	 *
 	 * @param int   $cid          Contact ID
 	 * @param int   $update       Update mode
 	 * @param int   $parentUriId  Thread parent URI-ID for the update mode
 	 * @param array $request      Request variables
+	 * @param bool  $only_original Only display posts that aren't reshares or quotes
 	 * @return string posts in HTML
 	 * @throws Exception
 	 */
-	public static function getThreadsFromId(int $cid, int $uid, int $update = 0, int $parentUriId = 0, array $request = []): string
+	public static function getThreadsFromId(int $cid, int $uid, int $update = 0, int $parentUriId = 0, array $request = [], bool $only_original = false): string
 	{
 		$contact = DBA::selectFirst('contact', ['contact-type', 'network', 'name', 'nick'], ['id' => $cid]);
 		if (!DBA::isResult($contact)) {
@@ -1722,20 +2034,6 @@ class Contact
 			return DI::l10n()->t('%s has blocked you', $contact['name'] ?: $contact['nick']);
 		}
 
-		if (empty($contact["network"]) || in_array($contact["network"], Protocol::FEDERATED)) {
-			$condition = ["(`uid` = 0 OR (`uid` = ? AND NOT `global`))", $uid];
-		} else {
-			$condition = ["`uid` = ?", $uid];
-		}
-
-		if (!empty($parentUriId)) {
-			$condition = DBA::mergeConditions($condition, ['parent-uri-id' => $parentUriId]);
-		} elseif (isset($request['last_created'])) {
-			$condition = DBA::mergeConditions($condition, ["`created` < ?", $request['last_created']]);
-		}
-
-		$contact_field = ((($contact["contact-type"] == self::TYPE_COMMUNITY) || ($contact['network'] == Protocol::MAIL)) ? 'owner-id' : 'author-id');
-
 		if (DI::mode()->isMobile()) {
 			$itemsPerPage = DI::pConfig()->get($uid, 'system', 'itemspage_mobile_network', DI::config()->get('system', 'itemspage_network_mobile'));
 		} else {
@@ -1744,22 +2042,7 @@ class Contact
 
 		$pager = new Pager(DI::l10n(), DI::args()->getQueryString(), $itemsPerPage);
 
-		$condition1 = DBA::mergeConditions($condition, ["`$contact_field` = ? AND `gravity` = ?", $cid, Item::GRAVITY_PARENT]);
-
-		$condition2 = DBA::mergeConditions($condition, [
-			"`author-id` = ? AND `gravity` = ? AND `vid` = ? AND `protocol` != ? AND `thr-parent-id` = `parent-uri-id`",
-			$cid, Item::GRAVITY_ACTIVITY, Verb::getID(Activity::ANNOUNCE), Conversation::PARCEL_DIASPORA,
-		]);
-
-		$sql1 = "SELECT `uri-id`, `created` FROM `post-thread-user-view` WHERE " . array_shift($condition1);
-		$sql2 = "SELECT `thr-parent-id` AS `uri-id`, `created` FROM `post-user-view` WHERE " . array_shift($condition2);
-
-		$union = array_merge($condition1, $condition2);
-		$sql   = $sql1 . " UNION " . $sql2;
-
-		$sql .= " ORDER BY `created` DESC LIMIT ?, ?";
-		$union = array_merge($union, [$pager->getStart(), $pager->getItemsPerPage()]);
-		$items = Post::toArray(DBA::p($sql, $union));
+		$items = self::selectThreadItems($contact, $cid, $uid, $parentUriId, $request, (bool) $update, $pager->getStart(), $pager->getItemsPerPage(), $only_original);
 
 		$raw = isset($request['mode']) && ($request['mode'] == 'raw');
 
@@ -2193,26 +2476,23 @@ class Contact
 		}
 
 		if (!empty($contact['xmpp'])) {
-			$avatar['email'] = $contact['xmpp'];
+			$email = $contact['xmpp'];
 		} elseif (!empty($contact['addr'])) {
-			$avatar['email'] = $contact['addr'];
+			$email = $contact['addr'];
 		} elseif (!empty($contact['url'])) {
-			$avatar['email'] = $contact['url'];
+			$email = $contact['url'];
 		} else {
 			return DI::baseUrl() . $default;
 		}
 
-		$avatar['url']     = '';
-		$avatar['success'] = false;
-
 		$eventDispatcher = DI::eventDispatcher();
 
-		$avatar = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::AVATAR_LOOKUP, $avatar),
-		)->getArray();
+		$event = $eventDispatcher->dispatch(
+			new AvatarLookupEvent($avatar['size'], $email),
+		);
 
-		if ($avatar['success'] && !empty($avatar['url'])) {
-			return $avatar['url'];
+		if ($event->isSuccess() && !empty($event->getUrl())) {
+			return $event->getUrl();
 		}
 
 		return DI::baseUrl() . $default;
@@ -2832,7 +3112,7 @@ class Contact
 		$fields = [
 			'uid', 'uri-id', 'avatar', 'header', 'name', 'nick', 'location', 'keywords', 'about', 'subscribe',
 			'manually-approve', 'unsearchable', 'url', 'addr', 'batch', 'notify', 'poll', 'request', 'confirm', 'poco',
-			'network', 'alias', 'baseurl', 'gsid', 'forum', 'prv', 'contact-type', 'pubkey', 'last-item', 'xmpp', 'matrix',
+			'network', 'alias', 'baseurl', 'gsid', 'forum', 'prv', 'contact-type', 'media-type', 'pubkey', 'last-item', 'xmpp', 'matrix',
 			'created', 'last-update',
 		];
 
@@ -2841,6 +3121,9 @@ class Contact
 		if (!DBA::isResult($contact)) {
 			return false;
 		}
+
+		// The probed data is modified below, the public contact has to be updated with the original data
+		$probed = $ret;
 
 		if (self::isLocal($ret['url'])) {
 			if ($contact['uid'] == 0) {
@@ -2938,6 +3221,11 @@ class Contact
 			$ret['unsearchable'] = $ret['hide'];
 		}
 
+		// The media type is only detected for some networks, it is kept when it couldn't be detected
+		if (!isset($ret['media-type'])) {
+			unset($ret['media-type']);
+		}
+
 		if (isset($ret['account-type']) && is_int($ret['account-type'])) {
 			$ret['forum']        = false;
 			$ret['prv']          = false;
@@ -2987,7 +3275,8 @@ class Contact
 			$update = true;
 		}
 
-		if (!empty($ret['photo']) && ($ret['network'] != Protocol::FEED)) {
+		// The avatar of a feed can be set manually, it is only kept when neither the feed nor its linked page provide a picture
+		if (!empty($ret['photo']) && (($ret['network'] != Protocol::FEED) || !str_contains($ret['photo'], self::DEFAULT_AVATAR_PHOTO))) {
 			self::updateAvatar($id, $ret['photo'], $update);
 		}
 
@@ -2998,14 +3287,7 @@ class Contact
 				ContactDiscovery::add(Worker::PRIORITY_LOW, $ret['url']);
 			}
 
-			// Update the public contact
-			if ($uid != 0) {
-				$contact = self::getByURL($ret['url'], false, ['id']);
-				if (!empty($contact['id'])) {
-					self::updateFromProbeArray($contact['id'], $ret);
-				}
-			}
-
+			self::updatePublicFromProbeArray($uid, $probed);
 			return true;
 		}
 
@@ -3042,7 +3324,27 @@ class Contact
 			ContactDiscovery::add(Worker::PRIORITY_LOW, $ret['url']);
 		}
 
+		self::updatePublicFromProbeArray($uid, $probed);
 		return true;
+	}
+
+	/**
+	 * The probed data of a user contact is also used for the public contact
+	 *
+	 * @param int|null $uid User id of the updated contact
+	 * @param array    $ret Probed data
+	 * @return void
+	 */
+	private static function updatePublicFromProbeArray(?int $uid, array $ret)
+	{
+		if (empty($uid)) {
+			return;
+		}
+
+		$contact = self::getByURL($ret['url'], false, ['id']);
+		if (!empty($contact['id'])) {
+			self::updateFromProbeArray($contact['id'], $ret);
+		}
 	}
 
 	private static function updateFromPublicContact(int $id, array $contact)
@@ -3151,22 +3453,20 @@ class Contact
 			return $result;
 		}
 
-		$arr = ['url' => $url, 'uid' => $uid, 'contact' => []];
+		$event = DI::eventDispatcher()->dispatch(
+			new FollowContactEvent($url, $uid, []),
+		);
 
-		$eventDispatcher = DI::eventDispatcher();
-
-		$arr = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::FOLLOW_CONTACT, $arr),
-		)->getArray();
-
-		if (empty($arr)) {
+		if ($event->isAborted()) {
 			$result['message'] = DI::l10n()->t('The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page.');
 			return $result;
 		}
 
-		if (!empty($arr['contact']['name'])) {
+		$contact = $event->getContactArray();
+
+		if (!empty($contact['name'])) {
 			$probed = false;
-			$ret    = $arr['contact'];
+			$ret    = $contact;
 		} else {
 			$probed = true;
 			$ret    = Probe::uri($url, $network, $uid);
@@ -3308,7 +3608,32 @@ class Contact
 
 		$result['success'] = Protocol::follow($uid, $contact, $protocol);
 
+		// Groups are displayed by their threads, so we fetch the latest ones directly.
+		// Following a video account subscribes to all of its channels, the outbox of the account contains the videos of these channels.
+		if ($result['success'] && in_array($contact['network'], [Protocol::ACTIVITYPUB, Protocol::DFRN]) && (($contact['contact-type'] == self::TYPE_COMMUNITY) || self::isVideoAccount($contact))) {
+			Worker::add(Worker::PRIORITY_MEDIUM, 'FetchOutbox', $contact_id, 0);
+		}
+
 		return $result;
+	}
+
+	/**
+	 * Checks if the contact is a person on a video platform
+	 *
+	 * @param array $contact Contact with "contact-type" and "gsid"
+	 *
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function isVideoAccount(array $contact): bool
+	{
+		if (($contact['contact-type'] != self::TYPE_PERSON) || empty($contact['gsid'])) {
+			return false;
+		}
+
+		$server = DBA::selectFirst('gserver', ['platform'], ['id' => $contact['gsid']]);
+
+		return in_array($server['platform'] ?? '', GServer::VIDEO_PLATFORMS);
 	}
 
 	/**
@@ -3546,13 +3871,15 @@ class Contact
 	public static function updateBirthdays()
 	{
 		$condition = [
-			'`bd` > ?
+			'`uid` != ?
+			AND `bd` > ?
 			AND (`contact`.`rel` = ? OR `contact`.`rel` = ?)
 			AND NOT `contact`.`pending`
 			AND NOT `contact`.`hidden`
 			AND NOT `contact`.`blocked`
 			AND NOT `contact`.`archive`
 			AND NOT `contact`.`deleted`',
+			0,
 			DBA::NULL_DATE,
 			self::SHARING,
 			self::FRIEND,
@@ -3570,7 +3897,7 @@ class Contact
 				DBA::update(
 					'contact',
 					['bdyear' => substr($nextbd, 0, 4), 'bd' => $nextbd],
-					['id'     => $contact['id']],
+					['id' => $contact['id']],
 				);
 			}
 		}

@@ -1,0 +1,27 @@
+<https://server1.example/c/alice#main-key> <https://w3id.org/security#owner> <https://server1.example/c/alice> .
+<https://server1.example/c/alice#main-key> <https://w3id.org/security#publicKeyPem> "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n" .
+<https://server1.example/c/alice> <http://joinmastodon.org/ns#featured> <https://server1.example/c/alice/featured> .
+<https://server1.example/c/alice> <http://schema.org/inLanguage> _:c14n0 .
+<https://server1.example/c/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Group> .
+<https://server1.example/c/alice> <http://www.w3.org/ns/ldp#inbox> <https://server1.example/c/alice/inbox> .
+<https://server1.example/c/alice> <https://join-lemmy.org/ns#postingRestrictedToMods> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/c/alice> <https://w3id.org/security#publicKey> <https://server1.example/c/alice#main-key> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server1.example/c/alice/moderators> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#endpoints> _:c14n2 .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#followers> <https://server1.example/c/alice/followers> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#icon> _:c14n1 .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#outbox> <https://server1.example/c/alice/outbox> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#preferredUsername> "alice" .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#published> "2020-03-16T13:55:00.695055Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#sensitive> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#source> _:c14n3 .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#summary> "<p>Example text</p>" .
+<https://server1.example/c/alice> <https://www.w3.org/ns/activitystreams#updated> "2024-02-28T11:59:30.870949Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n0 <http://schema.org/identifier> "en" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n1 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/pictrs/image/1f910de9-62b5-43a9-8c93-94821c945577.png> .
+_:c14n2 <https://www.w3.org/ns/activitystreams#sharedInbox> <https://server1.example/inbox> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#content> "Example text" .
+_:c14n3 <https://www.w3.org/ns/activitystreams#mediaType> "text/markdown" .

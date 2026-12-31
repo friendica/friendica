@@ -160,12 +160,12 @@ If you are interested in improving those clients, please contact the developers 
 ### Backward Compatibility Promise
 
 Friendica can be extended by addons.
-These addons relies on many classes and conventions from Friendica.
+These addons rely on many classes and conventions from Friendica.
 As developers our work on Friendica should not break things in the addons without giving the addon maintainers a chance to fix their addons.
 Our goal is to build trust for the addon maintainers but also allow Friendica developers to move on.
 This is called the Backward Compatibility Promise.
 
-Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributing/code/bc.html) we promise BC for every class, interface, trait, enum, function, constant, etc., but with the exception of:
+Inspired by the [Symfony BC promise](https://symfony.com/doc/current/contributing/code/bc.html) we promise BC for every class, interface, trait, enum, function, constant, etc., but with the exception of:
 
 - Classes, interfaces, traits, enums, functions, methods, properties and constants marked as `@internal` or `@private`
 - Extending or modifying any non-abstract class or method in any way
@@ -177,11 +177,58 @@ Inspired by the [Symonfy BC promise](https://symfony.com/doc/current/contributin
 - New properties on overridden `protected` methods
 - Possible name collisions with new methods in an extended class (addon developers should prefix their custom methods in the extending classes in an appropriate way)
 - Dropping support for every PHP version that has reached end of life
+- Constructors of classes that can be loaded via dependency injection (DI), e.g. modules, factories, repositories and services: get these classes via DI instead of instantiating them with `new`
+- Default values of properties
+
+### Automated BC check
+
+Every pull request is checked with [roave/backward-compatibility-check](https://github.com/Roave/BackwardCompatibilityCheck) in CI,
+in the Woodpecker pipeline `roave_bc_check` and in the job "Roave BC Check" of the GitHub workflow "Code Quality".
+It compares the public API of the pull request with its base branch and reports BC breaks.
+In Woodpecker a break that is not in the baseline fails the check `roave_bc_check`, the job of the GitHub workflow only reports it.
+Code marked as `@internal` is skipped, code marked as `@private` is still reported.
+
+The baseline in `.roave-backward-compatibility-check.xml` has two parts:
+
+1. Permanent rules for changes this promise doesn't cover:
+   constructors of modules and of all other classes that are loaded via DI, and default values of properties.
+   Also checks Roave has to skip, because it can't compile `new` in initializers.
+   The constructor rules ignore every class except abstract classes (addons call `parent::__construct()`),
+   classes in `Object`, `Entity`, `Collection` and `Event` namespaces, exceptions,
+   and classes addons instantiate with `new` (`Content\Pager`, `Security\OAuth1`).
+   Add a new abstract class with a constructor to the regexes.
+2. The list of all BC breaks since the current release branch was created.
+
+If your pull request breaks BC, add each reported break to this list:
+one `<ignored-regex>` with the exact message and a short comment with the replacement.
+Describe the break for humans in `doc/en/developer/upgrade-<release>.md` under "Mandatory (Breaking changes)", with a before/after example if it helps.
+This applies to every break, also to removing hard-deprecated code after the 5-month period and to new optional parameters on methods that can be overridden.
+
+When the next release branch is created, empty the list in `develop` and create the next `upgrade-<release>.md`.
+If a fix on the release branch adds an entry, `bin/dev/sync-rc-into-develop.sh` merges it into `develop`, remove it there.
+
+To check the list for completeness, run the workflow "Code Quality" manually with `bc-check-from` set to the first commit of the current cycle, e.g. the merge base of `develop` and the release branch.
+
+Roave installs the dependencies of both revisions.
+A revision with `gapple/structured-fields` before 2.3.5 makes it abort, because that version maps a `tests/` directory that is missing in the package.
+For such a revision, commit the update of `composer.lock` (`composer update gapple/structured-fields`) on top of it and use that commit.
 
 ### Deprecation and removing features
 
 As the development goes by Friendica needs to get rid of old code and concepts.
-This will be done in 3 steps to give addon maintainers a chance to adjust their addons.
+
+A release is stable once its git tag is set.
+
+- Before the tag of a release, a BC break MAY happen without a deprecation.
+  This is the normal way of working, the team might reconsider it if someone asks for it.
+- Every BC break MUST be listed in `doc/en/developer/upgrade-<release>.md`, with its replacement if there is one.
+  The file can contain more than that.
+- After the tag, patch releases MUST NOT break BC.
+  The exception is a security vulnerability or a bug that can't be fixed without a break, which MUST be listed in the upgrade file as well.
+- The next release with new features can break BC again.
+
+Where it is easy to do, code SHOULD be deprecated before it is removed, to give addon maintainers time to adjust their addons.
+This is done in 3 steps.
 
 **1. Label deprecation**
 
@@ -200,18 +247,18 @@ class Example {/* ... */}
 This way addon developers might be notified early by their IDE or other tools that the usage of the class is deprecated.
 In Friendica we can now start to replace all occurrences and usage of this class with the alternative.
 
-The deprecation label COULD be remain over multiple releases.
+The deprecation label COULD remain over multiple releases.
 As long as the code that is labeled with `@deprecated` is used inside Friendica or the official addon repository, it SHOULD NOT be hard deprecated.
 
 **2. Hard deprecation**
 
-If the deprecated code is no longer used inside Friendica or the official addons it MUST be hard deprecated.
-The code MUST NOT be deleted.
-Starting from the next release, it MUST be stay for at least 5 months.
+If the deprecated code is no longer used inside Friendica or the official addons it SHOULD be hard deprecated.
+Once it is hard deprecated, the code MUST NOT be deleted right away.
+Starting from the next release, it MUST stay for at least 5 months.
 Hard deprecated code COULD remain longer than 5 months, depending on when a release appears.
-Addon developer SHOULD NOT consider that they have more than 5 months to adjust their code.
+Addon developers SHOULD NOT consider that they have more than 5 months to adjust their code.
 
-Hard deprecation code means that the code triggers a muted `E_USER_DEPRECATION` error if it is called.
+Hard deprecation code means that the code triggers a muted `E_USER_DEPRECATED` error if it is called.
 For instance with the deprecated class `Friendica\Module\Example` the call of every method should trigger an error:
 
 ```php
@@ -240,12 +287,13 @@ In the example the code was hard deprecated with release `2025.05`, so it COULD 
 
 **3. Code Removing**
 
-We promise BC for deprecated code for at least 5 months, starting from the release the deprecation was announced.
-After this time the deprecated code COULD be remove within the next release.
+We promise BC for hard deprecated code for at least 5 months, starting from the release the hard deprecation was announced.
+After this time the deprecated code COULD be removed within the next release.
 
-Breaking changes MUST be happen only in a new release but MUST be hard deprecated first.
-The BC promise refers only to releases, respective the `stable` branch.
+A hard deprecation is a promise: the code stays for at least 5 months, even though removing code without a deprecation is allowed.
+The 5 months count for releases.
 Deprecated code on other branches like `develop` or RC branches could be removed earlier.
 This is not a BC break as long as the release will be published 5 months after the hard deprecation.
 
-If a release breaks BC without deprecation or earlier than 5 months, this SHOULD considered as a bug and BC SHOULD be restored in a bugfix release.
+An undocumented BC break before the tag is a bug and is added to the upgrade file.
+A BC break in a patch release that isn't covered by the exception above, or the removal of hard deprecated code earlier than 5 months, is a bug and SHOULD be reverted in the next patch release.

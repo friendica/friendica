@@ -11,7 +11,9 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
 use Friendica\Contact\Introduction\Repository\Introduction;
+use Friendica\Content\Feed\FeedManager;
 use Friendica\Content\GroupManager;
+use Friendica\Content\VideoManager;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\Config\Capability\IManageConfigValues;
@@ -53,6 +55,8 @@ class Ping extends BaseModule
 		private readonly Introduction $introductionRepo,
 		private readonly Factory\FormattedNavNotification $formattedNavNotification,
 		private readonly GroupManager $groupManager,
+		private readonly VideoManager $videoManager,
+		private readonly FeedManager $feedManager,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -77,6 +81,9 @@ class Ping extends BaseModule
 		$sysnotify_count = 0;
 		$circles_unseen  = [];
 		$groups_unseen   = [];
+		$groups_unread   = 0;
+		$videos_new      = 0;
+		$feeds_new       = 0;
 
 		$event_count          = 0;
 		$today_event_count    = 0;
@@ -112,6 +119,10 @@ class Ping extends BaseModule
 					}
 				}
 			}
+
+			$groups_unread = $this->groupManager->countUnreadThreads($this->session->getLocalUserId());
+			$videos_new    = $this->videoManager->countNewVideos($this->session->getLocalUserId());
+			$feeds_new     = $this->feedManager->countNewPosts($this->session->getLocalUserId());
 
 			$intros = $this->introductionRepo->selectForUser($this->session->getLocalUserId());
 
@@ -173,9 +184,11 @@ class Ping extends BaseModule
 			}, $notifications->getArrayCopy());
 			$navNotifications = array_filter($navNotifications);
 
-			$sysnotify_count = array_reduce($navNotifications, function (int $carry, ValueObject\FormattedNavNotification $navNotification) {
-				return $carry + ($navNotification->seen ? 0 : 1);
-			}, 0);
+			$sysnotify_count = array_reduce(
+				$navNotifications,
+				fn (int $carry, ValueObject\FormattedNavNotification $navNotification): int => $carry + ($navNotification->seen ? 0 : 1),
+				0,
+			);
 
 			// merge all notification types in one array
 			foreach ($intros as $intro) {
@@ -235,9 +248,15 @@ class Ping extends BaseModule
 		$data['birthdays-today'] = $today_birthday_count;
 		$data['circles']         = $circles_unseen;
 		$data['groups']          = $groups_unseen;
+		$data['groups-unread']   = ($groups_unread < 1000) ? $groups_unread : '999+';
+		$data['videos-new']      = ($videos_new < 1000) ? $videos_new : '999+';
+		$data['feeds-new']       = ($feeds_new < 1000) ? $feeds_new : '999+';
 		$data['notification']    = ($notification_count < 50) ? $notification_count : '49+';
 
 		$data['notifications'] = $navNotifications;
+
+		// The token expires, so pages that stay open are provided with a fresh one
+		$data['token'] = self::getFormSecurityToken('action');
 
 		$data['sysmsgs'] = [
 			'notice' => array_map(Strings::escapeHtml(...), $this->systemMessages->flushNotices()),

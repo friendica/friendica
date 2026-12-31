@@ -10,8 +10,9 @@ namespace Friendica\Test;
 use Friendica\Core\Storage\Capability\ICanReadFromStorage;
 use Friendica\Core\Storage\Capability\ICanWriteToStorage;
 use Friendica\Core\Storage\Exception\ReferenceStorageException;
+use PHPUnit\Framework\TestCase;
 
-abstract class StorageTestCase extends MockedTestCase
+abstract class StorageTestCase extends TestCase
 {
 	/** @return ICanWriteToStorage */
 	abstract protected function getInstance();

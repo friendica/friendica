@@ -14,8 +14,9 @@ use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
-use Friendica\Event\ArrayFilterEvent;
-use Friendica\Event\HtmlFilterEvent;
+use Friendica\Event\AppMenuEvent;
+use Friendica\Event\NavInfoEvent;
+use Friendica\Event\PageHeaderEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\User;
 use Friendica\Module\Conversation\Community;
@@ -29,6 +30,9 @@ class Nav
 	private static $selected = [
 		'global'        => null,
 		'community'     => null,
+		'groups'        => null,
+		'videos'        => null,
+		'feeds'         => null,
 		'channel'       => null,
 		'network'       => null,
 		'profiles'      => null,
@@ -104,9 +108,7 @@ class Nav
 			'$search_placeholder'   => $this->l10n->t('Search: @name, !group, #tags, content'),
 		]);
 
-		$nav = $this->eventDispatcher->dispatch(
-			new HtmlFilterEvent(HtmlFilterEvent::PAGE_HEADER, $nav),
-		)->getHtml();
+		$nav = $this->eventDispatcher->dispatch(new PageHeaderEvent($nav))->getHtml();
 
 		return $nav;
 	}
@@ -119,9 +121,7 @@ class Nav
 	 */
 	public function getAppMenu(): array
 	{
-		if (is_null($this->appMenu)) {
-			$this->appMenu = $this->populateAppMenu();
-		}
+		$this->appMenu ??= $this->populateAppMenu();
 
 		return $this->appMenu;
 	}
@@ -141,13 +141,11 @@ class Nav
 			$this->session->getLocalUserId()
 			|| !$this->config->get('config', 'private_addons', false)
 		) {
-			$arr = ['app_menu' => $appMenu];
+			$event = $this->eventDispatcher->dispatch(
+				new AppMenuEvent($appMenu),
+			);
 
-			$arr = $this->eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::APP_MENU, $arr),
-			)->getArray();
-
-			$appMenu = $arr['app_menu'] ?? [];
+			$appMenu = $event->getAppMenuArray();
 		}
 
 		return $appMenu;
@@ -181,6 +179,9 @@ class Nav
 			'moderation'    => null,
 			'apps'          => null,
 			'community'     => null,
+			'groups'        => null,
+			'videos'        => null,
+			'feeds'         => null,
 			'channel'       => null,
 			'calendar'      => null,
 			'login'         => null,
@@ -272,12 +273,17 @@ class Nav
 		if ($this->session->getLocalUserNickname()) {
 			$nav['network'] = ['network', $this->l10n->t('Home'), '', $this->l10n->t('Home')];
 
-			// Don't show notifications for public communities
+			// Don't show groups and notifications for public communities
 			if ($this->session->get('page_flags', '') != User::PAGE_FLAGS_COMMUNITY) {
-				$nav['introductions']         = ['notifications/intros', $this->l10n->t('Introductions'), '', $this->l10n->t('Friend Requests')];
-				$nav['notifications']         = ['notifications', $this->l10n->t('Notifications'), '', $this->l10n->t('Notifications')];
-				$nav['notifications']['all']  = ['notifications/system?show=all', $this->l10n->t('View all'), '', ''];
-				$nav['notifications']['mark'] = ['', $this->l10n->t('Mark as read'), '', $this->l10n->t('Mark all system notifications as seen')];
+				$nav['groups']                  = ['groups', $this->l10n->t('Groups'), '', $this->l10n->t('Overview of your groups')];
+				$nav['videos']                  = ['videos', $this->l10n->t('Videos'), '', $this->l10n->t('Videos of your subscribed channels')];
+				$nav['feeds']                   = ['feeds', $this->l10n->t('Feeds'), '', $this->l10n->t('Posts of your subscribed feeds')];
+				$nav['introductions']           = ['notifications/intros', $this->l10n->t('Introductions'), '', $this->l10n->t('Friend Requests')];
+				$nav['notifications']           = ['notifications', $this->l10n->t('Notifications'), '', $this->l10n->t('Notifications')];
+				$nav['notifications']['all']    = ['notifications/stream', $this->l10n->t('View all'), '', ''];
+				$nav['notifications']['mark']   = ['', $this->l10n->t('Mark as read'), '', $this->l10n->t('Mark all system notifications as seen')];
+				$nav['notifications']['pause']  = ['', $this->l10n->t('Pause live updates'), '', $this->l10n->t('Pause live updates until you turn this back on')];
+				$nav['notifications']['resume'] = ['', $this->l10n->t('Live updates paused'), '', $this->l10n->t('Click to resume live updates')];
 			}
 
 			$nav['messages']           = ['message', $this->l10n->t('Messages'), '', $this->l10n->t('Private mail')];
@@ -315,21 +321,17 @@ class Nav
 		// Provide a banner/logo/whatever
 		// NOTE: Frio does not use this.
 		$banner = $this->config->get('system', 'banner');
-		if (is_null($banner)) {
-			$banner = '<a href="https://friendi.ca"><img id="logo-img" width="32" height="32" src="images/friendica.svg" alt="logo" /></a><span id="logo-text"><a href="https://friendi.ca">Friendica</a></span>';
-		}
+		$banner ??= '<a href="https://friendi.ca"><img id="logo-img" width="32" height="32" src="images/friendica.svg" alt="logo" /></a><span id="logo-text"><a href="https://friendi.ca">Friendica</a></span>';
 
-		$nav_info = [
-			'banner'       => $banner,
-			'nav'          => $nav,
-			'sitelocation' => $sitelocation,
-			'userinfo'     => $userinfo,
+		$event = $this->eventDispatcher->dispatch(
+			new NavInfoEvent($banner, $nav, $sitelocation, $userinfo),
+		);
+
+		return [
+			'banner'       => $event->getBanner(),
+			'nav'          => $event->getNavArray(),
+			'sitelocation' => $event->getSitelocation(),
+			'userinfo'     => $event->getUserinfoArray(),
 		];
-
-		$nav_info = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::NAV_INFO, $nav_info),
-		)->getArray();
-
-		return $nav_info;
 	}
 }

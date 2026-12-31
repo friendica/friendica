@@ -10,6 +10,7 @@ namespace Friendica\Test\src\Mod;
 use Dice\Dice;
 use Friendica\App\Arguments;
 use Friendica\App\Router;
+use Friendica\BaseModule;
 use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -38,7 +39,8 @@ class ItemTest extends ApiTestCase
 		parent::setUp();
 
 		DI::session()->set('authenticated', true);
-		DI::session()->set('uid', 42);
+		DI::session()->set('uid', 1042);
+		DI::session()->set('my_address', 'selfcontact@friendica.local');
 
 		DBA::update('apcontact', ['updated' => DateTimeFormat::utcNow()], ['url' => 'https://friendica.local/profile/selfcontact']);
 	}
@@ -49,7 +51,7 @@ class ItemTest extends ApiTestCase
 	}
 
 	/**
-	 * Whether the logged in user (uid 42) can still see the given `post-user` row.
+	 * Whether the logged in user (uid 1042) can still see the given `post-user` row.
 	 *
 	 * Deletion in Friendica only sets a flag, so "gone" means "no longer returned by the user facing
 	 * query" - Post::selectFirstForUser() adds the `NOT deleted` condition (Post::exists() doesn't) and
@@ -57,7 +59,12 @@ class ItemTest extends ApiTestCase
 	 */
 	private function isVisibleForUser(int $id): bool
 	{
-		return DBA::isResult(Post::selectFirstForUser(42, ['id'], ['id' => $id]));
+		return DBA::isResult(Post::selectFirstForUser(1042, ['id'], ['id' => $id]));
+	}
+
+	private function setActionToken(): void
+	{
+		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('action');
 	}
 
 	private function setArgs(string $pagename): void
@@ -108,7 +115,7 @@ class ItemTest extends ApiTestCase
 			$_REQUEST = [];
 		}
 
-		$stored = Post::selectFirst(['id'], ['uid' => 42, 'body' => 'This must never be stored']);
+		$stored = Post::selectFirst(['id'], ['uid' => 1042, 'body' => 'This must never be stored']);
 		self::assertFalse(DBA::isResult($stored));
 	}
 
@@ -128,9 +135,18 @@ class ItemTest extends ApiTestCase
 			$_REQUEST = [];
 		}
 
-		$stored = Post::selectFirst(['gravity'], ['uid' => 42, 'body' => 'Posted via item_post() dispatch']);
+		$stored = Post::selectFirst(['gravity'], ['uid' => 1042, 'body' => 'Posted via item_post() dispatch']);
 		self::assertTrue(DBA::isResult($stored));
 		self::assertEquals(Item::GRAVITY_PARENT, $stored['gravity']);
+	}
+
+	public function testItemPostFailsOwnershipTestWhenPostIdGiven(): void
+	{
+		$_REQUEST = ['post_id' => 1502, 'body' => 'Edited via item_post() dispatch'];
+
+		self::expectException(HTTPException\NotFoundException::class);
+
+		item_post();
 	}
 
 	public function testItemPostDispatchesToEditWhenPostIdGiven(): void
@@ -138,7 +154,7 @@ class ItemTest extends ApiTestCase
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
-		$_REQUEST = ['post_id' => 1, 'body' => 'Edited via item_post() dispatch', 'return' => 'network'];
+		$_REQUEST = ['post_id' => 1501, 'body' => 'Edited via item_post() dispatch', 'return' => 'network'];
 
 		try {
 			item_post();
@@ -149,10 +165,114 @@ class ItemTest extends ApiTestCase
 			$_REQUEST = [];
 		}
 
-		$post = Post::selectFirst(['body'], ['id' => 1]);
+		$post = Post::selectFirst(['body'], ['id' => 1501]);
 		self::assertSame('Edited via item_post() dispatch', $post['body']);
 	}
 
+	public function testItemPostFromComposeDispatchesToInsert(): void
+	{
+		$this->setArgs('compose/post');
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once())->with(self::stringStartsWith('Location: https://friendica.local/network'));
+
+		$_REQUEST = ['body' => 'Posted via compose', 'return' => 'network'];
+
+		try {
+			item_post();
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		} finally {
+			$_REQUEST = [];
+		}
+
+		self::assertTrue(DBA::isResult(Post::selectFirst(['id'], ['uid' => 1042, 'body' => 'Posted via compose'])));
+	}
+
+	private function postWithLanguage(string $body, ?string $language): array
+	{
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once())->with(self::stringStartsWith('Location: https://friendica.local/network'));
+
+		$_REQUEST = ['body' => $body, 'return' => 'network'];
+		if ($language !== null) {
+			$_REQUEST['language'] = $language;
+		}
+
+		try {
+			item_post();
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		} finally {
+			$_REQUEST = [];
+		}
+
+		return Post::selectFirst(['language'], ['uid' => 1042, 'body' => $body]);
+	}
+
+	public function testItemInsertStoresManuallyChosenLanguage(): void
+	{
+		$stored = $this->postWithLanguage('Posted with a manually chosen language', 'fr');
+
+		self::assertSame(['fr' => 1], json_decode((string) $stored['language'], true));
+	}
+
+	public function testItemInsertIgnoresUnknownLanguage(): void
+	{
+		$stored = $this->postWithLanguage('Posted with an invalid language', '<b>xx</b>');
+
+		self::assertStringNotContainsString('xx', (string) $stored['language']);
+	}
+
+	public function testItemInsertIgnoresUndeterminedLanguage(): void
+	{
+		$stored = $this->postWithLanguage('Posted with an undetermined language', 'un');
+
+		self::assertNotSame(['un' => 1], json_decode((string) $stored['language'], true));
+	}
+
+	public function testItemEditChangesLanguageOnlyWhenChosenManually(): void
+	{
+		Post::update(['language' => json_encode(['de' => 1])], ['id' => 1501]);
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::exactly(2))->with('Location: https://friendica.local/network');
+
+		foreach ([[], ['language' => 'fr']] as $extra) {
+			try {
+				item_edit(1042, ['post_id' => 1501, 'body' => 'Edited with language', 'return' => 'network'] + $extra, false, 'network');
+			} catch (HTTPException\FoundException) {
+				// expected
+			}
+
+			$expected = $extra === [] ? ['de' => 1] : ['fr' => 1];
+			self::assertSame($expected, json_decode((string) Post::selectFirst(['language'], ['id' => 1501])['language'], true));
+		}
+	}
+
+	public function testItemEditWithAutoLanguageDetectsLanguageAgain(): void
+	{
+		Post::update(['language' => json_encode(['de' => 1])], ['id' => 1501]);
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once())->with('Location: https://friendica.local/network');
+
+		$body = 'This is a completely English text that was edited, so the language detection should no longer report German for it.';
+
+		try {
+			item_edit(1042, ['post_id' => 1501, 'body' => $body, 'language' => 'un', 'return' => 'network'], false, 'network');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$languages = json_decode((string) Post::selectFirst(['language'], ['id' => 1501])['language'], true);
+
+		self::assertSame('en', array_key_first($languages));
+	}
+
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testItemPostDropitemsDelegationIsNotAutomaticallyTestable(): void
 	{
 		self::markTestIncomplete(
@@ -167,7 +287,7 @@ class ItemTest extends ApiTestCase
 	{
 		$this->expectException(HTTPException\NotFoundException::class);
 
-		item_edit(42, ['post_id' => 999999], false, '');
+		item_edit(1042, ['post_id' => 999999], false, '');
 	}
 
 	public function testItemEditPostNotFoundWithReturnPathRedirectsAndAddsNotice(): void
@@ -176,7 +296,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_edit(42, ['post_id' => 999999], false, 'network');
+			item_edit(1042, ['post_id' => 999999], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
@@ -191,35 +311,53 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		$request = [
-			'post_id' => 1,
+			'post_id' => 1501,
 			'body'    => 'Edited body content',
 			'title'   => 'Edited title',
 		];
 
 		try {
-			item_edit(42, $request, false, 'network');
+			item_edit(1042, $request, false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 
-		$post = Post::selectFirst(['body', 'title'], ['id' => 1]);
+		$post = Post::selectFirst(['body', 'title'], ['id' => 1501]);
 		self::assertSame('Edited body content', $post['body']);
 		self::assertSame('Edited title', $post['title']);
+	}
+
+	public function testItemEditKeepsSensitiveStateWhenRequestHasNoSensitiveField(): void
+	{
+		Post::update(['sensitive' => true], ['id' => 1501]);
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once());
+
+		try {
+			item_edit(1042, ['post_id' => 1501, 'body' => 'Edited sensitive post'], false, 'network');
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$post = Post::selectFirst(['sensitive'], ['id' => 1501]);
+		self::assertTrue((bool) $post['sensitive']);
 	}
 
 	public function testItemEditWithoutReturnPathThrowsOkException(): void
 	{
 		$this->expectException(HTTPException\OKException::class);
 
-		item_edit(42, ['post_id' => 1, 'body' => 'Another edit'], false, '');
+		item_edit(1042, ['post_id' => 1501, 'body' => 'Another edit'], false, '');
 	}
 
 	public function testItemInsertCommentOnMissingParentWithoutReturnPathThrowsNotFound(): void
 	{
 		$this->expectException(HTTPException\NotFoundException::class);
 
-		item_insert(42, ['parent' => 999999, 'body' => 'a comment'], false, '');
+		item_insert(1042, ['parent' => 999999, 'body' => 'a comment'], false, '');
 	}
 
 	public function testItemInsertCommentOnMissingParentWithReturnPathRedirects(): void
@@ -228,7 +366,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_insert(42, ['parent' => 999999, 'body' => 'a comment'], false, 'network');
+			item_insert(1042, ['parent' => 999999, 'body' => 'a comment'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
@@ -243,14 +381,14 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with(self::stringStartsWith('Location: https://friendica.local/network'));
 
 		try {
-			item_insert(42, ['body' => 'A brand new top level post', 'return' => 'network'], false, 'network');
+			item_insert(1042, ['body' => 'A brand new top level post', 'return' => 'network'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 
 		$stored = Post::selectFirst(['id', 'body', 'uid', 'gravity', 'parent'], [
-			'uid'  => 42,
+			'uid'  => 1042,
 			'body' => 'A brand new top level post',
 		]);
 		self::assertTrue(DBA::isResult($stored));
@@ -268,21 +406,59 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once());
 
 		try {
-			item_insert(42, ['parent' => 3, 'body' => 'A reply to post 3'], false, 'network');
+			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to post 3'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 
-		$parent = Post::selectFirst(['id'], ['id' => 3]);
+		$parent = Post::selectFirst(['id'], ['id' => 1503]);
 
 		$stored = Post::selectFirst(['body', 'gravity', 'parent'], [
-			'uid'  => 42,
+			'uid'  => 1042,
 			'body' => 'A reply to post 3',
 		]);
 		self::assertTrue(DBA::isResult($stored));
 		self::assertEquals(Item::GRAVITY_COMMENT, $stored['gravity']);
 		self::assertSame($parent['id'], $stored['parent']);
+	}
+
+	public function testItemInsertCommentOnSensitivePostIsSensitive(): void
+	{
+		Post::update(['sensitive' => true], ['id' => 1503]);
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once());
+
+		try {
+			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to a sensitive post'], false, 'network');
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$stored = Post::selectFirst(['sensitive'], ['uid' => 1042, 'body' => 'A reply to a sensitive post']);
+		self::assertTrue(DBA::isResult($stored));
+		self::assertTrue((bool) $stored['sensitive']);
+	}
+
+	public function testItemInsertCommentOnNonSensitivePostIsNotSensitive(): void
+	{
+		Post::update(['sensitive' => false], ['id' => 1503]);
+
+		$header = $this->mockRedirectHeader();
+		$header->expects(self::once());
+
+		try {
+			item_insert(1042, ['parent' => 1503, 'body' => 'A reply to a normal post'], false, 'network');
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$stored = Post::selectFirst(['sensitive'], ['uid' => 1042, 'body' => 'A reply to a normal post']);
+		self::assertTrue(DBA::isResult($stored));
+		self::assertFalse((bool) $stored['sensitive']);
 	}
 
 	public function testItemInsertWithFutureScheduledAtQueuesDelayedPostInsteadOfInserting(): void
@@ -297,16 +473,16 @@ class ItemTest extends ApiTestCase
 		];
 
 		try {
-			item_insert(42, $request, false, 'network');
+			item_insert(1042, $request, false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 
-		$stored = Post::selectFirst(['id'], ['uid' => 42, 'body' => 'A post scheduled for the future']);
+		$stored = Post::selectFirst(['id'], ['uid' => 1042, 'body' => 'A post scheduled for the future']);
 		self::assertFalse(DBA::isResult($stored), 'The post must not be inserted immediately when scheduled for the future.');
 
-		$delayed = DBA::selectFirst('delayed-post', ['uid'], ['uid' => 42]);
+		$delayed = DBA::selectFirst('delayed-post', ['uid'], ['uid' => 1042]);
 		self::assertTrue(DBA::isResult($delayed), 'A delayed-post row must be queued instead.');
 	}
 
@@ -316,13 +492,13 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once());
 
 		try {
-			item_insert(42, ['parent' => 7, 'body' => 'A reply to the public copy'], false, 'network');
+			item_insert(1042, ['parent' => 1507, 'body' => 'A reply to the public copy'], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 
-		$stored = Post::selectFirst(['gravity', 'parent'], ['uid' => 42, 'body' => 'A reply to the public copy']);
+		$stored = Post::selectFirst(['gravity', 'parent'], ['uid' => 1042, 'body' => 'A reply to the public copy']);
 		self::assertTrue(DBA::isResult($stored));
 		self::assertEquals(Item::GRAVITY_COMMENT, $stored['gravity']);
 	}
@@ -331,7 +507,7 @@ class ItemTest extends ApiTestCase
 	{
 		$this->expectException(HTTPException\BadRequestException::class);
 
-		item_process(['uid' => 42, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, '');
+		item_process(['uid' => 1042, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, '');
 	}
 
 	public function testItemProcessEmptyBodyWithReturnPathRedirectsAndAddsNotice(): void
@@ -340,7 +516,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_process(['uid' => 42, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, 'network');
+			item_process(['uid' => 1042, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN], ['body' => ''], false, 'network');
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
@@ -351,7 +527,7 @@ class ItemTest extends ApiTestCase
 
 	/**
 	 * A post cancelled by an addon (via the `$post['cancel']` field set through the
-	 * INSERT_POST_LOCAL ArrayFilterEvent hook data) redirects when a return_path is given -
+	 * InsertPostLocalEvent data) redirects when a return_path is given -
 	 * unlike the no-return_path case, which falls through to the System::jsonExit() gap.
 	 */
 	public function testItemProcessCancelledPostWithReturnPathRedirectsWithoutStoring(): void
@@ -359,7 +535,7 @@ class ItemTest extends ApiTestCase
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
-		$post = ['uid' => 42, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN, 'cancel' => true];
+		$post = ['uid' => 1042, 'gravity' => Item::GRAVITY_PARENT, 'network' => Protocol::DFRN, 'cancel' => true];
 
 		try {
 			item_process($post, ['body' => 'This should be cancelled'], false, 'network');
@@ -368,13 +544,14 @@ class ItemTest extends ApiTestCase
 			// expected
 		}
 
-		$stored = Post::selectFirst(['id'], ['uid' => 42, 'body' => 'This should be cancelled']);
+		$stored = Post::selectFirst(['id'], ['uid' => 1042, 'body' => 'This should be cancelled']);
 		self::assertFalse(DBA::isResult($stored));
 	}
 
 	/**
 	 * Known gap: preview mode always terminates via System::jsonExit(), which cannot be intercepted from PHPUnit. Needs manual/browser verification instead.
 	 */
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testItemProcessPreviewModeIsNotAutomaticallyTestable(): void
 	{
 		self::markTestIncomplete(
@@ -413,10 +590,10 @@ class ItemTest extends ApiTestCase
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
-		self::assertTrue(DBA::update('post-user', ['deleted' => 1], ['id' => 2]));
+		self::assertTrue(DBA::update('post-user', ['deleted' => 1], ['id' => 1502]));
 
 		try {
-			drop_item(2);
+			drop_item(1502);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
 		} catch (HTTPException\FoundException) {
@@ -429,17 +606,17 @@ class ItemTest extends ApiTestCase
 
 	/**
 	 * Dropping a single comment must not touch the rest of the thread: only that comment disappears,
-	 * the parent (post-user id 1) and its sibling comments (ids 4 and 5) stay readable.
+	 * the parent (post-user id 1501) and its sibling comments (ids 1504 and 1505) stay readable.
 	 */
 	public function testDropItemOwnerDeletesCommentAndRedirectsToParentDisplay(): void
 	{
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/display/1');
 
-		self::assertTrue($this->isVisibleForUser(2), 'The comment must exist before the drop.');
+		self::assertTrue($this->isVisibleForUser(1502), 'The comment must exist before the drop.');
 
 		try {
-			drop_item(2);
+			drop_item(1502);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
 		} catch (HTTPException\FoundException) {
@@ -447,21 +624,21 @@ class ItemTest extends ApiTestCase
 		}
 
 		/** @phpstan-ignore deadCode.unreachable (see the catch.neverThrown suppression above) */
-		$item = DBA::selectFirst('post-user', ['deleted', 'hidden'], ['id' => 2]);
+		$item = DBA::selectFirst('post-user', ['deleted', 'hidden'], ['id' => 1502]);
 		self::assertEquals(1, $item['hidden']);
 		self::assertEquals(1, $item['deleted']);
 
 		// The comment is gone from the user's point of view ...
-		self::assertFalse($this->isVisibleForUser(2), 'The dropped comment must be gone.');
+		self::assertFalse($this->isVisibleForUser(1502), 'The dropped comment must be gone.');
 
 		// ... while the rest of the thread is untouched.
-		self::assertTrue($this->isVisibleForUser(1), 'The parent must survive dropping one of its comments.');
-		self::assertTrue($this->isVisibleForUser(4), 'A sibling comment must survive dropping another comment.');
-		self::assertTrue($this->isVisibleForUser(5), 'A sibling comment must survive dropping another comment.');
+		self::assertTrue($this->isVisibleForUser(1501), 'The parent must survive dropping one of its comments.');
+		self::assertTrue($this->isVisibleForUser(1504), 'A sibling comment must survive dropping another comment.');
+		self::assertTrue($this->isVisibleForUser(1505), 'A sibling comment must survive dropping another comment.');
 	}
 
 	/**
-	 * Dropping a top-level post takes the whole thread with it: Item::markForDeletionById() ends in a
+	 * Dropping a top-level post takes the whole thread with it: Deletion::markForDeletionById() ends in a
 	 * markForDeletion() call over the parent's children, so the comments must disappear along with it.
 	 */
 	public function testDropItemDeletesTopLevelPostWithItsCommentsAndRedirectsToNetwork(): void
@@ -469,15 +646,15 @@ class ItemTest extends ApiTestCase
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
-		// Fixture thread: post-user id 1 is the parent of the comments 2, 4 and 5 (all uid 42).
-		$thread = [1, 2, 4, 5];
+		// Fixture thread: post-user id 1501 is the parent of the comments 1502, 1504 and 1505 (all uid 1042).
+		$thread = [1501, 1502, 1504, 1505];
 
 		foreach ($thread as $id) {
 			self::assertTrue($this->isVisibleForUser($id), sprintf('Item %d must exist before the drop.', $id));
 		}
 
 		try {
-			drop_item(1);
+			drop_item(1501);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
 		} catch (HTTPException\FoundException) {
@@ -495,10 +672,10 @@ class ItemTest extends ApiTestCase
 	}
 
 	/**
-	 * Post-user id 7 is the uid-0 (public/global) copy of uri-id 1, owned by no local user. Logged
-	 * in as uid 42 - who neither owns it nor has a matching remote-contact relation to it - drop_item()
+	 * Post-user id 1507 is the uid-0 (public/global) copy of uri-id 20001, owned by no local user. Logged
+	 * in as uid 1042 - who neither owns it nor has a matching remote-contact relation to it - drop_item()
 	 * takes the permission-denied branch instead of deleting: notice added, redirect to the item's
-	 * own display page (guid "1", shared with post-user id 1 since both reference uri-id 1), and
+	 * own display page (guid "1", shared with post-user id 1501 since both reference uri-id 20001), and
 	 * critically the item is left untouched.
 	 */
 	public function testDropItemPermissionDeniedLeavesItemUntouched(): void
@@ -507,7 +684,7 @@ class ItemTest extends ApiTestCase
 		$header->expects(self::once())->with('Location: https://friendica.local/display/1');
 
 		try {
-			drop_item(7);
+			drop_item(1507);
 			self::fail('Expected a redirect (FoundException)');
 			/** @phpstan-ignore catch.neverThrown (PHPStan can't trace the throw through DI::baseUrl()->redirect() -> System::externalRedirect(); empirically verified by this passing test) */
 		} catch (HTTPException\FoundException) {
@@ -517,7 +694,7 @@ class ItemTest extends ApiTestCase
 		/** @phpstan-ignore deadCode.unreachable (see the catch.neverThrown suppression above) */
 		self::assertContains('Permission denied.', DI::sysmsg()->getNotices());
 
-		$item = DBA::selectFirst('post-user', ['deleted'], ['id' => 7]);
+		$item = DBA::selectFirst('post-user', ['deleted'], ['id' => 1507]);
 		self::assertEquals(0, $item['deleted']);
 	}
 
@@ -575,75 +752,100 @@ class ItemTest extends ApiTestCase
 		}
 	}
 
-	public function testItemContentRequiresAuthentication(): void
+	public function testItemActionRequiresAuthentication(): void
 	{
 		DI::session()->set('authenticated', false);
 		try {
 			$this->expectException(HTTPException\UnauthorizedException::class);
 
-			item_content();
+			item_action();
 		} finally {
 			DI::session()->set('authenticated', true);
 		}
 	}
 
-	public function testItemContentRequiresAtLeastTwoArguments(): void
+	public function testItemActionRequiresFormSecurityToken(): void
 	{
+		unset($_REQUEST['form_security_token']);
+		$this->setArgs('item/block/1501');
+
+		$this->expectException(HTTPException\ForbiddenException::class);
+
+		item_action();
+	}
+
+	public function testItemActionRejectsInvalidFormSecurityToken(): void
+	{
+		$_REQUEST['form_security_token'] = 'invalid';
+		$this->setArgs('item/block/1501');
+
+		$this->expectException(HTTPException\ForbiddenException::class);
+
+		item_action();
+	}
+
+	public function testItemActionRequiresAtLeastTwoArguments(): void
+	{
+		$this->setActionToken();
 		$this->setArgs('item');
 
 		$this->expectException(HTTPException\BadRequestException::class);
 
-		item_content();
+		item_action();
 	}
 
-	public function testItemContentBlockUnknownItemThrowsNotFound(): void
+	public function testItemActionBlockUnknownItemThrowsNotFound(): void
 	{
+		$this->setActionToken();
 		$this->setArgs('item/block/999999');
 
 		$this->expectException(HTTPException\NotFoundException::class);
 
-		item_content();
+		item_action();
 	}
 
-	public function testItemContentBlockNonAjaxRedirectsAfterAction(): void
+	public function testItemActionBlockNonAjaxRedirectsAfterAction(): void
 	{
-		$this->setArgs('item/block/1');
+		$this->setActionToken();
+		$this->setArgs('item/block/1501');
 
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_content();
+			item_action();
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 	}
 
-	public function testItemContentIgnoreNonAjaxRedirectsAfterAction(): void
+	public function testItemActionIgnoreNonAjaxRedirectsAfterAction(): void
 	{
-		$this->setArgs('item/ignore/1');
+		$this->setActionToken();
+		$this->setArgs('item/ignore/1501');
 
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_content();
+			item_action();
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
 		}
 	}
 
-	public function testItemContentCollapseNonAjaxRedirectsAfterAction(): void
+	public function testItemActionCollapseNonAjaxRedirectsAfterAction(): void
 	{
-		$this->setArgs('item/collapse/1');
+		$this->setActionToken();
+		$this->setArgs('item/collapse/1501');
 
 		$header = $this->mockRedirectHeader();
 		$header->expects(self::once())->with('Location: https://friendica.local/network');
 
 		try {
-			item_content();
+			item_action();
 			self::fail('Expected a redirect (FoundException)');
 		} catch (HTTPException\FoundException) {
 			// expected
@@ -651,14 +853,15 @@ class ItemTest extends ApiTestCase
 	}
 
 	/**
-	 * Known gap: the "drop" ajax branch of item_content() calls System::jsonExit(), which cannot be intercepted by PHPUnit.
+	 * Known gap: the "drop" ajax branch of item_action() calls System::jsonExit(), which cannot be intercepted by PHPUnit.
 	 *
 	 * Needs manual/browser verification instead.
 	 */
-	public function testItemContentAjaxBranchesAreNotAutomaticallyTestable(): void
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+	public function testItemActionAjaxBranchesAreNotAutomaticallyTestable(): void
 	{
 		self::markTestIncomplete(
-			'item_content() ajax branches (drop/block/ignore/collapse with DI::mode()->isAjax()) '
+			'item_action() ajax branches (drop/block/ignore/collapse with DI::mode()->isAjax()) '
 			. 'call System::jsonExit(), a raw exit() call that cannot be intercepted by PHPUnit. '
 			. 'Verify manually: ajax drop/block/ignore/collapse return a JSON array [item id, owner id].',
 		);

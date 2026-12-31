@@ -152,7 +152,7 @@ class Index extends BaseUsers
 		switch ($action) {
 			case 'delete':
 				if ($this->session->getLocalUserId() != $uid) {
-					self::checkFormSecurityTokenRedirectOnError($this->baseUrl, 'moderation_users', 't');
+					self::checkFormSecurityTokenRedirectOnError('moderation/users', 'moderation_users', 't');
 					// delete user
 					User::remove($uid);
 

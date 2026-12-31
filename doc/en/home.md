@@ -52,6 +52,7 @@
 * Code structure
     * [Domain-driven design](help/developer/domain-driven-design)
 	* [Addon development](help/developer/addon-development)
+	* [Addon architecture (draft)](help/developer/addon-architecture)
 	* [Smarty 3 templates](help/developer/smarty3-templates)
 	* [Storage backend addon](help/developer/addon-storage-backend)
 * How To

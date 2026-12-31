@@ -20,11 +20,16 @@ use Friendica\Core\System;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\CacheItemEvent;
+use Friendica\Event\InsertPostRemoteEvent;
+use Friendica\Event\ItemTaggedEvent;
+use Friendica\Event\InsertPostRemoteEndEvent;
+use Friendica\Event\PreparePostEndEvent;
+use Friendica\Event\PreparePostEvent;
+use Friendica\Event\PreparePostFilterContentEvent;
+use Friendica\Event\PreparePostStartEvent;
+use Friendica\Event\InsertPostLocalEvent;
 use Friendica\Model\Post\Category;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\HTTPException\ServiceUnavailableException;
 use Friendica\Protocol\Activity;
@@ -33,7 +38,7 @@ use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\Delivery;
 use Friendica\Protocol\Diaspora;
 use Friendica\Util\DateTimeFormat;
-use Friendica\Util\HTTPSignature;
+use Friendica\Util\EmojiReaction;
 use Friendica\Util\Map;
 use Friendica\Util\Network;
 use Friendica\Util\Proxy;
@@ -87,7 +92,7 @@ class Item
 		'uid', 'id', 'parent', 'guid', 'network', 'protocol', 'gravity',
 		'uri-id', 'uri', 'thr-parent-id', 'thr-parent', 'parent-uri-id', 'parent-uri', 'conversation',
 		'commented', 'created', 'edited', 'received', 'verb', 'object-type', 'postopts', 'plink',
-		'wall', 'private', 'starred', 'origin', 'parent-origin', 'title', 'body', 'language', 'sensitive',
+		'wall', 'private', 'starred', 'unseen', 'origin', 'parent-origin', 'title', 'body', 'language', 'sensitive',
 		'content-warning', 'location', 'coord', 'app', 'rendered-hash', 'rendered-html', 'object',
 		'quote-uri', 'quote-uri-id', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'mention', 'global',
 		'author-id', 'author-link', 'author-alias', 'author-name', 'author-avatar', 'author-network', 'author-updated', 'author-gsid', 'author-baseurl', 'author-addr', 'author-uri-id',
@@ -160,6 +165,9 @@ class Item
 	public const CANT_ANNOUNCE = 4;
 	public const CANT_QUOTE    = 8;
 
+	// Number of non-visual attachments from which the list is collapsed by default
+	public const ATTACHMENTS_COLLAPSED = 4;
+
 	/**
 	 * Update existing item entries
 	 *
@@ -216,7 +224,7 @@ class Item
 
 		DI::logger()->info('Updating per single row method', ['fields' => $fields, 'condition' => $condition]);
 
-		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'author-network', 'quote-uri-id'], $condition);
+		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'wall', 'author-network', 'quote-uri-id'], $condition);
 
 		$notify_items = [];
 
@@ -255,6 +263,10 @@ class Item
 				$searchtext = Post\Engagement::getSearchTextForUriId($item['uri-id'], true);
 				DBA::update('post-engagement', ['searchtext' => $searchtext], ['uri-id' => $item['uri-id']]);
 				Post\SearchIndex::update($item['uri-id']);
+
+				if ($item['origin'] && $item['wall'] && $item['uid']) {
+					DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $item['uid']);
+				}
 			}
 
 			if (!empty($fields['file'])) {
@@ -296,15 +308,12 @@ class Item
 	 * @param array   $condition The condition for finding the item entries
 	 * @param integer $priority  Priority for the notification
 	 * @return void
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @deprecated 2026.11 - Use \Friendica\Post\Deletion::markForDeletion() instead
+	 * @see \Friendica\Post\Deletion::markForDeletion()
 	 */
 	public static function markForDeletion(array $condition, int $priority = Worker::PRIORITY_HIGH)
 	{
-		$items = Post::select(['id'], $condition);
-		while ($item = Post::fetch($items)) {
-			self::markForDeletionById($item['id'], $priority);
-		}
-		DBA::close($items);
+		DI::postDeletion()->markForDeletion($condition, $priority);
 	}
 
 	/**
@@ -313,28 +322,12 @@ class Item
 	 * @param array   $condition The condition for finding the item entries
 	 * @param integer $uid       User who wants to delete this item
 	 * @return void
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @deprecated 2026.11 - Use \Friendica\Post\Deletion::deleteForUser() instead
+	 * @see \Friendica\Post\Deletion::deleteForUser()
 	 */
 	public static function deleteForUser(array $condition, int $uid)
 	{
-		if ($uid == 0) {
-			return;
-		}
-
-		$items = Post::select(['id', 'uid', 'uri-id'], $condition);
-		while ($item = Post::fetch($items)) {
-			if (in_array($item['uid'], [$uid, 0])) {
-				Post\User::update($item['uri-id'], $uid, ['hidden' => true], true);
-				Post\ThreadUser::update($item['uri-id'], $uid, ['hidden' => true], true);
-			}
-
-			if ($item['uid'] == $uid) {
-				self::markForDeletionById($item['id'], Worker::PRIORITY_HIGH);
-			} elseif ($item['uid'] != 0) {
-				DI::logger()->warning('Wrong ownership. Not deleting item', ['id' => $item['id']]);
-			}
-		}
-		DBA::close($items);
+		DI::postDeletion()->deleteForUser($condition, $uid);
 	}
 
 	/**
@@ -343,113 +336,39 @@ class Item
 	 * @param integer $item_id
 	 * @param integer $priority Priority for the notification
 	 * @return boolean success
-	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 * @deprecated 2026.11 - Use \Friendica\Post\Deletion::markForDeletionById() instead
+	 * @see \Friendica\Post\Deletion::markForDeletionById()
 	 */
 	public static function markForDeletionById(int $item_id, int $priority = Worker::PRIORITY_HIGH): bool
 	{
-		DI::logger()->info('Mark item for deletion by id', ['id' => $item_id]);
-		// locate item to be deleted
-		$fields = [
-			'id', 'uri', 'uri-id', 'uid', 'parent', 'parent-uri-id', 'origin',
-			'thr-parent-id', 'deleted', 'resource-id', 'event-id', 'vid', 'body',
-			'verb', 'object-type', 'object', 'target', 'contact-id', 'psid', 'gravity',
-		];
-		$item = Post::selectFirst($fields, ['id' => $item_id]);
-		if (!DBA::isResult($item)) {
-			DI::logger()->info('Item not found.', ['id' => $item_id]);
-			return false;
+		return DI::postDeletion()->markForDeletionById($item_id, $priority);
+	}
+
+	/**
+	 * Mastodon knows only one favourite per account, so there is only one "Like" per user and post.
+	 * Every further Like with an emoji is stored (and sent) as an "EmojiReact".
+	 *
+	 * @param array $item Item that is about to be stored
+	 * @return string Verb of the item
+	 */
+	private static function getVerbForLike(array $item): string
+	{
+		$verb = $item['verb'] ?? '';
+
+		if (($item['gravity'] != self::GRAVITY_ACTIVITY) || ($verb != Activity::LIKE) || !EmojiReaction::isReaction((string) ($item['body'] ?? ''))) {
+			return $verb;
 		}
 
-		if ($item['deleted']) {
-			DI::logger()->info('Item has already been marked for deletion.', ['id' => $item_id]);
-			return false;
+		$exists = Post::exists(DBA::mergeConditions(
+			['thr-parent-id' => $item['thr-parent-id'], 'author-id' => $item['author-id'], 'uid' => $item['uid'], 'gravity' => self::GRAVITY_ACTIVITY, 'vid' => Verb::getID(Activity::LIKE), 'deleted' => false],
+			['NOT `uri-id` = ?', $item['uri-id']],
+		));
+		if (!$exists) {
+			return $verb;
 		}
 
-		$parent = Post::selectFirst(['origin'], ['id' => $item['parent']]);
-		if (!DBA::isResult($parent)) {
-			$parent = ['origin' => false];
-		}
-
-		// clean up categories and tags so they don't end up as orphans
-		Post\Category::deleteByURIId($item['uri-id'], $item['uid']);
-
-		/*
-		 * If item is a link to a photo resource, nuke all the associated photos
-		 * (visitors will not have photo resources)
-		 * This only applies to photos uploaded from the photos page. Photos inserted into a post do not
-		 * generate a resource-id and therefore aren't intimately linked to the item.
-		 */
-		/// @TODO: this should first check if photo is used elsewhere
-		if ($item['resource-id']) {
-			Photo::delete(['resource-id' => $item['resource-id'], 'uid' => $item['uid']]);
-		}
-
-		// If item is a link to an event, delete the event.
-		if (intval($item['event-id'])) {
-			Event::delete($item['event-id']);
-		}
-
-		// Set the item to "deleted"
-		$item_fields = ['deleted' => true, 'edited' => DateTimeFormat::utcNow(), 'changed' => DateTimeFormat::utcNow()];
-		Post::update($item_fields, ['id' => $item['id']]);
-
-		Post\Category::storeTextByURIId($item['uri-id'], $item['uid'], '');
-
-		if (!Post::exists(["`uri-id` = ? AND `uid` != 0 AND NOT `deleted`", $item['uri-id']])) {
-			self::markForDeletion(['uri-id' => $item['uri-id'], 'uid' => 0, 'deleted' => false], $priority);
-		}
-
-		if ($item['gravity'] == self::GRAVITY_PARENT && !Post::exists(["`uri-id` = ? AND NOT `deleted`", $item['uri-id']])) {
-			Post\Engagement::delete($item['uri-id']);
-		}
-
-		Post\DeliveryData::delete($item['uri-id']);
-
-		// If it's the parent of a comment thread, kill all the kids
-		if ($item['gravity'] == self::GRAVITY_PARENT && !is_null($item['parent'])) {
-			self::markForDeletion(['parent' => $item['parent'], 'deleted' => false], $priority);
-		}
-
-		if ($item['uid'] == 0 && $item['gravity'] == self::GRAVITY_PARENT) {
-			$posts = DI::keyValue()->get('nodeinfo_total_posts') ?? 0;
-			DI::keyValue()->set('nodeinfo_total_posts', $posts - 1);
-		} elseif ($item['uid'] == 0 && $item['gravity'] == self::GRAVITY_COMMENT) {
-			$comments = DI::keyValue()->get('nodeinfo_total_comments') ?? 0;
-			DI::keyValue()->set('nodeinfo_total_comments', $comments - 1);
-		}
-
-		// Is it our comment and/or our thread?
-		if (($item['origin'] || $parent['origin']) && ($item['uid'] != 0)) {
-			if ($item['origin'] && $item['gravity'] == self::GRAVITY_PARENT) {
-				$posts = DI::keyValue()->get('nodeinfo_local_posts') ?? 0;
-				DI::keyValue()->set('nodeinfo_local_posts', $posts - 1);
-			} elseif ($item['origin'] && $item['gravity'] == self::GRAVITY_COMMENT) {
-				$comments = DI::keyValue()->get('nodeinfo_local_comments') ?? 0;
-				DI::keyValue()->set('nodeinfo_local_comments', $comments - 1);
-			}
-
-			// When we delete the original post we will delete all existing copies on the server as well
-			self::markForDeletion(['uri-id' => $item['uri-id'], 'deleted' => false], $priority);
-
-			// send the notification upstream/downstream
-			if ($priority) {
-				Worker::add(['priority' => $priority, 'dont_fork' => true], 'Notifier', Delivery::DELETION, (int) $item['uri-id'], (int) $item['uid']);
-			}
-		} elseif ($item['uid'] != 0) {
-			Post\User::update($item['uri-id'], $item['uid'], ['hidden' => true]);
-			Post\ThreadUser::update($item['uri-id'], $item['uid'], ['hidden' => true]);
-		}
-
-		DI::notify()->deleteForItem($item['uri-id']);
-		DI::notification()->deleteForItem($item['uri-id']);
-
-		if (in_array($item['gravity'], [self::GRAVITY_ACTIVITY, self::GRAVITY_COMMENT])) {
-			Post\Counts::update($item['thr-parent-id'], $item['parent-uri-id'], $item['vid'], $item['verb'], $item['body']);
-		}
-
-		DI::logger()->info('Item has been marked for deletion.', ['id' => $item_id]);
-
-		return true;
+		DI::logger()->debug('There already is a like from this author, storing the reaction as an emoji reaction', ['uri-id' => $item['uri-id'], 'thr-parent-id' => $item['thr-parent-id'], 'author-id' => $item['author-id']]);
+		return Activity::EMOJIREACT;
 	}
 
 	/**
@@ -683,9 +602,7 @@ class Item
 			return 0;
 		}
 
-		if (!isset($item['post-type'])) {
-			$item['post-type'] = empty($item['title']) ? self::PT_NOTE : self::PT_ARTICLE;
-		}
+		$item['post-type'] ??= empty($item['title']) ? self::PT_NOTE : self::PT_ARTICLE;
 
 		$uid = intval($item['uid']);
 
@@ -728,6 +645,8 @@ class Item
 			$parent_id     = (int) $toplevel_parent['id'];
 			$item          = $itemHelper->handleToplevelParent($item, $toplevel_parent, $defined_permissions);
 			$parent_origin = $toplevel_parent['origin'];
+
+			Post\ThreadUser::ensure($toplevel_parent['uri-id'], $toplevel_parent['uid'], $parent_id);
 		} else {
 			$parent_id     = 0;
 			$parent_origin = $item['origin'];
@@ -752,6 +671,18 @@ class Item
 
 		$item['parent-uri-id'] = ItemURI::getIdByURI($item['parent-uri']);
 		$item['thr-parent-id'] = ItemURI::getIdByURI($item['thr-parent']);
+
+		$item['verb'] = self::getVerbForLike($item);
+
+		// Local comments on a sensitive post are sensitive as well
+		if ($item['origin'] && ($item['gravity'] == self::GRAVITY_COMMENT) && empty($item['sensitive']) && Post::exists(['uri-id' => $item['thr-parent-id'], 'sensitive' => true])) {
+			$item['sensitive'] = true;
+		}
+
+		// Local comments on a public post that is addressed to an audience (group) are unlisted
+		if (Tag::isUnlistedGroupReply($item)) {
+			$item['private'] = self::UNLISTED;
+		}
 
 		if (!empty($item['conversation']) && empty($item['conversation-id'])) {
 			$item['conversation-id'] = ItemURI::getIdByURI($item['conversation']);
@@ -783,9 +714,7 @@ class Item
 			$item['parent'] = $parent_id;
 
 			// Trigger automatic reactions for addons
-			if (!isset($item['api_source'])) {
-				$item['api_source'] = true;
-			}
+			$item['api_source'] ??= true;
 
 			// We have to tell the hooks who we are - this really should be improved
 			if (!DI::userSession()->getLocalUserId()) {
@@ -796,26 +725,20 @@ class Item
 				$dummy_session = false;
 			}
 
-			$hook_data = [
-				'item' => $item,
-			];
-
-			$hook_data = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_LOCAL, $hook_data),
-			)->getArray();
+			$event = $eventDispatcher->dispatch(
+				new InsertPostLocalEvent($item),
+			);
 
 			/** @var array<string,mixed> */
-			$item = $hook_data['item'] ?? $item;
+			$item = $event->getItemArray();
 
 			if ($dummy_session) {
 				unset($_SESSION['authenticated']);
 				unset($_SESSION['uid']);
 			}
 		} elseif (!$notify) {
-			/** @var array<string,mixed> */
-			$item = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_REMOTE, $item),
-			)->getArray();
+			$insertPostRemoteEvent = $eventDispatcher->dispatch(new InsertPostRemoteEvent($item));
+			$item                  = $insertPostRemoteEvent->getItemArray();
 		}
 
 		if (!empty($item['cancel'])) {
@@ -858,8 +781,13 @@ class Item
 			unset($item['attachments']);
 		}
 
+		if (isset($item['question'])) {
+			DI::pollEditing()->create($item['uri-id'], $item['question']);
+			unset($item['question']);
+		}
+
 		if (empty($item['quote-uri-id'])) {
-			$quote_id = self::getQuoteUriId($item['body']);
+			$quote_id = DI::postFetcher()->getQuoteUriId($item['body']);
 			if (!empty($quote_id)) {
 				// This is one of these "should not happen" situations.
 				// The protocol implementations should already have done this job.
@@ -925,6 +853,11 @@ class Item
 			Tag::storeFromBody($item['uri-id'], $item['body']);
 		}
 
+		if (!empty($item['audience'])) {
+			DI::logger()->debug('Store group audience', ['uri-id' => $item['uri-id'], 'audience' => $item['audience']]);
+			Tag::store($item['uri-id'], Tag::AUDIENCE, $item['audience'], $item['audience']);
+		}
+
 		if (in_array($item['gravity'], [self::GRAVITY_PARENT, self::GRAVITY_COMMENT]) && (!isset($item['sensitive']) || is_null($item['sensitive']))) {
 			$item['sensitive'] = Tag::existsTagForPost($item['uri-id'], 'nsfw');
 		}
@@ -944,7 +877,7 @@ class Item
 		}
 
 		// The content of activities normally doesn't matter - except for emoji activities
-		if (in_array($item['gravity'], [self::GRAVITY_PARENT, self::GRAVITY_COMMENT]) || in_array($item['verb'], [Activity::LIKE, Activity::DISLIKE, Activity::EMOJIREACT]) && !empty($item['body']) && (mb_strlen((string) $item['body']) == 1)) {
+		if (in_array($item['gravity'], [self::GRAVITY_PARENT, self::GRAVITY_COMMENT]) || in_array($item['verb'], [Activity::LIKE, Activity::DISLIKE, Activity::EMOJIREACT]) && EmojiReaction::isReaction((string) $item['body'])) {
 			if (!Post\Content::exists($item['uri-id']) && !Post\Content::insert($item['uri-id'], $item)) {
 				DI::logger()->error('Post-Content entry was not inserted', ['uri-id' => $item['uri-id']]);
 			}
@@ -995,7 +928,7 @@ class Item
 		if ($item['gravity'] == self::GRAVITY_PARENT) {
 			$item['post-user-id'] = $post_user_id;
 			if (!Post\ThreadUser::insert($item['uri-id'], $item['uid'], $item)) {
-				DI::logger()->error('Post-Thread-User entry was not inserted', ['uri-id' => $item['uri-id']]);
+				DI::logger()->error('Post-Thread-User entry was not inserted', ['uri-id' => $item['uri-id'], 'uid' => $item['uid'], 'network' => $item['network'], 'post-user-id' => $post_user_id, 'error' => DBA::errorNo() . ': ' . DBA::errorMessage()]);
 			}
 		}
 
@@ -1071,6 +1004,10 @@ class Item
 
 		Post\Origin::insert($posted_item);
 
+		if ($posted_item['origin'] && $posted_item['wall'] && $posted_item['uid']) {
+			DI::cache()->delete(Tag::TAG_CLOUD_CACHE_KEY . $posted_item['uid']);
+		}
+
 		// update the commented timestamp on the parent
 		if (DI::config()->get('system', 'like_no_comment')) {
 			// Update when it is a comment
@@ -1106,9 +1043,8 @@ class Item
 		} else {
 			$eventDispatcher = DI::eventDispatcher();
 
-			$posted_item = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_REMOTE_END, $posted_item),
-			)->getArray();
+			$insertPostRemoteEndEvent = $eventDispatcher->dispatch(new InsertPostRemoteEndEvent($posted_item));
+			$posted_item              = $insertPostRemoteEndEvent->getItemArray();
 		}
 
 		if ($posted_item['gravity'] === self::GRAVITY_PARENT) {
@@ -1174,6 +1110,7 @@ class Item
 			// Fill the cache with the rendered content.
 			if (in_array($posted_item['gravity'], [self::GRAVITY_PARENT, self::GRAVITY_COMMENT])) {
 				self::updateDisplayCache($posted_item['uri-id']);
+				self::updateApiCache($posted_item);
 			}
 
 			if (in_array($posted_item['gravity'], [self::GRAVITY_ACTIVITY, self::GRAVITY_COMMENT])) {
@@ -1199,7 +1136,11 @@ class Item
 			}
 		}
 
-		if ($posted_item['uid'] !== 0 && ($posted_item['origin'] || !in_array($posted_item['network'], Protocol::FEDERATED))) {
+		// Technical activities like "view" don't change anything for the channels
+		if ($posted_item['uid'] !== 0
+			&& ($posted_item['origin'] || !in_array($posted_item['network'], Protocol::FEDERATED))
+			&& !in_array($posted_item['verb'], Activity::TECHNICAL_ACTIVITIES)
+		) {
 			self::addPostToChannel($posted_item['uri-id'], $posted_item['uid']);
 		}
 
@@ -1331,6 +1272,26 @@ class Item
 		}
 
 		self::prepareBody($item, false, false, true);
+	}
+
+	/**
+	 * Fill the cache with the content as it is rendered for the API
+	 *
+	 * @param array $item Item array with the fields "uri-id" and "uid"
+	 * @return void
+	 */
+	private static function updateApiCache(array $item): void
+	{
+		// The API renders the same fields as it fetches them here, otherwise the cached entry would never be used.
+		$content = Post::selectFirst(['body', 'raw-body'], ['uri-id' => $item['uri-id'], 'uid' => $item['uid']]);
+		if (!$content) {
+			return;
+		}
+
+		$renderedContent = DI::renderedContent();
+
+		$renderedContent->convert($item['uri-id'], $content['body'], BBCode::EXTERNAL);
+		$renderedContent->convert($item['uri-id'], BBCode::setMentionsToNicknames($content['raw-body'] ?? $content['body']), BBCode::MASTODON_API);
 	}
 
 	/**
@@ -2021,9 +1982,7 @@ class Item
 			// This sorting is important when there are hashtags that are part of other hashtags
 			// Otherwise there could be problems with hashtags like #test and #test2
 			// Because of this we are sorting from the longest to the shortest tag.
-			usort($tags, function ($a, $b) {
-				return strlen($b) <=> strlen($a);
-			});
+			usort($tags, fn ($a, $b): int => strlen($b) <=> strlen($a));
 
 			$URLSearchString = "^\[\]";
 
@@ -2039,25 +1998,19 @@ class Item
 			// mask hashtags inside of url, bookmarks and attachments to avoid urls in urls
 			$body = preg_replace_callback(
 				"/\[url\=([$URLSearchString]*)\](.*?)\[\/url\]/ism",
-				function ($match) {
-					return ("[url=" . str_replace("#", "&num;", $match[1]) . "]" . str_replace("#", "&num;", $match[2]) . "[/url]");
-				},
+				fn ($match): string => "[url=" . str_replace("#", "&num;", $match[1]) . "]" . str_replace("#", "&num;", $match[2]) . "[/url]",
 				(string) $body,
 			);
 
 			$body = preg_replace_callback(
 				"/\[bookmark\=([$URLSearchString]*)\](.*?)\[\/bookmark\]/ism",
-				function ($match) {
-					return ("[bookmark=" . str_replace("#", "&num;", $match[1]) . "]" . str_replace("#", "&num;", $match[2]) . "[/bookmark]");
-				},
+				fn ($match): string => "[bookmark=" . str_replace("#", "&num;", $match[1]) . "]" . str_replace("#", "&num;", $match[2]) . "[/bookmark]",
 				(string) $body,
 			);
 
 			$body = preg_replace_callback(
 				"/\[attachment (.*?)\](.*?)\[\/attachment\]/ism",
-				function ($match) {
-					return ("[attachment " . str_replace("#", "&num;", $match[1]) . "]" . $match[2] . "[/attachment]");
-				},
+				fn ($match): string => "[attachment " . str_replace("#", "&num;", $match[1]) . "]" . $match[2] . "[/attachment]",
 				(string) $body,
 			);
 
@@ -2125,15 +2078,8 @@ class Item
 				return true;
 			}
 
-			$eventDispatcher = DI::eventDispatcher();
-
-			$arr = [
-				'item' => $item,
-				'user' => $owner,
-			];
-
-			$eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::ITEM_TAGGED, $arr),
+			DI::eventDispatcher()->dispatch(
+				new ItemTaggedEvent($item, $owner),
 			);
 		} else {
 			if (Tag::isMentioned($item['parent-uri-id'], $owner['url'])) {
@@ -2472,6 +2418,11 @@ class Item
 
 		if ($expire_network_only) {
 			$condition[0] .= " AND NOT `wall`";
+		} else {
+			// Both values are listed, so that the database can use the index on "uid", "wall" and "received"
+			$condition[0] .= " AND `wall` IN (?, ?)";
+			$condition[] = false;
+			$condition[] = true;
 		}
 
 		if ($network != "") {
@@ -2526,7 +2477,7 @@ class Item
 				continue;
 			}
 
-			self::markForDeletionById($item['id'], $priority);
+			DI::postDeletion()->markForDeletionById($item['id'], $priority);
 
 			++$expired;
 		}
@@ -2565,23 +2516,30 @@ class Item
 	 *            Activity verb. One of
 	 *            like, unlike, dislike, undislike, attendyes, unattendyes,
 	 *            attendno, unattendno, attendmaybe, unattendmaybe,
-	 *            announce, unannounce
+	 *            announce, unannounce, react, unreact
 	 * @param int    $uid
 	 * @param string $allow_cid
 	 * @param string $allow_gid
 	 * @param string $deny_cid
 	 * @param string $deny_gid
+	 * @param string $reaction  Emoji for the "react" and "unreact" verbs
 	 * @return bool
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 * @throws \ImagickException
 	 */
-	public static function performActivity(int $item_id, string $verb, int $uid, ?string $allow_cid = null, ?string $allow_gid = null, ?string $deny_cid = null, ?string $deny_gid = null): bool
+	public static function performActivity(int $item_id, string $verb, int $uid, ?string $allow_cid = null, ?string $allow_gid = null, ?string $deny_cid = null, ?string $deny_gid = null, string $reaction = ''): bool
 	{
 		if (empty($uid)) {
 			return false;
 		}
 
-		DI::logger()->notice('Start create activity', ['verb' => $verb, 'item' => $item_id, 'user' => $uid]);
+		DI::logger()->notice('Start create activity', ['verb' => $verb, 'item' => $item_id, 'user' => $uid, 'reaction' => $reaction]);
+
+		$isReactionVerb = in_array($verb, ['react', 'unreact']);
+		if ($isReactionVerb ? !EmojiReaction::isReaction($reaction) : $reaction !== '') {
+			DI::logger()->notice('Invalid reaction', ['reaction' => $reaction, 'item' => $item_id]);
+			return false;
+		}
 
 		$item = Post::selectFirst(self::ITEM_FIELDLIST, ['id' => $item_id]);
 		if (!DBA::isResult($item)) {
@@ -2654,6 +2612,11 @@ class Item
 			case 'unview':
 				$activity = Activity::VIEW;
 				break;
+			case 'react':
+			case 'unreact':
+				// Positive reactions are sent as likes, so that systems without emoji reactions show them as well
+				$activity = EmojiReaction::isPositiveReaction($reaction) ? Activity::LIKE : Activity::EMOJIREACT;
+				break;
 			default:
 				DI::logger()->warning('unknown verb', ['verb' => $verb, 'item' => $item_id]);
 				return false;
@@ -2674,6 +2637,9 @@ class Item
 			foreach ($verbs as $verb) {
 				$vids[] = Verb::getID($verb);
 			}
+		} elseif ($reaction !== '') {
+			// A reaction is stored as "Like", unless the user already has a like on the post
+			$vids = [Verb::getID(Activity::LIKE), Verb::getID(Activity::EMOJIREACT)];
 		} else {
 			$vids = Verb::getID($activity);
 		}
@@ -2682,9 +2648,19 @@ class Item
 			'vid'       => $vids, 'deleted' => false, 'gravity' => self::GRAVITY_ACTIVITY,
 			'author-id' => $author_id, 'uid' => $uid, 'thr-parent-id' => $uri_id,
 		];
+		if ($reaction !== '') {
+			$condition = DBA::mergeConditions($condition, ['BINARY `body` = ?', $reaction]);
+		} elseif (in_array($activity, [Activity::LIKE, Activity::DISLIKE])) {
+			// Likes with an emoji are reactions, plain likes have no body or the verb as body
+			$condition = DBA::mergeConditions($condition, ["(`body` IS NULL OR `body` IN ('', ?))", $activity]);
+		}
 		$like_item = Post::selectFirst(['id', 'guid', 'verb'], $condition);
 
 		if (DBA::isResult($like_item)) {
+			if ($reaction !== '') {
+				$activity = $like_item['verb'];
+			}
+
 			/**
 			 * Truth table for existing activities
 			 *
@@ -2709,7 +2685,7 @@ class Item
 			 * ‡ The "mode = delete" is returning early whether an existing activity was found or not.
 			 */
 			if ($mode == 'create' xor $like_item['verb'] == $activity) {
-				self::markForDeletionById($like_item['id']);
+				DI::postDeletion()->markForDeletionById($like_item['id']);
 			}
 
 			if (!$event_verb_flag || $like_item['verb'] == $activity) {
@@ -2739,7 +2715,7 @@ class Item
 			'thr-parent'  => $item['uri'],
 			'owner-id'    => $author_id,
 			'author-id'   => $author_id,
-			'body'        => $activity,
+			'body'        => $reaction ?: $activity,
 			'verb'        => $activity,
 			'object-type' => $objtype,
 			'allow_cid'   => $allow_cid ?? $item['allow_cid'],
@@ -2776,32 +2752,12 @@ class Item
 	 *
 	 * @param integer $owner_id User ID for which the permissions should be fetched
 	 * @return array condition
+	 * @deprecated 2026.11 - Use \Friendica\Security\PostPermissions::getConditionArray() instead
+	 * @see \Friendica\Security\PostPermissions::getConditionArray()
 	 */
 	public static function getPermissionsConditionArrayByUserId(int $owner_id): array
 	{
-		$local_user  = DI::userSession()->getLocalUserId();
-		$remote_user = DI::userSession()->getRemoteContactID($owner_id);
-
-		// default permissions - anonymous user
-		$condition = ["`private` != ?", self::PRIVATE];
-
-		if ($local_user && ($local_user == $owner_id)) {
-			// Profile owner - everything is visible
-			$condition = [];
-		} elseif ($remote_user) {
-			// Authenticated visitor - fetch the matching permissionsets
-			$permissionSets = DI::permissionSet()->selectByContactId($remote_user, $owner_id);
-			if (count($permissionSets) > 0) {
-				$condition = [
-					"(`private` != ? OR (`private` = ? AND `wall`
-					AND `psid` IN (" . implode(', ', array_fill(0, count($permissionSets), '?')) . ")))",
-					self::PRIVATE, self::PRIVATE,
-				];
-				$condition = array_merge($condition, $permissionSets->column('id'));
-			}
-		}
-
-		return $condition;
+		return DI::postPermissions()->getConditionArray($owner_id);
 	}
 
 	/**
@@ -2810,46 +2766,12 @@ class Item
 	 * @param int $owner_id
 	 * @param string $table
 	 * @return string
+	 * @deprecated 2026.11 - Use \Friendica\Security\PostPermissions::getSQL() instead
+	 * @see \Friendica\Security\PostPermissions::getSQL()
 	 */
 	public static function getPermissionsSQLByUserId(int $owner_id, string $table = ''): string
 	{
-		$local_user  = DI::userSession()->getLocalUserId();
-		$remote_user = DI::userSession()->getRemoteContactID($owner_id);
-
-		if (!empty($table)) {
-			$table = DBA::quoteIdentifier($table) . '.';
-		}
-
-		// Profile owner - everything is visible
-		if ($local_user && ($local_user == $owner_id)) {
-			return '';
-		}
-
-		if ($remote_user) {
-			/*
-			 * Authenticated visitor. Unless pre-verified,
-			 * check that the contact belongs to this $owner_id
-			 * and load the circles the visitor belongs to.
-			 * If pre-verified, the caller is expected to have already
-			 * done this and passed the circles into this function.
-			 */
-			$permissionSets = DI::permissionSet()->selectByContactId($remote_user, $owner_id);
-
-			$sql_set = '';
-
-			if (count($permissionSets) > 0) {
-				$sql_set = sprintf(" OR (" . $table . "`private` = %d AND " . $table . "`wall` AND " . $table . "`psid` IN (", self::PRIVATE) . implode(',', $permissionSets->column('id')) . "))";
-			}
-
-			return sprintf(" AND (" . $table . "`private` != %d", self::PRIVATE) . $sql_set . ")";
-		}
-
-		/*
-		 * Construct permissions
-		 *
-		 * default permissions - anonymous user
-		 */
-		return sprintf(" AND " . $table . "`private` != %d", self::PRIVATE);
+		return DI::postPermissions()->getSQL($owner_id, $table);
 	}
 
 	/**
@@ -2872,6 +2794,29 @@ class Item
 		}
 
 		return $l10n->t('post');
+	}
+
+	/**
+	 * Convert the given body to HTML and let addons modify the result
+	 *
+	 * @param array  $item          Item array
+	 * @param string $render_body   Body to be converted
+	 * @param string $original_body Original body used for the cache hash
+	 * @return array Item array with updated "rendered-html" and "rendered-hash"
+	 */
+	private static function renderBody(array $item, string $render_body, string $original_body): array
+	{
+		$item['rendered-html'] = BBCode::convertForUriId($item['uri-id'], $render_body);
+		$item['rendered-hash'] = hash('md5', BBCode::VERSION . '::' . $original_body);
+
+		$event = DI::eventDispatcher()->dispatch(
+			new CacheItemEvent($item, $item['rendered-html'], $item['rendered-hash']),
+		);
+
+		$item['rendered-html'] = $event->getRenderedHtml();
+		$item['rendered-hash'] = $event->getRenderedHash();
+
+		return $item;
 	}
 
 	/**
@@ -2898,24 +2843,7 @@ class Item
 			|| $rendered_hash != hash('md5', BBCode::VERSION . '::' . $body)
 			|| DI::config()->get('system', 'ignore_cache')
 		) {
-			$item['rendered-html'] = BBCode::convertForUriId($item['uri-id'], $item['body']);
-			$item['rendered-hash'] = hash('md5', BBCode::VERSION . '::' . $body);
-
-			$hook_data = [
-				'rendered-html' => $item['rendered-html'],
-				'rendered-hash' => $item['rendered-hash'],
-				'item'          => $item,
-			];
-
-			$eventDispatcher = DI::eventDispatcher();
-
-			$hook_data = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::CACHE_ITEM, $hook_data),
-			)->getArray();
-
-			$item['rendered-html'] = $hook_data['rendered-html'];
-			$item['rendered-hash'] = $hook_data['rendered-hash'];
-			unset($hook_data);
+			$item = self::renderBody($item, (string) $item['body'], (string) $body);
 
 			// Update if the generated values differ from the existing ones
 			if ((($rendered_hash != $item['rendered-hash']) || ($rendered_html != $item['rendered-html'])) && !empty($item['id'])) {
@@ -2950,28 +2878,34 @@ class Item
 		$uid             = DI::userSession()->getLocalUserId();
 		$eventDispatcher = DI::eventDispatcher();
 
-		$hook_data = [
-			'item' => $item,
-		];
+		$preparePostStartEvent = $eventDispatcher->dispatch(new PreparePostStartEvent($item));
+		$item                  = $preparePostStartEvent->getItemArray();
 
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PREPARE_POST_START, $hook_data),
-		)->getArray();
+		$tags = Tag::populateFromItem($item);
 
-		$item = $hook_data['item'] ?? $item;
+		$item['tags']              = $tags['tags'];
+		$item['hashtags']          = $tags['hashtags'];
+		$item['mentions']          = $tags['mentions'];
+		$item['implicit_mentions'] = $tags['implicit_mentions'];
+
+		$item['federated_categories'] = $tags['federated_categories'];
 
 		// In order to provide theme developers more possibilities, event items
 		// are treated differently.
 		if ($item['object-type'] === Activity\ObjectType::EVENT && isset($item['event-id'])) {
 			$ev = Event::getItemHTML($item);
+
+			if ($attach) {
+				$splitAttachments = DI::postMediaRepository()->splitAttachments($item['uri-id'], [], $item['has-media'] ?? false, $uid != 0);
+				$splitAttachments = self::moveExternalMedia($splitAttachments, $item, $uid);
+
+				$ev = self::addVisualAttachments($splitAttachments['visual'], $item, $ev, false, $uid);
+				$ev = self::addNonVisualAttachments($splitAttachments['additional'], $item, $ev, $uid);
+				$ev = self::addHiddenAttachments($splitAttachments['hidden'], $item, $ev);
+			}
+
 			return $ev;
 		}
-
-		$tags = Tag::populateFromItem($item);
-
-		$item['tags']     = $tags['tags'];
-		$item['hashtags'] = $tags['hashtags'];
-		$item['mentions'] = $tags['mentions'];
 
 		if (!$is_preview) {
 			$item['body'] = preg_replace("#\s*\[attachment .*?].*?\[/attachment]\s*#ism", "\n", (string) $item['body']);
@@ -3051,7 +2985,17 @@ class Item
 		$itemSplitAttachments = DI::postMediaRepository()->splitAttachments($item['uri-id'], $shared_links, $item['has-media'] ?? false, $uid != 0);
 		$item['body']         = self::replaceVisualAttachments($itemSplitAttachments['visual'], $item['body'] ?? '');
 
-		self::putInCache($item);
+		// Images that are hidden from the visitor must not be rendered from the body.
+		// The result differs per viewer, so it must not be stored in the shared cache.
+		$hidden_urls  = self::getHiddenImageUrls($itemSplitAttachments['hidden']);
+		$hidden_urls  = array_merge($hidden_urls, self::getHiddenImageUrls($sharedSplitAttachments['hidden'] ?? new PostMedias()));
+		$visible_body = Post\Media::removeImagesByUrl($hidden_urls, $item['body']);
+
+		if (!$only_cache && ($visible_body !== $item['body'])) {
+			$item = self::renderBody($item, $visible_body, $body);
+		} else {
+			self::putInCache($item);
+		}
 		$item['body'] = $body;
 		$s            = $item["rendered-html"];
 
@@ -3076,17 +3020,11 @@ class Item
 
 			$item['attachments'] = $itemSplitAttachments;
 
-			$hook_data = [
-				'item'           => $item,
-				'filter_reasons' => $filter_reasons,
-			];
+			$event = $eventDispatcher->dispatch(
+				new PreparePostFilterContentEvent($item, $uid, $filter_reasons),
+			);
 
-			$hook_data = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::PREPARE_POST_FILTER_CONTENT, $hook_data),
-			)->getArray();
-
-			$filter_reasons = $hook_data['filter_reasons'];
-			unset($hook_data);
+			$filter_reasons = $event->getFilterReasons();
 		}
 
 		if (!empty($shared_item['uri-id'])) {
@@ -3097,20 +3035,11 @@ class Item
 			$s = self::replacePlatformIcon($s, $shared_item, $uid);
 		}
 
-		$hook_data = [
-			'item'           => $item,
-			'html'           => $s,
-			'preview'        => $is_preview,
-			'filter_reasons' => $filter_reasons,
-		];
+		$event = $eventDispatcher->dispatch(
+			new PreparePostEvent($item, $s, $is_preview, $filter_reasons),
+		);
 
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PREPARE_POST, $hook_data),
-		)->getArray();
-
-		$s = $hook_data['html'];
-
-		unset($hook_data);
+		$s = $event->getHtml();
 
 		if (!$attach) {
 			// Replace the blockquotes with quotes that are used in mails.
@@ -3119,11 +3048,15 @@ class Item
 			return $s;
 		}
 
+		$itemSplitAttachments = self::moveExternalMedia($itemSplitAttachments, $item, $uid);
+
 		if (!empty($sharedSplitAttachments)) {
+			$sharedSplitAttachments = self::moveExternalMedia($sharedSplitAttachments, $shared_item, $uid);
+
 			$s    = self::addGallery($s, $sharedSplitAttachments['visual']);
 			$s    = self::addVisualAttachments($sharedSplitAttachments['visual'], $shared_item, $s, true, $uid);
 			$s    = self::addLinkAttachment($shared_uri_id ?: $item['uri-id'], $sharedSplitAttachments, $body, $s, true, $quote_shared_links, $uid, $shared_item);
-			$s    = self::addNonVisualAttachments($sharedSplitAttachments['additional'], $item, $s);
+			$s    = self::addNonVisualAttachments($sharedSplitAttachments['additional'], $item, $s, $uid);
 			$s    = self::addHiddenAttachments($sharedSplitAttachments['hidden'], $item, $s);
 			$body = BBCode::removeSharedData($body);
 		}
@@ -3137,9 +3070,9 @@ class Item
 		$s = self::addGallery($s, $itemSplitAttachments['visual']);
 		$s = self::addVisualAttachments($itemSplitAttachments['visual'], $item, $s, false, $uid);
 		$s = self::addLinkAttachment($item['uri-id'], $itemSplitAttachments, $body, $s, false, $shared_links, $uid, $item);
-		$s = self::addNonVisualAttachments($itemSplitAttachments['additional'], $item, $s);
+		$s = self::addNonVisualAttachments($itemSplitAttachments['additional'], $item, $s, $uid);
 		$s = self::addHiddenAttachments($itemSplitAttachments['hidden'], $item, $s);
-		$s = self::addQuestions($item, $s);
+		$s = self::addQuestions($item, $s, $uid);
 
 		// Map.
 		if (str_contains($s, '<div class="map">') && !empty($item['coord'])) {
@@ -3160,19 +3093,15 @@ class Item
 		}
 
 		$s = DI::postMediaRepository()->addEmbed($s, $uid, $item['uri-id'], $uid != 0);
+		$s = DI::postMediaRepository()->gateEmbeddedIframes($s, $uid);
 
 		$s = HTML::applyContentFilter($s, $filter_reasons);
 
-		$hook_data = [
-			'item' => $item,
-			'html' => $s,
-		];
+		$event = $eventDispatcher->dispatch(
+			new PreparePostEndEvent($item, $s),
+		);
 
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PREPARE_POST_END, $hook_data),
-		)->getArray();
-
-		return array_key_exists('html', $hook_data) ? (string) $hook_data['html'] : $s;
+		return $event->getHtml();
 	}
 
 	/**
@@ -3230,13 +3159,15 @@ class Item
 			if ($PostMedia->hasDimensions()) {
 				$pattern = '#<a href="' . preg_quote($PostMedia->url) . '"[^>]*>(.*?)"></a>#';
 
-				$s = preg_replace_callback($pattern, function () use ($PostMedia) {
-					return Renderer::replaceMacros(Renderer::getMarkupTemplate('content/image/single_with_height_allocation.tpl'), [
+				$s = preg_replace_callback(
+					$pattern,
+					fn (): string => Renderer::replaceMacros(Renderer::getMarkupTemplate('content/image/single_with_height_allocation.tpl'), [
 						'$image'               => $PostMedia,
 						'$allocated_height'    => $PostMedia->getAllocatedHeight(),
 						'$allocated_max_width' => ($PostMedia->previewWidth ?? $PostMedia->width) . 'px',
-					]);
-				}, (string) $s);
+					]),
+					(string) $s,
+				);
 			} else {
 				$s = str_replace('<a href="' . $PostMedia->url . '"', '<a data-fancybox="uri-id-' . $PostMedia->uriId . '" href="' . $PostMedia->url . '"', $s);
 			}
@@ -3353,6 +3284,82 @@ class Item
 	}
 
 	/**
+	 * Get the URLs (including previews) of the hidden images
+	 *
+	 * @param PostMedias $PostMedias
+	 * @return string[]
+	 */
+	private static function getHiddenImageUrls(PostMedias $PostMedias): array
+	{
+		$urls = [];
+		/** @var PostMedia $PostMedia */
+		foreach ($PostMedias as $PostMedia) {
+			if ($PostMedia->type !== PostMedia::TYPE_IMAGE) {
+				continue;
+			}
+			$urls[] = (string) $PostMedia->url;
+			if ($PostMedia->preview) {
+				$urls[] = (string) $PostMedia->preview;
+			}
+		}
+		return $urls;
+	}
+
+	/**
+	 * Move external audio and video to the non-visual attachments when the viewer doesn't want external media to be embedded
+	 *
+	 * Videos that are provided with an external player (mostly from Peertube) are replaced by a link card for the video page.
+	 * This card is returned in the additional key "card".
+	 *
+	 * @param PostMedias[] $attachments Split attachments of the post
+	 * @param array        $item        Post, media that its body contains isn't shown as attachment
+	 * @param int          $uid
+	 * @return PostMedias[] Modified attachments
+	 */
+	private static function moveExternalMedia(array $attachments, array $item, int $uid): array
+	{
+		$body       = (string) $item['body'];
+		$visual     = new PostMedias();
+		$additional = new PostMedias();
+		$card       = null;
+
+		/** @var PostMedia $PostMedia */
+		foreach ($attachments['visual'] as $PostMedia) {
+			if (!$PostMedia->isPlayable() || DI::postMediaRepository()->mayEmbedUrl($uid, (string) $PostMedia->url)) {
+				$visual[] = $PostMedia;
+				continue;
+			}
+
+			if (self::containsLink($body, (string) $PostMedia->url, $PostMedia->type) || self::containsEmbed($body, (string) $PostMedia->url)) {
+				continue;
+			}
+
+			$video_card = DI::postMediaRepository()->getVideoCard($PostMedia, $attachments['link'], $item);
+			if ($video_card) {
+				$card ??= $video_card;
+			} else {
+				$additional[] = $PostMedia;
+			}
+		}
+
+		foreach ($attachments['additional'] as $PostMedia) {
+			if ($card && in_array($PostMedia->type, [PostMedia::TYPE_VIDEO, PostMedia::TYPE_HLS, PostMedia::TYPE_TORRENT]) && !DI::baseUrl()->isLocalUrl((string) $PostMedia->url)) {
+				continue;
+			}
+			$additional[] = $PostMedia;
+		}
+
+		$attachments['visual']     = $visual;
+		$attachments['additional'] = $additional;
+
+		if ($card) {
+			$attachments['card'] = new PostMedias([$card]);
+		}
+
+		return $attachments;
+	}
+
+	/**
 	 * Add visual attachments to the content
 	 *
 	 * @param PostMedias $PostMedias
@@ -3397,7 +3404,7 @@ class Item
 					$trailing .= $media;
 				}
 			} elseif ($PostMedia->type == PostMedia::TYPE_AUDIO) {
-				$media = DI::postMediaRepository()->getAudioAttachment($PostMedia);
+				$media = DI::postMediaRepository()->getAudioAttachment($PostMedia, $uid);
 				if (($item['post-type'] ?? null) == Item::PT_AUDIO) {
 					$leading .= $media;
 				} else {
@@ -3485,13 +3492,28 @@ class Item
 			}
 		}
 
+		if (!empty($attachments['card'])) {
+			$attachment = $attachments['card'][0];
+			$has_media  = false;
+		}
+
 		if (!isset($attachment) && preg_match("/.*(\[attachment.*?\].*?\[\/attachment\]).*/ism", $body, $match)) {
 			$attachment = DI::postMediaFactory()->createFromAttachment(BBCode::getAttachmentData($match[1]), $uriid);
 		}
 
 		DI::profiler()->stopRecording();
 
-		if (isset($attachment) && !in_array(strtolower($attachment->url), $ignore_links)) {
+		if (isset($attachment) && !in_array(strtolower((string) $attachment->url), $ignore_links)) {
+			$postMediaRepository = DI::postMediaRepository();
+
+			// Videos of video platforms (e.g. YouTube) are shown like video posts: the player is placed between the title and the body
+			if ((($item['post-type'] ?? null) == Item::PT_DOCUMENT) && ($uid != 0) && $attachment->isVideo() && $attachment->isEmbeddable()
+				&& !self::containsEmbed($body, $attachment->url) && $postMediaRepository->mayEmbedMedia($uid, $attachment)) {
+				$player = '<div class="body-attach">' . $postMediaRepository->getEmbedPlayer($attachment) . '</div>';
+
+				return $shared ? str_replace(BBCode::TOP_ANCHOR, $player . BBCode::TOP_ANCHOR, $content) : $player . $content;
+			}
+
 			if (isset($attachment->description) || isset($attachment->preview) || (isset($attachment->name) && !Strings::compareLink($attachment->name, $attachment->url))) {
 				// @todo Use a template
 				$preview_mode = DI::pConfig()->get($uid, 'system', 'preview_mode', BBCode::PREVIEW_AUTO);
@@ -3500,8 +3522,9 @@ class Item
 				} elseif ($preview_mode == BBCode::PREVIEW_AUTO) {
 					$preview_mode = $attachment->isArticle() ? BBCode::PREVIEW_SMALL : BBCode::PREVIEW_LARGE;
 				}
-				if (!$has_media && $preview_mode != BBCode::PREVIEW_NONE && !self::containsEmbed($body, $attachment->url)) {
-					$rendered = BBCode::convertAttachmentFromPostMedia($attachment, BBCode::INTERNAL, $uriid, $preview_mode, DI::pConfig()->get($uid, 'system', 'embed_remote_media', false), self::hideDescription($attachment, $content));
+				$may_embed = $postMediaRepository->mayEmbedMedia($uid, $attachment);
+				if (!$has_media && $preview_mode != BBCode::PREVIEW_NONE && (!$may_embed || !self::containsEmbed($body, $attachment->url))) {
+					$rendered = BBCode::convertAttachmentFromPostMedia($attachment, BBCode::INTERNAL, $uriid, $preview_mode, $uid != 0 && $may_embed, self::hideDescription($attachment, $content));
 				} elseif (!self::containsLink($content, $attachment->url, PostMedia::TYPE_HTML)) {
 					$rendered = Renderer::replaceMacros(Renderer::getMarkupTemplate('content/link.tpl'), [
 						'$url'   => $attachment->url,
@@ -3552,17 +3575,19 @@ class Item
 	 * @param PostMedias $PostMedias
 	 * @param array      $item
 	 * @param string     $content
+	 * @param int        $uid
 	 * @return string modified content
 	 * @throws InternalServerErrorException
 	 * @throws \ImagickException
 	 */
-	private static function addNonVisualAttachments(PostMedias $PostMedias, array $item, string $content): string
+	private static function addNonVisualAttachments(PostMedias $PostMedias, array $item, string $content, int $uid): string
 	{
 		DI::profiler()->startRecording('rendering');
-		$trailing = '';
+		$attachments = [];
+
 		/** @var PostMedia $PostMedia */
 		foreach ($PostMedias as $PostMedia) {
-			if (strpos((string) $item['body'], (string) $PostMedia->url)) {
+			if (!$PostMedia->isPlayable() && strpos((string) $item['body'], (string) $PostMedia->url)) {
 				continue;
 			}
 
@@ -3575,19 +3600,16 @@ class Item
 			];
 			$the_url = Contact::magicLinkByContact($author, $PostMedia->url);
 
-			$title = Strings::escapeHtml(trim($PostMedia->description ?? '' ?: $PostMedia->url));
-
-			if ($PostMedia->size) {
-				$title .= ' ' . $PostMedia->size . ' ' . DI::l10n()->t('bytes');
-			}
-
-			/// @todo Use a template
-			$icon = '<div class="attachtype icon s22 type-' . $PostMedia->mimetype->type . ' subtype-' . $PostMedia->mimetype->subtype . '"></div>';
-			$trailing .= '<a href="' . strip_tags($the_url) . '" title="' . $title . '" class="attachlink" target="_blank" rel="noopener noreferrer" >' . $icon . '</a>';
+			$attachments[] = DI::postMediaRepository()->getFileAttachmentData($PostMedia, $the_url, $uid);
 		}
 
-		if ($trailing != '') {
-			$content .= '<div class="body-attach">' . $trailing . '</div>';
+		if (!empty($attachments)) {
+			$content .= Renderer::replaceMacros(Renderer::getMarkupTemplate('content/attachments.tpl'), [
+				'$collapsible' => count($attachments) > 1,
+				'$open'        => count($attachments) < self::ATTACHMENTS_COLLAPSED,
+				'$summary'     => DI::l10n()->tt('%d attachment', '%d attachments', count($attachments)),
+				'$attachments' => $attachments,
+			]);
 		}
 
 		DI::profiler()->stopRecording();
@@ -3624,43 +3646,10 @@ class Item
 		return $media . $content;
 	}
 
-	private static function addQuestions(array $item, string $content): string
+	private static function addQuestions(array $item, string $content, int $uid): string
 	{
 		DI::profiler()->startRecording('rendering');
-		if (!empty($item['question-id'])) {
-			$question = [
-				'id'       => $item['question-id'],
-				'multiple' => $item['question-multiple'],
-				'voters'   => $item['question-voters'],
-				'endtime'  => $item['question-end-time'],
-			];
-
-			$options = Post\QuestionOption::getByURIId($item['uri-id']);
-			foreach ($options as $key => $option) {
-				if ($question['voters'] > 0) {
-					$percent               = $option['replies'] / $question['voters'] * 100;
-					$options[$key]['vote'] = DI::l10n()->tt('%2$s (%3$d%%, %1$d vote)', '%2$s (%3$d%%, %1$d votes)', $option['replies'] ?? 0, $option['name'], round($percent, 1));
-				} else {
-					$options[$key]['vote'] = DI::l10n()->tt('%2$s (%1$d vote)', '%2$s (%1$d votes)', $option['replies'] ?? 0, $option['name']);
-				}
-			}
-
-			if (!empty($question['voters']) && !empty($question['endtime'])) {
-				$summary = DI::l10n()->tt('%d voter. Poll end: %s', '%d voters. Poll end: %s', $question['voters'] ?? 0, DI::l10n()->relativeDateTime($question['endtime']));
-			} elseif (!empty($question['voters'])) {
-				$summary = DI::l10n()->tt('%d voter.', '%d voters.', $question['voters'] ?? 0);
-			} elseif (!empty($question['endtime'])) {
-				$summary = DI::l10n()->t('Poll end: %s', DI::l10n()->relativeDateTime($question['endtime']));
-			} else {
-				$summary = '';
-			}
-
-			$content .= Renderer::replaceMacros(Renderer::getMarkupTemplate('content/question.tpl'), [
-				'$question' => $question,
-				'$options'  => $options,
-				'$summary'  => $summary,
-			]);
-		}
+		$content .= DI::pollRenderer()->render($item, $uid);
 		DI::profiler()->stopRecording();
 		return $content;
 	}
@@ -3757,23 +3746,12 @@ class Item
 	 * @param integer $uid
 	 *
 	 * @return integer item id
+	 * @deprecated 2026.11 - Use \Friendica\Post\LinkResolver::searchByLink() instead
+	 * @see \Friendica\Post\LinkResolver::searchByLink()
 	 */
 	public static function searchByLink(string $uri, int $uid = 0): int
 	{
-		$ssl_uri = str_replace('http://', 'https://', $uri);
-		$uris    = [$uri, $ssl_uri, Strings::normaliseLink($uri)];
-
-		$item = Post::selectFirst(['id'], ['uri' => $uris, 'uid' => $uid]);
-		if (DBA::isResult($item)) {
-			return $item['id'];
-		}
-
-		$item = Post::selectFirst(['id'], ['plink' => $uris, 'uid' => $uid]);
-		if (DBA::isResult($item)) {
-			return $item['id'];
-		}
-
-		return 0;
+		return DI::postLinkResolver()->searchByLink($uri, $uid);
 	}
 
 	/**
@@ -3782,23 +3760,12 @@ class Item
 	 * @param string $uri URI or link to post
 	 *
 	 * @return string URI
+	 * @deprecated 2026.11 - Use \Friendica\Post\LinkResolver::getURIByLink() instead
+	 * @see \Friendica\Post\LinkResolver::getURIByLink()
 	 */
 	public static function getURIByLink(string $uri): string
 	{
-		$ssl_uri = str_replace('http://', 'https://', $uri);
-		$uris    = [$uri, $ssl_uri, Strings::normaliseLink($uri)];
-
-		$item = Post::selectFirst(['uri'], ['uri' => $uris]);
-		if (DBA::isResult($item)) {
-			return $item['uri'];
-		}
-
-		$item = Post::selectFirst(['uri'], ['plink' => $uris]);
-		if (DBA::isResult($item)) {
-			return $item['uri'];
-		}
-
-		return '';
+		return DI::postLinkResolver()->getURIByLink($uri);
 	}
 
 	/**
@@ -3810,77 +3777,12 @@ class Item
 	 * @param string $mimetype
 	 *
 	 * @return integer item id
+	 * @deprecated 2026.11 - Use \Friendica\Protocol\PostFetcher::fetchByLink() instead
+	 * @see \Friendica\Protocol\PostFetcher::fetchByLink()
 	 */
 	public static function fetchByLink(string $uri, int $uid = 0, int $completion = ActivityPub\Receiver::COMPLETION_MANUAL, string $mimetype = ''): int
 	{
-		DI::logger()->info('Trying to fetch link', ['uid' => $uid, 'uri' => $uri]);
-		$item_id = self::searchByLink($uri, $uid);
-		if (!empty($item_id)) {
-			DI::logger()->info('Link found', ['uid' => $uid, 'uri' => $uri, 'id' => $item_id]);
-			return $item_id;
-		}
-
-		if (ActivityPub\Processor::alreadyKnown($uri, '')) {
-			return 0;
-		}
-
-		$eventDispatcher = DI::eventDispatcher();
-
-		$hook_data = [
-			'uri'     => $uri,
-			'uid'     => $uid,
-			'item_id' => null,
-		];
-
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::FETCH_ITEM_BY_LINK, $hook_data),
-		)->getArray();
-
-		if (isset($hook_data['item_id'])) {
-			DI::logger()->info('Hook link fetched', ['uid' => $uid, 'uri' => $uri, 'id' => $hook_data['item_id']]);
-			return is_numeric($hook_data['item_id']) ? $hook_data['item_id'] : 0;
-		}
-
-		if (!$mimetype) {
-			try {
-				$curlResult = DI::httpClient()->head($uri, [HttpClientOptions::ACCEPT_CONTENT => HttpClientAccept::JSON_AS, HttpClientOptions::REQUEST => HttpClientRequest::ACTIVITYPUB]);
-				$mimetype   = $curlResult->getContentType();
-			} catch (\Throwable $th) {
-				DI::logger()->info('Error while fetching HTTP link via HEAD', ['uid' => $uid, 'uri' => $uri, 'code' => $th->getCode(), 'message' => $th->getMessage()]);
-				return 0;
-			}
-		}
-
-		if (!HTTPSignature::isValidContentType($mimetype, $uri) && (current(explode(';', $mimetype)) == 'application/json')) {
-			try {
-				// Issue 14126: Workaround for Mastodon servers that return "application/json" on a "head" request.
-				$curlResult = HTTPSignature::fetchRaw($uri, $uid);
-				$mimetype   = $curlResult->getContentType();
-			} catch (\Throwable $th) {
-				DI::logger()->info('Error while fetching HTTP link via signed GET', ['uid' => $uid, 'uri' => $uri, 'code' => $th->getCode(), 'message' => $th->getMessage()]);
-				return 0;
-			}
-		}
-
-		if (HTTPSignature::isValidContentType($mimetype, $uri)) {
-			$fetched_uri = ActivityPub\Processor::fetchMissingActivity($uri, [], '', $completion, $uid);
-			if (!empty($fetched_uri)) {
-				$item_id = self::searchByLink($fetched_uri, $uid);
-				if ($item_id) {
-					DI::logger()->info('ActivityPub link fetched', ['uid' => $uid, 'uri' => $uri, 'id' => $item_id]);
-					return $item_id;
-				}
-			}
-		}
-
-		$item_id = Diaspora::fetchByURL($uri);
-		if ($item_id) {
-			DI::logger()->info('Diaspora link fetched', ['uid' => $uid, 'uri' => $uri, 'id' => $item_id]);
-			return $item_id;
-		}
-
-		DI::logger()->info('This is not an item link', ['uid' => $uid, 'uri' => $uri]);
-		return 0;
+		return DI::postFetcher()->fetchByLink($uri, $uid, $completion, $mimetype);
 	}
 
 	/**
@@ -3889,75 +3791,21 @@ class Item
 	 * @param string $body   The body of the
 	 * @param int    $uid    The id of the user
 	 * @return integer
+	 * @deprecated 2026.11 - Use \Friendica\Protocol\PostFetcher::getQuoteUriId() instead
+	 * @see \Friendica\Protocol\PostFetcher::getQuoteUriId()
 	 */
 	public static function getQuoteUriId(string $body, int $uid = 0): int
 	{
-		$shared = BBCode::fetchShareAttributes($body);
-		if (empty($shared['guid']) && empty($shared['message_id'])) {
-			return 0;
-		}
-
-		if (empty($shared['link']) && empty($shared['message_id'])) {
-			DI::logger()->notice('Invalid share block.', ['share' => $shared]);
-			return 0;
-		}
-
-		if (!empty($shared['guid'])) {
-			$shared_item = Post::selectFirst(['uri-id'], ['guid' => $shared['guid'], 'uid' => [0, $uid]]);
-			if (!empty($shared_item['uri-id'])) {
-				DI::logger()->debug('Found post by guid', ['guid' => $shared['guid'], 'uid' => $uid]);
-				return $shared_item['uri-id'];
-			}
-		}
-
-		if (!empty($shared['message_id'])) {
-			$shared_item = Post::selectFirst(['uri-id'], ['uri' => $shared['message_id'], 'uid' => [0, $uid]]);
-			if (!empty($shared_item['uri-id'])) {
-				DI::logger()->debug('Found post by message_id', ['message_id' => $shared['message_id'], 'uid' => $uid]);
-				return $shared_item['uri-id'];
-			}
-		}
-
-		if (!empty($shared['link'])) {
-			$shared_item = Post::selectFirst(['uri-id'], ['plink' => $shared['link'], 'uid' => [0, $uid]]);
-			if (!empty($shared_item['uri-id'])) {
-				DI::logger()->debug('Found post by link', ['link' => $shared['link'], 'uid' => $uid]);
-				return $shared_item['uri-id'];
-			}
-		}
-
-		$url = $shared['message_id'] ?: $shared['link'];
-		$id  = self::fetchByLink($url, 0, ActivityPub\Receiver::COMPLETION_ASYNC);
-		if (!$id) {
-			DI::logger()->notice('Post could not be fetched.', ['url' => $url, 'uid' => $uid]);
-			return 0;
-		}
-
-		$shared_item = Post::selectFirst(['uri-id'], ['id' => $id]);
-		if (!empty($shared_item['uri-id'])) {
-			DI::logger()->debug('Fetched shared post', ['id' => $id, 'url' => $url, 'uid' => $uid]);
-			return $shared_item['uri-id'];
-		}
-
-		DI::logger()->warning('Post does not exist although it was supposed to had been fetched.', ['id' => $id, 'url' => $url, 'uid' => $uid]);
-		return 0;
+		return DI::postFetcher()->getQuoteUriId($body, $uid);
 	}
 
 	public static function incrementInbound(string $network)
 	{
-		$packets = (int) (DI::keyValue()->get('stats_packets_inbound_' . $network) ?? 0);
-		if ($packets >= PHP_INT_MAX) {
-			$packets = 0;
-		}
-		DI::keyValue()->set('stats_packets_inbound_' . $network, $packets + 1);
+		DI::keyValue()->increment('stats_packets_inbound_' . $network);
 	}
 
 	public static function incrementOutbound(string $network)
 	{
-		$packets = (int) (DI::keyValue()->get('stats_packets_outbound_' . $network) ?? 0);
-		if ($packets >= PHP_INT_MAX) {
-			$packets = 0;
-		}
-		DI::keyValue()->set('stats_packets_outbound_' . $network, $packets + 1);
+		DI::keyValue()->increment('stats_packets_outbound_' . $network);
 	}
 }

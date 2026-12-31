@@ -16,14 +16,15 @@ class SavedSearchesTest extends ApiTestCase
 {
 	public function test(): void
 	{
+		// @phpstan-ignore method.deprecated
 		$response = (new SavedSearches(DI::mstdnError(), DI::appHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), DI::apiResponse(), [], ['extension' => 'json']))
 			->run($this->httpExceptionMock);
 
 		$result = $this->toJson($response);
 
 		self::assertEquals(['Content-type' => ['application/json'], ICanCreateResponses::X_HEADER => ['json']], $response->getHeaders());
-		self::assertEquals(1, $result[0]->id);
-		self::assertEquals(1, $result[0]->id_str);
+		self::assertEquals(901, $result[0]->id);
+		self::assertEquals(901, $result[0]->id_str);
 		self::assertEquals('Saved search', $result[0]->name);
 		self::assertEquals('Saved search', $result[0]->query);
 	}

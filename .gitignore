@@ -90,6 +90,7 @@ venv/
 .php_cs.cache
 .php-cs-fixer.cache
 .phpmd.result-cache.php
+.deptrac.cache
 
 #ignore avatar picture cache path
 /avatar
@@ -108,3 +109,6 @@ daemon.pid
 
 #ignore npm dependencies for the JS/CSS linters
 /node_modules
+
+#ignore test-generated smarty3 compile templates
+tests/view/smarty3/compiled

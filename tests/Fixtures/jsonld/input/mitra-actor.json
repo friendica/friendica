@@ -1,0 +1,156 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://www.w3.org/ns/cid/v1",
+        "https://w3id.org/security/v1",
+        "https://w3id.org/security/data-integrity/v2",
+        {
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "schema": "http://schema.org/",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value",
+            "toot": "http://joinmastodon.org/ns#",
+            "discoverable": "toot:discoverable",
+            "featured": "toot:featured",
+            "Emoji": "toot:Emoji",
+            "mitra": "http://jsonld.mitra.social#",
+            "subscribers": "mitra:subscribers",
+            "VerifiableIdentityStatement": "mitra:VerifiableIdentityStatement",
+            "MitraJcsEip191Signature2022": "mitra:MitraJcsEip191Signature2022",
+            "gateways": "mitra:gateways",
+            "implements": "mitra:implements",
+            "proofValue": "sec:proofValue",
+            "proofPurpose": "sec:proofPurpose"
+        }
+    ],
+    "id": "https://server1.example/users/alice",
+    "type": "Person",
+    "preferredUsername": "alice",
+    "name": "Example text",
+    "inbox": "https://server1.example/users/alice/inbox",
+    "outbox": "https://server1.example/users/alice/outbox",
+    "followers": "https://server1.example/users/alice/followers",
+    "following": "https://server1.example/users/alice/following",
+    "subscribers": "https://server1.example/users/alice/subscribers",
+    "featured": "https://server1.example/users/alice/collections/featured",
+    "assertionMethod": [
+        {
+            "id": "https://server1.example/users/alice#main-key",
+            "type": "Multikey",
+            "controller": "https://server1.example/users/alice",
+            "publicKeyMultibase": "zTestKey"
+        },
+        {
+            "id": "https://server1.example/users/alice#ed25519-key",
+            "type": "Multikey",
+            "controller": "https://server1.example/users/alice",
+            "publicKeyMultibase": "z6MkTestKey"
+        }
+    ],
+    "publicKey": {
+        "id": "https://server1.example/users/alice#main-key",
+        "owner": "https://server1.example/users/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "generator": {
+        "type": "Application",
+        "implements": [
+            {
+                "name": "Example text",
+                "href": "https://datatracker.ietf.org/doc/html/rfc9421"
+            },
+            {
+                "name": "Example text",
+                "href": "https://datatracker.ietf.org/doc/html/rfc9421#name-eddsa-using-curve-edwards25"
+            }
+        ]
+    },
+    "icon": {
+        "type": "Image",
+        "url": "https://server1.example/media/6a785bf7dd05f61c3590e8935aa49156a499ac30fd1e402f79e7e164adb36e2c.png",
+        "mediaType": "image/png"
+    },
+    "summary": "<p>Example text</p>",
+    "attachment": [
+        {
+            "alsoKnownAs": "https://server1.example/users/alice",
+            "proof": {
+                "created": "2024-09-27T15:20:32.266850026Z",
+                "proofPurpose": "assertionMethod",
+                "proofValue": "zTestProofValue",
+                "type": "MitraJcsEip191Signature2022",
+                "verificationMethod": "did:pkh:eip155:1:0x0000000000000000000000000000000000000000"
+            },
+            "subject": "did:pkh:eip155:1:0x0000000000000000000000000000000000000000",
+            "type": "VerifiableIdentityStatement"
+        },
+        {
+            "alsoKnownAs": "https://server1.example/users/alice",
+            "proof": {
+                "created": "2026-03-31T17:26:57.650227665Z",
+                "cryptosuite": "eddsa-jcs-2022",
+                "proofPurpose": "assertionMethod",
+                "proofValue": "zTestProofValue",
+                "type": "DataIntegrityProof",
+                "verificationMethod": "did:key:z6MkTestKey#z6MkrJ9F3pUkBV28cAQ1LNhUmMHakZsx3GLg2eYgyHDv9tnT"
+            },
+            "subject": "did:key:z6MkTestKey",
+            "type": "VerifiableIdentityStatement"
+        },
+        {
+            "href": "https://server1.example/users/alice/proposals/example:00000000000000000000000000000000",
+            "mediaType": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+            "name": "Example text",
+            "rel": [
+                "payment",
+                "https://w3id.org/valueflows/ont/vf#Proposal"
+            ],
+            "type": "Link"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "@alice:matrix.example"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "Example text"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "Example text"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "Example text"
+        },
+        {
+            "name": "Example text",
+            "type": "PropertyValue",
+            "value": "@alice:matrix2.example"
+        }
+    ],
+    "manuallyApprovesFollowers": false,
+    "discoverable": true,
+    "url": "https://server1.example/users/alice",
+    "published": "2021-11-06T21:08:57.441927Z",
+    "updated": "2026-06-24T18:40:36.148051Z"
+}

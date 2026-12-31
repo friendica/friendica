@@ -28,6 +28,7 @@ use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Relay;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Util\EmojiReaction;
 use Friendica\Util\HTTPSignature;
 use Friendica\Util\LDSignature;
 use Friendica\Util\Map;
@@ -89,6 +90,43 @@ class Transmitter
 			$contact                    = Contact::getByURLForUser($relay['url'], $item['uid'], false, ['id']);
 			$inboxes[$relay['batch']][] = $contact['id'] ?? 0;
 		}
+		return $inboxes;
+	}
+
+	/**
+	 * Add the inboxes of the remote voters of a local poll, so they get the current counts
+	 * even when they don't follow the author. Voters that aren't allowed to see the poll anymore are skipped.
+	 *
+	 * @param array $item    Post with the fields uri-id, uid, origin, private, gravity and post-type
+	 * @param array $inboxes Inboxes with the contact ids that are delivered to
+	 * @return array Inboxes with the contact ids
+	 * @throws \Exception
+	 */
+	public static function addPollVoterInboxes(array $item, array $inboxes = []): array
+	{
+		if (empty($item['origin']) || ($item['gravity'] != Item::GRAVITY_PARENT) || (($item['post-type'] ?? 0) != Item::PT_POLL)) {
+			return $inboxes;
+		}
+
+		foreach (DI::pollVoting()->getAllowedVoterIds($item['uri-id']) as $voterId) {
+			$voter = Contact::getById($voterId, ['url']);
+			if (empty($voter['url']) || Contact::isLocal($voter['url']) || Network::isUriBlocked(new Uri($voter['url']))) {
+				continue;
+			}
+
+			// Voters on non public polls aren't necessarily addressed, so they get it in their own inbox
+			$profile = APContact::getByURL($voter['url'], false);
+			$target  = (($item['private'] ?? Item::PRIVATE) == Item::PUBLIC ? ($profile['sharedinbox'] ?? '') : '') ?: ($profile['inbox'] ?? '');
+			if (empty($target) || self::archivedInbox($target)) {
+				continue;
+			}
+
+			$contact = Contact::getByURLForUser($voter['url'], $item['uid'], false, ['id']);
+			if (!in_array($contact['id'] ?? 0, $inboxes[$target] ?? [])) {
+				$inboxes[$target][] = $contact['id'] ?? 0;
+			}
+		}
+
 		return $inboxes;
 	}
 
@@ -323,7 +361,7 @@ class Transmitter
 		return [
 			'id'   => (string) DI::baseUrl() . '/friendica',
 			'type' => 'Application',
-			'name' => App::PLATFORM . " '" . App::CODENAME . "' " . App::VERSION . '-' . DB_UPDATE_VERSION,
+			'name' => App::PLATFORM . " '" . App::CODENAME . "' " . App::version() . '-' . DB_UPDATE_VERSION,
 			'url'  => (string) DI::baseUrl(),
 		];
 	}
@@ -390,7 +428,13 @@ class Transmitter
 			}
 		}
 
-		$data['url']                       = $owner['url'];
+		// Groups are presented by their thread overview
+		if ($owner['account-type'] == User::ACCOUNT_TYPE_COMMUNITY) {
+			$data['url'] = DI::baseUrl() . '/group/' . $owner['nick'];
+		} else {
+			$data['url'] = $owner['url'];
+		}
+
 		$data['manuallyApprovesFollowers'] = in_array($owner['page-flags'], [User::PAGE_FLAGS_NORMAL, User::PAGE_FLAGS_PRVGROUP]);
 		$data['discoverable']              = (bool) $owner['net-publish'] && $full;
 		$data['indexable']                 = (bool) $owner['net-publish'] && $full;
@@ -542,6 +586,44 @@ class Transmitter
 	}
 
 	/**
+	 * Adds the receiver and the audience data of a single mention or audience term
+	 *
+	 * @param array   $term      Tag entry
+	 * @param array   $item      Item array
+	 * @param boolean $is_group  Is the item owner a group?
+	 * @param array   $data      Permission data that is extended
+	 * @param boolean $exclusive Is the post exclusively addressed to a group?
+	 * @param boolean $mention   Is a group mentioned?
+	 */
+	private static function addTermReceiver(array $term, array $item, bool $is_group, array &$data, bool &$exclusive, bool &$mention)
+	{
+		$profile = APContact::getByURL($term['url'], false);
+		if (empty($profile)) {
+			return;
+		}
+
+		if (($term['type'] == Tag::AUDIENCE) && ($profile['type'] == 'Group')) {
+			$data['audience'][] = $profile['url'];
+			// A starting post that is addressed to a group via the audience is handled like an exclusive mention
+			if (!$is_group && ($item['gravity'] == Item::GRAVITY_PARENT) && !empty($profile['followers'])) {
+				$exclusive    = true;
+				$data['cc'][] = $profile['followers'];
+				DI::logger()->debug('Group post via audience', ['uri-id' => $item['uri-id'], 'group' => $profile['url']]);
+			}
+		}
+		if ($term['type'] == Tag::EXCLUSIVE_MENTION) {
+			$exclusive = true;
+			if (!empty($profile['followers']) && ($profile['type'] == 'Group')) {
+				$data['cc'][]       = $profile['followers'];
+				$data['audience'][] = $profile['url'];
+			}
+		} elseif (($term['type'] == Tag::MENTION) && ($profile['type'] == 'Group')) {
+			$mention = true;
+		}
+		$data['to'][] = $profile['url'];
+	}
+
+	/**
 	 * Creates an array of permissions from an item thread
 	 *
 	 * @param array   $item             Item array
@@ -661,24 +743,9 @@ class Transmitter
 			}
 
 			foreach ($terms as $term) {
-				$profile = APContact::getByURL($term['url'], false);
-				if (!empty($profile)) {
-					if (($term['type'] == Tag::AUDIENCE) && ($profile['type'] == 'Group')) {
-						$data['audience'][] = $profile['url'];
-					}
-					if ($term['type'] == Tag::EXCLUSIVE_MENTION) {
-						$exclusive = true;
-						if (!empty($profile['followers']) && ($profile['type'] == 'Group')) {
-							$data['cc'][]       = $profile['followers'];
-							$data['audience'][] = $profile['url'];
-						}
-					} elseif (($term['type'] == Tag::MENTION) && ($profile['type'] == 'Group')) {
-						$mention = true;
-					}
-					$data['to'][] = $profile['url'];
-				}
+				self::addTermReceiver($term, $item, $is_group, $data, $exclusive, $mention);
 			}
-			if (!$exclusive && ($item['private'] == Item::UNLISTED)) {
+			if (!$exclusive && ($item['private'] == Item::UNLISTED) && !empty($actor_profile['followers'])) {
 				$data['to'][] = $actor_profile['followers'];
 			}
 		} else {
@@ -692,22 +759,7 @@ class Transmitter
 						continue;
 					}
 
-					$profile = APContact::getByURL($term['url'], false);
-					if (!empty($profile)) {
-						if (($term['type'] == Tag::AUDIENCE) && ($profile['type'] == 'Group')) {
-							$data['audience'][] = $profile['url'];
-						}
-						if ($term['type'] == Tag::EXCLUSIVE_MENTION) {
-							$exclusive = true;
-							if (!empty($profile['followers']) && ($profile['type'] == 'Group')) {
-								$data['cc'][]       = $profile['followers'];
-								$data['audience'][] = $profile['url'];
-							}
-						} elseif (($term['type'] == Tag::MENTION) && ($profile['type'] == 'Group')) {
-							$mention = true;
-						}
-						$data['to'][] = $profile['url'];
-					}
+					self::addTermReceiver($term, $item, $is_group, $data, $exclusive, $mention);
 				}
 			}
 
@@ -720,7 +772,9 @@ class Transmitter
 			} elseif (!$exclusive) {
 				foreach ($receiver_list as $receiver) {
 					if ($receiver == -1) {
-						$data['to'][] = $actor_profile['followers'];
+						if (!empty($actor_profile['followers'])) {
+							$data['to'][] = $actor_profile['followers'];
+						}
 						continue;
 					}
 
@@ -771,7 +825,7 @@ class Transmitter
 							}
 						} elseif (!$exclusive && !$is_group_thread) {
 							// Public thread parent post always are directed to the followers.
-							if ($item['private'] != Item::PRIVATE) {
+							if (($item['private'] != Item::PRIVATE) && !empty($actor_profile['followers'])) {
 								$data['cc'][] = $actor_profile['followers'];
 							}
 						}
@@ -805,6 +859,11 @@ class Transmitter
 			}
 		}
 
+		// Comments in a group thread always address the group and the author of the post we reply to via "cc"
+		if (!empty($audience) && ($item['gravity'] == Item::GRAVITY_COMMENT)) {
+			$data = self::addGroupCommentReceivers($item, $audience, $data);
+		}
+
 		$data = self::filterReceiverData($data, $item['author-link']);
 
 		$receivers = ['to' => array_values($data['to']), 'cc' => array_values($data['cc']), 'bto' => array_values($data['bto']), 'bcc' => array_values($data['bcc']), 'audience' => array_values($data['audience'])];
@@ -821,6 +880,31 @@ class Transmitter
 		}
 
 		return $receivers;
+	}
+
+	/**
+	 * Comments in a group thread always address the group and the author of the post we reply to via "cc"
+	 *
+	 * @param array $item
+	 * @param array $audience
+	 * @param array $data
+	 * @return array
+	 */
+	private static function addGroupCommentReceivers(array $item, array $audience, array $data): array
+	{
+		foreach ($audience as $group_url) {
+			$data['cc'][] = $group_url;
+		}
+
+		$thr_parent = Post::selectFirst(['author-link'], ['uri-id' => $item['thr-parent-id']]);
+		if (!empty($thr_parent['author-link'])) {
+			$profile = APContact::getByURL($thr_parent['author-link'], false);
+			if (!empty($profile['url'])) {
+				$data['cc'][] = $profile['url'];
+			}
+		}
+
+		return $data;
 	}
 
 	private static function filterReceiverData(array $data, string $author_link): array
@@ -1247,6 +1331,28 @@ class Transmitter
 	}
 
 	/**
+	 * Check if the item is a local poll that has got votes or that has ended.
+	 * Their vote counts are transmitted as an update without changing the post.
+	 *
+	 * @param array $item
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function isUpdatedQuestion(array $item): bool
+	{
+		if (empty($item['origin']) || (($item['post-type'] ?? 0) != Item::PT_POLL)) {
+			return false;
+		}
+
+		$question = Post\Question::getByURIId($item['uri-id'], ['voters', 'end-time']);
+		if (empty($question)) {
+			return false;
+		}
+
+		return ($question['voters'] > 0) || (($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow()));
+	}
+
+	/**
 	 * Returns the activity type of a given item
 	 *
 	 * @param array $item Item array
@@ -1267,7 +1373,7 @@ class Transmitter
 		if ($reshared) {
 			$type = 'Announce';
 		} elseif ($item['verb'] == Activity::POST) {
-			if ($item['created'] == $item['edited']) {
+			if (($item['created'] == $item['edited']) && !self::isUpdatedQuestion($item)) {
 				$type = 'Create';
 			} else {
 				$type = 'Update';
@@ -1276,6 +1382,8 @@ class Transmitter
 			$type = 'Like';
 		} elseif ($item['verb'] == Activity::DISLIKE) {
 			$type = 'Dislike';
+		} elseif ($item['verb'] == Activity::EMOJIREACT) {
+			$type = 'EmojiReact';
 		} elseif ($item['verb'] == Activity::ATTEND) {
 			$type = 'Accept';
 		} elseif ($item['verb'] == Activity::ATTENDNO) {
@@ -1473,6 +1581,9 @@ class Transmitter
 			$data['diaspora:guid'] = $item['guid'];
 			if (!empty($item['signed_text'])) {
 				$data['diaspora:like'] = $item['signed_text'];
+			}
+			if (in_array($data['type'], ['Like', 'EmojiReact']) && EmojiReaction::isReaction((string) $item['body'])) {
+				$data['content'] = $item['body'];
 			}
 			$data['object'] = $item['thr-parent'];
 		}
@@ -1719,6 +1830,47 @@ class Transmitter
 	}
 
 	/**
+	 * Creates the question specific fields of a poll
+	 *
+	 * @param integer $uri_id
+	 * @return array
+	 * @throws \Exception
+	 */
+	private static function createQuestion(int $uri_id): array
+	{
+		$question = Post\Question::getByURIId($uri_id);
+		if (empty($question)) {
+			return [];
+		}
+
+		$closed = ($question['end-time'] > DBA::NULL_DATETIME) && ($question['end-time'] <= DateTimeFormat::utcNow());
+		$hidden = $question['hide-totals'] && !$closed;
+
+		$options = [];
+		foreach (Post\QuestionOption::getByURIId($uri_id) as $option) {
+			$options[] = [
+				'type'    => 'Note',
+				'name'    => $option['name'],
+				'replies' => ['type' => 'Collection', 'totalItems' => $hidden ? 0 : (int) $option['replies']],
+			];
+		}
+
+		$data = [
+			($question['multiple'] ? 'anyOf' : 'oneOf') => $options,
+			'votersCount'                               => (int) $question['voters'],
+		];
+
+		if ($question['end-time'] > DBA::NULL_DATETIME) {
+			$data['endTime'] = DateTimeFormat::utc($question['end-time'] . '+00:00', DateTimeFormat::ATOM);
+			if ($closed) {
+				$data['closed'] = $data['endTime'];
+			}
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Creates a note/article object array
 	 *
 	 * @param array $item
@@ -1783,6 +1935,10 @@ class Transmitter
 			$type = 'Note';
 		}
 
+		if (($type != 'Event') && (($item['post-type'] ?? 0) == Item::PT_POLL) && Post\Question::getByURIId($item['uri-id'], ['id'])) {
+			$type = 'Question';
+		}
+
 		if ($item['deleted']) {
 			$type = 'Tombstone';
 		}
@@ -1840,12 +1996,13 @@ class Transmitter
 
 		$body   = $item['body'];
 		$emojis = [];
-		if ($type == 'Note') {
+		if (in_array($type, ['Note', 'Question'])) {
 			$body = $item['raw-body'] ?? self::removePictures($body);
 		}
 		$body = self::addEmojiTags($emojis, $body);
 
-		if (empty($item['uid']) || !Feature::isEnabled($item['uid'], Feature::EXPLICIT_MENTIONS)) {
+		// In group threads the mentions are only transmitted as tags, not as text (this is how Lemmy works)
+		if ((empty($item['uid']) || !Feature::isEnabled($item['uid'], Feature::EXPLICIT_MENTIONS)) && !Post\Group::isGroupPost($item['thr-parent-id'])) {
 			$body = self::prependMentions($body, $item['uri-id'], $item['author-link']);
 		}
 
@@ -1881,6 +2038,10 @@ class Transmitter
 			}
 
 			$data['content'] = BBCode::convertForUriId($item['uri-id'], $body, BBCode::ACTIVITYPUB);
+
+			if ($type == 'Question') {
+				$data = array_merge($data, self::createQuestion($item['uri-id']));
+			}
 		}
 
 		// The regular "content" field does contain a minimized HTML. This is done since systems like
@@ -1936,6 +2097,8 @@ class Transmitter
 			'type'       => 'Collection',
 			'totalItems' => Post::countPosts(['thr-parent-id' => $item['uri-id'], 'gravity' => Item::GRAVITY_COMMENT, 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]),
 		];
+
+		$data['emojiReactions'] = $item['uri'] . '/reactions';
 
 		if (empty($data['location']) && (!empty($item['coord']) || !empty($item['location']))) {
 			$data['location'] = self::createLocation($item);
@@ -2270,6 +2433,67 @@ class Transmitter
 		];
 
 		DI::logger()->info('Sending activity ' . $activity . ' to ' . $target . ' for user ' . $uid);
+
+		$signed = LDSignature::sign($data, $owner);
+		return HTTPSignature::transmit($signed, $profile['inbox'], $owner);
+	}
+
+	/**
+	 * Creates a vote for a question option. Votes are notes without content that contain the name of the option.
+	 *
+	 * @param string $pollUri     The poll's own ActivityPub uri
+	 * @param string $pollAuthor  The poll author's actor url
+	 * @param string $optionName  The exact text of the chosen option
+	 * @param string $voterActor  The voting user's actor url
+	 * @return array
+	 */
+	public static function createQuestionVote(string $pollUri, string $pollAuthor, string $optionName, string $voterActor): array
+	{
+		return [
+			'@context' => ActivityPub::CONTEXT,
+			'id'       => DI::baseUrl() . '/activity/' . System::createGUID(),
+			'type'     => 'Create',
+			'actor'    => $voterActor,
+			'to'       => [$pollAuthor],
+			'object'   => [
+				'id'           => DI::baseUrl() . '/activity/' . System::createGUID(),
+				'type'         => 'Note',
+				'attributedTo' => $voterActor,
+				'to'           => [$pollAuthor],
+				'inReplyTo'    => $pollUri,
+				'name'         => $optionName,
+			],
+			'instrument' => self::getService(),
+		];
+	}
+
+	/**
+	 * Transmits a vote for a poll option to the poll's author.
+	 *
+	 * @param string  $pollUri    The poll's own ActivityPub uri
+	 * @param string  $pollAuthor The poll author's actor url
+	 * @param string  $optionName The exact text of the chosen option
+	 * @param integer $uid        The voting user's id
+	 * @return bool
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	public static function sendQuestionVote(string $pollUri, string $pollAuthor, string $optionName, int $uid): bool
+	{
+		$profile = APContact::getByURL($pollAuthor);
+		if (empty($profile['inbox'])) {
+			DI::logger()->warning('No inbox found for poll author', ['author' => $pollAuthor]);
+			return false;
+		}
+
+		$owner = User::getOwnerDataById($uid);
+		if (empty($owner)) {
+			DI::logger()->warning('No user found for actor, aborting', ['uid' => $uid]);
+			return false;
+		}
+
+		$data = self::createQuestionVote($pollUri, $profile['url'], $optionName, $owner['url']);
+
+		DI::logger()->info('Sending poll vote', ['option' => $optionName, 'poll' => $pollUri, 'uid' => $uid]);
 
 		$signed = LDSignature::sign($data, $owner);
 		return HTTPSignature::transmit($signed, $profile['inbox'], $owner);

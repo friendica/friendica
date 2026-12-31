@@ -17,6 +17,43 @@ use Friendica\Util\DateTimeFormat;
 
 class WorkerTest extends FixtureTestCase
 {
+	protected function tearDown(): void
+	{
+		DI::config()->set('system', 'maintenance', false);
+		DI::config()->set('system', 'worker_fetch_limit', 1);
+
+		parent::tearDown();
+	}
+
+	/**
+	 * Adds an unclaimed worker queue entry that is ready to be fetched and returns its id
+	 */
+	private function addOpenEntry(int $priority, string $command): int
+	{
+		DBA::insert('workerqueue', [
+			'command'   => $command,
+			'parameter' => json_encode([]),
+			'priority'  => $priority,
+			'created'   => DateTimeFormat::utcNow(),
+			'pid'       => 0,
+			'executed'  => DBA::NULL_DATETIME,
+			'next_try'  => DateTimeFormat::utc('now - 1 minute'),
+			'retrial'   => 0,
+			'done'      => false,
+		]);
+
+		return DBA::lastInsertId();
+	}
+
+	/**
+	 * Invokes findWorkerProcesses() directly, since the surrounding worker process lock
+	 * would interfere with the test transaction.
+	 */
+	private function findWorkerProcesses(): void
+	{
+		(new \ReflectionMethod(Worker::class, 'findWorkerProcesses'))->invoke(null);
+	}
+
 	/**
 	 * Adds a claimed worker queue entry and returns its id
 	 */
@@ -93,5 +130,37 @@ class WorkerTest extends FixtureTestCase
 	public function testDeferQueueEntryIgnoresAnEmptyEntry(): void
 	{
 		self::assertFalse(Worker::deferQueueEntry([]));
+	}
+
+	public function testMaintenanceModeClaimsCriticalJobs(): void
+	{
+		DI::config()->set('system', 'maintenance', true);
+		DI::config()->set('system', 'worker_fetch_limit', 1);
+
+		$criticalId = $this->addOpenEntry(Worker::PRIORITY_CRITICAL, 'DBUpdate');
+		$lowId      = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
+
+		$this->findWorkerProcesses();
+
+		self::assertSame(getmypid(), (int) $this->fetchEntry($criticalId)['pid']);
+		self::assertSame(0, (int) $this->fetchEntry($lowId)['pid']);
+	}
+
+	/**
+	 * When no critical job is waiting, the second query without a priority limit
+	 * must not claim the other jobs in maintenance mode.
+	 */
+	public function testMaintenanceModeDoesNotClaimLowerPriorityJobs(): void
+	{
+		DI::config()->set('system', 'maintenance', true);
+		DI::config()->set('system', 'worker_fetch_limit', 2);
+
+		$lowId       = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
+		$secondLowId = $this->addOpenEntry(Worker::PRIORITY_LOW, 'UpdateGServer');
+
+		$this->findWorkerProcesses();
+
+		self::assertSame(0, (int) $this->fetchEntry($lowId)['pid']);
+		self::assertSame(0, (int) $this->fetchEntry($secondLowId)['pid']);
 	}
 }

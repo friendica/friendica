@@ -1,0 +1,40 @@
+<https://server1.example/channel/alice#z6MkfHv7DiVBDs7qZJVfbLUHLbKFYBxdhDBeqHRmhpWq8Pj9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> _:c14n0 .
+<https://server1.example/channel/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://server1.example/channel/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> _:c14n0 .
+<https://server1.example/channel/alice> <http://www.w3.org/ns/ldp#inbox> <https://server1.example/inbox/alice> .
+<https://server1.example/channel/alice> <https://purl.archive.org/socialweb/webfinger#webfinger> "alice@server1.example" .
+<https://server1.example/channel/alice> <https://w3id.org/security#owner> <https://server1.example/channel/alice> .
+<https://server1.example/channel/alice> <https://w3id.org/security#publicKey> <https://server1.example/channel/alice> .
+<https://server1.example/channel/alice> <https://w3id.org/security#publicKeyPem> "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n" .
+<https://server1.example/channel/alice> <https://w3id.org/security#signingAlgorithm> "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#endpoints> _:c14n2 .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#followers> <https://server1.example/followers/alice> .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#following> <https://server1.example/following/alice> .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#icon> _:c14n5 .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#image> _:c14n4 .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#manuallyApprovesFollowers> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#outbox> <https://server1.example/outbox/alice> .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#preferredUsername> "alice" .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#tag> _:c14n6 .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#tag> _:c14n7 .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#updated> "2016-03-17T10:44:17Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/channel/alice> <https://www.w3.org/ns/activitystreams#url> <https://server1.example/channel/alice> .
+_:c14n1 <http://purl.org/dc/terms/created> "2026-10-04T17:30:19Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> _:c14n3 .
+_:c14n2 <https://www.w3.org/ns/activitystreams#sharedInbox> <https://server1.example/inbox> .
+_:c14n4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n4 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n4 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/photo/335b842b-1c3e-476c-8831-2e057ecfedd5-7> .
+_:c14n5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#height> "300"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#mediaType> "image/jpeg" .
+_:c14n5 <https://www.w3.org/ns/activitystreams#updated> "2026-09-18T09:51:41Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#url> <https://server1.example/photo/profile/l/2?rev=1789717901> .
+_:c14n5 <https://www.w3.org/ns/activitystreams#width> "300"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:c14n6 <http://schema.org#value> "Example text" .
+_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n6 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n7 <http://schema.org#value> "Example text" .
+_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .
+_:c14n7 <https://www.w3.org/ns/activitystreams#name> "Example text" .

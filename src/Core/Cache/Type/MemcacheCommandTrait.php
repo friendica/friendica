@@ -18,6 +18,11 @@ use Friendica\Core\Cache\Exception\CachePersistenceException;
 trait MemcacheCommandTrait
 {
 	/**
+	 * Memcache and Memcached keys are limited to 250 bytes
+	 */
+	private const MAX_KEY_LENGTH = 250;
+
+	/**
 	 * @var string server address
 	 */
 	protected $server;
@@ -26,6 +31,17 @@ trait MemcacheCommandTrait
 	 * @var int server port
 	 */
 	protected $port;
+
+	/**
+	 * Memcache and Memcached don't allow whitespace, control characters and more than 250 bytes in keys
+	 *
+	 * @param string $key
+	 * @return string
+	 */
+	protected function getCacheKey(string $key): string
+	{
+		return preg_replace('/[\x00-\x20\x7F]/', '_', $this->shortenKey(parent::getCacheKey($key), self::MAX_KEY_LENGTH));
+	}
 
 	/**
 	 * Retrieves the stored keys of the memcache instance

@@ -85,9 +85,9 @@ class Federation extends BaseAdmin
 
 		$gservers = DBA::p(
 			"SELECT COUNT(*) AS `total`, SUM(`registered-users`) AS `users`,
-			SUM(IFNULL(`local-posts`, 0) + IFNULL(`local-comments`, 0)) AS `posts`,
-			SUM(IFNULL(`active-month-users`, `active-week-users`)) AS `month`,
-			SUM(IFNULL(`active-halfyear-users`, `active-week-users`)) AS `halfyear`, `platform`,
+			SUM(COALESCE(`local-posts`, 0) + COALESCE(`local-comments`, 0)) AS `posts`,
+			SUM(COALESCE(`active-month-users`, `active-week-users`)) AS `month`,
+			SUM(COALESCE(`active-halfyear-users`, `active-week-users`)) AS `halfyear`, `platform`,
 			MIN(`network`) AS `network`, MAX(`version`) AS `version`
 			FROM `gserver` WHERE NOT `failed` AND `platform` != ? AND `detection-method` != ? AND NOT `network` IN (?, ?) GROUP BY `platform`",
 			'',

@@ -23,6 +23,7 @@ use Friendica\Event\CollectRoutesEvent;
 use Friendica\LegacyModule;
 use Friendica\Module\HTTPException\MethodNotAllowed;
 use Friendica\Module\HTTPException\PageNotFound;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Module\Special\Options;
 use Friendica\Network\HTTPException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
@@ -49,6 +50,8 @@ class Router
 	public const POST    = 'POST';
 	public const PUT     = 'PUT';
 	public const OPTIONS = 'OPTIONS';
+	// Opt-in per route: without a HEAD route, HEAD is handled as GET.
+	public const HEAD = 'HEAD';
 
 	public const ALLOWED_METHODS = [
 		self::DELETE,
@@ -57,6 +60,7 @@ class Router
 		self::POST,
 		self::PUT,
 		self::OPTIONS,
+		self::HEAD,
 	];
 
 	/**
@@ -121,7 +125,7 @@ class Router
 
 		// Add routes from addons
 		$routeCollector = $this->eventDispatcher->dispatch(
-			new CollectRoutesEvent(CollectRoutesEvent::COLLECT_ROUTES, $routeCollector),
+			new CollectRoutesEvent($routeCollector),
 		)->getRouteCollector();
 
 		$this->routeCollector = $routeCollector;
@@ -251,6 +255,11 @@ class Router
 				$this->moduleClass  = Options::class;
 				$this->parameters[] = ['AllowedMethods' => $dispatcher->getOptions($cmd)];
 			} else {
+				// FastRoute falls back to the GET route for HEAD; the module then has to handle it as GET.
+				if ($this->args->getMethod() === static::HEAD && !in_array(static::HEAD, $dispatcher->getOptions($cmd))) {
+					$this->args->setMethod(static::GET);
+				}
+
 				$routeInfo = $dispatcher->dispatch($this->args->getMethod(), $cmd);
 				if ($routeInfo[0] === Dispatcher::FOUND) {
 					$this->moduleClass  = $routeInfo[1];
@@ -266,7 +275,12 @@ class Router
 		} catch (NotFoundException $e) {
 			$moduleName = $this->args->getModuleName();
 			// Then we try addon-provided modules that we wrap in the LegacyModule class
-			if ($this->addonHelper->isAddonEnabled($moduleName) && file_exists("addon/{$moduleName}/{$moduleName}.php")) {
+			// A <name>.php next to a bootstrap.php is a left over of an older version
+			if (
+				$this->addonHelper->isAddonEnabled($moduleName)
+				&& file_exists("addon/{$moduleName}/{$moduleName}.php")
+				&& !is_file("addon/{$moduleName}/" . AddonFactory::BOOTSTRAP_FILE)
+			) {
 				//Check if module is an app and if public access to apps is allowed or not
 				$privateapps = $this->config->get('config', 'private_addons', false);
 				if (!$this->isLocalUser && Hook::isAddonApp($moduleName) && $privateapps) {

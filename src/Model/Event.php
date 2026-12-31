@@ -13,7 +13,8 @@ use Friendica\Core\Renderer;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\EventCreatedEvent;
+use Friendica\Event\EventUpdatedEvent;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\HTTPException\UnauthorizedException;
@@ -297,18 +298,14 @@ class Event
 				Item::update($fields, ['id' => $item['id']]);
 			}
 
-			$eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::EVENT_UPDATED, ['event' => $event]),
-			);
+			$eventDispatcher->dispatch(new EventUpdatedEvent($event));
 		} else {
 			// New event. Store it.
 			DBA::insert('event', $event);
 
 			$event['id'] = DBA::lastInsertId();
 
-			$eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::EVENT_CREATED, ['event' => $event]),
-			);
+			$eventDispatcher->dispatch(new EventCreatedEvent($event));
 		}
 
 		return (int) $event['id'];
@@ -391,6 +388,21 @@ class Event
 		$item['object'] .= '</object>' . "\n";
 
 		return $item;
+	}
+
+	/**
+	 * Returns the selectable calendar views with their translated labels.
+	 *
+	 * @return array<string, string> Labels indexed by the FullCalendar view name
+	 */
+	public static function getCalendarViews(): array
+	{
+		return [
+			'month'      => DI::l10n()->t('month'),
+			'agendaWeek' => DI::l10n()->t('week'),
+			'agendaDay'  => DI::l10n()->t('day'),
+			'listMonth'  => DI::l10n()->t('list'),
+		];
 	}
 
 	/**
@@ -587,9 +599,9 @@ class Event
 		}
 
 		if ($ignore === true) {
-			$sql_ignore = " AND `event`.`ignore` = 1";
+			$sql_ignore = " AND `event`.`ignore`";
 		} elseif ($ignore === false) {
-			$sql_ignore = " AND `event`.`ignore` = 0";
+			$sql_ignore = " AND NOT `event`.`ignore`";
 		} else {
 			$sql_ignore = "";
 		}

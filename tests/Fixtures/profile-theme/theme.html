@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color:Background" content="#f4f1ea">
+	<meta name="color:Text" content="#333333">
+	<meta name="color:Accent" content="{AccentColor}">
+	<meta name="font:Body" content="Georgia, serif">
+	<meta name="if:Show avatar" content="1">
+	<meta name="if:Show tags" content="1">
+	<meta name="text:Footer" content="">
+	<meta name="image:Banner" content="">
+	<meta name="select:Layout" content="narrow" title="Narrow">
+	<meta name="select:Layout" content="wide" title="Wide">
+	<title>{Title}{block:PostSummary} - {PostSummary}{/block:PostSummary}</title>
+	{block:Description}<meta name="description" content="{MetaDescription}">{/block:Description}
+	<link rel="shortcut icon" href="{Favicon}">
+	<link rel="alternate" type="application/rss+xml" href="{RSS}">
+	<style>
+		body{margin:0;background:{color:Background};color:{color:Text};font:17px/1.6 {font:Body}}
+		a{color:{color:Accent}}
+		main, header, footer { margin: 0 auto; padding: 20px; }
+		.narrow { max-width: 540px; }
+		.wide { max-width: 900px; }
+		header { text-align: center; }
+		header img { border-radius: 50%; width: 96px; }
+		nav a { margin: 0 8px; }
+		article { background: #fff; box-shadow: 0 1px 4px rgba({RGBcolor:Text}, .2); margin-bottom: 30px; padding: 24px; }
+		article img { max-width: 100%; height: auto; }
+		blockquote { font-size: 1.4em; margin: 0; }
+		.meta { color: #888; font-size: .8em; margin-top: 16px; }
+		{CustomCSS}
+	</style>
+</head>
+<body>
+	<header>
+		{block:IfBanner}<img src="{image:Banner}" alt="">{/block:IfBanner}
+		{block:IfShowAvatar}<img src="{PortraitURL-96}" alt="">{/block:IfShowAvatar}
+		<h1><a href="{BlogURL}">{Title}</a></h1>
+		{block:Description}<div>{Description}</div>{/block:Description}
+		{block:HasPages}<nav>{block:Pages}<a href="{URL}">{Label}</a>{/block:Pages}</nav>{/block:HasPages}
+	</header>
+	<main class="{select:Layout}">
+		{block:TagPage}<h2>#{Tag}</h2>{/block:TagPage}
+		{block:Posts}
+		<article class="{PostType} {TagsAsClasses}">
+			{block:RebloggedFrom}<div class="meta">{lang:Reblogged from} <a href="{ReblogParentURL}">{ReblogParentTitle}</a></div>{/block:RebloggedFrom}
+			{block:Text}{block:Title}<h2><a href="{Permalink}">{Title}</a></h2>{/block:Title}{Body}{/block:Text}
+			{block:Photo}<a href="{Permalink}"><img src="{PhotoURL-500}" width="{PhotoWidth-500}" height="{PhotoHeight-500}" alt="{PhotoAlt}"></a>{block:Caption}{Caption}{/block:Caption}{/block:Photo}
+			{block:Photoset}{block:Photos}<img src="{PhotoURL-500}" alt="{PhotoAlt}">{/block:Photos}{block:Caption}{Caption}{/block:Caption}{/block:Photoset}
+			{block:Quote}<blockquote class="{Length}">{Quote}</blockquote>{block:Source}<p>&mdash; {Source}</p>{/block:Source}{/block:Quote}
+			{block:Link}<h2><a href="{URL}" {Target}>{Name}</a></h2>{block:Host}<div class="meta">{Host}</div>{/block:Host}{block:Description}{Description}{/block:Description}{/block:Link}
+			{block:Video}{Video-500}{block:Caption}{Caption}{/block:Caption}{/block:Video}
+			{block:Audio}{AudioEmbed}{block:Caption}{Caption}{/block:Caption}{/block:Audio}
+			<div class="meta">
+				{block:Date}<a href="{Permalink}">{DayOfMonth} {Month} {Year}</a>{/block:Date}
+				{block:NoteCount}&middot; {NoteCountWithLabel}{/block:NoteCount}
+				{block:IfShowTags}{block:HasTags}&middot; {block:Tags}<a href="{TagURL}">#{Tag}</a> {/block:Tags}{/block:HasTags}{/block:IfShowTags}
+			</div>
+			{block:PostNotes}{PostNotes}{/block:PostNotes}
+		</article>
+		{/block:Posts}
+	</main>
+	<footer class="{select:Layout}">
+		{block:Pagination}
+			{block:PreviousPage}<a href="{PreviousPage}">&larr; {lang:Newer posts}</a>{/block:PreviousPage}
+			{block:NextPage}<a href="{NextPage}">{lang:Older posts} &rarr;</a>{/block:NextPage}
+		{/block:Pagination}
+		{block:PermalinkPagination}
+			{block:PreviousPost}<a href="{PreviousPost}">&larr; {lang:Newer post}</a>{/block:PreviousPost}
+			{block:NextPost}<a href="{NextPost}">{lang:Older post} &rarr;</a>{/block:NextPost}
+		{/block:PermalinkPagination}
+		{block:IfFooter}<p>{text:Footer}</p>{/block:IfFooter}
+	</footer>
+</body>
+</html>

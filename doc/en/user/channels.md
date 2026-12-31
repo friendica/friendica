@@ -33,6 +33,7 @@ On the contact page you can define the channel frequency for every contact. The 
 * Images: Posts with images.
 * Audio: Posts with audio.
 * Videos: Posts with videos.
+* Polls: Posts with polls.
 
 ## User defined Channels
 
@@ -58,11 +59,24 @@ Posts that match one of the selected channels are removed from your default netw
 This is the way to keep specific content, for example imported hashtags or feeds, out of your main timeline while still being able to look at it in its own channel.
 
 Only your own channels can be used as a filter channel, the predefined channels like "For you" or "Discover" are not available here.
-Also, only your own channels based on the circle "Global Community" or "Followers" can be used as a timeline channel.
-Every other circle only ever contains posts that are already part of your default timeline, so adding them wouldn't show you anything new.
+Filtering only affects posts that are still within the time window of the channel.
+By default this is 24 hours, the administrator can change this value.
+The exact date is shown below the "Filter channels" selection.
+Older posts are no longer kept in the cache, so they won't be filtered and still appear in your default network timeline.
 
-The channel cache is a setting in the server configuration, it can't be activated from the admin panel.
-If these options are missing from your settings, ask your administrator to enable it.
+Your own channels can only be used as a timeline channel when their source is the circle "Global Community" or "Followers".
+Every other source ("Latest Activity", "Latest Posts", "Latest Creation", "Following" or one of your own circles) only ever contains posts that are already part of your default timeline, so adding them wouldn't show you anything new.
+This means that a channel based on "Global Community" can be used both as a timeline channel and as a filter channel, while channels based on other sources can only be used as filter channels.
+
+The predefined channels are available as timeline channels as well, when the administrator activated the system channel cache.
+The channels "For you" and "Quiet sharers" are excluded.
+
+Selecting a channel as a timeline channel is independent of whether it is shown in the "Channels" widget or in the menu bar.
+Those are configured with the other timeline settings.
+
+The channel cache is the configuration option `channel_cache` in the `system` section of the `config/local.config.php` file, the system channel cache is `system_channel_cache`.
+Both are disabled by default and can't be activated from the admin panel.
+If these options are missing from your settings, ask your administrator to enable them.
 
 ## Additional keywords for the full text search
 
@@ -87,6 +101,7 @@ Alternatives are presented with "|".
     * media:audio - The post contains audio
     * media:card - The post contains a link preview card
     * media:post - The post links another post, means it is a quoted post
+    * media:poll - The post contains a poll
 * network | net - Use this to include or exclude some networks from your channel.
     * network:apub | network:activitypub - ActivityPub (Used by the systems in the Fediverse)
     * network:dfrn | network:friendica - Legacy Friendica protocol. Nowayday Friendica mostly uses ActivityPub.

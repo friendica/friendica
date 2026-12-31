@@ -21,8 +21,6 @@ use Friendica\Model\User;
 use Friendica\Module\BaseApi;
 use Friendica\Protocol\Activity;
 use Friendica\Util\Images;
-use HTMLPurifier;
-use HTMLPurifier_Config;
 use Friendica\Content\Post\Entity\PostMedia;
 
 /**
@@ -56,14 +54,6 @@ class Update extends BaseApi
 		], $request);
 
 		if (!empty($request['htmlstatus'])) {
-			$body = HTML::toBBCodeVideo($request['htmlstatus']);
-
-			$config = HTMLPurifier_Config::createDefault();
-			$config->set('Cache.DefinitionImpl', null);
-
-			$purifier = new HTMLPurifier($config);
-			$body     = $purifier->purify($body);
-
 			$body = HTML::toBBCode($request['htmlstatus']);
 		} else {
 			// The imput is defined as text. So we can use Markdown for some enhancements

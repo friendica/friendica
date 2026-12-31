@@ -31,10 +31,10 @@ class RemoveUnusedAvatars
 			0, 0, '', '', '', 0,
 		];
 
-		$total = DBA::count('contact', $condition);
-		DI::logger()->notice('Starting removal', ['total' => $total]);
-		$count    = 0;
 		$contacts = DBA::select('contact', ['id', 'uri-id', 'uid', 'photo', 'thumb', 'micro'], $condition);
+		$total    = DBA::numRows($contacts);
+		DI::logger()->notice('Starting removal', ['total' => $total]);
+		$count = 0;
 		while ($contact = DBA::fetch($contacts)) {
 			if (Avatar::deleteCache($contact) || Photo::delete(['uid' => 0, 'contact-id' => $contact['id'], 'photo-type' => [Photo::CONTACT_AVATAR, Photo::CONTACT_BANNER]])) {
 				Contact::update(['photo' => '', 'thumb' => '', 'micro' => ''], ['id' => $contact['id']]);

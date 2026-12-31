@@ -1,0 +1,15 @@
+{
+    "@id": "https://cloud.example/apps/social/@alice",
+    "@type": "as:Person",
+    "ldp:inbox": {
+        "@id": "https://cloud.example/apps/social/@alice/inbox"
+    },
+    "w3id:publicKey": {
+        "@id": "https://cloud.example/apps/social/@alice#main-key",
+        "w3id:owner": {
+            "@id": "https://cloud.example/apps/social/@alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf\n9Cnzj4p4WGeKLs1Pt8QuKUpRKfFLfRYC9AIKjbJTWit+CqvjWYzvQwECAwEAAQ==\n-----END PUBLIC KEY-----\n"
+    },
+    "as:preferredUsername": "alice"
+}

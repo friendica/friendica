@@ -1,0 +1,191 @@
+{
+    "@id": "https://server1.example/author/alice/",
+    "@type": "as:Person",
+    "toot:attributionDomains": {
+        "@id": "alice.example"
+    },
+    "toot:discoverable": true,
+    "toot:featured": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/collections/featured"
+    },
+    "toot:featuredTags": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/collections/tags"
+    },
+    "toot:indexable": true,
+    "ldp:inbox": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/inbox"
+    },
+    "gts:interactionPolicy": {
+        "https://w3id.org/fep/7aa9#canFeature": {
+            "gts:automaticApproval": {
+                "@id": "https://server1.example/author/alice/"
+            }
+        }
+    },
+    "https://purl.archive.org/socialweb/webfinger#webfinger": {
+        "@type": "http://www.w3.org/2001/XMLSchema#string",
+        "@value": "bob@server1.example"
+    },
+    "w3id:publicKey": {
+        "@id": "https://server1.example/author/alice/#main-key",
+        "w3id:owner": {
+            "@id": "https://server1.example/author/alice/"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "as:alsoKnownAs": [
+        {
+            "@id": "https://server1.example/?author=1"
+        },
+        {
+            "@id": "https://server1.example/author/alice/"
+        },
+        {
+            "@id": "https://server1.example/@bob"
+        }
+    ],
+    "as:attachment": [
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Note",
+            "as:content": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Note",
+            "as:content": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server2.example"
+            },
+            "as:name": "Example text",
+            "as:rel": [
+                "nofollow",
+                "noopener",
+                "noreferrer",
+                "me"
+            ]
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Link",
+            "as:href": {
+                "@id": "https://server3.example/alice"
+            },
+            "as:name": "Example text",
+            "as:rel": [
+                "nofollow",
+                "noopener",
+                "noreferrer",
+                "me"
+            ]
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Note",
+            "as:content": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "<p>Example text</p>",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "as:Note",
+            "as:content": "<p>Example text</p>",
+            "as:name": "Example text"
+        }
+    ],
+    "as:endpoints": {
+        "_:oauthRegistrationEndpoint": "https://server1.example/wp-json/activitypub/1.0/oauth/clients",
+        "_:proxyEventStream": "https://server1.example/wp-json/activitypub/1.0/proxy/stream",
+        "as:oauthAuthorizationEndpoint": {
+            "@id": "https://server1.example/wp-json/activitypub/1.0/oauth/authorize"
+        },
+        "as:oauthTokenEndpoint": {
+            "@id": "https://server1.example/wp-json/activitypub/1.0/oauth/token"
+        },
+        "as:proxyUrl": {
+            "@id": "https://server1.example/wp-json/activitypub/1.0/proxy"
+        },
+        "as:sharedInbox": {
+            "@id": "https://server1.example/wp-json/activitypub/1.0/inbox"
+        }
+    },
+    "as:followers": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/followers"
+    },
+    "as:following": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/following"
+    },
+    "as:generator": {
+        "@type": "as:Application",
+        "https://w3id.org/fep/844e/implements": {
+            "@list": [
+                {
+                    "as:href": {
+                        "@id": "https://datatracker.ietf.org/doc/html/rfc9421"
+                    },
+                    "as:name": "Example text"
+                }
+            ]
+        }
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:url": {
+            "@id": "https://server4.example/avatar/55be13f44d2f6b002041de75a3981568cfc3842eaa7a07e6a42f980539c129f3?s=120&d=mm&r=g"
+        }
+    },
+    "as:image": {
+        "@type": "as:Image",
+        "as:url": {
+            "@id": "https://server1.example/wp-content/uploads/2026/01/cropped-yellow.png"
+        }
+    },
+    "as:liked": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/liked"
+    },
+    "as:manuallyApprovesFollowers": false,
+    "as:mediaType": "text/html",
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/wp-json/activitypub/1.0/actors/1/outbox"
+    },
+    "as:preferredUsername": "bob",
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2014-02-10T15:23:08Z"
+    },
+    "as:summary": "<p>Example text</p>",
+    "as:tag": [],
+    "as:url": {
+        "@id": "https://server1.example/author/alice/"
+    }
+}

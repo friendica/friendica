@@ -99,9 +99,7 @@ class FormattedNavNotification extends BaseFactory
 			throw new NoMessageException();
 		}
 
-		if (!isset(self::$contacts[$notification->actorId])) {
-			self::$contacts[$notification->actorId] = Contact::getById($notification->actorId, ['name', 'url', 'pending']);
-		}
+		self::$contacts[$notification->actorId] ??= Contact::getById($notification->actorId, ['name', 'url', 'pending']);
 
 		return $this->createFromParams(
 			self::$contacts[$notification->actorId]['name'],
@@ -129,7 +127,9 @@ class FormattedNavNotification extends BaseFactory
 			}
 		}
 
-		if (self::$contacts[$intro->cid]['pending']) {
+		if ($intro->sid) {
+			$msg = $this->l10n->t('{0} sent you a friend suggestion');
+		} elseif (self::$contacts[$intro->cid]['pending']) {
 			$msg = $this->l10n->t('{0} wants to follow you');
 		} else {
 			$msg = $this->l10n->t('{0} has started following you');

@@ -1,0 +1,13 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "",
+        "https://w3id.org/security/v1"
+    ],
+    "id": "https://blog.example/api/collections/alice",
+    "type": "Person",
+    "preferredUsername": "alice",
+    "name": "Alice's blog",
+    "inbox": "https://blog.example/api/collections/alice/inbox",
+    "outbox": "https://blog.example/api/collections/alice/outbox"
+}

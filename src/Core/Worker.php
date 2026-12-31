@@ -13,7 +13,8 @@ use Friendica\Core\Logger\Type\WorkerLogger;
 use Friendica\Core\Worker\Entity\Process;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\AddWorkerTaskEvent;
+use Friendica\Event\WorkerJobStartEvent;
 use Friendica\Util\DateTimeFormat;
 
 /**
@@ -321,8 +322,8 @@ class Worker
 	{
 		$mypid = getmypid();
 
-		// Quit when in maintenance
-		if (DI::config()->get('system', 'maintenance', false)) {
+		// Quit when in maintenance, except for critical tasks
+		if (DI::config()->get('system', 'maintenance', false) && ($queue['priority'] != self::PRIORITY_CRITICAL)) {
 			DI::logger()->notice('Maintenance mode - quit process', ['pid' => $mypid]);
 			return false;
 		}
@@ -358,9 +359,7 @@ class Worker
 
 		if (method_exists(sprintf('Friendica\Worker\%s', $include), 'execute')) {
 			// We constantly update the "executed" date every minute to avoid being killed too soon
-			if (!isset(self::$last_update)) {
-				self::$last_update = strtotime((string) $queue['executed']);
-			}
+			self::$last_update ??= strtotime((string) $queue['executed']);
 
 			$age               = (time() - self::$last_update) / 60;
 			self::$last_update = time();
@@ -402,9 +401,7 @@ class Worker
 
 		if (function_exists($funcname)) {
 			// We constantly update the "executed" date every minute to avoid being killed too soon
-			if (!isset(self::$last_update)) {
-				self::$last_update = strtotime((string) $queue['executed']);
-			}
+			self::$last_update ??= strtotime((string) $queue['executed']);
 
 			$age               = (time() - self::$last_update) / 60;
 			self::$last_update = time();
@@ -520,7 +517,7 @@ class Worker
 		}
 
 		if ($sleeping) {
-			DI::logger()->info('Cooldown ended.', ['max-load' => $load_cooldown, 'max-processes' => $processes_cooldown, 'load' => $load ?? [], 'called-by' => System::callstack(1)]);
+			DI::logger()->info('Cooldown ended.', ['max-load' => $load_cooldown, 'max-processes' => $processes_cooldown, 'load' => $load, 'called-by' => System::callstack(1)]);
 		}
 	}
 
@@ -555,6 +552,7 @@ class Worker
 		// We use the callstack here to analyze the performance of executed worker entries.
 		// For this reason the variables have to be initialized.
 		DI::profiler()->reset();
+		DI::eventDispatcher()->dispatch(new WorkerJobStartEvent());
 
 		$appHelper->setQueue($queue);
 
@@ -640,39 +638,22 @@ class Worker
 		// Fetch the percentage level where the worker will get active
 		$maxlevel = DI::config()->get('system', 'max_connections_level', 75);
 
-		if ($max == 0) {
-			// the maximum number of possible user connections can be a system variable
-			$r = DBA::fetchFirst("SHOW VARIABLES WHERE `variable_name` = 'max_user_connections'");
-			if (DBA::isResult($r)) {
-				$max = $r['Value'];
-			}
-			// Or it can be granted. This overrides the system variable
-			$stamp = (float) microtime(true);
-			$r     = DBA::p('SHOW GRANTS');
-			self::$db_duration += (microtime(true) - $stamp);
-			while ($grants = DBA::fetch($r)) {
-				$grant = array_pop($grants);
-				if (stristr((string) $grant, "GRANT USAGE ON")) {
-					if (preg_match("/WITH MAX_USER_CONNECTIONS (\d*)/", (string) $grant, $match)) {
-						$max = $match[1];
-					}
-				}
-			}
-			DBA::close($r);
-		}
+		$database = DI::dba();
 
 		$stamp = (float) microtime(true);
+		if ($max == 0) {
+			$max = $database->maxUserConnections();
+		}
+
 		$used  = 0;
 		$sleep = 0;
-		$data  = DBA::p("SHOW PROCESSLIST");
-		while ($row = DBA::fetch($data)) {
-			if ($row['Command'] != 'Sleep') {
+		foreach ($database->processes() as $process) {
+			if (!$process->sleeping) {
 				++$used;
 			} else {
 				++$sleep;
 			}
 		}
-		DBA::close($data);
 		self::$db_duration += (microtime(true) - $stamp);
 
 		// If $max is set we will use the processlist to determine the current number of connections
@@ -690,19 +671,15 @@ class Worker
 
 		// We will now check for the system values.
 		// This limit could be reached although the user limits are fine.
-		$r = DBA::fetchFirst("SHOW VARIABLES WHERE `variable_name` = 'max_connections'");
-		if (!DBA::isResult($r)) {
-			return false;
-		}
-		$max = intval($r['Value']);
+		$max = (int) $database->getVariable('max_connections');
 		if ($max == 0) {
 			return false;
 		}
-		$r = DBA::fetchFirst("SHOW STATUS WHERE `variable_name` = 'Threads_connected'");
-		if (!DBA::isResult($r)) {
+		$connected = $database->getStatus('Threads_connected');
+		if ($connected === null) {
 			return false;
 		}
-		$used = max($used, intval($r['Value'])) - $sleep;
+		$used = max($used, (int) $connected) - $sleep;
 		if ($used == 0) {
 			return false;
 		}
@@ -743,7 +720,7 @@ class Worker
 			 * With exponent 1, you could have 20 max queues at idle and 13 at 37% of $maxsysload.
 			 */
 			$exponent = intval(DI::config()->get('system', 'worker_load_exponent', 3));
-			$slope    = pow(max(0, $maxsysload - $load) / $maxsysload, $exponent);
+			$slope    = (max(0, $maxsysload - $load) / $maxsysload) ** $exponent;
 			$queues   = intval(ceil($slope * $maxqueues));
 
 			$processlist = '';
@@ -961,6 +938,11 @@ class Worker
 	 */
 	private static function nextPriority()
 	{
+		if (DI::config()->get('system', 'maintenance', false)) {
+			DI::logger()->notice('Maintenance mode - only fetch critical queue jobs');
+			return self::PRIORITY_CRITICAL;
+		}
+
 		$waiting    = [];
 		$priorities = [self::PRIORITY_CRITICAL, self::PRIORITY_HIGH, self::PRIORITY_MEDIUM, self::PRIORITY_LOW, self::PRIORITY_NEGLIGIBLE];
 		foreach ($priorities as $priority) {
@@ -999,12 +981,12 @@ class Worker
 
 		$total = 0;
 		for ($i = 1; $i <= $priorities; ++$i) {
-			$total += pow($i, $exponent);
+			$total += $i ** $exponent;
 		}
 
 		$limit = [];
 		for ($i = 1; $i <= $priorities; ++$i) {
-			$limit[$priorities - $i] = max(1, round($active * (pow($i, $exponent) / $total)));
+			$limit[$priorities - $i] = max(1, round($active * ($i ** $exponent / $total)));
 		}
 
 		$i = 0;
@@ -1054,7 +1036,8 @@ class Worker
 		$limit -= count($ids);
 
 		// If there is not enough results we check without priority limit
-		if ($limit > 0) {
+		// In maintenance mode only critical jobs are fetched, the other ones have to wait
+		if ($limit > 0 && !DI::config()->get('system', 'maintenance', false)) {
 			$stamp     = (float) microtime(true);
 			$condition = ["`pid` = 0 AND NOT `done` AND `next_try` < ?", DateTimeFormat::utcNow()];
 			$tasks     = DBA::select('workerqueue', ['id', 'command', 'parameter'], $condition, ['limit' => $limit, 'order' => ['priority', 'retrial', 'created']]);
@@ -1095,7 +1078,7 @@ class Worker
 			DBA::update(
 				'workerqueue',
 				['executed' => DateTimeFormat::utcNow(), 'pid' => $worker_pid],
-				['id'       => $worker_ids, 'done' => false, 'pid' => 0],
+				['id' => $worker_ids, 'done' => false, 'pid' => 0],
 			);
 		}
 		self::$db_duration += (microtime(true) - $stamp);
@@ -1249,15 +1232,13 @@ class Worker
 			@trigger_error('`' . __METHOD__ . '()`: Passing ' . get_debug_type($command) . ' as $command is deprecated since 2026.08, it will be enforced as `string` in a future release.', E_USER_DEPRECATED);
 		}
 
-		$arr = ['args' => [$run_parameter, $command, ...$args], 'run_cmd' => true];
-
 		$eventDispatcher = DI::eventDispatcher();
 
-		$arr = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ADD_WORKER_TASK, $arr),
-		)->getArray();
+		$event = $eventDispatcher->dispatch(
+			new AddWorkerTaskEvent([$run_parameter, $command, ...$args], true),
+		);
 
-		if (!$arr['run_cmd']) {
+		if (!$event->isRunCmd()) {
 			return 1;
 		}
 

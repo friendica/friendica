@@ -21,6 +21,7 @@ use Friendica\Navigation\Notifications\Factory;
 use Friendica\Navigation\Notifications\Repository;
 use Friendica\Network\HTTPException;
 use Friendica\Util\Profiler;
+use GuzzleHttp\Psr7\Uri;
 use Psr\Log\LoggerInterface;
 
 class Notification extends BaseModule
@@ -58,6 +59,20 @@ class Notification extends BaseModule
 			throw new HTTPException\UnauthorizedException($this->l10n->t('Permission denied.'));
 		}
 
+		if ($this->args->get(1) === 'mark' && $this->args->get(2) === 'all') {
+			self::checkFormSecurityTokenForbiddenOnError('action');
+
+			try {
+				$this->notificationRepo->setAllSeenForUser(DI::userSession()->getLocalUserId());
+				$success = $this->notifyRepo->setAllSeenForUser(DI::userSession()->getLocalUserId());
+			} catch (\Exception $e) {
+				$this->logger->warning('set all seen failed.', ['exception' => $e]);
+				$success = false;
+			}
+
+			$this->earlyJsonExit(['result' => (($success) ? 'success' : 'fail')]);
+		}
+
 		$request_id = $this->parameters['id'] ?? false;
 
 		if ($request_id) {
@@ -87,18 +102,6 @@ class Notification extends BaseModule
 	{
 		if (!DI::userSession()->getLocalUserId()) {
 			throw new HTTPException\UnauthorizedException($this->l10n->t('Permission denied.'));
-		}
-
-		if ($this->args->get(1) === 'mark' && $this->args->get(2) === 'all') {
-			try {
-				$this->notificationRepo->setAllSeenForUser(DI::userSession()->getLocalUserId());
-				$success = $this->notifyRepo->setAllSeenForUser(DI::userSession()->getLocalUserId());
-			} catch (\Exception $e) {
-				$this->logger->warning('set all seen failed.', ['exception' => $e]);
-				$success = false;
-			}
-
-			$this->earlyJsonExit(['result' => (($success) ? 'success' : 'fail')]);
 		}
 	}
 
@@ -145,11 +148,7 @@ class Notification extends BaseModule
 			$this->notificationRepo->setAllSeenForUser($Notify->uid, ['target-uri-id' => $Notify->uriId]);
 		}
 
-		if ((string) $Notify->link) {
-			System::externalRedirect($Notify->link);
-		}
-
-		$this->baseUrl->redirect();
+		$this->redirectToLink((string) $Notify->link);
 	}
 
 	private function handleNotification(int $notificationId)
@@ -173,10 +172,31 @@ class Notification extends BaseModule
 
 		$message = $this->notificationFactory->getMessageFromNotification($Notification);
 
-		if ($message['link']) {
-			System::externalRedirect($message['link']);
+		$this->redirectToLink((string) ($message['link'] ?? ''));
+	}
+
+	/**
+	 * Keeps the column mode of the deck, so that the target opens in the column frame as well.
+	 */
+	private function keepColumnMode(string $link): string
+	{
+		if (($_GET['mode'] ?? '') !== 'column' || !$this->baseUrl->isLocalUrl($link)) {
+			return $link;
 		}
 
-		$this->baseUrl->redirect();
+		return (string) Uri::withQueryValue(new Uri($link), 'mode', 'column');
+	}
+
+	/**
+	 * Redirects to the given link, or to the network page if there is none.
+	 */
+	private function redirectToLink(string $link): void
+	{
+		if ($link !== '') {
+			System::externalRedirect($this->keepColumnMode($link));
+		}
+
+		// An empty target must not load the full page with the navigation inside a column
+		$this->baseUrl->redirect(($_GET['mode'] ?? '') === 'column' ? 'network?mode=column' : '');
 	}
 }

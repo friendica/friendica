@@ -45,7 +45,7 @@ class NetworkPublicTimeline extends BaseApi
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
-			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $status['uid'], $include_entities)->toArray();
+			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $uid, $include_entities)->toArray();
 		}
 		DBA::close($statuses);
 

@@ -28,7 +28,7 @@ class Activities extends BaseFactory
 	 * Creates activities array from URI id, user id
 	 *
 	 * @param int $uriId Uri-ID of the item
-	 * @param int $uid User id
+	 * @param int $uid User id of the viewer
 	 * @param string $type Type of returned activities, can be 'json' or 'xml', default: json
 	 *
 	 * @return array Array of found activities
@@ -45,7 +45,7 @@ class Activities extends BaseFactory
 			'announce'    => [],
 		];
 
-		$condition = ['uid' => $uid, 'thr-parent-id' => $uriId, 'gravity' => Item::GRAVITY_ACTIVITY];
+		$condition = DBA::mergeConditions(['thr-parent-id' => $uriId, 'gravity' => Item::GRAVITY_ACTIVITY], Post::getVisibilityCondition($uid));
 
 		$ret = Post::selectForUser($uid, ['author-id', 'verb'], $condition);
 
