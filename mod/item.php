@@ -136,7 +136,14 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 		$fields['body']         = BBCode::removeSharedData($post['body']);
 	}
 
+	$had_nsfw_tag = Tag::existsTagForPost($post['uri-id'], 'nsfw');
 	Tag::updateFromBody($post['uri-id'], $old_body, $fields['body']);
+	$has_nsfw_tag = Tag::existsTagForPost($post['uri-id'], 'nsfw');
+
+	// The flag can also be set by an API client, so it is only changed together with the tag.
+	if ($had_nsfw_tag !== $has_nsfw_tag) {
+		$fields['sensitive'] = $has_nsfw_tag;
+	}
 
 	Item::update($fields, ['id' => $post['id']]);
 	Item::updateDisplayCache($post['uri-id']);

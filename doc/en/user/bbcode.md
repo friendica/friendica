@@ -579,6 +579,9 @@ For the native connections--that is to e.g. Friendica, Hubzilla, Diaspora or GNU
 For postings that are delivered via ActivityPub, the text from the abstract is placed in the summary field.
 On Mastodon this field is used for the content warning.
 
+To mark a post as sensitive, add the tag `#nsfw` to it.
+Friendica then shows the post collapsed, and other servers can hide its pictures.
+
 ## Special
 
 <table class="bbcodes">

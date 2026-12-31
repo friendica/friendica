@@ -265,6 +265,23 @@ class ItemTest extends ApiTestCase
 		self::assertTrue((bool) $post['sensitive']);
 	}
 
+	public function testItemEditChangesSensitiveFlagWithNsfwTag(): void
+	{
+		$this->mockRedirectHeader()->expects(self::exactly(2));
+
+		foreach (['Now with #nsfw content' => true, 'Without the tag' => false] as $body => $expected) {
+			try {
+				item_edit(1042, ['post_id' => 1501, 'body' => $body], false, 'network');
+				self::fail('Expected a redirect (FoundException)');
+			} catch (HTTPException\FoundException) {
+				// expected
+			}
+
+			$post = Post::selectFirst(['sensitive'], ['id' => 1501]);
+			self::assertSame($expected, (bool) $post['sensitive'], $body);
+		}
+	}
+
 	public function testItemEditWithoutReturnPathThrowsOkException(): void
 	{
 		$this->expectException(HTTPException\OKException::class);
@@ -336,8 +353,9 @@ class ItemTest extends ApiTestCase
 	public static function dataItemInsertSensitive(): array
 	{
 		return [
-			'nsfw tag'  => ['A post with #nsfw content', true],
-			'other tag' => ['A post with #friendica content', false],
+			'nsfw tag'           => ['A post with #nsfw content', true],
+			'uppercase nsfw tag' => ['A post with #NSFW content', true],
+			'other tag'          => ['A post with #friendica content', false],
 		];
 	}
 
