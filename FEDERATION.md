@@ -23,6 +23,7 @@
 - [FEP-5feb: Search indexing consent for actors](https://codeberg.org/fediverse/fep/src/branch/main/fep/5feb/fep-5feb.md) - basic support (no index rebuilding when the indexable attribute is enabled; a missing attribute is treated as indexable, the FEP says not indexable)
 - [FEP-c0e0: Emoji reactions](https://codeberg.org/fediverse/fep/src/branch/main/fep/c0e0/fep-c0e0.md) - only Unicode emojis, custom emojis are received as a reaction without content
 - [FEP-2fa1: Federated Categories](https://codeberg.org/fediverse/fep/src/branch/main/fep/2fa1/fep-2fa1.md) - partial support: categories of received posts are stored and displayed; `inScheme`, `exactMatch`, `closeMatch` and `broader` are stored, but not evaluated yet; own categories are not transmitted
+- [FEP-8a8e: A common approach to using the Event object type](https://codeberg.org/fediverse/fep/src/branch/main/fep/8a8e/fep-8a8e.md) - partial support: physical locations, `displayEndTime` (received) and `timezone` (transmitted); no virtual locations, no `eventStatus`, no `joinMode`
 
 ## ActivityPub
 
