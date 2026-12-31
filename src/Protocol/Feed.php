@@ -71,6 +71,26 @@ class Feed
 	 */
 	public static function import(string $xml, array $importer = [], array $contact = []): array
 	{
+		return self::importFeed($xml, $importer, $contact, false);
+	}
+
+	/**
+	 * Import all entries of a feed, regardless of "max_feed_items"
+	 *
+	 * @param string $xml      The feed data
+	 * @param array  $importer The user record of the importer
+	 * @param array  $contact  The contact record of the feed
+	 *
+	 * @return array{header: array, items: array, media-type: int}|array{} Data of the feed, "items" is only filled in a dry run. Empty when the feed can't be read
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	public static function importAll(string $xml, array $importer, array $contact): array
+	{
+		return self::importFeed($xml, $importer, $contact, true);
+	}
+
+	private static function importFeed(string $xml, array $importer, array $contact, bool $allEntries): array
+	{
 		$dryRun = empty($importer) && empty($contact);
 
 		if ($dryRun) {
@@ -342,11 +362,15 @@ class Feed
 		// Limit the number of items that are about to be fetched
 		$total_items = ($entries->length - 1);
 		$max_items   = DI::config()->get('system', 'max_feed_items');
+		$last_recent = $total_items;
 		if (($max_items > 0) && ($total_items > $max_items)) {
-			$total_items = $max_items;
+			$last_recent = $max_items;
+		}
+		if (!$allEntries) {
+			$total_items = $last_recent;
 		}
 
-		$processed = self::processEntries($entries, $total_items, $header, $author, $contact, $importer, $xpath, $atomns, $basepath, $podcast, $videoFeed, $dryRun);
+		$processed = self::processEntries($entries, $total_items, $last_recent, $header, $author, $contact, $importer, $xpath, $atomns, $basepath, $podcast, $videoFeed, $dryRun);
 
 		$items          = $processed['items'];
 		$postings       = $processed['postings'];
@@ -507,13 +531,58 @@ class Feed
 		return $item;
 	}
 
-	private static function processEntries(DOMNodeList $entries, int $total_items, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, array $podcast, bool $videoFeed, bool $dryRun): array
+	/**
+	 * Fetch the date of the oldest entry that still counts as recent
+	 *
+	 * The dates are compared, since not every feed starts with the newest entry.
+	 *
+	 * @param DOMXPath    $xpath
+	 * @param DOMNodeList $entries     Entries of the feed
+	 * @param string      $atomns      Prefix of the Atom namespace
+	 * @param int         $total_items Number of the last entry that is fetched
+	 * @param int         $last_recent Number of the last entry that is fetched by a regular poll
+	 * @return string Date or an empty string when all fetched entries are recent
+	 */
+	private static function getRecentDate(DOMXPath $xpath, DOMNodeList $entries, string $atomns, int $total_items, int $last_recent): string
+	{
+		if ($total_items <= $last_recent) {
+			return '';
+		}
+
+		$dates = [];
+		foreach ($entries as $entry) {
+			$created = self::setEntryDates($xpath, $atomns, $entry, [])['created'] ?? '';
+			if ($created !== '') {
+				$dates[] = DateTimeFormat::utc($created);
+			}
+		}
+		rsort($dates);
+
+		return $dates[$last_recent] ?? '';
+	}
+
+	/**
+	 * Mark entries that are older than the recent ones, so that they are sorted into the timelines by their age and aren't announced as new posts
+	 */
+	private static function setBackfilled(array $item, bool $dated, string $recent_date): array
+	{
+		if ($dated && ($recent_date !== '') && (DateTimeFormat::utc($item['created']) < $recent_date)) {
+			$item['received'] = $item['created'];
+			$item['unseen']   = false;
+		}
+
+		return $item;
+	}
+
+	private static function processEntries(DOMNodeList $entries, int $total_items, int $last_recent, array $header, array $author, array $contact, array $importer, DOMXPath $xpath, string $atomns, string $basepath, array $podcast, bool $videoFeed, bool $dryRun): array
 	{
 		$postings       = [];
 		$creation_dates = [];
 		$items          = [];
 
 		$feedLink = self::getFeedLink($xpath, $atomns, $basepath);
+
+		$recent_date = self::getRecentDate($xpath, $entries, $atomns, $total_items, $last_recent);
 
 		// Importing older entries first
 		for ($i = $total_items; $i >= 0; --$i) {
@@ -616,18 +685,10 @@ class Feed
 
 			$orig_plink = $item['plink'] ?: $item['uri'];
 
-			if (!$dryRun && !empty($item['plink'])) {
-				try {
-					// In comment feeds or live blogs the fragment is the only difference between the entries
-					$item['plink'] = Network::keepFragment($item['plink'], DI::httpClient()->finalUrl($item['plink']));
-				} catch (TransferException $exception) {
-					DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
-				}
-			}
-
 			$item['title'] = self::getTitleFromItemOrEntry($item, $xpath, $atomns, $entry);
 
-			$item = self::setEntryDates($xpath, $atomns, $entry, $item);
+			$item  = self::setEntryDates($xpath, $atomns, $entry, $item);
+			$dated = !empty(self::setEntryDates($xpath, $atomns, $entry, [])['created']);
 
 			if (!$dryRun) {
 				$condition = [
@@ -641,7 +702,29 @@ class Feed
 					DI::logger()->info('Item with URI ' . $item['uri'] . ' for user ' . $importer['uid'] . ' already existed under id ' . $previous['id']);
 					continue;
 				}
+
+				if (!$dated && ($i > $last_recent)) {
+					DI::logger()->info('Entry without a date is not backfilled', ['uid' => $item['uid'], 'uri' => $item['uri']]);
+					continue;
+				}
+
+				// RDF feeds have got no default for the date
+				$item['created'] ??= '';
 				$creation_dates[] = DateTimeFormat::utc($item['created']);
+
+				if (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
+					DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
+					continue;
+				}
+			}
+
+			if (!$dryRun && !empty($item['plink'])) {
+				try {
+					// In comment feeds or live blogs the fragment is the only difference between the entries
+					$item['plink'] = Network::keepFragment($item['plink'], DI::httpClient()->finalUrl($item['plink']));
+				} catch (TransferException $exception) {
+					DI::logger()->notice('Item URL couldn\'t get expanded', ['url' => $item['plink'], 'exception' => $exception]);
+				}
 			}
 
 			$creator = XML::getFirstNodeValue($xpath, 'author/text()', $entry);
@@ -735,10 +818,9 @@ class Feed
 			} elseif (!Item::isValid($item)) {
 				DI::logger()->info('Feed item is invalid', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
 				continue;
-			} elseif (DI::contentItem()->isTooOld($item['created'], $item['uid'])) {
-				DI::logger()->info('Feed is too old', ['created' => $item['created'], 'uid' => $item['uid'], 'uri' => $item['uri']]);
-				continue;
 			}
+
+			$item = self::setBackfilled($item, $dated, $recent_date);
 
 			// The feeds of MediathekViewWeb contain no pictures
 			if ($episode && !empty($websiteUrl)) {

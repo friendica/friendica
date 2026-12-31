@@ -7,6 +7,7 @@
 
 namespace Friendica\Worker;
 
+use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
 use Friendica\Core\Protocol;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
@@ -29,6 +30,10 @@ use Friendica\Util\Strings;
 
 class OnePoll
 {
+	/**
+	 * @param int    $contact_id
+	 * @param string $command "force" to probe the contact before it is polled, "all" to import all entries of a feed
+	 */
 	public static function execute(int $contact_id = 0, string $command = '')
 	{
 		DI::logger()->notice('Start polling/probing contact', ['id' => $contact_id, 'command' => $command]);
@@ -73,7 +78,7 @@ class OnePoll
 
 			DI::logger()->info('Start polling/subscribing', ['protocol' => $contact['network'], 'id' => $contact['id']]);
 			if ($contact['network'] === Protocol::FEED) {
-				$success = self::pollFeed($contact, $importer);
+				$success = self::pollFeed($contact, $importer, $command === 'all');
 			} elseif ($contact['network'] === Protocol::MAIL) {
 				$success = self::pollMail($contact, $importer_uid, $updated);
 			} else {
@@ -127,16 +132,23 @@ class OnePoll
 	 *
 	 * @param  array $contact The personal contact entry
 	 * @param  array $importer
+	 * @param  bool  $allEntries Import all entries of the feed
 	 *
 	 * @return bool   Success
 	 * @throws \Exception
 	 */
-	private static function pollFeed(array $contact, array $importer): bool
+	private static function pollFeed(array $contact, array $importer, bool $allEntries): bool
 	{
 		// Are we allowed to import from this person?
 		if ($contact['rel'] == Contact::FOLLOWER || $contact['blocked']) {
 			DI::logger()->notice('Contact is blocked or only a follower');
 			return false;
+		}
+
+		// All entries would be published as posts of the user
+		if ($allEntries && ((int) $contact['remote_self'] === LocalRelationship::MIRROR_OWN_POST)) {
+			DI::logger()->notice('Contact is mirrored, only the latest entries are imported', ['id' => $contact['id'], 'uid' => $contact['uid'], 'url' => $contact['url']]);
+			$allEntries = false;
 		}
 
 		if (!Network::isValidHttpUrl($contact['poll'])) {
@@ -197,7 +209,7 @@ class OnePoll
 
 		DI::logger()->notice('Consume feed of contact', ['id' => $contact['id'], 'url' => $contact['poll'], 'Content-Type' => $curlResult->getHeader('Content-Type')]);
 
-		return !empty(Feed::import($xml, $importer, $contact));
+		return !empty($allEntries ? Feed::importAll($xml, $importer, $contact) : Feed::import($xml, $importer, $contact));
 	}
 
 	/**

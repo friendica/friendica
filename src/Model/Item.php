@@ -1053,12 +1053,15 @@ class Item
 			self::addShadowPost($post_user_id);
 		}
 
-		self::updateContact($posted_item);
+		// Older feed entries that are fetched later are stored as seen. They are no sign of activity and nobody has to be informed about them
+		if (!$posted_item['uid'] || $posted_item['unseen'] || ($posted_item['network'] !== Protocol::FEED)) {
+			self::updateContact($posted_item);
 
-		Post\UserNotification::setNotification($posted_item['uri-id'], $posted_item['uid']);
+			Post\UserNotification::setNotification($posted_item['uri-id'], $posted_item['uid']);
 
-		// Distribute items to users who subscribed to their tags
-		self::distributeByTags($posted_item);
+			// Distribute items to users who subscribed to their tags
+			self::distributeByTags($posted_item);
+		}
 
 		// Automatically reshare the item if the "remote_self" option is selected
 		self::autoReshare($posted_item);
