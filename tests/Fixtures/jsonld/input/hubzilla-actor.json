@@ -1,0 +1,98 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        "https://purl.archive.org/socialweb/webfinger",
+        {
+            "zot": "https://hub.somaton.com/apschema#",
+            "contextHistory": "https://w3id.org/fep/171b/contextHistory",
+            "schema": "http://schema.org#",
+            "ostatus": "http://ostatus.org#",
+            "diaspora": "https://diasporafoundation.org/ns/",
+            "litepub": "http://litepub.social/ns#",
+            "toot": "http://joinmastodon.org/ns#",
+            "commentPolicy": "zot:commentPolicy",
+            "Bookmark": "zot:Bookmark",
+            "Category": "zot:Category",
+            "Emoji": "toot:Emoji",
+            "directMessage": "litepub:directMessage",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value",
+            "uuid": "schema:identifier",
+            "conversation": "ostatus:conversation",
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "Hashtag": "as:Hashtag",
+            "quoteUrl": "as:quoteUrl",
+            "quoteUri": "http://fedibird.com/ns#quoteUri"
+        }
+    ],
+    "type": "Person",
+    "manuallyApprovesFollowers": true,
+    "id": "https://server1.example/channel/alice",
+    "preferredUsername": "alice",
+    "name": "Example text",
+    "updated": "2016-03-17T10:44:17Z",
+    "icon": {
+        "type": "Image",
+        "mediaType": "image/jpeg",
+        "updated": "2026-09-18T09:51:41Z",
+        "url": "https://server1.example/photo/profile/l/2?rev=1789717901",
+        "height": 300,
+        "width": 300
+    },
+    "url": "https://server1.example/channel/alice",
+    "publicKey": {
+        "id": "https://server1.example/channel/alice",
+        "owner": "https://server1.example/channel/alice",
+        "signatureAlgorithm": "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "tag": [
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "Example text"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "Example text"
+        }
+    ],
+    "outbox": "https://server1.example/outbox/alice",
+    "webfinger": "alice@server1.example",
+    "inbox": "https://server1.example/inbox/alice",
+    "followers": "https://server1.example/followers/alice",
+    "following": "https://server1.example/following/alice",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "discoverable": false,
+    "assertionMethod": [
+        {
+            "id": "https://server1.example/channel/alice#z6MkfHv7DiVBDs7qZJVfbLUHLbKFYBxdhDBeqHRmhpWq8Pj9",
+            "type": "Multikey",
+            "controller": "https://server1.example/channel/alice",
+            "publicKeyMultibase": "z6MkTestKey"
+        },
+        {
+            "id": "https://server1.example/channel/alice",
+            "type": "Multikey",
+            "controller": "https://server1.example/channel/alice",
+            "publicKeyMultibase": "zTestKey"
+        }
+    ],
+    "image": {
+        "type": "Image",
+        "mediaType": "image/jpeg",
+        "url": "https://server1.example/photo/335b842b-1c3e-476c-8831-2e057ecfedd5-7"
+    },
+    "proof": {
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-jcs-2022",
+        "created": "2026-10-04T17:30:19Z",
+        "verificationMethod": "https://server1.example/channel/alice#z6MkfHv7DiVBDs7qZJVfbLUHLbKFYBxdhDBeqHRmhpWq8Pj9",
+        "proofPurpose": "assertionMethod",
+        "proofValue": "zTestProofValue"
+    }
+}

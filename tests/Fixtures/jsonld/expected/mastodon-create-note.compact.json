@@ -1,0 +1,109 @@
+{
+    "@id": "https://server1.example/users/alice/statuses/117383778193520657/activity",
+    "@type": "as:Create",
+    "as:actor": {
+        "@id": "https://server1.example/users/alice"
+    },
+    "as:cc": [
+        {
+            "@id": "as:Public"
+        },
+        {
+            "@id": "https://server2.example/users/bob"
+        }
+    ],
+    "as:object": {
+        "@id": "https://server1.example/users/alice/statuses/117383778193520657",
+        "@type": "as:Note",
+        "ostatus:atomUri": "https://server1.example/users/alice/statuses/117383778193520657",
+        "ostatus:conversation": "https://server1.example/contexts/1-117383656684365550",
+        "ostatus:inReplyToAtomUri": "https://server2.example/users/bob/statuses/117383739288087655",
+        "gts:interactionPolicy": {
+            "gts:canQuote": {
+                "gts:automaticApproval": {
+                    "@id": "as:Public"
+                }
+            }
+        },
+        "as:attachment": [],
+        "as:attributedTo": {
+            "@id": "https://server1.example/users/alice"
+        },
+        "as:cc": [
+            {
+                "@id": "as:Public"
+            },
+            {
+                "@id": "https://server2.example/users/bob"
+            }
+        ],
+        "as:content": [
+            "<p>Example text</p>",
+            {
+                "@language": "en",
+                "@value": "<p>Example text</p>"
+            }
+        ],
+        "as:context": {
+            "@id": "https://server1.example/contexts/1-117383656684365550"
+        },
+        "as:inReplyTo": {
+            "@id": "https://server2.example/users/bob/statuses/117383739288087655"
+        },
+        "as:likes": {
+            "@id": "https://server1.example/users/alice/statuses/117383778193520657/likes",
+            "@type": "as:Collection",
+            "as:totalItems": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        "as:published": {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-10-04T17:18:30Z"
+        },
+        "as:replies": {
+            "@id": "https://server1.example/users/alice/statuses/117383778193520657/replies",
+            "@type": "as:Collection",
+            "as:first": {
+                "@type": "as:CollectionPage",
+                "as:items": [],
+                "as:next": {
+                    "@id": "https://server1.example/users/alice/statuses/117383778193520657/replies?only_other_accounts=true&page=true"
+                },
+                "as:partOf": {
+                    "@id": "https://server1.example/users/alice/statuses/117383778193520657/replies"
+                }
+            }
+        },
+        "as:sensitive": false,
+        "as:shares": {
+            "@id": "https://server1.example/users/alice/statuses/117383778193520657/shares",
+            "@type": "as:Collection",
+            "as:totalItems": {
+                "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+                "@value": 0
+            }
+        },
+        "as:tag": {
+            "@type": "as:Mention",
+            "as:href": {
+                "@id": "https://server2.example/users/bob"
+            },
+            "as:name": "@bob@server2.example"
+        },
+        "as:to": {
+            "@id": "https://server1.example/users/alice/followers"
+        },
+        "as:url": {
+            "@id": "https://server1.example/@alice/117383778193520657"
+        }
+    },
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-10-04T17:18:30Z"
+    },
+    "as:to": {
+        "@id": "https://server1.example/users/alice/followers"
+    }
+}

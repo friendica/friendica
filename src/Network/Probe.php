@@ -12,9 +12,10 @@ use DOMXPath;
 use Exception;
 use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
-use Friendica\Event\ArrayFilterEvent;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\ProbeDetectEvent;
+use Friendica\Event\ProbeUrlEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\GServer;
 use Friendica\Model\Profile;
@@ -79,10 +80,40 @@ class Probe
 			return $uri->__toString();
 		}
 
+		// This has to be done before the fragment is removed, since some sites need it
+		$uri = new Uri(self::replaceUrl($uri->__toString()));
+
 		// Remove the URL fragment, since these shouldn't be part of any profile URL
 		$uri = $uri->withFragment('');
 
 		return $uri->__toString();
+	}
+
+	/**
+	 * Replace the URL of a page with the URL that has to be probed
+	 *
+	 * All rules for sites that can't be probed with the URL of the page belong here.
+	 * Replaced URLs are passed again, so they must not be matched by a rule.
+	 *
+	 * @param string $url
+	 * @return string URL that has to be probed
+	 */
+	private static function replaceUrl(string $url): string
+	{
+		if (preg_match('~^https?://mediathekviewweb\.de/?#(query=.+)$~', $url, $matches)) {
+			// MediathekViewWeb stores the search in the fragment, the feed accepts the same parameters
+			$replaced = 'https://mediathekviewweb.de/feed?' . $matches[1];
+		} else {
+			$replaced = $url;
+		}
+
+		$replaced = DI::eventDispatcher()->dispatch(new ProbeUrlEvent($replaced))->getUrl();
+
+		if ($replaced !== $url) {
+			DI::logger()->info('URL replaced for probing', ['url' => $url, 'replaced' => $replaced]);
+		}
+
+		return $replaced;
 	}
 
 	/**
@@ -99,10 +130,10 @@ class Probe
 			'account-type', 'community', 'keywords', 'location', 'about', 'xmpp', 'matrix',
 			'hide', 'batch', 'notify', 'poll', 'request', 'confirm', 'subscribe', 'poco',
 			'openwebauth', 'following', 'followers', 'inbox', 'outbox', 'sharedinbox',
-			'priority', 'network', 'pubkey', 'manually-approve', 'baseurl', 'gsid',
+			'priority', 'network', 'pubkey', 'manually-approve', 'baseurl', 'gsid', 'media-type',
 		];
 
-		$numeric_fields = ['gsid', 'account-type'];
+		$numeric_fields = ['gsid', 'account-type', 'media-type'];
 		$boolean_fields = ['hide', 'manually-approve'];
 
 		if (!empty($data['photo'])) {
@@ -200,6 +231,8 @@ class Probe
 			}
 		}
 
+		$uri = self::replaceUrl($uri);
+
 		if ($uid == -1) {
 			$uid = DI::userSession()->getLocalUserId();
 		}
@@ -237,9 +270,7 @@ class Probe
 			$data = $ap_profile;
 		}
 
-		if (!isset($data['url'])) {
-			$data['url'] = $uri;
-		}
+		$data['url'] ??= $uri;
 
 		if (empty($data['photo'])) {
 			$data['photo'] = DI::baseUrl() . Contact::DEFAULT_AVATAR_PHOTO;
@@ -272,8 +303,18 @@ class Probe
 			$data['baseurl'] = $baseurl;
 		}
 
+		// Feeds on servers without Webfinger are assigned to the host of the feed, so that the server name and description can be displayed
+		if (empty($data['baseurl']) && ($data['network'] == Protocol::FEED)) {
+			$data['baseurl'] = $baseurl;
+		}
+
 		if (!empty($data['baseurl']) && empty($data['gsid'])) {
 			$data['gsid'] = GServer::getRealID($data['baseurl']);
+		}
+
+		// Accounts on video platforms publish videos. The media type of feeds is detected from their content.
+		if (!isset($data['media-type']) && !empty($data['gsid']) && ($data['network'] === Protocol::ACTIVITYPUB)) {
+			$data['media-type'] = GServer::getMediaType($data['gsid']);
 		}
 
 		// Ensure that local connections always are DFRN
@@ -434,6 +475,9 @@ class Probe
 
 			$host = $addr_parts[1];
 
+			// The flag can still be set from an earlier probe in this process
+			self::$isTimeout = false;
+
 			$webfinger = self::getWebfinger('https://' . $host . self::WEBFINGER, HttpClientAccept::JRD_JSON, '', $uri);
 			if (self::$isTimeout) {
 				return [];
@@ -470,7 +514,8 @@ class Probe
 	 * @param string $uri
 	 * @param string $addr
 	 *
-	 * @return array webfinger results
+	 * @return array|null webfinger results, null when the request failed
+	 * @phpstan-impure Sets self::$isTimeout
 	 */
 	private static function getWebfinger(string $template, string $type, string $uri, string $addr): ?array
 	{
@@ -522,19 +567,12 @@ class Probe
 	 */
 	private static function detect(string $uri, string $network, int $uid, array $ap_profile): array
 	{
-		$hookData = [
-			'uri'     => $uri,
-			'network' => $network,
-			'uid'     => $uid,
-			'result'  => null,
-		];
+		$event = DI::eventDispatcher()->dispatch(
+			new ProbeDetectEvent($uri, $network, $uid),
+		);
 
-		$hookData = DI::eventDispatcher()->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PROBE_DETECT, $hookData),
-		)->getArray();
-
-		if (isset($hookData['result'])) {
-			return is_array($hookData['result']) ? $hookData['result'] : [];
+		if ($event->getResult() !== null) {
+			return is_array($event->getResult()) ? $event->getResult() : [];
 		}
 
 		$parts = parse_url($uri);
@@ -905,9 +943,7 @@ class Probe
 			return [];
 		}
 
-		if (!isset($data['baseurl'])) {
-			$data['baseurl'] = '';
-		}
+		$data['baseurl'] ??= '';
 
 		if ($vcards->length > 0) {
 			$vcard = $vcards->item(0);
@@ -1095,8 +1131,10 @@ class Probe
 
 		$xpath = new DOMXPath($doc);
 
-		$feedUrl = $xpath->evaluate('string(/html/head/link[@type="application/rss+xml" and @rel="alternate"]/@href)');
-		$feedUrl = $feedUrl ?: $xpath->evaluate('string(/html/head/link[@type="application/atom+xml" and @rel="alternate"]/@href)');
+		// The links are searched in the whole document, since the HTML parser moves them to the body
+		// when the head contains elements that don't belong there (e.g. on YouTube).
+		$feedUrl = $xpath->evaluate('string(//link[@type="application/rss+xml" and @rel="alternate"]/@href)');
+		$feedUrl = $feedUrl ?: $xpath->evaluate('string(//link[@type="application/atom+xml" and @rel="alternate"]/@href)');
 
 		$feedUrl = $feedUrl ? self::ensureAbsoluteLinkFromHTMLDoc($feedUrl, $url, $xpath) : '';
 
@@ -1299,12 +1337,18 @@ class Probe
 			$data['photo'] = $feed_data['header']['author-avatar'];
 		}
 
+		// The description of the feed is used as the name when there is no title, it is then of no use as the description
+		if (!empty($feed_data['header']['author-about']) && ($feed_data['header']['author-about'] !== ($data['name'] ?? ''))) {
+			$data['about'] = $feed_data['header']['author-about'];
+		}
+
 		if (!empty($feed_data['header']['author-id'])) {
 			$data['alias'] = $feed_data['header']['author-id'];
 		}
 
-		$data['url']  = $url;
-		$data['poll'] = $url;
+		$data['url']        = $url;
+		$data['poll']       = $url;
+		$data['media-type'] = $feed_data['media-type'] ?? null;
 
 		$data['network'] = Protocol::FEED;
 
@@ -1333,7 +1377,7 @@ class Probe
 		$user = DBA::selectFirst('user', ['prvkey'], ['uid' => $uid]);
 
 		$condition = ["`uid` = ? AND `server` != ''", $uid];
-		$fields    = ['pass', 'user', 'server', 'port', 'ssltype', 'mailbox'];
+		$fields    = ['pass', 'user', 'server', 'port', 'ssltype', 'novalidate_cert', 'mailbox'];
 		$mailacct  = DBA::selectFirst('mailacct', $fields, $condition);
 
 		if (!DBA::isResult($user) || !DBA::isResult($mailacct)) {

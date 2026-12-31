@@ -17,26 +17,36 @@
  * information.
  */
 
+use Friendica\App\Router;
+use Friendica\BaseModule;
 use Friendica\Content\Conversation\ConversationRenderer;
 use Friendica\Content\Text\BBCode;
+use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\InsertPostLocalEvent;
+use Friendica\Event\InsertPostLocalStartEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Post;
+use Friendica\Model\Tag;
 use Friendica\Network\HTTPException;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Content\Post\Entity\PostMedia;
 
 function item_post(): void
 {
-	$uid = DI::userSession()->getLocalUserId();
+	// Module\Item\Compose also calls this function, so only item/<action>/… requests are actions.
+	if (DI::args()->get(0) === 'item' && DI::args()->has(1)) {
+		item_action();
+		return;
+	}
 
+	$uid = DI::userSession()->getLocalUserId();
 	if (!$uid) {
 		throw new HTTPException\ForbiddenException();
 	}
@@ -48,8 +58,8 @@ function item_post(): void
 	$eventDispatcher = DI::eventDispatcher();
 
 	$_REQUEST = $eventDispatcher->dispatch(
-		new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_LOCAL_START, $_REQUEST),
-	)->getArray();
+		new InsertPostLocalStartEvent($_REQUEST),
+	)->getRequestArray();
 
 	$return_path = $_REQUEST['return'] ?? '';
 	$preview     = intval($_REQUEST['preview'] ?? 0);
@@ -79,7 +89,7 @@ function item_drop(int $uid, string $dropitems): void
 {
 	$arr_drop = explode(',', $dropitems);
 	foreach ($arr_drop as $item) {
-		Item::deleteForUser(['id' => $item], $uid);
+		DI::postDeletion()->deleteForUser(['id' => $item], $uid);
 	}
 
 	System::jsonExit(['success' => 1]);
@@ -87,8 +97,13 @@ function item_drop(int $uid, string $dropitems): void
 
 function item_edit(int $uid, array $request, bool $preview, string $return_path): void
 {
-	$post = Post::selectFirst(Item::ITEM_FIELDLIST, ['id' => $request['post_id'], 'uid' => $uid]);
-	if (!DBA::isResult($post)) {
+	$post = Post::selectOriginFirst(array_merge(Item::ITEM_FIELDLIST, ['sensitive']), [
+		'id'        => $request['post_id'],
+		'uid'       => $uid,
+		'author-id' => Contact::getPublicIdByUserId($uid),
+		'deleted'   => false,
+	]);
+	if (!$post) {
 		if ($return_path) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Unable to locate original post.'));
 			DI::baseUrl()->redirect($return_path);
@@ -97,6 +112,9 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 	}
 
 	$post['edit'] = $post;
+	$old_body     = $post['body'];
+	$old_language = $post['language'] ?? '';
+	$sensitive    = $post['sensitive'];
 	$post['file'] = Post\Category::getTextByURIId($post['uri-id'], $post['uid']);
 
 	Post\Media::deleteByURIId($post['uri-id'], [PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_HTML, PostMedia::TYPE_HLS]);
@@ -105,7 +123,7 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 	$fields = [
 		'title'           => $post['title'],
 		'content-warning' => $post['content-warning'],
-		'sensitive'       => $post['sensitive'],
+		'sensitive'       => isset($request['sensitive']) ? $post['sensitive'] : $sensitive,
 		'body'            => $post['body'],
 		'attach'          => $post['attach'],
 		'file'            => $post['file'],
@@ -115,6 +133,15 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 		'changed'         => DateTimeFormat::utcNow(),
 	];
 
+	// The language is only changed when it had been chosen manually
+	if (($post['language'] ?? '') !== $old_language) {
+		$fields['language'] = $post['language'];
+	} elseif (($request['language'] ?? '') === L10n::UNDETERMINED_LANGUAGE) {
+		// "Auto" has been chosen: Detect the language of the edited text again
+		$content            = trim($post['title'] . ' ' . $post['content-warning'] . ' ' . $fields['body']);
+		$fields['language'] = json_encode(DI::contentItem()->getLanguageArray($content, 3, $post['uri-id'], $post['author-id']));
+	}
+
 	$fields['body'] = Item::setHashtags($fields['body']);
 
 	$quote_uri_id = Item::getQuoteUriId($fields['body'], $post['uid']);
@@ -122,6 +149,8 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 		$fields['quote-uri-id'] = $quote_uri_id;
 		$fields['body']         = BBCode::removeSharedData($post['body']);
 	}
+
+	Tag::updateFromBody($post['uri-id'], $old_body, $fields['body']);
 
 	Item::update($fields, ['id' => $post['id']]);
 	Item::updateDisplayCache($post['uri-id']);
@@ -238,6 +267,10 @@ function item_process(array $post, array $request, bool $preview, string $return
 	$post['location']        = trim($request['location'] ?? '');
 	$post['coord']           = trim($request['coord'] ?? '');
 
+	if (!empty($request['language']) && $request['language'] != L10n::UNDETERMINED_LANGUAGE && array_key_exists($request['language'], DI::l10n()->getLanguageCodes())) {
+		$post['language'] = json_encode([$request['language'] => 1]);
+	}
+
 	$post = DI::contentItem()->addCategories($post, $request['category'] ?? '');
 
 	// Add the attachment to the body.
@@ -245,7 +278,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 		$post['body'] .= DI::contentItem()->storeAttachmentFromRequest($request);
 	}
 
-	$post = DI::contentItem()->finalizePost($post, $preview);
+	$post = DI::contentItem()->finalizePost($post, $preview, !empty($request['group_post']));
 
 	if (!strlen((string) $post['body'])) {
 		if ($preview) {
@@ -287,15 +320,11 @@ function item_process(array $post, array $request, bool $preview, string $return
 
 	$eventDispatcher = DI::eventDispatcher();
 
-	$hook_data = [
-		'item' => $post,
-	];
+	$event = $eventDispatcher->dispatch(
+		new InsertPostLocalEvent($post),
+	);
 
-	$hook_data = $eventDispatcher->dispatch(
-		new ArrayFilterEvent(ArrayFilterEvent::INSERT_POST_LOCAL, $hook_data),
-	)->getArray();
-
-	$post = $hook_data['item'] ?? $post;
+	$post = $event->getItemArray();
 
 	unset($post['edit']);
 	unset($post['self']);
@@ -360,7 +389,7 @@ function item_post_return(string $baseurl, string $return_path, array $item = []
 		$json['guid'] = $item['guid'];
 	}
 
-	if ($item && ($item['gravity'] === Item::GRAVITY_COMMENT) && ($item['thr-parent-id'] !== $item['parent-uri-id'])) {
+	if ($item && ($item['gravity'] === Item::GRAVITY_COMMENT)) {
 		$json['comment-uri-id'] = $item['uri-id'];
 		$json['parent-uri-id']  = $item['thr-parent-id'];
 	}
@@ -372,9 +401,20 @@ function item_post_return(string $baseurl, string $return_path, array $item = []
 
 function item_content()
 {
+	if (DI::args()->getMethod() !== Router::POST) {
+		throw new HTTPException\MethodNotAllowedException();
+	}
+
+	return '';
+}
+
+function item_action(): void
+{
 	if (!DI::userSession()->isAuthenticated()) {
 		throw new HTTPException\UnauthorizedException();
 	}
+
+	BaseModule::checkFormSecurityTokenForbiddenOnError('action');
 
 	$args = DI::args();
 
@@ -382,18 +422,17 @@ function item_content()
 		throw new HTTPException\BadRequestException();
 	}
 
-	$o = '';
 	switch ($args->get(1)) {
 		case 'drop':
 			if (DI::mode()->isAjax()) {
-				Item::deleteForUser(['id' => $args->get(2)], DI::userSession()->getLocalUserId());
+				DI::postDeletion()->deleteForUser(['id' => $args->get(2)], DI::userSession()->getLocalUserId());
 				// ajax return: [<item id>, 0 (no perm) | <owner id>]
 				System::jsonExit([intval($args->get(2)), DI::userSession()->getLocalUserId()]);
 			} else {
 				if (!empty($args->get(3))) {
-					$o = drop_item($args->get(2), $args->get(3));
+					drop_item($args->get(2), $args->get(3));
 				} else {
-					$o = drop_item($args->get(2));
+					drop_item($args->get(2));
 				}
 			}
 			break;
@@ -446,8 +485,6 @@ function item_content()
 			}
 			break;
 	}
-
-	return $o;
 }
 
 /**
@@ -480,7 +517,7 @@ function drop_item(int $id, string $return = ''): string
 
 	if ((DI::userSession()->getLocalUserId() == $item['uid']) || $contact_id) {
 		// delete the item
-		Item::deleteForUser(['id' => $item['id']], DI::userSession()->getLocalUserId());
+		DI::postDeletion()->deleteForUser(['id' => $item['id']], DI::userSession()->getLocalUserId());
 
 		item_redirect_after_action($item, $return);
 		//NOTREACHED

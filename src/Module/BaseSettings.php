@@ -93,6 +93,13 @@ class BaseSettings extends BaseModule
 			'accesskey' => 'p',
 		];
 
+		$tabs[] = [
+			'label'     => $this->t('Blog Theme'),
+			'url'       => 'settings/profile/theme',
+			'selected'  => ($this instanceof Settings\Profile\Theme) ? 'active' : '',
+			'accesskey' => '',
+		];
+
 		if (Feature::get()) {
 			$tabs[] = [
 				'label'     => $this->t('Additional features'),
@@ -107,6 +114,13 @@ class BaseSettings extends BaseModule
 			'url'       => 'settings/display',
 			'selected'  => ($this instanceof Settings\Display) ? 'active' : '',
 			'accesskey' => 'i',
+		];
+
+		$tabs[] = [
+			'label'     => $this->t('External content'),
+			'url'       => 'settings/trustedhosts',
+			'selected'  => ($this instanceof Settings\TrustedHosts\Index) ? 'active' : '',
+			'accesskey' => '',
 		];
 
 		$tabs[] = [

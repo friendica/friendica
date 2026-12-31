@@ -1545,3 +1545,14 @@ function update_1595()
 
 	return Update::SUCCESS;
 }
+
+function update_1609(): int
+{
+	// Mailboxes with an explicit TLS/SSL type used to skip certificate validation, keep them working.
+	// An empty type always validated, "notls" doesn't use a certificate at all.
+	if (!DBA::update('mailacct', ['novalidate_cert' => true], ["`server` != ? AND NOT `ssltype` IN (?, ?)", '', '', 'notls'])) {
+		return Update::FAILED;
+	}
+
+	return Update::SUCCESS;
+}

@@ -11,6 +11,7 @@ use Friendica\Core\Hook;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\ExpireEvent;
 use Friendica\Model\Item;
 
 /**
@@ -56,15 +57,7 @@ class Expire
 		DBA::close($r);
 
 		DI::logger()->notice('calling hooks');
-		foreach (Hook::getByName('expire') as $hook) {
-			DI::logger()->info('Calling expire', ['hook' => $hook[1]]);
-			Worker::add(
-				['priority' => $appHelper->getQueueValue('priority'), 'created' => $appHelper->getQueueValue('created'), 'dont_fork' => true],
-				'Expire',
-				'hook',
-				$hook[1],
-			);
-		}
+		DI::eventDispatcher()->dispatch(new ExpireEvent((int) $appHelper->getQueueValue('priority'), (string) $appHelper->getQueueValue('created')));
 
 		DI::logger()->notice('calling hooks done');
 

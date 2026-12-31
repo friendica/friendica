@@ -95,7 +95,7 @@ class Unfollow extends \Friendica\BaseModule
 		}
 
 		if (!empty($request['auto'])) {
-			$this->process($contact['url']);
+			$this->process($contact['url'], $this->getReturnPath($request));
 		}
 
 		$o = Renderer::replaceMacros($tpl, [
@@ -124,7 +124,11 @@ class Unfollow extends \Friendica\BaseModule
 		return $o;
 	}
 
-	private function process(string $url): void
+	/**
+	 * @param string $url        Profile URL of the contact
+	 * @param string $returnPath Page the user is sent to after unfollowing, the page of the contact when it is empty
+	 */
+	private function process(string $url, string $returnPath = ''): void
 	{
 		$base_return_path = 'contact';
 
@@ -160,6 +164,6 @@ class Unfollow extends \Friendica\BaseModule
 		}
 
 		$this->systemMessages->addNotice($notice_message);
-		$this->baseUrl->redirect($return_path);
+		$this->baseUrl->redirect($returnPath ?: $return_path);
 	}
 }

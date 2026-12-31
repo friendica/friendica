@@ -1,0 +1,25 @@
+{
+    "@id": "https://server1.example/users/alice/statuses/117382074996679031/activity",
+    "@type": "as:Announce",
+    "as:actor": {
+        "@id": "https://server1.example/users/alice"
+    },
+    "as:cc": [
+        {
+            "@id": "https://server2.example/users/bob"
+        },
+        {
+            "@id": "https://server1.example/users/alice/followers"
+        }
+    ],
+    "as:object": {
+        "@id": "https://server2.example/users/bob/statuses/117382071308694432"
+    },
+    "as:published": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2026-10-04T10:05:22Z"
+    },
+    "as:to": {
+        "@id": "as:Public"
+    }
+}

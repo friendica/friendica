@@ -17,7 +17,7 @@ Find your area, check the rule, and read the linked section for the background a
 - [ ] **Forms** — CSRF token present and verified; input validated and authorised → [§4](#forms), [First Change Steps 4–6](first-change#request)
 - [ ] **CSS / themes** — data in PHP, structure in templates, appearance in CSS → [§5](#css)
 - [ ] **JavaScript** — JSON→JS via `json_encode()` + `JSON_HEX_*`; DOM updates via `textContent` → [§6](#javascript)
-- [ ] **Accessibility** — native elements, `alt` text, visible focus → [§7](#accessibility)
+- [ ] **Accessibility** — native elements instead of ARIA roles, `alt` text, visible focus → [§7](#accessibility)
 - [ ] **Backend / `Content/` renderer (PHP)** — presentation logic belongs here, not in the Module → [PHP Architecture §2.4](php-architecture#presentation-layer-content)
 
 Before pushing, run the per-change testing matrix → [§8](#checklist).
@@ -446,7 +446,8 @@ The helpers take care of both the normal page lifecycle and the corresponding SP
 
 Links are followed via SPA automatically.
 Forms with `method="get"` (search, filters) are submitted via SPA the same way, since a GET submission is pure navigation.
-Forms with `method="post"` are never auto-submitted via Unpoly — none has an `up-submit` attribute (see the `submitSelectors` comment in `configureUnpoly()` in `spa-unpoly-nav.js` for why).
+Forms with `method="post"` are not auto-submitted via Unpoly: `configureUnpoly()` in `spa-unpoly-nav.js` only adds GET forms to `submitSelectors`.
+A POST form opts in with the `up-submit` attribute when its handler answers with a redirect to an HTML page, like the "Mark all as seen" toolbar forms in `groups.tpl`, `videos.tpl` and `feeds.tpl`.
 That does not mean every POST form causes a full page load, though: some (the jot form in `jot-header.tpl`, comment forms handled in `theme.js`, the compose form in `compose.js`) have their own pre-existing `submit` handler that does a plain `$.post()`/`$.ajax()` call and calls `e.preventDefault()` — unrelated to Unpoly, and older than the SPA work.
 A POST form with no such handler and no `up-submit` does cause a full page load.
 
@@ -620,6 +621,13 @@ document.querySelectorAll('.my-action').forEach(function (btn) {
 });
 ```
 
+### 6.9 Modal content that needs a full page
+
+Frio loads modal content via XHR (`addToModal()`, `Dialog.show()`, usually with `mode=none`).
+An XHR cannot follow a redirect to another origin, e.g. a login that has to go to an identity provider.
+In that case answer the request with `200`, a fallback HTML fragment and the header `X-Friendica-Location: <same-origin URL>`.
+Frio then loads that URL as a full page instead of showing the modal; targets on other origins are ignored.
+
 ---
 
 <a name="accessibility" id="accessibility"></a>
@@ -634,6 +642,20 @@ The rules below come up most in Friendica frontend work; the §8 checklist enfor
 | `alt` on every image                         | `alt="{{$display_name}}"` informative · `alt=""` decorative | missing `alt` (checked by `composer run test:templates`)            |
 | Keep a visible focus ring                    | a custom focus style if you override the default            | `outline: none` with no replacement                                 |
 | Don't rely on colour alone to convey meaning | pair colour with an icon or text                            | colour as the only signal                                           |
+
+**ARIA** — no ARIA is better than bad ARIA ([APG: Read Me First](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/)).
+The [rules of ARIA use](https://www.w3.org/TR/using-aria/#rule1):
+
+1. If a native HTML element or attribute does the job, use it.
+   `<button type="button">` instead of `<span role="button">`, `<a href="…">` instead of `role="link"`, `<input type="checkbox">` instead of `role="checkbox"`.
+2. Don't change native semantics (`<h2 role="tab">`).
+3. Every interactive ARIA control must work with the keyboard.
+   A role is a promise: it changes what screen readers announce, it adds no focus and no Enter/Space handling.
+4. No `role="presentation"` or `aria-hidden="true"` on a focusable element.
+   Put `aria-hidden="true"` on the icon inside a link or button, not on the link or button itself.
+
+Rules 1 and 4 are checked by `composer run test:templates`.
+State attributes (`aria-expanded`, `aria-pressed`, `aria-selected`) are updated by the same JavaScript that changes the state.
 
 **Dynamic updates** — announce changes with an ARIA live region:
 
@@ -656,7 +678,7 @@ The rule checklist lives at the top ([At a glance](#at-a-glance)); this section 
 composer run lint
 composer run phpstan
 
-# Template markup: missing alt texts, nested interactive elements, flow content in buttons, duplicate ids (no database needed)
+# Template markup: missing alt texts, nested interactive elements, flow content in buttons, ARIA roles on non-native elements, hidden focusable elements, duplicate ids (no database needed)
 composer run test:templates
 
 # JavaScript and CSS

@@ -1,0 +1,16 @@
+<https://server1.example/user/alice/review/12501656/replies> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#OrderedCollection> .
+<https://server1.example/user/alice/review/12501656/replies> <https://www.w3.org/ns/activitystreams#first> <https://server1.example/user/alice/review/12501656/replies?page=1> .
+<https://server1.example/user/alice/review/12501656/replies> <https://www.w3.org/ns/activitystreams#last> <https://server1.example/user/alice/review/12501656/replies?page=1> .
+<https://server1.example/user/alice/review/12501656/replies> <https://www.w3.org/ns/activitystreams#totalItems> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://server1.example/user/alice/review/12501656> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Article> .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#attachment> _:c14n0 .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server1.example/user/alice> .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/user/alice/followers> .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#content> "<p>Example text</p>" .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#published> "2026-09-10T14:29:04.537666+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#replies> <https://server1.example/user/alice/review/12501656/replies> .
+<https://server1.example/user/alice/review/12501656> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Document> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#url> <https://server2.example/images/previews/covers/2343050-91a69651-2ea0-4426-a4e0-5f5fb1cb11fe.jpg> .

@@ -10,13 +10,12 @@ namespace Friendica\Test;
 use Friendica\Core\PConfig\Type\AbstractPConfigValues;
 use Friendica\Core\PConfig\Repository\PConfig as PConfigModel;
 use Friendica\Core\PConfig\ValueObject\Cache;
-use Mockery;
-use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
 
-abstract class PConfigTestCase extends MockedTestCase
+abstract class PConfigTestCase extends TestCase
 {
-	/** @var PConfigModel|MockInterface */
-	protected $configModel;
+	protected PConfigModel&MockObject $configModel;
 
 	/** @var Cache */
 	protected $configCache;
@@ -49,8 +48,34 @@ abstract class PConfigTestCase extends MockedTestCase
 		parent::setUp();
 
 		// Create the config model
-		$this->configModel = Mockery::mock(PConfigModel::class);
+		// Without return value generation a call that no test expects fails the test
+		$this->configModel = $this->getMockBuilder(PConfigModel::class)
+			->disableOriginalConstructor()
+			->disableAutoReturnValueGeneration()
+			->getMock();
 		$this->configCache = new Cache();
+	}
+
+	protected function expectIsConnected(bool $connected, int $times): void
+	{
+		$this->configModel->expects(self::exactly($times))->method('isConnected')->willReturn($connected);
+	}
+
+	/**
+	 * Expects exactly these calls of one model method, in this order
+	 *
+	 * @param list<array{list<mixed>, mixed}> $calls arguments and return value of each call
+	 */
+	protected function expectModelCalls(string $method, array $calls): void
+	{
+		$this->configModel->expects(self::exactly(count($calls)))->method($method)->willReturnCallback(
+			function (mixed ...$arguments) use ($method, &$calls): mixed {
+				[$expected, $result] = array_shift($calls);
+				self::assertSame($expected, $arguments, 'Arguments of ' . $method . '()');
+
+				return $result;
+			},
+		);
 	}
 
 	/**
@@ -281,10 +306,7 @@ abstract class PConfigTestCase extends MockedTestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataTests')]
 	public function testSetGetWithDB(int $uid, $data): void
 	{
-		$this->configModel->shouldReceive('set')
-						  ->with($uid, 'test', 'it', $data)
-						  ->andReturn(true)
-						  ->once();
+		$this->configModel->expects(self::once())->method('set')->with($uid, 'test', 'it', $data)->willReturn(true);
 
 		$this->testedConfig = $this->getInstance();
 		self::assertInstanceOf(Cache::class, $this->testedConfig->getCache());
@@ -366,26 +388,16 @@ abstract class PConfigTestCase extends MockedTestCase
 	 */
 	public function testDeleteWithDB(): void
 	{
-		$uid = 42;
+		$uid = 1042;
 
 		$this->configCache->load($uid, ['test' => ['it' => 'now', 'quarter' => 'true']]);
 
-		$this->configModel->shouldReceive('delete')
-						  ->with($uid, 'test', 'it')
-						  ->andReturn(false)
-						  ->once();
-		$this->configModel->shouldReceive('delete')
-						  ->with($uid, 'test', 'second')
-						  ->andReturn(true)
-						  ->once();
-		$this->configModel->shouldReceive('delete')
-						  ->with($uid, 'test', 'third')
-						  ->andReturn(false)
-						  ->once();
-		$this->configModel->shouldReceive('delete')
-						  ->with($uid, 'test', 'quarter')
-						  ->andReturn(true)
-						  ->once();
+		$this->expectModelCalls('delete', [
+			[[$uid, 'test', 'it'], false],
+			[[$uid, 'test', 'second'], true],
+			[[$uid, 'test', 'third'], false],
+			[[$uid, 'test', 'quarter'], true],
+		]);
 
 		$this->testedConfig = $this->getInstance();
 		self::assertInstanceOf(Cache::class, $this->testedConfig->getCache());

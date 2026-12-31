@@ -1,0 +1,107 @@
+{
+    "@id": "https://server1.example/channel/alice",
+    "@type": "as:Person",
+    "_:assertionMethod": [
+        {
+            "@id": "https://server1.example/channel/alice#z6MkfHv7DiVBDs7qZJVfbLUHLbKFYBxdhDBeqHRmhpWq8Pj9",
+            "@type": "_:Multikey",
+            "_:controller": "https://server1.example/channel/alice",
+            "_:publicKeyMultibase": "z6MkTestKey"
+        },
+        {
+            "@id": "https://server1.example/channel/alice",
+            "@type": "_:Multikey",
+            "_:controller": "https://server1.example/channel/alice",
+            "_:publicKeyMultibase": "zTestKey"
+        }
+    ],
+    "_:discoverable": false,
+    "_:proof": {
+        "@type": "_:DataIntegrityProof",
+        "_:cryptosuite": "eddsa-jcs-2022",
+        "_:proofPurpose": "assertionMethod",
+        "_:proofValue": "zTestProofValue",
+        "_:verificationMethod": "https://server1.example/channel/alice#z6MkfHv7DiVBDs7qZJVfbLUHLbKFYBxdhDBeqHRmhpWq8Pj9",
+        "dc:created": {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-10-04T17:30:19Z"
+        }
+    },
+    "ldp:inbox": {
+        "@id": "https://server1.example/inbox/alice"
+    },
+    "https://purl.archive.org/socialweb/webfinger#webfinger": {
+        "@type": "http://www.w3.org/2001/XMLSchema#string",
+        "@value": "alice@server1.example"
+    },
+    "w3id:publicKey": {
+        "@id": "https://server1.example/channel/alice",
+        "w3id:owner": {
+            "@id": "https://server1.example/channel/alice"
+        },
+        "w3id:publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n",
+        "w3id:signingAlgorithm": "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+    },
+    "as:endpoints": {
+        "as:sharedInbox": {
+            "@id": "https://server1.example/inbox"
+        }
+    },
+    "as:followers": {
+        "@id": "https://server1.example/followers/alice"
+    },
+    "as:following": {
+        "@id": "https://server1.example/following/alice"
+    },
+    "as:icon": {
+        "@type": "as:Image",
+        "as:height": {
+            "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+            "@value": 300
+        },
+        "as:mediaType": "image/jpeg",
+        "as:updated": {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-09-18T09:51:41Z"
+        },
+        "as:url": {
+            "@id": "https://server1.example/photo/profile/l/2?rev=1789717901"
+        },
+        "as:width": {
+            "@type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+            "@value": 300
+        }
+    },
+    "as:image": {
+        "@type": "as:Image",
+        "as:mediaType": "image/jpeg",
+        "as:url": {
+            "@id": "https://server1.example/photo/335b842b-1c3e-476c-8831-2e057ecfedd5-7"
+        }
+    },
+    "as:manuallyApprovesFollowers": true,
+    "as:name": "Example text",
+    "as:outbox": {
+        "@id": "https://server1.example/outbox/alice"
+    },
+    "as:preferredUsername": "alice",
+    "as:tag": [
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "Example text",
+            "as:name": "Example text"
+        },
+        {
+            "@type": "sc:PropertyValue",
+            "sc:value": "Example text",
+            "as:name": "Example text"
+        }
+    ],
+    "as:updated": {
+        "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+        "@value": "2016-03-17T10:44:17Z"
+    },
+    "as:url": {
+        "@id": "https://server1.example/channel/alice"
+    }
+}

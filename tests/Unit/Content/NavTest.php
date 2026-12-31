@@ -37,7 +37,7 @@ use ReflectionMethod;
 class NavTest extends TestCase
 {
 	private const NICK = 'testuser';
-	private const UID  = 42;
+	private const UID  = 1042;
 
 	/**
 	 * @return array Result of the private Nav::getInfo()
@@ -89,7 +89,7 @@ class NavTest extends TestCase
 		$router = $this->createStub(Router::class);
 		$router->method('getModuleClass')->willReturn('');
 
-		// Returns the event unchanged, so the array passed to ArrayFilterEvent survives
+		// Returns the event unchanged, so the data passed to the events survives
 		$eventDispatcher = $this->createMock(EventDispatcherInterface::class);
 		$eventDispatcher->method('dispatch')->willReturnArgument(0);
 
@@ -181,6 +181,16 @@ class NavTest extends TestCase
 	public function testLoggedInHasNotificationsLink(): void
 	{
 		self::assertNotNull($this->getInfo(authenticated: true)['nav']['notifications']);
+	}
+
+	public function testLoggedInHasNotificationsPauseAndResume(): void
+	{
+		$notifications = $this->getInfo(authenticated: true)['nav']['notifications'];
+
+		self::assertNotEmpty($notifications['pause'][1]);
+		self::assertNotEmpty($notifications['pause'][3]);
+		self::assertNotEmpty($notifications['resume'][1]);
+		self::assertNotEmpty($notifications['resume'][3]);
 	}
 
 	public function testLoggedInHasCalendarLink(): void

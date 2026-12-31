@@ -10,7 +10,7 @@
 	<p class="connector_statusmsg">{{$diasp_enabled}}</p>
 	<p class="connector_statusmsg">{{$ostat_enabled}}</p>
 
-	<div class="panel-group panel-group-settings" id="settings-connectors" role="tablist" aria-multiselectable="true">
+	<div class="panel-group panel-group-settings" id="settings-connectors">
 
 		<form action="settings/connectors" method="post" autocomplete="off" class="panel">
 			<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
@@ -58,6 +58,7 @@
 						{{include file="field_input.tpl" field=$mail_server}}
 						{{include file="field_input.tpl" field=$mail_port}}
 						{{include file="field_select.tpl" field=$mail_ssl}}
+						{{include file="field_checkbox.tpl" field=$mail_novalidate}}
 						{{include file="field_input.tpl" field=$mail_user}}
 						{{include file="field_password.tpl" field=$mail_pass}}
 						{{include file="field_input.tpl" field=$mail_replyto}}

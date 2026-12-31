@@ -17,6 +17,7 @@ use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
 use Friendica\Content\Widget;
+use Friendica\Content\Widget\TagCloud;
 use Friendica\Core\ACL;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
@@ -44,24 +45,21 @@ use Psr\Log\LoggerInterface;
 
 class Conversations extends BaseProfile
 {
-	public function __construct(private readonly Mode $mode, private readonly IManagePersonalConfigValues $pConfig, private readonly ConversationRenderer $conversationRenderer, private readonly StatusEditor $statusEditor, private readonly IHandleUserSessions $session, private readonly IManageConfigValues $config, private readonly DateTimeFormat $dateTimeFormat, private Page $page, private readonly AppHelper $appHelper, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	public function __construct(private readonly Mode $mode, private readonly IManagePersonalConfigValues $pConfig, private readonly ConversationRenderer $conversationRenderer, private readonly StatusEditor $statusEditor, private readonly IHandleUserSessions $session, private readonly IManageConfigValues $config, private readonly DateTimeFormat $dateTimeFormat, private Page $page, private readonly AppHelper $appHelper, private readonly TagCloud $tagCloud, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
 	{
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
 
+	protected function head(array $request = [])
+	{
+		$this->loadVisibleProfile();
+	}
+
 	protected function content(array $request = []): string
 	{
-		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname'] ?? '');
-		if (empty($profile)) {
-			throw new HTTPException\NotFoundException($this->t('User not found.'));
-		}
-
-		if ($this->config->get('system', 'block_public') && !$this->session->isAuthenticated()) {
+		$profile = $this->loadVisibleProfile();
+		if ($profile === null) {
 			return Login::form();
-		}
-
-		if (!empty($profile['hidewall']) && !$this->session->isAuthenticated()) {
-			$this->baseUrl->redirect('profile/' . $profile['nickname'] . '/restricted');
 		}
 
 		if (!$profile['net-publish']) {
@@ -113,7 +111,7 @@ class Conversations extends BaseProfile
 
 		$this->page['aside'] .= Widget::postedByYear($this->baseUrl . '/profile/' . $profile['nickname'] . '/conversations', $profile['profile_uid'] ?? 0, true);
 		$this->page['aside'] .= Widget::categories($profile['uid'], $this->baseUrl . '/profile/' . $profile['nickname'] . '/conversations', $category);
-		$this->page['aside'] .= Widget::tagCloud($profile['uid']);
+		$this->page['aside'] .= $this->tagCloud->getHTML($profile['uid']);
 
 		if (Security::canWriteToUserWall($profile['uid'])) {
 			$x = [
@@ -217,5 +215,30 @@ class Conversations extends BaseProfile
 		$o .= $pager->renderMinimal(count($items));
 
 		return $o;
+	}
+
+	/**
+	 * Status-relevant checks shared by GET and HEAD
+	 *
+	 * @return array|null The profile, null when public access is blocked and the login form is shown
+	 * @throws HTTPException\NotFoundException
+	 * @throws HTTPException\FoundException
+	 */
+	private function loadVisibleProfile(): ?array
+	{
+		$profile = ProfileModel::load($this->appHelper, $this->parameters['nickname'] ?? '');
+		if (empty($profile)) {
+			throw new HTTPException\NotFoundException($this->t('User not found.'));
+		}
+
+		if ($this->config->get('system', 'block_public') && !$this->session->isAuthenticated()) {
+			return null;
+		}
+
+		if (!empty($profile['hidewall']) && !$this->session->isAuthenticated()) {
+			$this->baseUrl->redirect('profile/' . $profile['nickname'] . '/restricted');
+		}
+
+		return $profile;
 	}
 }

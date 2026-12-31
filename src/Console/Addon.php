@@ -8,6 +8,7 @@
 namespace Friendica\Console;
 
 use Console_Table;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\App\Mode;
 use Friendica\Core\L10n;
 use Friendica\Core\Addon\AddonHelper;
@@ -140,7 +141,7 @@ HELP;
 		$addonname = $this->getArgument(1);
 
 		$addon = Strings::sanitizeFilePathItem($addonname);
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			throw new RuntimeException($this->l10n->t('Addon not found'));
 		}
 
@@ -148,7 +149,9 @@ HELP;
 			throw new RuntimeException($this->l10n->t('Addon already enabled'));
 		}
 
-		$this->addonHelper->installAddon($addon);
+		if (!$this->addonHelper->installAddon($addon)) {
+			throw new RuntimeException($this->l10n->t('Addon %s failed to install.', $addon));
+		}
 
 		return 0;
 	}
@@ -164,7 +167,7 @@ HELP;
 		$addonname = $this->getArgument(1);
 
 		$addon = Strings::sanitizeFilePathItem($addonname);
-		if (!is_file("addon/$addon/$addon.php")) {
+		if (!is_file("addon/$addon/$addon.php") && !is_file("addon/$addon/" . AddonFactory::BOOTSTRAP_FILE)) {
 			throw new RuntimeException($this->l10n->t('Addon not found'));
 		}
 

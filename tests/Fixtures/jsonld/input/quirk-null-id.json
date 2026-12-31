@@ -1,0 +1,24 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1"
+    ],
+    "id": "https://books.example/user/alice/review/1/activity",
+    "type": "Create",
+    "actor": "https://books.example/user/alice",
+    "object": {
+        "id": "https://books.example/user/alice/review/1",
+        "type": "Article",
+        "name": "Review",
+        "content": "<p>Good book</p>",
+        "attachment": [
+            {
+                "id": null,
+                "type": "Document",
+                "url": "https://books.example/images/cover.jpg",
+                "name": "Cover"
+            }
+        ]
+    },
+    "to": ["https://www.w3.org/ns/activitystreams#Public"]
+}

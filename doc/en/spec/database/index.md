@@ -42,6 +42,8 @@
 | [intro](help/spec/database/db-intro) |  |
 | [item-uri](help/spec/database/db-item-uri) | URI and GUID for items |
 | [key-value](help/spec/database/db-key-value) | A key value storage |
+| [listen](help/spec/database/db-listen) | Listen activities (scrobbles) of local users and remote contacts |
+| [listen-track](help/spec/database/db-listen-track) | Tracks as they are received in listen activities, before any normalisation |
 | [locks](help/spec/database/db-locks) |  |
 | [mail](help/spec/database/db-mail) | private messages |
 | [mailacct](help/spec/database/db-mailacct) | Mail account data for fetching mails |
@@ -70,6 +72,7 @@
 | [post-origin](help/spec/database/db-post-origin) | Posts from local users |
 | [post-question](help/spec/database/db-post-question) | Question |
 | [post-question-option](help/spec/database/db-post-question-option) | Question option |
+| [post-question-vote](help/spec/database/db-post-question-vote) | Votes on question options by local users and remote contacts |
 | [post-quote](help/spec/database/db-post-quote) | Quotes |
 | [post-searchindex](help/spec/database/db-post-searchindex) | Content for all posts |
 | [post-tag](help/spec/database/db-post-tag) | post relation to tags |
@@ -81,6 +84,7 @@
 | [profile](help/spec/database/db-profile) | user profiles data |
 | [profile_field](help/spec/database/db-profile_field) | Custom profile fields |
 | [register](help/spec/database/db-register) | registrations requiring admin approval |
+| [rendered-content](help/spec/database/db-rendered-content) | Rendered HTML for content that is requested via the API |
 | [report](help/spec/database/db-report) |  |
 | [report-post](help/spec/database/db-report-post) | Individual posts attached to a moderation report |
 | [report-rule](help/spec/database/db-report-rule) | Terms of service rule lines relevant to a moderation report |
@@ -90,6 +94,7 @@
 | [subscription](help/spec/database/db-subscription) | Push Subscription for the API |
 | [system-channel-post](help/spec/database/db-system-channel-post) | Posts in a system channel |
 | [tag](help/spec/database/db-tag) | tags and mentions |
+| [tag-relation](help/spec/database/db-tag-relation) | Relations between federated categories |
 | [user](help/spec/database/db-user) | The local users |
 | [user-contact](help/spec/database/db-user-contact) | User specific public contact data |
 | [user-gserver](help/spec/database/db-user-gserver) | User settings about remote servers |

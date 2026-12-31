@@ -12,6 +12,7 @@
 	var editor = false;
 	var textlen = 0;
 	var formModified = false;
+	var languageDetection = null;
 
 	function initEditor(callback) {
 		if (editor == false) {
@@ -28,6 +29,7 @@
 				'transition' : 'elastic'
 			});
 			$(".jothidden").show();
+			languageDetection = initLanguageDetection($("#profile-jot-text"), $("#jot-language"), 'keyup');
 			$("#profile-jot-text").keyup(function(){
 				textlen = $(this).val().length;
 				$('#character-counter').text(textlen);
@@ -147,6 +149,19 @@
 				e.target.reset();
 				$('#jot-modal').modal('hide');
 				resetFormModifiedFlag(); // Reset formModified after successful submission
+
+				// Pages without a live update wouldn't show the new post otherwise
+				if (isNewPost && $('[data-reload-after-post]').length) {
+					if (window.up) {
+						up.reload('[data-reload-after-post]');
+					} else {
+						window.location.reload();
+					}
+				}
+
+				if (languageDetection) {
+					languageDetection.reset();
+				}
 			})
 			.always(function() {
 				hideLoading();
@@ -228,7 +243,7 @@
 			// Prevents arbitrary Ajax requests
 			if ($href.substr(0, 7) === 'filerm/') {
 				$(t).parent().fadeOut(500)
-				$.post($href)
+				$.post($href, {form_security_token: getActionToken()})
 				.done(function() {
 					liking = 1;
 					force_update = true;
@@ -393,7 +408,7 @@
 					commentBusy = true;
 					formModified = true;
 					$('body').css('cursor', 'wait');
-					$.get('filer/' + id + '?term=' + term)
+					$.post('filer/' + id, {term: term, form_security_token: getActionToken()})
 						.done(function () {
 							$('#modal-body').empty();
 							$('#modal').modal('hide');

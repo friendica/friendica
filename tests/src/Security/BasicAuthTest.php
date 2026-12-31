@@ -60,6 +60,7 @@ class BasicAuthTest extends ApiTestCase
 	/**
 	 * Test the BasicAuth::getCurrentUserID() function without any login.
 	 */
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiLoginWithoutLogin(): void
 	{
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');
@@ -73,6 +74,7 @@ class BasicAuthTest extends ApiTestCase
 	/**
 	 * Test the BasicAuth::getCurrentUserID() function with a bad login.
 	 */
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiLoginWithBadLogin(): void
 	{
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');
@@ -90,14 +92,15 @@ class BasicAuthTest extends ApiTestCase
 	public function testApiLoginWithCorrectLogin(): void
 	{
 		BasicAuth::setCurrentUserID();
-		$_SERVER['PHP_AUTH_USER'] = 'Test user';
+		$_SERVER['PHP_AUTH_USER'] = 'Self contact';
 		$_SERVER['PHP_AUTH_PW']   = 'password';
-		self::assertEquals(parent::SELF_USER['id'], BasicAuth::getCurrentUserID(true));
+		self::assertEquals(parent::SELF_USER['uid'], BasicAuth::getCurrentUserID(true));
 	}
 
 	/**
 	 * Test the BasicAuth::getCurrentUserID() function with a remote user.
 	 */
+	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
 	public function testApiLoginWithRemoteUser(): void
 	{
 		self::markTestIncomplete('Needs Refactoring of BasicAuth first.');

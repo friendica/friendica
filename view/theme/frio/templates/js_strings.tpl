@@ -15,6 +15,7 @@ They are loaded into the html <head> so that js functions can use them *}}
 		collapseAuthor   : "{{$l10n.collapseAuthor|escape:'javascript' nofilter}}",
 		ignoreServer     : "{{$l10n.ignoreServer|escape:'javascript' nofilter}}",
 		ignoreServerDesc : "{{$l10n.ignoreServerDesc|escape:'javascript' nofilter}}",
+		unfollowContact  : "{{$l10n.unfollowContact|escape:'javascript' nofilter}}",
 	};
 	window.aStr = aStr;
 	const aActErr = {

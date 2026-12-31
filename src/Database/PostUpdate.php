@@ -22,6 +22,7 @@ use Friendica\Model\Tag;
 use Friendica\Model\Verb;
 use Friendica\Protocol\ActivityPub\Processor;
 use Friendica\Protocol\ActivityPub\Receiver;
+use Friendica\Util\EmojiReaction;
 use Friendica\Util\JsonLD;
 use Friendica\Util\Strings;
 use GuzzleHttp\Psr7\Uri;
@@ -37,7 +38,7 @@ class PostUpdate
 	// Needed for the helper function to read from the legacy term table
 	public const OBJECT_TYPE_POST = 1;
 
-	public const VERSION = 1550;
+	public const VERSION = 1613;
 
 	/**
 	 * Calls the post update functions
@@ -114,6 +115,18 @@ class PostUpdate
 			return false;
 		}
 		if (!self::update1550()) {
+			return false;
+		}
+		if (!self::update1604()) {
+			return false;
+		}
+		if (!self::update1607()) {
+			return false;
+		}
+		if (!self::update1612()) {
+			return false;
+		}
+		if (!self::update1613()) {
 			return false;
 		}
 		return true;
@@ -651,7 +664,7 @@ class PostUpdate
 			DBA::update(
 				'contact',
 				['gsid' => GServer::getRealID($contact['baseurl'], true), 'baseurl' => (string) GServer::cleanUri(new Uri($contact['baseurl']))],
-				['id'   => $contact['id']],
+				['id' => $contact['id']],
 			);
 
 			++$rows;
@@ -706,7 +719,7 @@ class PostUpdate
 			DBA::update(
 				'apcontact',
 				['gsid' => GServer::getRealID($apcontact['baseurl'], true), 'baseurl' => (string) GServer::cleanUri(new Uri($apcontact['baseurl']))],
-				['url'  => $apcontact['url']],
+				['url' => $apcontact['url']],
 			);
 
 			++$rows;
@@ -1244,7 +1257,7 @@ class PostUpdate
 			DBA::update(
 				'contact',
 				['gsid' => GServer::getRealID($server, true), 'baseurl' => (string) GServer::cleanUri(new Uri($server))],
-				['id'   => $contact['id']],
+				['id' => $contact['id']],
 			);
 
 			++$rows;
@@ -1435,6 +1448,218 @@ class PostUpdate
 
 		if ($rows <= 100) {
 			DI::keyValue()->set('post_update_version', 1550);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Recreate the "post-counts" entries of posts that only have private emoji reactions.
+	 * These entries had been removed, so that the reactions weren't displayed.
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1604()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1604) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1604_id') ?? 0);
+		if ($id == 0) {
+			$post = Post::selectFirstPost(['uri-id'], [], ['order' => ['uri-id' => true]]);
+			$id   = (int) ($post['uri-id'] ?? 0) + 1;
+		}
+
+		DI::logger()->info('Start', ['uri-id' => $id]);
+
+		$rows = 0;
+
+		$condition  = ["`uri-id` < ? AND `gravity` = ? AND `private` = ? AND `body` != ? AND NOT `deleted`", $id, Item::GRAVITY_ACTIVITY, Item::PRIVATE, ''];
+		$activities = Post::selectPosts(['uri-id', 'thr-parent-id', 'parent-uri-id', 'body'], $condition, ['order' => ['uri-id' => true], 'limit' => 1000]);
+
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		$posts = [];
+
+		while ($activity = Post::fetch($activities)) {
+			$id = $activity['uri-id'];
+			if (EmojiReaction::isReaction($activity['body'])) {
+				$posts[$activity['thr-parent-id']] = $activity['parent-uri-id'];
+			}
+			++$rows;
+		}
+		DBA::close($activities);
+
+		foreach ($posts as $uri_id => $parent_uri_id) {
+			Counts::updateForPost($uri_id, $parent_uri_id);
+		}
+
+		DI::keyValue()->set('post_update_version_1604_id', $id);
+
+		DI::logger()->info('Processed', ['rows' => $rows, 'last' => $id]);
+
+		if ($rows <= 100) {
+			DI::keyValue()->set('post_update_version', 1604);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Copy the "deleted" marker of the thread starting posts to the "post-thread-user" table
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1607()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1607) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1607_id') ?? 0);
+		if ($id == 0) {
+			$thread = DBA::selectFirst('post-thread-user', ['post-user-id'], ["NOT `post-user-id` IS NULL"], ['order' => ['post-user-id' => true]]);
+			$id     = (int) ($thread['post-user-id'] ?? 0) + 1;
+		}
+
+		DI::logger()->info('Start', ['post-user-id' => $id]);
+
+		$threads = DBA::selectToArray('post-thread-user', ['post-user-id'], ["`post-user-id` < ?", $id], ['order' => ['post-user-id' => true], 'limit' => 10000]);
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		$rows = count($threads);
+		if ($rows > 0) {
+			$ids = array_column($threads, 'post-user-id');
+			$id  = (int) min($ids);
+
+			$deleted = array_column(DBA::selectToArray('post-user', ['id'], ['id' => $ids, 'deleted' => true]), 'id');
+			if (!empty($deleted)) {
+				DBA::update('post-thread-user', ['deleted' => true], ['post-user-id' => $deleted]);
+			}
+
+			DI::keyValue()->set('post_update_version_1607_id', $id);
+
+			DI::logger()->info('Processed', ['rows' => $rows, 'deleted' => count($deleted), 'last' => $id]);
+		}
+
+		if ($rows < 10000) {
+			DI::keyValue()->set('post_update_version', 1607);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Set the media type of the accounts on video platforms. The media type of feeds is set when they are polled.
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1612()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1612) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1612_id') ?? 0);
+
+		DI::logger()->info('Start', ['gsid' => $id]);
+
+		$condition = ["`id` > ? AND `platform` IN (" . implode(', ', array_fill(0, count(GServer::VIDEO_PLATFORMS), '?')) . ")", $id, ...GServer::VIDEO_PLATFORMS];
+		$servers   = DBA::selectToArray('gserver', ['id'], $condition, ['order' => ['id'], 'limit' => 100]);
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		foreach ($servers as $server) {
+			if (!Contact::update(['media-type' => Item::PT_VIDEO], ['gsid' => $server['id'], 'network' => Protocol::ACTIVITYPUB, 'media-type' => Item::PT_ARTICLE])) {
+				DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+				return false;
+			}
+			$id = $server['id'];
+		}
+
+		DI::keyValue()->set('post_update_version_1612_id', $id);
+
+		DI::logger()->info('Processed', ['servers' => count($servers), 'last' => $id]);
+
+		if (count($servers) < 100) {
+			DI::keyValue()->set('post_update_version', 1612);
+			DI::logger()->info('Done');
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Assign feeds on servers without Webfinger to the server of the feed host
+	 *
+	 * @return bool "true" when the job is done
+	 */
+	private static function update1613()
+	{
+		// Was the script completed?
+		if (DI::keyValue()->get('post_update_version') >= 1613) {
+			return true;
+		}
+
+		$id = (int) (DI::keyValue()->get('post_update_version_1613_id') ?? 0);
+
+		DI::logger()->info('Start', ['contact' => $id]);
+
+		$condition = ["`id` > ? AND `network` = ? AND `gsid` IS NULL AND (`baseurl` = '' OR `baseurl` IS NULL)", $id, Protocol::FEED];
+		$contacts  = DBA::selectToArray('contact', ['id', 'url'], $condition, ['order' => ['id'], 'limit' => 100]);
+		if (DBA::errorNo() != 0) {
+			DI::logger()->error('Database error', ['no' => DBA::errorNo(), 'message' => DBA::errorMessage()]);
+			return false;
+		}
+
+		$rows = 0;
+		foreach ($contacts as $contact) {
+			$id    = $contact['id'];
+			$parts = parse_url($contact['url']);
+			if (empty($parts['scheme']) || empty($parts['host'])) {
+				continue;
+			}
+
+			$baseurl = $parts['scheme'] . '://' . $parts['host'];
+			$gsid    = GServer::getRealID($baseurl, true);
+			if (empty($gsid)) {
+				// The server is detected directly, so it is known afterwards
+				GServer::add($baseurl);
+				$gsid = GServer::getRealID($baseurl, true);
+				if (empty($gsid)) {
+					continue;
+				}
+			}
+
+			DBA::update('contact', ['gsid' => $gsid, 'baseurl' => (string) GServer::cleanUri(new Uri($baseurl))], ['id' => $contact['id']]);
+			++$rows;
+		}
+
+		DI::keyValue()->set('post_update_version_1613_id', $id);
+
+		DI::logger()->info('Processed', ['contacts' => count($contacts), 'rows' => $rows, 'last' => $id]);
+
+		if (count($contacts) < 100) {
+			DI::keyValue()->set('post_update_version', 1613);
 			DI::logger()->info('Done');
 			return true;
 		}

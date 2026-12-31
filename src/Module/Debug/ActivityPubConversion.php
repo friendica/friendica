@@ -31,9 +31,7 @@ class ActivityPubConversion extends BaseModule
 
 		$results = [];
 
-		$visible_whitespace = function (string $s): string {
-			return '<pre>' . htmlspecialchars($s) . '</pre>';
-		};
+		$visible_whitespace = (fn (string $s): string => '<pre>' . htmlspecialchars($s) . '</pre>');
 
 		if (!empty($_REQUEST['source'])) {
 			try {
@@ -121,7 +119,7 @@ class ActivityPubConversion extends BaseModule
 			} catch (\Throwable $e) {
 				$results[] = [
 					'title'   => DI::l10n()->tt('Error', 'Errors', 1),
-					'content' => $e->getMessage(),
+					'content' => $visible_whitespace($e->getMessage()),
 				];
 			}
 		}

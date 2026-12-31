@@ -11,7 +11,7 @@ use Exception;
 use Friendica\App\Page;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\JotNetworksEvent;
 use Friendica\Event\ModulePostRecipientEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Circle;
@@ -56,7 +56,7 @@ class ACL
 		]);
 
 		$o = DI::eventDispatcher()->dispatch(
-			new ModulePostRecipientEvent(ModulePostRecipientEvent::MODULE_POST_RECIPIENT, DI::args()->getModuleName(), DI::router()->getModuleClass(), $o),
+			new ModulePostRecipientEvent(DI::args()->getModuleName(), DI::router()->getModuleClass(), $o),
 		)->getHtml();
 
 		return $o;
@@ -77,7 +77,7 @@ class ACL
 
 		return Contact::selectToArray(
 			['id', 'name', 'addr', 'micro', 'url', 'nick'],
-			DBA::mergeConditions($condition, ["`notify` != ''"]),
+			DBA::mergeConditions($condition, ["`notify` != '' AND `contact-type` != ?", Contact::TYPE_COMMUNITY]),
 		);
 	}
 
@@ -270,7 +270,7 @@ class ACL
 		$jotnets_fields = [];
 		if ($for_federation) {
 			if (function_exists('imap_open') && !DI::config()->get('system', 'imap_disabled')) {
-				$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != ""', $user['uid']]);
+				$mailacct = DBA::selectFirst('mailacct', ['pubmail'], ['`uid` = ? AND `server` != ?', $user['uid'], '']);
 				if (DBA::isResult($mailacct)) {
 					$jotnets_fields[] = [
 						'type'  => 'checkbox',
@@ -287,8 +287,8 @@ class ACL
 			$eventDispatcher = DI::eventDispatcher();
 
 			$jotnets_fields = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::JOT_NETWORKS, $jotnets_fields),
-			)->getArray();
+				new JotNetworksEvent($jotnets_fields),
+			)->getJotnetsFields();
 		}
 
 		$acl_contacts = self::getContactListByUserId($user['uid'], $condition);
@@ -355,7 +355,7 @@ class ACL
 		$cid_array = $array[0];
 		foreach ($cid_array as $cid) {
 			$cid = str_replace(['<', '>'], ['', ''], $cid);
-			if (!DBA::exists('contact', ['id' => $cid, 'uid' => $uid])) {
+			if (!ctype_digit($cid) || !DBA::exists('contact', ['id' => $cid, 'uid' => $uid])) {
 				return false;
 			}
 		}
@@ -384,7 +384,7 @@ class ACL
 		$gid_array = $array[0];
 		foreach ($gid_array as $gid) {
 			$gid = str_replace(['<', '>'], ['', ''], $gid);
-			if (!DBA::exists('circle', ['id' => $gid, 'uid' => $uid, 'deleted' => false])) {
+			if (!ctype_digit($gid) || !DBA::exists('group', ['id' => $gid, 'uid' => $uid, 'deleted' => false])) {
 				return false;
 			}
 		}

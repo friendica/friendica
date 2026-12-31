@@ -116,3 +116,7 @@ li.notification-seen {
 .settings-subsection {
 	background-color: #252C33;
 }
+
+:root {
+	--poll-bar-color: rgba(152, 152, 152, 0.25);
+}

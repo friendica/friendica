@@ -8,6 +8,7 @@
 namespace Friendica\Test;
 
 use Friendica\Database\Database;
+use Friendica\Model\Verb;
 use Friendica\Test\Util\Database\StaticDatabase;
 
 /**
@@ -17,13 +18,18 @@ trait DatabaseTestTrait
 {
 	protected function setUpDb()
 	{
-		StaticDatabase::statConnect($_SERVER);
+		// A new connection per test would exceed the connection limit, old ones stay open until the garbage collection
+		if (StaticDatabase::getGlobConnection() === null) {
+			StaticDatabase::statConnect($_SERVER);
+		}
 		// Rollbacks every DB usage (in case the test couldn't call tearDown)
 		StaticDatabase::statRollback();
 		// Rollback the first, outer transaction just 2 be sure
 		StaticDatabase::getGlobConnection()->rollback();
 		// Start the first, outer transaction
 		StaticDatabase::getGlobConnection()->beginTransaction();
+		// Verb IDs cached by a previous test are gone after its rollback
+		Verb::$verbs = [];
 	}
 
 	protected function tearDownDb()
@@ -52,7 +58,7 @@ trait DatabaseTestTrait
 			}
 
 			if (!is_array($rows)) {
-				$dba->e('TRUNCATE TABLE `' . $tableName . '``');
+				$dba->e('TRUNCATE TABLE `' . $tableName . '`');
 				continue;
 			}
 

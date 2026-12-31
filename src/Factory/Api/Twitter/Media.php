@@ -32,9 +32,9 @@ class Media extends BaseFactory
 		$attachments = [];
 		foreach (Post\Media::getByURIId($uriId, [PostMedia::TYPE_AUDIO, PostMedia::TYPE_IMAGE, PostMedia::TYPE_VIDEO]) as $attachment) {
 			if ($attachment['type'] == PostMedia::TYPE_IMAGE) {
-				$url = Post\Media::getUrlForId($attachment['id']);
+				$url = Post\Media::getUrlForId($attachment['id'], $attachment['url']);
 			} elseif (!empty($attachment['preview'])) {
-				$url = Post\Media::getPreviewUrlForId($attachment['id']);
+				$url = Post\Media::getPreviewUrlForId($attachment['id'], $attachment['url']);
 			} else {
 				$url = $attachment['url'];
 			}

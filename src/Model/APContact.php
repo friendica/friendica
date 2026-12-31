@@ -98,6 +98,36 @@ class APContact
 	}
 
 	/**
+	 * Fetch webfinger data, but only when it confirms the expected actor id
+	 *
+	 * @param string $addr Address to query
+	 * @param string $id   Actor id that the returned data must name
+	 * @return array webfinger data
+	 */
+	private static function fetchWebfingerDataForId(string $addr, string $id): array
+	{
+		$data = self::fetchWebfingerData($addr);
+
+		// Webfinger data that names a different actor must not end up in this profile
+		if (($data['url'] ?? '') !== $id) {
+			return [];
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Cache key that marks a recent fetch attempt for the given profile url
+	 *
+	 * @param string $url profile url
+	 * @return string
+	 */
+	private static function getRequestCacheKey(string $url): string
+	{
+		return 'apcontact:' . ItemURI::getIdByURI($url);
+	}
+
+	/**
 	 * Fetches a profile from a given url
 	 *
 	 * @param string   $url    profile url
@@ -148,6 +178,12 @@ class APContact
 			}
 		}
 
+		// A repeated request must not pay for WebFinger before the check below returns the stored contact.
+		if (!empty($fetched_contact) && !is_null(DI::cache()->get(self::getRequestCacheKey($fetched_contact['url'])))) {
+			DI::logger()->info('Multiple requests for the address', ['url' => $url, 'update' => $update]);
+			return $fetched_contact;
+		}
+
 		$apcontact = self::fetchWebfingerData($url);
 		if (!Network::isValidHttpUrl($url) && !isset($apcontact['url'])) {
 			return $fetched_contact;
@@ -155,9 +191,7 @@ class APContact
 			$url = $apcontact['url'];
 		}
 
-		if (!isset($apcontact['addr'])) {
-			$apcontact['addr'] = '';
-		}
+		$apcontact['addr'] ??= '';
 
 		if (!isset($apcontact['baseurl']) && empty(parse_url((string) $url, PHP_URL_PATH))) {
 			$apcontact['baseurl'] = $url;
@@ -165,7 +199,7 @@ class APContact
 
 		// Detect multiple fast repeating request to the same address
 		// See https://github.com/friendica/friendica/issues/9303
-		$cachekey = 'apcontact:' . ItemURI::getIdByURI($url);
+		$cachekey = self::getRequestCacheKey($url);
 		$result   = DI::cache()->get($cachekey);
 		if (!is_null($result)) {
 			DI::logger()->info('Multiple requests for the address', ['url' => $url, 'update' => $update, 'result' => $result]);
@@ -221,6 +255,21 @@ class APContact
 			return $fetched_contact;
 		}
 
+		// Any server can claim any id, so a profile is only trusted when it is served by the address in its id.
+		if (empty($local_owner) && ($compacted['@id'] !== $url)) {
+			$id = $compacted['@id'];
+			DI::logger()->info('Refetch profile because the id differs from the requested address', ['url' => $url, 'id' => $id]);
+
+			$compacted = JsonLD::compact(HTTPSignature::fetch($id));
+			if (($compacted['@id'] ?? '') !== $id) {
+				DI::logger()->notice('The profile is not confirmed by the address in its id', ['url' => $url, 'id' => $id, 'refetched-id' => $compacted['@id'] ?? '']);
+				return $fetched_contact;
+			}
+
+			// The webfinger data belongs to the requested address, not to the actor of the id
+			$apcontact = ['addr' => ''];
+		}
+
 		return self::compactProfile($apcontact, $compacted, $url, $fetched_contact, $local_owner);
 	}
 
@@ -231,7 +280,7 @@ class APContact
 	private static function compactProfile(array $apcontact, array $compacted, string $url, $fetched_contact, $local_owner): array
 	{
 		if ($url !== $compacted['@id']) {
-			$apcontact = array_merge($apcontact, self::fetchWebfingerData($compacted['@id']));
+			$apcontact = array_merge($apcontact, self::fetchWebfingerDataForId($compacted['@id'], $compacted['@id']));
 		}
 
 		$apcontact['url']       = $compacted['@id'];
@@ -310,13 +359,13 @@ class APContact
 
 		// There seem to be Mastodon versions where you can only use webfinger with the alias.
 		if (isset($apcontact['alias']) && (!isset($apcontact['addr']) || !isset($apcontact['baseurl']))) {
-			$apcontact = array_merge($apcontact, self::fetchWebfingerData($apcontact['alias']));
+			$apcontact = array_merge($apcontact, self::fetchWebfingerDataForId($apcontact['alias'], $compacted['@id']));
 		}
 
 		// If nothing is found yet, try to use the nick and the host of the profile URL to query the webfinger data.
 		if (empty($apcontact['addr']) || empty($apcontact['baseurl'])) {
 			try {
-				$apcontact = array_merge($apcontact, self::fetchWebfingerData($apcontact['nick'] . '@' . (new Uri($apcontact['url']))->getAuthority()));
+				$apcontact = array_merge($apcontact, self::fetchWebfingerDataForId($apcontact['nick'] . '@' . (new Uri($apcontact['url']))->getAuthority(), $compacted['@id']));
 			} catch (\Throwable $e) {
 				DI::logger()->warning('Unable to coerce APContact URL into a UriInterface object', ['url' => $apcontact['url'], 'error' => $e->getMessage()]);
 			}
@@ -326,7 +375,7 @@ class APContact
 		$alsoKnownAs = JsonLD::fetchElement($compacted, 'as:alsoKnownAs', '@id');
 		if (isset($alsoKnownAs) && (empty($apcontact['addr']) || empty($apcontact['baseurl']))) {
 			try {
-				$apcontact = array_merge($apcontact, self::fetchWebfingerData($alsoKnownAs . '@' . (new Uri($apcontact['url']))->getAuthority()));
+				$apcontact = array_merge($apcontact, self::fetchWebfingerDataForId($alsoKnownAs . '@' . (new Uri($apcontact['url']))->getAuthority(), $compacted['@id']));
 			} catch (\Throwable $e) {
 				DI::logger()->warning('Unable to coerce APContact URL into a UriInterface object', ['url' => $apcontact['url'], 'error' => $e->getMessage()]);
 			}
@@ -357,7 +406,7 @@ class APContact
 		$apcontact['suspended']          = (int) JsonLD::fetchElement($compacted, 'toot:suspended');
 
 		if (!empty($compacted['as:generator'])) {
-			$apcontact['baseurl']   = JsonLD::fetchElement($compacted['as:generator'], 'as:url', '@id');
+			$apcontact['baseurl']   = JsonLD::fetchElement($compacted['as:generator'], 'as:url', '@id') ?? $apcontact['baseurl'] ?? null;
 			$apcontact['generator'] = JsonLD::fetchElement($compacted['as:generator'], 'as:name', '@value');
 		}
 
@@ -501,6 +550,14 @@ class APContact
 
 		// We delete the old entry when the URL is changed
 		if ($url != $apcontact['url']) {
+			// A profile fetched from a remote address must not be stored under a local URL: that row is the local
+			// actor's stored contact, so writing the remote inbox and key into it would let the sender sign as the
+			// local actor.
+			if (DI::baseUrl()->isLocalUrl($apcontact['url'])) {
+				DI::logger()->warning('Remote profile claims a local URL', ['url' => $url, 'id' => $apcontact['url']]);
+				return is_array($fetched_contact) ? $fetched_contact : [];
+			}
+
 			DI::logger()->info('Delete changed profile url', ['old' => $url, 'new' => $apcontact['url']]);
 			DBA::delete('apcontact', ['url' => $url]);
 		}

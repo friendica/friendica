@@ -22,7 +22,7 @@ class TransmitterTest extends FixtureTestCase
 
 		DI::config()->set('system', 'no_smilies', false);
 
-		/** @var \Friendica\Event\EventDispatcher */
+		/** @var \Friendica\Core\Event\EventDispatcher */
 		$eventDispatcher = DI::eventDispatcher();
 
 		foreach (HookEventBridge::getStaticSubscribedEvents() as $eventName => $methodName) {
@@ -35,7 +35,7 @@ class TransmitterTest extends FixtureTestCase
 
 	public function testEmojiPost(): void
 	{
-		$post = Post::selectFirst([], ['id' => 14]);
+		$post = Post::selectFirst([], ['id' => 1514]);
 		$this->assertNotNull($post);
 		$note = Transmitter::createNote($post);
 		$this->assertNotNull($note); // @phpstan-ignore method.alreadyNarrowedType
@@ -47,5 +47,27 @@ class TransmitterTest extends FixtureTestCase
 			$this->assertArrayHasKey($emoji['name'], $emojis);
 			$this->assertEquals('Emoji', $emoji['type']);
 		}
+	}
+
+	public function testCreateQuestionVote(): void
+	{
+		$activity = Transmitter::createQuestionVote(
+			'https://mastodon.example/users/bob/statuses/9001',
+			'https://mastodon.example/users/bob',
+			'Tabs',
+			'https://friendica.local/profile/alice',
+		);
+
+		$this->assertEquals('Create', $activity['type']);
+		$this->assertEquals('https://friendica.local/profile/alice', $activity['actor']);
+		$this->assertEquals(['https://mastodon.example/users/bob'], $activity['to']);
+
+		$object = $activity['object'];
+		$this->assertEquals('Note', $object['type']);
+		$this->assertEquals('Tabs', $object['name']);
+		$this->assertEquals('https://mastodon.example/users/bob/statuses/9001', $object['inReplyTo']);
+		$this->assertEquals('https://friendica.local/profile/alice', $object['attributedTo']);
+		$this->assertEquals(['https://mastodon.example/users/bob'], $object['to']);
+		$this->assertArrayNotHasKey('content', $object);
 	}
 }

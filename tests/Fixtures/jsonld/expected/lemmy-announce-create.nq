@@ -1,0 +1,35 @@
+<https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Announce> .
+<https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f> <https://www.w3.org/ns/activitystreams#actor> <https://server1.example/c/alice> .
+<https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/c/alice/followers> .
+<https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f> <https://www.w3.org/ns/activitystreams#object> <https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> .
+<https://server1.example/activities/announce/create/2f0b5e6c-f777-4ea9-b9ff-a62aeb02135f> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Create> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <https://www.w3.org/ns/activitystreams#actor> <https://server2.example/u/bob> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <https://www.w3.org/ns/activitystreams#audience> <https://server1.example/c/alice> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <https://www.w3.org/ns/activitystreams#cc> <https://server1.example/c/alice> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <https://www.w3.org/ns/activitystreams#object> <https://server2.example/post/35270153> .
+<https://server1.example/activities/create/4f87cca7-e68e-403e-acdd-05a6e92a66a0> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+<https://server2.example/post/35270153> <http://schema.org/inLanguage> _:c14n1 .
+<https://server2.example/post/35270153> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Page> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#attachment> _:c14n3 .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#attributedTo> <https://server2.example/u/bob> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#audience> <https://server1.example/c/alice> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#content> "Example text" .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#mediaType> "text/html" .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#published> "2026-09-10T19:30:48.895703Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#sensitive> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#source> _:c14n2 .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#tag> _:c14n0 .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#to> <https://server1.example/c/alice> .
+<https://server2.example/post/35270153> <https://www.w3.org/ns/activitystreams#to> <https://www.w3.org/ns/activitystreams#Public> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Hashtag> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#href> <https://server2.example/post/35270153> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#name> "#tag" .
+_:c14n1 <http://schema.org/identifier> "en" .
+_:c14n1 <https://www.w3.org/ns/activitystreams#name> "Example text" .
+_:c14n2 <https://www.w3.org/ns/activitystreams#content> "Example text" .
+_:c14n2 <https://www.w3.org/ns/activitystreams#mediaType> "text/markdown" .
+_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Link> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#href> <https://server3.example/Additional-donation/?readableEventId=EFFecting_Change_Livestream_How_to_Build_a_Decentralized_Web_That_Truly_Works_for_All3394082567&link=email> .
+_:c14n3 <https://www.w3.org/ns/activitystreams#mediaType> "text/html; charset=utf-8" .

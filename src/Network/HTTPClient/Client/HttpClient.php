@@ -16,12 +16,15 @@ use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
 use Friendica\Util\Network;
 use Friendica\Util\Profiler;
 use GuzzleHttp\Client;
-use GuzzleHttp\Cookie\FileCookieJar;
+use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
+use GuzzleHttp\Psr7\Stream;
 use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
+use GuzzleHttp\Psr7\Utils;
 use GuzzleHttp\RequestOptions;
-use mattwright\URLResolver;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -31,7 +34,16 @@ use Psr\Log\LoggerInterface;
  */
 class HttpClient implements ICanSendHttpRequests
 {
-	public function __construct(private readonly LoggerInterface $logger, private readonly Profiler $profiler, private readonly Client $client, private readonly URLResolver $resolver, private readonly App\BaseURL $baseUrl) {}
+	/** Upper bound for redirects and og:url/canonical hops in finalUrl() */
+	private const MAX_RESOLVER_HOPS = 10;
+
+	/** Timeout in seconds for a single hop in finalUrl() */
+	private const RESOLVER_TIMEOUT = 10;
+
+	/** Status codes that finalUrl() follows */
+	private const REDIRECT_STATUS = [301, 302, 303, 307, 308];
+
+	public function __construct(private readonly LoggerInterface $logger, private readonly Profiler $profiler, private readonly Client $client, private readonly App\BaseURL $baseUrl, private readonly int $maxBodySize, private readonly int $maxResolverBodySize) {}
 
 	/**
 	 * {@inheritDoc}
@@ -90,16 +102,13 @@ class HttpClient implements ICanSendHttpRequests
 			return CurlResult::createErrorCurl($this->logger, $url);
 		}
 
-		if (Network::isPrivateTarget(new Uri($url))) {
-			$this->logger->notice('Target is not on the public internet.', ['url' => $url]);
-			$this->profiler->stopRecording();
-			return CurlResult::createErrorCurl($this->logger, $url);
-		}
+		// AddressPinningMiddleware checks the target address of the request and every redirect
 
 		$conf = [];
 
+		$jar = null;
 		if (!empty($opts[HttpClientOptions::COOKIEJAR])) {
-			$jar                           = new FileCookieJar($opts[HttpClientOptions::COOKIEJAR]);
+			$jar                           = new ExplicitFileCookieJar($opts[HttpClientOptions::COOKIEJAR]);
 			$conf[RequestOptions::COOKIES] = $jar;
 		}
 
@@ -140,12 +149,34 @@ class HttpClient implements ICanSendHttpRequests
 			$conf[RequestOptions::AUTH] = $opts[HttpClientOptions::AUTH];
 		}
 
-		$conf[RequestOptions::ON_HEADERS] = function (ResponseInterface $response) use ($opts): void {
-			if (
-				!empty($opts[HttpClientOptions::CONTENT_LENGTH])
-				&& (int) $response->getHeaderLine('Content-Length') > $opts[HttpClientOptions::CONTENT_LENGTH]
-			) {
-				throw new TransferException('The file is too big!');
+		$maxBodySize = (int) ($opts[HttpClientOptions::CONTENT_LENGTH] ?? 0);
+
+		// Handle streaming requests - don't use sink for streaming
+		$sink = null;
+		if (empty($opts[HttpClientOptions::STREAM])) {
+			$maxBodySize = $maxBodySize ?: $this->maxBodySize;
+
+			$sink = $this->createSink();
+			if ($sink !== null) {
+				$stream = new Stream($sink);
+
+				$conf[RequestOptions::SINK] = $maxBodySize > 0 ? new SizeLimitedStream($stream, $maxBodySize) : $stream;
+			}
+		} else {
+			$conf[RequestOptions::STREAM] = true;
+			// Guzzle's stream handler rejects HTTP/2 before connecting
+			$conf[RequestOptions::VERSION] = '1.1';
+		}
+
+		$conf[RequestOptions::ON_HEADERS] = function (ResponseInterface $response) use ($maxBodySize, $sink): void {
+			if ($maxBodySize > 0 && (int) $response->getHeaderLine('Content-Length') > $maxBodySize) {
+				throw new ResponseTooLargeException($maxBodySize);
+			}
+
+			// The sink is shared by all responses of a redirect chain, only the last body must remain
+			if ($sink !== null) {
+				ftruncate($sink, 0);
+				rewind($sink);
 			}
 		};
 
@@ -154,38 +185,125 @@ class HttpClient implements ICanSendHttpRequests
 			$conf[HttpClientOptions::HEADERS]['Accept'] = HttpClientAccept::DEFAULT;
 		}
 
-		// Handle streaming requests - don't use sink for streaming
-		if (empty($opts[HttpClientOptions::STREAM])) {
-			$conf['sink'] = tempnam(System::getTempPath(), 'http-');
-		} else {
-			$conf[RequestOptions::STREAM] = true;
-		}
-
 		try {
 			$this->logger->debug('http request config.', ['url' => $url, 'method' => $method, 'options' => $conf]);
 
 			$response = $this->client->request($method, $url, $conf);
 			return new GuzzleResponse($response, $url);
 		} catch (TransferException $exception) {
+			// A previous exception aborted the transfer in a callback, the response is incomplete
 			if (
 				$exception instanceof RequestException
 				&& $exception->hasResponse()
+				&& $exception->getPrevious() === null
 			) {
 				return new GuzzleResponse($exception->getResponse(), $url, $exception->getCode(), '');
+			}
+
+			$tooLarge = self::findResponseTooLarge($exception);
+			if ($tooLarge !== null) {
+				$this->logger->notice('Response exceeds the size limit.', ['url' => $url, 'method' => $method, 'limit' => $tooLarge->limit]);
 			} else {
 				$this->logger->info('HTTP request failed.', ['url' => $url, 'method' => $method, 'exception' => $exception]);
-				return new CurlResult($this->logger, $url, '', ['http_code' => 500], $exception->getCode(), $exception->getMessage());
 			}
+
+			return new CurlResult($this->logger, $url, '', ['http_code' => 500], self::getErrorNumber($exception), $exception->getMessage());
 		} catch (InvalidArgumentException|\InvalidArgumentException $argumentException) {
 			$this->logger->info('Invalid Argument for HTTP call.', ['url' => $url, 'method' => $method, 'exception' => $argumentException]);
 			return new CurlResult($this->logger, $url, '', ['http_code' => 500], $argumentException->getCode(), $argumentException->getMessage());
 		} finally {
-			if (!empty($conf['sink']) && file_exists($conf['sink'])) {
-				unlink($conf['sink']);
+			if ($jar !== null) {
+				$this->saveCookieJar($jar, $opts[HttpClientOptions::COOKIEJAR], $url);
 			}
+
 			$this->logger->debug('Request stop.', ['url' => $url, 'method' => $method]);
 			$this->profiler->stopRecording();
 		}
+	}
+
+	/**
+	 * A failed save must not fail the request, the response is already complete.
+	 */
+	private function saveCookieJar(ExplicitFileCookieJar $jar, string $filename, string $url): void
+	{
+		try {
+			$jar->save($filename);
+		} catch (\Exception $exception) {
+			$this->logger->warning('Unable to save the cookie jar.', ['file' => $filename, 'url' => $url, 'exception' => $exception]);
+		}
+	}
+
+	/**
+	 * Creates the temp file that receives the response body.
+	 *
+	 * The file is deleted right after opening. On Linux/Unix, unlink() only removes the
+	 * name from the directory: the open handle keeps working, Guzzle writes the body into
+	 * it and reads it back as usual. The kernel frees the space when the last handle is
+	 * closed - which also happens when the process dies without running any PHP cleanup
+	 * (fatal error, exit(), killed worker). A named file would stay behind in these cases.
+	 *
+	 * @return resource|null File handle, php://temp when no temp file can be used, null when that fails as well
+	 */
+	private function createSink()
+	{
+		$filename = tempnam(System::getTempPath(), 'http-');
+		if ($filename === false) {
+			return $this->createMemorySink();
+		}
+
+		$sink = @fopen($filename, 'w+');
+		if ($sink === false) {
+			@unlink($filename);
+			return $this->createMemorySink();
+		}
+
+		// Some systems (Windows) can't delete an open file, fall back to php://temp there
+		if (!@unlink($filename)) {
+			fclose($sink);
+			@unlink($filename);
+			return $this->createMemorySink();
+		}
+
+		return $sink;
+	}
+
+	/**
+	 * @return resource|null
+	 */
+	private function createMemorySink()
+	{
+		return fopen('php://temp', 'w+') ?: null;
+	}
+
+	/**
+	 * Returns the curl error number of a failed transfer
+	 *
+	 * Guzzle keeps it in the handler context, the code of the exception is 0 or the HTTP status.
+	 */
+	private static function getErrorNumber(TransferException $exception): int
+	{
+		if (($exception instanceof ConnectException) || ($exception instanceof RequestException)) {
+			$errno = $exception->getHandlerContext()['errno'] ?? null;
+			if (is_int($errno)) {
+				return $errno;
+			}
+		}
+
+		return $exception->getCode();
+	}
+
+	/**
+	 * Guzzle wraps exceptions thrown in callbacks or by the sink, the size limit abort can be nested
+	 */
+	private static function findResponseTooLarge(\Throwable $exception): ?ResponseTooLargeException
+	{
+		for ($current = $exception; $current !== null; $current = $current->getPrevious()) {
+			if ($current instanceof ResponseTooLargeException) {
+				return $current;
+			}
+		}
+
+		return null;
 	}
 
 	/** {@inheritDoc}
@@ -239,13 +357,17 @@ class HttpClient implements ICanSendHttpRequests
 	 */
 	public function finalUrl(string $url): string
 	{
-		$this->profiler->startRecording('network');
+		try {
+			$uri = new Uri($url);
+		} catch (\InvalidArgumentException $exception) {
+			throw new TransferException('Invalid URL: ' . $url, 0, $exception);
+		}
 
-		if ($this->baseUrl->isLocalUrl($url)) {
+		if ($this->baseUrl->isLocalUri($uri)) {
 			$this->logger->debug('Local link', ['url' => $url]);
 		}
 
-		if (Network::isUriBlocked(new Uri($url))) {
+		if (Network::isUriBlocked($uri)) {
 			$this->logger->info('Domain is blocked.', ['url' => $url]);
 			return $url;
 		}
@@ -255,23 +377,187 @@ class HttpClient implements ICanSendHttpRequests
 			return $url;
 		}
 
-		if (Network::isPrivateTarget(new Uri($url))) {
+		if (Network::isPrivateTarget($uri)) {
 			$this->logger->notice('Target is not on the public internet.', ['url' => $url]);
 			return $url;
 		}
 
 		$url = Network::stripTrackingQueryParams($url);
-
 		$url = trim($url, "'");
 
-		$this->resolver->setUserAgent($this->getUserAgent(HttpClientRequest::URLRESOLVER));
-		$urlResult = $this->resolver->resolveURL($url);
+		$this->profiler->startRecording('network');
 
-		if ($urlResult->didErrorOccur()) {
-			throw new TransferException($urlResult->getErrorMessageString(), $urlResult->getHTTPStatusCode() ?? 0);
+		try {
+			return $this->followHops($url);
+		} finally {
+			$this->profiler->stopRecording();
+		}
+	}
+
+	/**
+	 * Follows redirects and og:url/canonical links one hop at a time, so every target passes the outbound restrictions first.
+	 *
+	 * Picks the deepest URL in this order: og:url, canonical, success, failure, redirect.
+	 *
+	 * @throws TransferException when a hop can't be fetched
+	 */
+	private function followHops(string $url): string
+	{
+		$jar    = new CookieJar();
+		$found  = [];
+		$visits = [];
+		$viaOg  = $viaCanonical = false;
+		for ($hop = 0; $hop < self::MAX_RESOLVER_HOPS; $hop++) {
+			$page        = $this->fetchHop($url, $jar);
+			$isRedirect  = in_array($page['status'], self::REDIRECT_STATUS);
+			$isOg        = $viaOg;
+			$isCanonical = $viaCanonical;
+			$next        = null;
+			$nextOg      = $nextCanonical = false;
+
+			if ($isRedirect) {
+				if ($page['location'] === null) {
+					throw new TransferException('Redirect without location: ' . $url, $page['status']);
+				}
+				$next = self::resolveLink($url, $page['location']);
+				if ($next === null) {
+					throw new TransferException('Redirect with an invalid location: ' . $url, $page['status']);
+				}
+			} elseif ($page['og'] !== null || $page['canonical'] !== null) {
+				$nextOg        = $page['og'] !== null;
+				$nextCanonical = $page['canonical'] !== null && ($page['og'] === null || $page['canonical'] === $page['og']);
+				// A malformed og:url or canonical link is no further hop
+				$target = self::resolveLink($url, $page['og'] ?? $page['canonical']);
+				if ($target === null) {
+					$nextOg = $nextCanonical = false;
+				} elseif ($target === $url) {
+					$isOg        = $isOg || $nextOg;
+					$isCanonical = $isCanonical || $nextCanonical;
+				} else {
+					$next = $target;
+				}
+			}
+
+			if ($page['status'] === 200) {
+				$found[$isOg ? 'og' : ($isCanonical ? 'canonical' : 'ok')] = $url;
+			} else {
+				$found[$isRedirect ? 'redirect' : 'fail'] = $url;
+			}
+
+			$visits[$url] = ($visits[$url] ?? 0) + 1;
+
+			if ($next === null || ($visits[$next] ?? 0) > 1 || (isset($visits[$next]) && !$isRedirect)) {
+				break;
+			}
+
+			if (Network::isUriBlocked(new Uri($next)) || !Network::isValidHttpUrl($next) || Network::isPrivateTarget(new Uri($next))) {
+				$this->logger->notice('Redirect target is not allowed.', ['url' => $url, 'to' => $next]);
+				break;
+			}
+
+			// Same as for the initial URL: a domain on the no_redirect_list is returned as is, without fetching it.
+			if (Network::isRedirectBlocked($next)) {
+				$this->logger->info('Redirect target should not be redirected.', ['url' => $url, 'to' => $next]);
+				return $next;
+			}
+
+			$viaOg        = $nextOg;
+			$viaCanonical = $nextCanonical;
+			$url          = $next;
 		}
 
-		return $urlResult->getUrl();
+		return $found['og'] ?? $found['canonical'] ?? $found['ok'] ?? $found['fail'] ?? $found['redirect'] ?? $url;
+	}
+
+	/**
+	 * Fetches a single hop without following redirects, only HTML bodies are read up to the size limit.
+	 *
+	 * @return array{status: int, location: ?string, og: ?string, canonical: ?string}
+	 *
+	 * @throws TransferException when no response headers were received
+	 */
+	private function fetchHop(string $url, CookieJar $jar): array
+	{
+		$stream  = Utils::streamFor(fopen('php://temp', 'w+'));
+		$sink    = $this->maxResolverBodySize > 0 ? new SizeLimitedStream($stream, $this->maxResolverBodySize) : $stream;
+		$headers = null;
+		$aborted = false;
+
+		try {
+			$this->client->request('GET', $url, [
+				RequestOptions::ALLOW_REDIRECTS => false,
+				RequestOptions::CONNECT_TIMEOUT => self::RESOLVER_TIMEOUT,
+				RequestOptions::TIMEOUT         => self::RESOLVER_TIMEOUT,
+				RequestOptions::COOKIES         => $jar,
+				RequestOptions::HEADERS         => [
+					'User-Agent' => $this->getUserAgent(HttpClientRequest::URLRESOLVER),
+					'Accept'     => HttpClientAccept::HTML,
+				],
+				RequestOptions::SINK       => $sink,
+				RequestOptions::ON_HEADERS => function (ResponseInterface $response) use (&$headers, &$aborted): void {
+					$headers = $response;
+					if (!self::isHtmlPage($response)) {
+						$aborted = true;
+						throw new \RuntimeException('The body is not needed.');
+					}
+				},
+			]);
+		} catch (TransferException $exception) {
+			// An aborted or oversized body still leaves the status, the headers and the beginning of the page, other errors don't
+			if ($headers === null || (!$aborted && self::findResponseTooLarge($exception) === null)) {
+				throw $exception;
+			}
+		}
+
+		$page = [
+			'status'    => $headers->getStatusCode(),
+			'location'  => $headers->getHeaderLine('Location') ?: null,
+			'og'        => null,
+			'canonical' => null,
+		];
+
+		if (self::isHtmlPage($headers)) {
+			$sink->rewind();
+			$doc = new \DOMDocument();
+			if (@$doc->loadHTML($sink->getContents() ?: '<html></html>')) {
+				$xpath             = new \DOMXPath($doc);
+				$page['og']        = trim((string) $xpath->evaluate('string(//meta[@property="og:url"][1]/@content)')) ?: null;
+				$page['canonical'] = trim((string) $xpath->evaluate('string(//link[@rel="canonical"][1]/@href)')) ?: null;
+			}
+		}
+
+		return $page;
+	}
+
+	private static function isHtmlPage(ResponseInterface $response): bool
+	{
+		return $response->getStatusCode() === 200 && stripos($response->getHeaderLine('Content-Type'), 'html') !== false;
+	}
+
+	/** Resolves a Location header or an og:url/canonical link against the URL of the page, null when the link is malformed. */
+	private static function resolveLink(string $base, string $link): ?string
+	{
+		$link = trim($link);
+		// Links like "www.example.com/page" are common in the wild, they lack the scheme
+		if (stripos($link, 'www.') === 0) {
+			$link = (new Uri($base))->getScheme() . '://' . $link;
+		}
+
+		try {
+			$target = UriResolver::resolve(new Uri($base), new Uri($link));
+		} catch (\InvalidArgumentException) {
+			return null;
+		}
+		if ($target->getPath() === '' && $target->getHost() !== '') {
+			$target = $target->withPath('/');
+		}
+
+		$fragment = (new Uri($base))->getFragment();
+		if ($fragment !== '' && $target->getFragment() === '') {
+			$target = $target->withFragment($fragment);
+		}
+
+		return (string) $target;
 	}
 
 	/**
@@ -299,7 +585,7 @@ class HttpClient implements ICanSendHttpRequests
 	private function getUserAgent(string $type = ''): string
 	{
 		// @see https://developers.whatismybrowser.com/learn/browser-detection/user-agents/user-agent-best-practices
-		$userAgent = App::PLATFORM . '/' . App::VERSION . ' DatabaseVersion/' . DB_UPDATE_VERSION;
+		$userAgent = App::PLATFORM . '/' . App::version() . ' DatabaseVersion/' . DB_UPDATE_VERSION;
 		if ($type != '') {
 			$userAgent .= ' Request/' . $type;
 		}

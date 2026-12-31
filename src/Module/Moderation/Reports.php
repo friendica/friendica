@@ -22,7 +22,6 @@ use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Contact;
-use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Model\User;
 use Friendica\Module\BaseModeration;
@@ -32,6 +31,7 @@ use Friendica\Moderation\Entity\Report\Post as ReportPostEntity;
 use Friendica\Moderation\Entity\Report as ReportEntity;
 use Friendica\Moderation\Repository\Report as ReportRepository;
 use Friendica\Navigation\SystemMessages;
+use Friendica\Post\Deletion;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
@@ -41,7 +41,7 @@ class Reports extends BaseModeration
 	/** @var ReportUtil */
 	protected $reportUtil;
 
-	public function __construct(private readonly Database $database, Page $page, ReportUtil $reportUtil, private readonly ReportRepository $reportRepository, AppHelper $appHelper, SystemMessages $systemMessages, IHandleUserSessions $session, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
+	public function __construct(private readonly Database $database, private readonly Deletion $deletion, Page $page, ReportUtil $reportUtil, private readonly ReportRepository $reportRepository, AppHelper $appHelper, SystemMessages $systemMessages, IHandleUserSessions $session, L10n $l10n, BaseURL $baseUrl, Arguments $args, LoggerInterface $logger, Profiler $profiler, Response $response, array $server, array $parameters = [])
 	{
 		parent::__construct($page, $appHelper, $systemMessages, $session, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 		$this->reportUtil = $reportUtil;
@@ -173,15 +173,11 @@ class Reports extends BaseModeration
 		$reportSql = "SELECT
 	`report`.`id`, `report`.`cid`, `report`.`comment`, `report`.`forward`, `report`.`created`, `report`.`reporter-id`,
 	`report`.`category-id`, `report`.`status`, `report`.`resolution`, `report`.`assigned-uid`, `report`.`last-editor-uid`,
-	(
-		SELECT GROUP_CONCAT(`report-rule`.`text` ORDER BY `report-rule`.`line-id` SEPARATOR \"\n\")
-		FROM `report-rule`
-		WHERE `report-rule`.`rid` = `report`.`id`
-		GROUP BY `report-rule`.`rid`
-	) AS `rules`,
-	`contact`.`micro`, `contact`.`name`, `contact`.`nick`, `contact`.`url`, `contact`.`addr`
+	`contact`.`micro`, `contact`.`name`, `contact`.`nick`, `contact`.`url`, `contact`.`addr`,
+	`reporter`.`id` AS `reporter_cid`, `reporter`.`name` AS `reporter_name`, `reporter`.`nick` AS `reporter_nick`, `reporter`.`addr` AS `reporter_addr`
 FROM report
 INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
+LEFT JOIN `contact` `reporter` ON `reporter`.`id` = `report`.`reporter-id`
 		";
 		$reportParams = [];
 		$whereParts   = [];
@@ -201,9 +197,9 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 		}
 
 		$reportSql .= ' WHERE ' . (empty($whereParts) ? '1=1' : implode(' AND ', $whereParts));
-		$reportSql .= ' ORDER BY `report`.`created` DESC LIMIT ?, ?';
-		$reportParams[] = $pager->getStart();
+		$reportSql .= ' ORDER BY `report`.`created` DESC LIMIT ? OFFSET ?';
 		$reportParams[] = $pager->getItemsPerPage();
+		$reportParams[] = $pager->getStart();
 
 		$query = $this->database->p($reportSql, ...$reportParams);
 
@@ -242,7 +238,7 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 			'$no_data'     => $this->t('No report exists at this node.'),
 
 			'$h_reports'             => $this->t('Reports'),
-			'$th_reports'            => [$this->t('Created'), $this->t('Photo'), $this->t('Name'), $this->t('Comment'), $this->t('Category'), $this->t('Status')],
+			'$th_reports'            => [$this->t('Created'), $this->t('Photo'), $this->t('Name'), $this->t('Reporter'), $this->t('Comment'), $this->t('Category'), $this->t('Status')],
 			'$select_all'            => $this->t('Select all'),
 			'$close_reports'         => $this->t('Close selected reports'),
 			'$open_reports'          => $this->t('Open reports'),
@@ -275,29 +271,32 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 			$selectedRuleIds[] = $rule->lineId;
 		}
 
+		$reporter = Contact::getById($report->reporterCid, ['id', 'micro', 'name', 'nick', 'url', 'addr', 'contact-type']);
+
 		$reportArray = [
-			'id'               => $report->id,
-			'created'          => DateTimeFormat::local($report->created->format(DateTimeFormat::MYSQL), DateTimeFormat::MYSQL),
-			'edited'           => $report->edited ? DateTimeFormat::local($report->edited->format(DateTimeFormat::MYSQL), DateTimeFormat::MYSQL) : null,
-			'category'         => $this->reportUtil->getReportCategoryName($report->category),
-			'category_id'      => $report->category,
-			'comment'          => $report->comment,
-			'public_remarks'   => $report->publicRemarks,
-			'private_remarks'  => $report->privateRemarks,
-			'forward'          => $report->forward,
-			'status'           => $report->status,
-			'status_label'     => $report->status === ReportEntity::STATUS_CLOSED ? $this->t('Closed') : $this->t('Open'),
-			'resolution'       => $report->resolution,
-			'assigned_uid'     => $report->assignedUid,
-			'reporter'         => Contact::getById($report->reporterCid, ['id', 'micro', 'name', 'nick', 'url', 'addr']),
-			'target'           => $target,
-			'target_is_local'  => $targetUserId > 0,
-			'target_user_id'   => $targetUserId,
-			'posts'            => [],
-			'rules'            => [],
-			'rules_available'  => $this->buildRuleOptions($selectedRuleIds),
-			'category_options' => $this->buildCategoryOptions($report->category),
-			'is_final'         => $report->status === ReportEntity::STATUS_CLOSED,
+			'id'                   => $report->id,
+			'created'              => DateTimeFormat::local($report->created->format(DateTimeFormat::MYSQL), DateTimeFormat::MYSQL),
+			'edited'               => $report->edited ? DateTimeFormat::local($report->edited->format(DateTimeFormat::MYSQL), DateTimeFormat::MYSQL) : null,
+			'category'             => $this->reportUtil->getReportCategoryName($report->category),
+			'category_id'          => $report->category,
+			'comment'              => $report->comment,
+			'public_remarks'       => $report->publicRemarks,
+			'private_remarks'      => $report->privateRemarks,
+			'forward'              => $report->forward,
+			'status'               => $report->status,
+			'status_label'         => $report->status === ReportEntity::STATUS_CLOSED ? $this->t('Closed') : $this->t('Open'),
+			'resolution'           => $report->resolution,
+			'assigned_uid'         => $report->assignedUid,
+			'reporter'             => $reporter,
+			'reporter_contact_url' => $this->appHelper->getCurrentTheme() === 'frio' && $reporter && !empty($reporter['addr']) && $reporter['contact-type'] !== Contact::TYPE_RELAY ? 'compose/post?body=' . rawurlencode('@!' . $reporter['addr'] . ' ') : '',
+			'target'               => $target,
+			'target_is_local'      => $targetUserId > 0,
+			'target_user_id'       => $targetUserId,
+			'posts'                => [],
+			'rules'                => [],
+			'rules_available'      => $this->buildRuleOptions($selectedRuleIds),
+			'category_options'     => $this->buildCategoryOptions($report->category),
+			'is_final'             => $report->status === ReportEntity::STATUS_CLOSED,
 		];
 
 		foreach ($report->posts as $post) {
@@ -336,6 +335,7 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 			'$assigned_user_id'    => $this->t('Assigned user id:'),
 			'$unassigned'          => $this->t('Unassigned'),
 			'$reporter_label'      => $this->t('Reporter:'),
+			'$contact_reporter'    => $this->t('Contact the reporter privately'),
 			'$target_label'        => $this->t('Target:'),
 			'$category_and_rules'  => $this->t('Category and rules'),
 			'$category_label'      => $this->t('Category'),
@@ -371,7 +371,7 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 
 		$deletedCount = 0;
 		foreach ($report->posts as $post) {
-			Item::markForDeletion(['uri-id' => $post->uriId, 'deleted' => false]);
+			$this->deletion->markForDeletion(['uri-id' => $post->uriId, 'deleted' => false]);
 			$this->database->update('report-post', ['status' => ReportPostEntity::STATUS_DELETED], ['rid' => $reportId, 'uri-id' => $post->uriId]);
 			$deletedCount++;
 		}
@@ -406,7 +406,7 @@ INNER JOIN `contact` ON `contact`.`id` = `report`.`cid`
 			return;
 		}
 
-		Item::markForDeletion(['uri-id' => $uriId, 'deleted' => false]);
+		$this->deletion->markForDeletion(['uri-id' => $uriId, 'deleted' => false]);
 		$this->database->update('report-post', ['status' => ReportPostEntity::STATUS_DELETED], ['rid' => $reportId, 'uri-id' => $uriId]);
 		$this->reportRepository->updateModerationState($reportId, ['last-editor-uid' => $uid]);
 		$this->systemMessages->addInfo($this->t('Reported post marked for deletion.'));

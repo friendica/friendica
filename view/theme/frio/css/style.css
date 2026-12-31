@@ -11,6 +11,7 @@
 
 :root {
 	--topbar-first-size: 55px;
+	--main-image-border-radius: 100%;
 
 	/* Mostly just bootstraps own colours, available here to use them for things that there aren't helper classes for in Bootstrap 3, like border colour */
 	--default: #ededed; /* Not default */
@@ -23,6 +24,8 @@
 	--success-darker: color-mix(in oklab, var(--success), black 20%);
 	--info-darker: color-mix(in oklab, var(--info), black 20%);
 	--warning-darker: color-mix(in oklab, var(--warning), black 20%);
+	/* Follows the link colour of the scheme, so the poll results stay visible on dark schemes */
+	--poll-bar-color: color-mix(in srgb, $link_color 25%, transparent);
 }
 
 /* Helper classes that should no longer be needed once Bootstrap is updated to at least 4 */
@@ -132,6 +135,30 @@ video {
 	max-width: 100%;
 	max-height: calc(100vh - 260px);
 }
+.iframe-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	max-height: calc(100vh - 260px);
+	background-color: #333;
+	background-size: cover;
+	background-position: center;
+}
+.iframe-placeholder-contain {
+	background-size: contain;
+	background-repeat: no-repeat;
+}
+.iframe-placeholder-dialog {
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	padding: 15px 20px;
+	background-color: rgba(0, 0, 0, .65);
+	color: #fff;
+	text-align: center;
+}
 blockquote {
 	font-size: inherit;
 }
@@ -214,10 +241,17 @@ ul#nav-user-menu {
 	width: calc(100% - 20px);
 	border-radius: 4px;
 }
-	#nav-profile-link:hover,
-	#nav-profile-link:focus {
-		background-color: $nav_icon_hover_color;
-	}
+#nav-profile-link:hover,
+#nav-profile-link:focus {
+	background-color: $nav_icon_hover_color;
+}
+#nav-profile-link img {
+	border-radius: var(--main-image-border-radius);
+	height: 30px;
+	margin-left: -5px;
+	width: 30px;
+}
+
 #nav-delegation-link {
 	background-color: $nav_bg;
 	color: $nav_icon_color;
@@ -250,12 +284,6 @@ ul#nav-user-menu {
 
 /* Fix header overflowing on narrow viewports */
 @media screen and (max-width: 400px) {
-	#topbar-first .nav > li > a,
-	#topbar-first .nav > li > button,
-	#topbar-first .navbar-toggle {
-		padding-left: 5px;
-		padding-right: 5px;
-	}
 	#topbar-first .topbar-nav .nav-segment > a,
 	button#main-menu {
 		min-width: 35px;
@@ -313,7 +341,8 @@ ul#nav-user-menu {
 		width: 150px;
 	}
 	#topbar-first > .container-fluid, #topbar-second > .container-fluid {
-		padding-inline: 2px;
+		padding-left: 2px;
+		padding-right: 13px;
 	}
 #nav-user-menu {
 	width: clamp(200px, 50vw, 275px);
@@ -634,7 +663,7 @@ header #banner {
 }
 header #banner #logo-img,
 .navbar-brand #logo-img {
-	font-size: 36px;
+	font-size: 40px;
 	color: $nav_icon_color;
 }
 
@@ -825,11 +854,15 @@ nav.navbar .nav > li > button:focus,
 #topbar-first .nav > li > a.selected:focus {
 	background-color: transparent;
 }
-#topbar-first .nav > .account img {
-	height: 32px;
-	width: 32px;
-	max-width: 35px;
-	border-radius: 3px;
+#topbar-first .nav > .account .user-avatar {
+	flex-shrink: 0;
+	height: 42px;
+	width: 42px;
+}
+#topbar-first .nav > .account .user-avatar img {
+	border-radius: var(--main-image-border-radius);
+	height: 100%;
+	width: 100%;
 }
 #topbar-first .nav > .account .dropdown-toggle span {
 	font-size: 12px;
@@ -943,8 +976,14 @@ nav.navbar .nav > li > button:focus,
 #topbar-first .dropdown-footer {
 	margin: 10px 10px 5px;
 }
-#topbar-first .caret {
-	border-top-color: #bebebe;
+#topbar-first .dropdown-indicator {
+	background: rgb(0, 0, 0, 0.5);
+	border-radius: var(--main-image-border-radius);
+	position: absolute;
+	bottom: 0;
+	right: 0;
+	height: 15px;
+	width: 15px;
 }
 #topbar-first .btn-group > a {
 	background-color: #7f9baa;
@@ -1263,7 +1302,7 @@ ul li .intro-wrapper button.intro-action-link {
 }
 
 .tooltip {
-		font-size: 15px;
+	font-size: 15px;
 }
 
 .nav-pills .dropdown-menu li > a:hover,
@@ -1374,7 +1413,12 @@ aside .widget li a:hover {
 	color: $font_color_darker;
 }
 
-aside .fakelink h3:hover {
+aside #deck-sidebar a {
+	color: inherit;
+}
+
+aside .fakelink h3:hover,
+aside #deck-sidebar a:hover {
 	color: $link_color;
 }
 
@@ -1397,6 +1441,15 @@ aside .widget li.selected a {
 	-webkit-filter: unset;
 	filter: unset;
 	opacity: unset;
+}
+
+.network-sidebar-configure * {
+	color: $font_color;
+}
+
+.network-sidebar-configure *:hover,
+.network-sidebar-configure *:active {
+	color: $link_hover_color;
 }
 
 /* Widget caret expand/collapse symbols */
@@ -1437,7 +1490,11 @@ aside .vcard #profile-photo-wrapper {
 aside .vcard img.u-photo,
 aside img.vcard-photo {
 	width: 100%;
-	border-radius: 3px;
+}
+aside .vcard img.u-photo,
+aside img.vcard-photo,
+#change-profile-picture {
+	border-radius: var(--main-image-border-radius);
 }
 aside .vcard .tool .action {
 	position: absolute;
@@ -1517,7 +1574,7 @@ aside .vcard a.btn, aside .vcard button {
 #nav-short-info .contact-wrapper img {
 	height: 34px;
 	width: 34px;
-	border-radius: 3px;
+	border-radius: var(--main-image-border-radius);
 }
 #vcard-short-desc,
 #nav-short-info .contact-wrapper .media-body {
@@ -1690,6 +1747,31 @@ section #jotOpen {
 	flex: auto;
 	flex-direction: column;
 }
+/* Keep the jot toolbar, including the language selector, in one row */
+#profile-jot-submit-wrapper > li > .btn-link {
+	padding: 10px 13px;
+}
+.jot-language {
+	display: inline-block;
+	width: auto;
+	max-width: 9em;
+	height: 36px;
+	padding-left: 4px;
+	padding-right: 4px;
+}
+.comment-edit-submit-wrapper .jot-language {
+	margin-right: auto;
+}
+.compose-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.compose-actions .jot-language {
+	margin-right: auto;
+}
+
 #jot-modal .modal-header a,
 #jot-modal .modal-header .btn-link,
 #profile-jot-submit-wrapper a,
@@ -2030,7 +2112,7 @@ aside .panel-body {
 
 .wall-item-container .media {
 	margin-top: 0;
-	padding: 16px;
+	padding: 16px 16px 0 16px;
 	background-color: rgba(0, 0, 0, 0.03);
 }
 
@@ -2040,6 +2122,9 @@ aside .panel-body {
 	width: 48px;
 	border-radius: 3px;
 	/*maybe some adional stuff is needed for the different screen sizes */
+}
+.click-card .contact-photo {
+	border-radius: var(--main-image-border-radius);
 }
 .contact-photo-image-wrapper {
 	width: 100%;
@@ -2075,7 +2160,7 @@ aside .panel-body {
 .contact-photo-xs {
 	height: 38px;
 	width: 38px;
-	border-radius: 3px;
+	border-radius: var(--main-image-border-radius);
 }
 .wwto .contact-photo {
 	width: auto;
@@ -2212,24 +2297,38 @@ blockquote.shared_content {
 
 /* wall items content */
 .wall-item-content {
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 }
 .wall-item-content img {
 	object-fit: contain;
 }
+.wall-item-body > :last-child {
+	margin-bottom: 0;
+}
+
 .wall-item-body > img,
 .wall-item-body > a > img {
 	border-radius: 3px;
 }
+.wall-item-body .body-attach {
+	clear: both;
+	margin-top: 10px;
+}
+.wall-item-body .body-attach > summary {
+	cursor: pointer;
+	color: $font_color_darker;
+}
 .wall-item-body .body-attach > a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 8px;
 	color: $font_color_darker;
-	display: inline-block;
 }
-.wall-item-body .body-attach > a div {
-	color: $font_color_darker;
-	width: 20px;
+.wall-item-body .body-attach > a .attachsize {
+	font-size: 12px;
+	opacity: 0.7;
 }
-
 /* wall-item content elements */
 .shared-wrapper {
 	position: relative;
@@ -2316,7 +2415,7 @@ code > .hl-main {
 	display: flex;
 }
 
-.tag bdi a, .tag:has(.filerm) a:first-child, a.tag {
+.tag bdi a, .tag.category a:first-child, .tag.folder a:first-child, a.tag {
 	display: inline-block;
 	padding: 6px 10px;
 }
@@ -2384,10 +2483,11 @@ body.show-action-labels .action-label {
 }
 .wall-item-actions-row {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr 1fr 1fr min-content;	/* collapse column if checkbox is hidden */
+	grid-template-columns: repeat(6, minmax(0, 1fr)) min-content;	/* collapse column if checkbox is hidden */
 	 grid-template-areas:
-		"comments shares likes dislikes more delete"
-		"attend . decline . maybe .";
+		"comments shares likes dislikes react more delete"
+		"attend . decline . maybe . ."
+		"reactions reactions reactions reactions reactions reactions .";
 	/* grid bug fix */
 	width: 100%;
 	min-width: 0;
@@ -2411,6 +2511,9 @@ body.show-action-labels .action-label {
 	.wall-item-actions-row [id^="dislike-"] {
 		grid-area: dislikes;
 	}
+	.wall-item-actions-row [id^="react-"] {
+		grid-area: react;
+	}
 	.wall-item-actions-row [id^="attendyes"] {
 		grid-area: attend;
 	}
@@ -2426,6 +2529,36 @@ body.show-action-labels .action-label {
 	.wall-item-actions-row .checkbox {
 		grid-area: delete;
 	}
+	.wall-item-actions-row .wall-item-reactions {
+		grid-area: reactions;
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: subgrid;	/* same columns as the buttons above */
+	}
+.wall-item-reactions .wall-item-emoji {
+	display: flex;
+	margin-right: 0;
+	justify-content: center;
+	align-items: center;
+	min-width: 0;
+	padding: 5px;
+	color: $font_color_darker;
+}
+.wall-item-reactions button.wall-item-emoji {
+	background: none;
+	border: 0;
+	font: inherit;
+	cursor: pointer;
+}
+.wall-item-reactions button.wall-item-emoji.active {
+	font-weight: bold;
+}
+.wall-item-reactions .wall-item-emoji .total {
+	margin-left: 3px;
+}
+.wall-item-reactions .wall-item-emoji-more {
+	cursor: help;
+}
 .wall-item-actions .btn,
 .wall-item-actions a,
 .wall-item-actions button {
@@ -2437,6 +2570,11 @@ body.show-action-labels .action-label {
 .wall-item-actions button:disabled,
 button[disabled] {
   	color: $font_color_lighter;
+}
+.wall-item-actions button:disabled:hover {
+	color: $font_color_lighter;
+	font-weight: normal;
+	cursor: not-allowed;
 }
 .wall-item-actions .active,
 .wall-item-actions button:focus,
@@ -2486,15 +2624,32 @@ button[disabled] {
 .wall-item-actions .separator {
 	margin: 0 0.3em;
 }
-.wall-emoji-responses {
-	display: flex;
-	flex-basis: auto;
-}
 .wall-item-responses {
 	margin-top: .3em;
+	margin-bottom: .4em;
 }
-.wall-item-responses > div > p {
-	margin: 0;
+.wall-item-interactions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.2em;
+}
+.wall-item-interactions a {
+	padding: .5em 0;
+}
+.wall-item-interactions a,
+.wall-item-interactions a strong {
+	color: $font_color;
+}
+.wall-item-interactions a,
+.wall-item-interactions a:hover,
+.wall-item-interactions a:focus {
+	text-decoration: none;
+}
+.wall-item-interactions a:hover,
+.wall-item-interactions a:focus,
+.wall-item-interactions a:hover strong,
+.wall-item-interactions a:focus strong {
+	color: $link_hover_color;
 }
 .btn-group-event {
 	display: flex;
@@ -2545,7 +2700,7 @@ button[disabled] {
 .hide-comments-outer {
 	display: block;
 	background-color: rgba(0, 0, 0, 0.03);
-	padding: 0.3em 10px;
+	padding: 0 10px 0.3em 10px;
 	width: 100%;
 	border: none;
 	text-align: left;
@@ -2590,6 +2745,8 @@ button[disabled] {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
 	margin-bottom: 0;
 }
 
@@ -2962,6 +3119,35 @@ body.mod-login .navbar #nav-login {
 	width: 650px;
 }
 
+@media (min-width: 992px) {
+	.mod-groups main aside,
+	.mod-group main aside,
+	.mod-videos main aside,
+	.mod-feeds main aside {
+		display: none;
+	}
+	.mod-groups #content,
+	.mod-group #content,
+	.mod-videos #content,
+	.mod-feeds #content {
+		width: 100%;
+		max-width: 1350px;
+		float: none;
+		margin: 0 auto;
+	}
+
+	/* Posts that are opened from a list of groups */
+	body:has(.group-display-toolbar) main aside {
+		display: none;
+	}
+	body:has(.group-display-toolbar) #content {
+		width: 100%;
+		max-width: 1350px;
+		float: none;
+		margin: 0 auto;
+	}
+}
+
 .mod-lostpass #login-name-wrapper{
 	margin: 20px 0;
 }
@@ -3053,8 +3239,12 @@ ul.viewcontact_wrapper > li {
 }
 .contact-wrapper .contact-action-link {
 	background-color: transparent;
-	opacity: 0.3;
+	opacity: 0.6;
 	transition: all 0.25s ease-in-out;
+}
+.contact-wrapper .contact-action-link .ri {
+	font-size: 18px;
+	line-height: 1;
 }
 ul li:hover .contact-wrapper .contact-action-link:hover {
 	opacity: 1;
@@ -3189,6 +3379,9 @@ ul li:hover .contact-wrapper .contact-action-link:hover {
 .mail-conv-wrapper .media .contact-photo-wrapper img {
 	height: 48px;
 	width: 48px;
+}
+.message-content-wrapper .contact-photo-wrapper img {
+	border-radius: var(--main-image-border-radius);
 }
 .mail-thread #prvmail-to-label,
 .mail-thread #prvmail-subject-label {
@@ -4025,7 +4218,7 @@ li.addon {
 #register-openid-wrapper,
 #register-name-wrapper,
 #register-invite-wrapper,
-#profile-publish-wrapper {
+#profile-publish-wrapper-reg {
 	margin-top: 20px;
 }
 #register-openid-end {
@@ -4096,6 +4289,12 @@ body .tread-wrapper .hovercard a:hover {
 }
 body .tread-wrapper .hovercard:hover .hover-card-content a {
 	color: $link_color !important;
+}
+
+.hover-card-pic img.thumbnail {
+	border: none;
+	border-radius: var(--main-image-border-radius);
+	box-shadow: unset;
 }
 
 /* Pagination improvements */
@@ -4208,6 +4407,15 @@ div.login-form, .login-content-wrapper {
 }
 #login-lost-password-link {
 	text-align: right;
+}
+#login-links {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0 15px;
+}
+#login-links #login-lost-password-link {
+	margin-left: auto;
 }
 #div_id_remember {
 	margin: 20px 0;
@@ -4431,6 +4639,12 @@ div.login-form, .login-content-wrapper,
 	width: clamp(200px, 80vw, 900px);
 }
 
+/* The popup has a white background by default, the dialog uses the colours of the scheme */
+.follow-dialog.fancybox-content {
+	background-color: $background_color;
+	color: $font_color;
+}
+
 /**
  * The event-card
  */
@@ -4451,7 +4665,8 @@ div.login-form, .login-content-wrapper,
 	font-size: 13px;
 }
 
-.generic-page-wrapper.contact-follow-wrapper {
+.generic-page-wrapper.contact-follow-wrapper,
+.generic-page-wrapper.login-code-wrapper {
 	min-height: auto;
 }
 
@@ -4532,12 +4747,12 @@ div.login-form, .login-content-wrapper,
 		height: 0px;
 	}
 
-	.wall-item-actions {
-		margin-top: 10px;
-	}
-
 	.media {
 		margin-top: 0;
+	}
+
+	.wall-item-container .media {
+		padding: 10px 10px 0 10px;
 	}
 
 	.mod-home.is-not-singleuser,
@@ -4679,10 +4894,7 @@ div.login-form, .login-content-wrapper,
   body.show-nav-labels .navbar-left:has(a[href="community"]) #nav-calendar-link {
   	display: none;
   }
-}
 
-	/* Even smaller mobile displays */
-@media (width < 382px) {
 	.topbar-nav .nav-segment a.nav-menu, .topbar-actions .nav-segment a.nav-menu, .topbar-actions .nav-segment button, .topbar-actions .navbar-toggle {
 		padding-left: 6px!important;
 		padding-right: 6px!important;
@@ -4691,6 +4903,21 @@ div.login-form, .login-content-wrapper,
 	#topbar-first #mobile-left-menu {
 		padding-inline-end: 3px;
 		padding-inline-start: 3px;
+	}
+
+}
+
+	/* Even smaller mobile displays */
+@media (width < 382px) {
+
+	#topbar-first .nav > .account .user-avatar {
+		height: 30px;
+		width: 30px;
+	}
+
+  #search-mobile-btn {
+		padding-left: 2px;
+		padding-right: 3px;
 	}
 
 	/* Compose adjustments, mostly to improve the bbcode button experience at lower resolutions */
@@ -4716,5 +4943,23 @@ div.login-form, .login-content-wrapper,
 	body.show-nav-labels .nav-label,
 	body.show-action-labels .action-label {
 	  display: none;
+	}
+}
+
+/* Filters below the "Posts" tab of profiles and contacts */
+.posts-filter {
+	margin: 10px 0;
+}
+.posts-filter .nav-tabs > li > a {
+	padding-left: 10px;
+	padding-right: 10px;
+	margin-right: 0;
+}
+@media (max-width: 767px) {
+	/* Narrow layouts (mobile, deck columns): use less padding so that more filters fit into one line */
+	.posts-filter .nav-tabs > li > a {
+		padding-left: 8px;
+		padding-right: 8px;
+		margin-right: 0;
 	}
 }

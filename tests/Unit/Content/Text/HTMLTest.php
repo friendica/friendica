@@ -60,4 +60,35 @@ class HTMLTest extends TestCase
 
 		self::assertNotSame('Grüße', $doc->textContent);
 	}
+
+	public function testPurifyKeepsIframeAllowlistsSeparate(): void
+	{
+		$iframe = '<iframe src="https://www.youtube.com/embed/abc"></iframe>';
+
+		self::assertSame($iframe, HTML::purify($iframe, ['youtube.com']));
+		self::assertSame('', HTML::purify($iframe));
+		self::assertSame('', HTML::purify($iframe, ['vimeo.com']));
+		self::assertSame($iframe, HTML::purify($iframe, ['youtube.com']));
+	}
+
+	public function testPurifyStillStripsScriptsAndAllowsCidOnRepeatedCalls(): void
+	{
+		for ($i = 0; $i < 2; $i++) {
+			self::assertSame('<p>Hello</p>', HTML::purify('<p onclick="alert(1)">Hello<script>alert(1)</script></p>'));
+			self::assertSame('<img src="cid:part1" alt="cid:part1">', HTML::purify('<img src="cid:part1">'));
+		}
+	}
+
+	public function testPurifyDoesNotAccumulateMemory(): void
+	{
+		HTML::purify('<p>warm-up</p>');
+		gc_collect_cycles();
+		$before = memory_get_usage();
+
+		for ($i = 0; $i < 20; $i++) {
+			HTML::purify('<p>Hello <b>world</b></p>');
+		}
+
+		self::assertLessThan(1024 * 1024, memory_get_usage() - $before);
+	}
 }

@@ -45,6 +45,7 @@ contact table
 | block_reason              | Node-wide block reason                                                                                         | text               | YES  |     | NULL                |                |
 | readonly                  | posts of the contact are readonly                                                                              | boolean            | NO   |     | 0                   |                |
 | contact-type              | Person, organisation, news, community, relay                                                                   | tinyint            | NO   |     | 0                   |                |
+| media-type                | Post type of the content that the contact mainly publishes, like article, audio or video                       | tinyint unsigned   | NO   |     | 0                   |                |
 | manually-approve          | Contact requests have to be approved manually                                                                  | boolean            | YES  |     | NULL                |                |
 | archive                   |                                                                                                                | boolean            | NO   |     | 0                   |                |
 | unsearchable              | Contact prefers to not be searchable                                                                           | boolean            | NO   |     | 0                   |                |
@@ -54,7 +55,7 @@ contact table
 | bd                        |                                                                                                                | date               | NO   |     | 0001-01-01          |                |
 | reason                    |                                                                                                                | text               | YES  |     | NULL                |                |
 | self                      | 1 if the contact is the user him/her self                                                                      | boolean            | NO   |     | 0                   |                |
-| remote_self               |                                                                                                                | boolean            | NO   |     | 0                   |                |
+| remote_self               | 0 => No mirroring, 1-2 => Mirror as own post, 3 => Mirror as reshare                                           | tinyint            | NO   |     | 0                   |                |
 | rel                       | The kind of the relation between the user and the contact                                                      | tinyint unsigned   | NO   |     | 0                   |                |
 | protocol                  | Protocol of the contact                                                                                        | char(4)            | NO   |     |                     |                |
 | hub-verify                |                                                                                                                | varbinary(383)     | NO   |     |                     |                |
@@ -65,7 +66,7 @@ contact table
 | pending                   | Contact request is pending                                                                                     | boolean            | NO   |     | 1                   |                |
 | deleted                   | Contact has been deleted                                                                                       | boolean            | NO   |     | 0                   |                |
 | info                      |                                                                                                                | mediumtext         | YES  |     | NULL                |                |
-| notify_new_posts          |                                                                                                                | boolean            | NO   |     | 0                   |                |
+| notify_new_posts          | 0 => None, 1 => Posts and reshares, 2 => Posts only, 3 => Reshares only                                        | tinyint unsigned   | NO   |     | 0                   |                |
 | fetch_further_information |                                                                                                                | tinyint unsigned   | NO   |     | 0                   |                |
 | ffi_keyword_denylist      |                                                                                                                | text               | YES  |     | NULL                |                |
 | photo                     | Link to the profile photo of the contact                                                                       | varbinary(383)     | YES  |     |                     |                |

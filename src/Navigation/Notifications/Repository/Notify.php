@@ -16,7 +16,9 @@ use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\EnotifyEvent;
+use Friendica\Event\EnotifyMailEvent;
+use Friendica\Event\EnotifyStoreEvent;
 use Friendica\Factory\Api\Mastodon\Notification as NotificationFactory;
 use Friendica\Model;
 use Friendica\Navigation\Notifications\Collection;
@@ -177,9 +179,8 @@ class Notify extends BaseRepository
 		} else {
 			$fields['date'] = DateTimeFormat::utcNow();
 
-			$fields = $this->eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::ENOTIFY_STORE, $fields),
-			)->getArray();
+			$event  = $this->eventDispatcher->dispatch(new EnotifyStoreEvent($fields));
+			$fields = $event->getDataArray();
 
 			$this->db->insert(self::$table_name, $fields);
 
@@ -206,7 +207,7 @@ class Notify extends BaseRepository
 	 *
 	 * @param array $params Array with the elements:
 	 *                      type, event, otype, activity, verb, uid, cid, item, link,
-	 *                      source_name, source_mail, source_nick, source_link, source_photo,
+	 *                      source_name, source_nick, source_link, source_photo,
 	 *                      show_in_notification_page
 	 *
 	 * @return bool
@@ -478,10 +479,9 @@ class Notify extends BaseRepository
 						);
 
 						$body = $l10n->t(
-							"Display Name: %s\nURL: %s\nUsername: %s (%s)",
+							"Display name: %s\nURL: %s\nUsername: %s",
 							$params['source_name'],
 							$siteurl,
-							$params['source_mail'],
 							$params['source_nick'],
 						);
 
@@ -502,10 +502,9 @@ class Notify extends BaseRepository
 						);
 
 						$body = $l10n->t(
-							"Display name: %s\nURL: %s\nUsername: %s (%s)",
+							"Display name: %s\nURL: %s\nUsername: %s",
 							$params['source_name'],
 							$siteurl,
-							$params['source_mail'],
 							$params['source_nick'],
 						);
 
@@ -569,9 +568,8 @@ class Notify extends BaseRepository
 			'itemlink'  => $itemlink,
 		];
 
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ENOTIFY, $hook_data),
-		)->getArray();
+		$event     = $this->eventDispatcher->dispatch(new EnotifyEvent($hook_data));
+		$hook_data = $event->getDataArray();
 
 		$subject = $hook_data['subject'];
 
@@ -652,9 +650,8 @@ class Notify extends BaseRepository
 				'headers'      => $emailBuilder->getHeaders(),
 			];
 
-			$hook_data = $this->eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::ENOTIFY_MAIL, $hook_data),
-			)->getArray();
+			$event     = $this->eventDispatcher->dispatch(new EnotifyMailEvent($hook_data));
+			$hook_data = $event->getDataArray();
 
 			$emailBuilder
 				->withHeaders($hook_data['headers'])
@@ -693,7 +690,7 @@ class Notify extends BaseRepository
 			$type = NotificationFactory::getType($Notification);
 		}
 
-		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED])) {
+		if (in_array($Notification->type, [Model\Post\UserNotification::TYPE_FOLLOW, Model\Post\UserNotification::TYPE_SHARED, Model\Post\UserNotification::TYPE_POLL, Model\Post\UserNotification::TYPE_POLL_VOTE_FAILED])) {
 			return true;
 		}
 
@@ -728,8 +725,13 @@ class Notify extends BaseRepository
 			return false;
 		}
 
-		if (in_array($type, [Notification::TYPE_LIKE, Notification::TYPE_RESHARE])) {
-			$this->logger->info('Notification type is like or reshare, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
+		if ($Notification->type === Model\Post\UserNotification::TYPE_POLL_VOTE_FAILED) {
+			$this->logger->info('Notification type is a failed poll vote, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
+			return false;
+		}
+
+		if (in_array($type, [Notification::TYPE_LIKE, Notification::TYPE_RESHARE, Notification::TYPE_POLL])) {
+			$this->logger->info('Notification type is like, reshare or poll, quitting', ['uid' => $Notification->uid, 'id' => $Notification->id, 'type' => $Notification->type]);
 			return false;
 		}
 
@@ -761,7 +763,7 @@ class Notify extends BaseRepository
 		$item = Model\Post::selectFirstForUser(
 			$Notification->uid,
 			Model\Item::ITEM_FIELDLIST,
-			['uid'   => [0, $Notification->uid], 'uri-id' => $Notification->targetUriId, 'deleted' => false],
+			['uid' => [0, $Notification->uid], 'uri-id' => $Notification->targetUriId, 'deleted' => false],
 			['order' => ['uid' => true]],
 		);
 		if (empty($item)) {

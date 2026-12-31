@@ -15,6 +15,7 @@ use Friendica\Content\Item as ContentItem;
 use Friendica\Content\PageInfo;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Markdown;
+use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
@@ -33,6 +34,9 @@ use Friendica\Module\BaseApi;
 use Friendica\Navigation\Notifications\Repository\Notification;
 use Friendica\Navigation\Notifications\Repository\Notify;
 use Friendica\Network\HTTPException;
+use Friendica\Post\Deletion;
+use Friendica\Post\Exception\InvalidPollException;
+use Friendica\Post\PollEditing;
 use Friendica\Post\UriGenerator;
 use Friendica\Protocol\Activity;
 use Friendica\Util\DateTimeFormat;
@@ -58,6 +62,9 @@ class Statuses extends BaseApi
 		Notify $notify,
 		Notification $notification,
 		private readonly UriGenerator $postUriGenerator,
+		private readonly Deletion $deletion,
+		private readonly PollEditing $pollEditing,
+		private readonly ICanCache $cache,
 		\Friendica\Factory\Api\Mastodon\Error $errorFactory,
 		AppHelper $appHelper,
 		L10n $l10n,
@@ -88,6 +95,7 @@ class Statuses extends BaseApi
 			'spoiler_text'     => '',    // Text to be shown as a warning or subject before the actual content. Statuses are generally collapsed behind this field.
 			'language'         => '',    // ISO 639 language code for this status.
 			'media_attributes' => [],
+			'poll'             => [],    // Poll data. If provided, media_ids cannot be used, and poll[expires_in] must be provided.
 			'friendica'        => [],
 		], $request);
 
@@ -101,7 +109,7 @@ class Statuses extends BaseApi
 			'origin'     => true,
 		];
 
-		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network'], $condition);
+		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network', 'wall'], $condition);
 		if (empty($post['id'])) {
 			throw new HTTPException\NotFoundException('Item with URI ID ' . $this->parameters['id'] . ' not found for user ' . $uid . '.');
 		}
@@ -139,6 +147,24 @@ class Statuses extends BaseApi
 		}
 
 		$item = DI::contentItem()->expandTags($item);
+
+		$question = [];
+		if (!empty($request['poll']) && ($post['gravity'] == Item::GRAVITY_PARENT)) {
+			if (!empty($request['media_ids'])) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Polls can\'t be combined with media attachments.')));
+			}
+
+			try {
+				$question = $this->pollEditing->validate(
+					(array) ($request['poll']['options'] ?? []),
+					(int) ($request['poll']['expires_in'] ?? 0),
+					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
+					filter_var($request['poll']['hide_totals'] ?? false, FILTER_VALIDATE_BOOLEAN),
+				);
+			} catch (InvalidPollException $e) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
+			}
+		}
 
 		/*
 		The provided ids in the request value consists of these two sources:
@@ -189,6 +215,14 @@ class Statuses extends BaseApi
 		// Link Preview Attachment Processing
 		Post\Media::deleteByURIId($post['uri-id'], [PostMedia::TYPE_HTML]);
 
+		if (!empty($question)) {
+			$this->pollEditing->edit($post['uri-id'], $question);
+			$item['post-type'] = Item::PT_POLL;
+		} elseif (($post['gravity'] == Item::GRAVITY_PARENT) && $this->pollEditing->remove($post['uri-id'])) {
+			// Like on Mastodon, an edit without poll removes it
+			$item['post-type'] = Item::PT_NOTE;
+		}
+
 		Item::update($item, ['id' => $post['id']]);
 
 		foreach (Tag::getByURIId($post['uri-id']) as $tagToRemove) {
@@ -197,6 +231,10 @@ class Statuses extends BaseApi
 		// Store tags from the body if this hadn't been handled previously in the protocol classes
 
 		Tag::storeFromBody($post['uri-id'], Item::setHashtags($item['body']));
+
+		if ($post['wall']) {
+			$this->cache->delete(Tag::TAG_CLOUD_CACHE_KEY . $uid);
+		}
 
 		Item::updateDisplayCache($post['uri-id']);
 
@@ -346,6 +384,25 @@ class Statuses extends BaseApi
 
 		$item = DI::contentItem()->expandTags($item, $request['visibility'] == 'direct');
 
+		if (!empty($request['poll'])) {
+			if (!empty($request['media_ids'])) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Polls can\'t be combined with media attachments.')));
+			}
+
+			try {
+				$item['question'] = $this->pollEditing->validate(
+					(array) ($request['poll']['options'] ?? []),
+					(int) ($request['poll']['expires_in'] ?? 0),
+					filter_var($request['poll']['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
+					filter_var($request['poll']['hide_totals'] ?? false, FILTER_VALIDATE_BOOLEAN),
+				);
+			} catch (InvalidPollException $e) {
+				$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($e->getMessage()));
+			}
+
+			$item['post-type'] = Item::PT_POLL;
+		}
+
 		if (!empty($request['media_ids'])) {
 			$item = $this->storeMediaIds($request['media_ids'], $item);
 		}
@@ -400,7 +457,7 @@ class Statuses extends BaseApi
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 
-		if (!Item::markForDeletionById($item['id'])) {
+		if (!$this->deletion->markForDeletionById($item['id'])) {
 			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 		}
 

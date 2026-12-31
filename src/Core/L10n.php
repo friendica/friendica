@@ -7,19 +7,27 @@
 
 namespace Friendica\Core;
 
+use Friendica\Contracts\Service\L10n as L10nContract;
 use DateTime;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Database\Database;
 use Friendica\Util\Strings;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
 use Locale;
+use MessageFormatter;
+use Psr\Clock\ClockInterface;
+use ResourceBundle;
 
 /**
  * Provide Language, Translation, and Localization functions to the application
  * Localization can be referred to by the numeronym L10N (as in: "L", followed by ten more letters, and then "N").
  */
-class L10n
+class L10n implements L10nContract
 {
 	/** @var string The default language */
 	public const DEFAULT = 'en';
@@ -82,7 +90,13 @@ class L10n
 	 */
 	private $strings = [];
 
-	public function __construct(private IManageConfigValues $config, private Database $dba, private IHandleSessions $session, private array $server, array $get)
+	/** @var int Number of translation requests, see getTranslationCount() */
+	private int $translationCount = 0;
+
+	/** @var int Number of date/time formattings, see getDateFormatCount() */
+	private int $dateFormatCount = 0;
+
+	public function __construct(private IManageConfigValues $config, private Database $dba, private IHandleSessions $session, private array $server, array $get, private ClockInterface $clock)
 	{
 		$this->loadTranslationTable(L10n::detectLanguage($server, $get, $this->config->get('system', 'language', self::DEFAULT)));
 		$this->setLocale($server);
@@ -98,6 +112,45 @@ class L10n
 	public function getCurrentLang()
 	{
 		return $this->lang;
+	}
+
+	/**
+	 * Returns how often texts have been translated so far
+	 *
+	 * Compare the value before and after generating some output to find out whether the output contains
+	 * translated texts and therefore depends on the language.
+	 *
+	 * @return int Number of calls of t() and tt()
+	 */
+	public function getTranslationCount(): int
+	{
+		return $this->translationCount;
+	}
+
+	/**
+	 * Returns how often dates have been formatted so far
+	 *
+	 * The formatting depends on the time zone of the current session.
+	 * Compare the value before and after generating some output to find out whether the output contains
+	 * formatted dates and therefore depends on the viewer.
+	 *
+	 * @return int Number of calls of formatDateTime()
+	 */
+	public function getDateFormatCount(): int
+	{
+		return $this->dateFormatCount;
+	}
+
+	/**
+	 * Returns the languages offered in the language selector of the post editors.
+	 * The undetermined language is labelled "Auto", since choosing it leaves the
+	 * language detection to the server.
+	 *
+	 * @return array Language names, indexed by their ISO 639-1 code
+	 */
+	public function getLanguageSelection(): array
+	{
+		return [self::UNDETERMINED_LANGUAGE => $this->t('Auto')] + $this->getLanguageCodes(true, true);
 	}
 
 	/**
@@ -130,13 +183,13 @@ class L10n
 			if ($session->get('uid')) {
 				$user = $this->dba->selectFirst('user', ['language'], ['uid' => $_SESSION['uid']]);
 				if ($this->dba->isResult($user)) {
-					$session->set('language', $this->normaliseLocale($user['language']));
+					$session->set('language', self::toDirectoryName($this->normaliseLocale($user['language'])));
 				}
 			}
 		}
 
 		if (isset($_GET['lang'])) {
-			$session->set('language', $this->normaliseLocale($_GET['lang']));
+			$session->set('language', self::toDirectoryName($this->normaliseLocale($_GET['lang'])));
 		}
 	}
 
@@ -170,10 +223,7 @@ class L10n
 		$a          = new \stdClass();
 		$a->strings = [];
 
-		$child = array_search($lang, $this::LANG_PARENTS);
-		if ($child) {
-			$lang = $child;
-		}
+		$lang = self::toDirectoryName($lang);
 
 		// load enabled addons strings
 		$addons = array_keys($this->config->get('addons') ?? []);
@@ -192,6 +242,37 @@ class L10n
 		$this->strings = $a->strings;
 
 		unset($a);
+	}
+
+	/**
+	 * Converts a language code to the name of the matching directory below view/lang.
+	 *
+	 * Handles different spellings (case, "_" instead of "-") and codes without or with a different region,
+	 * e.g. "da", "da-DK" and "da_dk" all result in "da-dk". If a language has got several variants, the first one is used.
+	 * "en" results in "en-gb", the same as it did before.
+	 *
+	 * @param string $lang Language code
+	 * @return string Directory name, or the normalised code if there is no matching directory
+	 */
+	public static function toDirectoryName(string $lang): string
+	{
+		$lang = strtolower(str_replace('_', '-', trim($lang)));
+
+		if (isset(self::LANG_PARENTS[$lang]) || is_dir(__DIR__ . '/../../view/lang/' . $lang)) {
+			return $lang;
+		}
+
+		$child = array_search($lang, self::LANG_PARENTS);
+		if ($child) {
+			return $child;
+		}
+
+		// Unknown region, e.g. "de-at" or "pt-pt": Try it with the plain language
+		if (str_contains($lang, '-')) {
+			return self::toDirectoryName(explode('-', $lang)[0]);
+		}
+
+		return $lang;
 	}
 
 	/**
@@ -310,6 +391,8 @@ class L10n
 			return '';
 		}
 
+		$this->translationCount++;
+
 		if (!empty($this->strings[$s])) {
 			$t = $this->strings[$s];
 			$s = is_array($t) ? $t[0] : $t;
@@ -346,6 +429,8 @@ class L10n
 	public function tt(string $singular, string $plural, float $count, ...$vars): string
 	{
 		$s = null;
+
+		$this->translationCount++;
 
 		if (!empty($this->strings[$singular])) {
 			$t = $this->strings[$singular];
@@ -532,7 +617,7 @@ class L10n
 	 * Return a list of supported languages with their two byte language codes.
 	 *
 	 * @param bool $international If set to true, additionally the international language name is returned as well.
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public function getLanguageCodes(bool $international = false, bool $sentence_start_capitalization = false): array
 	{
@@ -636,6 +721,91 @@ class L10n
 	}
 
 	/**
+	 * Format a date string (date only) using RELATIVE_MEDIUM date format.
+	 *
+	 * This will produce short relative strings where supported by the ICU implementation
+	 * (for example "today", "yesterday") and a medium date otherwise according to the current locale.
+	 *
+	 * @param string $datestring Date/time string (e.g. ISO 8601)
+	 * @return string Formatted relative date string
+	 * @throws \Exception If the date string cannot be parsed into a DateTime
+	 */
+	public function relativeDate(string $datestring): string
+	{
+		return $this->formatDateTime($datestring, IntlDateFormatter::RELATIVE_MEDIUM, IntlDateFormatter::NONE);
+	}
+
+	/**
+	 * Format a date/time string as the time span relative to now (for example "2 hr. ago", "yesterday", "5 years ago").
+	 *
+	 * The texts and plural rules are taken from the ICU locale data of the current locale,
+	 * the largest unit with a non zero value is used. Time spans of days are shown as
+	 * "yesterday", "the day before yesterday" and so on, where the locale provides a term
+	 * for the difference in calendar days in the timezone of the user.
+	 *
+	 * @param string $datestring Date/time string (e.g. ISO 8601)
+	 * @param bool   $short      Use the abbreviated unit names
+	 * @return string Formatted relative time string
+	 * @throws \Exception If the date string cannot be parsed into a DateTime
+	 */
+	public function relativeTime(string $datestring, bool $short = true): string
+	{
+		$date      = new DateTimeImmutable($datestring);
+		$reference = $this->clock->now();
+		$diff      = $reference->diff($date);
+
+		$units = [
+			'year'   => $diff->y,
+			'month'  => $diff->m,
+			'week'   => intdiv($diff->d, 7),
+			'day'    => $diff->d,
+			'hour'   => $diff->h,
+			'minute' => $diff->i,
+			'second' => $diff->s,
+		];
+
+		$unit  = 'second';
+		$value = 0;
+		foreach ($units as $unit => $value) {
+			if ($value > 0) {
+				break;
+			}
+		}
+
+		$locale = $this->normaliseLocale($this->session->get('language'));
+		$fields = ResourceBundle::create($locale, null)?->get('fields');
+		$field  = $fields?->get($unit . ($short ? '-short' : '')) ?? $fields?->get($unit);
+
+		$relative = null;
+		if ($value === 0) {
+			$relative = $fields?->get('second')?->get('relative')?->get('0');
+		} elseif ($unit === 'day') {
+			$timezone = new DateTimeZone($this->session->get('timezone') ?? date_default_timezone_get());
+			$days     = $reference->setTimezone($timezone)->setTime(0, 0)->diff($date->setTimezone($timezone)->setTime(0, 0))->format('%r%a');
+			$relative = $fields?->get('day')?->get('relative')?->get($days);
+		}
+
+		if (is_string($relative)) {
+			$this->dateFormatCount++;
+			return $relative;
+		}
+
+		$forms = $field?->get('relativeTime')?->get($diff->invert ? 'past' : 'future');
+		if (empty($forms)) {
+			return $this->relativeDate($datestring);
+		}
+
+		$pattern = '';
+		foreach ($forms as $keyword => $form) {
+			$pattern .= $keyword . '{' . str_replace('{0}', '#', str_replace("'", "''", $form)) . '}';
+		}
+
+		$this->dateFormatCount++;
+
+		return (string) MessageFormatter::formatMessage($locale, '{0,plural,' . $pattern . '}', [$value]);
+	}
+
+	/**
 	 * Format a date/time string using FULL date and SHORT time according to current locale.
 	 *
 	 * @param string $datestring Date/time string (e.g. ISO 8601)
@@ -714,6 +884,27 @@ class L10n
 	}
 
 	/**
+	 * Format the given parts of a date in the order and with the separators that are common for the locale.
+	 * @see https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table
+	 *
+	 * The date is displayed in its own timezone.
+	 *
+	 * @param DateTimeInterface $date Date
+	 * @param string $skeleton ICU symbols of the wanted parts, their order doesn't matter, for example "MMMMdjm"
+	 * @return string Formatted date/time string
+	 */
+	public function formatDateTimeBySkeleton(DateTimeInterface $date, string $skeleton): string
+	{
+		$this->dateFormatCount++;
+
+		$locale    = $this->normaliseLocale($this->session->get('language'));
+		$pattern   = (string) (new IntlDatePatternGenerator($locale))->getBestPattern($skeleton);
+		$formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern);
+
+		return (string) $formatter->format($date);
+	}
+
+	/**
 	 * General date/time formatting helper.
 	 *
 	 * Creates an IntlDateFormatter using the instance locale and the timezone
@@ -730,6 +921,8 @@ class L10n
 	 */
 	public function formatDateTime(string $datestring, int $dateType, int $timeType, ?string $pattern = null): string
 	{
+		$this->dateFormatCount++;
+
 		$formatter = new IntlDateFormatter(
 			$this->normaliseLocale($this->session->get('language')),
 			$dateType,

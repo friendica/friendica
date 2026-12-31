@@ -16,6 +16,7 @@ use Friendica\Core\Cache\Type\RedisCache;
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Core\Renderer;
 use Friendica\Core\Update;
+use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\Database\DBStructure;
 use Friendica\DI;
@@ -44,6 +45,10 @@ class Summary extends BaseAdmin
 			$warningtext[] = DI::l10n()->t('Template engine (%s) error: %s', $templateEngine::$name, $error);
 		}
 
+		if (DBA::getDriver() === Database::MYSQLI) {
+			$warningtext[] = DI::l10n()->t('Your database connection uses MySQLi. This is deprecated and will be removed in a future release. Please install the PDO MySQL extension and remove the "database.disable_pdo" setting.');
+		}
+
 		if (DBA::count('information_schema.tables', ['engine' => 'myisam', 'table_schema' => DBA::databaseName()])) {
 			$warningtext[] = DI::l10n()->t('Your DB still runs with MyISAM tables. You should change the engine type to InnoDB. As Friendica will use InnoDB only features in the future, you should change this! See <a href="%s">here</a> for a guide that may be helpful converting the table engines. You may also use the command <tt>php bin/console.php dbstructure toinnodb</tt> of your Friendica installation for an automatic conversion.<br />', 'https://dev.mysql.com/doc/refman/5.7/en/converting-tables-to-innodb.html');
 		}
@@ -68,7 +73,7 @@ class Summary extends BaseAdmin
 		// Check if github.com/friendica/stable/VERSION is higher then
 		// the local version of Friendica. Check is opt-in, source may be stable or develop branch
 		if (Update::isAvailable()) {
-			$warningtext[] = DI::l10n()->t('There is a new version of Friendica available for download. Your current version is %1$s, upstream version is %2$s', App::VERSION, Update::getAvailableVersion());
+			$warningtext[] = DI::l10n()->t('There is a new version of Friendica available for download. Your current version is %1$s, upstream version is %2$s', App::version(), Update::getAvailableVersion());
 		}
 
 		if (DBStructure::getUpdateStatus() == DBStructure::UPDATE_NOT_CHECKED) {
@@ -85,6 +90,12 @@ class Summary extends BaseAdmin
 
 		if (empty(DI::config()->get('system', 'url'))) {
 			$warningtext[] = DI::l10n()->t('The system.url entry is missing. This is a low level setting and can lead to unexpected behavior. Please add a valid entry as soon as possible in the config file or per console command!');
+		}
+
+		foreach (['cache_driver', 'distributed_cache_driver', 'lock_driver'] as $driverKey) {
+			if (DI::config()->get('system', $driverKey) === APCuCache::NAME && !APCuCache::isAvailable()) {
+				$warningtext[] = DI::l10n()->t('The system.%s entry is set to "apcu", but APCu isn\'t available. Friendica uses a fallback driver instead. Please install and enable the APCu PHP extension or change the setting.', $driverKey);
+			}
 		}
 
 		$last_worker_call = DI::keyValue()->get('last_worker_execution');

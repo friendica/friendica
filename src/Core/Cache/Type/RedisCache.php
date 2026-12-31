@@ -99,7 +99,7 @@ class RedisCache extends AbstractCache implements ICanCacheInMemory
 			return null;
 		}
 
-		$value = unserialize($cached);
+		$value = unserialize($cached, ['allowed_classes' => [\stdClass::class]]);
 
 		// Only return a value if the serialized value is valid.
 		// We also check if the db entry is a serialized
@@ -164,6 +164,10 @@ class RedisCache extends AbstractCache implements ICanCacheInMemory
 	{
 		$cacheKey = $this->getCacheKey($key);
 		$cached   = serialize($value);
+
+		if ($ttl > 0) {
+			return (bool) $this->redis->set($cacheKey, $cached, ['nx', 'ex' => $ttl]);
+		}
 
 		return $this->redis->setnx($cacheKey, $cached);
 	}

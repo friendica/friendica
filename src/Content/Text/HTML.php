@@ -13,7 +13,7 @@ use Friendica\Protocol\HTTP\MediaType;
 use Friendica\Core\Renderer;
 use Friendica\Core\Search;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Model\Contact;
 use Friendica\Util\Strings;
 use Friendica\Util\XML;
@@ -317,13 +317,9 @@ class HTML
 			$message = preg_replace('=\r *\r=i', "\n", $message);
 			$message = str_replace("\r", "\n", $message);
 
-			$message_data = ['html2bbcode' => $message];
-
-			$message_data = $eventDispatcher->dispatch(
-				new ArrayFilterEvent(ArrayFilterEvent::HTML_TO_BBCODE_END, $message_data),
-			)->getArray();
-
-			$message = $message_data['html2bbcode'] ?? $message;
+			$message = $eventDispatcher->dispatch(
+				new HtmlToBbcodeEndEvent($message),
+			)->getHtml2bbcode();
 
 			$message = strip_tags((string) $message);
 
@@ -433,9 +429,7 @@ class HTML
 		foreach ($matches as $match) {
 			$body = preg_replace_callback(
 				$match,
-				function ($match) use ($basepath) {
-					return self::qualifyURLsSub($match, $basepath);
-				},
+				fn ($match): string => self::qualifyURLsSub($match, $basepath),
 				(string) $body,
 			);
 		}
@@ -950,6 +944,14 @@ class HTML
 	 */
 	public static function purify(string $text, array $allowedIframeDomains = []): string
 	{
+		// Creating the purifier and loading its definitions is expensive, but it can be reused for any number of texts.
+		static $purifiers = [];
+
+		$key = implode('|', $allowedIframeDomains);
+		if (isset($purifiers[$key])) {
+			return $purifiers[$key]->purify($text);
+		}
+
 		// Allows cid: URL scheme
 		\HTMLPurifier_URISchemeRegistry::instance()->register('cid', new HTMLPurifier_URIScheme_cid());
 
@@ -997,6 +999,8 @@ class HTML
 		//$config->set('Core.MaintainLineNumbers', true);
 
 		$HTMLPurifier = new \HTMLPurifier($config);
+
+		$purifiers[$key] = $HTMLPurifier;
 
 		$text = $HTMLPurifier->purify($text);
 

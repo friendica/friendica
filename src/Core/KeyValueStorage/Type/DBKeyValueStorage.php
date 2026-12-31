@@ -101,4 +101,42 @@ class DBKeyValueStorage extends AbstractKeyValueStorage
 			throw new KeyValueStoragePersistenceException(sprintf('Cannot delete value with key %s', $offset), $exception);
 		}
 	}
+
+	/** {@inheritDoc} */
+	public function increment(string $key): void
+	{
+		try {
+			if ($this->incrementExisting($key)) {
+				return;
+			}
+
+			// When the insert is ignored, the key had been created by a concurrent process in the meantime
+			if (!$this->database->insert(self::DB_KEY_VALUE_TABLE, ['k' => $key, 'v' => '1', 'updated_at' => time()], Database::INSERT_IGNORE)) {
+				$this->incrementExisting($key);
+			}
+		} catch (\Exception $exception) {
+			throw new KeyValueStoragePersistenceException(sprintf('Cannot increment value for key %s', $key), $exception);
+		}
+	}
+
+	/**
+	 * The value is calculated in the database, so that concurrent increments don't overwrite each other.
+	 * A non numeric or too large value starts again with 1, since casting it would fail with STRICT_TRANS_TABLES.
+	 *
+	 * @return bool true if the key exists
+	 * @throws \Exception
+	 */
+	private function incrementExisting(string $key): bool
+	{
+		$fields = [
+			"`v` = IF(`v` REGEXP '^[0-9]{1,18}$', CAST(`v` AS DECIMAL(20)) + 1, 1)",
+			'updated_at' => time(),
+		];
+
+		if (!$this->database->update(self::DB_KEY_VALUE_TABLE, $fields, ['k' => $key])) {
+			throw new \Exception(sprintf('database update failed: %s', $this->database->errorMessage()));
+		}
+
+		return $this->database->affectedRows() > 0;
+	}
 }

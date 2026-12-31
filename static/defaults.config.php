@@ -51,6 +51,7 @@ return [
 
 		// disable_pdo (Boolean)
 		// PDO is used by default (if available). Otherwise, MySQLi will be used.
+		// Deprecated: MySQLi support and this setting will be removed in a future release.
 		'disable_pdo' => false,
 
 		// persistent (Boolean)
@@ -108,6 +109,11 @@ return [
 		// Addresses non-mentioned ActivityPub receivers by BCC instead of CC. Increases privacy, decreases performance.
 		'ap_always_bcc' => false,
 
+		// api_profiler_limit (Float)
+		// If an API call lasts longer than this value in seconds, its profiling data is logged.
+		// A value of 0 logs every API call.
+		'api_profiler_limit' => 1,
+
 		// auth_cookie_lifetime (Integer)
 		// Number of days that should pass without any activity before a user who
 		// chose "Remember me" when logging in is considered logged out.
@@ -116,6 +122,16 @@ return [
 		// avatar_cache (Boolean)
 		// Cache avatar pictures as files (experimental)
 		'avatar_cache' => false,
+
+		// avatar_cache_max_age (Integer)
+		// Number of days after which unused avatar cache files are removed. 0 means that they are never removed.
+		// Avatars of active contacts are kept, they are removed when they are not updated during this time.
+		'avatar_cache_max_age' => 90,
+
+		// avatar_cache_quality (Integer)
+		// Quality (0-100) of PNG, GIF and BMP avatars that are converted to WebP in the avatar cache.
+		// High values can lead to files that are larger than the originals, especially for animated pictures.
+		'avatar_cache_quality' => 80,
 
 		// avatar_cache_path (String)
 		// File path to the avatar cache. Default is /(your basepath)/avatar/
@@ -171,10 +187,12 @@ return [
 
 		// cache_driver (database|memcache|memcached|redis|apcu)
 		// Whether to use Memcache, Memcached, Redis or APCu to store temporary cache.
+		// Falls back to the database if the driver isn't available, e.g. because of a missing PHP extension.
 		'cache_driver' => 'database',
 
 		// distributed_cache_driver (database|memcache|memcached|redis)
 		// Whether to use database, Memcache, Memcached or Redis as a distributed cache.
+		// Falls back to the database if the driver isn't available, e.g. because of a missing PHP extension.
 		'distributed_cache_driver' => 'database',
 
 		// fetch_parents (Boolean)
@@ -288,10 +306,6 @@ return [
 		// restricts develop log writes to requests originating from this IP address.
 		'dlogip' => '',
 
-		// legacy_activities (Boolean)
-		// Display received activities (like, dislike, reshare) as detailed list
-		'legacy_activities' => true,
-
 		// expire-notify-priority (integer)
 		// Priority for the expiry notification
 		'expire-notify-priority' => Friendica\Core\Worker::PRIORITY_LOW,
@@ -313,6 +327,11 @@ return [
 		// Number of contacts at which the circle editor should switch from display the profile pictures of the contacts to only display the names.
 		// This can alternatively be set on a per-account basis in the pconfig table.
 		'circle_edit_image_limit' => 400,
+
+		// gserver_abandoned_days (Integer)
+		// Servers that failed and haven't answered for this many days are no longer polled by the cron, unless they have contacts with local data.
+		// They are still checked when they are referenced again. 0 disables this.
+		'gserver_abandoned_days' => 365,
 
 		// gserver_update_limit (Integer)
 		// How many servers should be checked at a time?
@@ -428,10 +447,6 @@ return [
 		// Pictures longer than this length will be resized to be this length (on the longest side, the other side will be scaled appropriately).
 		// If you don't want to set a maximum length, set to -1.
 		'max_image_length' => -1,
-
-		// max_likers (Integer)
-		// Maximum number of "people who like (or don't like) this" that we will list by name
-		'max_likers' => 75,
 
 		// max_processes_backend (Integer)
 		// Maximum number of concurrent database processes for background tasks.
@@ -707,15 +722,37 @@ return [
 	],
 	'performance' => [
 		// max_response_data_size (Integer)
-		// Maximum allowed outgoing HTTP request response data size in Bytes. Does not affect incoming requests to this node.
+		// Maximum size in bytes of a response that is buffered in memory while resolving URLs. Does not affect incoming requests to this node.
 		// Warning: Lowering this value can help with some PHP memory exhaustion issues, but can also partially break some federation features e.g. large posts may not be fetched or received from remote servers.
 		'max_response_data_size' => 1000000,
+
+		// max_download_size (Integer)
+		// Maximum size in bytes of a response body that is received for an outgoing HTTP request without own limit. 0 disables the limit.
+		// The body is counted while it is received, larger transfers are aborted. Requests with an own limit (e.g. server probing) keep it.
+		'max_download_size' => 100000000,
 	],
 	'channel' => [
 		// max_search_length (Integer)
 		// Maximum length in bytes of the combined full-text search query used for matching user-defined channels.
 		// Once the search terms of all channels exceed this length, the query gets split into several smaller ones.
 		'max_search_length' => 1000,
+	],
+	'poll' => [
+		// max_options (Integer)
+		// Maximum number of options of a poll.
+		'max_options' => 4,
+
+		// max_characters_per_option (Integer)
+		// Maximum number of characters of a poll option.
+		'max_characters_per_option' => 50,
+
+		// min_expiration (Integer)
+		// Minimum duration of a poll in seconds.
+		'min_expiration' => 300,
+
+		// max_expiration (Integer)
+		// Maximum duration of a poll in seconds.
+		'max_expiration' => 2629746,
 	],
 	'proxy' => [
 		// forwarded_for_headers (String)
@@ -742,9 +779,12 @@ return [
 		// debug (Boolean)
 		// Enable debug level for the jabber account synchronisation.
 		'debug' => false,
-		// lockpath (Path)
-		// Must be writable by the ejabberd process. if set then it will prevent the running of multiple processes.
-		'lockpath' => '',
+		// auth_http_timeout (Integer)
+		// Timeout in seconds for the outgoing HTTP requests the ejabberd external auth daemon
+		// (bin/console auth_ejabberd) performs against remote hosts. Must stay well below
+		// ejabberd's own extauth call timeout so a slow remote host cannot keep a pooled auth
+		// worker busy long enough to be orphaned.
+		'auth_http_timeout' => 5,
 	],
 	'diaspora' => [
 		// native_photos (Boolean)

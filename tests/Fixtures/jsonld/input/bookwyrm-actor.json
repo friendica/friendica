@@ -1,0 +1,56 @@
+{
+    "id": "https://server1.example/user/alice",
+    "type": "Person",
+    "preferredUsername": "alice",
+    "inbox": "https://server1.example/user/alice/inbox",
+    "publicKey": {
+        "id": "https://server1.example/user/alice/#main-key",
+        "owner": "https://server1.example/user/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "followers": "https://server1.example/user/alice/followers",
+    "following": "https://server1.example/user/alice/following",
+    "outbox": "https://server1.example/user/alice/outbox",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/inbox"
+    },
+    "name": "Example text",
+    "summary": "<p>Example text</p>",
+    "icon": {
+        "type": "Image",
+        "url": "https://server5.example/images/avatars/58266edd-c41d-4931-884d-1cc040971057.jpeg",
+        "name": "Example text",
+        "@context": [
+            "https://www.w3.org/ns/activitystreams",
+            {
+                "Hashtag": "as:Hashtag"
+            }
+        ]
+    },
+    "bookwyrmUser": true,
+    "manuallyApprovesFollowers": false,
+    "discoverable": true,
+    "hideFollows": false,
+    "alsoKnownAs": [
+        "https://server3.example/users/bob"
+    ],
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "Hashtag": "as:Hashtag",
+            "schema": "http://schema.org#",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value",
+            "alsoKnownAs": {
+                "@id": "as:alsoKnownAs",
+                "@type": "@id"
+            },
+            "movedTo": {
+                "@id": "as:movedTo",
+                "@type": "@id"
+            }
+        }
+    ]
+}

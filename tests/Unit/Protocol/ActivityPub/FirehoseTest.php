@@ -9,6 +9,7 @@ namespace Friendica\Test\Unit\Protocol\ActivityPub;
 
 use Friendica\Content\Conversation\Repository\UserDefinedChannel;
 use Friendica\Content\Item as ContentItem;
+use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
 use Friendica\Network\HTTPClient\Client\HttpClient;
 use Friendica\Protocol\ActivityPub\Firehose;
 use Friendica\Test\ProtocolTestCase;
@@ -25,10 +26,11 @@ class FirehoseTest extends ProtocolTestCase
 		?LoggerInterface $logger = null,
 		?ContentItem $contentItem = null,
 		?UserDefinedChannel $userDefinedChannel = null,
+		?HttpClient $httpClient = null,
 	) {
 		$firehose = Mockery::mock(Firehose::class, [
-			$logger ?? Mockery::mock(LoggerInterface::class),
-			Mockery::mock(HttpClient::class),
+			$logger             ?? Mockery::mock(LoggerInterface::class),
+			$httpClient         ?? Mockery::mock(HttpClient::class),
 			$contentItem        ?? Mockery::mock(ContentItem::class),
 			$userDefinedChannel ?? Mockery::mock(UserDefinedChannel::class),
 		])->makePartial();
@@ -357,5 +359,106 @@ class FirehoseTest extends ProtocolTestCase
 		$stream->shouldReceive('read')->with(8192)->andReturn(...$chunks);
 
 		return $stream;
+	}
+
+	/**
+	 * Returns a firehose whose wait() records the delays and leaves the endless loop after the given number of waits.
+	 *
+	 * @param ICanHandleHttpResponses[] $responses
+	 * @param int[]                     $delays
+	 */
+	private function createLoopingFirehose(array $responses, array &$delays, int $waits): Firehose
+	{
+		$httpClient = Mockery::mock(HttpClient::class);
+		$httpClient->shouldReceive('get')->andReturn(...$responses);
+
+		$logger = Mockery::mock(LoggerInterface::class);
+		$logger->shouldReceive('warning');
+
+		$firehose = $this->createFirehose($logger, null, null, $httpClient);
+		$firehose->shouldReceive('wait')->andReturnUsing(function (int $seconds) use (&$delays, $waits): void {
+			$delays[] = $seconds;
+			if (count($delays) === $waits) {
+				throw new \LogicException('stop');
+			}
+		});
+
+		return $firehose;
+	}
+
+	private function streamingResponse(bool $success, ?StreamInterface $body = null): ICanHandleHttpResponses
+	{
+		$response = Mockery::mock(ICanHandleHttpResponses::class);
+		$response->shouldReceive('isSuccess')->andReturn($success);
+		$response->shouldReceive('getReturnCode')->andReturn($success ? '200' : '500');
+		$response->shouldReceive('getError')->andReturn($success ? '' : 'HTTP/2.0 is not supported by the stream handler.');
+		$response->shouldReceive('getBodyStream')->andReturn($body ?? $this->streamForChunks([]));
+
+		return $response;
+	}
+
+	public static function dataStreamLoop(): array
+	{
+		return [
+			'failed request backs off, see https://github.com/friendica/friendica/issues/16567' => [
+				'connections' => [null],
+				'expected'    => [1, 2, 4, 8],
+			],
+			'empty stream backs off' => [
+				'connections' => [[]],
+				'expected'    => [1, 2, 4],
+			],
+			'received data resets the delay' => [
+				'connections' => [null, null, [": heartbeat\n"], null],
+				'expected'    => [1, 2, 1, 2],
+			],
+		];
+	}
+
+	/**
+	 * Test that the loop waits after every connection and only resets the delay after received data.
+	 *
+	 * @param array<string[]|null> $connections Chunks per connection, null for a failed request
+	 * @param int[]                $expected    Expected delays
+	 */
+	#[DataProvider('dataStreamLoop')]
+	public function testStreamLoopWaitsBetweenConnections(array $connections, array $expected): void
+	{
+		$responses = array_map(
+			fn (?array $chunks): ICanHandleHttpResponses => $chunks === null
+				? $this->streamingResponse(false)
+				: $this->streamingResponse(true, $this->streamForChunks($chunks)),
+			$connections,
+		);
+
+		$delays   = [];
+		$firehose = $this->createLoopingFirehose($responses, $delays, count($expected));
+
+		try {
+			$firehose->streamLoop();
+		} catch (\LogicException) {
+		}
+
+		self::assertSame($expected, $delays);
+	}
+
+	public function testProcessStreamReportsDataBeforeReadError(): void
+	{
+		$stream = Mockery::mock(StreamInterface::class);
+		$stream->shouldReceive('eof')->andReturn(false);
+		$stream->shouldReceive('read')->with(8192)->andReturnUsing(
+			fn (): string => ": heartbeat\n",
+			fn (): string => throw new \RuntimeException('Connection reset'),
+		);
+
+		$logger = Mockery::mock(LoggerInterface::class);
+		$logger->shouldReceive('warning')->with('Firehose connection lost.', Mockery::type('array'))->once();
+
+		self::assertTrue($this->createFirehose($logger)->processStream($stream));
+	}
+
+	public function testProcessStreamReportsEmptyStream(): void
+	{
+		self::assertFalse($this->createFirehose()->processStream($this->streamForChunks([])));
 	}
 }

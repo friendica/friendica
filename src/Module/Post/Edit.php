@@ -18,7 +18,7 @@ use Friendica\Content\Feature;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Event\HtmlFilterEvent;
+use Friendica\Event\JotToolEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Post;
 use Friendica\Model\User;
@@ -86,21 +86,21 @@ class Edit extends BaseModule
 		}
 
 		$postId = $this->parameters['post_id'] ?? 0;
-
 		if (empty($postId)) {
 			$this->errorExit($this->t('Post not found.'), HTTPException\BadRequestException::class);
 		}
 
 		$fields = [
 			'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'gravity', 'sensitive',
-			'body', 'title', 'content-warning', 'uri-id', 'wall', 'post-type', 'guid',
+			'body', 'title', 'content-warning', 'uri-id', 'wall', 'post-type', 'guid', 'language',
 		];
 
-		$item = Post::selectFirstForUser($this->session->getLocalUserId(), $fields, [
-			'id'  => $postId,
-			'uid' => $this->session->getLocalUserId(),
+		$item = Post::selectOriginFirst($fields, [
+			'id'        => $postId,
+			'uid'       => $this->session->getLocalUserId(),
+			'author-id' => $this->session->getPublicContactId(),
+			'deleted'   => false,
 		]);
-
 		if (empty($item)) {
 			$this->errorExit($this->t('Post not found.'), HTTPException\BadRequestException::class);
 		}
@@ -129,9 +129,13 @@ class Edit extends BaseModule
 		$item['body'] = Post\Media::addAttachmentsToBody($item['uri-id'], $item['body']);
 		$item         = Post\Media::addHTMLAttachmentToItem($item);
 
-		$jotplugins = $this->eventDispatcher->dispatch(
-			new HtmlFilterEvent(HtmlFilterEvent::JOT_TOOL, ''),
-		)->getHtml();
+		$languages = $this->l10n->getLanguageSelection();
+		$language  = !empty($item['language']) ? array_key_first(json_decode((string) $item['language'], true) ?? []) : null;
+		if (!array_key_exists((string) $language, $languages)) {
+			$language = L10n::UNDETERMINED_LANGUAGE;
+		}
+
+		$jotplugins = $this->eventDispatcher->dispatch(new JotToolEvent(''))->getHtml();
 
 		$output .= Renderer::replaceMacros(Renderer::getMarkupTemplate('jot.tpl'), [
 			'$is_edit'             => true,
@@ -187,13 +191,17 @@ class Edit extends BaseModule
 			'$edquote'  => $this->t('Quote'),
 			'$edemojis' => $this->t('Add emojis'),
 			'$edcode'   => $this->t('Code'),
-			'$edurl'    => $this->t('Link'),
+			'$edurl'    => $this->t('Web link'),
 			'$edattach' => $this->t('Link or Media'),
 
 			//jot nav tab (used in some themes)
 			'$message'      => $this->t('Message'),
 			'$browser'      => $this->t('Add file'),
 			'$shortpermset' => $this->t('Permissions'),
+
+			'$language_label' => $this->t('Language'),
+			'$language'       => $language,
+			'$languages'      => $languages,
 
 			'$compose_link_title' => $this->t('Open Compose page'),
 		]);

@@ -222,6 +222,27 @@ Those mixed folders are what we untangle over time.
 
 These tiers are boundaries for **new** code; existing violations are unwound by baseline-backed follow-up work — how much exists today, and the order to get there, is tracked in [issue #15981](https://github.com/friendica/friendica/issues/15981), not here.
 
+**Checked in CI:** `composer run deptrac` maps every class in `src/` to a tier (`deptrac.yaml`) and fails on an upward import, or a sideways one between two feature packages.
+Today's violations are frozen in `deptrac-baseline.yaml`, so only new ones fail.
+If you remove one, deptrac reports the stale entry; run `composer run deptrac:generate-baseline` and commit the result.
+Never add a baseline entry by hand.
+A new top-level folder in `src/` needs a layer in `deptrac.yaml`, otherwise the check fails.
+The composition root (`DI`, `App`, `Core\Console`) may use every tier, but nothing may use it, so a new class calling `DI::` fails as well.
+
+**Contracts:** `src/Contracts/` (`Friendica\Contracts\`) holds what addons and themes may depend on. It is no tier:
+it depends on nothing and every tier may use it. It holds only interfaces, enums and `final readonly` value objects,
+enforced by `tests/Unit/Architecture/ContractsTest.php`. `Friendica\Contracts\Event` gets an interface for each event as
+addons need it, the event class implements it and the interface defines its `NAME`.
+`AddonStartEvent` is handed to the addon instead of being dispatched and therefore has no `NAME`.
+`Friendica\Contracts\Service` holds what addons call: the core class or interface implements it and may offer more,
+deprecated parameters stay out of the contract.
+
+**Frozen folders:** `src/Object/`, `src/Factory/` and `src/Collection/` may shrink, never grow.
+New factories, collections and typed objects go next to their feature (`src/<Feature>/Factory/`, …), enforced by `tests/Unit/Architecture/FrozenNamespaceTest.php`.
+
+**Still called "DDD":** the building blocks keep their [Domain-Driven Design](domain-driven-design) names, because that vocabulary is already in the codebase and in every review.
+Aggregates and bounded contexts are not part of the target, the tiers are.
+
 ---
 
 ## 1. Dependency Injection
@@ -701,6 +722,14 @@ For the test suites and the `MYSQL_*` database variables the harness needs, see 
 **PHPStan level:** Level 4 with partial strict rules.
 PHPStan does not enforce architectural boundaries such as `DI::` or `DBA::` in the wrong layer — those are reviewed manually.
 
+**Deptrac:** `composer run deptrac` checks the [tier direction rule](#target-architecture) against `deptrac.yaml`, with today's violations frozen in `deptrac-baseline.yaml`.
+It runs in the `Code Quality` workflow and in `composer run qa`.
+
+**PHPStan ignores:** Fix the type instead of ignoring the error.
+If that is not possible, use `// @phpstan-ignore <identifier> (<reason>)` on the line, or list the affected files with `paths` in `.phpstan.neon`.
+Never use `count` in `.phpstan.neon`: two branches that each add one occurrence pass on their own and fail once merged.
+`composer run phpstan` rejects it.
+
 ---
 
 ## 10. Database Performance
@@ -779,6 +808,25 @@ After any of the above:
 
 1. Increment `DB_UPDATE_VERSION` in `static/dbstructure.config.php` — the migration function/method name must match that number.
 2. Regenerate the committed `database.sql` with `composer run db:update-structure`.
+
+### 10.6 Write portable SQL
+
+Friendica is preparing the support of PostgreSQL ([#16459](https://github.com/friendica/friendica/issues/16459)), so new SQL MUST NOT use syntax that only MySQL and MariaDB understand.
+Prefer the methods of `Database`, they already build the SQL of the server in use.
+
+| ✗ MySQL only                          | ✓ Portable                                      |
+|---------------------------------------|-------------------------------------------------|
+| `LIMIT ?, ?` (offset, count)          | `LIMIT ? OFFSET ?` (count, offset)              |
+| `IFNULL(a, b)`                        | `COALESCE(a, b)`                                |
+| `IF(a, b, c)`                         | `CASE WHEN a THEN b ELSE c END`                 |
+| `UTC_TIMESTAMP()`                     | a bound value from `DateTimeFormat`             |
+| `"text"`                              | `'text'`                                        |
+| `HAVING` on the alias of an aggregate | the aggregate itself, like `HAVING MIN(a) < ?`  |
+| `ORDER BY RAND()`                     | `buildParameter(['order' => ['RAND()']])`       |
+| `GROUP_CONCAT()`                      | a second query                                  |
+
+This also applies to `update_<version>()` and `PostUpdate`.
+If there is no portable form, the SQL belongs into `IDatabasePlatform`.
 
 ## 11. Interface Naming
 

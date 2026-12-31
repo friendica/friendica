@@ -1,0 +1,16 @@
+<https://server1.example/api/collections/alice#main-key> <https://w3id.org/security#owner> <https://server1.example/api/collections/alice> .
+<https://server1.example/api/collections/alice#main-key> <https://w3id.org/security#publicKeyPem> "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n" .
+<https://server1.example/api/collections/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .
+<https://server1.example/api/collections/alice> <http://www.w3.org/ns/ldp#inbox> <https://server1.example/api/collections/alice/inbox> .
+<https://server1.example/api/collections/alice> <https://w3id.org/security#publicKey> <https://server1.example/api/collections/alice#main-key> .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#followers> <https://server1.example/api/collections/alice/followers> .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#following> <https://server1.example/api/collections/alice/following> .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#icon> _:c14n0 .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#name> "Example text" .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#outbox> <https://server1.example/api/collections/alice/outbox> .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#preferredUsername> "alice" .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#summary> "Example text" .
+<https://server1.example/api/collections/alice> <https://www.w3.org/ns/activitystreams#url> <https://server1.example/alice/> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Image> .
+_:c14n0 <https://www.w3.org/ns/activitystreams#mediaType> "image/png" .
+_:c14n0 <https://www.w3.org/ns/activitystreams#url> <https://server2.example/img/avatars/m.png> .

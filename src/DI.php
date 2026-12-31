@@ -9,6 +9,8 @@ namespace Friendica;
 
 use Dice\Dice;
 use Friendica\Core\Addon\AddonHelper;
+use Friendica\Core\Hooks\HookRegistry;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Logger\Capability\ICheckLoggerSettings;
 use Friendica\Core\Logger\LoggerManager;
 use Friendica\Core\Logger\Util\LoggerSettingsCheck;
@@ -148,11 +150,6 @@ abstract class DI
 		return self::$dice->create(Content\Item::class);
 	}
 
-	public static function activityFormatter(): Content\Conversation\ActivityFormatter
-	{
-		return self::$dice->create(Content\Conversation\ActivityFormatter::class);
-	}
-
 	public static function postTemplateBuilder(): Content\Conversation\PostTemplateBuilder
 	{
 		return self::$dice->create(Content\Conversation\PostTemplateBuilder::class);
@@ -161,6 +158,11 @@ abstract class DI
 	public static function conversationDataProvider(): Content\Conversation\ConversationDataProvider
 	{
 		return self::$dice->create(Content\Conversation\ConversationDataProvider::class);
+	}
+
+	public static function postInteractions(): Content\Conversation\PostInteractions
+	{
+		return self::$dice->create(Content\Conversation\PostInteractions::class);
 	}
 
 	public static function conversationRenderer(): Content\Conversation\ConversationRenderer
@@ -185,6 +187,14 @@ abstract class DI
 	public static function cache(): Core\Cache\Capability\ICanCache
 	{
 		return self::$dice->create(Core\Cache\Capability\ICanCache::class);
+	}
+
+	/**
+	 * The cache that is shared between all processes, in contrast to cache(), which can be local to a process
+	 */
+	public static function distributedCache(): Core\Cache\Capability\ICanCache
+	{
+		return self::$dice->create('$distributedCache');
 	}
 
 	public static function config(): Core\Config\Capability\IManageConfigValues
@@ -212,6 +222,11 @@ abstract class DI
 		return self::$dice->create(Core\Lock\Capability\ICanLock::class);
 	}
 
+	public static function clock(): \Psr\Clock\ClockInterface
+	{
+		return self::$dice->create(\Psr\Clock\ClockInterface::class);
+	}
+
 	public static function l10n(): Core\L10n
 	{
 		return self::$dice->create(Core\L10n::class);
@@ -237,9 +252,22 @@ abstract class DI
 		return self::$dice->create(Core\Storage\Repository\StorageManager::class);
 	}
 
+	/**
+	 * @internal Addons use `Friendica\Core\Hook`
+	 */
+	public static function hookRegistry(): HookRegistry
+	{
+		return self::$dice->create(HookRegistry::class);
+	}
+
 	public static function addonHelper(): AddonHelper
 	{
 		return self::$dice->create(AddonHelper::class);
+	}
+
+	public static function themeHelper(): ThemeHelper
+	{
+		return self::$dice->create(ThemeHelper::class);
 	}
 
 	public static function system(): Core\System
@@ -492,6 +520,11 @@ abstract class DI
 		return self::$dice->create(Contact\Introduction\Factory\Introduction::class);
 	}
 
+	public static function listenRepository(): Listen\Repository\Listen
+	{
+		return self::$dice->create(Listen\Repository\Listen::class);
+	}
+
 	public static function report(): Moderation\Repository\Report
 	{
 		return self::$dice->create(Moderation\Repository\Report::class);
@@ -505,6 +538,11 @@ abstract class DI
 	public static function localRelationship(): Contact\LocalRelationship\Repository\LocalRelationship
 	{
 		return self::$dice->create(Contact\LocalRelationship\Repository\LocalRelationship::class);
+	}
+
+	public static function postPermissions(): Security\PostPermissions
+	{
+		return self::$dice->create(Security\PostPermissions::class);
 	}
 
 	public static function permissionSet(): Security\PermissionSet\Repository\PermissionSet
@@ -575,6 +613,21 @@ abstract class DI
 	// "Post" namespace instances
 	//
 
+	public static function postDeletion(): Post\Deletion
+	{
+		return self::$dice->create(Post\Deletion::class);
+	}
+
+	public static function postLinkResolver(): Post\LinkResolver
+	{
+		return self::$dice->create(Post\LinkResolver::class);
+	}
+
+	public static function postFetcher(): Protocol\PostFetcher
+	{
+		return self::$dice->create(Protocol\PostFetcher::class);
+	}
+
 	public static function postUriGenerator(): Post\UriGenerator
 	{
 		return self::$dice->create(Post\UriGenerator::class);
@@ -601,6 +654,11 @@ abstract class DI
 	public static function auth(): Security\Authentication
 	{
 		return self::$dice->create(Security\Authentication::class);
+	}
+
+	public static function formSecurityToken(): Security\FormSecurityToken
+	{
+		return self::$dice->create(Security\FormSecurityToken::class);
 	}
 
 	//
@@ -644,14 +702,45 @@ abstract class DI
 		return self::$dice->create(Util\Emailer::class);
 	}
 
+	public static function renderedContent(): Content\Text\RenderedContent
+	{
+		return self::$dice->create(Content\Text\RenderedContent::class);
+	}
+
 	public static function postMediaRepository(): Content\Post\Repository\PostMedia
 	{
 		return self::$dice->create(Content\Post\Repository\PostMedia::class);
 	}
 
+	public static function pollRenderer(): Content\Post\PollRenderer
+	{
+		return self::$dice->create(Content\Post\PollRenderer::class);
+	}
+
+	public static function pollEditing(): Post\PollEditing
+	{
+		return self::$dice->create(Post\PollEditing::class);
+	}
+
+	public static function pollVoteRepository(): Post\Repository\PollVote
+	{
+		return self::$dice->create(Post\Repository\PollVote::class);
+	}
+
+	public static function pollVoting(): Post\PollVoting
+	{
+		return self::$dice->create(Post\PollVoting::class);
+	}
+
 	public static function postMediaFactory(): Content\Post\Factory\PostMedia
 	{
 		return self::$dice->create(Content\Post\Factory\PostMedia::class);
+	}
+
+	// @todo Only for the procedural mod/photos.php; remove once photos is migrated to a module with constructor injection.
+	public static function mediaUsageRenderer(): Content\Post\MediaUsageRenderer
+	{
+		return self::$dice->create(Content\Post\MediaUsageRenderer::class);
 	}
 
 	public static function passwordExposedChecker(): Util\IPasswordExposedChecker

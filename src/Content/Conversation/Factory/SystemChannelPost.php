@@ -78,11 +78,11 @@ final readonly class SystemChannelPost
 		}
 
 		if (in_array($network, [Protocol::MAIL, Protocol::FEED])) {
-			$channels = [Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::LANGUAGE];
+			$channels = [Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::POLL, Channel::LANGUAGE];
 		} elseif ($engagement['restricted']) {
-			$channels = [Channel::FORYOU, Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::LANGUAGE];
+			$channels = [Channel::FORYOU, Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::POLL, Channel::LANGUAGE];
 		} elseif ($gravity === Item::GRAVITY_PARENT) {
-			$channels = [Channel::WHATSHOT, Channel::FORYOU, Channel::DISCOVER, Channel::FOLLOWERS, Channel::SHARERSOFSHARERS, Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::LANGUAGE];
+			$channels = [Channel::WHATSHOT, Channel::FORYOU, Channel::DISCOVER, Channel::FOLLOWERS, Channel::SHARERSOFSHARERS, Channel::QUIETSHARERS, Channel::IMAGE, Channel::VIDEO, Channel::AUDIO, Channel::POLL, Channel::LANGUAGE];
 		} else {
 			$channels = [Channel::WHATSHOT, Channel::FORYOU, Channel::DISCOVER];
 		}
@@ -197,6 +197,10 @@ final readonly class SystemChannelPost
 
 					case Channel::AUDIO:
 						$store = $engagement['media-type'] & 4;
+						break;
+
+					case Channel::POLL:
+						$store = $engagement['media-type'] & 32;
 						break;
 
 					case Channel::LANGUAGE:

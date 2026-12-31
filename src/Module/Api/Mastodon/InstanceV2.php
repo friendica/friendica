@@ -65,7 +65,7 @@ class InstanceV2 extends BaseApi
 	{
 		$domain               = $this->baseUrl->getHost();
 		$title                = $this->config->get('config', 'sitename');
-		$version              = '2.8.0 (compatible; Friendica ' . App::VERSION . ')';
+		$version              = '2.8.0 (compatible; Friendica ' . App::version() . ')';
 		$source_url           = 'https://git.friendi.ca/friendica/friendica';
 		$description          = $this->config->get('config', 'info');
 		$usage                = $this->buildUsageInfo();
@@ -104,7 +104,7 @@ class InstanceV2 extends BaseApi
 		$image_size_limit = Strings::getBytesFromShorthand($this->config->get('system', 'maximagesize') ?? 0);
 		$max_image_length = $this->config->get('system', 'max_image_length');
 		if ($max_image_length > 0) {
-			$image_matrix_limit = pow($max_image_length, 2);
+			$image_matrix_limit = $max_image_length ** 2;
 		} else {
 			$image_matrix_limit = 33177600; // 5760^2
 		}
@@ -117,7 +117,12 @@ class InstanceV2 extends BaseApi
 		return new InstanceEntity\Configuration(
 			$statuses_config,
 			new InstanceEntity\MediaAttachmentsConfig($this->supportedMimeTypes(), $image_size_limit, $image_matrix_limit, $media_size_limit),
-			new InstanceEntity\Polls(),
+			new InstanceEntity\Polls(
+				(int) $this->config->get('poll', 'max_options'),
+				(int) $this->config->get('poll', 'max_characters_per_option'),
+				(int) $this->config->get('poll', 'min_expiration'),
+				(int) $this->config->get('poll', 'max_expiration'),
+			),
 			new InstanceEntity\Accounts(),
 		);
 	}
@@ -150,7 +155,7 @@ class InstanceV2 extends BaseApi
 	private function buildFriendicaExtensionInfo(): InstanceEntity\FriendicaExtensions
 	{
 		return new InstanceEntity\FriendicaExtensions(
-			App::VERSION,
+			App::version(),
 			App::CODENAME,
 			$this->config->get('system', 'build'),
 		);

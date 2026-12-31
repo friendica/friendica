@@ -75,10 +75,10 @@ class Introduction extends BaseFactory
 				LEFT JOIN `contact` ON `contact`.`id` = `intro`.`contact-id`
 				LEFT JOIN `contact` AS `suggest-contact` ON `intro`.`suggest-cid` = `suggest-contact`.`id`
 			WHERE `intro`.`uid` = ? $sql_extra
-			LIMIT ?, ?",
+			LIMIT ? OFFSET ?",
 				$this->session->getLocalUserId(),
-				$start,
 				$limit,
+				$start,
 			);
 
 			while ($intro = $this->dba->fetch($stmtNotifications)) {

@@ -20,10 +20,15 @@ class FixContacts
 	{
 		$added = 0;
 		DI::logger()->info('Add missing public contacts');
-		$contacts = DBA::p("SELECT `contact`.`id` FROM `contact` LEFT JOIN `contact` AS `pcontact` ON `contact`.`uri-id` = `pcontact`.`uri-id` WHERE `pcontact`.`id` IS NULL");
-		while ($contact = DBA::fetch($contacts)) {
-			Contact::selectAccountUserById($contact['id'], ['id']);
-			$added++;
+		$contacts = DBA::p("SELECT `contact`.`id` FROM `contact` LEFT JOIN `contact` AS `pcontact` ON `contact`.`uri-id` = `pcontact`.`uri-id` AND `pcontact`.`uid` = ? WHERE `pcontact`.`id` IS NULL", 0);
+		while ($row = DBA::fetch($contacts)) {
+			$contact = DBA::selectFirst('contact', ['nurl'], ['id' => $row['id']]);
+			if (!DBA::isResult($contact) || DBA::exists('contact', ['nurl' => $contact['nurl'], 'uid' => 0])) {
+				continue;
+			}
+			if (Contact::createPublicContactFromUserContact($row['id'])) {
+				$added++;
+			}
 		}
 		DBA::close($contacts);
 
@@ -35,8 +40,12 @@ class FixContacts
 
 		$added = 0;
 		DI::logger()->info('Add missing account-user entries');
-		$contacts = DBA::p("SELECT `contact`.`id`, `contact`.`uid`, `contact`.`uri-id`, `contact`.`url` FROM `contact` LEFT JOIN `account-user` ON `contact`.`id` = `account-user`.`id` WHERE `contact`.`id` > ? AND `account-user`.`id` IS NULL", 0);
-		while ($contact = DBA::fetch($contacts)) {
+		$contacts = DBA::p("SELECT `contact`.`id` FROM `contact` LEFT JOIN `account-user` ON `contact`.`id` = `account-user`.`id` WHERE `contact`.`id` != ? AND `account-user`.`id` IS NULL", 0);
+		while ($row = DBA::fetch($contacts)) {
+			$contact = DBA::selectFirst('contact', ['id', 'uid', 'uri-id', 'url'], ['id' => $row['id']]);
+			if (!DBA::isResult($contact)) {
+				continue;
+			}
 			Contact::setAccountUser($contact['id'], $contact['uid'], $contact['uri-id'], $contact['url']);
 			$added++;
 		}

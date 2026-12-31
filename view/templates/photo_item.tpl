@@ -28,12 +28,13 @@
 	<div class="wall-item-bottom">
 		<div class="wall-item-links">
 		</div>
+	{{if $tags}}
 		<div class="wall-item-tags tags">
-			{{foreach $tags as $tag}}
-				<span class='tag'>{{$tag nofilter}}</span>
-			{{/foreach}}
-
+		{{foreach $tags as $tag}}
+			<span class='tag'>{{$tag nofilter}}</span>
+		{{/foreach}}
 		</div>
+	{{/if}}
 	</div>
 	<div class="wall-item-bottom">
 		<div dir="auto">
@@ -66,7 +67,7 @@
 					<input type="checkbox" title="{{$drop.select}}" name="itemselected[]" class="item-select" value="{{$id}}" />
 				{{/if}}
 				{{if $drop.dropping}}
-					<a href="item/drop/{{$id}}" onclick="return confirmDelete();" class="icon delete s16" title="{{$drop.delete}}">{{$drop.delete}}</a>
+					<a href="item/drop/{{$id}}" onclick="return confirmDelete();" class="icon delete s16 post-action" title="{{$drop.delete}}">{{$drop.delete}}</a>
 				{{/if}}
 				{{if $edpost}}
 					<a class="icon edit s16" href="{{$edpost.0}}" title="{{$edpost.1}}"></a>

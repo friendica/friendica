@@ -1,0 +1,202 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        "https://purl.archive.org/socialweb/webfinger",
+        {
+            "schema": "http://schema.org#",
+            "toot": "http://joinmastodon.org/ns#",
+            "lemmy": "https://join-lemmy.org/ns#",
+            "litepub": "http://litepub.social/ns#",
+            "gts": "https://gotosocial.org/ns#",
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value",
+            "Hashtag": "as:Hashtag",
+            "featured": {
+                "@id": "toot:featured",
+                "@type": "@id"
+            },
+            "featuredTags": {
+                "@id": "toot:featuredTags",
+                "@type": "@id"
+            },
+            "moderators": {
+                "@id": "lemmy:moderators",
+                "@type": "@id"
+            },
+            "alsoKnownAs": {
+                "@id": "as:alsoKnownAs",
+                "@type": "@id"
+            },
+            "movedTo": {
+                "@id": "as:movedTo",
+                "@type": "@id"
+            },
+            "attributionDomains": {
+                "@id": "toot:attributionDomains",
+                "@type": "@id"
+            },
+            "implements": {
+                "@id": "https://w3id.org/fep/844e/implements",
+                "@type": "@id",
+                "@container": "@list"
+            },
+            "interactionPolicy": {
+                "@id": "gts:interactionPolicy",
+                "@type": "@id"
+            },
+            "canFeature": {
+                "@id": "https://w3id.org/fep/7aa9#canFeature",
+                "@type": "@id"
+            },
+            "automaticApproval": {
+                "@id": "gts:automaticApproval",
+                "@type": "@id"
+            },
+            "postingRestrictedToMods": "lemmy:postingRestrictedToMods",
+            "discoverable": "toot:discoverable",
+            "indexable": "toot:indexable",
+            "invisible": "litepub:invisible"
+        }
+    ],
+    "id": "https://server1.example/author/alice/",
+    "type": "Person",
+    "attachment": [
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Note",
+            "name": "Example text",
+            "content": "<p>Example text</p>"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Note",
+            "name": "Example text",
+            "content": "<p>Example text</p>"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Link",
+            "name": "Example text",
+            "href": "https://server2.example",
+            "rel": [
+                "nofollow",
+                "noopener",
+                "noreferrer",
+                "me"
+            ]
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Link",
+            "name": "Example text",
+            "href": "https://server3.example/alice",
+            "rel": [
+                "nofollow",
+                "noopener",
+                "noreferrer",
+                "me"
+            ]
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Note",
+            "name": "Example text",
+            "content": "<p>Example text</p>"
+        },
+        {
+            "type": "PropertyValue",
+            "name": "Example text",
+            "value": "<p>Example text</p>"
+        },
+        {
+            "type": "Note",
+            "name": "Example text",
+            "content": "<p>Example text</p>"
+        }
+    ],
+    "name": "Example text",
+    "generator": {
+        "type": "Application",
+        "implements": [
+            {
+                "href": "https://datatracker.ietf.org/doc/html/rfc9421",
+                "name": "Example text"
+            }
+        ]
+    },
+    "icon": {
+        "type": "Image",
+        "url": "https://server4.example/avatar/55be13f44d2f6b002041de75a3981568cfc3842eaa7a07e6a42f980539c129f3?s=120&d=mm&r=g"
+    },
+    "image": {
+        "type": "Image",
+        "url": "https://server1.example/wp-content/uploads/2026/01/cropped-yellow.png"
+    },
+    "published": "2014-02-10T15:23:08Z",
+    "summary": "<p>Example text</p>",
+    "tag": [],
+    "url": "https://server1.example/author/alice/",
+    "mediaType": "text/html",
+    "interactionPolicy": {
+        "canFeature": {
+            "automaticApproval": [
+                "https://server1.example/author/alice/"
+            ]
+        }
+    },
+    "inbox": "https://server1.example/wp-json/activitypub/1.0/actors/1/inbox",
+    "outbox": "https://server1.example/wp-json/activitypub/1.0/actors/1/outbox",
+    "following": "https://server1.example/wp-json/activitypub/1.0/actors/1/following",
+    "followers": "https://server1.example/wp-json/activitypub/1.0/actors/1/followers",
+    "liked": "https://server1.example/wp-json/activitypub/1.0/actors/1/liked",
+    "preferredUsername": "bob",
+    "endpoints": {
+        "sharedInbox": "https://server1.example/wp-json/activitypub/1.0/inbox",
+        "oauthAuthorizationEndpoint": "https://server1.example/wp-json/activitypub/1.0/oauth/authorize",
+        "oauthTokenEndpoint": "https://server1.example/wp-json/activitypub/1.0/oauth/token",
+        "oauthRegistrationEndpoint": "https://server1.example/wp-json/activitypub/1.0/oauth/clients",
+        "proxyUrl": "https://server1.example/wp-json/activitypub/1.0/proxy",
+        "proxyEventStream": "https://server1.example/wp-json/activitypub/1.0/proxy/stream"
+    },
+    "publicKey": {
+        "id": "https://server1.example/author/alice/#main-key",
+        "owner": "https://server1.example/author/alice/",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "manuallyApprovesFollowers": false,
+    "attributionDomains": [
+        "alice.example"
+    ],
+    "alsoKnownAs": [
+        "https://server1.example/?author=1",
+        "https://server1.example/author/alice/",
+        "https://server1.example/@bob"
+    ],
+    "featured": "https://server1.example/wp-json/activitypub/1.0/actors/1/collections/featured",
+    "featuredTags": "https://server1.example/wp-json/activitypub/1.0/actors/1/collections/tags",
+    "discoverable": true,
+    "indexable": true,
+    "webfinger": "bob@server1.example"
+}

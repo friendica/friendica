@@ -8,7 +8,7 @@
 namespace Friendica\Util;
 
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\AvatarLookupEvent;
 use Friendica\Model\Contact;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;
@@ -255,13 +255,65 @@ class Network
 	/** Checks whether an outbound request targets a non-public address. */
 	public static function isPrivateTarget(UriInterface $uri): bool
 	{
+		$host = $uri->getHost();
+		if (!self::isRestrictedHost($host)) {
+			return false;
+		}
+
+		return self::findNonPublicAddress($host, self::resolveHost($host)) !== null;
+	}
+
+	/**
+	 * Resolves the host of an outbound request, so the connection can be pinned to the checked addresses.
+	 *
+	 * Without pinning, curl resolves the host a second time and DNS can point it elsewhere in between.
+	 *
+	 * @return string[]|null Addresses to connect to, empty when the target is not allowed, null when the host is not restricted
+	 */
+	public static function getPinnedAddresses(UriInterface $uri): ?array
+	{
+		$host = $uri->getHost();
+		if (!self::isRestrictedHost($host)) {
+			return null;
+		}
+
+		$addresses = self::resolveHost($host);
+		if (self::findNonPublicAddress($host, $addresses) !== null) {
+			return [];
+		}
+
+		// curl doesn't resolve an IP literal, there is nothing to pin
+		if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP)) {
+			return null;
+		}
+
+		// An empty list means the host couldn't be resolved, curl must not try it on its own
+		return $addresses;
+	}
+
+	/**
+	 * Builds a CURLOPT_RESOLVE entry that makes curl connect to the given addresses.
+	 *
+	 * @param string[] $addresses
+	 */
+	public static function getCurlResolveEntry(UriInterface $uri, array $addresses): string
+	{
+		$port = $uri->getPort() ?? (strtolower($uri->getScheme()) === 'https' ? 443 : 80);
+
+		$addresses = array_map(fn (string $address): string => str_contains($address, ':') ? '[' . $address . ']' : $address, $addresses);
+
+		return $uri->getHost() . ':' . $port . ':' . implode(',', $addresses);
+	}
+
+	/** Checks whether outbound requests to the host are limited to public addresses. */
+	private static function isRestrictedHost(string $host): bool
+	{
 		// Coerce here because environment variables always arrive as strings ("false" would otherwise be truthy)
 		// @todo Replace this check with a proper sanitation functionality (must work for env variables, config-files and database entries)
 		if (!filter_var(DI::config()->get('system', 'block_private_addresses', true), FILTER_VALIDATE_BOOLEAN)) {
 			return false;
 		}
 
-		$host = $uri->getHost();
 		if ($host === '') {
 			return false;
 		}
@@ -270,18 +322,20 @@ class Network
 			return false;
 		}
 
-		if (self::isAllowedInternalHost($host, (string) DI::config()->get('system', 'allowed_internal_hosts', ''))) {
-			return false;
-		}
+		return !self::isAllowedInternalHost($host, (string) DI::config()->get('system', 'allowed_internal_hosts', ''));
+	}
 
-		foreach (self::resolveHost($host) as $address) {
+	/** @param string[] $addresses */
+	private static function findNonPublicAddress(string $host, array $addresses): ?string
+	{
+		foreach ($addresses as $address) {
 			if (IpAddress::isNonPublic($address)) {
 				DI::logger()->info('Target is not on the public internet.', ['host' => $host, 'address' => $address]);
-				return true;
+				return $address;
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 	/**
@@ -333,18 +387,23 @@ class Network
 	 */
 	public static function isEmailDomainAllowed(string $email): bool
 	{
-		$domain = strtolower(substr($email, strpos($email, '@') + 1));
+		$pos = strrpos($email, '@');
+		if ($pos === false) {
+			return false;
+		}
+
+		$domain = strtolower(trim(substr($email, $pos + 1)));
 		if (!$domain) {
 			return false;
 		}
 
-		$allowed = DI::config()->get('system', 'allowed_email');
-		if (!empty($allowed) && self::isDomainMatch($domain, explode(',', (string) $allowed))) {
-			return true;
+		$allowed = trim((string) DI::config()->get('system', 'allowed_email'));
+		if ($allowed !== '' && !self::isDomainMatch($domain, explode(',', $allowed))) {
+			return false;
 		}
 
-		$disallowed = DI::config()->get('system', 'disallowed_email');
-		if (!empty($disallowed) && self::isDomainMatch($domain, explode(',', (string) $disallowed))) {
+		$disallowed = trim((string) DI::config()->get('system', 'disallowed_email'));
+		if ($disallowed !== '' && self::isDomainMatch($domain, explode(',', $disallowed))) {
 			return false;
 		}
 
@@ -374,25 +433,40 @@ class Network
 		return $found;
 	}
 
-	public static function lookupAvatarByEmail(string $email): string
+	/**
+	 * Check if an email address is not on the list of forbidden email addresses.
+	 *
+	 * The list contains patterns for the whole address (wildcards allowed), e.g. "user@example.com",
+	 * "user+*@example.com" or "*porn*@*". Matching is case-insensitive.
+	 *
+	 * @param  string $email email address
+	 * @return boolean False if the address matches a forbidden pattern, true otherwise
+	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
+	 */
+	public static function isEmailAddressAllowed(string $email): bool
 	{
-		$avatar['size']    = 300;
-		$avatar['email']   = $email;
-		$avatar['url']     = '';
-		$avatar['success'] = false;
-
-		$eventDispatcher = DI::eventDispatcher();
-
-		$avatar = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::AVATAR_LOOKUP, $avatar),
-		)->getArray();
-
-		if (! $avatar['success']) {
-			$avatar['url'] = DI::baseUrl() . Contact::DEFAULT_AVATAR_PHOTO;
+		$forbidden = trim((string) DI::config()->get('system', 'forbidden_email'));
+		if ($forbidden === '') {
+			return true;
 		}
 
-		DI::logger()->info('Avatar: ' . $avatar['email'] . ' ' . $avatar['url']);
-		return $avatar['url'];
+		return !self::isDomainMatch(strtolower(trim($email)), explode(',', $forbidden));
+	}
+
+	public static function lookupAvatarByEmail(string $email): string
+	{
+		$eventDispatcher = DI::eventDispatcher();
+
+		$event = $eventDispatcher->dispatch(
+			new AvatarLookupEvent(300, $email),
+		);
+
+		if (! $event->isSuccess()) {
+			$event->setUrl(DI::baseUrl() . Contact::DEFAULT_AVATAR_PHOTO);
+		}
+
+		DI::logger()->info('Avatar: ' . $event->getEmail() . ' ' . $event->getUrl());
+		return $event->getUrl();
 	}
 
 	/**
@@ -425,6 +499,26 @@ class Network
 	}
 
 	/**
+	 * Add the fragment of the original url to the final url when it got lost
+	 *
+	 * The final url is taken from "og:url" or the canonical link, they don't contain the fragment.
+	 *
+	 * @param string $url      Original url
+	 * @param string $finalUrl Final url after following redirects, "og:url" and canonical links
+	 *
+	 * @return string final url with the fragment
+	 */
+	public static function keepFragment(string $url, string $finalUrl): string
+	{
+		$fragment = parse_url($url, PHP_URL_FRAGMENT);
+		if (empty($fragment) || !empty(parse_url($finalUrl, PHP_URL_FRAGMENT))) {
+			return $finalUrl;
+		}
+
+		return $finalUrl . '#' . $fragment;
+	}
+
+	/**
 	 * Add a missing base path (scheme and host) to a given url
 	 *
 	 * @param string $url
@@ -439,12 +533,17 @@ class Network
 			return $url;
 		}
 
+		$path = parse_url('/' . ltrim($url, '/'));
+		if ($path === false) {
+			return $url;
+		}
+
 		$base = [
 			'scheme' => parse_url($basepath, PHP_URL_SCHEME),
 			'host'   => parse_url($basepath, PHP_URL_HOST),
 		];
 
-		$parts = array_merge($base, parse_url('/' . ltrim($url, '/')));
+		$parts = array_merge($base, $path);
 		return (string) Uri::fromParts((array) $parts);
 	}
 

@@ -64,7 +64,7 @@ class Statuses extends BaseApi
 				'uid'       => 0, 'network' => Protocol::FEDERATED,
 			];
 		} else {
-			$condition = ["`author-id` = ? AND (`uid` = 0 OR (`uid` = ? AND NOT `global`))", $id, $uid];
+			$condition = DBA::mergeConditions(['author-id' => $id], Post::getVisibilityCondition($uid));
 		}
 
 		$condition = $this->addPagingConditions($request, $condition);

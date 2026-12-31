@@ -1,0 +1,149 @@
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "ostatus": "http://ostatus.org#",
+            "vcard": "http://www.w3.org/2006/vcard/ns#",
+            "dfrn": "http://purl.org/macgirvin/dfrn/1.0/",
+            "diaspora": "https://diasporafoundation.org/ns/",
+            "litepub": "http://litepub.social/ns#",
+            "toot": "http://joinmastodon.org/ns#",
+            "quote": "https://w3id.org/fep/044f#quote",
+            "quoteUri": "http://fedibird.com/ns#quoteUri",
+            "quoteAuthorization": {
+                "@id": "https://w3id.org/fep/044f#quoteAuthorization",
+                "@type": "@id"
+            },
+            "gts": "https://gotosocial.org/ns#",
+            "interactionPolicy": {
+                "@id": "gts:interactionPolicy",
+                "@type": "@id"
+            },
+            "canQuote": {
+                "@id": "gts:canQuote",
+                "@type": "@id"
+            },
+            "automaticApproval": {
+                "@id": "gts:automaticApproval",
+                "@type": "@id"
+            },
+            "manualApproval": {
+                "@id": "gts:manualApproval",
+                "@type": "@id"
+            },
+            "featured": {
+                "@id": "toot:featured",
+                "@type": "@id"
+            },
+            "schema": "http://schema.org#",
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "sensitive": "as:sensitive",
+            "Hashtag": "as:Hashtag",
+            "quoteUrl": "as:quoteUrl",
+            "conversation": "ostatus:conversation",
+            "directMessage": "litepub:directMessage",
+            "discoverable": "toot:discoverable",
+            "indexable": "toot:indexable",
+            "PropertyValue": "schema:PropertyValue",
+            "value": "schema:value"
+        }
+    ],
+    "id": "https://server1.example/objects/ec054ce7-636a-c21f-e6b2-926313628263/Create",
+    "type": "Create",
+    "actor": {
+        "id": "https://server1.example/profile/alice",
+        "type": "Person",
+        "url": "https://server1.example/~alice",
+        "preferredUsername": "alice",
+        "name": "Example text",
+        "icon": {
+            "type": "Image",
+            "url": "https://server1.example/photo/contact/6265?ts=1789366819"
+        },
+        "image": {
+            "type": "Image",
+            "url": "https://server1.example/photo/header/0704b08f5c777566?ts=1789366819"
+        },
+        "manuallyApprovesFollowers": true,
+        "discoverable": true,
+        "indexable": true
+    },
+    "published": "2026-10-04T09:44:06Z",
+    "instrument": {
+        "id": "https://server1.example/friendica",
+        "type": "Application",
+        "name": "Example text",
+        "url": "https://server1.example"
+    },
+    "to": [
+        "https://server2.example/users/bob",
+        "https://www.w3.org/ns/activitystreams#Public"
+    ],
+    "cc": [
+        "https://server1.example/followers/alice"
+    ],
+    "object": {
+        "id": "https://server1.example/objects/ec054ce7-636a-c21f-e6b2-926313628263",
+        "type": "Note",
+        "inReplyTo": "https://server2.example/users/bob/statuses/117379144921599929",
+        "diaspora:guid": "ec054ce7-636a-c21f-e6b2-926313628263",
+        "published": "2026-10-04T09:44:06Z",
+        "url": "https://server1.example/display/ec054ce7-636a-c21f-e6b2-926313628263",
+        "attributedTo": {
+            "id": "https://server1.example/profile/alice",
+            "type": "Person",
+            "url": "https://server1.example/~alice",
+            "preferredUsername": "alice",
+            "name": "Example text",
+            "icon": {
+                "type": "Image",
+                "url": "https://server1.example/photo/contact/6265?ts=1789366819"
+            },
+            "image": {
+                "type": "Image",
+                "url": "https://server1.example/photo/header/0704b08f5c777566?ts=1789366819"
+            },
+            "manuallyApprovesFollowers": true,
+            "discoverable": true,
+            "indexable": true
+        },
+        "sensitive": false,
+        "conversation": "https://server2.example/contexts/286384-117379144921599929",
+        "content": "<p>Example text</p>",
+        "contentMap": {
+            "en": "<p>Example text</p>"
+        },
+        "source": {
+            "content": "Example text",
+            "mediaType": "text/bbcode"
+        },
+        "interactionPolicy": {
+            "canQuote": {
+                "automaticApproval": [
+                    "https://www.w3.org/ns/activitystreams#Public"
+                ]
+            }
+        },
+        "attachment": [],
+        "tag": [
+            {
+                "type": "Mention",
+                "href": "https://server2.example/users/bob",
+                "name": "@bob@server2.example"
+            }
+        ],
+        "replies": {
+            "id": "https://server1.example/objects/ec054ce7-636a-c21f-e6b2-926313628263/replies",
+            "type": "Collection",
+            "totalItems": 0
+        },
+        "to": [
+            "https://server2.example/users/bob",
+            "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "cc": [
+            "https://server1.example/followers/alice"
+        ]
+    }
+}

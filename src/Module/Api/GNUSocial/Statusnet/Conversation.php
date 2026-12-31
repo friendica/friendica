@@ -63,7 +63,7 @@ class Conversation extends BaseApi
 		}
 
 		$params   = ['order' => ['uri-id' => true], 'limit' => [$start, $count]];
-		$statuses = Post::selectForUser($uid, [], $condition, $params);
+		$statuses = Post::selectForUser($uid, [], Post::excludePrivateCopies($condition), $params);
 
 		if (!DBA::isResult($statuses)) {
 			throw new BadRequestException("There is no status with id $id.");
@@ -71,7 +71,7 @@ class Conversation extends BaseApi
 
 		$ret = [];
 		while ($status = DBA::fetch($statuses)) {
-			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $status['uid'], $include_entities)->toArray();
+			$ret[] = DI::twitterStatus()->createFromUriId($status['uri-id'], $uid, $include_entities)->toArray();
 		}
 		DBA::close($statuses);
 

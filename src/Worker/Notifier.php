@@ -8,9 +8,9 @@
 namespace Friendica\Worker;
 
 use Exception;
-use Friendica\Core\Hook;
 use Friendica\Core\Protocol;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\NotifierNormalEvent;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -42,7 +42,13 @@ use Friendica\Util\Strings;
 
 class Notifier
 {
-	public static function execute(string $cmd, int $post_uriid, int $sender_uid = 0)
+	/**
+	 * @param string $cmd             One of the constants that are defined in Delivery
+	 * @param int    $post_uriid      Id of the item that has to be delivered, depends on the command
+	 * @param int    $sender_uid      Id of the sending user
+	 * @param bool   $call_connectors Call the connector addons, has to be false when an already exported post is only refreshed
+	 */
+	public static function execute(string $cmd, int $post_uriid, int $sender_uid = 0, bool $call_connectors = true)
 	{
 		$appHelper = DI::appHelper();
 
@@ -319,6 +325,11 @@ class Notifier
 			} else {
 				$networks = [Protocol::DFRN, Protocol::MAIL];
 			}
+
+			// Mails can't be updated, they would be sent again
+			if (!$call_connectors) {
+				$networks = array_diff($networks, [Protocol::MAIL]);
+			}
 		} else {
 			$public_message = false;
 		}
@@ -391,11 +402,13 @@ class Notifier
 		}
 
 		if ($target_item) {
-			DI::logger()->info('Calling hooks for ' . $cmd . ' ' . $target_id);
+			DI::logger()->info('Calling hooks for ' . $cmd . ' ' . $target_id, ['connectors' => $call_connectors]);
 
-			Hook::fork($appHelper->getQueueValue('priority'), 'notifier_normal', $target_item);
+			if ($call_connectors) {
+				DI::eventDispatcher()->dispatch(new NotifierNormalEvent($target_item, (int) $appHelper->getQueueValue('priority')));
+			}
 
-			DI::eventDispatcher()->dispatch(new ArrayFilterEvent(ArrayFilterEvent::NOTIFIER_END, $target_item));
+			DI::eventDispatcher()->dispatch(new NotifierEndEvent($target_item));
 
 			// Workaround for pure connector posts
 			if ($cmd == Delivery::POST) {
@@ -712,6 +725,7 @@ class Notifier
 
 		if ($target_item['origin']) {
 			$inboxes = ActivityPub\Transmitter::fetchTargetInboxes($target_item, $uid);
+			$inboxes = ActivityPub\Transmitter::addPollVoterInboxes($target_item, $inboxes);
 
 			if (in_array($target_item['private'], [Item::PUBLIC]) && in_array($target_item['gravity'], [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]) && !DI::pConfig()->get($uid, 'system', 'prevent-relay', false)) {
 				$inboxes       = ActivityPub\Transmitter::addRelayServerInboxesForItem($target_item['id'], $inboxes);

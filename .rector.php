@@ -17,18 +17,21 @@ return \Rector\Config\RectorConfig::configure()
 		__DIR__ . '/view/php',
 		__DIR__ . '/view/theme',
 	])
+	// Rector switches to an in-memory cache on CI, keep the file cache so CI can persist it.
+	->withCache(
+		cacheDirectory: sys_get_temp_dir() . '/rector_cached_files',
+		cacheClass: \Rector\Caching\ValueObject\Storage\FileCacheStorage::class,
+	)
+	// Slow or heavily loaded machines hit the default 120s child timeout.
+	->withParallel(timeoutSeconds: 600, maxNumberOfProcess: 4, jobSize: 10)
 	->withIndent("\t", 4)
 	->withPhpVersion(80200)
 	->withTypeCoverageLevel(6)
 	// ->withDeadCodeLevel(0)
 	// ->withCodeQualityLevel(0)
+	->withPhpSets()
 	->withSets([
-		\Rector\Set\ValueObject\LevelSetList::UP_TO_PHP_85,
-		\Rector\PHPUnit\Set\PHPUnitSetList::PHPUNIT_120,
+		\Rector\PHPUnit\Set\PHPUnitSetList::COMPOSER_BASED,
 		\Rector\PHPUnit\Set\PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES,
-	])
-	->withSkip([
-		\Rector\Php56\Rector\FuncCall\PowToExpRector::class,
-		\Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class,
 	])
 ;

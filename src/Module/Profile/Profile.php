@@ -24,7 +24,7 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
-use Friendica\Event\HtmlFilterEvent;
+use Friendica\Event\ModProfileContentEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Profile as ProfileModel;
 use Friendica\Model\Tag;
@@ -174,14 +174,6 @@ class Profile extends BaseProfile
 
 		$basic_fields += self::buildField('fullname', $this->t('Display name:'), $this->cleanInput($profile['uri-id'], $profile['name']));
 
-		if (Feature::isEnabled($profile['uid'], Feature::MEMBER_SINCE)) {
-			$basic_fields += self::buildField(
-				'membersince',
-				$this->t('Joined:'),
-				$this->l10n->mediumDate($profile['register_date']),
-			);
-		}
-
 		if (!empty($profile['dob']) && $profile['dob'] > DBA::NULL_DATE) {
 			$short_bd_format = $this->t('d MMMM');
 			$dob             = intval($profile['dob'])
@@ -193,36 +185,6 @@ class Profile extends BaseProfile
 			if ($age = Temporal::getAgeByTimezone($profile['dob'], $profile['timezone'])) {
 				$basic_fields += self::buildField('age', $this->t('Age: '), $this->tt('%d year old', '%d years old', $age));
 			}
-		}
-
-		if ($profile['about']) {
-			$basic_fields += self::buildField('about', $this->t('Description:'), BBCode::convertForUriId($profile['uri-id'], $profile['about']));
-		}
-
-		if ($profile['xmpp']) {
-			$basic_fields += self::buildField('xmpp', $this->t('XMPP:'), $this->cleanInput($profile['uri-id'], $profile['xmpp']));
-		}
-
-		if ($profile['matrix']) {
-			$basic_fields += self::buildField('matrix', $this->t('Matrix:'), $this->cleanInput($profile['uri-id'], $profile['matrix']));
-		}
-
-		if ($profile['homepage']) {
-			$basic_fields += self::buildField(
-				'homepage',
-				$this->t('Homepage:'),
-				$this->tryRelMe($profile['homepage']) ?: $this->cleanInput($profile['uri-id'], $profile['homepage']),
-			);
-		}
-
-		if (
-			$profile['address']
-			|| $profile['locality']
-			|| $profile['postal-code']
-			|| $profile['region']
-			|| $profile['country-name']
-		) {
-			$basic_fields += self::buildField('location', $this->t('Location:'), $this->cleanInput($profile['uri-id'], ProfileModel::formatLocation($profile)));
 		}
 
 		if ($profile['pub_keywords']) {
@@ -311,9 +273,7 @@ class Profile extends BaseProfile
 			],
 		]);
 
-		$o = $this->eventDispatcher->dispatch(
-			new HTmlFilterEvent(HtmlFilterEvent::MOD_PROFILE_CONTENT, $o),
-		)->getHtml();
+		$o = $this->eventDispatcher->dispatch(new ModProfileContentEvent($o))->getHtml();
 
 		return $o;
 	}

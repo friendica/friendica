@@ -18,12 +18,14 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\AccountRegisterFormEvent;
+use Friendica\Event\AccountRegisterPostEvent;
 use Friendica\Model;
 use Friendica\Model\User;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
 use Friendica\Util\Proxy;
+use Friendica\Util\Temporal;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
@@ -98,7 +100,7 @@ class Register extends BaseModule
 
 		$max_dailies = intval(DI::config()->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$count = DBA::count('user', ['`register_date` > UTC_TIMESTAMP - INTERVAL 1 day']);
+			$count = DBA::count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($count >= $max_dailies) {
 				$this->logger->notice('max daily registrations exceeded.');
 				DI::sysmsg()->addNotice(DI::l10n()->t('This site has exceeded the number of allowed daily account registrations. Please try again tomorrow.'));
@@ -130,12 +132,9 @@ class Register extends BaseModule
 		} else {
 			$publish_tpl     = Renderer::getMarkupTemplate('profile/publish.tpl');
 			$profile_publish = Renderer::replaceMacros($publish_tpl, [
-				'$instance'     => 'reg',
-				'$pubdesc'      => DI::l10n()->t('Include your profile in member directory?'),
-				'$yes_selected' => '',
-				'$no_selected'  => ' checked="checked"',
-				'$str_yes'      => DI::l10n()->t('Yes'),
-				'$str_no'       => DI::l10n()->t('No'),
+				'$instance' => 'reg',
+				'$pubdesc'  => DI::l10n()->t('Include your profile in member directory?'),
+				'$checked'  => '',
 			]);
 		}
 
@@ -193,20 +192,18 @@ class Register extends BaseModule
 
 		$ask_password = !DBA::count('contact');
 
+		$timezone = ['timezone_select', DI::l10n()->t('Your Timezone:'), Temporal::getTimezoneSelect(DI::appHelper()->getTimeZone()), ''];
+		$language = ['language', DI::l10n()->t('Your Language:'), L10n::detectLanguage($_SERVER, $_GET, DI::config()->get('system', 'language')), DI::l10n()->t('Set the language we use to show you friendica interface and to send you emails'), DI::l10n()->getAvailableLanguages()];
+
 		// Retrieve system messages to display on the registration page
 		$notices = DI::sysmsg()->flushNotices();
 
 		$tpl = Renderer::getMarkupTemplate('register.tpl');
 
-		$hook_data = [
-			'template' => $tpl,
-		];
-
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ACCOUNT_REGISTER_FORM, $hook_data),
-		)->getArray();
-
-		$tpl = $hook_data['template'] ?? $tpl;
+		$event = $this->eventDispatcher->dispatch(
+			new AccountRegisterFormEvent($tpl),
+		);
+		$tpl = $event->getMarkupTemplate();
 
 		$o = Renderer::replaceMacros($tpl, [
 			'$notices'               => $notices,
@@ -249,6 +246,8 @@ class Register extends BaseModule
 			'$additional'            => !empty(DI::userSession()->getLocalUserId()),
 			'$parent_password'       => ['parent_password', DI::l10n()->t('Parent Password:'), '', DI::l10n()->t('Please enter the password of the parent account to legitimize your request.')],
 			'$acct_type'             => $acct_type,
+			'$timezone'              => $timezone,
+			'$language'              => $language,
 
 		]);
 
@@ -265,11 +264,11 @@ class Register extends BaseModule
 	{
 		BaseModule::checkFormSecurityTokenRedirectOnError('/register', 'register');
 
-		$eventData = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::ACCOUNT_REGISTER_POST, ['post' => $_POST]),
-		)->getArray();
+		$event = $this->eventDispatcher->dispatch(
+			new AccountRegisterPostEvent($_POST),
+		);
 
-		$post = $eventData['post'];
+		$post = $event->getPostArray();
 
 		$additional_account = false;
 		$regdata            = ['type' => $post['register_type'], 'nickname' => $post['nickname'], 'username' => $post['username']];
@@ -292,7 +291,7 @@ class Register extends BaseModule
 
 		$max_dailies = intval(DI::config()->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$count = DBA::count('user', ['`register_date` > UTC_TIMESTAMP - INTERVAL 1 day']);
+			$count = DBA::count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($count >= $max_dailies) {
 				return;
 			}
@@ -384,7 +383,12 @@ class Register extends BaseModule
 
 		$post['blocked']  = $blocked;
 		$post['verified'] = $verified;
-		$post['language'] = L10n::detectLanguage($_SERVER, $_GET, DI::config()->get('system', 'language'));
+		if (empty($post['language']) || !array_key_exists($post['language'], DI::l10n()->getAvailableLanguages())) {
+			$post['language'] = L10n::detectLanguage($_SERVER, $_GET, DI::config()->get('system', 'language'));
+		}
+		if (!in_array($post['timezone'] ?? '', \DateTimeZone::listIdentifiers(), true)) {
+			unset($post['timezone']);
+		}
 
 		try {
 			$result = Model\User::create($post);
@@ -474,7 +478,7 @@ class Register extends BaseModule
 				if ($res) {
 					DI::sysmsg()->addInfo(DI::l10n()->t('Registration successful. Please check your email for further instructions.'));
 					if (DI::config()->get('system', 'register_notification')) {
-						$this->sendNotification($user, 'SYSTEM_REGISTER_NEW');
+						$this->sendNotification($user, 'SYSTEM_REGISTER_NEW', '/moderation/users');
 					}
 					DI::baseUrl()->redirect();
 				} else {
@@ -489,7 +493,7 @@ class Register extends BaseModule
 			} else {
 				DI::sysmsg()->addInfo(DI::l10n()->t('Registration successful.'));
 				if (DI::config()->get('system', 'register_notification')) {
-					$this->sendNotification($user, 'SYSTEM_REGISTER_NEW');
+					$this->sendNotification($user, 'SYSTEM_REGISTER_NEW', '/moderation/users');
 				}
 				DI::baseUrl()->redirect();
 			}
@@ -510,7 +514,7 @@ class Register extends BaseModule
 			}
 
 			// send notification to the admin
-			$this->sendNotification($user, 'SYSTEM_REGISTER_REQUEST');
+			$this->sendNotification($user, 'SYSTEM_REGISTER_REQUEST', '/moderation/users/pending');
 
 			// send notification to the user, that the registration is pending
 			Model\User::sendRegisterPendingEmail(
@@ -525,18 +529,17 @@ class Register extends BaseModule
 		}
 	}
 
-	private function sendNotification(array $user, string $event)
+	private function sendNotification(array $user, string $event, string $path): void
 	{
 		foreach (User::getAdminListForEmailing(['uid', 'language', 'email']) as $admin) {
 			DI::notify()->createFromArray([
 				'type'                      => Model\Notification\Type::SYSTEM,
 				'event'                     => $event,
 				'uid'                       => $admin['uid'],
-				'link'                      => DI::baseUrl() . '/moderation/users/',
+				'link'                      => DI::baseUrl() . $path,
 				'source_name'               => $user['username'],
-				'source_mail'               => $user['email'],
 				'source_nick'               => $user['nickname'],
-				'source_link'               => DI::baseUrl() . '/moderation/users/',
+				'source_link'               => DI::baseUrl() . $path,
 				'source_photo'              => User::getAvatarUrl($user, Proxy::SIZE_THUMB),
 				'show_in_notification_page' => false,
 			]);

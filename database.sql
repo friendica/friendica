@@ -1,6 +1,6 @@
 -- ------------------------------------------
--- Friendica 2026.08-rc (Blutwurz)
--- DB_UPDATE_VERSION 1600
+-- Friendica
+-- DB_UPDATE_VERSION 1615
 -- ------------------------------------------
 
 
@@ -172,6 +172,7 @@ CREATE TABLE IF NOT EXISTS `contact` (
 	`block_reason` text COMMENT 'Node-wide block reason',
 	`readonly` boolean NOT NULL DEFAULT '0' COMMENT 'posts of the contact are readonly',
 	`contact-type` tinyint NOT NULL DEFAULT 0 COMMENT 'Person, organisation, news, community, relay',
+	`media-type` tinyint unsigned NOT NULL DEFAULT 0 COMMENT 'Post type of the content that the contact mainly publishes, like article, audio or video',
 	`manually-approve` boolean COMMENT 'Contact requests have to be approved manually',
 	`archive` boolean NOT NULL DEFAULT '0' COMMENT '',
 	`unsearchable` boolean NOT NULL DEFAULT '0' COMMENT 'Contact prefers to not be searchable',
@@ -181,7 +182,7 @@ CREATE TABLE IF NOT EXISTS `contact` (
 	`bd` date NOT NULL DEFAULT '0001-01-01' COMMENT '',
 	`reason` text COMMENT '',
 	`self` boolean NOT NULL DEFAULT '0' COMMENT '1 if the contact is the user him/her self',
-	`remote_self` boolean NOT NULL DEFAULT '0' COMMENT '',
+	`remote_self` tinyint NOT NULL DEFAULT 0 COMMENT '0 => No mirroring, 1-2 => Mirror as own post, 3 => Mirror as reshare',
 	`rel` tinyint unsigned NOT NULL DEFAULT 0 COMMENT 'The kind of the relation between the user and the contact',
 	`protocol` char(4) NOT NULL DEFAULT '' COMMENT 'Protocol of the contact',
 	`hub-verify` varbinary(383) NOT NULL DEFAULT '' COMMENT '',
@@ -192,7 +193,7 @@ CREATE TABLE IF NOT EXISTS `contact` (
 	`pending` boolean NOT NULL DEFAULT '1' COMMENT 'Contact request is pending',
 	`deleted` boolean NOT NULL DEFAULT '0' COMMENT 'Contact has been deleted',
 	`info` mediumtext COMMENT '',
-	`notify_new_posts` boolean NOT NULL DEFAULT '0' COMMENT '',
+	`notify_new_posts` tinyint unsigned NOT NULL DEFAULT 0 COMMENT '0 => None, 1 => Posts and reshares, 2 => Posts only, 3 => Reshares only',
 	`fetch_further_information` tinyint unsigned NOT NULL DEFAULT 0 COMMENT '',
 	`ffi_keyword_denylist` text COMMENT '',
 	`photo` varbinary(383) DEFAULT '' COMMENT 'Link to the profile photo of the contact',
@@ -260,6 +261,19 @@ CREATE TABLE IF NOT EXISTS `tag` (
 	 UNIQUE INDEX `type_name_url` (`name`,`url`),
 	 INDEX `url` (`url`)
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='tags and mentions';
+
+--
+-- TABLE tag-relation
+--
+CREATE TABLE IF NOT EXISTS `tag-relation` (
+	`tid` int unsigned NOT NULL COMMENT 'Tag id of the category',
+	`type` tinyint unsigned NOT NULL COMMENT 'Type of the relation (inScheme, exactMatch, closeMatch or broader)',
+	`target-tid` int unsigned NOT NULL COMMENT 'Tag id of the related category or scheme',
+	 PRIMARY KEY(`tid`,`type`,`target-tid`),
+	 INDEX `target-tid` (`target-tid`),
+	FOREIGN KEY (`tid`) REFERENCES `tag` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`target-tid`) REFERENCES `tag` (`id`) ON UPDATE RESTRICT ON DELETE RESTRICT
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Relations between federated categories';
 
 --
 -- TABLE permissionset
@@ -932,6 +946,42 @@ CREATE TABLE IF NOT EXISTS `key-value` (
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='A key value storage';
 
 --
+-- TABLE listen-track
+--
+CREATE TABLE IF NOT EXISTS `listen-track` (
+	`id` int unsigned NOT NULL auto_increment COMMENT 'sequential ID',
+	`hash` varbinary(64) NOT NULL COMMENT 'SHA-256 hash of the lowercased artist, title and album',
+	`artist` varchar(255) NOT NULL DEFAULT '' COMMENT 'Artist as received',
+	`title` varchar(255) NOT NULL DEFAULT '' COMMENT 'Title as received',
+	`album` varchar(255) COMMENT 'Album as received',
+	`length` int unsigned COMMENT 'Length of the track in milliseconds',
+	`musicbrainz-id` varbinary(36) COMMENT 'MusicBrainz recording id as received',
+	`created` datetime NOT NULL DEFAULT '0001-01-01 00:00:00' COMMENT 'Creation date',
+	 PRIMARY KEY(`id`),
+	 UNIQUE INDEX `hash` (`hash`)
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Tracks as they are received in listen activities, before any normalisation';
+
+--
+-- TABLE listen
+--
+CREATE TABLE IF NOT EXISTS `listen` (
+	`id` int unsigned NOT NULL auto_increment COMMENT 'sequential ID',
+	`uri-id` int unsigned NOT NULL COMMENT 'Id of the item-uri table entry that contains the uri of the listen activity',
+	`author-id` int unsigned NOT NULL COMMENT 'Link to the contact table with uid=0 of the listener',
+	`track-id` int unsigned NOT NULL COMMENT 'Link to the listen-track table',
+	`created` datetime NOT NULL DEFAULT '0001-01-01 00:00:00' COMMENT 'Date when the track had been listened to',
+	`received` datetime NOT NULL DEFAULT '0001-01-01 00:00:00' COMMENT 'Date when the listen activity had been received',
+	 PRIMARY KEY(`id`),
+	 UNIQUE INDEX `uri-id` (`uri-id`),
+	 INDEX `author-id_created` (`author-id`,`created`),
+	 INDEX `track-id_author-id` (`track-id`,`author-id`),
+	 INDEX `received` (`received`),
+	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`author-id`) REFERENCES `contact` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`track-id`) REFERENCES `listen-track` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Listen activities (scrobbles) of local users and remote contacts';
+
+--
 -- TABLE locks
 --
 CREATE TABLE IF NOT EXISTS `locks` (
@@ -996,6 +1046,7 @@ CREATE TABLE IF NOT EXISTS `mailacct` (
 	`server` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`port` smallint unsigned NOT NULL DEFAULT 0 COMMENT '',
 	`ssltype` varchar(16) NOT NULL DEFAULT '' COMMENT '',
+	`novalidate_cert` boolean NOT NULL DEFAULT '0' COMMENT 'Don\'t verify the server certificate',
 	`mailbox` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`user` varchar(255) NOT NULL DEFAULT '' COMMENT '',
 	`pass` text COMMENT '',
@@ -1042,7 +1093,7 @@ CREATE TABLE IF NOT EXISTS `notification` (
 	 INDEX `vid` (`vid`),
 	 INDEX `actor-id` (`actor-id`),
 	 INDEX `target-uri-id` (`target-uri-id`),
-	 INDEX `parent-uri-id` (`parent-uri-id`),
+	 INDEX `parent-uri-id_uid_actor-id` (`parent-uri-id`,`uid`,`actor-id`),
 	 INDEX `seen_uid` (`seen`,`uid`),
 	 INDEX `uid_type_parent-uri-id_actor-id` (`uid`,`type`,`parent-uri-id`,`actor-id`),
 	FOREIGN KEY (`uid`) REFERENCES `user` (`uid`) ON UPDATE RESTRICT ON DELETE CASCADE,
@@ -1270,7 +1321,7 @@ CREATE TABLE IF NOT EXISTS `post-category` (
 CREATE TABLE IF NOT EXISTS `post-counts` (
 	`uri-id` int unsigned NOT NULL COMMENT 'Id of the item-uri table entry that contains the item uri',
 	`vid` smallint unsigned NOT NULL COMMENT 'Id of the verb table entry that contains the activity verbs',
-	`reaction` varchar(4) NOT NULL COMMENT 'Emoji Reaction',
+	`reaction` varbinary(64) NOT NULL COMMENT 'Emoji Reaction',
 	`parent-uri-id` int unsigned COMMENT 'Id of the item-uri table that contains the parent uri',
 	`count` int unsigned DEFAULT 0 COMMENT 'Number of activities',
 	 PRIMARY KEY(`uri-id`,`vid`,`reaction`),
@@ -1503,6 +1554,7 @@ CREATE TABLE IF NOT EXISTS `post-media` (
 	`height` smallint unsigned COMMENT 'Height of the media',
 	`width` smallint unsigned COMMENT 'Width of the media',
 	`size` bigint unsigned COMMENT 'Media size',
+	`duration` int unsigned COMMENT 'Duration of the audio or video in seconds',
 	`blurhash` varbinary(255) COMMENT 'BlurHash representation of the image',
 	`preview` varbinary(512) COMMENT 'Preview URL',
 	`preview-height` smallint unsigned COMMENT 'Height of the preview picture',
@@ -1617,8 +1669,11 @@ CREATE TABLE IF NOT EXISTS `post-question` (
 	`multiple` boolean NOT NULL DEFAULT '0' COMMENT 'Multiple choice',
 	`voters` int unsigned COMMENT 'Number of voters for this question',
 	`end-time` datetime DEFAULT '0001-01-01 00:00:00' COMMENT 'Question end time',
+	`hide-totals` boolean NOT NULL DEFAULT '0' COMMENT 'Hide the vote counts until the question has ended',
+	`last-fetched` datetime DEFAULT '0001-01-01 00:00:00' COMMENT 'Last update of a remote question from its system',
 	 PRIMARY KEY(`id`),
 	 UNIQUE INDEX `uri-id` (`uri-id`),
+	 INDEX `end-time` (`end-time`),
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Question';
 
@@ -1633,6 +1688,20 @@ CREATE TABLE IF NOT EXISTS `post-question-option` (
 	 PRIMARY KEY(`uri-id`,`id`),
 	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Question option';
+
+--
+-- TABLE post-question-vote
+--
+CREATE TABLE IF NOT EXISTS `post-question-vote` (
+	`uri-id` int unsigned NOT NULL COMMENT 'Id of the item-uri table entry that contains the question uri',
+	`id` int unsigned NOT NULL COMMENT 'Id of the question option',
+	`author-id` int unsigned NOT NULL COMMENT 'Link to the contact table with uid=0 of the voter',
+	`created` datetime NOT NULL DEFAULT '0001-01-01 00:00:00' COMMENT 'Creation date',
+	 PRIMARY KEY(`uri-id`,`id`,`author-id`),
+	 INDEX `author-id` (`author-id`),
+	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE,
+	FOREIGN KEY (`author-id`) REFERENCES `contact` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Votes on question options by local users and remote contacts';
 
 --
 -- TABLE post-searchindex
@@ -1745,7 +1814,7 @@ CREATE TABLE IF NOT EXISTS `post-user` (
 	 INDEX `external-id` (`external-id`),
 	 INDEX `replies-id` (`replies-id`),
 	 INDEX `owner-id` (`owner-id`),
-	 INDEX `author-id` (`author-id`),
+	 INDEX `author-id_uri-id` (`author-id`,`uri-id`),
 	 INDEX `causer-id` (`causer-id`),
 	 INDEX `vid` (`vid`),
 	 INDEX `contact-id` (`contact-id`),
@@ -1801,6 +1870,7 @@ CREATE TABLE IF NOT EXISTS `post-thread-user` (
 	`contact-id` int unsigned NOT NULL DEFAULT 0 COMMENT 'contact.id',
 	`unseen` boolean NOT NULL DEFAULT '1' COMMENT 'post has not been seen',
 	`hidden` boolean NOT NULL DEFAULT '0' COMMENT 'Marker to hide the post from the user',
+	`deleted` boolean NOT NULL DEFAULT '0' COMMENT 'item has been marked for deletion',
 	`origin` boolean NOT NULL DEFAULT '0' COMMENT 'item originated at this site',
 	`psid` int unsigned COMMENT 'ID of the permission set of this post',
 	`post-user-id` int unsigned COMMENT 'Id of the post-user table',
@@ -1822,6 +1892,7 @@ CREATE TABLE IF NOT EXISTS `post-thread-user` (
 	 INDEX `uid_received` (`uid`,`received`),
 	 INDEX `uid_wall_received` (`uid`,`wall`,`received`),
 	 INDEX `uid_commented` (`uid`,`commented`),
+	 INDEX `uid_owner-id_commented` (`uid`,`owner-id`,`commented`,`uri-id`,`deleted`,`author-id`),
 	 INDEX `uid_created` (`uid`,`created`),
 	 INDEX `uid_starred` (`uid`,`starred`),
 	 INDEX `uid_mention` (`uid`,`mention`),
@@ -1953,6 +2024,21 @@ CREATE TABLE IF NOT EXISTS `register` (
 	 INDEX `uid` (`uid`),
 	FOREIGN KEY (`uid`) REFERENCES `user` (`uid`) ON UPDATE RESTRICT ON DELETE CASCADE
 ) DEFAULT COLLATE utf8mb4_general_ci COMMENT='registrations requiring admin approval';
+
+--
+-- TABLE rendered-content
+--
+CREATE TABLE IF NOT EXISTS `rendered-content` (
+	`uri-id` int unsigned NOT NULL COMMENT 'Id of the item-uri table entry that contains the item or contact uri',
+	`mode` tinyint unsigned NOT NULL COMMENT 'Simple HTML mode of the rendering, see BBCode::EXTERNAL and BBCode::MASTODON_API',
+	`lang` varchar(10) NOT NULL DEFAULT '' COMMENT 'Language of the translated texts in the html, empty if the html doesn\'t contain translated texts',
+	`hash` varchar(32) NOT NULL DEFAULT '' COMMENT 'Hash of the rendered text and the BBCode version',
+	`html` mediumtext COMMENT 'Text converted to html',
+	`last-access` date NOT NULL DEFAULT '0001-01-01' COMMENT 'Day of the last access',
+	 PRIMARY KEY(`uri-id`,`mode`,`lang`),
+	 INDEX `last-access` (`last-access`),
+	FOREIGN KEY (`uri-id`) REFERENCES `item-uri` (`id`) ON UPDATE RESTRICT ON DELETE CASCADE
+) DEFAULT COLLATE utf8mb4_general_ci COMMENT='Rendered HTML for content that is requested via the API';
 
 --
 -- TABLE report
@@ -2112,7 +2198,7 @@ CREATE TABLE IF NOT EXISTS `user-contact` (
 	`pending` boolean COMMENT '',
 	`rel` tinyint unsigned COMMENT 'The kind of the relation between the user and the contact',
 	`info` mediumtext COMMENT '',
-	`notify_new_posts` boolean COMMENT '',
+	`notify_new_posts` tinyint unsigned COMMENT '0 => None, 1 => Posts and reshares, 2 => Posts only, 3 => Reshares only',
 	`remote_self` tinyint unsigned COMMENT '0 => No mirroring, 1-2 => Mirror as own post, 3 => Mirror as reshare',
 	`fetch_further_information` tinyint unsigned COMMENT '0 => None, 1 => Fetch information, 3 => Fetch keywords, 2 => Fetch both',
 	`ffi_keyword_denylist` text COMMENT '',
@@ -2551,11 +2637,11 @@ CREATE VIEW `post-origin-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-origin`.`vid` AS `vid`,
 	`post-user`.`psid` AS `psid`,
-	IF (`post-origin`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post-origin`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
-	IFNULL (`post-content`.`body`, '') AS `body`,
+	COALESCE(`post-content`.`body`, '') AS `body`,
 	`post-content`.`rendered-hash` AS `rendered-hash`,
 	`post-content`.`rendered-html` AS `rendered-html`,
 	`post-content`.`language` AS `language`,
@@ -2586,7 +2672,7 @@ CREATE VIEW `post-origin-view` AS SELECT
 	`contact`.`rel` AS `contact-rel`,
 	`contact`.`uid` AS `contact-uid`,
 	`contact`.`contact-type` AS `contact-contact-type`,
-	IF (`post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `contact`.`writable`) AS `writable`,
+	CASE WHEN `post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `contact`.`writable` END AS `writable`,
 	`contact`.`self` AS `self`,
 	`contact`.`id` AS `cid`,
 	`contact`.`alias` AS `alias`,
@@ -2599,10 +2685,10 @@ CREATE VIEW `post-origin-view` AS SELECT
 	`author`.`uri-id` AS `author-uri-id`,
 	`author`.`url` AS `author-link`,
 	`author`.`addr` AS `author-addr`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`name` != '', `contact`.`name`, `author`.`name`) AS `author-name`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `author`.`name` END AS `author-name`,
 	`author`.`nick` AS `author-nick`,
 	`author`.`alias` AS `author-alias`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `author`.`thumb`) AS `author-avatar`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `author`.`thumb` END AS `author-avatar`,
 	`author`.`network` AS `author-network`,
 	`author`.`blocked` AS `author-blocked`,
 	`author`.`hidden` AS `author-hidden`,
@@ -2614,10 +2700,10 @@ CREATE VIEW `post-origin-view` AS SELECT
 	`owner`.`uri-id` AS `owner-uri-id`,
 	`owner`.`url` AS `owner-link`,
 	`owner`.`addr` AS `owner-addr`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`name` != '', `contact`.`name`, `owner`.`name`) AS `owner-name`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `owner`.`name` END AS `owner-name`,
 	`owner`.`nick` AS `owner-nick`,
 	`owner`.`alias` AS `owner-alias`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `owner`.`thumb`) AS `owner-avatar`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `owner`.`thumb` END AS `owner-avatar`,
 	`owner`.`network` AS `owner-network`,
 	`owner`.`blocked` AS `owner-blocked`,
 	`owner`.`hidden` AS `owner-hidden`,
@@ -2642,10 +2728,10 @@ CREATE VIEW `post-origin-view` AS SELECT
 	`post-delivery-data`.`queue_count` AS `delivery_queue_count`,
 	`post-delivery-data`.`queue_done` AS `delivery_queue_done`,
 	`post-delivery-data`.`queue_failed` AS `delivery_queue_failed`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`allow_cid`) AS `allow_cid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`allow_gid`) AS `allow_gid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`deny_cid`) AS `deny_cid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`deny_gid`) AS `deny_gid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_cid` END AS `allow_cid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_gid` END AS `allow_gid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_cid` END AS `deny_cid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_gid` END AS `deny_gid`,
 	`post-user`.`event-id` AS `event-id`,
 	`event`.`created` AS `event-created`,
 	`event`.`edited` AS `event-edited`,
@@ -2747,7 +2833,7 @@ CREATE VIEW `post-thread-origin-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-origin`.`vid` AS `vid`,
 	`post-thread-user`.`psid` AS `psid`,
-	IF (`post-origin`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post-origin`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
@@ -2783,7 +2869,7 @@ CREATE VIEW `post-thread-origin-view` AS SELECT
 	`contact`.`uid` AS `contact-uid`,
 	`contact`.`gsid` AS `contact-gsid`,
 	`contact`.`contact-type` AS `contact-contact-type`,
-	IF (`post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `contact`.`writable`) AS `writable`,
+	CASE WHEN `post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `contact`.`writable` END AS `writable`,
 	`contact`.`self` AS `self`,
 	`contact`.`id` AS `cid`,
 	`contact`.`alias` AS `alias`,
@@ -2796,10 +2882,10 @@ CREATE VIEW `post-thread-origin-view` AS SELECT
 	`author`.`uri-id` AS `author-uri-id`,
 	`author`.`url` AS `author-link`,
 	`author`.`addr` AS `author-addr`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`name` != '', `contact`.`name`, `author`.`name`) AS `author-name`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `author`.`name` END AS `author-name`,
 	`author`.`nick` AS `author-nick`,
 	`author`.`alias` AS `author-alias`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `author`.`thumb`) AS `author-avatar`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `author`.`thumb` END AS `author-avatar`,
 	`author`.`network` AS `author-network`,
 	`author`.`blocked` AS `author-blocked`,
 	`author`.`hidden` AS `author-hidden`,
@@ -2810,10 +2896,10 @@ CREATE VIEW `post-thread-origin-view` AS SELECT
 	`owner`.`uri-id` AS `owner-uri-id`,
 	`owner`.`url` AS `owner-link`,
 	`owner`.`addr` AS `owner-addr`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`name` != '', `contact`.`name`, `owner`.`name`) AS `owner-name`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `owner`.`name` END AS `owner-name`,
 	`owner`.`nick` AS `owner-nick`,
 	`owner`.`alias` AS `owner-alias`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `owner`.`thumb`) AS `owner-avatar`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `owner`.`thumb` END AS `owner-avatar`,
 	`owner`.`network` AS `owner-network`,
 	`owner`.`blocked` AS `owner-blocked`,
 	`owner`.`hidden` AS `owner-hidden`,
@@ -2838,10 +2924,10 @@ CREATE VIEW `post-thread-origin-view` AS SELECT
 	`post-delivery-data`.`queue_count` AS `delivery_queue_count`,
 	`post-delivery-data`.`queue_done` AS `delivery_queue_done`,
 	`post-delivery-data`.`queue_failed` AS `delivery_queue_failed`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`allow_cid`) AS `allow_cid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`allow_gid`) AS `allow_gid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`deny_cid`) AS `deny_cid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`deny_gid`) AS `deny_gid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_cid` END AS `allow_cid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_gid` END AS `allow_gid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_cid` END AS `deny_cid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_gid` END AS `deny_gid`,
 	`post-user`.`event-id` AS `event-id`,
 	`event`.`created` AS `event-created`,
 	`event`.`edited` AS `event-edited`,
@@ -2943,11 +3029,11 @@ CREATE VIEW `post-user-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-user`.`vid` AS `vid`,
 	`post-user`.`psid` AS `psid`,
-	IF (`post-user`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post-user`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
-	IFNULL (`post-content`.`body`, '') AS `body`,
+	COALESCE(`post-content`.`body`, '') AS `body`,
 	`post-content`.`rendered-hash` AS `rendered-hash`,
 	`post-content`.`rendered-html` AS `rendered-html`,
 	`post-content`.`language` AS `language`,
@@ -2978,7 +3064,7 @@ CREATE VIEW `post-user-view` AS SELECT
 	`contact`.`rel` AS `contact-rel`,
 	`contact`.`uid` AS `contact-uid`,
 	`contact`.`contact-type` AS `contact-contact-type`,
-	IF (`post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `contact`.`writable`) AS `writable`,
+	CASE WHEN `post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `contact`.`writable` END AS `writable`,
 	`contact`.`self` AS `self`,
 	`contact`.`id` AS `cid`,
 	`contact`.`alias` AS `alias`,
@@ -2991,10 +3077,10 @@ CREATE VIEW `post-user-view` AS SELECT
 	`author`.`uri-id` AS `author-uri-id`,
 	`author`.`url` AS `author-link`,
 	`author`.`addr` AS `author-addr`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`name` != '', `contact`.`name`, `author`.`name`) AS `author-name`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `author`.`name` END AS `author-name`,
 	`author`.`nick` AS `author-nick`,
 	`author`.`alias` AS `author-alias`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `author`.`thumb`) AS `author-avatar`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `author`.`thumb` END AS `author-avatar`,
 	`author`.`network` AS `author-network`,
 	`author`.`blocked` AS `author-blocked`,
 	`author`.`hidden` AS `author-hidden`,
@@ -3006,10 +3092,10 @@ CREATE VIEW `post-user-view` AS SELECT
 	`owner`.`uri-id` AS `owner-uri-id`,
 	`owner`.`url` AS `owner-link`,
 	`owner`.`addr` AS `owner-addr`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`name` != '', `contact`.`name`, `owner`.`name`) AS `owner-name`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `owner`.`name` END AS `owner-name`,
 	`owner`.`nick` AS `owner-nick`,
 	`owner`.`alias` AS `owner-alias`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `owner`.`thumb`) AS `owner-avatar`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `owner`.`thumb` END AS `owner-avatar`,
 	`owner`.`network` AS `owner-network`,
 	`owner`.`blocked` AS `owner-blocked`,
 	`owner`.`hidden` AS `owner-hidden`,
@@ -3034,10 +3120,10 @@ CREATE VIEW `post-user-view` AS SELECT
 	`post-delivery-data`.`queue_count` AS `delivery_queue_count`,
 	`post-delivery-data`.`queue_done` AS `delivery_queue_done`,
 	`post-delivery-data`.`queue_failed` AS `delivery_queue_failed`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`allow_cid`) AS `allow_cid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`allow_gid`) AS `allow_gid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`deny_cid`) AS `deny_cid`,
-	IF (`post-user`.`psid` IS NULL, '', `permissionset`.`deny_gid`) AS `deny_gid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_cid` END AS `allow_cid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_gid` END AS `allow_gid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_cid` END AS `deny_cid`,
+	CASE WHEN `post-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_gid` END AS `deny_gid`,
 	`post-user`.`event-id` AS `event-id`,
 	`event`.`created` AS `event-created`,
 	`event`.`edited` AS `event-edited`,
@@ -3139,7 +3225,7 @@ CREATE VIEW `post-thread-user-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-user`.`vid` AS `vid`,
 	`post-thread-user`.`psid` AS `psid`,
-	IF (`post-user`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post-user`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
@@ -3175,7 +3261,7 @@ CREATE VIEW `post-thread-user-view` AS SELECT
 	`contact`.`uid` AS `contact-uid`,
 	`contact`.`gsid` AS `contact-gsid`,
 	`contact`.`contact-type` AS `contact-contact-type`,
-	IF (`post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `contact`.`writable`) AS `writable`,
+	CASE WHEN `post-user`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `contact`.`writable` END AS `writable`,
 	`contact`.`self` AS `self`,
 	`contact`.`id` AS `cid`,
 	`contact`.`alias` AS `alias`,
@@ -3188,10 +3274,10 @@ CREATE VIEW `post-thread-user-view` AS SELECT
 	`author`.`uri-id` AS `author-uri-id`,
 	`author`.`url` AS `author-link`,
 	`author`.`addr` AS `author-addr`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`name` != '', `contact`.`name`, `author`.`name`) AS `author-name`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `author`.`name` END AS `author-name`,
 	`author`.`nick` AS `author-nick`,
 	`author`.`alias` AS `author-alias`,
-	IF (`contact`.`url` = `author`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `author`.`thumb`) AS `author-avatar`,
+	CASE WHEN `contact`.`url` = `author`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `author`.`thumb` END AS `author-avatar`,
 	`author`.`network` AS `author-network`,
 	`author`.`blocked` AS `author-blocked`,
 	`author`.`hidden` AS `author-hidden`,
@@ -3202,10 +3288,10 @@ CREATE VIEW `post-thread-user-view` AS SELECT
 	`owner`.`uri-id` AS `owner-uri-id`,
 	`owner`.`url` AS `owner-link`,
 	`owner`.`addr` AS `owner-addr`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`name` != '', `contact`.`name`, `owner`.`name`) AS `owner-name`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`name` != '' THEN `contact`.`name` ELSE `owner`.`name` END AS `owner-name`,
 	`owner`.`nick` AS `owner-nick`,
 	`owner`.`alias` AS `owner-alias`,
-	IF (`contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '', `contact`.`thumb`, `owner`.`thumb`) AS `owner-avatar`,
+	CASE WHEN `contact`.`url` = `owner`.`url` AND `contact`.`thumb` != '' THEN `contact`.`thumb` ELSE `owner`.`thumb` END AS `owner-avatar`,
 	`owner`.`network` AS `owner-network`,
 	`owner`.`blocked` AS `owner-blocked`,
 	`owner`.`hidden` AS `owner-hidden`,
@@ -3230,10 +3316,10 @@ CREATE VIEW `post-thread-user-view` AS SELECT
 	`post-delivery-data`.`queue_count` AS `delivery_queue_count`,
 	`post-delivery-data`.`queue_done` AS `delivery_queue_done`,
 	`post-delivery-data`.`queue_failed` AS `delivery_queue_failed`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`allow_cid`) AS `allow_cid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`allow_gid`) AS `allow_gid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`deny_cid`) AS `deny_cid`,
-	IF (`post-thread-user`.`psid` IS NULL, '', `permissionset`.`deny_gid`) AS `deny_gid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_cid` END AS `allow_cid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`allow_gid` END AS `allow_gid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_cid` END AS `deny_cid`,
+	CASE WHEN `post-thread-user`.`psid` IS NULL THEN '' ELSE `permissionset`.`deny_gid` END AS `deny_gid`,
 	`post-user`.`event-id` AS `event-id`,
 	`event`.`created` AS `event-created`,
 	`event`.`edited` AS `event-edited`,
@@ -3320,7 +3406,7 @@ CREATE VIEW `post-view` AS SELECT
 	`post`.`network` AS `network`,
 	255 AS `protocol`,
 	`post`.`vid` AS `vid`,
-	IF (`post`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
@@ -3354,7 +3440,7 @@ CREATE VIEW `post-view` AS SELECT
 	`author`.`rel` AS `contact-rel`,
 	`author`.`uid` AS `contact-uid`,
 	`author`.`contact-type` AS `contact-contact-type`,
-	IF (`post`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `author`.`writable`) AS `writable`,
+	CASE WHEN `post`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `author`.`writable` END AS `writable`,
 	false AS `self`,
 	`author`.`id` AS `cid`,
 	`author`.`alias` AS `alias`,
@@ -3476,7 +3562,7 @@ CREATE VIEW `post-thread-view` AS SELECT
 	`post-thread`.`network` AS `network`,
 	255 AS `protocol`,
 	`post`.`vid` AS `vid`,
-	IF (`post`.`vid` IS NULL, '', `verb`.`name`) AS `verb`,
+	CASE WHEN `post`.`vid` IS NULL THEN '' ELSE `verb`.`name` END AS `verb`,
 	`post-content`.`title` AS `title`,
 	`post-content`.`content-warning` AS `content-warning`,
 	`post-content`.`raw-body` AS `raw-body`,
@@ -3510,7 +3596,7 @@ CREATE VIEW `post-thread-view` AS SELECT
 	`author`.`rel` AS `contact-rel`,
 	`author`.`uid` AS `contact-uid`,
 	`author`.`contact-type` AS `contact-contact-type`,
-	IF (`post`.`network` IN ('apub', 'dfrn', 'dspr', 'stat'), true, `author`.`writable`) AS `writable`,
+	CASE WHEN `post`.`network` IN ('apub', 'dfrn', 'dspr', 'stat') THEN true ELSE `author`.`writable` END AS `writable`,
 	false AS `self`,
 	`author`.`id` AS `cid`,
 	`author`.`alias` AS `alias`,
@@ -3683,17 +3769,19 @@ CREATE VIEW `network-thread-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-thread-user`.`author-id` AS `author-id`,
 	`post-thread-user`.`contact-id` AS `contact-id`,
-	`ownercontact`.`contact-type` AS `contact-type`
+	`ownercontact`.`contact-type` AS `contact-type`,
+	`post-content`.`language` AS `language`
 	FROM `post-thread-user`
 			INNER JOIN `post-user` ON `post-user`.`id` = `post-thread-user`.`post-user-id`
 			STRAIGHT_JOIN `contact` ON `contact`.`id` = `post-thread-user`.`contact-id`
 			STRAIGHT_JOIN `contact` AS `authorcontact` ON `authorcontact`.`id` = `post-thread-user`.`author-id`
 			STRAIGHT_JOIN `contact` AS `ownercontact` ON `ownercontact`.`id` = `post-thread-user`.`owner-id`
+			LEFT JOIN `post-content` ON `post-content`.`uri-id` = `post-thread-user`.`uri-id`
 			WHERE `post-user`.`visible` AND NOT `post-user`.`deleted`
 			AND (NOT `contact`.`readonly` AND NOT `contact`.`blocked` AND NOT `contact`.`pending`)
 			AND (`post-thread-user`.`hidden` IS NULL OR NOT `post-thread-user`.`hidden`)
 			AND NOT `authorcontact`.`blocked` AND NOT `ownercontact`.`blocked`
-			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR `is-blocked` OR `channel-only`))
+			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR (`is-blocked` AND NOT `post-thread-user`.`mention`) OR `channel-only`))
 			AND NOT EXISTS(SELECT `gsid` FROM `user-gserver` WHERE `uid` = `post-thread-user`.`uid` AND `gsid` IN (`authorcontact`.`gsid`, `ownercontact`.`gsid`) AND `ignored`);
 
 --
@@ -3714,17 +3802,19 @@ CREATE VIEW `network-thread-circle-view` AS SELECT
 	`post-user`.`protocol` AS `protocol`,
 	`post-thread-user`.`author-id` AS `author-id`,
 	`post-thread-user`.`contact-id` AS `contact-id`,
-	`ownercontact`.`contact-type` AS `contact-type`
+	`ownercontact`.`contact-type` AS `contact-type`,
+	`post-content`.`language` AS `language`
 	FROM `post-thread-user`
 			INNER JOIN `post-user` ON `post-user`.`id` = `post-thread-user`.`post-user-id`
 			STRAIGHT_JOIN `contact` ON `contact`.`id` = `post-thread-user`.`contact-id`
 			STRAIGHT_JOIN `contact` AS `authorcontact` ON `authorcontact`.`id` = `post-thread-user`.`author-id`
 			STRAIGHT_JOIN `contact` AS `ownercontact` ON `ownercontact`.`id` = `post-thread-user`.`owner-id`
+			LEFT JOIN `post-content` ON `post-content`.`uri-id` = `post-thread-user`.`uri-id`
 			WHERE `post-user`.`visible` AND NOT `post-user`.`deleted`
 			AND (NOT `contact`.`readonly` AND NOT `contact`.`blocked` AND NOT `contact`.`pending`)
 			AND (`post-thread-user`.`hidden` IS NULL OR NOT `post-thread-user`.`hidden`)
 			AND NOT `authorcontact`.`blocked` AND NOT `ownercontact`.`blocked`
-			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR `is-blocked`))
+			AND NOT EXISTS(SELECT `cid`  FROM `user-contact` WHERE `uid` = `post-thread-user`.`uid` AND `cid` IN (`post-thread-user`.`author-id`, `post-thread-user`.`owner-id`, `post-thread-user`.`causer-id`) AND (`blocked` OR `ignored` OR (`is-blocked` AND NOT `post-thread-user`.`mention`)))
 			AND NOT EXISTS(SELECT `gsid` FROM `user-gserver` WHERE `uid` = `post-thread-user`.`uid` AND `gsid` IN (`authorcontact`.`gsid`, `ownercontact`.`gsid`) AND `ignored`);
 
 --
@@ -3892,6 +3982,7 @@ CREATE VIEW `account-view` AS SELECT
 	`contact`.`last-item` AS `last-item`,
 	`contact`.`last-discovery` AS `last-discovery`,
 	`contact`.`contact-type` AS `contact-type`,
+	`contact`.`media-type` AS `media-type`,
 	`contact`.`manually-approve` AS `manually-approve`,
 	`contact`.`unsearchable` AS `unsearchable`,
 	`contact`.`sensitive` AS `sensitive`,
@@ -3986,6 +4077,7 @@ CREATE VIEW `account-user-view` AS SELECT
 	`contact`.`last-item` AS `last-item`,
 	`contact`.`last-discovery` AS `last-discovery`,
 	`contact`.`contact-type` AS `contact-type`,
+	`contact`.`media-type` AS `media-type`,
 	`contact`.`manually-approve` AS `manually-approve`,
 	`contact`.`unsearchable` AS `unsearchable`,
 	`contact`.`sensitive` AS `sensitive`,

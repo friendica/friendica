@@ -15,6 +15,7 @@ use Friendica\Module\Api\Mastodon\Conversations;
 use Friendica\Test\ApiTestCase;
 use Friendica\Test\Util\AuthTestConfig;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ConversationsTest extends ApiTestCase
 {
@@ -36,26 +37,8 @@ final class ConversationsTest extends ApiTestCase
 
 	public function testApiConversationShowWithId(): void
 	{
-		DI::dba()->insert('conv', [
-			'id'      => 1,
-			'guid'    => 'conversation-1',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'First conversation',
-		]);
-		DI::dba()->insert('conv', [
-			'id'      => 2,
-			'guid'    => 'conversation-2',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'Second conversation',
-		]);
+		$this->insertMail(1);
+		$this->insertMail(2);
 
 		$module = $this->createModule();
 
@@ -69,34 +52,14 @@ final class ConversationsTest extends ApiTestCase
 
 			self::assertCount(2, $conversations);
 			self::assertEquals(['2', '1'], array_column($conversations, 'id'));
-			self::assertSame([], $conversations[0]->accounts);
 			self::assertFalse($conversations[0]->unread);
-			self::assertNull($conversations[0]->last_status);
 		}
 	}
 
 	public function testApiConversationShowWithMaxId(): void
 	{
-		DI::dba()->insert('conv', [
-			'id'      => 1,
-			'guid'    => 'conversation-1',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'First conversation',
-		]);
-		DI::dba()->insert('conv', [
-			'id'      => 2,
-			'guid'    => 'conversation-2',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'Second conversation',
-		]);
+		$this->insertMail(1);
+		$this->insertMail(2);
 
 		$module = $this->createModule();
 
@@ -116,26 +79,8 @@ final class ConversationsTest extends ApiTestCase
 
 	public function testApiConversationShowWithMinId(): void
 	{
-		DI::dba()->insert('conv', [
-			'id'      => 1,
-			'guid'    => 'conversation-1',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'First conversation',
-		]);
-		DI::dba()->insert('conv', [
-			'id'      => 2,
-			'guid'    => 'conversation-2',
-			'recips'  => 'sender@example.org;recipient@example.org',
-			'uid'     => 42,
-			'creator' => 'sender@example.org',
-			'created' => '2020-01-01 12:00:00',
-			'updated' => '2020-01-01 12:00:00',
-			'subject' => 'Second conversation',
-		]);
+		$this->insertMail(1);
+		$this->insertMail(2);
 
 		$module = $this->createModule();
 
@@ -153,6 +98,42 @@ final class ConversationsTest extends ApiTestCase
 		}
 	}
 
+	/**
+	 * @return array<string, array{array<string, string>, string[]}>
+	 */
+	public static function dataPaging(): array
+	{
+		return [
+			'older than the newest message'  => [['max_id' => '3'], ['2']],
+			'newer than an own message'      => [['since_id' => '2'], ['3']],
+			'between two ids'                => [['since_id' => '1', 'max_id' => '3'], ['2']],
+			'immediately newer, both listed' => [['min_id' => '1'], ['3', '2']],
+		];
+	}
+
+	/**
+	 * @param array<string, string> $query
+	 * @param string[]              $expected
+	 */
+	#[DataProvider('dataPaging')]
+	public function testPagingUsesTheNewestMessageOfAConversation(array $query, array $expected): void
+	{
+		$this->insertMail(1);
+		$this->insertMail(2);
+		$this->insertMail(3);
+		DI::dba()->update('mail', ['parent-uri' => 'conversation-1'], ['id' => 3]);
+
+		$request = (new ServerRequest('GET', 'https://friendica.local/api/v1/conversations'))
+			->withQueryParams($query);
+
+		try {
+			$this->createModule()->handleRequest($request);
+			self::fail('Expected EarlyExitException');
+		} catch (EarlyExitException $e) {
+			self::assertSame($expected, array_column($this->toJson($e->getResponse()), 'id'));
+		}
+	}
+
 	public function testApiConversationShowWithUnallowedUser(): void
 	{
 		AuthTestConfig::$authenticated = false;
@@ -167,6 +148,30 @@ final class ConversationsTest extends ApiTestCase
 		} catch (EarlyExitException $e) { // @phpstan-ignore catch.neverThrown
 			self::assertEquals(401, $e->getResponse()->getStatusCode());
 		}
+	}
+
+	/**
+	 * Inserts a single message that forms a conversation on its own, since conversations are grouped by the parent URI.
+	 */
+	private function insertMail(int $id): void
+	{
+		DI::dba()->insert('mail', [
+			'id'            => $id,
+			'uid'           => 1042,
+			'author-id'     => 3048,
+			'contact-id'    => 3044,
+			'uri-id'        => 20044,
+			'parent-uri'    => 'conversation-' . $id,
+			'parent-uri-id' => 20044,
+			'thr-parent-id' => 20044,
+			'guid'          => 'mail-' . $id,
+			'from-name'     => 'Tester',
+			'from-url'      => 'https://friendica.local/profile/friendcontact',
+			'title'         => 'Conversation ' . $id,
+			'body'          => 'Message ' . $id,
+			'seen'          => true,
+			'created'       => '2020-01-01 12:00:00',
+		]);
 	}
 
 	private function createModule(): Conversations

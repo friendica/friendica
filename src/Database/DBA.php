@@ -34,6 +34,14 @@ class DBA
 	 */
 	public const NULL_DATETIME6 = '0001-01-01 00:00:00.000000';
 
+	/**
+	 * Highest possible datetime value
+	 *
+	 * @see https://mariadb.com/docs/server/reference/data-types/date-and-time-data-types/datetime
+	 * @see https://dev.mysql.com/doc/refman/8.0/en/datetime.html
+	 */
+	public const MAX_DATETIME = '9999-12-31 23:59:59';
+
 	public static function connect(): bool
 	{
 		return DI::dba()->connect();
@@ -532,7 +540,7 @@ class DBA
 		return implode(
 			'.',
 			array_map(
-				function (string $identifier) { return '`' . str_replace('`', '``', $identifier) . '`'; },
+				fn (string $identifier): string => '`' . str_replace('`', '``', $identifier) . '`',
 				explode('.', $identifier),
 			),
 		);
@@ -683,61 +691,11 @@ class DBA
 	}
 
 	/**
-	 * Returns the SQL parameter string built from the provided parameter array
-	 *
-	 * Expected format for each key:
-	 *
-	 * group_by:
-	 *  - list of column names
-	 *
-	 * order:
-	 *  - numeric keyed column name => ASC
-	 *  - associative element with boolean value => DESC (true), ASC (false)
-	 *  - associative element with string value => 'ASC' or 'DESC' literally
-	 *
-	 * limit:
-	 *  - single numeric value => count
-	 *  - list with two numeric values => offset, count
-	 *
-	 * @param array $params
-	 * @return string
+	 * @see Database::buildParameter()
 	 */
 	public static function buildParameter(array $params = []): string
 	{
-		$groupby_string = '';
-		if (!empty($params['group_by'])) {
-			$groupby_string = " GROUP BY " . implode(', ', array_map(self::quoteIdentifier(...), $params['group_by']));
-		}
-
-		$order_string = '';
-		if (isset($params['order'])) {
-			$order_string = " ORDER BY ";
-			foreach ($params['order'] as $fields => $order) {
-				if ($order === 'RAND()') {
-					$order_string .= "RAND(), ";
-				} elseif (!is_int($fields)) {
-					if ($order !== 'DESC' && $order !== 'ASC') {
-						$order = $order ? 'DESC' : 'ASC';
-					}
-
-					$order_string .= self::quoteIdentifier($fields) . " " . $order . ", ";
-				} else {
-					$order_string .= self::quoteIdentifier($order) . ", ";
-				}
-			}
-			$order_string = substr($order_string, 0, -2);
-		}
-
-		$limit_string = '';
-		if (isset($params['limit']) && is_numeric($params['limit'])) {
-			$limit_string = " LIMIT " . intval($params['limit']);
-		}
-
-		if (isset($params['limit']) && is_array($params['limit'])) {
-			$limit_string = " LIMIT " . intval($params['limit'][0]) . ", " . intval($params['limit'][1]);
-		}
-
-		return $groupby_string . $order_string . $limit_string;
+		return DI::dba()->buildParameter($params);
 	}
 
 	/**

@@ -28,6 +28,7 @@ use Friendica\Network\HTTPException;
 use Friendica\Object\Image;
 use Friendica\Protocol\Delivery;
 use Friendica\Security\PermissionSet\Repository\PermissionSet;
+use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Profiler;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
@@ -65,7 +66,7 @@ class Import extends \Friendica\BaseModule
 
 		$max_dailies = intval($this->config->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$total = $this->database->count('user', ["`register_date` > UTC_TIMESTAMP - INTERVAL 1 DAY"]);
+			$total = $this->database->count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($total >= $max_dailies) {
 				throw new HttpException\ForbiddenException($this->t('Permission denied.'));
 			}
@@ -84,7 +85,7 @@ class Import extends \Friendica\BaseModule
 
 		$max_dailies = intval($this->config->get('system', 'max_daily_registrations'));
 		if ($max_dailies) {
-			$total = $this->database->count('user', ["`register_date` > UTC_TIMESTAMP - INTERVAL 1 DAY"]);
+			$total = $this->database->count('user', ['`register_date` > ?', DateTimeFormat::utc('now - 1 day')]);
 			if ($total >= $max_dailies) {
 				$this->logger->notice('max daily registrations exceeded.');
 				$this->systemMessages->addNotice($this->t('This site has exceeded the number of allowed daily account registrations. Please try again tomorrow.'));

@@ -19,7 +19,8 @@ use Friendica\Core\Search;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\ProfileSidebarEvent;
+use Friendica\Event\ProfileSidebarStartEvent;
 use Friendica\Network\HTTPException;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\Diaspora;
@@ -283,15 +284,11 @@ class Profile
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$hook_data = [
-			'profile' => $profile,
-		];
+		$event = $eventDispatcher->dispatch(
+			new ProfileSidebarStartEvent($profile),
+		);
 
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PROFILE_SIDEBAR_ENTRY, $hook_data),
-		)->getArray();
-
-		$profile = $hook_data['profile'] ?? $profile;
+		$profile = $event->getProfileArray();
 
 		$profile_url = $profile['url'];
 
@@ -328,9 +325,9 @@ class Profile
 				}
 			} else {
 				if ($visitor_is_following) {
-					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1';
+					$unfollow_link = $visitor_base_path . '/' . Contact::getUnfollowLink((string) $profile_url);
 				} else {
-					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1';
+					$follow_link = $visitor_base_path . '/' . Contact::getFollowLink((string) $profile_url);
 				}
 			}
 
@@ -422,7 +419,7 @@ class Profile
 		}
 
 		if (isset($p['about'])) {
-			$p['about'] = BBCode::convertForUriId($profile['uri-id'] ?? 0, $p['about']);
+			$p['about'] = DI::renderedContent()->convert($profile['uri-id'] ?? 0, $p['about'], BBCode::INTERNAL);
 		}
 
 		if (isset($p['address'])) {
@@ -504,17 +501,9 @@ class Profile
 			'$network_icon'                => $network_icon,
 		]);
 
-		$hook_data = [
-			'profile' => &$profile,
-			'entry'   => &$o,
-		];
-
-		$hook_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PROFILE_SIDEBAR, $hook_data),
-		)->getArray();
-
-		$profile = $hook_data['profile'] ?? $profile;
-		$o       = $hook_data['entry']   ?? $o;
+		$o = $eventDispatcher->dispatch(
+			new ProfileSidebarEvent($profile, $o),
+		)->getEntry();
 
 		return $o;
 	}
@@ -528,7 +517,7 @@ class Profile
 	 */
 	public static function shouldDisplayEventList(int $uid, Mode $mode): bool
 	{
-		if (empty($uid) || $mode->isMobile()) {
+		if (empty($uid) || $mode->isMobile() || ($_GET['mode'] ?? '') === 'column') {
 			return false;
 		}
 

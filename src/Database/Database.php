@@ -11,6 +11,7 @@ use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Lock\Capability\ICanLock;
 use Friendica\Core\Lock\Exception\LockPersistenceException;
 use Friendica\Core\System;
+use Friendica\Database\Capability\IDatabasePlatform;
 use Friendica\Database\Definition\DbaDefinition;
 use Friendica\Database\Definition\ViewDefinition;
 use Friendica\Network\HTTPException\ServiceUnavailableException;
@@ -34,11 +35,14 @@ class Database
 	public const PDO    = 'pdo';
 	public const MYSQLI = 'mysqli';
 
-	public const INSERT_DEFAULT = 0;
-	public const INSERT_UPDATE  = 1;
-	public const INSERT_IGNORE  = 2;
+	public const INSERT_DEFAULT = InsertMode::Default->value;
+	public const INSERT_UPDATE  = InsertMode::Update->value;
+	public const INSERT_IGNORE  = InsertMode::Ignore->value;
 
 	public const LOCK_OPTIMIZE = 'database::optimize_tables';
+
+	// Maximum number of seconds a table optimization waits for the metadata lock
+	public const OPTIMIZE_LOCK_WAIT_TIMEOUT = 10;
 
 	protected $connected = false;
 
@@ -66,6 +70,7 @@ class Database
 	protected $pdo_emulate_prepares = false;
 	private $error                  = '';
 	private $errorno                = 0;
+	private string $sqlState        = '';
 	private $affected_rows          = 0;
 	protected $in_transaction       = false;
 	protected $in_retrial           = false;
@@ -77,7 +82,7 @@ class Database
 	/** @var string|null */
 	private $currentTable;
 
-	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition)
+	public function __construct(IManageConfigValues $config, DbaDefinition $dbaDefinition, ViewDefinition $viewDefinition, protected IDatabasePlatform $platform)
 	{
 		// We are storing these values for being able to perform a reconnect
 		$this->config         = $config;
@@ -177,6 +182,9 @@ class Database
 
 		if (!$this->connected && class_exists('\mysqli')) {
 			$this->driver = self::MYSQLI;
+
+			// Errors are read from errno like with PDO, PHP 8.1 made mysqli throw by default
+			mysqli_report(MYSQLI_REPORT_OFF);
 
 			if ($socket) {
 				$this->connection = @new mysqli(null, $user, $pass, $database, null, $socket);
@@ -440,6 +448,7 @@ class Database
 		$is_error            = false;
 		$this->error         = '';
 		$this->errorno       = 0;
+		$this->sqlState      = '';
 		$this->affected_rows = 0;
 
 		// We have to make some things different if this function is called from "e"
@@ -465,11 +474,12 @@ class Database
 				// If there are no arguments we use "query"
 				if (count($args) == 0) {
 					if (!$retval = $this->connection->query($this->replaceParameters($sql, $args))) {
-						$errorInfo     = $this->connection->errorInfo();
-						$this->error   = (string) $errorInfo[2];
-						$this->errorno = (int) $errorInfo[1];
-						$retval        = false;
-						$is_error      = true;
+						$errorInfo      = $this->connection->errorInfo();
+						$this->error    = (string) $errorInfo[2];
+						$this->errorno  = (int) $errorInfo[1];
+						$this->sqlState = (string) $errorInfo[0];
+						$retval         = false;
+						$is_error       = true;
 						break;
 					}
 					$this->affected_rows = $retval->rowCount();
@@ -480,11 +490,12 @@ class Database
 				$stmt = $this->connection->prepare($sql);
 
 				if (!$stmt) {
-					$errorInfo     = $this->connection->errorInfo();
-					$this->error   = (string) $errorInfo[2];
-					$this->errorno = (int) $errorInfo[1];
-					$retval        = false;
-					$is_error      = true;
+					$errorInfo      = $this->connection->errorInfo();
+					$this->error    = (string) $errorInfo[2];
+					$this->errorno  = (int) $errorInfo[1];
+					$this->sqlState = (string) $errorInfo[0];
+					$retval         = false;
+					$is_error       = true;
 					break;
 				}
 
@@ -500,11 +511,12 @@ class Database
 				}
 
 				if (!$stmt->execute()) {
-					$errorInfo     = $stmt->errorInfo();
-					$this->error   = (string) $errorInfo[2];
-					$this->errorno = (int) $errorInfo[1];
-					$retval        = false;
-					$is_error      = true;
+					$errorInfo      = $stmt->errorInfo();
+					$this->error    = (string) $errorInfo[2];
+					$this->errorno  = (int) $errorInfo[1];
+					$this->sqlState = (string) $errorInfo[0];
+					$retval         = false;
+					$is_error       = true;
 				} else {
 					$retval              = $stmt;
 					$this->affected_rows = $retval->rowCount();
@@ -520,10 +532,11 @@ class Database
 				if (!$can_be_prepared || (count($args) == 0)) {
 					$retval = $this->connection->query($this->replaceParameters($sql, $args));
 					if ($this->connection->errno) {
-						$this->error   = (string) $this->connection->error;
-						$this->errorno = (int) $this->connection->errno;
-						$retval        = false;
-						$is_error      = true;
+						$this->error    = (string) $this->connection->error;
+						$this->errorno  = (int) $this->connection->errno;
+						$this->sqlState = (string) $this->connection->sqlstate;
+						$retval         = false;
+						$is_error       = true;
 					} else {
 						if (isset($retval->num_rows)) {
 							$this->affected_rows = $retval->num_rows;
@@ -537,10 +550,11 @@ class Database
 				$stmt = $this->connection->stmt_init();
 
 				if (!$stmt->prepare($sql)) {
-					$this->error   = (string) $stmt->error;
-					$this->errorno = (int) $stmt->errno;
-					$retval        = false;
-					$is_error      = true;
+					$this->error    = (string) $stmt->error;
+					$this->errorno  = (int) $stmt->errno;
+					$this->sqlState = (string) $stmt->sqlstate;
+					$retval         = false;
+					$is_error       = true;
 					break;
 				}
 
@@ -568,10 +582,11 @@ class Database
 				}
 
 				if (!$stmt->execute()) {
-					$this->error   = (string) $this->connection->error;
-					$this->errorno = (int) $this->connection->errno;
-					$retval        = false;
-					$is_error      = true;
+					$this->error    = (string) $this->connection->error;
+					$this->errorno  = (int) $this->connection->errno;
+					$this->sqlState = (string) $this->connection->sqlstate;
+					$retval         = false;
+					$is_error       = true;
 				} else {
 					$stmt->store_result();
 					$retval              = $stmt;
@@ -593,8 +608,9 @@ class Database
 		// We are having an own error logging in the function "e"
 		if (($this->errorno != 0) && !$called_from_e) {
 			// We have to preserve the error code, somewhere in the logging it get lost
-			$error   = $this->error;
-			$errorno = $this->errorno;
+			$error    = $this->error;
+			$errorno  = $this->errorno;
+			$sqlState = $this->sqlState;
 
 			if ($this->testmode) {
 				throw new DatabaseException($error, $errorno, $this->replaceParameters($sql, $args));
@@ -607,7 +623,7 @@ class Database
 			]);
 
 			// On a lost connection we try to reconnect - but only once.
-			if ($errorno == 2006) {
+			if ($this->platform->isConnectionLost($sqlState, $errorno)) {
 				if ($this->in_retrial || !$this->reconnect()) {
 					// It doesn't make sense to continue when the database connection was lost
 					if ($this->in_retrial) {
@@ -635,8 +651,9 @@ class Database
 				}
 			}
 
-			$this->error   = (string) $error;
-			$this->errorno = (int) $errorno;
+			$this->error    = (string) $error;
+			$this->errorno  = (int) $errorno;
+			$this->sqlState = $sqlState;
 		}
 
 		$this->profiler->stopRecording();
@@ -696,12 +713,13 @@ class Database
 
 			$this->close($stmt);
 
-		} while (($this->errorno == 1213) && (--$timeout > 0));
+		} while ($this->platform->isDeadlock($this->sqlState, $this->errorno) && (--$timeout > 0));
 
 		if ($this->errorno != 0) {
 			// We have to preserve the error code, somewhere in the logging it get lost
-			$error   = $this->error;
-			$errorno = $this->errorno;
+			$error    = $this->error;
+			$errorno  = $this->errorno;
+			$sqlState = $this->sqlState;
 
 			if ($this->testmode) {
 				throw new DatabaseException($error, $errorno, $this->replaceParameters($sql, $params));
@@ -715,7 +733,7 @@ class Database
 
 			// On a lost connection we simply quit.
 			// A reconnect like in $this->p could be dangerous with modifications
-			if ($errorno == 2006) {
+			if ($this->platform->isConnectionLost($sqlState, $errorno)) {
 				$this->logger->notice('Giving up because of database error', [
 					'code'  => $errorno,
 					'error' => $error,
@@ -723,8 +741,9 @@ class Database
 				exit(1);
 			}
 
-			$this->error   = $error;
-			$this->errorno = $errorno;
+			$this->error    = $error;
+			$this->errorno  = $errorno;
+			$this->sqlState = $sqlState;
 		} elseif (!$retval) {
 			$this->logger->warning('Database execution was unsuccessful', ['sql' => $this->replaceParameters($sql, $params), 'timeout' => $timeout]);
 		}
@@ -936,36 +955,17 @@ class Database
 
 		$param = $this->castFields($table, $param);
 
-		$table_string = DBA::buildTableString([$table]);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
 
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
+		[$sql, $values] = $this->platform->buildInsert($table, $param, $mode);
 
-		$values_string = substr(str_repeat("?, ", count($param)), 0, -2);
-
-		$sql = "INSERT ";
-
-		if ($duplicate_mode == self::INSERT_IGNORE) {
-			$sql .= "IGNORE ";
-		}
-
-		$sql .= "INTO " . $table_string . " (" . $fields_string . ") VALUES (" . $values_string . ")";
-
-		if ($duplicate_mode == self::INSERT_UPDATE) {
-			$fields_string = implode(' = ?, ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
-
-			$sql .= " ON DUPLICATE KEY UPDATE " . $fields_string . " = ?";
-
-			$values = array_values($param);
-			$param  = array_merge_recursive($values, $values);
-		}
-
-		$result = $this->e($sql, $param);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		$result = $this->e($sql, $values);
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
 		if ($this->affectedRows() === 0) {
-			$this->logger->info('affectedRows is 0.', ['table' => $table, 'fields' => $param, 'sql' => $this->replaceParameters($sql, $param)]);
+			$this->logger->info('affectedRows is 0.', ['table' => $table, 'fields' => $param, 'sql' => $this->replaceParameters($sql, $values)]);
 		}
 
 		return $this->affectedRows() != 0;
@@ -996,35 +996,22 @@ class Database
 			return false;
 		}
 
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), $fields));
-		$table_string  = DBA::buildTableString([$table]);
-
-		$values_list = [];
-		$all_values  = [];
+		$all_values = [];
 
 		foreach ($rows as $row) {
 			$row = $this->castFields($table, $row);
-
-			$placeholders  = array_fill(0, count($fields), '?');
-			$values_list[] = '(' . implode(', ', $placeholders) . ')';
 
 			foreach ($fields as $field) {
 				$all_values[] = $row[$field] ?? null;
 			}
 		}
 
-		$values_string = implode(', ', $values_list);
+		$mode = InsertMode::tryFrom($duplicate_mode) ?? InsertMode::Default;
 
-		$sql = "INSERT ";
-
-		if ($duplicate_mode == self::INSERT_IGNORE) {
-			$sql .= "IGNORE ";
-		}
-
-		$sql .= "INTO " . $table_string . " (" . $fields_string . ") VALUES " . $values_string;
+		$sql = $this->platform->buildBatchInsert($table, $fields, count($rows), $mode);
 
 		$result = $this->e($sql, $all_values);
-		if (!$result || ($duplicate_mode != self::INSERT_IGNORE)) {
+		if (!$result || ($mode !== InsertMode::Ignore)) {
 			return $result;
 		}
 
@@ -1053,15 +1040,7 @@ class Database
 
 		$param = $this->castFields($table, $param);
 
-		$table_string = DBA::buildTableString([$table]);
-
-		$fields_string = implode(', ', array_map(DBA::quoteIdentifier(...), array_keys($param)));
-
-		$values_string = substr(str_repeat("?, ", count($param)), 0, -2);
-
-		$sql = "REPLACE " . $table_string . " (" . $fields_string . ") VALUES (" . $values_string . ")";
-
-		return $this->e($sql, $param);
+		return $this->e($this->platform->buildReplace($table, array_keys($param)), $param);
 	}
 
 	/**
@@ -1103,7 +1082,7 @@ class Database
 			$this->connection->autocommit(false);
 		}
 
-		$success = $this->e("LOCK TABLES " . DBA::buildTableString([$table]) . " WRITE");
+		$success = $this->e($this->platform->buildLockTable($table));
 
 		if ($this->driver == self::PDO) {
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, $this->pdo_emulate_prepares);
@@ -1136,7 +1115,7 @@ class Database
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
 		}
 
-		$success = $this->e("UNLOCK TABLES");
+		$success = $this->e($this->platform->buildUnlockTables());
 
 		if ($this->driver == self::PDO) {
 			$this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, $this->pdo_emulate_prepares);
@@ -1339,17 +1318,9 @@ class Database
 		}
 
 
-		$table_string = DBA::buildTableString([$table]);
-
 		$condition_string = DBA::buildCondition($condition);
 
-		if (!empty($params['ignore'])) {
-			$ignore = 'IGNORE ';
-		} else {
-			$ignore = '';
-		}
-
-		$sql = "UPDATE " . $ignore . $table_string . " SET "
+		$sql = $this->platform->buildUpdatePrefix($table, !empty($params['ignore'])) . " SET "
 			. ((count($fields) > 0) ? implode(" = ?, ", array_map(DBA::quoteIdentifier(...), array_keys($fields))) . " = ?" : "")
 			. ((count($direct_fields) > 0) ? ((count($fields) > 0) ? " , " : "") . implode(" , ", $direct_fields) : "")
 			. $condition_string;
@@ -1458,7 +1429,7 @@ class Database
 	 * @see DBA::buildCondition()
 	 *
 	 * $params = ['order' => ['id', 'received' => true, 'created' => 'ASC'), 'limit' => 10];
-	 * @see DBA::buildParameter()
+	 * @see Database::buildParameter()
 	 *
 	 * $data = DBA::select($table, $fields, $condition, $params);
 	 *
@@ -1499,7 +1470,7 @@ class Database
 
 		$condition_string = DBA::buildCondition($condition);
 
-		$param_string = DBA::buildParameter($params);
+		$param_string = $this->buildParameter($params);
 
 		return "SELECT " . $select_string . " FROM " . $table_string . $condition_string . $param_string;
 	}
@@ -1711,6 +1682,17 @@ class Database
 	}
 
 	/**
+	 * Returns the connections visible to the current database user
+	 *
+	 * @return ServerProcess[]
+	 * @throws \Exception
+	 */
+	public function processes(): array
+	{
+		return array_map($this->platform->toServerProcess(...), $this->toArray($this->p($this->platform->buildProcessList())));
+	}
+
+	/**
 	 * Return a list of database processes
 	 *
 	 * @return array
@@ -1722,32 +1704,26 @@ class Database
 	{
 		$database = trim((string) $this->config->get('database', 'database'));
 
-		$ret  = $this->p('SHOW PROCESSLIST');
-		$data = $this->toArray($ret);
-
 		$processes = 0;
 		$max_time  = 0;
 		$max_query = '';
 		$states    = [];
-		foreach ($data as $process) {
-			if ($process['db'] != $database) {
+		foreach ($this->processes() as $process) {
+			if (($process->database ?? '') !== $database) {
 				continue;
 			}
 
 			// Filter out all non blocking processes
-			$state = trim((string) $process['State']);
-			if (in_array($state, ['', 'init', 'statistics', 'updating'])) {
+			if (in_array($process->state, ['', 'init', 'statistics', 'updating'])) {
 				continue;
 			}
 
-			if ($process['Time'] > $max_time) {
-				$max_time  = $process['Time'];
-				$max_query = $process['Info'];
+			if ($process->seconds > $max_time) {
+				$max_time  = $process->seconds;
+				$max_query = $process->query;
 			}
-			if (!isset($states[$state])) {
-				$states[$state] = 0;
-			}
-			++$states[$state];
+			$states[$process->state] ??= 0;
+			++$states[$process->state];
 			++$processes;
 		}
 
@@ -1780,7 +1756,21 @@ class Database
 			return false;
 		}
 
-		$result = $this->e("OPTIMIZE TABLE " . DBA::buildTableString([$table])) !== false;
+		// A waiting optimization blocks every further access to the table and to the tables that are connected via foreign keys.
+		// So we don't wait for long running queries to finish.
+		$lock_wait_timeout = $this->fetchFirst("SELECT @@SESSION.`lock_wait_timeout` AS `timeout`");
+		$this->e("SET SESSION `lock_wait_timeout` = " . self::OPTIMIZE_LOCK_WAIT_TIMEOUT);
+
+		$rows   = $this->toArray($this->p("OPTIMIZE TABLE " . DBA::buildTableString([$table])));
+		$errors = array_column(array_filter($rows, fn ($row): bool => ($row['Msg_type'] ?? '') === 'error'), 'Msg_text');
+		if (!empty($errors)) {
+			$this->logger->notice('Table optimization failed', ['table' => $table, 'errors' => $errors]);
+		}
+		$result = !empty($rows) && empty($errors);
+
+		if (!empty($lock_wait_timeout['timeout'])) {
+			$this->e("SET SESSION `lock_wait_timeout` = " . (int) $lock_wait_timeout['timeout']);
+		}
 
 		$this->releaseOptimizeLock();
 
@@ -1816,15 +1806,14 @@ class Database
 	 */
 	public function deleteSleepingProcesses()
 	{
-		$processes = $this->p("SHOW FULL PROCESSLIST");
-		while ($process = $this->fetch($processes)) {
-			if (($process['Command'] != 'Sleep') || ($process['Time'] < 300) || ($process['db'] != $this->databaseName())) {
+		$database = $this->databaseName();
+		foreach ($this->processes() as $process) {
+			if (!$process->sleeping || ($process->seconds < 300) || ($process->database !== $database)) {
 				continue;
 			}
 
-			$this->e("KILL ?", $process['Id']);
+			$this->e($this->platform->buildKillProcess(), $process->id);
 		}
-		$this->close($processes);
 	}
 
 	/**
@@ -1836,8 +1825,41 @@ class Database
 	 */
 	public function getVariable(string $name)
 	{
-		$result = $this->fetchFirst("SHOW GLOBAL VARIABLES WHERE `Variable_name` = ?", $name);
+		$result = $this->fetchFirst($this->platform->buildSelectVariable(), $name);
 		return $result['Value'] ?? null;
+	}
+
+	/**
+	 * Fetches a global status counter of the database server
+	 *
+	 * @return ?string The value, or null if the server has no such counter
+	 * @throws \Exception
+	 */
+	public function getStatus(string $name): ?string
+	{
+		$result = $this->fetchFirst($this->platform->buildSelectStatus(), $name);
+		return isset($result['Value']) ? (string) $result['Value'] : null;
+	}
+
+	/**
+	 * Returns how many connections the current database user may open
+	 *
+	 * @return int The limit, 0 if there is none
+	 * @throws \Exception
+	 */
+	public function maxUserConnections(): int
+	{
+		$result = $this->fetchFirst($this->platform->buildSelectSessionVariable(), 'max_user_connections');
+		$limit  = (int) ($result['Value'] ?? 0);
+
+		// A limit granted to the user overrides the server setting
+		$grants = $this->p($this->platform->buildListGrants());
+		while ($row = $this->fetch($grants)) {
+			$limit = $this->platform->connectionLimitFromGrant((string) array_shift($row)) ?? $limit;
+		}
+		$this->close($grants);
+
+		return $limit;
 	}
 
 	/**
@@ -1928,5 +1950,61 @@ class Database
 		if (!$this->isResult($r)) {
 			throw new \RuntimeException("Failed updating `$table`: " . $this->errorMessage());
 		}
+	}
+
+	/**
+	 * Returns the SQL parameter string built from the provided parameter array
+	 *
+	 * Expected format for each key:
+	 *
+	 * group_by:
+	 *  - list of column names
+	 *
+	 * order:
+	 *  - numeric keyed column name => ASC
+	 *  - associative element with boolean value => DESC (true), ASC (false)
+	 *  - associative element with string value => 'ASC' or 'DESC' literally
+	 *  - 'RAND()' => random order
+	 *
+	 * limit:
+	 *  - single numeric value => count
+	 *  - list with two numeric values => offset, count
+	 */
+	public function buildParameter(array $params = []): string
+	{
+		$groupby_string = '';
+		if (!empty($params['group_by'])) {
+			$groupby_string = " GROUP BY " . implode(', ', array_map(DBA::quoteIdentifier(...), $params['group_by']));
+		}
+
+		$order_string = '';
+		if (isset($params['order'])) {
+			$order_string = " ORDER BY ";
+			foreach ($params['order'] as $fields => $order) {
+				if ($order === 'RAND()') {
+					$order_string .= $this->platform->buildRandomOrder() . ", ";
+				} elseif (!is_int($fields)) {
+					if ($order !== 'DESC' && $order !== 'ASC') {
+						$order = $order ? 'DESC' : 'ASC';
+					}
+
+					$order_string .= DBA::quoteIdentifier($fields) . " " . $order . ", ";
+				} else {
+					$order_string .= DBA::quoteIdentifier($order) . ", ";
+				}
+			}
+			$order_string = substr($order_string, 0, -2);
+		}
+
+		$limit_string = '';
+		if (isset($params['limit']) && is_numeric($params['limit'])) {
+			$limit_string = $this->platform->buildLimit(intval($params['limit']));
+		}
+
+		if (isset($params['limit']) && is_array($params['limit'])) {
+			$limit_string = $this->platform->buildLimit(intval($params['limit'][1]), intval($params['limit'][0]));
+		}
+
+		return $groupby_string . $order_string . $limit_string;
 	}
 }

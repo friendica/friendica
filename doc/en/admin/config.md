@@ -318,6 +318,7 @@ If you want to have a more personalized closing line for the notification emails
 ## Outbound request restrictions
 
 Friendica rejects outbound requests to non-public IP addresses, including redirect targets.
+This also applies to the mail servers of the email connector, so a local or LAN IMAP server has to be listed as well.
 The node's own base URL is exempt.
 To allow other internal services, list their hostnames as a comma-separated string.
 Wildcards are allowed.

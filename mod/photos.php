@@ -16,7 +16,7 @@ use Friendica\Core\System;
 use Friendica\Database\DBA;
 use Friendica\Database\DBStructure;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\PhotoUploadFormEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Photo;
 use Friendica\Model\Profile;
@@ -322,6 +322,7 @@ function photos_content()
 	// photos/name/image/xxxxx
 	// photos/name/image/xxxxx/edit
 	// photos/name/image/xxxxx/drop
+	// photos/name/image/xxxxx/usage
 
 	$user = User::getByNickname(DI::args()->getArgv()[1] ?? '');
 	if (!DBA::isResult($user)) {
@@ -360,13 +361,11 @@ function photos_content()
 	}
 
 	// Setup permissions structures
-	$can_post       = false;
-	$visitor        = 0;
-	$contact        = null;
-	$remote_contact = false;
-	$contact_id     = 0;
-	$edit           = '';
-	$drop           = '';
+	$can_post = false;
+	$visitor  = 0;
+	$edit     = '';
+	$drop     = '';
+	$download = '';
 
 	$owner_uid = $user['uid'];
 
@@ -379,25 +378,9 @@ function photos_content()
 		$contact    = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
 
 		if (DBA::isResult($contact)) {
-			$can_post       = true;
-			$remote_contact = true;
-			$visitor        = $contact_id;
+			$can_post = true;
+			$visitor  = $contact_id;
 		}
-	}
-
-	// perhaps they're visiting - but not a community page, so they wouldn't have write access
-	if (!empty(DI::userSession()->getRemoteContactID($owner_uid)) && !$visitor) {
-		$contact_id = DI::userSession()->getRemoteContactID($owner_uid);
-
-		$contact = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
-
-		$remote_contact = DBA::isResult($contact);
-	}
-
-	if (!$remote_contact && DI::userSession()->getLocalUserId()) {
-		$contact_id = $_SESSION['cid'];
-
-		$contact = DBA::selectFirst('contact', [], ['id' => $contact_id, 'uid' => $owner_uid, 'blocked' => false, 'pending' => false]);
 	}
 
 	if ($user['hidewall'] && !DI::userSession()->isAuthenticated()) {
@@ -445,8 +428,8 @@ function photos_content()
 		$eventDispatcher = DI::eventDispatcher();
 
 		$ret = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::PHOTO_UPLOAD_FORM, $ret),
-		)->getArray();
+			new PhotoUploadFormEvent($ret),
+		)->getFormArray();
 
 		// Determine if we're in album context (uploading to a specific album)
 		$is_album_context = !empty($selname);
@@ -539,11 +522,11 @@ function photos_content()
 			MIN(`type`) AS `type`, MAX(`scale`) AS `scale`, MIN(`desc`) AS `desc`,
 			MIN(`created`) AS `created`
 			FROM `photo` WHERE `uid` = ? AND `album` = ?
-			AND `scale` <= 4 $sql_extra GROUP BY `resource-id` ORDER BY `created` $order LIMIT ? , ?",
+			AND `scale` <= 4 $sql_extra GROUP BY `resource-id` ORDER BY `created` $order LIMIT ? OFFSET ?",
 			intval($owner_uid),
 			DBA::escape($album),
-			$pager->getStart(),
 			$pager->getItemsPerPage(),
+			$pager->getStart(),
 		));
 
 		if ($cmd === 'drop') {
@@ -580,6 +563,10 @@ function photos_content()
 		} elseif ($can_post) {
 			$edit = [DI::l10n()->t('Edit Album'), 'photos/' . $user['nickname'] . '/album/' . bin2hex($album) . '/edit'];
 			$drop = [DI::l10n()->t('Delete album'), 'photos/' . $user['nickname'] . '/album/' . bin2hex($album) . '/drop'];
+		}
+
+		if ($is_owner && class_exists('ZipArchive')) {
+			$download = [DI::l10n()->t('Download album'), 'photos/' . $user['nickname'] . '/album/' . bin2hex($album) . '/download'];
 		}
 
 		if ($order_field === 'created') {
@@ -625,6 +612,7 @@ function photos_content()
 			'$order'    => $order,
 			'$edit'     => $edit,
 			'$drop'     => $drop,
+			'$download' => $download,
 			'$paginate' => $pager->renderFull($total),
 		]);
 
@@ -748,12 +736,15 @@ function photos_content()
 
 		if ($can_post && ($ph[0]['uid'] == $owner_uid)) {
 			$tools = [];
-			if ($cmd === 'edit') {
+			if (in_array($cmd, ['edit', 'usage'])) {
 				$tools['view'] = ['photos/' . $user['nickname'] . '/image/' . $datum, DI::l10n()->t('View photo')];
 			} else {
 				$tools['edit']    = ['photos/' . $user['nickname'] . '/image/' . $datum . '/edit', DI::l10n()->t('Edit photo')];
 				$tools['delete']  = ['photos/' . $user['nickname'] . '/image/' . $datum . '/drop', DI::l10n()->t('Delete photo')];
 				$tools['profile'] = ['settings/profile/photo/crop/' . $ph[0]['resource-id'], DI::l10n()->t('Use as profile picture')];
+				if ($is_owner) {
+					$tools['usage'] = ['photos/' . $user['nickname'] . '/image/' . $datum . '/usage', DI::l10n()->t('Used in posts')];
+				}
 			}
 
 			if (
@@ -816,6 +807,11 @@ function photos_content()
 			]);
 		}
 
+		$usage = null;
+		if ($cmd === 'usage' && $is_owner) {
+			$usage = DI::mediaUsageRenderer()->renderForPhoto($ph[0]['resource-id'], $owner_uid);
+		}
+
 		$photo_tpl = Renderer::getMarkupTemplate('photo_view.tpl');
 		$o .= Renderer::replaceMacros($photo_tpl, [
 			'$id'                          => $ph[0]['id'],
@@ -826,9 +822,11 @@ function photos_content()
 			'$nextlink'                    => $nextlink,
 			'$desc'                        => $ph[0]['desc'],
 			'$edit'                        => $edit,
+			'$usage'                       => $usage,
 			'$edit_text'                   => DI::l10n()->t('Edit'),
 			'$delete_text'                 => DI::l10n()->t('Delete'),
 			'$use_as_profile_picture_text' => DI::l10n()->t('Use as profile picture'),
+			'$usage_text'                  => DI::l10n()->t('Used in posts'),
 			'$back_text'                   => DI::l10n()->t('Back to viewing'),
 		]);
 

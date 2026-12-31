@@ -39,6 +39,9 @@ use Psr\Http\Message\UriInterface;
  */
 class GServer
 {
+	// Platforms whose channels are shown as video channels
+	public const VIDEO_PLATFORMS = ['peertube'];
+
 	// Directory types
 	public const DT_NONE     = 0;
 	public const DT_POCO     = 1;
@@ -137,6 +140,23 @@ class GServer
 
 
 	/**
+	 * Get the media type of the accounts on the given server
+	 *
+	 * @param int $gsid gserver id
+	 *
+	 * @return int|null Item::PT_VIDEO for video platforms, NULL when the media type can't be detected from the server
+	 */
+	public static function getMediaType(int $gsid): ?int
+	{
+		$gserver = DBA::selectFirst('gserver', ['platform'], ['id' => $gsid]);
+		if (in_array($gserver['platform'] ?? '', self::VIDEO_PLATFORMS, true)) {
+			return Item::PT_VIDEO;
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get the real ID for the given server URL, follows redirects.
 	 *
 	 * @param string $url
@@ -176,12 +196,11 @@ class GServer
 	{
 		$likePattern = 'http://' . strtr($pattern, ['_' => '\_', '%' => '\%', '?' => '_', '*' => '%']);
 
-		// The SUBSTRING_INDEX returns everything before the eventual third /, which effectively trims an
-		// eventual server path and keep only the server domain which we're matching against the pattern.
+		// The pattern is only matched against the server domain, so everything after the "/" behind "http://" is cut off.
 		$sql = "SELECT `gserver`.*, COUNT(*) AS `contacts`
 			FROM `gserver`
 			LEFT JOIN `contact` ON `gserver`.`id` = `contact`.`gsid`
-			WHERE SUBSTRING_INDEX(`gserver`.`nurl`, '/', 3) LIKE ?
+			WHERE SUBSTRING(`gserver`.`nurl`, 1, 6 + POSITION('/' IN CONCAT(SUBSTRING(`gserver`.`nurl`, 8), '/'))) LIKE ?
 			AND NOT `gserver`.`failed`
 			GROUP BY `gserver`.`id`";
 
@@ -283,6 +302,21 @@ class GServer
 		}
 
 		return $reachable;
+	}
+
+	/**
+	 * Checks whether a server has not answered for longer than the given number of days.
+	 * A limit of 0 disables the check.
+	 */
+	public static function isAbandoned(string $created, string $last_contact, int $days, string $now): bool
+	{
+		if ($days <= 0) {
+			return false;
+		}
+
+		$contact_time = max(strtotime($created) ?: 0, strtotime($last_contact) ?: 0);
+
+		return $contact_time < strtotime($now . ' -' . $days . ' day');
 	}
 
 	/**
@@ -639,10 +673,6 @@ class GServer
 
 		// When a nodeinfo is present, we don't need to dig further
 		$curlResult = DI::httpClient()->get($url . '/.well-known/nodeinfo', HttpClientAccept::JSON, [HttpClientOptions::REQUEST => HttpClientRequest::SERVERINFO]);
-		if ($curlResult->isTimeout()) {
-			self::setFailureByUrl($url);
-			return false;
-		}
 
 		if (!empty($network) && !in_array($network, Protocol::NATIVE_SUPPORT)) {
 			$serverdata = ['detection-method' => self::DETECT_MANUAL, 'network' => $network, 'platform' => '', 'version' => '', 'site_name' => '', 'info' => ''];
@@ -1960,6 +1990,11 @@ class GServer
 			return $serverdata;
 		}
 		$serverdata['network'] = $contact['network'];
+
+		// The AT Protocol probing can fail sporadically, in this case the provider is derived from the url.
+		if (($contact['network'] === Protocol::ATPROTO) && empty($serverdata['platform'])) {
+			$serverdata['platform'] = self::getAtProtoProvider($url);
+		}
 
 		if (in_array($serverdata['detection-method'], self::DETECT_UNSPECIFIC)) {
 			$serverdata['detection-method'] = self::DETECT_CONTACTS;

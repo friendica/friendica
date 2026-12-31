@@ -17,7 +17,8 @@ use Friendica\Content\Smilies;
 use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\DI;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\BbcodeToHtmlStartEvent;
+use Friendica\Event\BbcodeToMarkdownEndEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Event;
 use Friendica\Model\Post;
@@ -37,7 +38,7 @@ use GuzzleHttp\Psr7\Uri;
 class BBCode
 {
 	// Update this value to the current date whenever changes are made to BBCode::convert
-	public const VERSION = '2024-04-07';
+	public const VERSION = '2026-12-11';
 
 	public const INTERNAL     = 0;
 	public const EXTERNAL     = 1;
@@ -458,44 +459,46 @@ class BBCode
 
 		$embed_media = null;
 		if ($embed) {
-			if ($media->hasPlayerUrl() && $media->hasPlayerHeight()) {
-				$embed_media = DI::postMediaRepository()->getPlayerIframe($media);
-			} elseif ($media->hasEmbedHtml() && !$media->isPhoto()) {
-				$embed_media = DI::postMediaRepository()->getEmbedIframe($media);
-			}
+			$embed_media = DI::postMediaRepository()->getEmbedPlayer($media) ?: null;
 
 			if ($embed_media) {
 				$return .= $embed_media;
 			}
 		}
 
-		if (!isset($embed_media) && isset($media->name)) {
+		// The embedded player is shown together with the link card, so the source stays visible and reachable before the content is loaded
+		if (isset($media->name)) {
 			$preview_class = in_array($preview_mode, [self::PREVIEW_AUTO, self::PREVIEW_LARGE]) ? 'attachment-image' : 'attachment-preview';
 
 			$link_attributes = 'target="_blank" rel="noopener noreferrer"';
 
-			if ($preview_mode !== self::PREVIEW_NO_IMAGE && isset($media->preview)) {
+			// The metadata is provided by remote systems and must not contain HTML
+			$url  = Strings::escapeHtml((string) $media->url);
+			$name = Strings::escapeHtml($media->name);
+
+			if (!isset($embed_media) && $preview_mode !== self::PREVIEW_NO_IMAGE && isset($media->preview)) {
 				if ($media->previewWidth >= 500) {
-					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="%s" /></a><br>', $media->url, $link_attributes, self::proxyUrl($media->preview, $simplehtml, $uriid), $media->name, $preview_class);
+					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="%s" /></a><br>', $url, $link_attributes, Strings::escapeHtml(self::proxyUrl($media->preview, $simplehtml, $uriid)), $name, $preview_class);
 				} else {
-					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="attachment-preview" /></a><br>', $media->url, $link_attributes, self::proxyUrl($media->preview, $simplehtml, $uriid), $media->name);
+					$return .= sprintf('<a href="%s" %s><img src="%s" alt="" title="%s" class="attachment-preview" /></a><br>', $url, $link_attributes, Strings::escapeHtml(self::proxyUrl($media->preview, $simplehtml, $uriid)), $name);
 				}
 			}
 
-			$return .= sprintf('<h4><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></h4>', $media->url, $media->name);
+			$return .= sprintf('<h4><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></h4>', $url, $name);
 		}
 
-		if (!isset($embed_media) && !$hide_description && !empty($media->description) && $media->description != $media->name) {
+		if (!$hide_description && !empty($media->description) && $media->description != $media->name) {
 			// Sanitize the HTML
 			$return .= sprintf('<blockquote>%s</blockquote>', trim(HTML::purify($media->description)));
 		}
 
-		if (!isset($embed_media) && !empty($media->publisherUrl) && !empty($media->publisherName)) {
-			$provider_url = Network::sanitizeUrl((string) ($media->publisherUrl));
+		if (!empty($media->publisherUrl) && !empty($media->publisherName)) {
+			$provider_url   = Strings::escapeHtml(Network::sanitizeUrl((string) ($media->publisherUrl)));
+			$publisher_name = Strings::escapeHtml($media->publisherName);
 			if (!empty($media->authorName)) {
-				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s (%s)</a></sup>', $provider_url, $media->authorName, $media->publisherName);
+				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s (%s)</a></sup>', $provider_url, Strings::escapeHtml($media->authorName), $publisher_name);
 			} else {
-				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></sup>', $provider_url, $media->publisherName);
+				$return .= sprintf('<sup><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></sup>', $provider_url, $publisher_name);
 			}
 		}
 
@@ -687,7 +690,7 @@ class BBCode
 
 		$cnt = 0;
 		foreach ($images as $image) {
-			// We're depending on the property of 'foreach' (specified on the PHP website) that
+			// We depend on the property of 'foreach' (specified on the PHP website) that
 			// it loops over the array starting from the first element and going sequentially
 			// to the last element
 			$newbody = str_replace(
@@ -1319,18 +1322,17 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = ['bbcode2html' => $text];
-
-		$text_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::BBCODE_TO_HTML_START, $text_data),
-		)->getArray();
-
-		$text = $text_data['bbcode2html'] ?? $text;
+		$text = $eventDispatcher->dispatch(
+			new BbcodeToHtmlStartEvent($text),
+		)->getBbcode2html();
 
 		$ev = Event::fromBBCode($text);
 
-		$text = self::performWithEscapedTags($text, ['code'], function ($text) use ($simple_html, $for_plaintext, $uriid, $ev) {
-			$text = self::performWithEscapedTags($text, ['noparse', 'nobb', 'pre'], function ($text) use ($simple_html, $for_plaintext, $uriid, $ev) {
+		// The original text is only needed for the debug logging of invalid URLs
+		$source = $text;
+
+		$text = self::performWithEscapedTags($text, ['code'], function ($text) use ($simple_html, $for_plaintext, $uriid, $ev, $source) {
+			$text = self::performWithEscapedTags($text, ['noparse', 'nobb', 'pre'], function ($text) use ($simple_html, $for_plaintext, $uriid, $ev, $source) {
 				// Extract the private images which use data urls since preg has issues with
 				// large data sizes. Stash them away while we do bbcode conversion, and then put them back
 				// in after we've done all the regex matching. We cannot use any preg functions to do this.
@@ -1348,8 +1350,8 @@ class BBCode
 				$text = self::convertSpoilersToHtml($text);
 				$text = self::convertStructuresToHtml($text);
 
-				// We add URL without a surrounding URL at this time, since at a earlier stage it would had been too early,
-				// since the used regular expression won't touch URL inside of BBCode elements, but with the structural ones it should.
+				// We add URL without a surrounding URL at this time, since at an earlier stage it would have been too early,
+				// since the used regular expression won't touch URL inside BBCode elements, but with the structural ones it should.
 				// At a later stage we won't be able to exclude certain parts of the code.
 				$text = self::performWithEscapedTags($text, ['url', 'img', 'audio', 'video', 'youtube', 'vimeo', 'share', 'attachment', 'iframe', 'bookmark', 'map', 'embed'], function ($text) use ($simple_html, $for_plaintext) {
 					if (!$for_plaintext) {
@@ -1378,14 +1380,14 @@ class BBCode
 				$text = self::convertUrlToHtml($text, $simple_html, $for_plaintext);
 
 				// If the post only consists of an emoji, we display it larger than normal.
-				if (!$for_plaintext && DI::config()->get('system', 'big_emojis') && ($simple_html != self::DIASPORA) && Smilies::isEmojiPost($text)) {
+				if (!$for_plaintext && DI::config()->get('system', 'big_emojis') && ($simple_html === self::INTERNAL) && Smilies::isEmojiPost($text)) {
 					$text = '<span style="font-size: xx-large; line-height: normal;">' . $text . '</span>';
 				}
 
 				// Sanitize the created HTML.
-				$text = self::cleanupHtml($text);
+				$text = self::cleanupHtml($text, ['uri-id' => $uriid, 'mode' => $simple_html, 'bbcode' => $source]);
 
-				// This needs to be called after the cleanup, since otherwise some links are invalidated
+				// This needs to be called after the cleanup, as share blocks can generate relative links that are considered invalid by cleanupHtml()
 				$text = self::convertSharesToHtml($text, $simple_html, $uriid);
 
 				// Insert the previously extracted embedded image again.
@@ -1393,14 +1395,18 @@ class BBCode
 			}); // Escaped noparse, nobb, pre
 
 			// Remove escaping tags and replace new lines that remain
-			$text = preg_replace_callback('/\[(noparse|nobb)](.*?)\[\/\1]/ism', function ($match) {
-				return str_replace("\n", "<br>", $match[2]);
-			}, $text);
+			$text = preg_replace_callback(
+				'/\[(noparse|nobb)](.*?)\[\/\1]/ism',
+				fn ($match): string => str_replace("\n", "<br>", $match[2]),
+				$text,
+			);
 
 			// Additionally, [pre] tags preserve spaces
-			$text = preg_replace_callback("/\[pre\](.*?)\[\/pre\]/ism", function ($match) {
-				return str_replace([' ', "\n"], ['&nbsp;', "<br>"], htmlentities($match[1], ENT_NOQUOTES, 'UTF-8'));
-			}, (string) $text);
+			$text = preg_replace_callback(
+				"/\[pre\](.*?)\[\/pre\]/ism",
+				fn ($match): string => str_replace([' ', "\n"], ['&nbsp;', "<br>"], htmlentities($match[1], ENT_NOQUOTES, 'UTF-8')),
+				(string) $text,
+			);
 
 			return $text;
 		}); // Escaped code
@@ -1551,9 +1557,7 @@ class BBCode
 		if (str_contains($text, '[/map]')) {
 			$text = preg_replace_callback(
 				"/\[map\](.*?)\[\/map\]/ism",
-				function ($match) use ($simple_html) {
-					return str_replace($match[0], '<p class="map">' . Map::byLocation($match[1], $simple_html) . '</p>', $match[0]);
-				},
+				fn ($match): string => '<p class="map">' . Map::byLocation($match[1], $simple_html) . '</p>',
 				$text,
 			);
 		}
@@ -1561,9 +1565,7 @@ class BBCode
 		if (str_contains((string) $text, '[map=')) {
 			$text = preg_replace_callback(
 				"/\[map=(.*?)\]/ism",
-				function ($match) use ($simple_html) {
-					return str_replace($match[0], '<p class="map">' . Map::byCoordinates(str_replace('/', ' ', $match[1]), $simple_html) . '</p>', $match[0]);
-				},
+				fn ($match): string => '<p class="map">' . Map::byCoordinates(str_replace('/', ' ', $match[1]), $simple_html) . '</p>',
 				(string) $text,
 			);
 		}
@@ -1733,14 +1735,11 @@ class BBCode
 
 	private static function convertSpoilersToHtml(string $text): string
 	{
-		// Declare the format for [spoiler] layout
-		$SpoilerLayout = '<details class="spoiler"><summary>' . DI::l10n()->t('Click to open/close') . '</summary>$1</details>';
-
 		// Check for [spoiler] text
 		// handle nested quotes
 		$endlessloop = 0;
 		while ((str_contains((string) $text, "[/spoiler]")) && (str_contains((string) $text, "[spoiler]")) && (++$endlessloop < 20)) {
-			$text = preg_replace("/\[spoiler\](.*?)\[\/spoiler\]/ism", $SpoilerLayout, (string) $text);
+			$text = preg_replace("/\[spoiler\](.*?)\[\/spoiler\]/ism", '<details class="spoiler"><summary>' . DI::l10n()->t('Click to open/close') . '</summary>$1</details>', (string) $text);
 		}
 
 		// Check for [spoiler=Title] text
@@ -1789,14 +1788,12 @@ class BBCode
 
 		// Check for [quote=Author] text
 
-		$t_wrote = DI::l10n()->t('$1 wrote:');
-
 		// handle nested quotes
 		$endlessloop = 0;
 		while ((str_contains((string) $text, "[/quote]")) && (str_contains((string) $text, "[quote=")) && (++$endlessloop < 20)) {
 			$text = preg_replace(
 				"/\[quote=[\"\']*(.*?)[\"\']*\](.*?)\[\/quote\]/ism",
-				"<p><strong class=" . '"author"' . ">" . $t_wrote . "</strong></p><blockquote>$2</blockquote>",
+				"<p><strong class=" . '"author"' . ">" . DI::l10n()->t('$1 wrote:') . "</strong></p><blockquote>$2</blockquote>",
 				(string) $text,
 			);
 		}
@@ -1863,8 +1860,11 @@ class BBCode
 
 	private static function convertCryptToHtml(string $text): string
 	{
-		$text = preg_replace("/\[crypt\](.*?)\[\/crypt\]/ism", '<br><img src="' . DI::baseUrl() . '/images/lock_icon.gif" alt="' . DI::l10n()->t('Encrypted content') . '" title="' . DI::l10n()->t('Encrypted content') . '" /><br>', $text);
-		$text = preg_replace("/\[crypt(.*?)\](.*?)\[\/crypt\]/ism", '<br><img src="' . DI::baseUrl() . '/images/lock_icon.gif" alt="' . DI::l10n()->t('Encrypted content') . '" title="' . '$1' . ' ' . DI::l10n()->t('Encrypted content') . '" /><br>', (string) $text);
+		if (str_contains($text, '[crypt')) {
+			$text = preg_replace("/\[crypt\](.*?)\[\/crypt\]/ism", '<br><img src="' . DI::baseUrl() . '/images/lock_icon.gif" alt="' . DI::l10n()->t('Encrypted content') . '" title="' . DI::l10n()->t('Encrypted content') . '" /><br>', $text);
+			$text = preg_replace("/\[crypt(.*?)\](.*?)\[\/crypt\]/ism", '<br><img src="' . DI::baseUrl() . '/images/lock_icon.gif" alt="' . DI::l10n()->t('Encrypted content') . '" title="' . '$1' . ' ' . DI::l10n()->t('Encrypted content') . '" /><br>', (string) $text);
+		}
+
 		return $text;
 	}
 
@@ -1915,9 +1915,7 @@ class BBCode
 
 		$text = preg_replace_callback(
 			"/\[embed\](.*?)\[\/embed\]/ism",
-			function ($match) use ($max_length) {
-				return '<a class="embed" href="' . self::escapeUrl(Network::sanitizeUrl($match[1])) . '">' . Strings::getStyledURL(Network::sanitizeUrl($match[1]), $max_length) . "</a>";
-			},
+			fn ($match): string => '<a class="embed" href="' . self::escapeUrl(Network::sanitizeUrl($match[1])) . '">' . Strings::getStyledURL(Network::sanitizeUrl($match[1]), $max_length) . "</a>",
 			$text,
 		);
 
@@ -1948,20 +1946,14 @@ class BBCode
 				'<a href="$2" class="mention hashtag" rel="tag">$1<span>$3</span></a>',
 				(string) $text,
 			);
-		} elseif (in_array($simple_html, [self::EXTERNAL, self::TWITTER_API])) {
-			$text = preg_replace(
-				"/([@!])\[url\=(.*?)\](.*?)\[\/url\]/ism",
-				'<bdi>$1<a href="$2" class="userinfo mention" title="$3">$3</a></bdi>',
-				(string) $text,
-			);
-		} elseif ($simple_html == self::INTERNAL) {
+		} elseif (in_array($simple_html, [self::INTERNAL, self::EXTERNAL, self::TWITTER_API])) {
 			if (preg_match_all("/([@!])\[url\=(.*?)\](.*?)\[\/url\]/ism", (string) $text, $matches, PREG_SET_ORDER)) {
 				foreach ($matches as $match) {
 					$contact = Contact::getByURL($match[2], false, ['network', 'url', 'alias']);
 					if (!empty($contact)) {
 						$url = Contact::getProfileLink($contact);
 					} else {
-						$url = $match[2];
+						$url = DI::atpActor()->getProfileLink($match[2]) ?: $match[2];
 					}
 					$text = str_replace($match[0], '<bdi>' . $match[1] . '<a href="' . $url . '" class="userinfo mention" title="' . $match[3] . '">' . $match[3] . '</a></bdi>', $text);
 				}
@@ -2007,17 +1999,13 @@ class BBCode
 		// Handle Diaspora posts
 		$text = preg_replace_callback(
 			"&\[url=/?posts/([^\[\]]*)\](.*)\[\/url\]&Usi",
-			function ($match) {
-				return "[url=" . DI::baseUrl() . "/display/" . $match[1] . "]" . $match[2] . "[/url]";
-			},
+			fn ($match): string => "[url=" . DI::baseUrl() . "/display/" . $match[1] . "]" . $match[2] . "[/url]",
 			(string) $text,
 		);
 
 		$text = preg_replace_callback(
 			"&\[url=/people\?q\=(.*)\](.*)\[\/url\]&Usi",
-			function ($match) {
-				return "[url=" . DI::baseUrl() . "/search?search=%40" . $match[1] . "]" . $match[2] . "[/url]";
-			},
+			fn ($match): string => "[url=" . DI::baseUrl() . "/search?search=%40" . $match[1] . "]" . $match[2] . "[/url]",
 			(string) $text,
 		);
 
@@ -2099,9 +2087,7 @@ class BBCode
 	{
 		return preg_replace_callback(
 			"/\[url\](.*?)\[\/url\]/ism",
-			function ($match) {
-				return "[url=" . self::escapeUrl($match[1]) . "]" . $match[1] . "[/url]";
-			},
+			fn ($match): string => "[url=" . self::escapeUrl($match[1]) . "]" . $match[1] . "[/url]",
 			$text,
 		);
 	}
@@ -2116,9 +2102,7 @@ class BBCode
 
 		$text = preg_replace_callback(
 			"/\[url\](.*?)\[\/url\]/ism",
-			function ($match) use ($max_length) {
-				return "[url=" . self::escapeUrl($match[1]) . "]" . Strings::getStyledURL($match[1], $max_length) . "[/url]";
-			},
+			fn ($match): string => "[url=" . self::escapeUrl($match[1]) . "]" . Strings::getStyledURL($match[1], $max_length) . "[/url]",
 			$text,
 		);
 		$text = preg_replace_callback(
@@ -2153,16 +2137,22 @@ class BBCode
 
 		$text = self::convertShare(
 			$text,
-			function (array $attributes, array $author_contact, $content, $is_quote_share) use ($simple_html) {
-				return self::convertShareCallback($attributes, $author_contact, $content, $is_quote_share, $simple_html);
-			},
+			fn (array $attributes, array $author_contact, $content, $is_quote_share): string
+				=> self::convertShareCallback($attributes, $author_contact, $content, $is_quote_share, $simple_html),
 			$uriid,
 		);
 
 		return $text;
 	}
 
-	private static function cleanupHtml(string $text): string
+	/**
+	 * Cleans up the generated HTML and invalidates links and sources with a protocol that isn't allowed
+	 *
+	 * @param string $text    The generated HTML
+	 * @param array  $context Information that is logged when an invalid protocol is found: "uri-id", "mode" and the original "bbcode"
+	 * @return string Cleaned up HTML
+	 */
+	private static function cleanupHtml(string $text, array $context = []): string
 	{
 		/// @todo What is the meaning of these lines?
 		$text = preg_replace('/\[\&amp\;([#a-z0-9]+)\;\]/', '&$1;', $text);
@@ -2181,9 +2171,12 @@ class BBCode
 			$value = preg_quote($value, '#');
 		});
 
-		$text = preg_replace(
+		$text = preg_replace_callback(
 			'#<([^>]*?)(src)="(?!' . implode('|', $allowed_src_protocols) . ')(.*?)"(.*?)>#ism',
-			'<$1$2=""$4 data-original-src="$3" class="invalid-src" title="' . DI::l10n()->t('Invalid source protocol') . '">',
+			function (array $matches) use ($context): string {
+				DI::logger()->debug('Invalid source protocol', ['src' => $matches[3], 'tag' => $matches[0]] + $context);
+				return '<' . $matches[1] . $matches[2] . '=""' . $matches[4] . ' data-original-src="' . $matches[3] . '" class="invalid-src" title="' . DI::l10n()->t('Invalid source protocol') . '">';
+			},
 			(string) $text,
 		);
 
@@ -2202,7 +2195,14 @@ class BBCode
 		});
 
 		$regex = '#<([^>]*?)(href)="(?!' . implode('|', $allowed_link_protocols) . ')(.*?)"(.*?)>#ism';
-		$text  = preg_replace($regex, '<$1$2="javascript:void(0)"$4 data-original-href="$3" class="invalid-href" title="' . DI::l10n()->t('Invalid link protocol') . '">', (string) $text);
+		$text  = preg_replace_callback(
+			$regex,
+			function (array $matches) use ($context): string {
+				DI::logger()->debug('Invalid link protocol', ['href' => $matches[3], 'tag' => $matches[0]] + $context);
+				return '<' . $matches[1] . $matches[2] . '="javascript:void(0)"' . $matches[4] . ' data-original-href="' . $matches[3] . '" class="invalid-href" title="' . DI::l10n()->t('Invalid link protocol') . '">';
+			},
+			(string) $text,
+		);
 
 		return $text;
 	}
@@ -2304,9 +2304,7 @@ class BBCode
 		$url_search_string = "^\[\]";
 		$text              = preg_replace_callback(
 			"/#\[url\=([$url_search_string]*)\](.*?)\[\/url\]/i",
-			function ($matches) {
-				return '#' . str_replace(' ', '_', $matches[2]);
-			},
+			fn ($matches) => '#' . str_replace(' ', '_', $matches[2]),
 			$text,
 		);
 
@@ -2359,13 +2357,9 @@ class BBCode
 
 		$eventDispatcher = DI::eventDispatcher();
 
-		$text_data = ['bbcode2markdown' => $text];
-
-		$text_data = $eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::BBCODE_TO_MARKDOWN_END, $text_data),
-		)->getArray();
-
-		$text = $text_data['bbcode2markdown'] ?? $text;
+		$text = $eventDispatcher->dispatch(
+			new BbcodeToMarkdownEndEvent($text),
+		)->getBbcode2markdown();
 
 		DI::profiler()->stopRecording();
 

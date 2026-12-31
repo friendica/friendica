@@ -19,7 +19,7 @@ class ACLTest extends FixtureTestCase
 	 */
 	public function testCheckAclInput(): void
 	{
-		$result = ACL::isValidContact('<aclstring>', 42);
+		$result = ACL::isValidContact('<aclstring>', 1042);
 		self::assertFalse($result);
 	}
 
@@ -30,7 +30,24 @@ class ACLTest extends FixtureTestCase
 	 */
 	public function testCheckAclInputWithEmptyAclString(): void
 	{
-		$result = ACL::isValidContact('', 42);
+		$result = ACL::isValidContact('', 1042);
 		self::assertTrue($result);
+	}
+
+	public function testContactIdWithTrailingCharactersIsInvalid(): void
+	{
+		self::assertTrue(ACL::isValidContact('<3042>', 1042));
+		self::assertFalse(ACL::isValidContact('<3042abc>', 1042));
+	}
+
+	public function testOwnCircleIsValid(): void
+	{
+		self::assertTrue(ACL::isValidCircle('<701><702>', 1042));
+	}
+
+	public function testForeignOrMalformedCircleIsInvalid(): void
+	{
+		self::assertFalse(ACL::isValidCircle('<701>', 1043));
+		self::assertFalse(ACL::isValidCircle('<701abc>', 1042));
 	}
 }

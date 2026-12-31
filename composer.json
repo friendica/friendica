@@ -14,7 +14,6 @@
 	},
 	"require": {
 		"php": "8.2.* || 8.3.* || 8.4.* || 8.5.*",
-		"ext-apcu": "*",
 		"ext-ctype": "*",
 		"ext-curl": "*",
 		"ext-dom": "*",
@@ -23,6 +22,7 @@
 		"ext-gmp": "*",
 		"ext-iconv": "*",
 		"ext-imagick": "*",
+		"ext-intl": "*",
 		"ext-json": "*",
 		"ext-libxml": "*",
 		"ext-mbstring": "*",
@@ -43,11 +43,10 @@
 		"guzzlehttp/oauth-subscriber": "^0.9.1",
 		"james-heinrich/getid3": "^1.9",
 		"kornrunner/blurhash": "^1.2",
-		"league/html-to-markdown": "^4.8",
+		"league/html-to-markdown": "^5.2.3",
 		"level-2/dice": "^4",
 		"lightopenid/lightopenid": "dev-master",
 		"matriphe/iso-639": "^1.2",
-		"mattwright/urlresolver": "^2.0",
 		"michelf/php-markdown": "^1.7",
 		"minishlink/web-push": "^10",
 		"mobiledetect/mobiledetectlib": "^4.11",
@@ -55,12 +54,11 @@
 		"nikic/fast-route": "^1.3",
 		"npm-asset/chart.js": "^2.8",
 		"npm-asset/cropperjs": "1.2.2",
-		"npm-asset/unpoly": "^3.14.0",
-		"npm-asset/dompurify": "^1.0",
+		"npm-asset/dompurify": "^3.4.17",
 		"npm-asset/es-jquery-sortable": "^0.9.13",
 		"npm-asset/fullcalendar": "^3.10",
 		"npm-asset/imagesloaded": "4.1.4",
-		"npm-asset/jgrowl": "^1.4",
+		"npm-asset/jgrowl": "^1.6.0",
 		"npm-asset/jquery": "^2.0",
 		"npm-asset/jquery-colorbox": "^1.6",
 		"npm-asset/jquery-datetimepicker": "^2.5",
@@ -69,6 +67,7 @@
 		"npm-asset/perfect-scrollbar": "0.6.16",
 		"npm-asset/remixicon": "^4.6",
 		"npm-asset/typeahead.js": "^0.11.1",
+		"npm-asset/unpoly": "~3.14.3",
 		"oomphinc/composer-installers-extender": "^2.0",
 		"paragonie/hidden-string": "^2.2",
 		"patrickschur/language-detection": "^5.0.0",
@@ -89,10 +88,12 @@
 		"xemlock/htmlpurifier-html5": "^0.1.11"
 	},
 	"suggest": {
+		"ext-apcu": "To use APCu as a caching provider",
 		"ext-imagick": "For faster image processing",
 		"ext-redis": "To use Redis as a locking or caching provider",
-		"ext-pdo": "To use PDO as a database driver, has priority over mysqli unless database.disable_pdo is set",
-		"ext-mysqli": "To use mysqli as a databse driver"
+		"ext-pdo": "To use PDO as a database driver",
+		"ext-mysqli": "Deprecated database driver, only used if PDO is unavailable or database.disable_pdo is set",
+		"ext-zip": "To allow downloading a whole photo album as a ZIP file"
 	},
 	"repositories": [
 		{
@@ -160,6 +161,7 @@
 		]
 	},
 	"require-dev": {
+		"deptrac/deptrac": "^3.0",
 		"friendsofphp/php-cs-fixer": "^3.94",
 		"mikey179/vfsstream": "^1.6",
 		"mockery/mockery": "^1.3",
@@ -197,9 +199,18 @@
 		"test:functional": "phpunit -c tests/phpunit.xml --testsuite functional",
 		"test:legacy": "phpunit -c tests/phpunit.xml --testsuite legacy",
 		"phpmd": "phpmd src/ text .phpmd-ruleset.xml --color --cache",
-		"phpstan": "phpstan analyze --memory-limit 1024M --configuration .phpstan.neon",
+		"phpstan": [
+			"@phpstan:check-ignores",
+			"phpstan analyze --memory-limit 1024M --configuration .phpstan.neon"
+		],
+		"phpstan:check-ignores": "sh -c '! grep -n \"^ *count:\" .phpstan.neon || { echo \"Ignores in .phpstan.neon must not use count, list the files with paths instead\" >&2; exit 1; }' --",
+		"deptrac": [
+			"@php -d memory_limit=1G vendor/bin/deptrac analyse --no-progress --config-file=deptrac.yaml",
+			"@php -d memory_limit=1G vendor/bin/deptrac debug:unassigned --config-file=deptrac.yaml"
+		],
+		"deptrac:generate-baseline": "@php -d memory_limit=1G vendor/bin/deptrac analyse --no-progress --config-file=deptrac.yaml --formatter=baseline --output=deptrac-baseline.yaml",
 		"phpstan:generate-baseline": "phpstan --generate-baseline=.phpstan-baseline.neon --memory-limit=1024M --configuration=.phpstan.neon",
-		"lint": "find . -name \\*.php -not -path './vendor/*' -not -path './view/asset/*' -print0 | xargs -0 -n1 php -l",
+		"lint": "find . -name \\*.php -not -path './vendor/*' -not -path './view/asset/*' -print0 | xargs -0 -n1 -P\"$(getconf _NPROCESSORS_ONLN)\" php -l",
 		"docker:translate": "docker run --rm -v $PWD:/data -w /data friendicaci/transifex bin/run_xgettext.sh",
 		"lang:recreate": "bin/run_xgettext.sh",
 		"cs:check": "php-cs-fixer check --diff",
@@ -209,6 +220,7 @@
 		"qa": [
 			"@phpstan",
 			"@addons:phpstan",
+			"@deptrac",
 			"@test:unit",
 			"@test:legacy",
 			"@rector:check",
@@ -221,7 +233,7 @@
 			"@lang:recreate",
 			"@db:update-structure"
 		],
-		"db:update-structure": "bin/console.php dbstructure dumpsql > database.sql",
+		"db:update-structure": "php -d display_errors=stderr bin/console.php dbstructure dumpsql > database.sql.tmp && mv database.sql.tmp database.sql || (rm -f database.sql.tmp; exit 1)",
 		"install:prod": "@composer install -o --no-dev"
 	}
 }

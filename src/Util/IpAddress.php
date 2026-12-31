@@ -31,6 +31,7 @@ final class IpAddress
 		'v6' => [
 			'::/128',             // Unspecified (RFC 4291)
 			'::1/128',            // Loopback (RFC 4291)
+			'64:ff9b:1::/48',     // Local-use NAT64, the embedded IPv4 has no fixed offset (RFC 8215)
 			'100::/64',           // Discard only (RFC 6666)
 			'2001:db8::/32',      // Documentation (RFC 3849)
 			'fc00::/7',           // Unique local (RFC 4193)
@@ -41,9 +42,11 @@ final class IpAddress
 
 	/** @var array<string, int> IPv6 CIDR ranges mapped to their embedded IPv4 byte offset. */
 	private const EMBEDDED_IPV4_RANGES = [
-		'::ffff:0:0/96' => 12, // IPv4 mapped (RFC 4291)
-		'64:ff9b::/96'  => 12, // NAT64 (RFC 6052)
-		'2002::/16'     => 2,  // 6to4 (RFC 3056)
+		'::ffff:0:0/96'   => 12, // IPv4 mapped (RFC 4291)
+		'::ffff:0:0:0/96' => 12, // IPv4 translated (RFC 6145)
+		'::/96'           => 12, // IPv4 compatible, deprecated (RFC 4291)
+		'64:ff9b::/96'    => 12, // NAT64 (RFC 6052)
+		'2002::/16'       => 2,  // 6to4 (RFC 3056)
 	];
 
 	/** Checks whether an address is invalid or non-public. */

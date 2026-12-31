@@ -8,6 +8,7 @@
 namespace Friendica\Test\src\Content\Text;
 
 use Friendica\Content\Text\BBCode;
+use Friendica\Content\Text\HTML;
 use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Network\HTTPException\InternalServerErrorException;
@@ -16,9 +17,6 @@ use Friendica\Util\Strings;
 
 class BBCodeTest extends FixtureTestCase
 {
-	/** @var \HTMLPurifier */
-	public $HTMLPurifier;
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -27,18 +25,6 @@ class BBCodeTest extends FixtureTestCase
 		DI::config()->set('system', 'url', 'https://friendica.local');
 		DI::config()->set('system', 'no_smilies', false);
 		DI::config()->set('system', 'big_emojis', false);
-
-		$config = \HTMLPurifier_HTML5Config::createDefault();
-		$config->set('HTML.Doctype', 'HTML5');
-		$config->set('Attr.AllowedRel', [
-			'noreferrer' => true,
-			'noopener'   => true,
-		]);
-		$config->set('Attr.AllowedFrameTargets', [
-			'_blank' => true,
-		]);
-
-		$this->HTMLPurifier = new \HTMLPurifier($config);
 	}
 
 	public static function dataLinks()
@@ -134,7 +120,7 @@ class BBCodeTest extends FixtureTestCase
 	public function testAutoLinking(string $data, bool $assertHTML): void
 	{
 		$output = BBCode::convert($data);
-		$assert = $this->HTMLPurifier->purify('<a href="' . $data . '" target="_blank" rel="noopener noreferrer">' . Strings::getStyledURL($data) . '</a>');
+		$assert = HTML::purify('<a href="' . $data . '" target="_blank" rel="noopener noreferrer">' . Strings::getStyledURL($data) . '</a>');
 		if ($assertHTML) {
 			self::assertEquals($assert, $output);
 		} else {
@@ -305,7 +291,7 @@ Karl Marx - Die ursprüngliche Akkumulation
 				'text'     => '&[code]&[/code]',
 			],
 			'bug-12701-quotes' => [
-				'expected' => '[![abc"fgh](https://domain.tld/photo/86912721086415cdc8e0a03226831581-1.png)](https://domain.tld/photos/user/image/86912721086415cdc8e0a03226831581)',
+				'expected' => '[![abc&quot;fgh](https://domain.tld/photo/86912721086415cdc8e0a03226831581-1.png)](https://domain.tld/photos/user/image/86912721086415cdc8e0a03226831581)',
 				'text'     => '[url=https://domain.tld/photos/user/image/86912721086415cdc8e0a03226831581][img=https://domain.tld/photo/86912721086415cdc8e0a03226831581-1.png]abc"fgh[/img][/url]',
 			],
 			'bug-12701-no-quotes' => [
@@ -713,6 +699,52 @@ Lucas: For the right price, yes.[/share]',
 		self::assertEquals($expected, $actual);
 	}
 
+	public static function dataShareModes(): array
+	{
+		return [
+			'internal' => [BBCode::INTERNAL],
+			'external' => [BBCode::EXTERNAL],
+		];
+	}
+
+	/**
+	 * The share template contains relative links that must survive the HTML sanitizing.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataShareModes')]
+	public function testShareKeepsRelativeLinks(int $simpleHtml): void
+	{
+		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+
+		$text = "[share author='Author' profile='https://domain.tld/profile/author' link='https://domain.tld/display/abc123' posted='2026-01-01 00:00:00' guid='abc123']Shared body[/share]";
+
+		$actual = BBCode::convertForUriId(0, $text, $simpleHtml);
+
+		self::assertStringContainsString('href="/display/abc123"', $actual);
+		self::assertStringNotContainsString('src=""', $actual);
+		self::assertStringNotContainsString('invalid-href', $actual);
+	}
+
+	public static function dataShareUnsafeLinks(): array
+	{
+		return [
+			'internal' => [BBCode::INTERNAL],
+			'external' => [BBCode::EXTERNAL],
+			'diaspora' => [BBCode::DIASPORA],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataShareUnsafeLinks')]
+	public function testShareDropsUnsafeLinks(int $simpleHtml): void
+	{
+		Renderer::registerTemplateEngine(\Friendica\Render\FriendicaSmartyEngine::class);
+
+		$text = "[share author='Author' profile='javascript:alert(1)' link='javascript:alert(2)' posted='2026-01-01 00:00:00' guid='abc123']Shared body[/share]";
+
+		$actual = BBCode::convertForUriId(0, $text, $simpleHtml);
+
+		self::assertStringNotContainsString('href="javascript:alert', $actual);
+	}
+
 	public static function dataProfileLink(): array
 	{
 		return [
@@ -740,7 +772,7 @@ Lucas: For the right price, yes.[/share]',
 	{
 		return [
 			'player-rich' => [
-				'expected' => 'text <div class="type-link"><iframe class="embed" src="http://domain.tld/player" style="" height="480px" width="620px" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-same-origin allow-scripts allow-popups"></iframe>' . "\n</div>",
+				'expected' => 'text <div class="type-link"><iframe class="embed" src="http://domain.tld/player" style="" height="480px" width="620px" data-host="domain.tld" data-link="http://domain.tld/page" data-preview="" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-same-origin allow-scripts allow-popups"></iframe>' . "\n" . '<h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title</a></h4><blockquote>description</blockquote><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">author_name (provider_name)</a></sup></div>',
 				'data'     => [
 					'author_name'   => 'author_name',
 					'author_url'    => 'http://domain.tld/author_url',
@@ -760,7 +792,7 @@ Lucas: For the right price, yes.[/share]',
 				],
 			],
 			'embed-rich' => [
-				'expected' => 'text <div class="type-link"><iframe class="embed" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;padding:0;height:100%;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;iframe src=&quot;http://domain.tld/player&quot;&gt;&lt;/iframe&gt;&lt;/body&gt;&lt;/html&gt;" style="" height="480px" width="620px" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"></iframe>' . "\n</div>",
+				'expected' => 'text <div class="type-link"><iframe class="embed" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;padding:0;height:100%;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;iframe src=&quot;http://domain.tld/player&quot;&gt;&lt;/iframe&gt;&lt;/body&gt;&lt;/html&gt;" style="" height="480px" width="620px" data-host="" data-link="http://domain.tld/page" data-preview="" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"></iframe>' . "\n" . '<h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title</a></h4><blockquote>description</blockquote><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">author_name (provider_name)</a></sup></div>',
 				'data'     => [
 					'author_name'   => 'author_name',
 					'author_url'    => 'http://domain.tld/author_url',
@@ -781,7 +813,7 @@ Lucas: For the right price, yes.[/share]',
 				],
 			],
 			'player-video' => [
-				'expected' => 'text <div class="type-link"><iframe class="embed" src="http://domain.tld/player" style="aspect-ratio:620/480;" height="" width="100%" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-same-origin allow-scripts allow-popups"></iframe>' . "\n</div>",
+				'expected' => 'text <div class="type-link"><iframe class="embed" src="http://domain.tld/player" style="aspect-ratio:620/480;" height="" width="100%" data-host="domain.tld" data-link="http://domain.tld/page" data-preview="" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-same-origin allow-scripts allow-popups"></iframe>' . "\n" . '<h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title</a></h4><blockquote>description</blockquote><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">author_name (provider_name)</a></sup></div>',
 				'data'     => [
 					'author_name'   => 'author_name',
 					'author_url'    => 'http://domain.tld/author_url',
@@ -801,7 +833,7 @@ Lucas: For the right price, yes.[/share]',
 				],
 			],
 			'embed-video' => [
-				'expected' => 'text <div class="type-link"><iframe class="embed" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;padding:0;height:100%;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;iframe src=&quot;http://domain.tld/player&quot;&gt;&lt;/iframe&gt;&lt;/body&gt;&lt;/html&gt;" style="aspect-ratio:620/480;" height="" width="100%" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"></iframe>' . "\n</div>",
+				'expected' => 'text <div class="type-link"><iframe class="embed" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;padding:0;height:100%;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;iframe src=&quot;http://domain.tld/player&quot;&gt;&lt;/iframe&gt;&lt;/body&gt;&lt;/html&gt;" style="aspect-ratio:620/480;" height="" width="100%" data-host="" data-link="http://domain.tld/page" data-preview="" scrolling="no" frameborder="0" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-popups"></iframe>' . "\n" . '<h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title</a></h4><blockquote>description</blockquote><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">author_name (provider_name)</a></sup></div>',
 				'data'     => [
 					'author_name'   => 'author_name',
 					'author_url'    => 'http://domain.tld/author_url',
@@ -819,6 +851,19 @@ Lucas: For the right price, yes.[/share]',
 					'embed_html'    => '<iframe src="http://domain.tld/player"></iframe>',
 					'embed_width'   => 620,
 					'embed_height'  => 480,
+				],
+			],
+			'html-in-metadata' => [
+				'expected' => 'text <div class="type-link"><h4><a href="http://domain.tld/page" target="_blank" rel="noopener noreferrer">title&quot; onmouseover=&quot;alert(1)</a></h4><sup><a href="http://domain.tld/provider_url" target="_blank" rel="noopener noreferrer">&lt;img src=x onerror=alert(2)&gt; (provider&lt;img src=x onerror=alert(3)&gt;)</a></sup></div>',
+				'data'     => [
+					'author_name'   => '<img src=x onerror=alert(2)>',
+					'author_url'    => 'http://domain.tld/author_url',
+					'provider_name' => 'provider<img src=x onerror=alert(3)>',
+					'provider_url'  => 'http://domain.tld/provider_url',
+					'text'          => 'text',
+					'title'         => 'title" onmouseover="alert(1)',
+					'type'          => 'link',
+					'url'           => 'http://domain.tld/page',
 				],
 			],
 		];

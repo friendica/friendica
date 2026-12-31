@@ -1,0 +1,17 @@
+{
+    "@id": "https://events.example/?p=42",
+    "@type": "http://schema.org/Event",
+    "http://schema.org/location": {
+        "@type": "http://schema.org/Place",
+        "http://schema.org/address": {
+            "@type": "http://schema.org/PostalAddress",
+            "http://schema.org/streetAddress": "Main street 1"
+        },
+        "http://schema.org/name": "Town hall"
+    },
+    "http://schema.org/name": "Meetup",
+    "http://schema.org/startTime": "2026-11-01T18:00:00Z",
+    "as:attributedTo": {
+        "@id": "https://events.example/author/alice/"
+    }
+}

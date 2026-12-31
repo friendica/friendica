@@ -115,6 +115,11 @@ class Notifications extends BaseApi
 				Post\UserNotification::TYPE_SHARED]);
 		}
 
+		if (in_array(Notification::TYPE_POLL, $request['exclude_types'])) {
+			$condition = DBA::mergeConditions($condition, ["NOT `type` IN (?)",
+				Post\UserNotification::TYPE_POLL]);
+		}
+
 		if ($request['summary']) {
 			$count = DI::notification()->countForUser($uid, $condition);
 			$this->earlyJsonExit(['count' => $count]);
@@ -130,9 +135,12 @@ class Notifications extends BaseApi
 			);
 
 			foreach ($Notifications as $Notification) {
+				// Always advance the paging boundary, even when a notification can't be converted below,
+				// so a run of unconvertible notifications doesn't make the pagination get stuck on the same page.
+				self::setBoundaries($Notification->id);
+
 				try {
 					$mstdnNotifications[] = DI::mstdnNotification()->createFromNotification($Notification);
-					self::setBoundaries($Notification->id);
 				} catch (\Exception) {
 					// Skip this notification
 				}

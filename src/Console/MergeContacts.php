@@ -46,7 +46,7 @@ HELP;
 
 	protected function doExecute(): int
 	{
-		$duplicates = $this->dba->p("SELECT COUNT(*) AS `total`, `uri-id`, MAX(`url`) AS `url` FROM `contact` WHERE `uid` = 0 GROUP BY `uri-id` HAVING total > 1");
+		$duplicates = $this->dba->p("SELECT COUNT(*) AS `total`, `uri-id`, MAX(`url`) AS `url` FROM `contact` WHERE `uid` = 0 GROUP BY `uri-id` HAVING COUNT(*) > 1");
 		while ($duplicate = $this->dba->fetch($duplicates)) {
 			$this->out($this->l10n->t('%d %s, %d duplicates.', $duplicate['uri-id'], $duplicate['url'], $duplicate['total']));
 			if ($this->getOption(['e', 'execute'], false)) {

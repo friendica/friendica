@@ -43,7 +43,11 @@ const NAVIGATE_TARGET =
   'nav#topbar-first, div#topbar-second:maybe, main:maybe, ' +
   '#content-section:maybe, #aside-section:maybe, #right-aside-section:maybe';
 
+const SNAPSHOT_LIMIT = 3;
+const SNAPSHOT_MAX_AGE = 30 * 60 * 1000;
+
 const pendingScriptSyncs = new Map();
+let backButtonUsed = false;
 let lastScriptSync = Promise.resolve();
 
 /**
@@ -57,6 +61,12 @@ function configureUnpoly() {
   up.layer.config.any.mainTargets = MAIN_TARGETS;
   up.layer.config.root.mainTargets = MAIN_TARGETS;
   up.fragment.config.navigateOptions.target = NAVIGATE_TARGET;
+
+  // Back/forward restores ['body'] by default, which replaces <body> itself.
+  // Listeners bound once to document.body (emoji picker, frio's modal.js)
+  // then sit on a detached element and stop working.
+  // Restore the same containers as a normal navigation, 'body' stays the fallback.
+  up.history.config.restoreTargets = [NAVIGATE_TARGET, 'body'];
 
   up.fragment.config.navigateOptions.cache = false;
   up.fragment.config.navigateOptions.scroll = 'top';
@@ -98,13 +108,15 @@ function configureUnpoly() {
   up.link.config.followSelectors.push('a[href]');
   up.form.config.submitSelectors.push('form[method="get" i]');
 
-  // Links Unpoly must not intercept. Fancybox and onclick links carry their
+  // Links Unpoly must not intercept. Fancybox, modal, onclick and POST links carry their
   // own behavior; anything else needing an exception uses up-follow="false"
   // on the link itself (e.g. the delegation links in Nav.php's templates).
   up.link.config.noFollowSelectors.push(
     '.modal-open',
+    '.add-to-modal',
     '[data-fancybox]',
-    '[onclick]'
+    '[onclick]',
+    '.post-action'
   );
 }
 
@@ -321,7 +333,7 @@ function syncOutOfBandScripts(newDoc) {
 }
 
 /**
- * `updateContent` and `localUser` are only rendered into <head>, which
+ * `updateContent`, `seenDelay` and `localUser` are only rendered into <head>, which
  * Unpoly does not touch on navigation, but their values can differ per page
  * (e.g. whether polling is active). The synced marker element in head.tpl
  * carries them as data attributes; read those so code relying on
@@ -337,6 +349,11 @@ function syncHeadState(newDoc) {
   const updateContent = marker.getAttribute('data-update-content');
   if (updateContent !== null) {
     window.updateContent = JSON.parse(updateContent);
+  }
+
+  const seenDelay = marker.getAttribute('data-seen-delay');
+  if (seenDelay !== null) {
+    window.seenDelay = JSON.parse(seenDelay);
   }
 
   const localUser = marker.getAttribute('data-local-user');
@@ -387,6 +404,36 @@ function focusContentAfterNavigation() {
 }
 
 /**
+ * Everything that has to happen once the new page content is in place and its
+ * out-of-band scripts are ready. Also used when a page is restored from a
+ * snapshot, see bindListSnapshots().
+ */
+function completeNavigation(path, scriptSyncPromise, restored = false) {
+  Promise.resolve(scriptSyncPromise).then(() => {
+    runBlockedFragmentScripts();
+
+    cleanupTooltips();
+
+    focusContentAfterNavigation();
+
+    // A restored page was initialised before, running the theme and module
+    // initialisation again would duplicate parts of it
+    window.dispatchEvent(new CustomEvent(restored ? 'spa:restore' : 'spa:navigate', { detail: { path } }));
+    window.dispatchEvent(new CustomEvent('spa:initInfiniteScroll'));
+
+    if (typeof initInfiniteScroll === 'function') {
+      initInfiniteScroll();
+    }
+    if (typeof NavUpdate === 'function') {
+      NavUpdate();
+    }
+    if (typeof hideLoading === 'function') {
+      hideLoading();
+    }
+  });
+}
+
+/**
  * Fires once per completed navigation (including browser back/forward), by
  * dispatching spa:navigate and friends so main.js's onDocumentReady/
  * onWindowLoad helpers and theme.js's spa:navigate listener keep working.
@@ -399,29 +446,6 @@ function focusContentAfterNavigation() {
 function bindNavigationCompleted() {
   let microtaskScheduled = false;
   let isFirstBurst = true;
-
-  function runCompletion(path, scriptSyncPromise) {
-    Promise.resolve(scriptSyncPromise).then(() => {
-      runBlockedFragmentScripts();
-
-      cleanupTooltips();
-
-      focusContentAfterNavigation();
-
-      window.dispatchEvent(new CustomEvent('spa:navigate', { detail: { path } }));
-      window.dispatchEvent(new CustomEvent('spa:initInfiniteScroll'));
-
-      if (typeof initInfiniteScroll === 'function') {
-        initInfiniteScroll();
-      }
-      if (typeof NavUpdate === 'function') {
-        NavUpdate();
-      }
-      if (typeof hideLoading === 'function') {
-        hideLoading();
-      }
-    });
-  }
 
   up.on('up:fragment:inserted', function () {
     if (microtaskScheduled) {
@@ -442,7 +466,7 @@ function bindNavigationCompleted() {
       const scriptSyncPromise = pendingScriptSyncs.get(url) || lastScriptSync;
       pendingScriptSyncs.delete(url);
 
-      runCompletion(path, scriptSyncPromise);
+      completeNavigation(path, scriptSyncPromise);
     });
   });
 }
@@ -455,6 +479,8 @@ function bindNavigationCompleted() {
  * main content but never fires the modal's hidden.bs.modal cleanup, so it
  * stays open over the new page. Close it first, same as a full page load
  * would.
+ * Browser back/forward keeps <body> (see restoreTargets), so an open modal
+ * would survive it as well.
  */
 function bindModalCleanup() {
   up.on('up:link:follow', function (event) {
@@ -462,6 +488,170 @@ function bindModalCleanup() {
     if (modal && typeof jQuery === 'function') {
       jQuery(modal).modal('hide');
     }
+  });
+
+  // vier loads no Bootstrap, so jQuery has no modal() there
+  up.on('up:location:restore', function () {
+    if (typeof jQuery === 'function' && typeof jQuery.fn.modal === 'function') {
+      jQuery('.modal.in').modal('hide');
+    }
+  });
+}
+
+/**
+ * Elements with [data-spa-back] go back in the browser history when the
+ * previous entry belongs to this SPA session, links fall back to their href
+ * otherwise. With data-spa-back="hide" the element is only shown when there
+ * is a way back. The depth is kept in history.state, so it survives reloads
+ * and back/forward navigation.
+ */
+function bindBackButton() {
+  let depth = history.state?.friendicaDepth || 0;
+
+  const updateVisibility = (element) => {
+    element.hidden = depth === 0;
+  };
+
+  up.on('up:location:changed', function (event) {
+    if (event.reason === 'push') {
+      depth++;
+    } else if (event.reason === 'pop') {
+      depth = history.state?.friendicaDepth || 0;
+    }
+    if (event.reason === 'push' || event.reason === 'replace') {
+      history.replaceState({ ...history.state, friendicaDepth: depth }, '');
+    }
+    document.querySelectorAll('[data-spa-back="hide"]').forEach(updateVisibility);
+  });
+
+  up.compiler('[data-spa-back="hide"]', updateVisibility);
+
+  const goBack = function (event) {
+    if (depth > 0) {
+      event.preventDefault();
+      backButtonUsed = true;
+      // The flag only belongs to this one history step
+      setTimeout(() => { backButtonUsed = false; }, 1000);
+      history.back();
+    }
+  };
+
+  // Links are followed by Unpoly before a click listener would run
+  up.on('up:link:follow', 'a[data-spa-back]', goBack);
+  up.on('click', 'button[data-spa-back]', goBack);
+}
+
+/**
+ * When the back button ([data-spa-back]) leads from a display page back to a
+ * list of posts (timeline, channel, search ...), bring that list back exactly
+ * as it was left: with all posts loaded by infinite scroll and at the same
+ * scroll position, without a new request.
+ *
+ * Unpoly's own cache can't do this, it only holds the HTML of the first
+ * response. So when a link from such a list to a display page is followed, the
+ * swapped containers are kept as live DOM nodes together with the scroll
+ * position. Unpoly detaches them when it swaps in the display page, which
+ * leaves them intact. The browser's own back button and every other
+ * navigation keep working as before and load the page fresh.
+ */
+function bindListSnapshots() {
+  const snapshots = new Map();
+  let pending = null;
+  let nextId = 1;
+
+  const isDisplayUrl = (url) => /\/display\//.test(new URL(url, document.baseURI).pathname);
+
+  const captureSnapshot = () => {
+    const elements = MAIN_TARGETS
+      .map((selector) => ({ selector, element: document.querySelector(selector) }))
+      .filter((entry) => entry.element);
+
+    return {
+      id: 'snap' + nextId++,
+      time: Date.now(),
+      scrollY: window.scrollY,
+      title: document.title,
+      bodyClass: document.body.className,
+      updateContent: window.updateContent,
+      localUser: window.localUser,
+      infiniteScroll: window.infinite_scroll,
+      // A container inside another one comes back with its parent
+      elements: elements.filter((entry) => !elements.some((other) => other !== entry && other.element.contains(entry.element))),
+    };
+  };
+
+  const prepareSnapshot = (url) => {
+    if (isDisplayUrl(location.href) || !isDisplayUrl(url) || !document.getElementById('conversation-end')) {
+      pending = null;
+      return;
+    }
+
+    pending = captureSnapshot();
+    history.replaceState({ ...history.state, friendicaSnapshot: pending.id }, '');
+  };
+
+  up.on('up:link:follow', 'a[href]', function (event, link) {
+    if (event.defaultPrevented || link.hasAttribute('data-spa-back')) {
+      return;
+    }
+    prepareSnapshot(link.href);
+  });
+
+  // Navigations started by script via up.visit() (click on a post's text) don't
+  // emit up:link:follow, so they announce themselves with this event.
+  window.addEventListener('spa:before-visit', function (event) {
+    prepareSnapshot(event.detail.url);
+  });
+
+  // Only a navigation that really happened turns the capture into a snapshot
+  up.on('up:location:changed', function (event) {
+    if (event.reason !== 'push' || !pending) {
+      return;
+    }
+    snapshots.set(pending.id, pending);
+    pending = null;
+
+    while (snapshots.size > SNAPSHOT_LIMIT) {
+      snapshots.delete(snapshots.keys().next().value);
+    }
+  });
+
+  up.on('up:location:restore', function (event) {
+    const id = history.state?.friendicaSnapshot;
+    const snapshot = id && backButtonUsed ? snapshots.get(id) : null;
+    if (!snapshot) {
+      return;
+    }
+
+    snapshots.delete(id);
+    backButtonUsed = false;
+
+    if (Date.now() - snapshot.time > SNAPSHOT_MAX_AGE || !snapshot.elements.every(({ selector }) => document.querySelector(selector))) {
+      return;
+    }
+
+    event.preventDefault();
+
+    document.title = snapshot.title;
+    document.body.className = snapshot.bodyClass;
+    window.updateContent = snapshot.updateContent;
+    window.localUser = snapshot.localUser;
+    window.infinite_scroll = snapshot.infiniteScroll;
+
+    snapshot.elements.forEach(({ selector, element }) => {
+      // up.fragment.markAsDestroying() marked it when Unpoly swapped it out
+      element.classList.remove('up-destroying');
+      element.removeAttribute('inert');
+      const current = document.querySelector(selector);
+      // Unpoly doesn't know about this replacement, so run the destructors
+      up.script.clean(current);
+      current.replaceWith(element);
+      // The restored page completes below, not through up:fragment:inserted
+      up.hello(element, { insertedEvent: false });
+    });
+
+    window.scrollTo(0, snapshot.scrollY);
+    completeNavigation(window.location.pathname, Promise.resolve(), true);
   });
 }
 
@@ -523,6 +713,8 @@ function initSPANavigation() {
   bindResponseHooks();
   bindNavigationCompleted();
   bindModalCleanup();
+  bindBackButton();
+  bindListSnapshots();
   bindLoadingIndicatorHooks();
   bindInitialLifecycleEvents();
 }

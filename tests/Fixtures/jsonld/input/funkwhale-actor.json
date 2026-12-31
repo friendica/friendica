@@ -1,0 +1,36 @@
+{
+    "id": "https://server1.example/federation/actors/alice",
+    "outbox": "https://server1.example/federation/actors/alice/outbox",
+    "inbox": "https://server1.example/federation/actors/alice/inbox",
+    "preferredUsername": "alice",
+    "type": "Person",
+    "name": "Example text",
+    "followers": "https://server1.example/federation/actors/alice/followers",
+    "following": "https://server1.example/federation/actors/alice/following",
+    "manuallyApprovesFollowers": false,
+    "url": [
+        {
+            "type": "Link",
+            "href": "https://server1.example/@alice",
+            "mediaType": "text/html"
+        }
+    ],
+    "icon": null,
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        "https://funkwhale.audio/ns",
+        {
+            "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+            "Hashtag": "as:Hashtag"
+        }
+    ],
+    "publicKey": {
+        "owner": "https://server1.example/federation/actors/alice",
+        "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA55pK09wsuRnVQou9BHWF\nXfQwNFxoiSz4D992VCZP11MtzrDA+xBiDW6a0wMfF5KBQmZp3+0uFXZpnyXVicm9\nocZSRaA1s6TToTcmfkkn9+6ZqmkXKDMekb7UEc5XqAELEKKQ5ht/sI3wbjArdLrl\nGu+5/3uSVby5P9+PZ52WdCCSOKBWl9KCvKmSO0q0Oj9eLXnF6Ki24feX4Xfgb2gc\nRLW94VHVS9OY5unNT9eDSJOgJEO4GA0dflPDbBMAplqGUP1MbXh4jbMIAR7hsOje\nGoF0j3uarqqPoW5h5r6WR3ZY7BZ/Rf51E+RNA0nVM4KOFTdvKyVqJiodTNww6lzj\nDwIDAQAB\n-----END PUBLIC KEY-----\n",
+        "id": "https://server1.example/federation/actors/alice#main-key"
+    },
+    "endpoints": {
+        "sharedInbox": "https://server1.example/federation/shared/inbox"
+    }
+}

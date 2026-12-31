@@ -7,8 +7,8 @@
 
 namespace Friendica\Module\OAuth;
 
-use Friendica\Database\DBA;
 use Friendica\Module\BaseApi;
+use Friendica\Security\OAuth;
 
 /**
  * @see https://docs.joinmastodon.org/spec/oauth/
@@ -28,14 +28,11 @@ class Revoke extends BaseApi
 			'token'         => '', // The previously obtained token, to be invalidated
 		], $request);
 
-		$condition = ['client_id' => $request['client_id'], 'client_secret' => $request['client_secret'], 'access_token' => $request['token']];
-		$token     = DBA::selectFirst('application-view', ['id'], $condition);
-		if (empty($token['id'])) {
-			$this->logger->notice('Token not found', $condition);
-			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
+		if (!OAuth::revokeToken($request['client_id'], $request['client_secret'], $request['token'])) {
+			$this->logger->notice('Unknown client', ['client_id' => $request['client_id']]);
+			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid client credentials')));
 		}
 
-		DBA::delete('application-token', ['application-id' => $token['id']]);
 		$this->earlyJsonExit([]);
 	}
 }

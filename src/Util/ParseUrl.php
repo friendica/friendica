@@ -13,7 +13,7 @@ use DOMElement;
 use Friendica\Content\Text\HTML;
 use Friendica\Protocol\HTTP\MediaType;
 use Friendica\Database\Database;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\GetSiteInfoEvent;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
@@ -24,6 +24,8 @@ use Embera\Embera;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Model\Post;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 
 /**
  * Get information about a given URL
@@ -44,6 +46,12 @@ class ParseUrl
 	 * Minimum number of characters for the description
 	 */
 	public const MIN_DESC_COUNT = 100;
+
+	/**
+	 * Maximum size in bytes of a fetched page. Some pages are quite large (YouTube is above 1 MB),
+	 * but the relevant meta data is contained in the head.
+	 */
+	private const MAX_PAGE_SIZE = 5000000;
 
 	/**
 	 * Fetch the content type of the given url
@@ -108,6 +116,7 @@ class ParseUrl
 	 *    string 'text'     => (optional) The description for the content
 	 *    string 'image'    => (optional) A preview image of the content
 	 *    array  'images'   => (optional) Array of preview pictures
+	 *    string 'icon'     => (optional) The largest icon of the page
 	 *    string 'keywords' => (optional) The tags which belong to the content
 	 *
 	 * @throws HTTPException\InternalServerErrorException
@@ -127,7 +136,7 @@ class ParseUrl
 
 		$parsed_url = DBA::selectFirst('parsed_url', ['content'], ['url_hash' => $urlHash, 'oembed' => false]);
 		if (!empty($parsed_url['content'])) {
-			$data = unserialize($parsed_url['content']);
+			$data = unserialize($parsed_url['content'], ['allowed_classes' => false]);
 			return $data;
 		}
 
@@ -175,6 +184,7 @@ class ParseUrl
 	 *    string 'text'     => (optional) The description for the content
 	 *    string 'image'    => (optional) A preview image of the content
 	 *    array  'images'   => (optional) Array of preview pictures
+	 *    string 'icon'     => (optional) The largest icon of the page
 	 *    string 'keywords' => (optional) The tags which belong to the content
 	 *
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
@@ -241,7 +251,7 @@ class ParseUrl
 		}
 
 		try {
-			$curlResult = DI::httpClient()->get($url, HttpClientAccept::HTML, [HttpClientOptions::CONTENT_LENGTH => 1000000, HttpClientOptions::REQUEST => HttpClientRequest::SITEINFO]);
+			$curlResult = DI::httpClient()->get($url, HttpClientAccept::HTML, [HttpClientOptions::CONTENT_LENGTH => self::MAX_PAGE_SIZE, HttpClientOptions::REQUEST => HttpClientRequest::SITEINFO]);
 		} catch (\Throwable $th) {
 			DI::logger()->info('Exception when fetching', ['url' => $url, 'code' => $th->getCode(), 'message' => $th->getMessage()]);
 			return $siteinfo;
@@ -438,6 +448,8 @@ class ParseUrl
 			}
 		}
 
+		$siteinfo = self::removeGeneralDescription($siteinfo, $xpath);
+
 		$list = $xpath->query('//meta[@property]');
 		foreach ($list as $node) {
 			$meta_tag = [];
@@ -503,6 +515,10 @@ class ParseUrl
 				}
 			}
 		}
+
+		$siteinfo = self::setDuration($siteinfo, $xpath);
+
+		$siteinfo = self::setIcon($siteinfo, $xpath, $url);
 
 		$siteinfo = self::checkATProtocol($siteinfo, $xpath);
 
@@ -571,10 +587,102 @@ class ParseUrl
 		DI::logger()->info('Siteinfo fetched', ['url' => $url, 'siteinfo' => $siteinfo]);
 
 		$siteinfo = DI::eventDispatcher()->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::GET_SITE_INFO, $siteinfo),
-		)->getArray();
+			new GetSiteInfoEvent($siteinfo),
+		)->getSiteInfoArray();
 
 		ksort($siteinfo);
+
+		return $siteinfo;
+	}
+
+	/**
+	 * Pages without a description of their own (e.g. YouTube channels) declare an empty description in the Twitter card and in the microdata.
+	 * The general description is then the one of the whole site.
+	 *
+	 * @param array    $siteinfo
+	 * @param DOMXPath $xpath
+	 * @return array
+	 */
+	private static function removeGeneralDescription(array $siteinfo, DOMXPath $xpath): array
+	{
+		if (($xpath->query("//meta[@name='twitter:description'][@content='']")->length > 0) && ($xpath->query("//meta[@itemprop='description'][@content='']")->length > 0)) {
+			unset($siteinfo['text']);
+		}
+
+		return $siteinfo;
+	}
+
+	/**
+	 * Set the duration of a video page in seconds. Open Graph is preferred,
+	 * the microdata of video pages (e.g. YouTube) contains the duration in the ISO 8601 format.
+	 *
+	 * @param array    $siteinfo
+	 * @param DOMXPath $xpath
+	 * @return array
+	 */
+	private static function setDuration(array $siteinfo, DOMXPath $xpath): array
+	{
+		$duration = null;
+		foreach ($xpath->query("//meta[@property='og:video:duration' or @property='video:duration']/@content") as $node) {
+			$content = trim($node->nodeValue);
+			if (ctype_digit($content) && ((int) $content > 0)) {
+				$duration = (int) $content;
+			}
+		}
+
+		$duration ??= DateTimeFormat::parseDuration(trim((string) $xpath->evaluate("string(//meta[@itemprop='duration']/@content)")));
+		if ($duration !== null) {
+			$siteinfo['duration'] = $duration;
+		}
+
+		return $siteinfo;
+	}
+
+	/**
+	 * Set the largest icon of the page. SVG and ICO files are skipped, they can't be processed as an avatar.
+	 *
+	 * @param array    $siteinfo
+	 * @param DOMXPath $xpath
+	 * @param string   $url      URL of the page
+	 * @return array
+	 */
+	private static function setIcon(array $siteinfo, DOMXPath $xpath, string $url): array
+	{
+		$largest = -1;
+		foreach ($xpath->query('//link[@rel][@href]') as $node) {
+			if (!$node instanceof DOMElement) {
+				continue;
+			}
+
+			$rel   = preg_split('/\s+/', strtolower(trim($node->getAttribute('rel'))));
+			$touch = array_intersect($rel, ['apple-touch-icon', 'apple-touch-icon-precomposed']) !== [];
+			if (!$touch && !in_array('icon', $rel)) {
+				continue;
+			}
+
+			try {
+				$icon = (string) UriResolver::resolve(new Uri($url), new Uri(trim($node->getAttribute('href'))));
+			} catch (\InvalidArgumentException) {
+				continue;
+			}
+
+			if (!Network::isValidHttpUrl($icon)
+				|| in_array(strtolower($node->getAttribute('type')), ['image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'])
+				|| preg_match('/\.(svgz?|ico)$/i', (string) parse_url($icon, PHP_URL_PATH))) {
+				continue;
+			}
+
+			// Touch icons without a size are 180 pixels wide by convention
+			$size = $touch ? 180 : 0;
+			if (preg_match_all('/(\d+)x\d+/i', $node->getAttribute('sizes'), $matches)) {
+				$size = max(array_map(intval(...), $matches[1]));
+			}
+
+			if ($size > $largest) {
+				$largest          = $size;
+				$siteinfo['icon'] = $icon;
+			}
+		}
 
 		return $siteinfo;
 	}

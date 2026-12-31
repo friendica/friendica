@@ -14,6 +14,7 @@ use Friendica\App\Page;
 use Friendica\AppHelper;
 use Friendica\Content\BoundariesPager;
 use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Content\Conversation\LanguageCondition;
 use Friendica\Content\Conversation\StatusEditor;
 use Friendica\Content\Conversation\Entity\Channel;
 use Friendica\Content\Conversation\Entity\Network as NetworkEntity;
@@ -30,6 +31,7 @@ use Friendica\Content\PagesManager;
 use Friendica\Content\Nav;
 use Friendica\Content\Widget;
 use Friendica\Content\Text\HTML;
+use Friendica\Content\Widget\SidebarMenu;
 use Friendica\Content\Widget\TrendingTags;
 use Friendica\Core\ACL;
 use Friendica\Core\Cache\Capability\ICanCache;
@@ -40,11 +42,13 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Database\DBA;
 use Friendica\Database\Database;
-use Friendica\Event\ArrayFilterEvent;
+use Friendica\Event\NetworkContentStartEvent;
+use Friendica\Event\NetworkContentTabsEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\Circle;
 use Friendica\Model\Profile;
 use Friendica\Module\Response;
+use Friendica\Module\Deck;
 use Friendica\Module\Security\Login;
 use Friendica\Network\HTTPException;
 use Friendica\Navigation\SystemMessages;
@@ -76,6 +80,8 @@ class Network extends Timeline
 	protected $systemMessages;
 	/** @var Page */
 	protected $page;
+	/** @var SidebarMenu */
+	protected $sidebarMenu;
 	/** @var ConversationRenderer */
 	protected $conversationRenderer;
 	/** @var StatusEditor */
@@ -111,6 +117,7 @@ class Network extends Timeline
 		private readonly GroupManager $groupManager,
 		private readonly PagesManager $pagesManager,
 		Page $page,
+		SidebarMenu $sidebarMenu,
 		IHandleUserSessions $session,
 		Database $database,
 		IManagePersonalConfigValues $pConfig,
@@ -151,6 +158,7 @@ class Network extends Timeline
 		$this->conversationRenderer = $conversationRenderer;
 		$this->statusEditor         = $statusEditor;
 		$this->page                 = $page;
+		$this->sidebarMenu          = $sidebarMenu;
 		$this->channel              = $channelFactory;
 		$this->community            = $community;
 		$this->networkFactory       = $network;
@@ -167,35 +175,21 @@ class Network extends Timeline
 
 		$module = 'network';
 
-		$hook_data = [
-			'query' => $this->args->getQueryString(),
-		];
-
 		$this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::NETWORK_CONTENT_START, $hook_data),
+			new NetworkContentStartEvent($this->args->getQueryString()),
 		);
 
 		$o           = '';
-		$widgetorder = json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder'));
+		$widgetorder = Feature::sortWidgets(json_decode((string) $this->pConfig->get($this->session->getLocalUserId(), 'feature', 'widgetorder')) ?: [], Feature::NETWORK_WIDGETS);
 
-		if (empty($widgetorder)) {
-			$widgetorder = [
-				Feature::CIRCLES,
-				Feature::GROUPS,
-				Feature::PAGES,
-				Feature::ARCHIVE,
-				Feature::NETWORKS,
-				Feature::ACCOUNTS,
-				Feature::CHANNELS,
-				Feature::SEARCHES,
-				Feature::FOLDERS,
-				Feature::NOSHARER,
-				Feature::TRENDING_TAGS,
-			];
+		$this->page['aside'] .= $this->sidebarMenu->getHTML($this->session->getLocalUserId(), $this->circleId ? Widget\SidebarMenu::CIRCLES : Widget\SidebarMenu::HOME);
+
+		if ($this->circleId && $this->sidebarMenu->isActive($this->session->getLocalUserId())) {
+			$widgetorder = [];
 		}
 
 		foreach ($widgetorder as $widget) {
-			if (Feature::isEnabled($this->session->getLocalUserId(), $widget)) {
+			if (Feature::isEnabled($this->session->getLocalUserId(), $widget) && !$this->sidebarMenu->replaces($this->session->getLocalUserId(), $widget)) {
 				switch ($widget) {
 					case Feature::CIRCLES:
 						$this->page['aside'] .= Circle::sidebarWidget($module, $module . '/circle', 'standard', $this->circleId);
@@ -233,9 +227,22 @@ class Network extends Timeline
 							$this->page['aside'] .= $this->getNoSharerWidget('network');
 						}
 						break;
+					case Feature::DECK:
+						if (Deck::isAvailable($this->appHelper)) {
+							$this->page['aside'] .= Renderer::replaceMacros(Renderer::getMarkupTemplate('widget/deck_link.tpl'), [
+								'$label'       => $this->l10n->t('Deck'),
+								'$description' => $this->l10n->t('Show several timelines side by side'),
+							]);
+						}
+						break;
 				}
 			}
 		}
+
+		$this->page['aside'] .= Renderer::replaceMacros(Renderer::getMarkupTemplate('network_sidebar_configure.tpl'), [
+			'$description'    => $this->l10n->t('Configure these sections'),
+			'$sr_description' => $this->l10n->t('Configure network widgets'),
+		]);
 
 		if (!$this->raw) {
 			$o .= $this->getTabsHTML();
@@ -367,24 +374,18 @@ class Network extends Timeline
 			$tabs = $tmp;
 		}
 
-		$hook_data = [
-			'tabs' => $tabs,
-		];
+		$event = $this->eventDispatcher->dispatch(new NetworkContentTabsEvent($tabs));
 
-		$hook_data = $this->eventDispatcher->dispatch(
-			new ArrayFilterEvent(ArrayFilterEvent::NETWORK_CONTENT_TABS, $hook_data),
-		)->getArray();
+		$tabs = $event->getTabs();
 
 		if (!empty($network_timelines)) {
 			$tabs = [];
 
-			foreach ($hook_data['tabs'] as $tab) {
+			foreach ($event->getTabs() as $tab) {
 				if (in_array($tab['code'], $network_timelines)) {
 					$tabs[] = $tab;
 				}
 			}
-		} else {
-			$tabs = $hook_data['tabs'];
 		}
 
 		$tpl = Renderer::getMarkupTemplate('common_tabs.tpl');
@@ -451,8 +452,13 @@ class Network extends Timeline
 			$this->star = false;
 		}
 
-		$this->session->set('network-tab', $this->selectedTab);
-		$this->pConfig->set($this->session->getLocalUserId(), 'network.view', 'selected_tab', $this->selectedTab);
+		// The columns of the deck must not overwrite what the single view remembers
+		$isColumn = ($request['mode'] ?? '') === 'column' || !empty($request['column']);
+
+		if (!$isColumn) {
+			$this->session->set('network-tab', $this->selectedTab);
+			$this->pConfig->set($this->session->getLocalUserId(), 'network.view', 'selected_tab', $this->selectedTab);
+		}
 
 		$this->network = $request['nets'] ?? '';
 
@@ -461,7 +467,7 @@ class Network extends Timeline
 
 		$this->setMaxMinByOrder($request);
 
-		if (is_null($this->maxId) && !is_null($this->minId)) {
+		if (!$isColumn && is_null($this->maxId) && !is_null($this->minId)) {
 			$this->session->set('network-request', $request);
 			$this->pConfig->set($this->session->getLocalUserId(), 'network.view', 'request', $request);
 		}
@@ -487,6 +493,15 @@ class Network extends Timeline
 		if ($this->mention) {
 			$timelineCondition['mention'] = true;
 		}
+
+		$timelinelanguages = $this->pConfig->get($this->session->getLocalUserId(), 'system', 'filter_timeline_language', false)
+			? $this->pConfig->get($this->session->getLocalUserId(), 'system', 'timeline_languages') ?? []
+			: [];
+		$languageCondition = new LanguageCondition();
+		if ($timelinelanguages) {
+			$timelineCondition = DBA::mergeConditions($timelineCondition, $languageCondition->getTimelineCondition($timelinelanguages));
+		}
+
 		if ($this->network) {
 			$commonCondition['network'] = $this->network;
 		}
@@ -560,8 +575,7 @@ class Network extends Timeline
 
 		$fields    = ['uri-id', 'created', 'received', 'commented', 'channel', 'contact-id'];
 		$condition = DBA::mergeConditions($timelineCondition, $commonCondition);
-
-		$timeline = $this->database->getSQL($this->circleId ? 'network-thread-circle-view' : 'network-thread-view', $fields, $condition, $params);
+		$timeline  = $this->database->getSQL($this->circleId ? 'network-thread-circle-view' : 'network-thread-view', $fields, $condition, $params);
 		array_shift($condition);
 		$sql = '(' . $timeline . ')';
 
@@ -579,21 +593,21 @@ class Network extends Timeline
 		}
 
 		if ($systemchannels) {
-			$channel_condition = DBA::mergeConditions(['channel' => $systemchannels, 'in-timeline' => false], $commonCondition);
+			$channel_condition = DBA::mergeConditions(['channel' => $systemchannels, 'in-timeline' => false] + $languageCondition->getChannelCondition($timelinelanguages), $commonCondition);
 			$sql .= ' UNION ALL (' . $this->database->getSQL('system-channel-post-view', $fields, $channel_condition, $params) . ')';
 			array_shift($channel_condition);
 			$condition = array_merge($condition, $channel_condition);
 		}
 
 		if ($userchannels) {
-			$channel_condition = DBA::mergeConditions(['channel' => $userchannels, 'in-timeline' => false], $commonCondition);
+			$channel_condition = DBA::mergeConditions(['channel' => $userchannels, 'in-timeline' => false] + $languageCondition->getChannelCondition($timelinelanguages), $commonCondition);
 			$sql .= ' UNION ALL (' . $this->database->getSQL('channel-post-view', $fields, $channel_condition, $params) . ')';
 			array_shift($channel_condition);
 			$condition = array_merge($condition, $channel_condition);
 		}
 
 		if ($systemchannels || $userchannels) {
-			$sql .= DBA::buildParameter($params);
+			$sql .= $this->database->buildParameter($params);
 		}
 
 		$result = $this->database->p($sql, $condition);

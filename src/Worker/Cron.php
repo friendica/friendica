@@ -7,10 +7,11 @@
 
 namespace Friendica\Worker;
 
-use Friendica\Core\Hook;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\CronEvent;
+use Friendica\Model\Post;
 use Friendica\Model\Tag;
 use Friendica\Protocol\Relay;
 use Friendica\Util\DateTimeFormat;
@@ -46,7 +47,7 @@ class Cron
 		}
 
 		// Fork the cron jobs in separate parts to avoid problems when one of them is crashing
-		Hook::fork(Worker::PRIORITY_MEDIUM, 'cron');
+		DI::eventDispatcher()->dispatch(new CronEvent());
 
 		// Poll contacts
 		Worker::add(Worker::PRIORITY_MEDIUM, 'PollContacts');
@@ -91,6 +92,11 @@ class Cron
 			// Update interaction scores
 			Worker::add(Worker::PRIORITY_LOW, 'UpdateScores');
 
+			// Fetch the current counts of remote polls
+			foreach (Post\Question::getOutdatedRemoteUriIds(DateTimeFormat::utc('now - 1 hour')) as $uri_id) {
+				Worker::add(Worker::PRIORITY_LOW, 'RefreshPoll', $uri_id);
+			}
+
 			if (DI::config()->get('system', 'optimize_tables')) {
 				DBA::optimizeTable('check-full-text-search');
 			}
@@ -113,6 +119,8 @@ class Cron
 
 			Worker::add(Worker::PRIORITY_LOW, 'ExpireSearchIndex');
 
+			Worker::add(Worker::PRIORITY_LOW, 'ExpireRenderedContent');
+
 			Worker::add(Worker::PRIORITY_LOW, 'Expire');
 
 			Worker::add(Worker::PRIORITY_LOW, 'RemoveUnusedTags');
@@ -120,6 +128,8 @@ class Cron
 			Worker::add(Worker::PRIORITY_LOW, 'RemoveUnusedContacts');
 
 			Worker::add(Worker::PRIORITY_LOW, 'RemoveUnusedAvatars');
+
+			Worker::add(Worker::PRIORITY_LOW, 'ExpireAvatarCache');
 
 			Worker::add(Worker::PRIORITY_LOW, 'NodeInfo');
 
