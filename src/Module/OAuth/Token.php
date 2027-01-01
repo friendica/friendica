@@ -54,14 +54,14 @@ class Token extends BaseApi
 		}
 
 		if (empty($request['client_id']) || empty($request['client_secret'])) {
-			$this->logger->warning('Incomplete request data', ['request' => $request]);
+			$this->logger->warning('Incomplete request data', ['provided' => array_keys(array_filter($request))]);
 			$this->unauthorizedClient($basic_auth, $this->t('Incomplete request data'));
 		}
 
 		$grant_type = (string) $request['grant_type'];
 
 		if (!in_array($grant_type, ['client_credentials', 'authorization_code'])) {
-			$this->logger->warning('Unsupported or missing grant type', ['request' => $request]);
+			$this->logger->warning('Unsupported or missing grant type', ['client_id' => $request['client_id'], 'grant_type' => $grant_type]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('unsupported_grant_type', $this->t('Unsupported or missing grant type')));
 		}
 
@@ -99,7 +99,7 @@ class Token extends BaseApi
 
 		// The redirect_uri is mandatory for the authorization code, it is checked against the registered ones in OAuth::getApplication
 		if (empty($request['redirect_uri'])) {
-			$this->logger->warning('Missing redirect_uri', ['request' => $request]);
+			$this->logger->warning('Missing redirect_uri', ['client_id' => $request['client_id']]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
 		}
 
@@ -110,7 +110,7 @@ class Token extends BaseApi
 
 		// now check for $grant_type === 'authorization_code'
 		if (empty($request['code'])) {
-			$this->logger->warning('Missing code', ['request' => $request]);
+			$this->logger->warning('Missing code', ['client_id' => $request['client_id']]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
 		}
 

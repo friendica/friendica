@@ -569,9 +569,10 @@ class PostMedia extends BaseRepository
 	 * @param int $uid Viewer user id used for personal preferences
 	 * @param int $uri_id URI id of the item being rendered
 	 * @param bool $local_visitor Whether the viewer is local
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string Modified HTML with embeds replaced
 	 */
-	public function addEmbed(string $html, int $uid, int $uri_id, bool $local_visitor = true): string
+	public function addEmbed(string $html, int $uid, int $uri_id, bool $local_visitor = true, string $authorUrl = ''): string
 	{
 		if ($html == '') {
 			return $html;
@@ -616,9 +617,9 @@ class PostMedia extends BaseRepository
 			if (!$local_visitor && !$this->displayMedia($media)) {
 				$player = '<span></span>';
 			} elseif ($media->type === PostMediaEntity::TYPE_AUDIO) {
-				$player = $this->getAudioAttachment($media, $uid);
+				$player = $this->getAudioAttachment($media, $uid, $authorUrl);
 			} elseif (in_array($media->type, [PostMediaEntity::TYPE_VIDEO, PostMediaEntity::TYPE_HLS])) {
-				$player = $this->getVideoAttachment($media, $uid);
+				$player = $this->getVideoAttachment($media, $uid, $authorUrl);
 			} elseif ($local_visitor && !$this->mayEmbedMedia($uid, $media)) {
 				if ($this->containsOtherLink($xpath, [$href, (string) $media->url])) {
 					$node->parentNode->removeChild($node);
@@ -679,9 +680,10 @@ class PostMedia extends BaseRepository
 	 *
 	 * @param PostMediaEntity $postMedia Media entity to render
 	 * @param int $uid Viewer user id
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string HTML snippet for the video attachment
 	 */
-	public function getVideoAttachment(PostMediaEntity $postMedia, int $uid): string
+	public function getVideoAttachment(PostMediaEntity $postMedia, int $uid, string $authorUrl = ''): string
 	{
 		if (!$this->mayEmbedUrl($uid, (string) $postMedia->url)) {
 			return $this->getFileAttachment($postMedia, $uid);
@@ -694,7 +696,7 @@ class PostMedia extends BaseRepository
 		} elseif ($embed && $postMedia->hasEmbedHtml() && !$postMedia->isPhoto()) {
 			$media = $this->getEmbedIframe($postMedia);
 		} else {
-			$media = $this->getVideoPlayer($postMedia, $uid);
+			$media = $this->getVideoPlayer($postMedia, $uid, $authorUrl);
 		}
 		return $media;
 	}
@@ -704,11 +706,12 @@ class PostMedia extends BaseRepository
 	 *
 	 * @param PostMediaEntity $postMedia Media entity to render
 	 * @param int $uid Viewer user id
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string HTML snippet for the player or the consent placeholder
 	 */
-	public function getPlayer(PostMediaEntity $postMedia, int $uid): string
+	public function getPlayer(PostMediaEntity $postMedia, int $uid, string $authorUrl = ''): string
 	{
-		return $postMedia->type === PostMediaEntity::TYPE_AUDIO ? $this->getAudioPlayer($postMedia, $uid) : $this->getVideoPlayer($postMedia, $uid);
+		return $postMedia->type === PostMediaEntity::TYPE_AUDIO ? $this->getAudioPlayer($postMedia, $uid, $authorUrl) : $this->getVideoPlayer($postMedia, $uid, $authorUrl);
 	}
 
 	/**
@@ -716,12 +719,13 @@ class PostMedia extends BaseRepository
 	 *
 	 * @param PostMediaEntity $postMedia Media entity to render
 	 * @param int $uid Viewer user id
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string HTML snippet for the player or the consent placeholder
 	 */
-	private function getVideoPlayer(PostMediaEntity $postMedia, int $uid): string
+	private function getVideoPlayer(PostMediaEntity $postMedia, int $uid, string $authorUrl): string
 	{
 		if ($postMedia->width === 0 && $postMedia->height === 0) {
-			return $this->getAudioPlayer($postMedia, $uid);
+			return $this->getAudioPlayer($postMedia, $uid, $authorUrl);
 		}
 
 		if ($postMedia->id && ($postMedia->preview || ($postMedia->blurhash && $this->config->get('system', 'ffmpeg_installed')))) {
@@ -735,14 +739,16 @@ class PostMedia extends BaseRepository
 		} else {
 			$template = $postMedia->type == PostMediaEntity::TYPE_HLS ? 'content/hls.tpl' : 'content/video.tpl';
 		}
-		$style = 'aspect-ratio:' . $postMedia->width . '/' . $postMedia->height . ';';
-		$src   = $postMedia->type == PostMediaEntity::TYPE_HLS
+		$style    = 'aspect-ratio:' . $postMedia->width . '/' . $postMedia->height . ';';
+		$streamed = $this->isStreamed($postMedia, $authorUrl);
+		$src      = $postMedia->type == PostMediaEntity::TYPE_HLS
 			? Post\Media::resolvePlaylistUrl((string) $postMedia->url)
 			: (string) $postMedia->url;
 		$media = Renderer::replaceMacros(Renderer::getMarkupTemplate($template), [
 			'$video' => [
 				'id'          => $postMedia->id,
-				'src'         => $src,
+				'src'         => $streamed ? $this->getPlaybackUrl($postMedia, true) : $src,
+				'streamed'    => $streamed,
 				'name'        => $postMedia->name ?: $postMedia->url,
 				'preview'     => $preview_url,
 				'mime'        => (string) $postMedia->mimetype,
@@ -1046,15 +1052,16 @@ class PostMedia extends BaseRepository
 	 *
 	 * @param PostMediaEntity $postMedia Media entity to render
 	 * @param int $uid Viewer user id
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string HTML snippet for the audio player
 	 */
-	public function getAudioAttachment(PostMediaEntity $postMedia, int $uid): string
+	public function getAudioAttachment(PostMediaEntity $postMedia, int $uid, string $authorUrl = ''): string
 	{
 		if (!$this->mayEmbedUrl($uid, (string) $postMedia->url)) {
 			return $this->getFileAttachment($postMedia, $uid);
 		}
 
-		return $this->getAudioPlayer($postMedia, $uid);
+		return $this->getAudioPlayer($postMedia, $uid, $authorUrl);
 	}
 
 	/**
@@ -1062,16 +1069,20 @@ class PostMedia extends BaseRepository
 	 *
 	 * @param PostMediaEntity $postMedia Media entity to render
 	 * @param int $uid Viewer user id
+	 * @param string $authorUrl Author profile of a restricted remote post, see isStreamed()
 	 * @return string HTML snippet for the player or the consent placeholder
 	 */
-	private function getAudioPlayer(PostMediaEntity $postMedia, int $uid): string
+	private function getAudioPlayer(PostMediaEntity $postMedia, int $uid, string $authorUrl): string
 	{
+		$streamed = $this->isStreamed($postMedia, $authorUrl);
+
 		$media = Renderer::replaceMacros(Renderer::getMarkupTemplate('content/audio.tpl'), [
 			'$audio' => [
-				'id'   => $postMedia->id,
-				'src'  => (string) $postMedia->url,
-				'name' => $postMedia->name ?: $postMedia->url,
-				'mime' => (string) $postMedia->mimetype,
+				'id'       => $postMedia->id,
+				'src'      => $this->getPlaybackUrl($postMedia, $streamed),
+				'streamed' => $streamed,
+				'name'     => $postMedia->name ?: $postMedia->url,
+				'mime'     => (string) $postMedia->mimetype,
 			],
 		]);
 
@@ -1148,6 +1159,36 @@ class PostMedia extends BaseRepository
 			'preview' => $has_preview ? $this->baseURL . $postMedia->getPreviewPath(Proxy::SIZE_THUMB) : '',
 			'player'  => $uid && $postMedia->id && $postMedia->isPlayable() ? $this->baseURL . '/media/player/' . $postMedia->id : '',
 		];
+	}
+
+	/**
+	 * Check whether an audio or video file has to be streamed by this server.
+	 *
+	 * The server of the author denies restricted files to the browser, because it doesn't know the viewer.
+	 * Module\Media\Stream fetches these files with the signature of the viewer.
+	 *
+	 * @param PostMediaEntity $postMedia Media entity to play
+	 * @param string $authorUrl Author profile of a restricted remote post, empty when no authentication is needed
+	 */
+	public function isStreamed(PostMediaEntity $postMedia, string $authorUrl): bool
+	{
+		// Media that is not stored yet has no id
+		if ($authorUrl === '' || !$postMedia->id || !in_array($postMedia->type, [PostMediaEntity::TYPE_AUDIO, PostMediaEntity::TYPE_VIDEO], true)) {
+			return false;
+		}
+
+		$url = (string) $postMedia->url;
+		if ($this->baseURL->isLocalUrl($url)) {
+			return false;
+		}
+
+		// Files on other servers are not protected by the server of the author
+		return parse_url($authorUrl, PHP_URL_HOST) === parse_url($url, PHP_URL_HOST);
+	}
+
+	private function getPlaybackUrl(PostMediaEntity $postMedia, bool $streamed): string
+	{
+		return $streamed ? $this->baseURL . '/media/stream/' . $postMedia->id : (string) $postMedia->url;
 	}
 
 	/**

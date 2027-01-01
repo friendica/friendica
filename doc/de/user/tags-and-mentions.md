@@ -24,7 +24,11 @@ Diese Maßnahme dient dazu, Spam zu vermeiden.
 "Fernerwähnungen" werden durch das OStatus-Protokoll übermittelt.
 Dieses Protokoll wird von Friendica, GNU Social und anderen Systemen genutzt, ist allerdings derzeit nicht in Diaspora eingebaut.
 
-Friendica unterscheidet bei Tags nicht zwischen Personen und Gruppen (einige andere Netzwerke nutzen "!circle", um solche zu markieren).
+Um in einer Gruppe zu schreiben, erwähne sie mit einem Ausrufezeichen, z.B. !helpers.
+Der Beitrag geht dann nur an die Gruppe und nicht an deine Folgenden.
+Mit @helpers geht der Beitrag an die Gruppe und an deine Folgenden.
+In beiden Fällen musst du Mitglied der Gruppe sein.
+Mehr dazu findest du unter [Gruppen](help/user/accounts-groups-pages).
 
 Um einen Kontakt privat zu adressieren, schreibe ein Ausrufezeichen zwischen das „@"-Zeichen und den Namen, z.B. <i>@!mike</i> oder <i>@!mike@macgirvin.com</i>.
 Ein neuer Beitrag mit einer solchen Erwähnung wird automatisch als privater Beitrag gesendet, der nur für die privat erwähnten Kontakte sichtbar ist.

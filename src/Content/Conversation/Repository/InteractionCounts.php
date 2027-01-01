@@ -33,7 +33,7 @@ final readonly class InteractionCounts
 	 * @param int             $selfContact  Public contact ID of the viewer
 	 * @param string[]        $verbs        Verbs of the activities that are counted
 	 * @param array<int, int> $targetUriIds Restrict the activities to these reacted posts, empty for all posts of the threads
-	 * @return array<int, array{parent-uri-id: int, thr-parent-id: int, body: string, verb: string, gravity: int, private: int, title: string, self: int}>
+	 * @return array<int, array{parent-uri-id: int, thr-parent-id: int, body: string, verb: string, gravity: int, private: int, total: int, title: string, self: int}>
 	 */
 	public function findActivities(array $uriIds, int $uid, int $selfContact, array $verbs, array $targetUriIds = []): array
 	{
@@ -44,7 +44,7 @@ final readonly class InteractionCounts
 		$condition = DBA::mergeConditions($condition, ["NOT `deleted`"]);
 		$condition = DBA::mergeConditions($condition, Post::getVisibilityCondition($uid));
 
-		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, " . $this->platform->buildGroupConcat('`author-name`', self::SEPARATOR, self::MAX_NAMES) . " AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
+		$sql = "SELECT `parent-uri-id`, `thr-parent-id`, `body`, `verb`, `gravity`, `private`, COUNT(*) AS `total`, " . $this->platform->buildGroupConcat('`author-name`', self::SEPARATOR, self::MAX_NAMES) . " AS `title`, MAX(CASE WHEN `author-id` = ? THEN 1 ELSE 0 END) AS `self` FROM `post-user-view` WHERE " . array_shift($condition) . " GROUP BY `parent-uri-id`, `thr-parent-id`, `verb`, BINARY `body`, `gravity`, `private`";
 
 		return $this->dba->toArray($this->dba->p($sql, array_merge([$selfContact], $condition)));
 	}

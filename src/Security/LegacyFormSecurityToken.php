@@ -66,6 +66,6 @@ final class LegacyFormSecurityToken
 	private static function logFailure(string $typename): void
 	{
 		DI::logger()->notice('checkFormSecurityToken failed: user ' . DI::userSession()->getLocalUserNickname() . ' - form element ' . $typename);
-		DI::logger()->debug('checkFormSecurityToken failed', ['request' => $_REQUEST]);
+		DI::logger()->debug('checkFormSecurityToken failed', ['fields' => array_keys($_REQUEST)]);
 	}
 }

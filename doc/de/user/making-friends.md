@@ -9,8 +9,10 @@ Das Verzeichnis ist in zwei Teile aufgeteilt.
 Wenn du auf den "Verzeichnis"-Button klickst, wirst du zunächst alle Mitglieder deines Servers sehen, die sich dazu entschlossen haben, angezeigt zu werden.
 Außerdem siehst du dort einen Link zum globalen Verzeichnis.
 Wenn du dich durch das globale Verzeichnis klickst, siehst du alle Nutzer weltweit auf allen Servern, die sich entschlossen haben, im Verzeichnis zu erscheinen.
-Du wirst zudem den Link "Show Community Groups" sehen, welcher dich zu Gruppen und Fan-Seiten führt.
-Du verbindest dich mit Personen und Gruppen auf die gleiche Art, wobei Gruppen deine Anfrage automatisch annehmen, wohingegen ein Mensch dich erst manuell bestätigen muss.
+Im globalen Verzeichnis findest du auch Gruppen.
+Du verbindest dich mit Personen und Gruppen auf die gleiche Art.
+Öffentliche Gruppen nehmen deine Anfrage automatisch an, alle anderen Gruppen und die meisten Personen müssen sie erst bestätigen.
+Mehr dazu findest du unter [Gruppen](help/user/accounts-groups-pages).
 
 *Mit anderen Friendica-Nutzern verbinden*
 

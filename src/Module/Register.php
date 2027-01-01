@@ -88,7 +88,7 @@ class Register extends BaseModule
 			}
 		}
 
-		if (!DI::userSession()->getLocalUserId() && self::getPolicy() === self::CLOSED) {
+		if (self::getPolicy() === self::CLOSED && !$this->canRegisterWhileClosed()) {
 			$tpl = Renderer::getMarkupTemplate('register_closed.tpl');
 			return Renderer::replaceMacros($tpl, [
 				'$title'       => DI::l10n()->t('Registration Closed'),
@@ -208,7 +208,7 @@ class Register extends BaseModule
 		$o = Renderer::replaceMacros($tpl, [
 			'$notices'               => $notices,
 			'$invitations'           => DI::config()->get('system', 'invitation_only'),
-			'$permonly'              => self::getPolicy() === self::APPROVE,
+			'$permonly'              => !$this->session->getLocalUserId() && self::getPolicy() === self::APPROVE,
 			'$permonlybox'           => ['permonlybox', DI::l10n()->t('Note for the admin'), '', DI::l10n()->t('Leave a message for the admin, why you want to join this node'), DI::l10n()->t('Required')],
 			'$invite_desc'           => DI::l10n()->t('Membership on this site is by invitation only.'),
 			'$invite_label'          => DI::l10n()->t('Your invitation code: '),
@@ -273,6 +273,20 @@ class Register extends BaseModule
 		$additional_account = false;
 		$regdata            = ['type' => $post['register_type'], 'nickname' => $post['nickname'], 'username' => $post['username']];
 
+		// Same limits as in content(), since the registration policy no longer stops additional accounts
+		if (DI::userSession()->getLocalUserId()) {
+			if (DI::config()->get('system', 'block_extended_register')) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
+				return;
+			}
+
+			$user = DBA::selectFirst('user', ['parent-uid'], ['uid' => DI::userSession()->getLocalUserId()]);
+			if (!empty($user['parent-uid'])) {
+				DI::sysmsg()->addNotice(DI::l10n()->t('Only parent users can create additional accounts.'));
+				return;
+			}
+		}
+
 		if (!DI::userSession()->getLocalUserId() && !empty($post['parent_password'])) {
 			DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 			return;
@@ -310,7 +324,7 @@ class Register extends BaseModule
 
 			case self::CLOSED:
 			default:
-				if (!$this->session->isSiteAdmin()) {
+				if (!$this->canRegisterWhileClosed()) {
 					DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 					return;
 				}
@@ -323,7 +337,7 @@ class Register extends BaseModule
 
 		// Is there text in the tar pit?
 		if (!empty($post['email'])) {
-			$this->logger->info('Tar pit', $post);
+			$this->logger->info('Tar pit', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('You have entered too much information.'));
 
 			DI::baseUrl()->redirect('register/');
@@ -348,7 +362,7 @@ class Register extends BaseModule
 		}
 
 		if ($post['email'] != $post['repeat']) {
-			$this->logger->info('Mail mismatch', $post);
+			$this->logger->info('Mail mismatch', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('Please enter the identical mail address in the second field.'));
 
 			DI::baseUrl()->redirect('register?' . http_build_query($regdata));
@@ -401,7 +415,7 @@ class Register extends BaseModule
 
 		$base_url = (string) DI::baseUrl();
 
-		if ($netpublish && self::getPolicy() !== self::APPROVE) {
+		if ($netpublish && ($additional_account || self::getPolicy() !== self::APPROVE)) {
 			$url = $base_url . '/profile/' . $user['nickname'];
 			Worker::add(Worker::PRIORITY_LOW, 'Directory', $url);
 		}
@@ -501,7 +515,7 @@ class Register extends BaseModule
 			try {
 				Model\Register::createForApproval($user['uid'], DI::config()->get('system', 'language'), $_POST['permonlybox']);
 			} catch (\Throwable) {
-				$this->logger->error('Unable to create a `register` record.', ['user' => $user]);
+				$this->logger->error('Unable to create a `register` record.', ['uid' => $user['uid']]);
 				DI::sysmsg()->addNotice(DI::l10n()->t('An internal error occured.')
 					. DI::l10n()->t('Your registration can not be processed.'));
 				$this->baseUrl->redirect('register');
@@ -527,6 +541,14 @@ class Register extends BaseModule
 			DI::sysmsg()->addInfo(DI::l10n()->t('Your registration is pending approval by the site owner.'));
 			DI::baseUrl()->redirect();
 		}
+	}
+
+	/**
+	 * Logged in users may add accounts while the registration is closed, but only admins may exceed the user limit
+	 */
+	private function canRegisterWhileClosed(): bool
+	{
+		return $this->session->isSiteAdmin() || ($this->session->getLocalUserId() && !User::isUserLimitReached());
 	}
 
 	private function sendNotification(array $user, string $event, string $path): void

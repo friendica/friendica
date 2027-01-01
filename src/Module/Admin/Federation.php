@@ -26,6 +26,7 @@ class Federation extends BaseAdmin
 		$systems = [
 			'friendica'    => ['name' => 'Friendica', 'color' => '#ffc018'], // orange from the logo
 			'akkoma'       => ['name' => 'Akkoma', 'color' => '#9574cd'], // Color from the page
+			'atprotocol'   => ['name' => 'AT Protocol', 'color' => '#3b82f5'], // Color from the logo
 			'birdsitelive' => ['name' => 'BirdsiteLIVE', 'color' => '#1b6ec2'], // Color from the page
 			'bookwyrm'     => ['name' => 'BookWyrm', 'color' => '#00d1b2'], // Color from the page
 			'castopod'     => ['name' => 'Castopod', 'color' => '#00564a'], // Background color from the page
@@ -40,22 +41,27 @@ class Federation extends BaseAdmin
 			'glitchsoc'    => ['name' => 'Mastodon Glitch Edition', 'color' => '#82dcb9'], // Color from their site
 			'gnusocial'    => ['name' => 'GNU Social/Statusnet', 'color' => '#a22430'], // dark red from the logo
 			'gotosocial'   => ['name' => 'GoToSocial', 'color' => '#df8958'], // Some color from their mascot
+			'hollo'        => ['name' => 'Hollo', 'color' => '#3d50f5'], // Accent color from the homepage
 			'hometown'     => ['name' => 'Hometown', 'color' => '#1f70c1'], // Color from the Patreon page
 			'honk'         => ['name' => 'Honk', 'color' => '#0d0d0d'], // Background color from the page
 			'hubzilla'     => ['name' => 'Hubzilla/Red Matrix', 'color' => '#43488a'], // blue from the logo
 			'iceshrimp'    => ['name' => 'iceshrimp', 'color' => 'mediumslateblue'], // Color that is used in their software
 			'kbin'         => ['name' => 'kbin', 'color' => '#61366b'], // Color from their main instance
 			'lemmy'        => ['name' => 'Lemmy', 'color' => '#00c853'], // Green from the page
+			'littlefedi'   => ['name' => 'littleFedi', 'color' => '#0e7d72'], // Theme color of the homepage
 			'mastodon'     => ['name' => 'Mastodon', 'color' => '#1a9df9'], // blue from the Mastodon logo
 			'mbin'         => ['name' => 'mbin', 'color' => '#3c3c3c'], // Color from one of their instances
 			'microblog'    => ['name' => 'Microblog', 'color' => '#fdb52b'], // Color from the page
 			'misskey'      => ['name' => 'Misskey', 'color' => '#ccfefd'], // Font color of the homepage
+			'mitra'        => ['name' => 'Mitra', 'color' => '#ff4d4d'], // Color from the homepage
 			'mobilizon'    => ['name' => 'Mobilizon', 'color' => '#ffd599'], // Background color of parts of the homepage
 			'nextcloud'    => ['name' => 'Nextcloud', 'color' => '#1cafff'], // Logo color
+			'nodebb'       => ['name' => 'NodeBB', 'color' => '#1851be'], // Color from the logo
 			'nomad'        => ['name' => 'Nomad projects (Mistpark, Osada, Roadhouse, Streams. Zap)', 'color' => '#348a4a'], // Green like the Mistpark green
 			'owncast'      => ['name' => 'Owncast', 'color' => '#007bff'], // Font color of the homepage
 			'peertube'     => ['name' => 'Peertube', 'color' => '#ffad5c'], // One of the logo colors
 			'pixelfed'     => ['name' => 'Pixelfed', 'color' => '#11da47'], // One of the logo colors
+			'piefed'       => ['name' => 'PieFed', 'color' => '#007bbf'], // Theme color of their main instance
 			'pleroma'      => ['name' => 'Pleroma', 'color' => '#E46F0F'], // Orange from the text that is used on Pleroma instances
 			'plume'        => ['name' => 'Plume', 'color' => '#7765e3'], // From the homepage
 			'postmarks'    => ['name' => 'Postmarks', 'color' => 'darkblue'], // Header color from the homepage
@@ -83,19 +89,33 @@ class Federation extends BaseAdmin
 		$halfyear = 0;
 		$posts    = 0;
 
-		$gservers = DBA::p(
+		$gservers = [];
+		$versions = DBA::p(
 			"SELECT COUNT(*) AS `total`, SUM(`registered-users`) AS `users`,
 			SUM(COALESCE(`local-posts`, 0) + COALESCE(`local-comments`, 0)) AS `posts`,
 			SUM(COALESCE(`active-month-users`, `active-week-users`)) AS `month`,
 			SUM(COALESCE(`active-halfyear-users`, `active-week-users`)) AS `halfyear`, `platform`,
-			MIN(`network`) AS `network`, MAX(`version`) AS `version`
-			FROM `gserver` WHERE NOT `failed` AND `platform` != ? AND `detection-method` != ? AND NOT `network` IN (?, ?) GROUP BY `platform`",
+			MIN(`network`) AS `network`, `version`
+			FROM `gserver` WHERE NOT `failed` AND `platform` != ? AND `detection-method` != ? AND NOT `network` IN (?, ?)
+			GROUP BY `platform`, `version` ORDER BY `platform`, `version`",
 			'',
 			GServer::DETECT_MANUAL,
 			Protocol::PHANTOM,
 			Protocol::FEED,
 		);
-		while ($gserver = DBA::fetch($gservers)) {
+		while ($version = DBA::fetch($versions)) {
+			$key = strtolower((string) $version['platform']);
+			$gservers[$key] ??= ['total' => 0, 'users' => 0, 'posts' => 0, 'month' => 0, 'halfyear' => 0, 'platform' => $version['platform'], 'network' => $version['network'], 'versions' => []];
+
+			foreach (['total', 'users', 'posts', 'month', 'halfyear'] as $field) {
+				$gservers[$key][$field] += $version[$field];
+			}
+			$gservers[$key]['network']    = min($gservers[$key]['network'], $version['network']);
+			$gservers[$key]['versions'][] = ['total' => $version['total'], 'version' => $version['version']];
+		}
+		DBA::close($versions);
+
+		foreach ($gservers as $gserver) {
 			$total += $gserver['total'];
 			$users += $gserver['users'];
 			$month += $gserver['month'];
@@ -103,10 +123,7 @@ class Federation extends BaseAdmin
 			$posts += $gserver['posts'];
 
 			$versionCounts = [];
-			$versions      = DBA::p("SELECT COUNT(*) AS `total`, `version` FROM `gserver`
-				WHERE NOT `failed` AND `platform` = ? AND `detection-method` != ? AND NOT `network` IN (?, ?)
-				GROUP BY `version` ORDER BY `version`", $gserver['platform'], GServer::DETECT_MANUAL, Protocol::PHANTOM, Protocol::FEED);
-			while ($version = DBA::fetch($versions)) {
+			foreach ($gserver['versions'] as $version) {
 				$version['version'] = str_replace(["\n", "\r", "\t"], " ", $version['version']);
 
 				if (in_array($gserver['platform'], ['Red Matrix', 'redmatrix', 'red'])) {
@@ -121,7 +138,7 @@ class Federation extends BaseAdmin
 
 				$versionCounts[] = $version;
 			}
-			DBA::close($versions);
+			unset($gserver['versions']);
 
 			$platform = $gserver['platform'] = strtolower((string) $gserver['platform']);
 
@@ -153,9 +170,8 @@ class Federation extends BaseAdmin
 
 			if ($platform != $gserver['platform']) {
 				if ($platform == 'other') {
-					$versionCounts      = $counts[$platform][1] ?? [];
-					$versionCounts[]    = ['version' => $gserver['platform'] ?: DI::l10n()->t('unknown'), 'total' => $gserver['total']];
-					$gserver['version'] = '';
+					$versionCounts   = $counts[$platform][1] ?? [];
+					$versionCounts[] = ['version' => $gserver['platform'] ?: DI::l10n()->t('unknown'), 'total' => $gserver['total']];
 				} else {
 					$versionCounts = array_merge($versionCounts, $counts[$platform][1] ?? []);
 				}
@@ -189,8 +205,8 @@ class Federation extends BaseAdmin
 			$gserver['platform']    = $systems[$platform]['name'];
 			$gserver['svg']         = ContactSelector::networkToSVG($gserver['network'], null, $platform, DI::userSession()->getLocalUserId());
 			$gserver['totallbl']    = DI::l10n()->tt('%2$s total system', '%2$s total systems', $gserver['total'], number_format($gserver['total']));
-			$gserver['monthlbl']    = DI::l10n()->tt('%2$s active user last month', '%2$s active users last month', $gserver['month'] ?? 0, number_format($gserver['month'] ?? 0));
-			$gserver['halfyearlbl'] = DI::l10n()->tt('%2$s active user last six months', '%2$s active users last six months', $gserver['halfyear'] ?? 0, number_format($gserver['halfyear'] ?? 0));
+			$gserver['monthlbl']    = DI::l10n()->tt('%2$s active user last month', '%2$s active users last month', $gserver['month'], number_format($gserver['month']));
+			$gserver['halfyearlbl'] = DI::l10n()->tt('%2$s active user last six months', '%2$s active users last six months', $gserver['halfyear'], number_format($gserver['halfyear']));
 			$gserver['userslbl']    = DI::l10n()->tt('%2$s registered user', '%2$s registered users', $gserver['users'], number_format($gserver['users']));
 			$gserver['postslbl']    = DI::l10n()->tt('%2$s locally created post or comment', '%2$s locally created posts and comments', $gserver['posts'], number_format($gserver['posts']));
 
@@ -207,7 +223,6 @@ class Federation extends BaseAdmin
 
 			$counts[$platform] = [$gserver, $versionCounts, str_replace([' ', '%', '.'], '', $platform), $systems[$platform]['color']];
 		}
-		DBA::close($gservers);
 
 		// some helpful text
 		$intro = DI::l10n()->t('This page offers you some numbers to the known part of the federated social network your Friendica node is part of. These numbers are not complete but only reflect the part of the network your node is aware of.');

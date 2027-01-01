@@ -119,7 +119,7 @@ class Receiver
 
 		$http_signer = HTTPSignature::getSigner($body, $header);
 		if ($http_signer === false) {
-			DI::logger()->notice('Invalid HTTP signature, message will not be trusted.', ['uid' => $uid, 'actor' => $actor, 'header' => $header, 'body' => $body]);
+			DI::logger()->notice('Invalid HTTP signature, message will not be trusted.', ['uid' => $uid, 'actor' => $actor, 'agent' => $header['HTTP_USER_AGENT'] ?? '', 'signature' => $header['HTTP_SIGNATURE'] ?? '', 'signature-input' => $header['HTTP_SIGNATURE_INPUT'] ?? '', 'body' => $body]);
 			$signer = [];
 		} elseif (empty($http_signer)) {
 			DI::logger()->info('Signer is a tombstone. The message will be discarded, the signer account is deleted.', ['uid' => $uid, 'actor' => $actor]);
@@ -329,14 +329,44 @@ class Receiver
 		}
 
 		// The profile is also empty when the remote system can't be reached at the moment
+		return self::isObjectGone($url);
+	}
+
+	/**
+	 * Checks if the remote system confirms that the post no longer exists
+	 */
+	private static function isPostGone(string $url): bool
+	{
+		// For a private post "not found" can also mean that we aren't allowed to see it
+		$is_private = Post::exists(['uri' => $url, 'private' => Item::PRIVATE]);
+
+		return self::isObjectGone($url, $is_private ? [410] : [404, 410]);
+	}
+
+	/**
+	 * @param int[] $return_codes Return codes that confirm the deletion
+	 */
+	private static function isObjectGone(string $url, array $return_codes = [404, 410]): bool
+	{
 		try {
-			$return_code = (int) HTTPSignature::fetchRaw($url)->getReturnCode();
+			$result = HTTPSignature::fetchRaw($url);
 		} catch (\Exception $exception) {
 			DI::logger()->notice('Error fetching url', ['url' => $url, 'exception' => $exception]);
 			return false;
 		}
 
-		return in_array($return_code, [404, 410], true);
+		// Another host can't confirm the deletion
+		if (!HTTPSignature::isAnsweredByHost($result, $url)) {
+			return false;
+		}
+
+		if (in_array((int) $result->getReturnCode(), $return_codes, true)) {
+			return true;
+		}
+
+		$object = $result->isSuccess() ? json_decode($result->getBodyString(), true) : null;
+
+		return is_array($object) && (JsonLD::fetchElement(JsonLD::compact($object), '@type') === 'as:Tombstone');
 	}
 
 	/**
@@ -545,10 +575,7 @@ class Receiver
 
 			if (!$trust_source && ($type == 'as:Delete') && in_array($object_data['object_type'], array_merge(['as:Tombstone', ''], self::CONTENT_TYPES))
 				&& !DI::baseUrl()->isLocalUrl((string) $object_data['object_id'])) {
-				$trust_source = Processor::isActivityGone($object_data['object_id']);
-				if (!$trust_source) {
-					$trust_source = !empty(APContact::getByURL($object_data['object_id'], false));
-				}
+				$trust_source = self::isPostGone((string) $object_data['object_id']);
 			}
 		}
 

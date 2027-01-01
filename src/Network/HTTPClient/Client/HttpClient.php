@@ -17,6 +17,7 @@ use Friendica\Util\Network;
 use Friendica\Util\Profiler;
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
@@ -191,12 +192,8 @@ class HttpClient implements ICanSendHttpRequests
 			$response = $this->client->request($method, $url, $conf);
 			return new GuzzleResponse($response, $url);
 		} catch (TransferException $exception) {
-			// A previous exception aborted the transfer in a callback, the response is incomplete
-			if (
-				$exception instanceof RequestException
-				&& $exception->hasResponse()
-				&& $exception->getPrevious() === null
-			) {
+			// The response of any other exception is incomplete, e.g. a cut-off body or a missing redirect history
+			if ($exception instanceof BadResponseException) {
 				return new GuzzleResponse($exception->getResponse(), $url, $exception->getCode(), '');
 			}
 

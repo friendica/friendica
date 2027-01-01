@@ -547,7 +547,47 @@ class HTTPSignature
 			return [];
 		}
 
+		if (!self::isDeliveredByOrigin($curlResult, $content)) {
+			return [];
+		}
+
 		return $content;
+	}
+
+	/**
+	 * Checks if a redirected document was delivered by the host of its id
+	 *
+	 * @internal
+	 *
+	 * @param array<mixed> $document
+	 */
+	public static function isDeliveredByOrigin(ICanHandleHttpResponses $result, array $document): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		$id = JsonLD::fetchElement(JsonLD::compact($document), '@id');
+		if (!empty($id) && self::isAnsweredByHost($result, (string) $id)) {
+			return true;
+		}
+
+		DI::logger()->notice('The document was delivered by a different host', ['url' => $result->getUrl(), 'redirect' => $result->getRedirectUrl(), 'id' => $id]);
+		return false;
+	}
+
+	/**
+	 * Checks if the response came from the host of the given address, even after a redirect
+	 *
+	 * @internal
+	 */
+	public static function isAnsweredByHost(ICanHandleHttpResponses $result, string $url): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		return strtolower((string) parse_url($result->getRedirectUrl(), PHP_URL_HOST)) === strtolower((string) parse_url($url, PHP_URL_HOST));
 	}
 
 	/**
@@ -578,13 +618,14 @@ class HTTPSignature
 	 *                         'timeout' => int Timeout in seconds, default system config value or 60 seconds
 	 *                         'nobody' => only return the header
 	 *                         'cookiejar' => path to cookie jar file
+	 *                         'headers' => array Additional request headers, they are not signed
 	 *
 	 * @return \Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses CurlResult
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 */
 	public static function fetchRaw(string $request, int $uid = 0, array $opts = [HttpClientOptions::ACCEPT_CONTENT => [HttpClientAccept::JSON_AS]])
 	{
-		$header = [];
+		$header = $opts[HttpClientOptions::HEADERS] ?? [];
 
 		if (!empty($uid)) {
 			$owner = User::getOwnerDataById($uid);
@@ -651,12 +692,12 @@ class HTTPSignature
 		} elseif (!empty($http_headers['HTTP_SIGNATURE'])) {
 			$keyId = self::parseSigheader($http_headers['HTTP_SIGNATURE'])['keyId'] ?? '';
 		} else {
-			DI::logger()->debug('No signature header', ['header' => $http_headers]);
+			DI::logger()->debug('No signature header', ['agent' => $http_headers['HTTP_USER_AGENT'] ?? '']);
 			return [];
 		}
 
 		if (empty($keyId)) {
-			DI::logger()->debug('No keyId', ['header' => $http_headers]);
+			DI::logger()->debug('No keyId', ['agent' => $http_headers['HTTP_USER_AGENT'] ?? '', 'signature' => $http_headers['HTTP_SIGNATURE'] ?? '', 'signature-input' => $http_headers['HTTP_SIGNATURE_INPUT'] ?? '']);
 			return [];
 		}
 
@@ -1556,7 +1597,7 @@ class HTTPSignature
 			if (array_key_exists($field, $headers)) {
 				$signed_data .= $field . ': ' . $headers[$field] . "\n";
 			} else {
-				DI::logger()->info('Requested header field not found', ['field' => $field, 'header' => $headers]);
+				DI::logger()->info('Requested header field not found', ['field' => $field, 'signed-headers' => $fields]);
 			}
 		}
 
@@ -1872,7 +1913,7 @@ class HTTPSignature
 	{
 		$start      = DI::clock()->now();
 		$curlResult = DI::httpClient()->get($url, HttpClientAccept::JSON_AS, [HttpClientOptions::REQUEST => HttpClientRequest::ACTIVITYPUB]);
-		if ($curlResult->isGone()) {
+		if ($curlResult->isGone() && self::isAnsweredByHost($curlResult, $url)) {
 			return ['url' => $url, 'pubkey' => '', 'type' => 'Tombstone'];
 		}
 
@@ -1899,6 +1940,10 @@ class HTTPSignature
 
 		$data = json_decode($curlResult->getBodyString(), true);
 		if (empty($data) || !is_array($data)) {
+			return [];
+		}
+
+		if (!self::isDeliveredByOrigin($curlResult, $data)) {
 			return [];
 		}
 

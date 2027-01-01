@@ -96,9 +96,9 @@ final readonly class PostInteractionCounts
 			$names                                          = explode($separator, (string) $row['title']);
 			$emojis[$row['thr-parent-id']][$emoji]['title'] = array_unique(array_merge($emojis[$row['thr-parent-id']][$emoji]['title'], $names));
 			if ($row['private'] === ItemModel::PRIVATE) {
-				$emojis[$row['thr-parent-id']][$emoji]['total'] += count($names);
+				$emojis[$row['thr-parent-id']][$emoji]['total'] += (int) $row['total'];
 			}
-			$emojis[$row['thr-parent-id']][$emoji]['count'] += count($names);
+			$emojis[$row['thr-parent-id']][$emoji]['count'] += (int) $row['total'];
 			if ($row['self']) {
 				$emojis[$row['thr-parent-id']][$emoji]['self'] = true;
 			}
@@ -106,7 +106,7 @@ final readonly class PostInteractionCounts
 
 		foreach ($emojis as $uriId => $row) {
 			foreach ($row as $emoji => $value) {
-				if (($value['count'] < $value['total']) && ($value['count'] < 50)) {
+				if ($value['count'] < $value['total']) {
 					$emojis[$uriId][$emoji]['total'] = $value['count'];
 				}
 				if ($emojis[$uriId][$emoji]['total'] === 0) {
