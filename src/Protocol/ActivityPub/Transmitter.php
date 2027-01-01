@@ -186,9 +186,15 @@ class Transmitter
 		// When we hide our friends we will only show the pure number but don't allow more.
 		$show_contacts = ActivityPub::isAcceptedRequester($owner['uid']) && empty($owner['hide-friends']);
 
-		// Allow fetching the contact list when the requester is part of the list.
+		// Allow fetching the contact list when the requester is a confirmed member of the group.
 		if (($owner['page-flags'] == User::PAGE_FLAGS_PRVGROUP) && !empty($requester)) {
-			$show_contacts = DBA::exists('contact', ['nurl' => Strings::normaliseLink($requester), 'uid' => $owner['uid'], 'blocked' => false]);
+			$show_contacts = DBA::exists('contact', [
+				'nurl'    => Strings::normaliseLink($requester),
+				'uid'     => $owner['uid'],
+				'rel'     => [Contact::FOLLOWER, Contact::FRIEND],
+				'blocked' => false,
+				'pending' => false,
+			]);
 		}
 
 		if (!$show_contacts) {
