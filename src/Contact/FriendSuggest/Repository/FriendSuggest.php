@@ -113,7 +113,14 @@ class FriendSuggest extends BaseRepository
 	}
 
 	/**
-	 * @throws FriendSuggestNotFoundException in case the underlying storage cannot delete the suggestion
+	 * Delete friend suggestions.
+	 *
+	 * A storage failure is a persistence error, not "not found": callers
+	 * must be able to tell a row that is already gone apart from a row
+	 * that could not be deleted. A false return likewise does not
+	 * confirm that the rows were deleted.
+	 *
+	 * @throws FriendSuggestPersistenceException in case the underlying storage cannot delete the suggestion
 	 */
 	public function delete(FriendSuggestsCollection $fsuggests): bool
 	{
@@ -121,7 +128,7 @@ class FriendSuggest extends BaseRepository
 			$ids = $fsuggests->column('id');
 			return $this->db->delete(self::$table_name, ['id' => $ids]);
 		} catch (\Exception $exception) {
-			throw new FriendSuggestNotFoundException('Cannot delete the FriendSuggestions', $exception);
+			throw new FriendSuggestPersistenceException('Cannot delete the FriendSuggestions', $exception);
 		}
 	}
 }

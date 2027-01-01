@@ -9,6 +9,7 @@ namespace Friendica\Protocol;
 
 use Friendica\Contact\FriendSuggest\Collection\FriendSuggests;
 use Friendica\Contact\FriendSuggest\Exception\FriendSuggestNotFoundException;
+use Friendica\Contact\FriendSuggest\Exception\FriendSuggestPersistenceException;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
@@ -277,7 +278,9 @@ class Delivery
 		} elseif ($cmd == self::SUGGESTION) {
 			$item = $target_item;
 			$atom = DFRN::fsuggest($item, $owner);
-			DI::fsuggest()->delete(new FriendSuggests([DI::fsuggest()->selectOneById($item['id'])]));
+			// The suggestion is only deleted after a successful delivery below.
+			// Deleting it here would lose it when the transmit fails, because
+			// the worker retry would no longer find the row.
 		} elseif ($cmd == self::RELOCATION) {
 			$atom = DFRN::relocate($owner, $owner['uid']);
 		} elseif ($followup) {
@@ -339,6 +342,10 @@ class Delivery
 		DI::logger()->info('DFRN Delivery', ['cmd' => $cmd, 'url' => $contact['url'], 'guid' => $target_item_id, 'return' => $deliver_status]);
 
 		if (($deliver_status >= 200) && ($deliver_status <= 299)) {
+			if ($cmd == self::SUGGESTION) {
+				self::deleteFriendSuggestion((int) $target_item['id']);
+			}
+
 			// We successfully delivered a message, the contact is alive
 			Contact::unmarkForArchival($contact);
 
@@ -359,6 +366,36 @@ class Delivery
 			$success = false;
 		}
 		return $success;
+	}
+
+	/**
+	 * Delete a friend suggestion after it was delivered successfully.
+	 *
+	 * A missing row is not an error here: a parallel delivery may have
+	 * deleted it already, and the delivery itself succeeded either way.
+	 *
+	 * A failed deletion is different: the row may still exist, so it is
+	 * logged as a warning and not treated as confirmed cleanup. It is
+	 * deliberately not retried by deferring this job, because a retry
+	 * would transmit the suggestion again and the recipient would get
+	 * it twice. The delivery already succeeded, so it stays successful.
+	 */
+	private static function deleteFriendSuggestion(int $id): void
+	{
+		try {
+			$suggestion = DI::fsuggest()->selectOneById($id);
+		} catch (FriendSuggestNotFoundException) {
+			DI::logger()->info('FriendSuggestion already deleted', ['id' => $id]);
+			return;
+		}
+
+		try {
+			if (!DI::fsuggest()->delete(new FriendSuggests([$suggestion]))) {
+				DI::logger()->warning('Could not delete delivered FriendSuggestion, row may remain', ['id' => $id]);
+			}
+		} catch (FriendSuggestPersistenceException $exception) {
+			DI::logger()->warning('Could not delete delivered FriendSuggestion, row may remain', ['id' => $id, 'error' => $exception->getMessage()]);
+		}
 	}
 
 	/**
