@@ -49,7 +49,7 @@ class Reports extends BaseApi
 		}
 
 		$report = $this->reportFactory->createFromReportsRequest(
-			System::getRules(),
+			System::getRules(true),
 			Contact::getPublicIdByUserId(self::getCurrentUserID()),
 			$contact['id'],
 			$contact['gsid'],

@@ -78,9 +78,9 @@ final readonly class ConversationDataProvider
 		$selected = ItemModel::DISPLAY_FIELDLIST;
 		$params   = ['order' => ['uid' => true]];
 
-		$parentItem = Post::selectFirstForUser($viewerUid, $selected, ['uri-id' => $parentUriId, 'uid' => [0, $viewerUid]], $params);
+		$parentItem = Post::selectFirstForUser($viewerUid, $selected, Post::excludePrivateCopies(['uri-id' => $parentUriId, 'uid' => [0, $viewerUid]]), $params);
 		if (empty($parentItem) && !$viewerUid) {
-			$parentItem = Post::selectFirst($selected, ['uri-id' => $parentUriId, 'uid' => 0], $params);
+			$parentItem = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $parentUriId, 'uid' => 0]), $params);
 		}
 
 		return $parentItem ?: null;
@@ -97,7 +97,7 @@ final readonly class ConversationDataProvider
 	public function fetchItemByUriId(int $uriId, int $viewerUid): ?array
 	{
 		$selected = array_merge(ItemModel::DISPLAY_FIELDLIST, ['featured', 'contact-uid', 'gravity', 'post-type', 'post-reason']);
-		$item     = Post::selectFirst($selected, ['uri-id' => $uriId, 'uid' => [0, $viewerUid]], ['order' => ['uid' => true]]);
+		$item     = Post::selectFirst($selected, Post::excludePrivateCopies(['uri-id' => $uriId, 'uid' => [0, $viewerUid]]), ['order' => ['uid' => true]]);
 
 		return $item ?: null;
 	}
@@ -438,7 +438,7 @@ final readonly class ConversationDataProvider
 			$condition,
 			["`uid` IN (0, ?) AND (NOT `verb` IN (?, ?, ?) OR `verb` IS NULL)", $uid, Activity::FOLLOW, Activity::VIEW, Activity::READ],
 		);
-		$condition = DBA::mergeConditions($condition, ["(`uid` != ? OR `private` != ?)", 0, ItemModel::PRIVATE]);
+		$condition = Post::excludePrivateCopies($condition);
 		$condition = DBA::mergeConditions(
 			$condition,
 			[
@@ -594,7 +594,7 @@ final readonly class ConversationDataProvider
 	 */
 	private function addMissingFields(array $rows, int $uid): array
 	{
-		$posts = Post::select(ItemModel::DISPLAY_FIELDLIST, ['uri-id' => array_column($rows, 'uri-id'), 'uid' => [0, $uid]]);
+		$posts = Post::select(ItemModel::DISPLAY_FIELDLIST, Post::excludePrivateCopies(['uri-id' => array_column($rows, 'uri-id'), 'uid' => [0, $uid]]));
 
 		$filler = [];
 		while ($post = Post::fetch($posts)) {

@@ -245,6 +245,7 @@ class Post
 	 */
 	public static function selectOriginal(array $fields = [], array $condition = [], array $params = [])
 	{
+		$condition       = self::excludePrivateCopies($condition);
 		$original_fields = $fields;
 		$remove          = [];
 		if (!empty($fields)) {
@@ -267,7 +268,7 @@ class Post
 			return $result;
 		}
 
-		return self::selectFirst($original_fields, ['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']]], $params);
+		return self::selectFirst($original_fields, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']]]), $params);
 	}
 
 	/**
@@ -660,6 +661,7 @@ class Post
 	 */
 	public static function selectOriginalForUser(int $uid, array $selected = [], array $condition = [], array $params = [])
 	{
+		$condition         = self::excludePrivateCopies($condition);
 		$original_selected = $selected;
 		$remove            = [];
 		if (!empty($selected)) {
@@ -682,7 +684,7 @@ class Post
 			return $result;
 		}
 
-		return self::selectFirstForUser($uid, $original_selected, ['uri-id' => $result['thr-parent-id'], 'uid' => [0, $uid]], $params);
+		return self::selectFirstForUser($uid, $original_selected, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $uid]]), $params);
 	}
 
 	/**

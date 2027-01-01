@@ -199,7 +199,6 @@ final class AddonManager implements AddonHelper
 		$addonId = Strings::sanitizeFilePathItem($addonId);
 
 		$this->logger->debug("Addon {addon}: {action}", ['action' => 'uninstall', 'addon' => $addonId]);
-		$this->config->delete('addons', $addonId);
 
 		try {
 			$addon = $this->factory->create($addonId);
@@ -219,6 +218,9 @@ final class AddonManager implements AddonHelper
 			// A broken addon must not stay enabled, it can't clean up after itself
 			$this->logger->error('Addon {addon} could not be uninstalled', ['addon' => $addonId, 'exception' => $e]);
 		}
+
+		// The addon stays enabled if its uninstall function throws, e.g. because its storage backend is in use
+		$this->config->delete('addons', $addonId);
 
 		// Remove registered hooks for the addon
 		$this->hookRegistry->deleteByAddon($addonId);
@@ -342,8 +344,18 @@ final class AddonManager implements AddonHelper
 
 			$this->logger->debug("Addon {addon}: {action}", ['action' => 'reload', 'addon' => $addonId]);
 
-			$this->uninstallAddon($addonId);
-			if (!$this->installAddon($addonId)) {
+			try {
+				$this->uninstallAddon($addonId);
+			} catch (\Throwable $th) {
+				// Install it anyway, otherwise every following reload fails as well
+				$this->logger->warning('Addon {addon} could not be uninstalled for the reload', ['addon' => $addonId, 'exception' => $th]);
+
+				// The new version registers its own hooks
+				$this->hookRegistry->deleteByAddon($addonId);
+			}
+
+			// After a failed uninstall the addon stays enabled, even if the installation fails too
+			if (!$this->installAddon($addonId) && !$this->isAddonEnabled($addonId)) {
 				$this->logger->warning('Addon {addon} has been disabled, it could not be installed again', ['addon' => $addonId]);
 			}
 		}

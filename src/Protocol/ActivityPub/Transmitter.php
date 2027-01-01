@@ -189,14 +189,6 @@ class Transmitter
 	 */
 	public static function getContacts(array $owner, array $rel, string $module, ?int $page = null, ?string $requester = null, bool $nocache = false): array
 	{
-		if (empty($page)) {
-			$cachekey = self::CACHEKEY_CONTACTS . $module . ':' . $owner['uid'];
-			$result   = DI::cache()->get($cachekey);
-			if (!$nocache && !is_null($result)) {
-				return $result;
-			}
-		}
-
 		$parameters = [
 			'rel'     => $rel,
 			'uid'     => $owner['uid'],
@@ -210,17 +202,23 @@ class Transmitter
 
 		$condition = DBA::mergeConditions($parameters, ["`url` IN (SELECT `url` FROM `apcontact`)"]);
 
-		$total = DBA::count('contact', $condition);
-
 		$modulePath = '/' . $module . '/';
 
-		$data               = ['@context' => ActivityPub::CONTEXT];
-		$data['id']         = DI::baseUrl() . $modulePath . $owner['nickname'];
-		$data['type']       = 'OrderedCollection';
-		$data['totalItems'] = $total;
+		$cachekey = self::CACHEKEY_CONTACTS . $module . ':' . $owner['uid'];
+		$data     = empty($page) && !$nocache ? DI::cache()->get($cachekey) : null;
 
-		if (!empty($page)) {
-			$data['id'] .= '?' . http_build_query(['page' => $page]);
+		if (is_null($data)) {
+			$data               = ['@context' => ActivityPub::CONTEXT];
+			$data['id']         = DI::baseUrl() . $modulePath . $owner['nickname'];
+			$data['type']       = 'OrderedCollection';
+			$data['totalItems'] = DBA::count('contact', $condition);
+
+			if (empty($page)) {
+				// Only the part that is the same for every requester is cached.
+				DI::cache()->set($cachekey, $data, Duration::DAY);
+			} else {
+				$data['id'] .= '?' . http_build_query(['page' => $page]);
+			}
 		}
 
 		// When we hide our friends we will only show the pure number but don't allow more.
@@ -232,10 +230,6 @@ class Transmitter
 		}
 
 		if (!$show_contacts) {
-			if (!empty($cachekey)) {
-				DI::cache()->set($cachekey, $data, Duration::DAY);
-			}
-
 			return $data;
 		}
 
@@ -258,10 +252,6 @@ class Transmitter
 			$data['partOf'] = DI::baseUrl() . $modulePath . $owner['nickname'];
 
 			$data['orderedItems'] = $list;
-		}
-
-		if (!empty($cachekey)) {
-			DI::cache()->set($cachekey, $data, Duration::DAY);
 		}
 
 		return $data;

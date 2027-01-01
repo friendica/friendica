@@ -9,7 +9,7 @@ namespace Friendica\Module\Moderation\Report;
 
 use Friendica\App;
 use Friendica\BaseModule;
-use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Content\Conversation\ConversationDataProvider;
 use Friendica\Content\Pager;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
@@ -47,7 +47,7 @@ class Create extends BaseModule
 		private readonly UserSession $session,
 		private App\Page $page,
 		private readonly SystemMessages $systemMessages,
-		private readonly ConversationRenderer $conversationRenderer,
+		private readonly ConversationDataProvider $conversationDataProvider,
 		L10n $l10n,
 		App\BaseURL $baseUrl,
 		App\Arguments $args,
@@ -72,6 +72,15 @@ class Create extends BaseModule
 			if (isset($request[$key])) {
 				$report[$key] = $request[$key];
 			}
+		}
+
+		// Browsers don't send unchecked checkboxes, without the empty values the user would return to the same picker.
+		if (isset($request['rules_picked'])) {
+			$report['rule-ids'] ??= '';
+		}
+
+		if (isset($request['posts_picked'])) {
+			$report['uri-ids'] ??= '';
 		}
 
 		if (isset($request['url'])) {
@@ -119,7 +128,7 @@ class Create extends BaseModule
 			}
 
 			$this->systemMessages->addInfo($this->t('The moderation report has been submitted.'));
-			$this->baseUrl->redirect($this->getReturnPath($request, 'moderation/reports'));
+			$this->baseUrl->redirect($this->getReturnPath($request, $this->getDefaultReturnPath()));
 		}
 
 		$this->baseUrl->redirect($this->args->getCommand() . '?' . http_build_query($report));
@@ -141,7 +150,7 @@ class Create extends BaseModule
 			return $this->pickCategory($request);
 		}
 
-		if ($request['category'] == Report::CATEGORY_VIOLATION && !isset($request['rule-ids'])) {
+		if ($request['category'] == Report::CATEGORY_VIOLATION && !isset($request['rule-ids']) && System::getRules(true)) {
 			return $this->pickRules($request);
 		}
 
@@ -150,6 +159,14 @@ class Create extends BaseModule
 		}
 
 		return $this->summary($request);
+	}
+
+	/**
+	 * Only moderators can open the list of reports, and not while they manage another account.
+	 */
+	private function getDefaultReturnPath(): string
+	{
+		return $this->session->isModerator() && !$this->session->getSubManagedUserId() ? 'moderation/reports' : 'network';
 	}
 
 	private function pickContact(array $request): string
@@ -169,6 +186,8 @@ class Create extends BaseModule
 
 	private function pickCategory(array $request): string
 	{
+		$request['category'] ??= 0;
+
 		$tpl = Renderer::getMarkupTemplate('moderation/report/create/pick_category.tpl');
 		return Renderer::replaceMacros($tpl, [
 			'$l10n' => [
@@ -202,7 +221,7 @@ class Create extends BaseModule
 			'$l10n' => [
 				'title'       => $this->t('Create Moderation Report'),
 				'page'        => $this->t('Pick Rules'),
-				'description' => $this->t('Please pick below the node rules you believe this contact violated.'),
+				'description' => $this->t('Please optionally pick the node rules you believe this contact violated.'),
 				'submit'      => $this->t('Submit'),
 			],
 
@@ -224,7 +243,8 @@ class Create extends BaseModule
 			];
 
 			if (empty($contact['network']) || in_array($contact['network'], Protocol::FEDERATED)) {
-				$condition = DBA::mergeConditions($condition, ['(`uid` = 0 OR (`uid` = ? AND NOT `global`))', DI::userSession()->getLocalUserId()]);
+				$condition = DBA::mergeConditions($condition, ['(`uid` = 0 OR (`uid` = ? AND (NOT `global` OR `private` = ?)))', DI::userSession()->getLocalUserId(), Item::PRIVATE]);
+				$condition = Post::excludePrivateCopies($condition);
 			} else {
 				$condition['uid'] = DI::userSession()->getLocalUserId();
 			}
@@ -252,7 +272,7 @@ class Create extends BaseModule
 			$fields = array_merge(Item::DISPLAY_FIELDLIST, ['featured']);
 			$items  = Post::toArray(Post::selectForUser(DI::userSession()->getLocalUserId(), $fields, $condition, $params));
 
-			$threads = $this->conversationRenderer->renderFlat($items, ConversationRenderer::MODE_CONTACT_POSTS, false, DI::userSession()->getLocalUserId());
+			$threads = $this->conversationDataProvider->getFlatTemplateData($items, DI::userSession()->getLocalUserId(), false);
 		}
 
 		$tpl = Renderer::getMarkupTemplate('moderation/report/create/pick_posts.tpl');
@@ -266,6 +286,17 @@ class Create extends BaseModule
 
 			'$threads' => $threads,
 		]);
+	}
+
+	/**
+	 * The value is an empty string when nothing was picked.
+	 *
+	 * @param string $key Either "rule-ids" or "uri-ids"
+	 * @return array<int|string>
+	 */
+	private function getPickedIds(array $request, string $key): array
+	{
+		return array_filter((array) ($request[$key] ?? []), fn (mixed $id): bool => $id !== '');
 	}
 
 	private function summary(array $request): string
@@ -291,8 +322,8 @@ class Create extends BaseModule
 
 			'$cid'      => $request['cid'],
 			'$category' => $request['category'],
-			'$ruleIds'  => implode(',', $request['rule-ids'] ?? []),
-			'$uriIds'   => implode(',', $request['uri-ids'] ?? []),
+			'$ruleIds'  => implode(',', $this->getPickedIds($request, 'rule-ids')),
+			'$uriIds'   => implode(',', $this->getPickedIds($request, 'uri-ids')),
 			'$return'   => $request['return'] ?? '',
 
 			'$nothing'  => ['contact_action', $this->t('Nothing'), self::CONTACT_ACTION_NONE, '', true],
@@ -336,7 +367,7 @@ class Create extends BaseModule
 			'$category' => $this->reportUtil->getReportCategoryName($request['category'] ?? 0),
 			'$rules'    => $rules ?? [],
 			'$comment'  => BBCode::convertForUriId($contact['uri-id'] ?? 0, $this->session->get('report_comment') ?? '', BBCode::EXTERNAL),
-			'$posts'    => count($request['uri-ids'] ?? []),
+			'$posts'    => count($this->getPickedIds($request, 'uri-ids')),
 		]);
 	}
 }

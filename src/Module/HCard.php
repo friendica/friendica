@@ -43,11 +43,11 @@ class HCard extends BaseModule
 			$page['htmlhead'] .= '<meta name="friendica.community" content="true" />';
 		}
 		if (!empty($profile['openidserver'])) {
-			$page['htmlhead'] .= '<link rel="openid.server" href="' . $profile['openidserver'] . '" />' . "\r\n";
+			$page['htmlhead'] .= '<link rel="openid.server" href="' . htmlspecialchars((string) $profile['openidserver'], ENT_COMPAT, 'UTF-8', true) . '" />' . "\r\n";
 		}
 		if (!empty($profile['openid'])) {
 			$delegate = ((strstr((string) $profile['openid'], '://')) ? $profile['openid'] : 'http://' . $profile['openid']);
-			$page['htmlhead'] .= '<link rel="openid.delegate" href="' . $delegate . '" />' . "\r\n";
+			$page['htmlhead'] .= '<link rel="openid.delegate" href="' . htmlspecialchars((string) $delegate, ENT_COMPAT, 'UTF-8', true) . '" />' . "\r\n";
 		}
 
 		$baseUrl = (string) DI::baseUrl();
@@ -55,7 +55,7 @@ class HCard extends BaseModule
 		$uri = urlencode('acct:' . $profile['nickname'] . '@' . DI::baseUrl()->getHost() . (DI::baseUrl()->getPath() ? '/' . DI::baseUrl()->getPath() : ''));
 
 		$page['htmlhead'] .= '<meta name="dfrn-global-visibility" content="' . ($profile['net-publish'] ? 'true' : 'false') . '" />' . "\r\n";
-		$page['htmlhead'] .= '<link rel="alternate" type="application/atom+xml" href="' . $profile['poll'] . '" />' . "\r\n";
+		$page['htmlhead'] .= '<link rel="alternate" type="application/atom+xml" href="' . htmlspecialchars((string) $profile['poll'], ENT_COMPAT, 'UTF-8', true) . '" />' . "\r\n";
 		$page['htmlhead'] .= '<link rel="lrdd" type="application/xrd+xml" href="' . $baseUrl . '/xrd/?uri=' . $uri . '" />' . "\r\n";
 		header('Link: <' . $baseUrl . '/xrd/?uri=' . $uri . '>; rel="lrdd"; type="application/xrd+xml"', false);
 
@@ -70,7 +70,7 @@ class HCard extends BaseModule
 			$keywords = $profile['pub_keywords'] ?? '';
 			$keywords = str_replace([',', ' ', ',,'], [' ', ',', ','], $keywords);
 			if (strlen($keywords)) {
-				$page['htmlhead'] .= '<meta name="keywords" content="' . $keywords . '" />' . "\r\n";
+				$page['htmlhead'] .= '<meta name="keywords" content="' . htmlspecialchars((string) $keywords, ENT_COMPAT, 'UTF-8', true) . '" />' . "\r\n";
 			}
 		}
 

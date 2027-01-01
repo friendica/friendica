@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-$(function () {
-	$("#profile-custom-fields").sortable({
+window.onDocumentReady('#profile-custom-fields', function (element) {
+	$(element).sortable({
 		containerSelector: 'div#profile-custom-fields',
 		handle: 'legend',
 		itemSelector: 'fieldset',

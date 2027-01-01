@@ -18,6 +18,7 @@ use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\Hooks\Repository\Hook;
+use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\Database\Database;
 use Friendica\Service\Addon\AddonFactory;
 use Friendica\Service\Addon\AddonManager;
@@ -644,6 +645,110 @@ class AddonManagerTest extends TestCase
 		$config->expects($this->never())->method('set');
 
 		$this->createHelper($root->url(), config: $config)->reloadAddons();
+	}
+
+	public function testUninstallAddonKeepsAddonEnabledIfUninstallFunctionThrows(): void
+	{
+		$addonName = __FUNCTION__;
+
+		$root = $this->createAddonWithFailingUninstall($addonName);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->method('get')->willReturn([$addonName => ['last_update' => 0, 'admin' => false]]);
+		$config->expects($this->never())->method('delete');
+
+		$database = $this->createMock(Database::class);
+		$database->expects($this->never())->method('delete');
+
+		$addonManager = $this->createHelper($root->url(), database: $database, config: $config);
+
+		$addonManager->loadAddons();
+
+		try {
+			$addonManager->uninstallAddon($addonName);
+			$this->fail('The exception of the uninstall function was swallowed');
+		} catch (StorageException $exception) {
+			$this->assertSame('Backend in use', $exception->getMessage());
+		}
+
+		$this->assertSame([$addonName], $addonManager->getEnabledAddons());
+	}
+
+	public function testUninstallAddonRemovesAddonFromConfig(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, [
+			'helloaddon' => [
+				'helloaddon.php' => '<?php',
+			],
+		]);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->expects($this->once())->method('delete')->with('addons', 'helloaddon');
+
+		$addonManager = $this->createHelper($root->url(), config: $config);
+
+		$addonManager->uninstallAddon('helloaddon');
+	}
+
+	public function testUninstallAddonKeepsOtherAddonsIfAddonIsNotEnabled(): void
+	{
+		$root = vfsStream::setup(__FUNCTION__ . '_addons', 0777, []);
+
+		$config = $this->createStub(IManageConfigValues::class);
+		$config->method('get')->willReturn(['otheraddon' => ['last_update' => 0, 'admin' => false]]);
+
+		$addonManager = $this->createHelper($root->url(), config: $config);
+
+		$addonManager->loadAddons();
+		$addonManager->uninstallAddon('missingaddon');
+
+		$this->assertSame(['otheraddon'], $addonManager->getEnabledAddons());
+	}
+
+	public function testReloadAddonsInstallsAddonIfUninstallFunctionThrows(): void
+	{
+		$addonName = __FUNCTION__;
+
+		$root = $this->createAddonWithFailingUninstall($addonName);
+		$root->getChild($addonName . '/' . $addonName . '.php')->lastModified(1234567890);
+
+		$config = $this->createMock(IManageConfigValues::class);
+		$config->method('get')->willReturn([$addonName => ['last_update' => 0, 'admin' => false]]);
+		// The new timestamp prevents that the next reload tries it again
+		$config->expects($this->once())->method('set')->with(
+			'addons',
+			$addonName,
+			['last_update' => 1234567890, 'admin' => false],
+		);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		// Hooks that the new version doesn't register anymore must not stay
+		$database = $this->createMock(Database::class);
+		$database->expects($this->once())->method('delete')->with('hook', ['`file` LIKE ?', "%/$addonName/$addonName.php"]);
+
+		$addonManager = $this->createHelper($root->url(), database: $database, config: $config, logger: $logger);
+
+		$addonManager->loadAddons();
+		$addonManager->reloadAddons();
+
+		$this->assertSame([$addonName], $addonManager->getEnabledAddons());
+	}
+
+	private function createAddonWithFailingUninstall(string $addonName): vfsStreamDirectory
+	{
+		return vfsStream::setup($addonName . '_addons', 0777, [
+			$addonName => [
+				$addonName . '.php' => <<<PHP
+					<?php
+					function {$addonName}_uninstall()
+					{
+						throw new \Friendica\Core\Storage\Exception\StorageException("Backend in use");
+					}
+					PHP,
+			],
+		]);
 	}
 
 	private function createUnsupportedAddon(string $name): vfsStreamDirectory

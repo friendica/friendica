@@ -12,7 +12,7 @@
 
 	{{* The To: form-group which contains the message recipient *}}
 	<div id="prvmail-to-label" class="form-group">
-		<label for="recipient">{{$to}}</label><br>
+		{{if $recipient}}{{$to}}{{else}}<label for="recipient">{{$to}}</label>{{/if}}<br>
 		{{if $recipient}}{{$recipient.name}}<input type="hidden" name="recipient" value="{{$recipient.id}}" />{{else}}{{$select nofilter}}{{/if}}
 		 <small>{{$to_desc}}</small>
 	</div>
