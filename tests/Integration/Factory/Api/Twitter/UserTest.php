@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Factory\Api\Twitter;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Factory\Api\Twitter;
 
 use Friendica\DI;
 use Friendica\Factory\Api\Twitter\User;
@@ -31,12 +33,7 @@ class UserTest extends FixtureTestCase
 		self::assertTrue($user['verified']);
 	}
 
-	/**
-	 * Test the api_get_user() function.
-	 *
-	 * @return void
-	 */
-	public function testApiGetUser(): void
+	public function testCreateFromUserId(): void
 	{
 		$user = (new User(DI::logger(), DI::twitterStatus()))
 			->createFromUserId(ApiTestCase::SELF_USER['uid'])
@@ -45,12 +42,8 @@ class UserTest extends FixtureTestCase
 		$this->assertSelfUser($user);
 	}
 
-	/**
-	 * Test the api_get_user() function with a Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithFrioSchema(): void
+	public function testCreateFromUserIdWithFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -67,12 +60,8 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with an empty Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithEmptyFrioSchema(): void
+	public function testCreateFromUserIdWithEmptyFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -89,12 +78,8 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with a custom Frio schema.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiGetUserWithCustomFrioSchema(): void
+	public function testCreateFromUserIdWithCustomFrioSchema(): void
 	{
 		$this->markTestIncomplete('Needs missing fields for profile colors at API User object first.');
 
@@ -114,12 +99,7 @@ class UserTest extends FixtureTestCase
 		*/
 	}
 
-	/**
-	 * Test the api_get_user() function with a wrong user ID in a GET parameter.
-	 *
-	 * @return void
-	 */
-	public function testApiGetUserWithWrongGetId(): void
+	public function testCreateFromUserIdWithUnknownId(): void
 	{
 		$this->expectException(NotFoundException::class);
 
@@ -128,12 +108,8 @@ class UserTest extends FixtureTestCase
 			->toArray();
 	}
 
-	/**
-	 * Test the api_user() function with an unallowed user.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiUserWithUnallowedUser(): void
+	public function testUserWithUnallowedUser(): void
 	{
 		self::markTestIncomplete('Needs BasicAuth as dynamic method for overriding first');
 

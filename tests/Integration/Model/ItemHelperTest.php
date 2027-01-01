@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\Core\Protocol;
 use Friendica\DI;
@@ -28,6 +28,18 @@ class ItemHelperTest extends FixtureTestCase
 
 	// Public contact of the fixture that is the author of the thread 20006 and of the comment 20004 in thread 20001
 	private const OTHER = 3045;
+
+	// The thread of the user and two comments in it, the second one by the other author
+	private const OWN_THREAD    = 20001;
+	private const COMMENT       = 20002;
+	private const OTHER_COMMENT = 20004;
+
+	// "post-user" entry of the thread of the user
+	private const OWN_THREAD_ID = 1501;
+
+	// The thread of the starter and the thread of the other author that the starter owns
+	private const STARTER_THREAD   = 20003;
+	private const FORWARDED_THREAD = 20006;
 
 	protected function setUp(): void
 	{
@@ -69,55 +81,55 @@ class ItemHelperTest extends FixtureTestCase
 
 	public function testCommentIsAcceptedWhenNotBlocked(): void
 	{
-		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003));
+		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD));
 
-		self::assertEquals(20003, $parent['uri-id']);
+		self::assertEquals(self::STARTER_THREAD, $parent['uri-id']);
 	}
 
 	public function testReplyToCommentIsAcceptedWhenNotBlocked(): void
 	{
-		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20002, 20001));
+		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(self::COMMENT, self::OWN_THREAD));
 
-		self::assertEquals(20001, $parent['uri-id']);
+		self::assertEquals(self::OWN_THREAD, $parent['uri-id']);
 	}
 
 	public function testCommentIsRejectedWhenBlockedByThreadAuthor(): void
 	{
 		$this->block(self::STARTER);
 
-		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003)));
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD)));
 	}
 
 	public function testReplyToCommentIsRejectedWhenBlockedByThreadAuthor(): void
 	{
 		// The fixture has no comments in threads of other contacts, so the thread 20001 is handed over to the thread starter
-		DI::dba()->update('post-user', ['author-id' => self::STARTER, 'owner-id' => self::STARTER], ['id' => 1501]);
+		DI::dba()->update('post-user', ['author-id' => self::STARTER, 'owner-id' => self::STARTER], ['id' => self::OWN_THREAD_ID]);
 		$this->block(self::STARTER);
 
-		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20004, 20001)));
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(self::OTHER_COMMENT, self::OWN_THREAD)));
 	}
 
 	public function testLikeIsRejectedWhenBlockedByThreadAuthor(): void
 	{
 		$this->block(self::STARTER);
 
-		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, Activity::LIKE)));
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD, Activity::LIKE)));
 	}
 
 	public function testCommentIsRejectedWhenBlockedByThreadOwner(): void
 	{
 		$this->block(self::STARTER);
 
-		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20006, 20006)));
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(self::FORWARDED_THREAD, self::FORWARDED_THREAD)));
 	}
 
 	public function testCommentIsAcceptedWhenBlockedByCommenterOnly(): void
 	{
 		$this->block(self::OTHER);
 
-		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20004, 20001));
+		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(self::OTHER_COMMENT, self::OWN_THREAD));
 
-		self::assertEquals(20001, $parent['uri-id']);
+		self::assertEquals(self::OWN_THREAD, $parent['uri-id']);
 	}
 
 	public function testTechnicalActivitiesAreAcceptedWhenBlocked(): void
@@ -125,8 +137,8 @@ class ItemHelperTest extends FixtureTestCase
 		$this->block(self::STARTER);
 
 		foreach ([Activity::VIEW, Activity::READ] as $verb) {
-			$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, $verb));
-			self::assertEquals(20003, $parent['uri-id'] ?? null, $verb);
+			$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD, $verb));
+			self::assertEquals(self::STARTER_THREAD, $parent['uri-id'] ?? null, $verb);
 		}
 	}
 
@@ -134,15 +146,15 @@ class ItemHelperTest extends FixtureTestCase
 	{
 		$this->block(self::STARTER);
 
-		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, Activity::FOLLOW)));
+		self::assertSame([], $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD, Activity::FOLLOW)));
 	}
 
 	public function testReceivedCommentIsAcceptedWhenBlocked(): void
 	{
 		$this->block(self::STARTER);
 
-		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(20003, 20003, Activity::POST, false));
+		$parent = $this->getItemHelper()->getTopLevelParent($this->getItem(self::STARTER_THREAD, self::STARTER_THREAD, Activity::POST, false));
 
-		self::assertEquals(20003, $parent['uri-id']);
+		self::assertEquals(self::STARTER_THREAD, $parent['uri-id']);
 	}
 }

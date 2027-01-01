@@ -5,7 +5,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace Friendica\Test\src\Factory\Api\Twitter;
+declare(strict_types=1);
+
+namespace Friendica\Test\Integration\Factory\Api\Twitter;
 
 use Friendica\DI;
 use Friendica\Factory\Api\Twitter\DirectMessage;
@@ -14,12 +16,7 @@ use Friendica\Test\FixtureTestCase;
 
 class DirectMessageTest extends FixtureTestCase
 {
-	/**
-	 * Test the api_format_messages() function.
-	 *
-	 * @return void
-	 */
-	public function testApiFormatMessages(): void
+	public function testCreateFromMailId(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -37,12 +34,7 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('friendcontact', $directMessage['sender_screen_name']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with HTML.
-	 *
-	 * @return void
-	 */
-	public function testApiFormatMessagesWithHtmlText(): void
+	public function testCreateFromMailIdAsHtml(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -56,12 +48,7 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('<b>item_body</b>', $directMessage['text']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with plain text.
-	 *
-	 * @return void
-	 */
-	public function testApiFormatMessagesWithPlainText(): void
+	public function testCreateFromMailIdAsPlainText(): void
 	{
 		$this->loadFixture(__DIR__ . '/../../../../Fixtures/mail/mail.fixture.php', DI::dba());
 		$ids = DI::dba()->selectToArray('mail', ['id']);
@@ -75,12 +62,8 @@ class DirectMessageTest extends FixtureTestCase
 		self::assertEquals('item_body', $directMessage['text']);
 	}
 
-	/**
-	 * Test the api_format_messages() function with the getUserObjects GET parameter set to false.
-	 *
-	 */
 	#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
-	public function testApiFormatMessagesWithoutUserObjects(): void
+	public function testCreateFromMailIdWithoutUserObjects(): void
 	{
 		self::markTestIncomplete('Needs processing of "getUserObjects" first');
 

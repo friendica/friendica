@@ -7,18 +7,23 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\Database\DBA;
+use Friendica\DI;
 use Friendica\Model\Post\Category;
 use Friendica\Model\Tag;
 use Friendica\Test\FixtureTestCase;
-use Friendica\Worker\RemoveUnusedTags;
 
-class TagCategoryTest extends FixtureTestCase
+class TagTest extends FixtureTestCase
 {
+	private const UID      = 1042;
 	private const URI_ID   = 20001;
 	private const CATEGORY = 'https://blog.example/?term_id=19';
+
+	// Further threads of the fixture for the tag search
+	private const SECOND_URI_ID = 20003;
+	private const THIRD_URI_ID  = 20006;
 
 	public function testFederatedCategoryIsSeparatedFromTagsAndPersonalCategories(): void
 	{
@@ -88,24 +93,45 @@ class TagCategoryTest extends FixtureTestCase
 		self::assertSame(['https://blog.example/?term_id=2'], $this->getTargets('broader'));
 	}
 
-	public function testRelationsAreKeptAsLongAsTheCategoryIsUsed(): void
+	public function testAllPostsWithTheTagAreReturnedNewestFirst(): void
 	{
-		$other = 'https://blog.example/?term_id=20';
+		$this->addSearchTag();
 
-		// Categories that point to each other must not keep themselves in use
-		Tag::store(self::URI_ID, Tag::CATEGORY, 'Science', self::CATEGORY);
-		Tag::storeCategoryRelations('Science', self::CATEGORY, ['closeMatch' => [$other]]);
-		Tag::storeCategoryRelations('', $other, ['closeMatch' => [self::CATEGORY]]);
+		self::assertSame([self::THIRD_URI_ID, self::SECOND_URI_ID, self::URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID));
+	}
 
-		RemoveUnusedTags::execute();
+	public function testOnlyPostsAfterTheFirstUriIdAreReturned(): void
+	{
+		$this->addSearchTag();
 
-		self::assertSame([$other], $this->getTargets('closeMatch'));
+		self::assertSame([self::THIRD_URI_ID, self::SECOND_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::URI_ID));
+		self::assertSame([self::THIRD_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::SECOND_URI_ID));
+		self::assertSame([], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, 0, self::THIRD_URI_ID));
+	}
 
-		DBA::delete('post-tag', ['uri-id' => self::URI_ID, 'type' => Tag::CATEGORY]);
-		RemoveUnusedTags::execute();
+	public function testFirstAndLastUriIdCanBeCombined(): void
+	{
+		$this->addSearchTag();
 
-		self::assertSame(0, DBA::count('tag-relation'));
-		self::assertFalse(DBA::exists('tag', ['url' => [self::CATEGORY, $other]]));
+		self::assertSame([self::SECOND_URI_ID], Tag::getURIIdListByTag('friendicatest', self::UID, 0, 100, self::THIRD_URI_ID, self::URI_ID));
+	}
+
+	public function testOtherTagsAreNotReturned(): void
+	{
+		$this->addSearchTag();
+
+		self::assertSame([], Tag::getURIIdListByTag('unknowntag', self::UID, 0, 100, 0, self::URI_ID));
+	}
+
+	private function addSearchTag(): void
+	{
+		// The threads 1, 3 and 6 of the fixture carry the tag
+		DI::dba()->insert('tag', ['name' => 'friendicatest', 'url' => '', 'type' => 0]);
+		$tagId = DI::dba()->lastInsertId();
+
+		foreach ([self::URI_ID, self::SECOND_URI_ID, self::THIRD_URI_ID] as $uriId) {
+			DI::dba()->insert('post-tag', ['uri-id' => $uriId, 'type' => Tag::HASHTAG, 'tid' => $tagId, 'cid' => 0]);
+		}
 	}
 
 	private function getTargets(string $relation): array

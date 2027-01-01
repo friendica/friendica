@@ -7,14 +7,14 @@
 
 declare(strict_types=1);
 
-namespace Friendica\Test\src\Model;
+namespace Friendica\Test\Integration\Model;
 
 use Friendica\DI;
 use Friendica\Model\Contact\User;
 use Friendica\Model\Post;
 use Friendica\Test\FixtureTestCase;
 
-class PostBlockedThreadTest extends FixtureTestCase
+class PostTest extends FixtureTestCase
 {
 	private const UID = 1042;
 
@@ -30,6 +30,9 @@ class PostBlockedThreadTest extends FixtureTestCase
 	// The comment of the user in the thread 20003
 	private const OWN_COMMENT = 20002;
 
+	// "post-user" entry of the comment that is moved into the thread
+	private const OWN_COMMENT_ID = 1502;
+
 	// The posts of the user in the thread 20003
 	private const THREAD_POSTS = [self::OWN_COMMENT, self::THREAD];
 
@@ -37,8 +40,8 @@ class PostBlockedThreadTest extends FixtureTestCase
 	{
 		parent::setUp();
 
-		// The fixture has no comments of the user in threads of other contacts, so the comment 1502 is moved to the thread 20003
-		DI::dba()->update('post-user', ['parent-uri-id' => self::THREAD, 'thr-parent-id' => self::THREAD, 'author-id' => self::SELF_AUTHOR, 'causer-id' => self::SELF_AUTHOR], ['id' => 1502]);
+		// The fixture has no comments of the user in threads of other contacts, so a comment is moved to the thread 20003
+		DI::dba()->update('post-user', ['parent-uri-id' => self::THREAD, 'thr-parent-id' => self::THREAD, 'author-id' => self::SELF_AUTHOR, 'causer-id' => self::SELF_AUTHOR], ['id' => self::OWN_COMMENT_ID]);
 
 		User::resetIsBlockedCache();
 	}
