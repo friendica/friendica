@@ -66,7 +66,10 @@ class Objects extends BaseModule
 				$receivers   = Item::enumeratePermissions($item, false);
 				$receivers[] = $item['contact-id'];
 
-				$validated = in_array(Contact::getIdForURL($requester, $item['uid']), $receivers);
+				$requester_id = Contact::getIdForURL($requester, $item['uid']);
+
+				// Only confirmed contacts are considered here
+				$validated = in_array($requester_id, $receivers) && !DBA::exists('contact', ['id' => $requester_id, 'pending' => true]);
 				if (!$validated) {
 					// An unknown signer can't be a receiver, probing it would only call back the remote system.
 					$validated = in_array(Contact::getIdForURL($requester, 0, false), $receivers);

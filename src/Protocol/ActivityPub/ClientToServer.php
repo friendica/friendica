@@ -323,15 +323,17 @@ class ClientToServer
 			if (!empty($requester_id)) {
 				$permissionSets = DI::permissionSet()->selectByContactId($requester_id, $owner['uid']);
 				if (count($permissionSets) > 0) {
-					$condition = ['psid' => array_merge(
-						$permissionSets->column('id'),
-						[DI::permissionSet()->selectPublicForUser($owner['uid'])],
-					)];
+					// Same rule as on the profile page, see Item::getPermissionsConditionArrayByUserId
+					$condition = array_merge([
+						"(`private` != ? OR (`private` = ? AND `wall`
+						AND `psid` IN (" . implode(', ', array_fill(0, count($permissionSets), '?')) . ")))",
+						Item::PRIVATE, Item::PRIVATE,
+					], $permissionSets->column('id'));
 				}
 			}
 		}
 
-		$condition = array_merge($condition, [
+		$condition = DBA::mergeConditions($condition, [
 			'uid'            => $owner['uid'],
 			'author-id'      => Contact::getIdForURL($owner['url'], 0, false),
 			'gravity'        => [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT],
