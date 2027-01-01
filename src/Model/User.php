@@ -2284,6 +2284,21 @@ class User
 		});
 	}
 
+	/**
+	 * Checks if the maximum number of users is reached, a maximum of 0 means unlimited
+	 */
+	public static function isUserLimitReached(): bool
+	{
+		$max_registered_users = (int) DI::config()->get('config', 'max_registered_users');
+
+		return $max_registered_users > 0 && self::countActiveUsers() >= $max_registered_users;
+	}
+
+	private static function countActiveUsers(): int
+	{
+		return DBA::count('user', ['blocked' => false, 'account_removed' => false, 'account_expired' => false]);
+	}
+
 	public static function setRegisterMethodByUserCount()
 	{
 		$max_registered_users = DI::config()->get('config', 'max_registered_users');
@@ -2297,7 +2312,7 @@ class User
 			return;
 		}
 
-		$users = DBA::count('user', ['blocked' => false, 'account_removed' => false, 'account_expired' => false]);
+		$users = self::countActiveUsers();
 		if (($users >= $max_registered_users) && ($register_policy == Module\Register::OPEN)) {
 			DI::config()->set('config', 'register_policy', Module\Register::CLOSED);
 			DI::logger()->notice('Max users reached, registration is closed.', ['users' => $users, 'max' => $max_registered_users]);
