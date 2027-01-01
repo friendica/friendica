@@ -82,6 +82,19 @@ class FrioSchemeTest extends FixtureTestCase
 		$this->assertSame(['nav_bg' => true, 'link_color' => true], array_map(static fn ($v): true => true, $info['overwrites']));
 	}
 
+	public function testSchemeInfoDoesNotDependOnTheThemeInUse(): void
+	{
+		require_once 'view/theme/frio/php/scheme.php';
+
+		// Any theme but frio will do, the scheme files are only in the directory of frio
+		DI::appHelper()->setCurrentTheme('vier');
+
+		$info = get_scheme_info(self::SCHEME);
+
+		$this->assertSame('ZZ Scheme Test', $info['name']);
+		$this->assertTrue($info['accented']);
+	}
+
 	public function testStylesheetUsesTheValuesOfTheScheme(): void
 	{
 		DI::config()->set('frio', 'scheme', self::SCHEME);

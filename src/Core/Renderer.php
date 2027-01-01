@@ -156,7 +156,15 @@ class Renderer
 			} else {
 				$appHelper = DI::appHelper();
 				$class     = self::$template_engines[$template_engine];
-				$obj       = new $class($appHelper->getCurrentTheme(), $appHelper->getThemeInfo());
+				$theme     = $appHelper->getCurrentTheme();
+
+				// The theme.php names the parent theme, without it the engine can't find the templates of the parent
+				$theme_info_file = 'view/theme/' . $theme . '/theme.php';
+				if (file_exists($theme_info_file)) {
+					require_once $theme_info_file;
+				}
+
+				$obj = new $class($theme, $appHelper->getThemeInfo());
 
 				self::$template_engine_instance[$template_engine] = $obj;
 				return $obj;

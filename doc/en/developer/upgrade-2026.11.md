@@ -115,6 +115,15 @@ This section contains backward compatibility breaks, make sure your code is comp
    A child theme without settings of its own still gets the user settings of `frio`.
    `\Friendica\Core\Theme::getConfigFile()` returns `null` for `frio` and its child themes without a `config.php`.
 
+- A child theme uses the templates of its parent theme now.
+
+   Templates are searched in the child theme, then in the parent theme, then in `view/templates/`.
+   Before, the templates of the parent theme were skipped by mistake.
+   Copy a template from `view/templates/` to your theme to keep its old look.
+
+   Set `extends` directly in the `theme.php`, `<theme>_init()` runs too late for the content of the page.
+   The `theme.php` is loaded before the first template is rendered now, don't rely on the page content in it.
+
 - Hook rows registered by a theme with a `bootstrap.php` are ignored.
 
    A theme with a `bootstrap.php` returns a `\Friendica\Theme\ThemeBootstrap` and is started by the `\Friendica\Service\Theme\ThemeManager`.

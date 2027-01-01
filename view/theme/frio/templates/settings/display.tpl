@@ -30,7 +30,7 @@
 					</div>
 
 					<div class="panel-footer">
-						{{*Technically the variable below could just be hardcoded, but it's relevant if at some point this template is copied to the main template dir so other themes starting using it *}}
+						{{* Named after the selected theme, because child themes of frio use this template too and can have a config.php of their own *}}
 						<button type="submit" name="{{$theme.2}}-settings-submit" class="btn btn-primary" value="{{$submit}}">{{$submit}}</button>
 					</div>
 				</div>

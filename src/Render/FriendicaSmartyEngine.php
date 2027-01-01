@@ -102,8 +102,8 @@ final class FriendicaSmartyEngine extends TemplateEngine
 
 		if (file_exists("{$root}view/theme/$this->theme/$filename")) {
 			$template_file = "{$root}view/theme/$this->theme/$filename";
-		} elseif (!empty($this->theme_info['extends']) && file_exists(sprintf('%sview/theme/%s}/%s', $root, $this->theme_info['extends'], $filename))) {
-			$template_file = sprintf('%sview/theme/%s}/%s', $root, $this->theme_info['extends'], $filename);
+		} elseif (!empty($this->theme_info['extends']) && file_exists(sprintf('%sview/theme/%s/%s', $root, $this->theme_info['extends'], $filename))) {
+			$template_file = sprintf('%sview/theme/%s/%s', $root, $this->theme_info['extends'], $filename);
 		} elseif (file_exists("{$root}/$filename")) {
 			$template_file = "{$root}/$filename";
 		} else {
