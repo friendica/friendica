@@ -37,6 +37,9 @@ class Create extends BaseModule
 	public const CONTACT_ACTION_COLLAPSE = 1;
 	public const CONTACT_ACTION_IGNORE   = 2;
 	public const CONTACT_ACTION_BLOCK    = 3;
+
+	private const FORM_TYPE = 'moderation_report_create';
+
 	/** @var ReportUtil */
 	protected $reportUtil;
 
@@ -66,6 +69,9 @@ class Create extends BaseModule
 		if (!$this->session->getLocalUserId()) {
 			throw new ForbiddenException();
 		}
+
+		// The address holds the previous steps, so the user can go on after an expired token
+		self::checkFormSecurityTokenRedirectOnError($this->args->getQueryString(), self::FORM_TYPE);
 
 		$report = [];
 		foreach (['cid', 'category', 'rule-ids', 'uri-ids', 'return'] as $key) {
@@ -214,6 +220,8 @@ class Create extends BaseModule
 				'submit'      => $this->t('Submit'),
 			],
 
+			'$form_security_token' => self::getFormSecurityToken(self::FORM_TYPE),
+
 			'$url' => ['url', $this->t('Contact address/URL'), $request['url'] ?? ''],
 		]);
 	}
@@ -230,6 +238,8 @@ class Create extends BaseModule
 				'description' => $this->t('Please pick below the category of your report.'),
 				'submit'      => $this->t('Submit'),
 			],
+
+			'$form_security_token' => self::getFormSecurityToken(self::FORM_TYPE),
 
 			'$category_spam'      => ['category', $this->t('Spam')                     , Report::CATEGORY_SPAM     , $this->t('This contact is publishing many repeated/overly long posts/replies or advertising their product/websites in otherwise irrelevant conversations.'), $request['category'] == Report::CATEGORY_SPAM],
 			'$category_illegal'   => ['category', $this->t('Illegal Content')          , Report::CATEGORY_ILLEGAL  , $this->t("This contact is publishing content that is considered illegal in this node's hosting juridiction."), $request['category'] == Report::CATEGORY_ILLEGAL],
@@ -258,6 +268,8 @@ class Create extends BaseModule
 				'description' => $this->t('Please optionally pick the node rules you believe this contact violated.'),
 				'submit'      => $this->t('Submit'),
 			],
+
+			'$form_security_token' => self::getFormSecurityToken(self::FORM_TYPE),
 
 			'$rules' => $rules,
 		]);
@@ -318,6 +330,8 @@ class Create extends BaseModule
 				'submit'      => $this->t('Submit'),
 			],
 
+			'$form_security_token' => self::getFormSecurityToken(self::FORM_TYPE),
+
 			'$threads' => $threads,
 		]);
 	}
@@ -353,6 +367,8 @@ class Create extends BaseModule
 				'contact_action_title' => $this->t('Further Action'),
 				'contact_action_desc'  => $this->t('You can also perform one of the following action on the contact you reported:'),
 			],
+
+			'$form_security_token' => self::getFormSecurityToken(self::FORM_TYPE),
 
 			'$cid'      => $request['cid'],
 			'$category' => $request['category'],

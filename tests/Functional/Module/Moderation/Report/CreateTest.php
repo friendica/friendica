@@ -9,17 +9,21 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Functional\Module\Moderation\Report;
 
+use Dice\Dice;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Router;
+use Friendica\BaseModule;
 use Friendica\Core\Renderer;
 use Friendica\DI;
+use Friendica\Model\Contact;
 use Friendica\Moderation\Entity\Report;
 use Friendica\Module\Moderation\Report\Create;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CreateTest extends FixtureTestCase
 {
@@ -29,6 +33,8 @@ final class CreateTest extends FixtureTestCase
 	private const FOREIGN_POST  = 20006; // Post by friendcontact
 	private const EMPTY_URI_IDS = '<input type="hidden" name="uri-ids" value="">';
 	private const POSTS_PICKED  = '<input type="hidden" name="posts_picked" value="1">';
+	private const PATH          = 'moderation/report/create';
+	private const FORM_TYPE     = 'moderation_report_create';
 
 	protected function setUp(): void
 	{
@@ -43,6 +49,7 @@ final class CreateTest extends FixtureTestCase
 	protected function tearDown(): void
 	{
 		DI::session()->clear();
+		$_REQUEST = [];
 
 		parent::tearDown();
 	}
@@ -177,6 +184,54 @@ final class CreateTest extends FixtureTestCase
 		self::assertSame('network', $this->report());
 	}
 
+	public static function dataFormPages(): iterable
+	{
+		yield 'contact' => [[]];
+		yield 'category' => [['cid' => self::CONTACT_ID]];
+		yield 'rules' => [['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_VIOLATION]];
+		yield 'posts' => [['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER]];
+		yield 'summary' => [['cid' => self::CONTACT_ID, 'category' => Report::CATEGORY_OTHER, 'uri-ids' => '']];
+	}
+
+	#[DataProvider('dataFormPages')]
+	public function testEveryFormHasAValidToken(array $query): void
+	{
+		self::assertSame(1, preg_match('/name="form_security_token" value="([^"]+)"/', $this->show($query), $matches));
+
+		$_REQUEST['form_security_token'] = $matches[1];
+		self::assertTrue(BaseModule::checkFormSecurityToken(self::FORM_TYPE));
+	}
+
+	public static function dataInvalidTokens(): iterable
+	{
+		yield 'missing' => [''];
+		yield 'wrong' => [time() . '.0123456789abcdef'];
+	}
+
+	#[DataProvider('dataInvalidTokens')]
+	public function testReportWithoutAValidTokenIsNotSaved(string $token): void
+	{
+		$query  = '?cid=' . self::CONTACT_ID . '&category=' . Report::CATEGORY_SPAM . '&uri-ids=';
+		$target = $this->getRedirect([
+			'cid'            => self::CONTACT_ID,
+			'category'       => Report::CATEGORY_SPAM,
+			'uri-ids'        => '',
+			'contact_action' => Create::CONTACT_ACTION_BLOCK,
+			'report_create'  => '',
+		], $query, $token);
+
+		self::assertSame(self::PATH . $query, $target);
+		self::assertFalse(DI::dba()->exists('report', ['cid' => self::CONTACT_ID]));
+		self::assertFalse(Contact\User::isBlocked(self::CONTACT_ID, self::UID));
+	}
+
+	public function testCommentWithoutAValidTokenIsNotStored(): void
+	{
+		$this->getRedirect(['category' => Report::CATEGORY_SPAM, 'comment' => 'foreign comment'], '', '');
+
+		self::assertNull(DI::session()->get('report_comment'));
+	}
+
 	private function summary(array $query): string
 	{
 		$page = $this->show($query);
@@ -187,7 +242,7 @@ final class CreateTest extends FixtureTestCase
 
 	private function show(array $query): string
 	{
-		$response = $this->module(Router::GET)->handleRequest((new ServerRequest('GET', 'https://friendica.local/moderation/report/create'))->withQueryParams($query));
+		$response = $this->module(Router::GET)->handleRequest((new ServerRequest('GET', 'https://friendica.local/' . self::PATH))->withQueryParams($query));
 
 		return (string) $response->getBody();
 	}
@@ -215,31 +270,51 @@ final class CreateTest extends FixtureTestCase
 		return $query;
 	}
 
-	private function getRedirect(array $body): string
+	/**
+	 * @param string|null $token Form token to send, a valid one by default
+	 */
+	private function getRedirect(array $body, string $query = '', ?string $token = null): string
 	{
+		$_REQUEST['form_security_token'] = $token ?? BaseModule::getFormSecurityToken(self::FORM_TYPE);
+
+		// The token check redirects with the base URL of the static registry.
+		$baseUrl = $this->getBaseUrl();
+		$dice    = $this->createStub(Dice::class);
+		$dice->method('create')->willReturnCallback(fn (string $name, array $args = []): object => $name === BaseURL::class ? $baseUrl : $this->dice->create($name, $args));
+		DI::init($dice, true);
+
 		try {
-			$this->module(Router::POST)->handleRequest((new ServerRequest('POST', 'https://friendica.local/moderation/report/create'))->withParsedBody($body));
+			$this->module(Router::POST, $query)->handleRequest((new ServerRequest('POST', 'https://friendica.local/' . self::PATH))->withParsedBody($body));
 		} catch (FoundException $redirect) {
 			return $redirect->getMessage();
+		} finally {
+			DI::init($this->dice);
 		}
 
 		self::fail('The form did not redirect');
 	}
 
 	/**
-	 * Creates the module with a base URL whose redirect() throws a FoundException with the target as message
+	 * @return BaseURL Its redirect() throws a FoundException with the target as message
 	 */
-	private function module(string $method): Create
+	private function getBaseUrl(): BaseURL
 	{
 		$baseUrl = $this->createStub(BaseURL::class);
 		$baseUrl->method('redirect')->willReturnCallback(function (string $to): never {
 			throw new FoundException($to);
 		});
 
+		return $baseUrl;
+	}
+
+	private function module(string $method, string $query = ''): Create
+	{
+		$baseUrl = $this->getBaseUrl();
+
 		$args = $this->createStub(Arguments::class);
 		$args->method('getMethod')->willReturn($method);
-		$args->method('getCommand')->willReturn('moderation/report/create');
-		$args->method('getQueryString')->willReturn('moderation/report/create');
+		$args->method('getCommand')->willReturn(self::PATH);
+		$args->method('getQueryString')->willReturn(self::PATH . $query);
 		$args->method('getModuleName')->willReturn('moderation');
 
 		// Without the rule, the second call would return the module of the first request.

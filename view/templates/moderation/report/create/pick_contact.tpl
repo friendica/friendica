@@ -9,6 +9,7 @@
 	<p>{{$l10n.description}}</p>
 
 	<form action="" method="post">
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 		{{include file="field_input.tpl" field=$url}}
 		<p><button type="submit" class="btn btn-primary">{{$l10n.submit}}</button></p>
 	</form>

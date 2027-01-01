@@ -15,6 +15,7 @@
 	<h2>{{$l10n.contact_action_title}}</h2>
 	<p>{{$l10n.contact_action_desc}}</p>
 	<form action="" method="post">
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 		<input type="hidden" name="cid" value="{{$cid}}">
 		<input type="hidden" name="category" value="{{$category}}">
 		<input type="hidden" name="rule-ids" value="{{$ruleIds}}">

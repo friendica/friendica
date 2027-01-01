@@ -9,6 +9,7 @@
 	<p>{{$l10n.description}}</p>
 
 	<form action="" method="post">
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
         {{include file="field_radio.tpl" field=$category_spam}}
         {{include file="field_radio.tpl" field=$category_illegal}}
         {{include file="field_radio.tpl" field=$category_safety}}

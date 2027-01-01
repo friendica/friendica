@@ -9,6 +9,7 @@
 	<p>{{$l10n.description}}</p>
 
 	<form action="" method="post">
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 		<input type="hidden" name="posts_picked" value="1">
 		<table class="table-striped table-condensed">
 {{foreach $threads as $thread}}
