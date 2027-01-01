@@ -235,27 +235,70 @@ class OAuth
 		$token = DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
 		if ($token) {
 			DI::logger()->info('Found existing user token.', ['application' => $application, 'uid' => $uid]);
-			$code         = $token['code'];
 			$access_token = $token['access_token'];
 		} else {
 			DI::logger()->info('Create new user token.', ['application' => $application, 'uid' => $uid]);
-			$code         = bin2hex(random_bytes(32));
 			$access_token = bin2hex(random_bytes(32));
 		}
 
+		// All clients of the user share this token, so a request for fewer scopes must not take away its rights.
+		// Rights that exceed the registered scopes of the application are not kept.
+		$flags = self::getScopeFlags($scope);
+		if ($token && self::isScopeGranted($token, $scope)) {
+			$rights = array_intersect_key($token, $flags);
+			if (self::isScopeGranted($application, implode(' ', array_keys(array_filter($rights, boolval(...)))))) {
+				$scope = $token['scopes'];
+				$flags = $rights;
+			}
+		}
+
+		// Every authorization gets a new code, so that a previously issued code can't be used again
 		$fields = array_merge([
 			'application-id' => $application['id'],
 			'uid'            => $uid,
-			'code'           => $code,
+			'code'           => bin2hex(random_bytes(32)),
 			'access_token'   => $access_token,
 			'scopes'         => $scope,
 			'created_at'     => DateTimeFormat::utcNow(),
-		], self::getScopeFlags($scope));
+		], $flags);
 
 		if (!DBA::insert('application-token', $fields, Database::INSERT_UPDATE)) {
 			return [];
 		}
 
 		return DBA::selectFirst('application-token', [], ['application-id' => $application['id'], 'uid' => $uid]);
+	}
+
+	/**
+	 * Exchanges an authorization code for the token it was issued for.
+	 * The code is only accepted within five minutes after its creation and only once.
+	 *
+	 * @param array  $application Application record
+	 * @param string $code        Authorization code
+	 * @return array Token record, empty if the code is unknown, expired or had already been used
+	 */
+	public static function redeemCode(array $application, string $code): array
+	{
+		if (trim($code) === '') {
+			return [];
+		}
+
+		$condition = [
+			"`id` = ? AND `code` = ? AND `created_at` > ?",
+			$application['id'], $code, DateTimeFormat::utc('now - 5 minutes'),
+		];
+
+		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid', 'scopes'], $condition);
+		if (!DBA::isResult($token)) {
+			return [];
+		}
+
+		// The condition contains the code, so only one of several concurrent requests can redeem it.
+		// The new value is random, since the database treats an empty value and a blank as equal.
+		if (!DBA::update('application-token', ['code' => bin2hex(random_bytes(32))], ['application-id' => $application['id'], 'uid' => $token['uid'], 'code' => $code]) || DBA::affectedRows() === 0) {
+			return [];
+		}
+
+		return $token;
 	}
 }

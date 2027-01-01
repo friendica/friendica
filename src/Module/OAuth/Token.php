@@ -7,11 +7,9 @@
 
 namespace Friendica\Module\OAuth;
 
-use Friendica\Database\DBA;
 use Friendica\Model\User;
 use Friendica\Module\BaseApi;
 use Friendica\Security\OAuth;
-use Friendica\Util\DateTimeFormat;
 
 /**
  * @see https://docs.joinmastodon.org/methods/oauth/#token
@@ -88,16 +86,9 @@ class Token extends BaseApi
 		}
 
 		// now check for $grant_type === 'authorization_code'
-		// For security reasons only allow freshly created tokens
-		$redirect_uri = strtok($request['redirect_uri'], '?');
-		$condition    = [
-			"`redirect_uri` LIKE ? AND `id` = ? AND `code` = ? AND `created_at` > ?",
-			$redirect_uri, $application['id'], $request['code'], DateTimeFormat::utc('now - 5 minutes'),
-		];
-
-		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid'], $condition);
-		if (!DBA::isResult($token)) {
-			$this->logger->notice('Token not found or outdated', $condition);
+		$token = OAuth::redeemCode($application, $request['code']);
+		if (empty($token)) {
+			$this->logger->notice('Code not found, outdated or already used', ['application' => $application['id']]);
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
 		}
 
