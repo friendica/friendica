@@ -313,6 +313,8 @@ The baseline has two parts:
 
         <!-- Content\Text\MarkdownParser overrides transform() with a return type, Roave reports it for the parent class. -->
         <ignored-regex>#^\[BC\] CHANGED\: The return type of Michelf\\Markdown\#transform\(\) changed from no type to string$#</ignored-regex>
+        <!-- Restricted audio and video files of remote posts are streamed, pass the author profile. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter authorUrl was added to Method getPlayer\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
 
     </baseline>
 </roave-bc-check>
