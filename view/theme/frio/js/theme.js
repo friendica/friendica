@@ -5,7 +5,8 @@
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPLv3-or-later
 
 var jotcache = ""; //The jot cache. We use it as cache to restore old/original jot content
-var stickyAside = null; //The aside currently handled by sticky-kit, see initTheme()
+var stickyAside = null; //The aside currently handled by sticky-kit, see updateStickyAside()
+var mobileAsideQuery = window.matchMedia("(max-width: 991px)"); //Same breakpoint as .offcanvas-sm in jasny-bootstrap.css
 
 function syncSecondNavTabmenu() {
 	// Move page tabbar into second navbar after initial load and SPA navigations
@@ -344,34 +345,7 @@ function initTheme() {
 		autosize.update(event.target);
 	});
 
-	/*
-	 * Sticky aside on page scroll
-	 * We enable the sticky aside only when window is wider than
-	 * 976px - which is the maximum width where the aside is shown in
-	 * mobile style - because on chrome-based browsers (desktop and
-	 * android) the sticky plugin in mobile style causes the browser to
-	 * scroll back to top the main content, making it impossible
-	 * to navigate.
-	 * A side effect is that the sitky aside isn't really responsive,
-	 * since is enabled or not at page loading time.
-	 */
-	if ($(window).width() > 976) {
-		// Detach the previous aside first: SPA navigation replaces the element,
-		// and its window/body handlers stay bound until sticky_kit:detach.
-		if (stickyAside) {
-			stickyAside.trigger("sticky_kit:detach");
-		}
-		stickyAside = $("aside");
-		stickyAside.stick_in_parent({
-			offset_top: 100, // px, header + tab bar + spacing
-			recalc_every: 10,
-		});
-		// recalculate sticky aside on clicks on <a> elements
-		// this handle height changes on expanding submenus
-		$("aside").off("click.frio-theme", "a").on("click.frio-theme", "a", function () {
-			$(document.body).trigger("sticky_kit:recalc");
-		});
-	}
+	updateStickyAside();
 
 	/*
 	 * Add or remove "aside-out" class to body tag
@@ -472,6 +446,48 @@ function initTheme() {
 	// initialize autosize for the textareas
 	autosize($("textarea.text-autosize"));
 }
+
+/*
+ * Sticky aside on page scroll
+ * The aside is only sticky when it isn't shown in mobile style.
+ * On chrome-based browsers the sticky plugin in mobile style scrolls the
+ * main content back to top, making it impossible to navigate.
+ * Sticky-kit copies the position of the aside only once when it is attached.
+ * So it has to be attached again when the viewport leaves the mobile style.
+ */
+function updateStickyAside() {
+	// Detach the previous aside first: SPA navigation replaces the element,
+	// and its window/body handlers stay bound until sticky_kit:detach.
+	if (stickyAside) {
+		stickyAside.trigger("sticky_kit:detach");
+		stickyAside = null;
+	}
+
+	if (mobileAsideQuery.matches) {
+		return;
+	}
+
+	// The offcanvas plugin leaves a hidden copy of the aside in the body
+	stickyAside = $("aside").not(".offcanvas-clone");
+	stickyAside.stick_in_parent({
+		offset_top: 100, // px, header + tab bar + spacing
+		recalc_every: 10,
+	});
+	// recalculate sticky aside on clicks on <a> elements
+	// this handle height changes on expanding submenus
+	stickyAside.off("click.frio-theme", "a").on("click.frio-theme", "a", function () {
+		$(document.body).trigger("sticky_kit:recalc");
+	});
+}
+
+mobileAsideQuery.addEventListener("change", function () {
+	updateStickyAside();
+	if (!mobileAsideQuery.matches) {
+		// The offcanvas plugin closes the aside on wide viewports without this event.
+		// The page would stay locked when the viewport gets narrow again.
+		$("aside").trigger("hidden.bs.offcanvas");
+	}
+});
 
 // Register theme initialization for initial page load and SPA navigation
 window.onDocumentReady('body', initTheme);
