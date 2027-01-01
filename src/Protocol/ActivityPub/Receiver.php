@@ -1088,6 +1088,9 @@ class Receiver
 				break;
 
 			case 'as:Undo':
+				// The type is unknown when the undone activity isn't embedded
+				$object_data['object_object_type'] ??= '';
+
 				if (($object_data['object_type'] == 'as:Follow')
 					&& in_array($object_data['object_object_type'], self::ACCOUNT_TYPES)) {
 					ActivityPub\Processor::undoFollowUser($object_data);
@@ -1100,10 +1103,10 @@ class Receiver
 				} elseif (($object_data['object_type'] == 'as:Block')
 					&& in_array($object_data['object_object_type'], self::ACCOUNT_TYPES)) {
 					ActivityPub\Processor::unblockAccount($object_data);
-				} elseif (in_array($object_data['object_type'], array_merge(self::ACTIVITY_TYPES, ['as:Announce', 'as:Create', '']))
+				} elseif (in_array($object_data['object_type'], array_merge(self::ACTIVITY_TYPES, ['as:Announce', 'as:Create', 'as:Follow', 'as:Tombstone', '']))
 					&& empty($object_data['object_object_type'])) {
-					// We cannot detect the target object. So we can ignore it.
-					Queue::remove($object_data);
+					// We cannot detect the target object, but we can look for the undone activity.
+					ActivityPub\Processor::undoActivityById($object_data);
 				} elseif (in_array($object_data['object_type'], array_merge(self::ACTIVITY_TYPES, ['as:Announce']))
 					&& in_array($object_data['object_object_type'], array_merge(['as:Tombstone'], self::CONTENT_TYPES))) {
 					ActivityPub\Processor::undoActivity($object_data);
