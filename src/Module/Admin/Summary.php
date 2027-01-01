@@ -9,7 +9,10 @@ namespace Friendica\Module\Admin;
 
 use Friendica\App;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
+use Friendica\Core\Cache\Exception\CachePersistenceException;
+use Friendica\Core\Cache\Exception\InvalidCacheDriverException;
 use Friendica\Core\Cache\Type\APCuCache;
+use Friendica\Core\Cache\Type\RedisCache;
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Core\Renderer;
 use Friendica\Core\Update;
@@ -21,6 +24,7 @@ use Friendica\Core\Config\Factory\Config;
 use Friendica\Module\BaseAdmin;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Util\DateTimeFormat;
+use Friendica\Util\Strings;
 
 class Summary extends BaseAdmin
 {
@@ -176,8 +180,44 @@ class Summary extends BaseAdmin
 		// We can do better, but this is a quick queue status
 		$queues = ['label' => DI::l10n()->t('Message queues'), 'deferred' => $deferred, 'workerq' => $workerqueue];
 
+		// Table statistics approximate the space allocated to data and indexes.
+		$db_size = DBA::fetchFirst(
+			'SELECT COALESCE(SUM(`data_length` + `index_length`), 0) AS `size` FROM `information_schema`.`tables` WHERE `table_schema` = ?',
+			DBA::databaseName(),
+		);
+
+		// Include table defaults and column-specific collations, without duplicates.
+		$collations = DBA::p(
+			'SELECT `table_collation` AS `collation` FROM `information_schema`.`tables` WHERE `table_schema` = ? AND `table_collation` IS NOT NULL
+			 UNION SELECT `collation_name` AS `collation` FROM `information_schema`.`columns` WHERE `table_schema` = ? AND `collation_name` IS NOT NULL
+			 ORDER BY `collation`',
+			DBA::databaseName(),
+			DBA::databaseName(),
+		);
+		$db_collations = $collations ? implode(', ', array_column(DBA::toArray($collations), 'collation')) : DI::l10n()->t('Unavailable');
+
 		$db_version = (string) DBA::getVariable('version');
+
+		$is_mariadb             = stripos($db_version, 'MariaDB') !== false;
+		$db_query_time_variable = $is_mariadb ? 'max_statement_time' : 'max_execution_time';
+		$db_query_time          = DBA::getVariable($db_query_time_variable);
+		$db_query_time_display  = DI::l10n()->t('Unavailable');
+
+		if (is_numeric($db_query_time)) {
+			// MySQL reports milliseconds; MariaDB reports seconds, including fractions.
+			$db_query_time_seconds = (float) $db_query_time / ($is_mariadb ? 1 : 1000);
+			$db_query_time_display = $db_query_time_seconds == 0 ? DI::l10n()->t('Unlimited') : DI::l10n()->t('%s seconds', (string) $db_query_time_seconds);
+		}
+
 		$curl       = curl_version();
+
+		// A cache backend can be enabled for local caching, distributed caching, or both.
+		$cache_drivers = [
+			DI::config()->get('system', 'cache_driver'),
+			DI::config()->get('system', 'distributed_cache_driver'),
+		];
+
+		$max_execution_time = (int) ini_get('max_execution_time');
 
 		$server_settings = [
 			'label' => DI::l10n()->t('Server Settings'),
@@ -187,12 +227,21 @@ class Summary extends BaseAdmin
 				'upload_max_filesize' => ini_get('upload_max_filesize'),
 				'post_max_size'       => ini_get('post_max_size'),
 				'memory_limit'        => ini_get('memory_limit'),
+				'max_execution_time'  => $max_execution_time === 0 ? DI::l10n()->t('Unlimited') : DI::l10n()->t('%d seconds', $max_execution_time),
 			],
 			'mysql' => [
-				'type'               => str_contains($db_version, 'MariaDB') ? 'MariaDB' : 'MySQL',
-				'version'            => $db_version,
-				'max_allowed_packet' => DBA::getVariable('max_allowed_packet'),
+				'type'               => $is_mariadb ? 'MariaDB' : 'MySQL',
+				'version'            => preg_replace('/^(\d+\.\d+\.\d+).*$/', '$1', $db_version),
+				'max_allowed_packet' => Strings::formatBytes((int) DBA::getVariable('max_allowed_packet')),
+				DI::l10n()->t('Size (data and indexes)') => isset($db_size['size']) ? Strings::formatBytes((int) $db_size['size']) : DI::l10n()->t('Unavailable'),
+				DI::l10n()->t('Collations') => $db_collations,
+				DI::l10n()->t('Query time limit (global)') . ' (' . $db_query_time_variable . ')' => $db_query_time_display,
 			],
+			'cache_label' => DI::l10n()->t('Cache'),
+			'cache' => array_merge(
+				$this->getRedisSettings(in_array(RedisCache::NAME, $cache_drivers, true)),
+				$this->getAPCuSettings(in_array(APCuCache::NAME, $cache_drivers, true)),
+			),
 			'curl' => [
 				'version' => $curl['version'],
 				'HTTP/2'  => ($curl['features'] & CURL_VERSION_HTTP2) ? DI::l10n()->t('Yes') : DI::l10n()->t('No'),
@@ -236,6 +285,47 @@ class Summary extends BaseAdmin
 			'$warningtext'        => $warningtext,
 			'$link_enable_addons' => DI::l10n()->t('Enable new addons'),
 		]);
+	}
+
+	private function getRedisSettings(bool $enabled): array
+	{
+		$status      = DI::l10n()->t('Disabled');
+		$server_type = DI::l10n()->t('Unavailable');
+		$version     = DI::l10n()->t('Unavailable');
+
+		if ($enabled) {
+			try {
+				$redis = new RedisCache(DI::baseUrl()->getHost(), DI::config());
+				$stats = $redis->getStats();
+
+				$status      = DI::l10n()->t('Enabled and reachable');
+				$server_type = $stats['server_type'] ?? DI::l10n()->t('Unavailable');
+				$version     = $stats['server_version'] ?? DI::l10n()->t('Unavailable');
+			} catch (CachePersistenceException | InvalidCacheDriverException | \RedisException) {
+				$status = DI::l10n()->t('Enabled but unavailable');
+			}
+		}
+
+		return [
+			DI::l10n()->t('Redis status')         => $status,
+			DI::l10n()->t('Server type')          => $server_type,
+			DI::l10n()->t('Redis version')        => $version,
+			DI::l10n()->t('Redis database index') => (int) DI::config()->get('system', 'redis_db', 0),
+		];
+	}
+
+	private function getAPCuSettings(bool $enabled): array
+	{
+		$status = DI::l10n()->t('Disabled');
+
+		if ($enabled) {
+			$status = APCuCache::isAvailable() ? DI::l10n()->t('Enabled and available') : DI::l10n()->t('Enabled but unavailable');
+		}
+
+		return [
+			DI::l10n()->t('APCu status')  => $status,
+			DI::l10n()->t('APCu version') => phpversion('apcu') ?: DI::l10n()->t('Unavailable'),
+		];
 	}
 
 	private static function checkSelfNodeinfo()
