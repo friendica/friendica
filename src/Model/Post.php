@@ -237,6 +237,7 @@ class Post
 	 * Retrieve a single record from the post-user-view view and returns it in an associative array
 	 * When the requested record is a reshare activity, the system fetches the reshared original post.
 	 * Otherwise the function reacts similar to selectFirst
+	 * Deleted posts are never returned.
 	 *
 	 * @return bool|array
 	 * @throws \Exception
@@ -244,7 +245,7 @@ class Post
 	 */
 	public static function selectOriginal(array $fields = [], array $condition = [], array $params = [])
 	{
-		$condition       = self::excludePrivateCopies($condition);
+		$condition       = self::excludePrivateCopies(DBA::mergeConditions($condition, ['deleted' => false]));
 		$original_fields = $fields;
 		$remove          = [];
 		if (!empty($fields)) {
@@ -267,7 +268,7 @@ class Post
 			return $result;
 		}
 
-		return self::selectFirst($original_fields, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']]]), $params);
+		return self::selectFirst($original_fields, self::excludePrivateCopies(['uri-id' => $result['thr-parent-id'], 'uid' => [0, $result['uid']], 'deleted' => false]), $params);
 	}
 
 	/**

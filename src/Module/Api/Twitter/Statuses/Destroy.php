@@ -32,7 +32,7 @@ class Destroy extends BaseApi
 			throw new BadRequestException('An id is missing.');
 		}
 
-		$post = Post::selectFirst(['id'], Post::excludePrivateCopies(['uri-id' => $request['id'], 'uid' => [0, $uid]]), ['order' => ['uid' => true]]);
+		$post = Post::selectFirst(['id'], Post::excludePrivateCopies(['uri-id' => $request['id'], 'uid' => [0, $uid], 'deleted' => false]), ['order' => ['uid' => true]]);
 		if (empty($post['id'])) {
 			throw new BadRequestException('Item id not found');
 		}

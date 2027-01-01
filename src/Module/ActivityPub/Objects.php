@@ -82,6 +82,9 @@ class Objects extends BaseModule
 		$last_modified = $item['changed'];
 		Network::checkEtagModified($etag, $last_modified);
 
+		// The cache can still contain the content of a deleted post.
+		$ignoreCache = (bool) $item['deleted'];
+
 		if (($this->parameters['activity'] ?? '') === 'replies') {
 			$posts         = Post::toArray(Post::selectPosts(['uri'], ['thr-parent-id' => $item['uri-id'], 'gravity' => Item::GRAVITY_COMMENT, 'deleted' => false, 'private' => [Item::PUBLIC, Item::UNLISTED]]));
 			$data          = ['@context' => ActivityPub::CONTEXT];
@@ -89,7 +92,7 @@ class Objects extends BaseModule
 			$data['type']  = 'OrderedCollection';
 			$data['items'] = array_column($posts, 'uri');
 		} elseif (!isset($this->parameters['activity']) && ($item['gravity'] !== Item::GRAVITY_ACTIVITY)) {
-			$activity = ActivityPub\Transmitter::createCachedActivityFromItem($item['id'], false, true);
+			$activity = ActivityPub\Transmitter::createCachedActivityFromItem($item['id'], $ignoreCache, true);
 			if (empty($activity['type'])) {
 				throw new HTTPException\NotFoundException();
 			}
@@ -108,7 +111,7 @@ class Objects extends BaseModule
 			['Create', 'Announce', 'Update', 'Like', 'Dislike', 'Accept', 'Reject',
 				'TentativeAccept', 'Follow', 'Add', 'Delete'],
 		)) {
-			$data = ActivityPub\Transmitter::createCachedActivityFromItem($item['id']);
+			$data = ActivityPub\Transmitter::createCachedActivityFromItem($item['id'], $ignoreCache);
 			if (empty($data)) {
 				throw new HTTPException\NotFoundException();
 			}

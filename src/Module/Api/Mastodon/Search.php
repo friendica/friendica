@@ -106,7 +106,7 @@ class Search extends BaseApi
 			}
 			// If the user-specific search failed, we search and probe a public post
 			$item_id = Item::fetchByLink($q, $uid) ?: Item::fetchByLink($q);
-			if ($item_id && $item = Post::selectFirst(['uri-id'], ['id' => $item_id])) {
+			if ($item_id && $item = Post::selectFirst(['uri-id'], ['id' => $item_id, 'deleted' => false])) {
 				$result['statuses'] = [DI::mstdnStatus()->createFromUriId($item['uri-id'], $uid)];
 				$this->earlyJsonExit($result);
 			}
