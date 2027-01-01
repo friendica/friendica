@@ -16,7 +16,10 @@ use Friendica\Core\EarlyExitException;
 use Friendica\Core\L10n;
 use Friendica\Module\Calendar\Show;
 use Friendica\Module\Response;
+use Friendica\Module\Special\HTTPException;
+use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Util\Profiler;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -102,6 +105,32 @@ final class BaseModuleTest extends TestCase
 		}
 	}
 
+	#[IgnoreDeprecations]
+	public function testRunIsDeprecated(): void
+	{
+		$calls  = new \ArrayObject();
+		$module = self::createRecordingModule('GET', $calls);
+
+		$this->expectUserDeprecationMessageMatches('/BaseModule::run\(\)` is deprecated since 2026\.11/');
+
+		// @phpstan-ignore method.deprecated
+		$module->run(self::createStub(HTTPException::class));
+	}
+
+	public function testRunRendersHttpException(): void
+	{
+		$module = self::createRecordingModule('GET', new \ArrayObject(), new NotFoundException('Not here'));
+
+		$httpException = self::createStub(HTTPException::class);
+		$httpException->method('content')->willReturn('error page');
+
+		// @phpstan-ignore method.deprecated
+		$response = $module->run($httpException);
+
+		self::assertSame(404, $response->getStatusCode());
+		self::assertSame('error page', (string) $response->getBody());
+	}
+
 	public function testHeadCallsHeadAndSkipsContent(): void
 	{
 		$calls  = new \ArrayObject();
@@ -181,7 +210,7 @@ final class BaseModuleTest extends TestCase
 	}
 
 	/** @param \ArrayObject<int, string> $calls */
-	private static function createRecordingModule(string $method, \ArrayObject $calls): BaseModule
+	private static function createRecordingModule(string $method, \ArrayObject $calls, ?\Throwable $contentException = null): BaseModule
 	{
 		$args = self::createStub(App\Arguments::class);
 		$args->method('getMethod')->willReturn($method);
@@ -202,6 +231,7 @@ final class BaseModuleTest extends TestCase
 			[],
 			$eventDispatcher,
 			$calls,
+			$contentException,
 		) extends BaseModule {
 			/** @param \ArrayObject<int, string> $calls */
 			public function __construct(
@@ -215,6 +245,7 @@ final class BaseModuleTest extends TestCase
 				array $parameters,
 				EventDispatcherInterface $eventDispatcher,
 				private readonly \ArrayObject $calls,
+				private readonly ?\Throwable $contentException = null,
 			) {
 				parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters, $eventDispatcher);
 			}
@@ -232,6 +263,9 @@ final class BaseModuleTest extends TestCase
 			protected function content(array $request = []): string
 			{
 				$this->calls[] = 'content';
+				if ($this->contentException !== null) {
+					throw $this->contentException;
+				}
 				return 'page';
 			}
 		};

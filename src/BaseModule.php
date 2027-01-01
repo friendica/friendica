@@ -227,6 +227,8 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 	 */
 	public function run(ModuleHTTPException $httpException, array $request = []): ResponseInterface
 	{
+		@trigger_error('Method `' . __METHOD__ . '()` is deprecated since 2026.11 and will be removed after 5 months, use `handleRequest()` instead.', E_USER_DEPRECATED);
+
 		try {
 			$this->dispatch($request, $httpException);
 		} catch (EarlyExitException $e) {
