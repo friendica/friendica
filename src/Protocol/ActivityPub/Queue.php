@@ -15,6 +15,8 @@ use Friendica\Model\ItemURI;
 use Friendica\Model\Post;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\JsonLD;
+use Friendica\Util\Network;
+use GuzzleHttp\Psr7\Uri;
 
 /**
  * This class handles the processing of incoming posts
@@ -98,6 +100,48 @@ class Queue
 			return;
 		}
 		DBA::delete('inbox-entry', ['id' => $activity['entry-id']]);
+	}
+
+	/**
+	 * Remove the waiting activities with the given url, or for the object with that url, that belong to the given actor
+	 */
+	public static function removeByActor(string $url, string $actor): void
+	{
+		self::removeOwnEntries(["`object-id` = ? OR `activity-id` = ?", $url, $url], $actor);
+	}
+
+	/**
+	 * Remove all waiting activities that belong to the given actor
+	 */
+	public static function removeAllByActor(string $actor): void
+	{
+		// There is no index on the actor, but the activity or its object is on the same server
+		$server = Network::getBaseUrl(new Uri($actor)) . '/%';
+
+		self::removeOwnEntries(["(`object-id` LIKE ? OR `activity-id` LIKE ?) AND `activity` LIKE ?", $server, $server, '%' . $actor . '%'], $actor);
+	}
+
+	/**
+	 * Remove the entries that match the condition and belong to the given actor
+	 *
+	 * @param array<int, string> $condition
+	 */
+	private static function removeOwnEntries(array $condition, string $actor): void
+	{
+		$ids     = [];
+		$entries = DBA::select('inbox-entry', ['id', 'activity'], $condition);
+		while ($entry = DBA::fetch($entries)) {
+			$activity = json_decode((string) $entry['activity'], true);
+			if (in_array($actor, [$activity['actor'] ?? '', $activity['author'] ?? ''], true)) {
+				$ids[] = $entry['id'];
+			}
+		}
+		DBA::close($entries);
+
+		if ($ids !== []) {
+			DI::logger()->info('Remove waiting activities', ['actor' => $actor, 'ids' => $ids]);
+			DBA::delete('inbox-entry', ['id' => $ids]);
+		}
 	}
 
 	/**

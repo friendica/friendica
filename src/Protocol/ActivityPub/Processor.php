@@ -734,7 +734,7 @@ class Processor
 		}
 
 		// @todo To ensure that the remote system is working correctly, we can check if the "Content-Type" contains JSON
-		if (in_array($curlResult->getReturnCode(), [401, 404])) {
+		if (in_array($curlResult->getReturnCode(), [401, 404, 410])) {
 			return true;
 		}
 
@@ -764,10 +764,12 @@ class Processor
 	 */
 	public static function deleteItem(array $activity)
 	{
-		$owner = Contact::getIdForURL($activity['actor']);
+		$actor = Contact::getIdForURL($activity['actor']);
 
-		DI::logger()->info('Deleting item', ['object' => $activity['object_id'], 'owner' => $owner]);
-		Item::markForDeletion(['uri' => $activity['object_id'], 'owner-id' => $owner]);
+		DI::logger()->info('Deleting item', ['object' => $activity['object_id'], 'actor' => $actor]);
+		// The owner of a group post is the group, its author can delete it as well
+		Item::markForDeletion(["`uri` = ? AND (`owner-id` = ? OR `author-id` = ?)", $activity['object_id'], $actor, $actor]);
+		Queue::removeByActor($activity['object_id'], $activity['actor']);
 		Queue::remove($activity);
 	}
 
@@ -2480,6 +2482,7 @@ class Processor
 		DBA::close($contacts);
 
 		DI::logger()->info('Deleted contact', ['object' => $activity['object_id']]);
+		Queue::removeAllByActor($activity['actor']);
 		Queue::remove($activity);
 	}
 
