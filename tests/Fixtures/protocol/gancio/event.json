@@ -1,0 +1,59 @@
+{
+  "id": "https://gancio.test/federation/m/2237",
+  "name": "Guitar workshop",
+  "url": "https://gancio.test/event/guitar-workshop",
+  "type": "Event",
+  "startTime": "2027-01-29T08:00:00.000+01:00",
+  "endTime": "2027-01-31T18:00:00.000+01:00",
+  "location": [
+    {
+      "type": "VirtualLocation",
+      "url": "https://workshop.test/"
+    },
+    {
+      "id": "https://gancio.test/federation/p/107",
+      "type": "Place",
+      "name": "Graz",
+      "address": "Graz, Steiermark, Österreich",
+      "url": "https://gancio.test/place/107/Graz",
+      "latitude": 47.0708678,
+      "longitude": 15.4382786
+    }
+  ],
+  "attachment": [],
+  "tag": [
+    {
+      "type": "Hashtag",
+      "name": "#workshop",
+      "href": "https://gancio.test/tag/workshop"
+    }
+  ],
+  "published": "2026-12-04T11:29:13.529Z",
+  "updated": "2026-12-04T11:29:13.529Z",
+  "attributedTo": "https://gancio.test/federation/u/events",
+  "to": [
+    "https://www.w3.org/ns/activitystreams#Public"
+  ],
+  "cc": [
+    "https://gancio.test/federation/u/events/followers"
+  ],
+  "content": "<p>Build your <strong>own guitar</strong>.</p>",
+  "summary": "<p>Graz, Friday, January 29 at 8:00 AM GMT+1</p><p>Build your <strong>own guitar</strong>.</p>",
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://w3id.org/security/v1",
+    {
+      "toot": "http://joinmastodon.org/ns#",
+      "schema": "http://schema.org#",
+      "ProperyValue": "schema:PropertyValue",
+      "value": "schema:value",
+      "discoverable": "toot:discoverable",
+      "Hashtag": "https://www.w3.org/ns/activitystreams#Hashtag",
+      "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+      "focalPoint": {
+        "@container": "@list",
+        "@id": "toot:focalPoint"
+      }
+    }
+  ]
+}

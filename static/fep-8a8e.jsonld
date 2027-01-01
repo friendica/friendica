@@ -1,0 +1,47 @@
+{
+  "@context": {
+    "EventCancelled": "https://w3id.org/fep/8a8e/EventCancelled",
+    "EventMovedOnline": "https://w3id.org/fep/8a8e/EventMovedOnline",
+    "EventPostponed": "https://w3id.org/fep/8a8e/EventPostponed",
+    "EventRescheduled": "https://w3id.org/fep/8a8e/EventRescheduled",
+    "EventScheduled": "https://w3id.org/fep/8a8e/EventScheduled",
+    "EventStatusType": "https://w3id.org/fep/8a8e/EventStatusType",
+    "EventTentative": "https://w3id.org/fep/8a8e/EventTentative",
+    "category": {
+      "@container": "@list",
+      "@id": "https://w3id.org/fep/8a8e/category"
+    },
+    "displayEndTime": {
+      "@id": "https://w3id.org/fep/8a8e/displayEndTime",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "eventCommerciality": {
+      "@id": "https://w3id.org/fep/8a8e/eventCommerciality",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "eventMonetization": {
+      "@id": "https://w3id.org/fep/8a8e/eventMonetization",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "eventStatus": {
+      "@id": "https://w3id.org/fep/8a8e/eventStatus",
+      "@type": "@vocab"
+    },
+    "externalParticipationUrl": "https://w3id.org/fep/8a8e/externalParticipationUrl",
+    "isBannerImage": "https://w3id.org/fep/8a8e/isBannerImage",
+    "isAllDayEvent": {
+      "@id": "https://w3id.org/fep/8a8e/isAllDayEvent",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "joinMode": "https://w3id.org/fep/8a8e/joinMode",
+    "previousStartTime": {
+      "@id": "https://w3id.org/fep/8a8e/previousStartTime",
+      "@type": "@vocab"
+    },
+    "timezone": "https://w3id.org/fep/8a8e/timezone",
+    "upcomingEvents": {
+      "@id": "https://w3id.org/fep/8a8e/upcomingEvents",
+      "@type": "@id"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "attributedTo": "https://mobilizon.test/@climbers",
+  "timezone": "Europe/Vienna",
+  "draft": false,
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://w3id.org/security/v1",
+    {
+      "pt": "https://joinpeertube.org/ns#",
+      "posts": {
+        "@id": "mz:posts",
+        "@type": "@id"
+      },
+      "timezone": {
+        "@id": "mz:timezone",
+        "@type": "sc:Text"
+      },
+      "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+      "category": "sc:category",
+      "PostalAddress": "sc:PostalAddress",
+      "joinModeType": {
+        "@id": "mz:joinModeType",
+        "@type": "rdfs:Class"
+      },
+      "toot": "http://joinmastodon.org/ns#",
+      "mz": "https://mobilizon.org/ns#",
+      "location": {
+        "@id": "sc:location",
+        "@type": "sc:Place"
+      },
+      "isOnline": {
+        "@id": "mz:isOnline",
+        "@type": "sc:Boolean"
+      },
+      "remainingAttendeeCapacity": "sc:remainingAttendeeCapacity",
+      "uuid": "sc:identifier",
+      "memberCount": {
+        "@id": "mz:memberCount",
+        "@type": "sc:Integer"
+      },
+      "maximumAttendeeCapacity": "sc:maximumAttendeeCapacity",
+      "addressRegion": "sc:addressRegion",
+      "participantCount": {
+        "@id": "mz:participantCount",
+        "@type": "sc:Integer"
+      },
+      "value": "sc:value",
+      "streetAddress": "sc:streetAddress",
+      "propertyID": "sc:propertyID",
+      "ical": "http://www.w3.org/2002/12/cal/ical#",
+      "joinMode": {
+        "@id": "mz:joinMode",
+        "@type": "mz:joinModeType"
+      },
+      "status": {
+        "@id": "ical:status",
+        "@type": "ical:status"
+      },
+      "PropertyValue": "sc:PropertyValue",
+      "resources": {
+        "@id": "mz:resources",
+        "@type": "@id"
+      },
+      "events": {
+        "@id": "mz:events",
+        "@type": "@id"
+      },
+      "discoverable": "toot:discoverable",
+      "inLanguage": "sc:inLanguage",
+      "externalParticipationUrl": {
+        "@id": "mz:externalParticipationUrl",
+        "@type": "sc:URL"
+      },
+      "addressLocality": "sc:addressLocality",
+      "anonymousParticipationEnabled": {
+        "@id": "mz:anonymousParticipationEnabled",
+        "@type": "sc:Boolean"
+      },
+      "sc": "http://schema.org#",
+      "addressCountry": "sc:addressCountry",
+      "postalCode": "sc:postalCode",
+      "address": {
+        "@id": "sc:address",
+        "@type": "sc:PostalAddress"
+      },
+      "members": {
+        "@id": "mz:members",
+        "@type": "@id"
+      },
+      "commentsEnabled": {
+        "@id": "pt:commentsEnabled",
+        "@type": "sc:Boolean"
+      },
+      "participationMessage": {
+        "@id": "mz:participationMessage",
+        "@type": "sc:Text"
+      },
+      "repliesModerationOption": {
+        "@id": "mz:repliesModerationOption",
+        "@type": "mz:repliesModerationOptionType"
+      },
+      "openness": {
+        "@id": "mz:openness",
+        "@type": "@id"
+      },
+      "Hashtag": "as:Hashtag",
+      "discussions": {
+        "@id": "mz:discussions",
+        "@type": "@id"
+      },
+      "@language": "und",
+      "repliesModerationOptionType": {
+        "@id": "mz:repliesModerationOptionType",
+        "@type": "rdfs:Class"
+      }
+    }
+  ],
+  "category": "MEETING",
+  "type": "Event",
+  "location": {
+    "address": {
+      "addressCountry": "Austria",
+      "addressLocality": "Vienna",
+      "addressRegion": null,
+      "postalCode": "1010",
+      "streetAddress": "1 Example Street",
+      "type": "PostalAddress"
+    },
+    "id": "https://mobilizon.test/address/8e086c23-efdc-42c6-b17f-f62039e6acef",
+    "latitude": 48.2081743,
+    "longitude": 16.3738189,
+    "name": "Climbing Hall",
+    "type": "Place"
+  },
+  "isOnline": false,
+  "remainingAttendeeCapacity": null,
+  "uuid": "578c095f-82f4-4d66-af36-a8db1034d308",
+  "maximumAttendeeCapacity": null,
+  "participantCount": 0,
+  "startTime": "2027-01-08T17:30:00+01:00",
+  "content": "<p>Bring your <strong>own shoes</strong>.</p>",
+  "actor": "https://mobilizon.test/@climbers",
+  "joinMode": "free",
+  "status": "CONFIRMED",
+  "summary": "January 8, 2027, 5:30:00 PM UTC+01:00 - GMT+01:00 - Climbing Hall, 1010, Vienna, Austria",
+  "to": [
+    "https://www.w3.org/ns/activitystreams#Public"
+  ],
+  "name": "Climbing evening",
+  "id": "https://mobilizon.test/events/578c095f-82f4-4d66-af36-a8db1034d308",
+  "contacts": [],
+  "attachment": [],
+  "inLanguage": "en",
+  "externalParticipationUrl": null,
+  "published": "2026-12-04T11:29:13Z",
+  "url": "https://mobilizon.test/events/578c095f-82f4-4d66-af36-a8db1034d308",
+  "anonymousParticipationEnabled": false,
+  "endTime": "2027-01-08T21:30:00+01:00",
+  "updated": "2026-12-04T11:29:13Z",
+  "ical:status": "CONFIRMED",
+  "commentsEnabled": false,
+  "cc": [
+    "https://mobilizon.test/@climbers/followers"
+  ],
+  "tag": [],
+  "repliesModerationOption": null,
+  "mediaType": "text/html"
+}

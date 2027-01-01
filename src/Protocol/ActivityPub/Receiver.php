@@ -1751,12 +1751,55 @@ class Receiver
 		foreach ($parts as $part) {
 			// Some AP software allow formatted text in post location, so we boil it down to plaintext.
 			$part = is_string($part) ? trim(HTML::toPlaintext($part, 0)) : '';
-			if ($part !== '' && !empty(array_diff($words($part), $words(implode(' ', $result))))) {
-				$result[] = $part;
+			if ($part === '' || empty(array_diff($words($part), $words(implode(' ', $result))))) {
+				continue;
 			}
+
+			// Gancio repeats the name at the beginning of the address
+			if (count($result) === 1 && str_starts_with($part, $result[0] . ',')) {
+				$result = [];
+			}
+
+			$result[] = $part;
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Fetches the place of an object
+	 *
+	 * Mobilizon redefines the term "location" to the one of schema.org.
+	 *
+	 * @param array $object Compacted object
+	 * @return array|null Compacted "as:Place" element
+	 */
+	private static function fetchPlace(array $object): ?array
+	{
+		foreach (['as:location', 'sc:location'] as $term) {
+			$place = JsonLD::fetchElementArray($object, $term, null, '@type', 'as:Place')[0] ?? null;
+			if (is_array($place)) {
+				return $place;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Fetches the end time of an object
+	 *
+	 * Events with an open end can contain a technical end time that must not be displayed (FEP-8a8e).
+	 *
+	 * @param array $object Compacted object
+	 */
+	private static function fetchEndTime(array $object): ?string
+	{
+		if (JsonLD::fetchElement($object, 'fep8a8e:displayEndTime', '@value') === false) {
+			return null;
+		}
+
+		return JsonLD::fetchElement($object, 'as:endTime', '@value');
 	}
 
 	/**
@@ -2498,7 +2541,7 @@ class Receiver
 			$actor = $author;
 		}
 
-		$place = JsonLD::fetchElementArray($object, 'as:location', null, '@type', 'as:Place')[0] ?? null;
+		$place = self::fetchPlace($object);
 
 		$location = self::fetchLocationName($place);
 
@@ -2519,7 +2562,7 @@ class Receiver
 		$object_data['mediatype']             = JsonLD::fetchElement($object, 'as:mediaType', '@value');
 		$object_data                          = self::getSource($object, $object_data);
 		$object_data['start-time']            = JsonLD::fetchElement($object, 'as:startTime', '@value');
-		$object_data['end-time']              = JsonLD::fetchElement($object, 'as:endTime', '@value');
+		$object_data['end-time']              = self::fetchEndTime($object);
 		$object_data['location']              = $location;
 		$object_data['latitude']              = JsonLD::fetchElement($place, 'as:latitude', '@value');
 		$object_data['longitude']             = JsonLD::fetchElement($place, 'as:longitude', '@value');

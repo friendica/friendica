@@ -124,6 +124,10 @@ class ReceiverTest extends TestCase
 				],
 				'expected' => ['Rathaus', 'Rathausplatz 1, Wien'],
 			],
+			'gancio address repeats the name' => [
+				'place'    => ['@type' => 'as:Place', 'as:name' => ['@value' => 'Graz'], 'sc:address' => 'Graz, Steiermark, Österreich'],
+				'expected' => ['Graz, Steiermark, Österreich'],
+			],
 			'name repeated in address' => [
 				'place' => [
 					'@type'      => 'as:Place',

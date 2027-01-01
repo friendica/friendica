@@ -1,0 +1,82 @@
+{
+  "@context": [
+    "https://schema.org/",
+    "https://www.w3.org/ns/activitystreams",
+    {
+      "pt": "https://joinpeertube.org/ns#",
+      "mz": "https://joinmobilizon.org/ns#",
+      "status": "http://www.w3.org/2002/12/cal/ical#status",
+      "commentsEnabled": "pt:commentsEnabled",
+      "isOnline": "mz:isOnline",
+      "timezone": "mz:timezone",
+      "participantCount": "mz:participantCount",
+      "anonymousParticipationEnabled": "mz:anonymousParticipationEnabled",
+      "joinMode": {
+        "@id": "mz:joinMode",
+        "@type": "mz:joinModeType"
+      },
+      "externalParticipationUrl": {
+        "@id": "mz:externalParticipationUrl",
+        "@type": "schema:URL"
+      },
+      "repliesModerationOption": {
+        "@id": "mz:repliesModerationOption",
+        "@type": "@vocab"
+      },
+      "contacts": {
+        "@id": "mz:contacts",
+        "@type": "@id"
+      }
+    }
+  ],
+  "id": "https://wordpress.test/?p=84",
+  "type": "Event",
+  "attachment": [],
+  "attributedTo": "https://wordpress.test/?author=2",
+  "content": "<p>Free entry</p>",
+  "contentMap": {
+    "en": "<p>Free entry</p>"
+  },
+  "name": "Concert",
+  "nameMap": {
+    "en": "Concert"
+  },
+  "endTime": "2027-02-05T20:00:00Z",
+  "published": "2026-12-04T11:29:13Z",
+  "startTime": "2027-02-05T18:00:00Z",
+  "summary": "<ul><li>🏷️ Category: Music</li><li>🗓️ Start: February 5, 2027 6:00 pm</li><li>⏳ End: February 5, 2027 8:00 pm</li></ul>",
+  "summaryMap": {
+    "en": "<ul><li>🏷️ Category: Music</li><li>🗓️ Start: February 5, 2027 6:00 pm</li><li>⏳ End: February 5, 2027 8:00 pm</li></ul>"
+  },
+  "tag": [],
+  "url": "https://wordpress.test/event/concert",
+  "to": [
+    "https://www.w3.org/ns/activitystreams#Public"
+  ],
+  "cc": [
+    "https://wordpress.test/followers"
+  ],
+  "mediaType": "text/html",
+  "sensitive": false,
+  "commentsEnabled": true,
+  "timezone": "+00:00",
+  "repliesModerationOption": "allow_all",
+  "category": "MUSIC",
+  "isOnline": false,
+  "status": "CONFIRMED",
+  "externalParticipationUrl": "https://wordpress.test/event/concert",
+  "joinMode": "external",
+  "updated": "2026-12-04T11:29:13Z",
+  "location": {
+    "type": "Place",
+    "name": "Concert Hall",
+    "address": {
+      "type": "PostalAddress",
+      "addressCountry": "Austria",
+      "addressLocality": "Graz",
+      "addressRegion": "Steiermark",
+      "postalCode": "8010",
+      "streetAddress": "15 Example Street"
+    }
+  }
+}

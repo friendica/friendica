@@ -548,6 +548,29 @@ class JsonLDTest extends TestCase
 		self::assertSame($expected, $compacted);
 	}
 
+	public static function dataEventsOfOtherSystems(): array
+	{
+		return [
+			'Mobilizon'              => ['mobilizon'],
+			'Gancio'                 => ['gancio'],
+			'WordPress Event Bridge' => ['wordpress-event-bridge'],
+			'FEP-8a8e'               => ['fep-8a8e'],
+		];
+	}
+
+	/**
+	 * The environment fails the test when a remote context is fetched.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataEventsOfOtherSystems')]
+	public function testCompactEventWithoutRemoteContext(string $system): void
+	{
+		$this->initEnvironment();
+
+		$event = json_decode(file_get_contents(dirname(self::FIXTURES) . '/protocol/' . $system . '/event.json'), true);
+
+		self::assertSame('as:Event', JsonLD::compact($event)['@type']);
+	}
+
 	public static function dataNormalizeFixtures(): array
 	{
 		return array_filter(self::dataFixtures(), fn (array $fixture): bool => file_exists(self::FIXTURES . '/expected/' . $fixture['name'] . '.nq'));
@@ -665,6 +688,7 @@ class JsonLDTest extends TestCase
 			'activitystreams' => ['https://www.w3.org/ns/activitystreams', 'activitystreams.jsonld'],
 			'gotosocial'      => ['https://gotosocial.org/ns', 'gotosocial.jsonld'],
 			'miscellany'      => ['https://purl.archive.org/miscellany', 'miscellany.jsonld'],
+			'fep-8a8e'        => ['https://w3id.org/fep/8a8e', 'fep-8a8e.jsonld'],
 		];
 	}
 

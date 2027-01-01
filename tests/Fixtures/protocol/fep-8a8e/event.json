@@ -1,0 +1,37 @@
+{
+  "@context": [
+    "https://schema.org",
+    "https://w3id.org/fep/8a8e",
+    "https://www.w3.org/ns/activitystreams"
+  ],
+  "type": "Event",
+  "id": "https://event.test/events/1",
+  "url": "https://event.test/events/1",
+  "name": "New years party",
+  "content": "<p>Open end</p>",
+  "attributedTo": "https://event.test/users/alice",
+  "to": [
+    "https://www.w3.org/ns/activitystreams#Public"
+  ],
+  "published": "2026-12-04T11:29:13Z",
+  "updated": "2026-12-04T11:29:13Z",
+  "startTime": "2026-12-31T21:00:00Z",
+  "endTime": "2027-01-01T05:00:00Z",
+  "displayEndTime": false,
+  "timezone": "Europe/Vienna",
+  "joinMode": "free",
+  "eventStatus": "EventScheduled",
+  "location": [
+    {
+      "type": "Place",
+      "name": "Town Hall",
+      "address": {
+        "type": "PostalAddress",
+        "streetAddress": "1 Example Square",
+        "postalCode": "1010",
+        "addressLocality": "Vienna",
+        "addressCountry": "Austria"
+      }
+    }
+  ]
+}

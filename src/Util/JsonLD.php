@@ -48,7 +48,11 @@ class JsonLD
 		'https://gotosocial.org/ns'                    => 'gotosocial.jsonld',
 		'https://purl.archive.org/miscellany'          => 'miscellany.jsonld',
 		'https://w3id.org/fep/2fa1'                    => 'fep-2fa1.jsonld',
+		'https://w3id.org/fep/8a8e'                    => 'fep-8a8e.jsonld',
 	];
+
+	/** Terms of schema.org for the address of a place */
+	private const ADDRESS_TERMS = ['address', 'PostalAddress', 'streetAddress', 'postalCode', 'addressLocality', 'addressRegion', 'addressCountry'];
 
 	/** Accept header for remote @context documents. */
 	private const CONTEXT_ACCEPT = 'application/ld+json,application/json;q=0.9';
@@ -293,6 +297,7 @@ class JsonLD
 			'gts'       => 'https://gotosocial.org/ns#',
 			'fw'        => 'https://funkwhale.audio/ns#',
 			'skos'      => 'http://www.w3.org/2004/02/skos/core#',
+			'fep8a8e'   => 'https://w3id.org/fep/8a8e/',
 		];
 
 		$orig_json = $json;
@@ -496,7 +501,7 @@ class JsonLD
 				$value = 'http://schema.org#';
 			}
 			// Issue 14630: Wordpress Event Bridge uses a URL that cannot be retrieved
-			if (is_int($key) && $value == 'https://schema.org/') {
+			if (is_int($key) && in_array($value, ['https://schema.org', 'https://schema.org/'], true)) {
 				DI::logger()->debug('https schema.org path fixed');
 				$value = 'https://schema.org/docs/jsonldcontext.json#';
 			}
@@ -508,12 +513,19 @@ class JsonLD
 		}
 
 		// Bookwyrm transmits "id" fields with "null", which isn't allowed.
-		array_walk_recursive($json, function (&$value, $key): void {
+		$address = false;
+		array_walk_recursive($json, function (&$value, $key) use (&$address): void {
+			$address = $address || in_array($key, self::ADDRESS_TERMS, true);
 			if ($key == 'id' && is_null($value)) {
 				DI::logger()->debug('Fixed null id');
 				$value = '';
 			}
 		});
+
+		// Gancio transmits addresses without defining the terms, the WordPress Event Bridge uses the "http://schema.org/" namespace
+		if ($address && is_array($json['@context'])) {
+			$json['@context'][] = array_combine(self::ADDRESS_TERMS, array_map(fn (string $term): string => 'http://schema.org#' . $term, self::ADDRESS_TERMS));
+		}
 
 		return json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 	}

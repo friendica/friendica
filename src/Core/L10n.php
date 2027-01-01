@@ -891,13 +891,14 @@ class L10n implements L10nContract
 	 *
 	 * @param DateTimeInterface $date Date
 	 * @param string $skeleton ICU symbols of the wanted parts, their order doesn't matter, for example "MMMMdjm"
+	 * @param string|null $locale Locale of the output, the one of the session by default
 	 * @return string Formatted date/time string
 	 */
-	public function formatDateTimeBySkeleton(DateTimeInterface $date, string $skeleton): string
+	public function formatDateTimeBySkeleton(DateTimeInterface $date, string $skeleton, ?string $locale = null): string
 	{
 		$this->dateFormatCount++;
 
-		$locale    = $this->normaliseLocale($this->session->get('language'));
+		$locale    = $this->normaliseLocale($locale ?? $this->session->get('language'));
 		$pattern   = (string) (new IntlDatePatternGenerator($locale))->getBestPattern($skeleton);
 		$formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern);
 

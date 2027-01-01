@@ -577,10 +577,8 @@ class Processor
 		if (!empty($activity['start-time'])) {
 			$event['start'] = DateTimeFormat::utc($activity['start-time']);
 		}
-		if (!empty($activity['end-time'])) {
-			$event['finish'] = DateTimeFormat::utc($activity['end-time']);
-		}
-		$event['nofinish'] = empty($event['finish']);
+		$event['nofinish'] = empty($activity['end-time']);
+		$event['finish']   = $event['nofinish'] ? DBA::NULL_DATETIME : DateTimeFormat::utc($activity['end-time']);
 		$event['location'] = $activity['location'];
 
 		DI::logger()->info('Updating event', ['uri' => $activity['id'], 'id' => $event_id]);
@@ -1232,8 +1230,11 @@ class Processor
 			$content       = HTML::toBBCode($activity['content'] ?? '');
 		}
 
-		$item['title']           = trim(BBCode::toPlaintext($item['title']));
-		$item['content-warning'] = trim(BBCode::toPlaintext(HTML::toBBCode($activity['summary'] ?? '')));
+		$item['title'] = trim(BBCode::toPlaintext($item['title']));
+
+		// The summary of an event contains its date and place, it isn't a content warning
+		$summary                 = $activity['object_type'] === 'as:Event' ? '' : ($activity['summary'] ?? '');
+		$item['content-warning'] = trim(BBCode::toPlaintext(HTML::toBBCode($summary)));
 
 		if (!empty($activity['languages'])) {
 			$item['language'] = self::processLanguages($activity['languages']);
