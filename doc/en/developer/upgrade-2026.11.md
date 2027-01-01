@@ -102,6 +102,7 @@ This section contains backward compatibility breaks, make sure your code is comp
    Get `Database` from the DI container instead of creating it yourself.
 
 - `\Friendica\Database\Capability\IDatabasePlatform` has the new method `buildGroupConcat()`, own implementations must add it.
+- `\Friendica\Database\Capability\IDatabasePlatform` has the new method `buildFulltextCondition()`, own implementations must add it.
 
 - Removed the file `view/theme/frio/config.php`.
 

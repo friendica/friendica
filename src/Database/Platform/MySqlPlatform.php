@@ -41,6 +41,11 @@ class MySqlPlatform implements IDatabasePlatform
 		return "GROUP_CONCAT(REPLACE(" . $column . ", '" . $separator . "', ' ') SEPARATOR '" . $separator . "' LIMIT " . $limit . ")";
 	}
 
+	public function buildFulltextCondition(string $column, string $terms): array
+	{
+		return ['MATCH (' . DBA::quoteIdentifier($column) . ') AGAINST (? IN BOOLEAN MODE)', $terms];
+	}
+
 	public function buildInsert(string $table, array $fields, InsertMode $mode): array
 	{
 		$sql = 'INSERT ';

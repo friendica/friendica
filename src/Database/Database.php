@@ -1953,6 +1953,18 @@ class Database
 	}
 
 	/**
+	 * Returns the condition that searches a column with a FULLTEXT index, to be used with DBA::mergeConditions()
+	 *
+	 * @param string $terms Search terms in the boolean mode syntax of MySQL
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	public function fulltextCondition(string $column, string $terms): array
+	{
+		return $this->platform->buildFulltextCondition($column, $terms);
+	}
+
+	/**
 	 * Returns the SQL parameter string built from the provided parameter array
 	 *
 	 * Expected format for each key:
