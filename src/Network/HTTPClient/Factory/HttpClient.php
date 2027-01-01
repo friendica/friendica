@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,8 +10,8 @@ namespace Friendica\Network\HTTPClient\Factory;
 use Friendica\App;
 use Friendica\BaseFactory;
 use Friendica\Core\Config\Capability\IManageConfigValues;
-use Friendica\Network\HTTPClient\Client;
 use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
+use Friendica\Network\HTTPClient\Client;
 use Friendica\Util\Network;
 use Friendica\Util\Profiler;
 use GuzzleHttp;

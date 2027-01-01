@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -687,6 +687,4 @@ class UserNotification
 		$condition = ['uri-id' => $item['quote-uri-id'], 'uid' => $item['uid'], 'author-id' => $contacts, 'deleted' => false, 'gravity' => [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]];
 		return Post::exists($condition);
 	}
-
-
 }

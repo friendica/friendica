@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -18,9 +18,9 @@ use Friendica\Security\LoginCode\CodeMail;
 use Friendica\Security\LoginCode\EmailCodeLogin;
 use Friendica\Security\LoginCode\Factory\PendingCode as PendingCodeFactory;
 use Friendica\Security\LoginCode\Repository\PendingCode as PendingCodeRepository;
+use Friendica\Security\LoginCode\ValueObject\Ticket;
 use Friendica\Security\Throttle\AttemptLimiter;
 use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\LoginCode\ValueObject\Ticket;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

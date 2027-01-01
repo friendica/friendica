@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -23,7 +23,6 @@ class OAuthUtil
 			return '';
 		}
 	}
-
 
 	// This decode function isn't taking into consideration the above
 	// modifications to the encoding process. However, this method doesn't

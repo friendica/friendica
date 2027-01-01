@@ -1,13 +1,14 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Protocol;
 
 use Friendica\Content\Feature;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Cache\Enum\Duration;
@@ -40,7 +41,6 @@ use Friendica\Util\Strings;
 use Friendica\Util\XML;
 use GuzzleHttp\Psr7\Uri;
 use SimpleXMLElement;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * This class contains functions to communicate via the Diaspora protocol
@@ -471,7 +471,6 @@ class Diaspora
 			'key'     => $key,
 		];
 	}
-
 
 	/**
 	 * Dispatches public messages and find the fitting receivers
@@ -2841,7 +2840,6 @@ class Diaspora
 		return $nick . '@' . substr(DI::baseUrl(), strpos(DI::baseUrl(), '://') + 3);
 	}
 
-
 	/**
 	 * Creates the data for a private message in the new format
 	 *
@@ -3043,7 +3041,6 @@ class Diaspora
 
 		return $return_code ?: -1;
 	}
-
 
 	/**
 	 * Build the post xml

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -32,7 +32,6 @@ class OAuthRequest implements \Stringable
 		$this->parameters = $parameters;
 		$this->http_url   = $http_url;
 	}
-
 
 	/**
 	 * attempt to build up a request from what was passed to the server
@@ -297,7 +296,6 @@ class OAuthRequest implements \Stringable
 	{
 		return (string) $this->to_url();
 	}
-
 
 	public function sign_request(Signature\OAuthSignatureMethod $signature_method, $consumer, $token)
 	{

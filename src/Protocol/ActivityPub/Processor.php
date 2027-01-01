@@ -1,12 +1,13 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Protocol\ActivityPub;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
 use Friendica\Content\Text\Markdown;
@@ -26,10 +27,10 @@ use Friendica\Model\GServer;
 use Friendica\Model\Item;
 use Friendica\Model\ItemURI;
 use Friendica\Model\Mail;
-use Friendica\Model\Tag;
-use Friendica\Model\User;
 use Friendica\Model\Post;
 use Friendica\Model\Post\Engagement;
+use Friendica\Model\Tag;
+use Friendica\Model\User;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Delivery;
@@ -42,7 +43,6 @@ use Friendica\Util\Network;
 use Friendica\Util\Strings;
 use Friendica\Worker\FetchMissingActivity;
 use GuzzleHttp\Psr7\Uri;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * ActivityPub Processor Protocol class
@@ -120,6 +120,7 @@ class Processor
 
 		return json_encode($lang);
 	}
+
 	/**
 	 * Replaces emojis in the body
 	 *
@@ -971,6 +972,7 @@ class Processor
 
 		return false;
 	}
+
 	/**
 	 * Delete items
 	 *

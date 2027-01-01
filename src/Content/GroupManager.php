@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -14,8 +14,8 @@ use Friendica\Content\Contact\Repository\OwnerThreads;
 use Friendica\Content\Contact\Service\OwnerThreadSeen;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
-use Friendica\Content\Text\RenderedContent;
 use Friendica\Content\Text\Plaintext;
+use Friendica\Content\Text\RenderedContent;
 use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Cache\Capability\ICanCache;
 use Friendica\Core\Cache\Enum\Duration;
@@ -38,7 +38,6 @@ use Friendica\Worker\UpdateServerDirectory;
 class GroupManager
 {
 	private const CONTACT_TYPES = [Contact::TYPE_COMMUNITY];
-
 
 	public function __construct(
 		private readonly ContactByType $contacts,
@@ -74,7 +73,6 @@ class GroupManager
 	{
 		return $this->contacts->selectForUser($uid, self::CONTACT_TYPES, $lastitem, $showhidden, $showprivate);
 	}
-
 
 	/**
 	 * Group list widget

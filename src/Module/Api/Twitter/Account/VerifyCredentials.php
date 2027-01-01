@@ -1,14 +1,14 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Module\Api\Twitter\Account;
 
-use Friendica\Module\BaseApi;
 use Friendica\DI;
+use Friendica\Module\BaseApi;
 
 /**
  * Returns an HTTP 200 OK response code and a representation of the requesting user if authentication was successful;

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -9,9 +9,9 @@ namespace Friendica\Worker;
 
 use Friendica\Core\Worker;
 use Friendica\DI;
+use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Delivery;
 use Friendica\Protocol\Diaspora;
-use Friendica\Protocol\ActivityPub;
 
 /**
  * Send updated profile data to Diaspora and ActivityPub

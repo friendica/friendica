@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -12,19 +12,19 @@ namespace Friendica\Test\Integration\Addon;
 use Friendica\App\Arguments;
 use Friendica\App\Mode;
 use Friendica\App\Router;
+use Friendica\BaseModule;
 use Friendica\Console\Addon;
 use Friendica\Core\Container;
 use Friendica\Core\DiceContainer;
 use Friendica\Core\Hook;
 use Friendica\Core\Renderer;
-use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\DI;
 use Friendica\Event\PageEndEvent;
 use Friendica\Module\Admin\Addons\Details;
 use Friendica\Module\Admin\Addons\Index;
 use Friendica\Module\HTTPException\PageNotFound;
-use Friendica\BaseModule;
 use Friendica\Network\HTTPException\FoundException;
+use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Service\Addon\AddonFactory;
 use Friendica\Service\Addon\AddonManager;
 use Friendica\Test\FixtureTestCase;

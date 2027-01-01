@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -75,7 +75,6 @@ interface IManagePersonalConfigValues extends PersonalConfig
 	 * @return bool
 	 */
 	public function delete(int $uid, string $cat, string $key): bool;
-
 
 	/**
 	 * Returns the Config Cache

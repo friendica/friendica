@@ -1,18 +1,18 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Test\Unit\Moderation\Factory;
 
 use Friendica\Moderation\Collection;
-use Friendica\Moderation\Factory;
 use Friendica\Moderation\Entity;
-use PHPUnit\Framework\TestCase;
+use Friendica\Moderation\Factory;
 use Friendica\Util\Clock\FrozenClock;
 use Friendica\Util\DateTimeFormat;
+use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 

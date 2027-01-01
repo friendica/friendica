@@ -1,18 +1,18 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Test\Unit\Core\Config\Util;
 
 use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Config\ValueObject\Cache;
-use PHPUnit\Framework\TestCase;
-use Friendica\Test\Util\VFSTrait;
 use Friendica\Core\Config\Util\ConfigFileManager;
+use Friendica\Core\Config\ValueObject\Cache;
+use Friendica\Test\Util\VFSTrait;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\TestCase;
 
 class ConfigFileManagerTest extends TestCase
 {

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -13,23 +13,23 @@ use Friendica\App\Mode;
 use Friendica\App\Request;
 use Friendica\AppHelper;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Event\LoggedInEvent;
 use Friendica\Core\System;
+use Friendica\Core\Worker;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\LoggedInEvent;
+use Friendica\Model\Contact;
 use Friendica\Model\User;
+use Friendica\Model\User\Cookie;
 use Friendica\Network\HTTPException;
 use Friendica\Security\TwoFactor\Repository\TrustedBrowser;
 use Friendica\Util\Network;
-use LightOpenID;
-use Friendica\Core\L10n;
-use Friendica\Core\Worker;
-use Friendica\Model\Contact;
-use Friendica\Model\User\Cookie;
 use Friendica\Util\Strings;
+use LightOpenID;
 use Psr\Log\LoggerInterface;
 
 /**

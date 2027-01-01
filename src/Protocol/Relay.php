@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -426,7 +426,6 @@ class Relay
 			DI::logger()->debug('Resubscribed', ['profile' => $server['url'], 'success' => $success]);
 		}
 	}
-
 
 	/**
 	 * Update tag relay subscriptions based on configured tags

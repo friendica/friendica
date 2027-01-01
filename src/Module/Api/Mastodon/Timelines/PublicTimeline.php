@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,6 +10,7 @@ namespace Friendica\Module\Api\Mastodon\Timelines;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\AppHelper;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
@@ -24,7 +25,6 @@ use Friendica\Network\HTTPException;
 use Friendica\Object\Api\Mastodon\TimelineOrderByTypes;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * @see https://docs.joinmastodon.org/methods/timelines/
@@ -35,6 +35,7 @@ class PublicTimeline extends BaseApi
 	{
 		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
+
 	/**
 	 * @throws HTTPException\InternalServerErrorException
 	 */

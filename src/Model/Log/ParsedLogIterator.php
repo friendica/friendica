@@ -1,14 +1,14 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Model\Log;
 
-use Friendica\Util\ReversedFileReader;
 use Friendica\Object\Log\ParsedLogLine;
+use Friendica\Util\ReversedFileReader;
 
 /**
  * An iterator which returns `\Friendica\Object\Log\ParsedLogLine` instances
@@ -234,7 +234,6 @@ class ParsedLogIterator implements \Iterator
 		return new ParsedLogLine($this->reader->key(), $line);
 	}
 
-
 	/**
 	 * Fetch next parsed log line which match with filters or search and
 	 * set it as current iterator value.
@@ -260,7 +259,6 @@ class ParsedLogIterator implements \Iterator
 			$this->count++;
 		}
 	}
-
 
 	/**
 	 * Rewind the iterator to the first matching log line

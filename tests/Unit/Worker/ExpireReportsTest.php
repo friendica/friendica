@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,8 +10,8 @@ namespace Friendica\Test\Unit\Worker;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Database\Database;
 use Friendica\Moderation\Entity\Report as ReportEntity;
-use PHPUnit\Framework\TestCase;
 use Friendica\Worker\ExpireReports;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class ExpireReportsTest extends TestCase

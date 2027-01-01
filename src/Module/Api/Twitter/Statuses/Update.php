@@ -1,12 +1,13 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Module\Api\Twitter\Statuses;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\HTML;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Protocol;
@@ -22,7 +23,6 @@ use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\BadRequestException;
 use Friendica\Protocol\Activity;
 use Friendica\Util\Images;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Updates the user’s current status.

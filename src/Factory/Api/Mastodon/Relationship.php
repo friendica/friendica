@@ -1,17 +1,17 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Factory\Api\Mastodon;
 
 use Exception;
-use Friendica\Network\HTTPException;
-use Friendica\Object\Api\Mastodon\Relationship as RelationshipEntity;
 use Friendica\BaseFactory;
 use Friendica\Model\Contact;
+use Friendica\Network\HTTPException;
+use Friendica\Object\Api\Mastodon\Relationship as RelationshipEntity;
 
 class Relationship extends BaseFactory
 {

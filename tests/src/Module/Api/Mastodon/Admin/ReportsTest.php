@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -14,16 +14,16 @@ use Friendica\Core\L10n;
 use Friendica\Database\Database;
 use Friendica\Factory\Api\Mastodon\Error as ErrorFactory;
 use Friendica\Factory\Api\Mastodon\Report as MastodonReportFactory;
+use Friendica\Moderation\Entity\Report as ReportEntity;
 use Friendica\Moderation\Factory\Report as ReportFactory;
 use Friendica\Moderation\Factory\Report\Post as ReportPostFactory;
 use Friendica\Moderation\Factory\Report\Rule as ReportRuleFactory;
-use Friendica\Moderation\Entity\Report as ReportEntity;
 use Friendica\Moderation\Repository\Report as ReportRepository;
 use Friendica\Module\Api\ApiResponse;
 use Friendica\Module\Api\Mastodon\Admin\Reports;
 use Friendica\Object\Api\Mastodon\Report as MastodonReport;
-use Friendica\Util\Profiler;
 use Friendica\Test\MockedTestCase;
+use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
 class ReportsTest extends MockedTestCase

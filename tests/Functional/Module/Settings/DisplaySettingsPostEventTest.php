@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -17,17 +17,17 @@ use Friendica\Content\Conversation\Factory\Timeline as TimelineFactory;
 use Friendica\Content\Conversation\Repository\UserDefinedChannel;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
-use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\DI;
 use Friendica\Event\DisplaySettingsPostEvent;
 use Friendica\Module\BaseSettings;
 use Friendica\Module\Response;
 use Friendica\Module\Settings\Display;
 use Friendica\Navigation\SystemMessages;
-use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\ForbiddenException;
+use Friendica\Network\HTTPException\FoundException;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Test\Util\ListensToEventsTrait;
 use Friendica\Util\Profiler;

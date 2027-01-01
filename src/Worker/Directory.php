@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -9,9 +9,9 @@ namespace Friendica\Worker;
 
 use Friendica\Core\Search;
 use Friendica\Core\Worker;
-use Friendica\Event\GlobalDirUpdateEvent;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\GlobalDirUpdateEvent;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientRequest;
 

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright (C) 2010-2026, the Friendica project
- * SPDX-FileCopyrightText: 2010-2026 the Friendica project
+ * Copyright (C) 2010-2027, the Friendica project
+ * SPDX-FileCopyrightText: 2010-2027 the Friendica project
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
@@ -11,6 +11,7 @@
 namespace Friendica\Protocol\ATProtocol;
 
 use Friendica\App\BaseURL;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
@@ -27,7 +28,6 @@ use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Class to process AT protocol messages

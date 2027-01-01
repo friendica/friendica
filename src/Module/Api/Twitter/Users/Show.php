@@ -1,14 +1,14 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Module\Api\Twitter\Users;
 
-use Friendica\Module\BaseApi;
 use Friendica\DI;
+use Friendica\Module\BaseApi;
 
 /**
  * Returns extended information of a given user, specified by ID or screen name as per the required id parameter.

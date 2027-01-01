@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -9,9 +9,9 @@ namespace Friendica\Factory\Api\Friendica;
 
 use Friendica\BaseFactory;
 use Friendica\Database\Database;
+use Friendica\Factory\Api\Twitter\User as TwitterUser;
 use Friendica\Network\HTTPException;
 use Psr\Log\LoggerInterface;
-use Friendica\Factory\Api\Twitter\User as TwitterUser;
 
 class Circle extends BaseFactory
 {

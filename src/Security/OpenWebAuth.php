@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,10 +10,10 @@ namespace Friendica\Security;
 use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
-use Friendica\Event\MagicAuthSuccessEvent;
-use Friendica\Event\ZrlInitEvent;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\MagicAuthSuccessEvent;
+use Friendica\Event\ZrlInitEvent;
 use Friendica\Model\Contact;
 use Friendica\Model\OpenWebAuthToken;
 use Friendica\Network\HTTPException\InternalServerErrorException;

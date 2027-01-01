@@ -1,5 +1,5 @@
 # FRIENDICA Distributed Social Network
-# Copyright (C) 2010-2026, the Friendica project
+# Copyright (C) 2010-2027, the Friendica project
 # This file is distributed under the same license as the Friendica package.
 # Mike Macgirvin, 2010
 #
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:48+0100\n"
+"POT-Creation-Date: 2027-01-01 22:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,7 +67,7 @@ msgstr ""
 #: src/Module/Invite.php:117 src/Module/Item/Seen.php:56
 #: src/Module/Notifications/Notification.php:59
 #: src/Module/Notifications/Notification.php:104
-#: src/Module/Photo/AlbumDownload.php:55 src/Module/Post/Edit.php:85
+#: src/Module/Photo/AlbumDownload.php:55 src/Module/Post/Edit.php:84
 #: src/Module/Profile/Common.php:52 src/Module/Profile/Contacts.php:52
 #: src/Module/Profile/Photos.php:75 src/Module/Profile/Schedule.php:27
 #: src/Module/Profile/Schedule.php:44 src/Module/Register.php:79
@@ -94,7 +94,7 @@ msgid "Permission denied."
 msgstr ""
 
 #: mod/message.php:29 mod/message.php:163 src/Content/Nav.php:289
-#: src/Module/Deck.php:87 view/theme/frio/src/FrioTheme.php:306
+#: src/Module/Deck.php:87 view/theme/frio/src/FrioTheme.php:301
 msgid "Messages"
 msgstr ""
 
@@ -160,13 +160,13 @@ msgid "Your message"
 msgstr ""
 
 #: mod/message.php:193 mod/message.php:348 mod/photos.php:76 mod/photos.php:611
-#: src/Content/Conversation/StatusEditor.php:154 src/Module/Post/Edit.php:146
+#: src/Content/Conversation/StatusEditor.php:154 src/Module/Post/Edit.php:145
 #: src/Module/Profile/Photos.php:325 src/Module/Profile/Photos.php:345
 #: src/Module/Profile/Photos.php:348
 msgid "Upload photo"
 msgstr ""
 
-#: mod/message.php:194 mod/message.php:349 src/Module/Post/Edit.php:150
+#: mod/message.php:194 mod/message.php:349 src/Module/Post/Edit.php:149
 msgid "Insert web link"
 msgstr ""
 
@@ -174,7 +174,7 @@ msgstr ""
 #: src/Content/Conversation/PostTemplateBuilder.php:406
 #: src/Content/Conversation/StatusEditor.php:189
 #: src/Module/Item/Compose.php:194 src/Module/Media/BaseBrowser.php:91
-#: src/Module/Post/Edit.php:160
+#: src/Module/Post/Edit.php:159
 msgid "Please wait"
 msgstr ""
 
@@ -331,7 +331,7 @@ msgstr ""
 #: mod/photos.php:470 mod/photos.php:799
 #: src/Content/Conversation/StatusEditor.php:191
 #: src/Module/Calendar/Event/Form.php:266 src/Module/Item/Compose.php:171
-#: src/Module/Post/Edit.php:200
+#: src/Module/Post/Edit.php:199
 msgid "Permissions"
 msgstr ""
 
@@ -346,7 +346,7 @@ msgstr ""
 #: mod/photos.php:539 mod/photos.php:643 src/Module/Contact/Follow.php:183
 #: src/Module/Contact/Revoke.php:92 src/Module/Contact/Unfollow.php:107
 #: src/Module/Folders/Rename.php:96 src/Module/Media/BaseBrowser.php:86
-#: src/Module/Post/Edit.php:184 src/Module/Post/Tag/Remove.php:107
+#: src/Module/Post/Edit.php:183 src/Module/Post/Tag/Remove.php:107
 #: src/Module/Profile/RemoteFollow.php:110
 #: src/Module/Security/TwoFactor/SignOut.php:115
 #: src/Module/Settings/Profile/Photo/Crop.php:203
@@ -1672,7 +1672,7 @@ msgid "Edit event"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:526
-#: src/Module/Post/Edit.php:111
+#: src/Module/Post/Edit.php:110
 msgid "Edit post"
 msgstr ""
 
@@ -1885,27 +1885,27 @@ msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1113
 #: src/Content/Conversation/StatusEditor.php:153 src/Content/Nav.php:98
-#: src/Module/Post/Edit.php:145
+#: src/Module/Post/Edit.php:144
 msgid "Loading..."
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1114
 #: src/Content/Conversation/StatusEditor.php:156
-#: src/Module/Item/Compose.php:176 src/Module/Post/Edit.php:188
+#: src/Module/Item/Compose.php:176 src/Module/Post/Edit.php:187
 #: src/Module/Settings/Profile/Index.php:248
 msgid "Bold"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1115
 #: src/Content/Conversation/StatusEditor.php:157
-#: src/Module/Item/Compose.php:177 src/Module/Post/Edit.php:189
+#: src/Module/Item/Compose.php:177 src/Module/Post/Edit.php:188
 #: src/Module/Settings/Profile/Index.php:249
 msgid "Italic"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1116
 #: src/Content/Conversation/StatusEditor.php:158
-#: src/Module/Item/Compose.php:178 src/Module/Post/Edit.php:190
+#: src/Module/Item/Compose.php:178 src/Module/Post/Edit.php:189
 #: src/Module/Settings/Profile/Index.php:250
 msgid "Underline"
 msgstr ""
@@ -1918,14 +1918,14 @@ msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1118
 #: src/Content/Conversation/StatusEditor.php:159
-#: src/Module/Item/Compose.php:179 src/Module/Post/Edit.php:191
+#: src/Module/Item/Compose.php:179 src/Module/Post/Edit.php:190
 #: src/Module/Settings/Profile/Index.php:251
 msgid "Quote"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1119
 #: src/Content/Conversation/StatusEditor.php:160
-#: src/Module/Item/Compose.php:180 src/Module/Post/Edit.php:192
+#: src/Module/Item/Compose.php:180 src/Module/Post/Edit.php:191
 #: src/Module/Settings/Profile/Index.php:252
 msgid "Add emojis"
 msgstr ""
@@ -1933,7 +1933,7 @@ msgstr ""
 #: src/Content/Conversation/PostTemplateBuilder.php:1120
 #: src/Content/Conversation/StatusEditor.php:162
 #: src/Content/Post/Entity/FileKind.php:144 src/Module/Item/Compose.php:182
-#: src/Module/Post/Edit.php:193 src/Module/Security/LoginCode.php:112
+#: src/Module/Post/Edit.php:192 src/Module/Security/LoginCode.php:112
 #: src/Module/Settings/Profile/Index.php:253
 msgid "Code"
 msgstr ""
@@ -1948,14 +1948,14 @@ msgstr ""
 #: src/Content/Conversation/PostTemplateBuilder.php:1122
 #: src/Content/Conversation/StatusEditor.php:163
 #: src/Content/Conversation/StatusEditor.php:170
-#: src/Module/Item/Compose.php:184 src/Module/Post/Edit.php:194
+#: src/Module/Item/Compose.php:184 src/Module/Post/Edit.php:193
 #: src/Module/Settings/Profile/Index.php:256
 msgid "Web link"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1123
 #: src/Content/Conversation/StatusEditor.php:164
-#: src/Module/Item/Compose.php:185 src/Module/Post/Edit.php:195
+#: src/Module/Item/Compose.php:185 src/Module/Post/Edit.php:194
 #: src/Module/Settings/Profile/Index.php:257
 msgid "Link or Media"
 msgstr ""
@@ -1969,13 +1969,13 @@ msgstr ""
 #: src/Content/Conversation/PostTemplateBuilder.php:1125
 #: src/Content/Conversation/StatusEditor.php:201
 #: src/Module/Calendar/Event/Form.php:261 src/Module/Item/Compose.php:187
-#: src/Module/Item/Compose.php:322 src/Module/Post/Edit.php:182
+#: src/Module/Item/Compose.php:322 src/Module/Post/Edit.php:181
 msgid "Preview"
 msgstr ""
 
 #: src/Content/Conversation/PostTemplateBuilder.php:1127
 #: src/Content/Conversation/StatusEditor.php:167
-#: src/Module/Item/Compose.php:193 src/Module/Post/Edit.php:202
+#: src/Module/Item/Compose.php:193 src/Module/Post/Edit.php:201
 msgid "Language"
 msgstr ""
 
@@ -2007,11 +2007,11 @@ msgstr ""
 msgid "Delete item(s)?"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:116 src/Module/Post/Edit.php:118
+#: src/Content/Conversation/StatusEditor.php:116 src/Module/Post/Edit.php:117
 msgid "Post published."
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:117 src/Module/Post/Edit.php:119
+#: src/Content/Conversation/StatusEditor.php:117 src/Module/Post/Edit.php:118
 msgid "Go to post"
 msgstr ""
 
@@ -2035,16 +2035,16 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:155 src/Module/Post/Edit.php:148
+#: src/Content/Conversation/StatusEditor.php:155 src/Module/Post/Edit.php:147
 msgid "Attach file"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:165
-#: src/Module/Item/Compose.php:189 src/Module/Post/Edit.php:156
+#: src/Module/Item/Compose.php:189 src/Module/Post/Edit.php:155
 msgid "Set your location"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:166 src/Module/Post/Edit.php:158
+#: src/Content/Conversation/StatusEditor.php:166 src/Module/Post/Edit.php:157
 msgid "Clear browser location"
 msgstr ""
 
@@ -2054,17 +2054,17 @@ msgid "Video"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:175
-#: src/Module/Item/Compose.php:199 src/Module/Post/Edit.php:172
+#: src/Module/Item/Compose.php:199 src/Module/Post/Edit.php:171
 msgid "Set title"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:177
-#: src/Module/Item/Compose.php:200 src/Module/Post/Edit.php:174
+#: src/Module/Item/Compose.php:200 src/Module/Post/Edit.php:173
 msgid "Set summary, abstract or spoiler text"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:179
-#: src/Module/Item/Compose.php:201 src/Module/Post/Edit.php:176
+#: src/Module/Item/Compose.php:201 src/Module/Post/Edit.php:175
 msgid "Categories (comma-separated list)"
 msgstr ""
 
@@ -2078,22 +2078,22 @@ msgstr ""
 msgid "Scheduled at"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:190 src/Module/Post/Edit.php:161
+#: src/Content/Conversation/StatusEditor.php:190 src/Module/Post/Edit.php:160
 msgid "Permission settings"
 msgstr ""
 
 #: src/Content/Conversation/StatusEditor.php:211 src/Content/Item.php:435
 #: src/Content/Widget/VCard.php:134 src/Model/Contact.php:1371
 #: src/Model/Profile.php:482 src/Module/Admin/Logs/View.php:109
-#: src/Module/Post/Edit.php:198
+#: src/Module/Post/Edit.php:197
 msgid "Message"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:212 src/Module/Post/Edit.php:199
+#: src/Content/Conversation/StatusEditor.php:212 src/Module/Post/Edit.php:198
 msgid "Add file"
 msgstr ""
 
-#: src/Content/Conversation/StatusEditor.php:214 src/Module/Post/Edit.php:206
+#: src/Content/Conversation/StatusEditor.php:214 src/Module/Post/Edit.php:205
 msgid "Open Compose page"
 msgstr ""
 
@@ -2175,7 +2175,7 @@ msgstr ""
 msgid "Display posts that have been created by accounts of the selected circle."
 msgstr ""
 
-#: src/Content/Feature.php:164 src/Content/GroupManager.php:118
+#: src/Content/Feature.php:164 src/Content/GroupManager.php:116
 #: src/Content/Nav.php:246 src/Content/Nav.php:278
 #: src/Content/Text/HTML.php:896 src/Content/Widget.php:547
 #: src/Model/User.php:1521 src/Module/Groups.php:131
@@ -2186,7 +2186,7 @@ msgstr ""
 msgid "Display posts that have been distributed by the selected group."
 msgstr ""
 
-#: src/Content/Feature.php:165 src/Content/PagesManager.php:95
+#: src/Content/Feature.php:165 src/Content/PagesManager.php:94
 #: src/Content/ProfileTheme/TumblrThemeRenderer.php:227
 msgid "Pages"
 msgstr ""
@@ -2327,34 +2327,34 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/Content/GroupManager.php:120
+#: src/Content/GroupManager.php:118
 msgid "External link to group"
 msgstr ""
 
-#: src/Content/GroupManager.php:124 src/Content/PagesManager.php:101
+#: src/Content/GroupManager.php:122 src/Content/PagesManager.php:100
 #: src/Content/Widget.php:522
 msgid "show less"
 msgstr ""
 
-#: src/Content/GroupManager.php:125 src/Content/PagesManager.php:102
+#: src/Content/GroupManager.php:123 src/Content/PagesManager.php:101
 #: src/Content/ProfileTheme/ThemeHtmlRenderer.php:182
 #: src/Content/Widget.php:444 src/Content/Widget.php:523
 msgid "show more"
 msgstr ""
 
-#: src/Content/GroupManager.php:126
+#: src/Content/GroupManager.php:124
 msgid "Create new group"
 msgstr ""
 
-#: src/Content/GroupManager.php:128
+#: src/Content/GroupManager.php:126
 msgid "Find groups to join"
 msgstr ""
 
-#: src/Content/GroupManager.php:391 src/Module/Groups.php:138
+#: src/Content/GroupManager.php:389 src/Module/Groups.php:138
 msgid "Threads"
 msgstr ""
 
-#: src/Content/GroupManager.php:393 src/Module/Group.php:221
+#: src/Content/GroupManager.php:391 src/Module/Group.php:221
 #: src/Module/Groups.php:139
 msgid "Unread"
 msgstr ""
@@ -2378,11 +2378,11 @@ msgstr ""
 msgid "%1$s tagged %2$s's %3$s with %4$s"
 msgstr ""
 
-#: src/Content/Item.php:428 view/theme/frio/src/FrioTheme.php:332
+#: src/Content/Item.php:428 view/theme/frio/src/FrioTheme.php:327
 msgid "Turn on notifications for this post"
 msgstr ""
 
-#: src/Content/Item.php:429 view/theme/frio/src/FrioTheme.php:349
+#: src/Content/Item.php:429 view/theme/frio/src/FrioTheme.php:344
 msgid "Fetch more replies"
 msgstr ""
 
@@ -2404,7 +2404,7 @@ msgstr ""
 #: src/Model/Contact.php:1370 src/Module/Admin/Addons/Details.php:149
 #: src/Module/Admin/Themes/Details.php:81 src/Module/BaseAdmin.php:89
 #: src/Module/BaseSettings.php:198 src/Module/Welcome.php:39
-#: view/theme/frio/src/FrioTheme.php:307
+#: view/theme/frio/src/FrioTheme.php:302
 msgid "Settings"
 msgstr ""
 
@@ -2462,7 +2462,7 @@ msgstr ""
 
 #: src/Content/Nav.php:105 src/Content/Nav.php:274
 #: src/Content/Widget/SidebarMenu.php:141 src/Module/Help.php:70
-#: view/theme/frio/src/FrioTheme.php:304
+#: view/theme/frio/src/FrioTheme.php:299
 msgid "Home"
 msgstr ""
 
@@ -2497,11 +2497,11 @@ msgstr ""
 #: src/Content/Nav.php:209 src/Module/BaseProfile.php:70
 #: src/Module/Media/BaseBrowser.php:92 src/Module/Media/Photo/Browser.php:34
 #: src/Module/Settings/Profile/Theme.php:130
-#: view/theme/frio/src/FrioTheme.php:298
+#: view/theme/frio/src/FrioTheme.php:293
 msgid "Photos"
 msgstr ""
 
-#: src/Content/Nav.php:209 view/theme/frio/src/FrioTheme.php:298
+#: src/Content/Nav.php:209 view/theme/frio/src/FrioTheme.php:293
 msgid "My photos"
 msgstr ""
 
@@ -2527,11 +2527,11 @@ msgstr ""
 #: src/Content/Nav.php:218 src/Module/BaseProfile.php:41
 #: src/Module/BaseSettings.php:86 src/Module/Contact.php:501
 #: src/Module/Contact/Profile.php:454 src/Module/Profile/Profile.php:255
-#: src/Module/Welcome.php:44 view/theme/frio/src/FrioTheme.php:292
+#: src/Module/Welcome.php:44 view/theme/frio/src/FrioTheme.php:287
 msgid "Profile"
 msgstr ""
 
-#: src/Content/Nav.php:218 view/theme/frio/src/FrioTheme.php:292
+#: src/Content/Nav.php:218 view/theme/frio/src/FrioTheme.php:287
 msgid "My profile"
 msgstr ""
 
@@ -2576,7 +2576,7 @@ msgstr ""
 #: src/Content/Nav.php:242 src/Content/Nav.php:307
 #: src/Content/Text/HTML.php:892 src/Module/BaseProfile.php:60
 #: src/Module/Contact.php:205 src/Module/Contact.php:423
-#: src/Module/Contact.php:517 view/theme/frio/src/FrioTheme.php:308
+#: src/Module/Contact.php:517 view/theme/frio/src/FrioTheme.php:303
 msgid "Contacts"
 msgstr ""
 
@@ -2588,7 +2588,7 @@ msgstr ""
 #: src/Module/BaseProfile.php:81 src/Module/BaseProfile.php:84
 #: src/Module/BaseProfile.php:90 src/Module/BaseProfile.php:93
 #: src/Module/Calendar/Show.php:113 src/Module/Settings/Display.php:515
-#: view/theme/frio/src/FrioTheme.php:299 view/theme/frio/src/FrioTheme.php:305
+#: view/theme/frio/src/FrioTheme.php:294 view/theme/frio/src/FrioTheme.php:300
 msgid "Calendar"
 msgstr ""
 
@@ -2705,7 +2705,7 @@ msgstr ""
 msgid "Account settings"
 msgstr ""
 
-#: src/Content/Nav.php:307 view/theme/frio/src/FrioTheme.php:308
+#: src/Content/Nav.php:307 view/theme/frio/src/FrioTheme.php:303
 msgid "Manage/edit friends and contacts"
 msgstr ""
 
@@ -2763,15 +2763,15 @@ msgstr ""
 msgid "last"
 msgstr ""
 
-#: src/Content/PagesManager.php:97
+#: src/Content/PagesManager.php:96
 msgid "External link to page"
 msgstr ""
 
-#: src/Content/PagesManager.php:103
+#: src/Content/PagesManager.php:102
 msgid "Create new page"
 msgstr ""
 
-#: src/Content/PagesManager.php:105
+#: src/Content/PagesManager.php:104
 msgid "Find pages to follow"
 msgstr ""
 
@@ -2889,20 +2889,20 @@ msgstr ""
 msgid "Results are shown when the poll ends."
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1017
+#: src/Content/Post/Repository/PostMedia.php:1016
 msgid "Show external content?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1017
+#: src/Content/Post/Repository/PostMedia.php:1016
 #, php-format
 msgid "Show external content from %s?"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1018
+#: src/Content/Post/Repository/PostMedia.php:1017
 msgid "Once"
 msgstr ""
 
-#: src/Content/Post/Repository/PostMedia.php:1019
+#: src/Content/Post/Repository/PostMedia.php:1018
 msgid "Always"
 msgstr ""
 
@@ -3280,11 +3280,11 @@ msgstr ""
 msgid "Except to:"
 msgstr ""
 
-#: src/Core/ACL.php:317 src/Module/Post/Edit.php:169
+#: src/Core/ACL.php:317 src/Module/Post/Edit.php:168
 msgid "CC: email addresses"
 msgstr ""
 
-#: src/Core/ACL.php:318 src/Module/Post/Edit.php:177
+#: src/Core/ACL.php:318 src/Module/Post/Edit.php:176
 msgid "Example: bob@example.com, mary@example.com"
 msgstr ""
 
@@ -3621,7 +3621,7 @@ msgid "The debug logfile '%s' is not usable. No logging possible (error: '%s')"
 msgstr ""
 
 #: src/Core/Renderer.php:76 src/Core/Renderer.php:105 src/Core/Renderer.php:135
-#: src/Core/Renderer.php:170 src/Render/FriendicaSmartyEngine.php:46
+#: src/Core/Renderer.php:178 src/Render/FriendicaSmartyEngine.php:46
 msgid "Friendica can't display this page at the moment, please contact the administrator."
 msgstr ""
 
@@ -3629,7 +3629,7 @@ msgstr ""
 msgid "template engine cannot be registered without a name."
 msgstr ""
 
-#: src/Core/Renderer.php:166
+#: src/Core/Renderer.php:174
 msgid "template engine is not registered!"
 msgstr ""
 
@@ -4159,7 +4159,7 @@ msgstr ""
 msgid "[no subject]"
 msgstr ""
 
-#: src/Model/Photo.php:1205 src/Module/Media/Photo/Upload.php:148
+#: src/Model/Photo.php:1203 src/Module/Media/Photo/Upload.php:148
 msgid "Wall Photos"
 msgstr ""
 
@@ -4678,7 +4678,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:198
 #: src/Module/Notifications/Introductions.php:140
 #: src/Module/OAuth/Acknowledge.php:86
-#: src/Module/Settings/TwoFactor/Trusted.php:128
+#: src/Module/Settings/TwoFactor/Trusted.php:127
 msgid "No"
 msgstr ""
 
@@ -4686,7 +4686,7 @@ msgstr ""
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
 #: src/Module/OAuth/Acknowledge.php:85
-#: src/Module/Settings/TwoFactor/Trusted.php:128
+#: src/Module/Settings/TwoFactor/Trusted.php:127
 msgid "Yes"
 msgstr ""
 
@@ -6148,7 +6148,7 @@ msgid "Storage"
 msgstr ""
 
 #: src/Module/Admin/Storage.php:122 src/Module/Filer/SaveTag.php:65
-#: src/Module/Post/Edit.php:144 src/Module/Profile/Notes.php:93
+#: src/Module/Post/Edit.php:143 src/Module/Profile/Notes.php:93
 #: src/Module/Settings/Channels.php:235
 msgid "Save"
 msgstr ""
@@ -7288,7 +7288,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Module/Contact/Follow.php:65 src/Module/Contact/Redir.php:36
-#: src/Module/Contact/Redir.php:197 src/Module/Conversation/Community.php:156
+#: src/Module/Contact/Redir.php:196 src/Module/Conversation/Community.php:156
 #: src/Module/Debug/ItemBody.php:30 src/Module/Diaspora/Receive.php:45
 #: src/Module/Item/Comment.php:44 src/Module/Item/Comments.php:45
 #: src/Module/Item/Complete.php:25 src/Module/Item/Display.php:105
@@ -10123,7 +10123,7 @@ msgstr ""
 #: src/Module/Notifications/Introductions.php:131
 #: src/Module/Notifications/Introductions.php:168
 #: src/Module/Post/Tag/Remove.php:106
-#: src/Module/Settings/TwoFactor/Trusted.php:146
+#: src/Module/Settings/TwoFactor/Trusted.php:145
 msgid "Remove"
 msgstr ""
 
@@ -10327,47 +10327,47 @@ msgstr ""
 msgid "This server is missing PHP's Zip extension, which is needed to download a photo album."
 msgstr ""
 
-#: src/Module/Post/Edit.php:90 src/Module/Post/Edit.php:105
+#: src/Module/Post/Edit.php:89 src/Module/Post/Edit.php:104
 msgid "Post not found."
 msgstr ""
 
-#: src/Module/Post/Edit.php:147
+#: src/Module/Post/Edit.php:146
 msgid "upload photo"
 msgstr ""
 
-#: src/Module/Post/Edit.php:149
+#: src/Module/Post/Edit.php:148
 msgid "attach file"
 msgstr ""
 
-#: src/Module/Post/Edit.php:151
+#: src/Module/Post/Edit.php:150
 msgid "web link"
 msgstr ""
 
-#: src/Module/Post/Edit.php:152
+#: src/Module/Post/Edit.php:151
 msgid "Insert video link"
 msgstr ""
 
-#: src/Module/Post/Edit.php:153
+#: src/Module/Post/Edit.php:152
 msgid "video link"
 msgstr ""
 
-#: src/Module/Post/Edit.php:154
+#: src/Module/Post/Edit.php:153
 msgid "Insert audio link"
 msgstr ""
 
-#: src/Module/Post/Edit.php:155
+#: src/Module/Post/Edit.php:154
 msgid "audio link"
 msgstr ""
 
-#: src/Module/Post/Edit.php:157
+#: src/Module/Post/Edit.php:156
 msgid "set location"
 msgstr ""
 
-#: src/Module/Post/Edit.php:159
+#: src/Module/Post/Edit.php:158
 msgid "clear location"
 msgstr ""
 
-#: src/Module/Post/Edit.php:170
+#: src/Module/Post/Edit.php:169
 msgid "Public post"
 msgstr ""
 
@@ -10443,19 +10443,19 @@ msgid "Public circle not found."
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:333
-#: src/Protocol/Feed.php:1933
+#: src/Protocol/Feed.php:1934
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:334
-#: src/Protocol/Feed.php:1936
+#: src/Protocol/Feed.php:1937
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:71 src/Module/Profile/Profile.php:335
-#: src/Protocol/Feed.php:1929
+#: src/Protocol/Feed.php:1930
 #, php-format
 msgid "%s's timeline"
 msgstr ""
@@ -11266,7 +11266,7 @@ msgstr ""
 msgid "Your Identity Address is <strong>'%s'</strong> or '%s'."
 msgstr ""
 
-#: src/Module/Settings/Account.php:519 view/theme/frio/src/FrioTheme.php:475
+#: src/Module/Settings/Account.php:519 view/theme/frio/src/FrioTheme.php:470
 msgid "Save settings"
 msgstr ""
 
@@ -12048,7 +12048,7 @@ msgstr ""
 msgid "Color/Black"
 msgstr ""
 
-#: src/Module/Settings/Display.php:344 view/theme/frio/php/scheme.php:96
+#: src/Module/Settings/Display.php:344 view/theme/frio/php/scheme.php:95
 msgid "Black"
 msgstr ""
 
@@ -12108,7 +12108,7 @@ msgstr ""
 msgid "Content Settings"
 msgstr ""
 
-#: src/Module/Settings/Display.php:509 view/theme/frio/src/FrioTheme.php:476
+#: src/Module/Settings/Display.php:509 view/theme/frio/src/FrioTheme.php:471
 #: view/theme/vier/config.php:146
 msgid "Theme settings"
 msgstr ""
@@ -13008,39 +13008,39 @@ msgstr ""
 msgid "Trusted browser successfully removed."
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:138
+#: src/Module/Settings/TwoFactor/Trusted.php:137
 msgid "Two-factor Trusted Browsers"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:139
+#: src/Module/Settings/TwoFactor/Trusted.php:138
 msgid "Trusted browsers are individual browsers you chose to skip two-factor authentication to access Friendica. Please use this feature sparingly, as it can negate the benefit of two-factor authentication."
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:140
+#: src/Module/Settings/TwoFactor/Trusted.php:139
 msgid "Device"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:141
+#: src/Module/Settings/TwoFactor/Trusted.php:140
 msgid "OS"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:142
+#: src/Module/Settings/TwoFactor/Trusted.php:141
 msgid "Browser"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:143
+#: src/Module/Settings/TwoFactor/Trusted.php:142
 msgid "Trusted"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:144
+#: src/Module/Settings/TwoFactor/Trusted.php:143
 msgid "Created At"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:145
+#: src/Module/Settings/TwoFactor/Trusted.php:144
 msgid "Last Use"
 msgstr ""
 
-#: src/Module/Settings/TwoFactor/Trusted.php:147
+#: src/Module/Settings/TwoFactor/Trusted.php:146
 msgid "Remove All"
 msgstr ""
 
@@ -14285,131 +14285,131 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:94
+#: view/theme/frio/php/scheme.php:93
 msgid "Light"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:95
+#: view/theme/frio/php/scheme.php:94
 msgid "Dark"
 msgstr ""
 
-#: view/theme/frio/php/scheme.php:107
+#: view/theme/frio/php/scheme.php:106
 msgid "Custom"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:279
+#: view/theme/frio/src/FrioTheme.php:274
 msgid "Guest"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:282
+#: view/theme/frio/src/FrioTheme.php:277
 msgid "Visitor"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:299
+#: view/theme/frio/src/FrioTheme.php:294
 msgid "Your calendar"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:303
+#: view/theme/frio/src/FrioTheme.php:298
 msgid "Back home"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:303
+#: view/theme/frio/src/FrioTheme.php:298
 msgid "Back to my instance"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:470
+#: view/theme/frio/src/FrioTheme.php:465
 msgid "Note"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:470
+#: view/theme/frio/src/FrioTheme.php:465
 msgid "Ensure that the image has the correct permissions, allowing all users to view it."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:477
+#: view/theme/frio/src/FrioTheme.php:472
 msgid "Appearance"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:478
+#: view/theme/frio/src/FrioTheme.php:473
 msgid "Accent color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:479
+#: view/theme/frio/src/FrioTheme.php:474
 msgid "Copy or paste theme settings"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:479
+#: view/theme/frio/src/FrioTheme.php:474
 msgid "You can copy this text to share your theme settings with others. Pasting here updates the theme settings below. Afterwards, if you want, click the save button below to use the new settings."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:480
+#: view/theme/frio/src/FrioTheme.php:475
 msgid "Navigation bar background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:481
+#: view/theme/frio/src/FrioTheme.php:476
 msgid "Navigation bar icon color "
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:482
+#: view/theme/frio/src/FrioTheme.php:477
 msgid "Link color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:483
+#: view/theme/frio/src/FrioTheme.php:478
 msgid "Set the background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:484
+#: view/theme/frio/src/FrioTheme.php:479
 msgid "Content background opacity"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:485
+#: view/theme/frio/src/FrioTheme.php:480
 msgid "Set the background image"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:486
+#: view/theme/frio/src/FrioTheme.php:481
 msgid "Background image style"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:489
+#: view/theme/frio/src/FrioTheme.php:484
 msgid "Always open Compose page"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:489
+#: view/theme/frio/src/FrioTheme.php:484
 msgid "If enabled, the button to make a new post always opens a dedicated page (the <a href=\"/compose\">Compose page</a>) instead of a small window on top of the current page. When disabled, the \"Compose page\" can be accessed with a middle click on the button to make a new post, or via a button in the small window."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:490
+#: view/theme/frio/src/FrioTheme.php:485
 msgid "Enable Advanced Composer"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:490
+#: view/theme/frio/src/FrioTheme.php:485
 msgid "When enabled, the Advanced Composer writing assistant will be available in the compose view."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:491
+#: view/theme/frio/src/FrioTheme.php:486
 msgid "Show Navbar Button Labels"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:491
+#: view/theme/frio/src/FrioTheme.php:486
 msgid "Shows or hides the button labels under the main navigation bar buttons."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:492
+#: view/theme/frio/src/FrioTheme.php:487
 msgid "Show Action Button Labels"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:492
+#: view/theme/frio/src/FrioTheme.php:487
 msgid "Shows or hides the button labels under posts and replies."
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:496
+#: view/theme/frio/src/FrioTheme.php:491
 msgid "Login page background image"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:500
+#: view/theme/frio/src/FrioTheme.php:495
 msgid "Login page background color"
 msgstr ""
 
-#: view/theme/frio/src/FrioTheme.php:500
+#: view/theme/frio/src/FrioTheme.php:495
 msgid "Leave background image and color empty to use theme defaults."
 msgstr ""
 

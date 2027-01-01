@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -15,6 +15,7 @@ use DOMXPath;
 use Friendica\App;
 use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
 use Friendica\Content\PageInfo;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
@@ -36,7 +37,6 @@ use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
 use Friendica\Util\XML;
 use GuzzleHttp\Exception\TransferException;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * This class contain functions to import feeds (RSS/RDF/Atom)
@@ -1507,6 +1507,7 @@ class Feed
 
 		return parse_url((string) $basepath, PHP_URL_HOST);
 	}
+
 	/**
 	 * Automatically adjust the poll frequency according to the post frequency
 	 *

@@ -1,16 +1,16 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Test\Unit\Security\TwoFactor\Model;
 
 use Friendica\Security\TwoFactor\Model\TrustedBrowser;
-use PHPUnit\Framework\TestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
+use PHPUnit\Framework\TestCase;
 
 class TrustedBrowserTest extends TestCase
 {

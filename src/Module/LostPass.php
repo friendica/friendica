@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -11,11 +11,11 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Request;
 use Friendica\BaseModule;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Security\PasswordReset\ResetLinkSender;
 use Friendica\Security\Throttle\AttemptLimiter;
 use Friendica\Security\Throttle\ValueObject\Limit;
-use Friendica\Core\L10n;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 

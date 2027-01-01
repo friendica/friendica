@@ -1,7 +1,7 @@
 <?php
 
-/* Copyright (C) 2010-2026, the Friendica project
- * SPDX-FileCopyrightText: 2010-2026 the Friendica project
+/* Copyright (C) 2010-2027, the Friendica project
+ * SPDX-FileCopyrightText: 2010-2027 the Friendica project
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
@@ -25,8 +25,8 @@ use Friendica\Core\L10n;
 use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Core\System;
-use Friendica\DI;
 use Friendica\Database\Database;
+use Friendica\DI;
 use Friendica\Module\Conversation\Community as CommunityModule;
 use Friendica\Module\Response;
 use Friendica\Navigation\SystemMessages;

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -48,7 +48,6 @@ class DatabaseConfigTest extends DatabaseTestCase
 			self::assertEquals($value, $result[$cat][$key], sprintf('Pointer: `%s.%s`', $cat, $key));
 		}
 	}
-
 
 	protected function setUp(): void
 	{
@@ -385,7 +384,6 @@ class DatabaseConfigTest extends DatabaseTestCase
 		self::assertTrue($this->testedConfig->set('config', 'test', '123'));
 		self::assertEquals('prio', $this->testedConfig->get('config', 'test'));
 	}
-
 
 	public static function dataSerialized(): array
 	{

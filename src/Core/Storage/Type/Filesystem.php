@@ -1,16 +1,16 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Core\Storage\Type;
 
 use Exception;
+use Friendica\Core\Storage\Capability\ICanWriteToStorage;
 use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Core\Storage\Exception\StorageException;
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
 use Friendica\Util\Strings;
 
 /**
@@ -62,7 +62,6 @@ class Filesystem implements ICanWriteToStorage
 
 		return implode('/', [$this->basePath, $fold1, $fold2, $file]);
 	}
-
 
 	/**
 	 * Create directory tree to store file, with .htaccess and index.html files

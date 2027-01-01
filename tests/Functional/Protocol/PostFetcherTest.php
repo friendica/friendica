@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -14,10 +14,10 @@ use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Post\LinkResolver;
 use Friendica\Protocol\PostFetcher;
+use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
-use Friendica\Test\FixtureTestCase;
 
 class PostFetcherTest extends FixtureTestCase
 {

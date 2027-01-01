@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -9,10 +9,10 @@ namespace Friendica\Protocol;
 
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
-use Friendica\Event\EmailGetMessageEndEvent;
-use Friendica\Event\EmailGetMessageEvent;
 use Friendica\Core\Protocol;
 use Friendica\DI;
+use Friendica\Event\EmailGetMessageEndEvent;
+use Friendica\Event\EmailGetMessageEvent;
 use Friendica\Model\Item;
 use Friendica\Util\Network;
 use Friendica\Util\Strings;

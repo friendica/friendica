@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,12 +10,12 @@ namespace Friendica;
 use Dice\Dice;
 use Friendica\Core\Addon\AddonHelper;
 use Friendica\Core\Hooks\HookRegistry;
-use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Core\Logger\Capability\ICheckLoggerSettings;
 use Friendica\Core\Logger\LoggerManager;
 use Friendica\Core\Logger\Util\LoggerSettingsCheck;
 use Friendica\Core\Session\Capability\IHandleSessions;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Core\Theme\ThemeHelper;
 use Friendica\Navigation\SystemMessages;
 use Friendica\Protocol\ATProtocol;
 use Friendica\Util\BasePath;

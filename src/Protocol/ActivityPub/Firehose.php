@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Protocol\ActivityPub;
 
-use Friendica\Content\Text\HTML;
-use Friendica\Content\Item as ContentItem;
 use Friendica\Content\Conversation\Repository\UserDefinedChannel;
+use Friendica\Content\Item as ContentItem;
+use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
 use Friendica\Model\Contact;
 use Friendica\Model\Post\Engagement;

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -18,8 +18,8 @@ use Friendica\Moderation\Entity\Report\Post as ReportPost;
 use Friendica\Moderation\Entity\Report\Rule as ReportRule;
 use Friendica\Object\Api\Mastodon\Account as MstdnAccount;
 use Friendica\Object\Api\Mastodon\Status as MstdnStatus;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class ReportTest extends TestCase
 {

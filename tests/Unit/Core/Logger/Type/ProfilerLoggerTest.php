@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,10 +10,10 @@ namespace Friendica\Test\Unit\Core\Logger\Type;
 use Friendica\Core\Logger\Type\ProfilerLogger;
 use Friendica\Test\LoggerDataTrait;
 use Friendica\Util\Profiler;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 
 class ProfilerLoggerTest extends TestCase
 {

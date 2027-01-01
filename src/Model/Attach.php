@@ -1,23 +1,23 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Model;
 
+use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Storage\Exception\InvalidClassStorageException;
+use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Core\Storage\Exception\InvalidClassStorageException;
-use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Object\Image;
+use Friendica\Security\Security;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Mimetype;
-use Friendica\Security\Security;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Class to handle attach database table
@@ -247,7 +247,6 @@ class Attach
 
 		return self::store($data, $uid, $filename, $filetype, null, $allow_cid, $allow_gid, $deny_cid, $deny_gid);
 	}
-
 
 	/**
 	 * Update an attached file

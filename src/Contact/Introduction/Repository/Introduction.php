@@ -1,17 +1,17 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Friendica\Contact\Introduction\Repository;
 
 use Friendica\BaseRepository;
-use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
-use Friendica\Contact\Introduction\Exception\IntroductionPersistenceException;
 use Friendica\Contact\Introduction\Collection\Introductions as IntroductionsCollection;
 use Friendica\Contact\Introduction\Entity\Introduction as IntroductionEntity;
+use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
+use Friendica\Contact\Introduction\Exception\IntroductionPersistenceException;
 use Friendica\Contact\Introduction\Factory\Introduction as IntroductionFactory;
 use Friendica\Database\Database;
 use Friendica\Network\HTTPException\NotFoundException;

@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -20,9 +20,9 @@ use Friendica\Core\Session\Model\UserSession;
 use Friendica\Core\Session\Type\ArraySession;
 use Friendica\DI;
 use Friendica\Module\Response;
-use Friendica\Network\HTTPException\FoundException;
 use Friendica\Module\Security\Login;
 use Friendica\Module\Security\LoginCode;
+use Friendica\Network\HTTPException\FoundException;
 use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Security\Account\Repository\Account;
 use Friendica\Security\Account\ValueObject\Account as AccountObject;

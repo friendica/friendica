@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2026, the Friendica project
-// SPDX-FileCopyrightText: 2010-2026 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -14,6 +14,7 @@ use Friendica\Contact\Header;
 use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
 use Friendica\Content\Conversation\ConversationRenderer;
 use Friendica\Content\Pager;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
 use Friendica\Core\System;
@@ -26,8 +27,8 @@ use Friendica\Event\ContactPhotoMenuEvent;
 use Friendica\Event\FollowContactEvent;
 use Friendica\Network\HTTPClient\Client\HttpClientAccept;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
+use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Network\Probe;
 use Friendica\Object\Image;
 use Friendica\Post\Repository\PollVote;
@@ -44,7 +45,6 @@ use Friendica\Worker\ContactDiscovery;
 use Friendica\Worker\ContactDiscoveryForUser;
 use Friendica\Worker\UpdateContact;
 use GuzzleHttp\Psr7\Uri;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * functions for interacting with a contact

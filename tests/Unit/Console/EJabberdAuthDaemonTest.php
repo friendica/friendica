@@ -1,7 +1,7 @@
 <?php
 
-// Copyright (C) 2010-2024, the Friendica project
-// SPDX-FileCopyrightText: 2010-2024 the Friendica project
+// Copyright (C) 2010-2027, the Friendica project
+// SPDX-FileCopyrightText: 2010-2027 the Friendica project
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -258,7 +258,6 @@ class EJabberdAuthDaemonTest extends ConsoleTestCase
 		rewind($this->outputStream);
 		$this->assertFailed();
 	}
-
 
 	#[\PHPUnit\Framework\Attributes\TestDox('An exception from the auth service is caught: the request fails but the daemon keeps serving')]
 	public function testAuthServiceExceptionIsContainedPerRequest(): void
