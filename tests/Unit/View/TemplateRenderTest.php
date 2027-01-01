@@ -186,4 +186,24 @@ class TemplateRenderTest extends TemplateTestCase
 		self::assertSame([], $this->elements($html, '//b'));
 		self::assertStringContainsString($text, $this->element($html, '//a')->textContent);
 	}
+
+	/**
+	 * mod/photos.php passes the albums as an array.
+	 */
+	#[DataProvider('themeProvider')]
+	public function testPhotoUploadOffersTheExistingAlbums(string $theme): void
+	{
+		$html = $this->renderTemplate('photos_upload.tpl', [
+			'$albumtext_label'       => 'Album name',
+			'$albumtext_description' => 'Existing albums',
+			'$albumselect'           => ['' => '<current year>', '2026' => '2026', 'a "b" & c' => 'a "b" & c'],
+			'$selname'               => '',
+			'$is_album_context'      => false,
+		], $theme);
+
+		$options = $this->elements($html, '//form[@id="photos-upload-form"]//option');
+
+		self::assertSame(['', '2026', 'a "b" & c'], array_map(fn (DOMElement $option): string => $option->getAttribute('value'), $options));
+		self::assertSame(['<current year>', '2026', 'a "b" & c'], array_map(fn (DOMElement $option): string => $option->textContent, $options));
+	}
 }

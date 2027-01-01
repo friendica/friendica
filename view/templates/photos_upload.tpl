@@ -21,9 +21,11 @@
 	</div>
 	<div id="photos-upload-new-end"></div>
 	<div id="photos-upload-exist-wrapper">
-		<div id="photos-upload-existing-album-text">{{$albumtext_description}}</div>
+		<div id="photos-upload-existing-album-text"><label for="photos-upload-album-select">{{$albumtext_description}}</label></div>
 		<select id="photos-upload-album-select" name="album" size="4">
-		{{$albumselect nofilter}}
+		{{foreach $albumselect as $value => $name}}
+			<option value="{{$value}}"{{if $selname == $value}} selected{{/if}}>{{$name}}</option>
+		{{/foreach}}
 		</select>
 	</div>
 	<div id="photos-upload-exist-end"></div>

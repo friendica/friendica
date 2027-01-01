@@ -94,7 +94,7 @@ function photos_init(): void
 
 function photos_post(): void
 {
-	$user = User::getByNickname(DI::args()->getArgv()[1]);
+	$user = User::getByNickname(DI::args()->getArgv()[1] ?? '');
 	if (!DBA::isResult($user)) {
 		throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
 	}
@@ -160,9 +160,9 @@ function photos_post(): void
 			DI::baseUrl()->redirect('photos/' . $user['nickname'] . '/album/' . DI::args()->getArgv()[3]);
 		}
 
-		// RENAME photo album
+		// RENAME photo album, the form to delete an album doesn't send a name
 		$newalbum = trim($_POST['albumname'] ?? '');
-		if ($newalbum != $album) {
+		if ($newalbum !== '' && $newalbum !== $album) {
 			Photo::update(['album' => $newalbum], ['album' => $album, 'uid' => $page_owner_uid]);
 			// Update the photo albums cache
 			Photo::clearAlbumCache($page_owner_uid);
@@ -242,7 +242,7 @@ function photos_post(): void
 		}
 	}
 
-	if (DI::args()->getArgc() > 2 && (!empty($_POST['desc']) || !empty($_POST['newtag']) || isset($_POST['albname']))) {
+	if (DI::args()->getArgc() > 3 && (!empty($_POST['desc']) || !empty($_POST['newtag']) || isset($_POST['albname']))) {
 		$desc      = !empty($_POST['desc'])      ? trim((string) $_POST['desc'])      : '';
 		$albname   = !empty($_POST['albname'])   ? trim((string) $_POST['albname'])   : '';
 		$origaname = !empty($_POST['origaname']) ? trim((string) $_POST['origaname']) : '';
@@ -306,7 +306,7 @@ function photos_post(): void
 			}
 		}
 
-		DI::baseUrl()->redirect($_SESSION['photo_return']);
+		DI::baseUrl()->redirect($_SESSION['photo_return'] ?? 'profile/' . $user['nickname'] . '/photos');
 		return; // NOTREACHED
 	}
 }
