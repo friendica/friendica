@@ -93,7 +93,6 @@ class Notification extends BaseRepository
 		return $this->select($condition, $params);
 	}
 
-
 	/**
 	 * Returns only the most recent notifications for the same conversation or contact
 	 *

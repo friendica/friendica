@@ -234,5 +234,4 @@ class DiceInstanceManagerTest extends TestCase
 		// UnKnOwN
 		self::assertInstanceOf(FakeInstance::class, $instance->create(IAmADecoratedInterface::class, 'fAkE'));
 	}
-
 }

@@ -248,5 +248,4 @@ HELP;
 
 		return $str;
 	}
-
 }

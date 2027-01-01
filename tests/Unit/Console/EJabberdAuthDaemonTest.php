@@ -259,7 +259,6 @@ class EJabberdAuthDaemonTest extends ConsoleTestCase
 		$this->assertFailed();
 	}
 
-
 	#[\PHPUnit\Framework\Attributes\TestDox('An exception from the auth service is caught: the request fails but the daemon keeps serving')]
 	public function testAuthServiceExceptionIsContainedPerRequest(): void
 	{

@@ -49,7 +49,6 @@ class DatabaseConfigTest extends DatabaseTestCase
 		}
 	}
 
-
 	protected function setUp(): void
 	{
 		$this->setUpVfsDir();
@@ -385,7 +384,6 @@ class DatabaseConfigTest extends DatabaseTestCase
 		self::assertTrue($this->testedConfig->set('config', 'test', '123'));
 		self::assertEquals('prio', $this->testedConfig->get('config', 'test'));
 	}
-
 
 	public static function dataSerialized(): array
 	{

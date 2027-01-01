@@ -384,7 +384,6 @@ class Smilies
 		return '<' . $m[1] . '>' . Strings::base64UrlDecode($m[2]) . '</' . $m[1] . '>';
 	}
 
-
 	/**
 	 * expand <3333 to the correct number of hearts
 	 *

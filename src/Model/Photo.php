@@ -238,7 +238,6 @@ class Photo
 		return DBA::exists('photo', $conditions);
 	}
 
-
 	/**
 	 * Get Image data for given row id. null if row id does not exist
 	 *
@@ -490,7 +489,6 @@ class Photo
 
 		return $r;
 	}
-
 
 	/**
 	 * Delete info from table and data from storage

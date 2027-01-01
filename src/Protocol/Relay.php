@@ -427,7 +427,6 @@ class Relay
 		}
 	}
 
-
 	/**
 	 * Update tag relay subscriptions based on configured tags
 	 * Follows new tags and unfollows removed tags

@@ -243,5 +243,4 @@ class Summary extends BaseAdmin
 		// Fetch the webfinger to check if this really is a vital server
 		return DI::httpClient()->get(DI::baseUrl() . '/.well-known/nodeinfo', HttpClientAccept::JSON)->isSuccess();
 	}
-
 }

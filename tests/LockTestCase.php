@@ -19,7 +19,6 @@ abstract class LockTestCase extends MockedTestCase
 
 	abstract protected function getInstance(): ICanLock;
 
-
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -176,6 +175,4 @@ abstract class LockTestCase extends MockedTestCase
 		self::assertFalse($this->instance->isLocked('wrongLock'));
 		self::assertFalse($this->instance->release('wrongLock'));
 	}
-
-
 }

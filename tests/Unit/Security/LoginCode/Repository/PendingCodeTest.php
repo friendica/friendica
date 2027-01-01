@@ -59,5 +59,4 @@ final class PendingCodeTest extends TestCase
 
 		self::assertNull($this->repository()->selectByTicket(new Ticket(self::UID, 'nonce')));
 	}
-
 }

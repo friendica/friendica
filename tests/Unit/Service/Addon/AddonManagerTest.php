@@ -331,6 +331,7 @@ class AddonManagerTest extends TestCase
 
 		$this->assertSame(['helloaddon'], $addonManager->getEnabledAddons());
 	}
+
 	public function testUninstallAddonIncludesAddonFile(): void
 	{
 		// We need a unique name for the addon to avoid conflicts

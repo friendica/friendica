@@ -33,7 +33,6 @@ class OAuthRequest implements \Stringable
 		$this->http_url   = $http_url;
 	}
 
-
 	/**
 	 * attempt to build up a request from what was passed to the server
 	 *
@@ -297,7 +296,6 @@ class OAuthRequest implements \Stringable
 	{
 		return (string) $this->to_url();
 	}
-
 
 	public function sign_request(Signature\OAuthSignatureMethod $signature_method, $consumer, $token)
 	{

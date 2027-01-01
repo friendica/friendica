@@ -22,7 +22,6 @@ class Relay extends \Asika\SimpleConsole\Console
 {
 	protected $helpOptions = ['h', 'help', '?'];
 
-
 	protected function getHelp()
 	{
 		$help = <<<HELP

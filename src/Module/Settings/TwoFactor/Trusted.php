@@ -100,7 +100,6 @@ class Trusted extends BaseSettings
 		}
 	}
 
-
 	protected function content(array $request = []): string
 	{
 		parent::content();

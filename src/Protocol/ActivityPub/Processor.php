@@ -120,6 +120,7 @@ class Processor
 
 		return json_encode($lang);
 	}
+
 	/**
 	 * Replaces emojis in the body
 	 *
@@ -971,6 +972,7 @@ class Processor
 
 		return false;
 	}
+
 	/**
 	 * Delete items
 	 *

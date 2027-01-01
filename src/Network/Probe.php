@@ -329,7 +329,6 @@ class Probe
 		return self::rearrangeData($data);
 	}
 
-
 	/**
 	 * Fetches the "hide" status from the profile
 	 *

@@ -248,7 +248,6 @@ class Attach
 		return self::store($data, $uid, $filename, $filetype, null, $allow_cid, $allow_gid, $deny_cid, $deny_gid);
 	}
 
-
 	/**
 	 * Update an attached file
 	 *

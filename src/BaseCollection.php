@@ -139,7 +139,6 @@ class BaseCollection extends \ArrayIterator
 		);
 	}
 
-
 	/**
 	 * @inheritDoc
 	 *

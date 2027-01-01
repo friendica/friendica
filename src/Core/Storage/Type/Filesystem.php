@@ -63,7 +63,6 @@ class Filesystem implements ICanWriteToStorage
 		return implode('/', [$this->basePath, $fold1, $fold2, $file]);
 	}
 
-
 	/**
 	 * Create directory tree to store file, with .htaccess and index.html files
 	 *

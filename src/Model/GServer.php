@@ -138,7 +138,6 @@ class GServer
 		return self::getID($url, true);
 	}
 
-
 	/**
 	 * Get the media type of the accounts on the given server
 	 *

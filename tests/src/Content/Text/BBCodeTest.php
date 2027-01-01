@@ -515,7 +515,6 @@ Karl Marx - Die ursprüngliche Akkumulation
 		self::assertEquals($expected, $actual);
 	}
 
-
 	public static function dataStripAbstract(): array
 	{
 		return [

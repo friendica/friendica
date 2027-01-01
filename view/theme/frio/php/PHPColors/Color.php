@@ -162,7 +162,6 @@ class Color
 		return $r . $g . $b;
 	}
 
-
 	/**
 	 * Given a HEX string returns a RGB array equivalent.
 	 * @param string $color
@@ -186,7 +185,6 @@ class Color
 		return $RGB;
 	}
 
-
 	/**
 	 *  Given an RGB associative array returns the equivalent HEX string
 	 * @param array $rgb
@@ -209,7 +207,6 @@ class Color
 		return implode('', $hex);
 
 	}
-
 
 	/**
 	 * Given a HEX value, returns a darker color. If no desired amount provided, then the color halfway between
@@ -273,7 +270,6 @@ class Color
 		return [ "light" => $lightColor, "dark" => $darkColor ];
 	}
 
-
 	/**
 	 * Returns whether or not given color is considered "light"
 	 * @param string|Boolean $color
@@ -336,6 +332,7 @@ class Color
 	{
 		return $this->_hsl;
 	}
+
 	/**
 	 * Returns your original color
 	 */
@@ -343,6 +340,7 @@ class Color
 	{
 		return $this->_hex;
 	}
+
 	/**
 	 * Returns your color's RGB array
 	 */
@@ -401,7 +399,6 @@ class Color
 	// ===========================
 	// = Private Functions Below =
 	// ===========================
-
 
 	/**
 	 * Darkens a given HSL array
@@ -518,5 +515,4 @@ class Color
 
 		return $color;
 	}
-
 }

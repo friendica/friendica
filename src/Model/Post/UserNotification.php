@@ -687,6 +687,4 @@ class UserNotification
 		$condition = ['uri-id' => $item['quote-uri-id'], 'uid' => $item['uid'], 'author-id' => $contacts, 'deleted' => false, 'gravity' => [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT]];
 		return Post::exists($condition);
 	}
-
-
 }

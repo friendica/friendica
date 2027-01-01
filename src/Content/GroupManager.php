@@ -39,7 +39,6 @@ class GroupManager
 {
 	private const CONTACT_TYPES = [Contact::TYPE_COMMUNITY];
 
-
 	public function __construct(
 		private readonly ContactByType $contacts,
 		private readonly OwnerThreads $threads,
@@ -74,7 +73,6 @@ class GroupManager
 	{
 		return $this->contacts->selectForUser($uid, self::CONTACT_TYPES, $lastitem, $showhidden, $showprivate);
 	}
-
 
 	/**
 	 * Group list widget

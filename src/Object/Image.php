@@ -1082,5 +1082,4 @@ class Image implements \Stringable
 
 		return($this->loadData($data));
 	}
-
 }

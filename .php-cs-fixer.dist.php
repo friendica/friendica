@@ -48,6 +48,9 @@ return $config
 			'control_structures_opening_brace' => 'same_line',
 			'functions_opening_brace'          => 'next_line_unless_newline_at_signature_end',
 		],
+		'class_attributes_separation' => [
+			'elements' => ['method' => 'one'],
+		],
 		'function_declaration' => [
 			'closure_function_spacing' => 'one',
 		],

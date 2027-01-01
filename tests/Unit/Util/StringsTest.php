@@ -135,7 +135,6 @@ class StringsTest extends TestCase
 		}
 	}
 
-
 	public static function dataSubstringReplaceMultiByte()
 	{
 		return [
@@ -210,5 +209,4 @@ class StringsTest extends TestCase
 
 		self::assertEquals($tags, Strings::getTagArrayByString($list));
 	}
-
 }

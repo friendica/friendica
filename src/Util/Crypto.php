@@ -353,7 +353,6 @@ class Crypto
 		return self::decryptAES256CBC(Strings::base64UrlDecode($data['data']), $k, $i);
 	}
 
-
 	/**
 	 * Creates cryptographic secure random digits
 	 *

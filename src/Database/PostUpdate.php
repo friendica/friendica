@@ -172,6 +172,7 @@ class PostUpdate
 
 		return true;
 	}
+
 	/**
 	 * Remove contact duplicates
 	 *

@@ -273,7 +273,6 @@ class PostMedia extends BaseRepository
 		return $PostMedia;
 	}
 
-
 	/**
 	 * Split the attachment media into four segments: `visual`, `link`, `additional`, 'hidden'.
 	 *

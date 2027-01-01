@@ -22,7 +22,6 @@ class Contact extends BaseDataTransferObject
 	/** @var Account|null */
 	protected $account = null;
 
-
 	/**
 	 * @param string $email
 	 * @param Account|null $account

@@ -149,5 +149,4 @@ HELP;
 
 		return $block;
 	}
-
 }

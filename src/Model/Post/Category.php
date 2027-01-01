@@ -54,6 +54,7 @@ class Category
 
 		return DBA::delete('post-category', ['uri-id' => $uri_id, 'uid' => $uid, 'type' => $type, 'tid' => $tagid]);
 	}
+
 	/**
 	 * Generates the legacy item.file field string from an item ID.
 	 * Includes only file and category terms.

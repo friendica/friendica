@@ -1507,6 +1507,7 @@ class Feed
 
 		return parse_url((string) $basepath, PHP_URL_HOST);
 	}
+
 	/**
 	 * Automatically adjust the poll frequency according to the post frequency
 	 *

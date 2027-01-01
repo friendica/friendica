@@ -74,7 +74,6 @@ class Edit extends BaseModule
 		$this->appHelper   = $appHelper;
 	}
 
-
 	protected function content(array $request = []): string
 	{
 		$requestMode = array_key_exists('mode', $request) ? $request['mode'] : '';

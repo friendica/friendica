@@ -533,6 +533,7 @@ class ThemeManagerTest extends FixtureTestCase
 
 		$this->assertFalse(DI::dba()->exists('hook', ['file' => $file]));
 	}
+
 	public function testTheContainerProvidesEveryAllowedService(): void
 	{
 		$core = DiceContainer::fromBasePath(dirname(__DIR__, 3));

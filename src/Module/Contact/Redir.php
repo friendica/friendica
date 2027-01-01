@@ -175,7 +175,6 @@ class Redir extends \Friendica\BaseModule
 		$this->appHelper->redirect($target_url);
 	}
 
-
 	private function checkUrl(string $contact_url, string $url)
 	{
 		if (empty($contact_url) || empty($url)) {

@@ -30,6 +30,7 @@ class Ownership extends BaseApi
 	{
 		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
+
 	protected function rawContent(array $request = [])
 	{
 		$this->checkAllowedScope(BaseApi::SCOPE_READ);

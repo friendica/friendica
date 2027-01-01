@@ -694,7 +694,6 @@ class Worker
 		return true;
 	}
 
-
 	/**
 	 * Checks if the number of active workers exceeds the given limits
 	 *

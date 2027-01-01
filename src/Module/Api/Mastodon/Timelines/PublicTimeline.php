@@ -35,6 +35,7 @@ class PublicTimeline extends BaseApi
 	{
 		parent::__construct($errorFactory, $appHelper, $l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 	}
+
 	/**
 	 * @throws HTTPException\InternalServerErrorException
 	 */

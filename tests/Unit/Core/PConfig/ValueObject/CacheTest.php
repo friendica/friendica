@@ -59,7 +59,6 @@ class CacheTest extends TestCase
 		self::assertConfigValues($data, $configCache, $uid);
 	}
 
-
 	/**
 	 * Test the getP() method with a category
 	 */

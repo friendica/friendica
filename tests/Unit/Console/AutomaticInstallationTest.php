@@ -708,7 +708,6 @@ FIN;
 		);
 	}
 
-
 	/**
 	 * Asserts all config entries
 	 *

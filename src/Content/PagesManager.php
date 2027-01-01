@@ -52,7 +52,6 @@ class PagesManager
 		return $this->contacts->selectForUser($uid, self::CONTACT_TYPES, $lastitem, $showhidden, $showprivate);
 	}
 
-
 	/**
 	 * Pages list widget
 	 *

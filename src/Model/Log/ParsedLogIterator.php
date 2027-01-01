@@ -234,7 +234,6 @@ class ParsedLogIterator implements \Iterator
 		return new ParsedLogLine($this->reader->key(), $line);
 	}
 
-
 	/**
 	 * Fetch next parsed log line which match with filters or search and
 	 * set it as current iterator value.
@@ -260,7 +259,6 @@ class ParsedLogIterator implements \Iterator
 			$this->count++;
 		}
 	}
-
 
 	/**
 	 * Rewind the iterator to the first matching log line

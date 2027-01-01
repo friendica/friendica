@@ -73,5 +73,4 @@ class OpenWebAuthToken
 		$condition = ["`type` = ? AND `created` < ?", $type, DateTimeFormat::utc('now - ' . $interval)];
 		DBA::delete('openwebauth-token', $condition);
 	}
-
 }

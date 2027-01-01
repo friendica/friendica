@@ -61,6 +61,7 @@ final class AddonManager implements AddonHelper
 		private readonly LoggerInterface $logger,
 		private readonly Profiler $profiler,
 	) {}
+
 	/**
 	 * Returns the absolute path to the addon folder
 	 *

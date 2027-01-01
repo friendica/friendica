@@ -41,7 +41,6 @@ class ConfigTransaction implements ISetConfigValuesTransactionally
 		return $this;
 	}
 
-
 	/** {@inheritDoc} */
 	public function delete(string $cat, string $key): ISetConfigValuesTransactionally
 	{

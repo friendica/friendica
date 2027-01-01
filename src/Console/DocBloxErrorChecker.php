@@ -194,5 +194,4 @@ HELP;
 		//melt remaining parts together
 		return array_reduce($parts, array_merge(...), []);
 	}
-
 }

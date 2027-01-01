@@ -217,7 +217,6 @@ class ModeTest extends TestCase
 		self::assertTrue($mode->isTablet());
 	}
 
-
 	/**
 	 * Test if the call is not a mobile and is not a tablet call
 	 */

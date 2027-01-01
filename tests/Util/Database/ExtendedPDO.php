@@ -47,7 +47,6 @@ class ExtendedPDO extends PDO
 		);
 	}
 
-
 	/**
 	 * Start transaction
 	 */

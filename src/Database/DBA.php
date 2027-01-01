@@ -248,6 +248,7 @@ class DBA
 	{
 		return DI::dba()->columnCount($stmt);
 	}
+
 	/**
 	 * Returns the number of rows of a statement
 	 *

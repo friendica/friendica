@@ -545,6 +545,7 @@ class Register extends BaseModule
 			]);
 		}
 	}
+
 	public static function getPolicy(): int
 	{
 		$admins = User::getAdminList(['login_date']);

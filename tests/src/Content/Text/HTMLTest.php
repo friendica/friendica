@@ -212,7 +212,6 @@ its surprisingly good",
 		];
 	}
 
-
 	/**
 	 * @param \DOMDocument $doc
 	 * @param UriInterface $meUrl
@@ -245,7 +244,6 @@ its surprisingly good",
 			],
 		];
 	}
-
 
 	/**
 	 * @param \DOMDocument $doc

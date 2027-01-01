@@ -121,7 +121,6 @@ class BaseURLTest extends TestCase
 		];
 	}
 
-
 	#[\PHPUnit\Framework\Attributes\DataProvider('provideServerTestData')]
 	#[BackupGlobals(true)]
 	public function testDetermineWithServerArrayReturnsCorrectUrl(array $server, string $expect): void

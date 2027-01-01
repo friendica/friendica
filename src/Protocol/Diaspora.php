@@ -472,7 +472,6 @@ class Diaspora
 		];
 	}
 
-
 	/**
 	 * Dispatches public messages and find the fitting receivers
 	 *
@@ -2841,7 +2840,6 @@ class Diaspora
 		return $nick . '@' . substr(DI::baseUrl(), strpos(DI::baseUrl(), '://') + 3);
 	}
 
-
 	/**
 	 * Creates the data for a private message in the new format
 	 *
@@ -3043,7 +3041,6 @@ class Diaspora
 
 		return $return_code ?: -1;
 	}
-
 
 	/**
 	 * Build the post xml

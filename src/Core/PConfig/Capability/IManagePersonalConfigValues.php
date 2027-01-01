@@ -76,7 +76,6 @@ interface IManagePersonalConfigValues extends PersonalConfig
 	 */
 	public function delete(int $uid, string $cat, string $key): bool;
 
-
 	/**
 	 * Returns the Config Cache
 	 *

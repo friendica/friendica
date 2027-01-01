@@ -111,7 +111,6 @@ class Notify extends BaseModule
 		$this->xmlExit($ret, 'Done');
 	}
 
-
 	/**
 	 * Generic XML return
 	 * Outputs a basic dfrn XML status structure to STDOUT, with a <status> variable
