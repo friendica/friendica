@@ -113,7 +113,7 @@ class Receiver
 
 		$http_signer = HTTPSignature::getSigner($body, $header);
 		if ($http_signer === false) {
-			DI::logger()->notice('Invalid HTTP signature, message will not be trusted.', ['uid' => $uid, 'actor' => $actor, 'header' => $header, 'body' => $body]);
+			DI::logger()->notice('Invalid HTTP signature, message will not be trusted.', ['uid' => $uid, 'actor' => $actor, 'agent' => $header['HTTP_USER_AGENT'] ?? '', 'signature' => $header['HTTP_SIGNATURE'] ?? '', 'signature-input' => $header['HTTP_SIGNATURE_INPUT'] ?? '', 'body' => $body]);
 			$signer = [];
 		} elseif (empty($http_signer)) {
 			DI::logger()->info('Signer is a tombstone. The message will be discarded, the signer account is deleted.', ['uid' => $uid, 'actor' => $actor]);

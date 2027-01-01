@@ -162,7 +162,7 @@ class BasicAuth
 			if (!$do_login) {
 				return 0;
 			}
-			DI::logger()->debug('Access denied', ['parameters' => $_SERVER]);
+			DI::logger()->debug('Access denied', ['user' => $user, 'address' => $_SERVER['REMOTE_ADDR'] ?? '', 'user-agent' => $_SERVER['HTTP_USER_AGENT'] ?? '']);
 			// Checking for commandline for the tests, we have to avoid to send a header
 			if (DI::config()->get('system', 'basicauth') && (php_sapi_name() !== 'cli')) {
 				header('WWW-Authenticate: Basic realm="Friendica"');

@@ -687,12 +687,12 @@ class HTTPSignature
 		} elseif (!empty($http_headers['HTTP_SIGNATURE'])) {
 			$keyId = self::parseSigheader($http_headers['HTTP_SIGNATURE'])['keyId'] ?? '';
 		} else {
-			DI::logger()->debug('No signature header', ['header' => $http_headers]);
+			DI::logger()->debug('No signature header', ['agent' => $http_headers['HTTP_USER_AGENT'] ?? '']);
 			return [];
 		}
 
 		if (empty($keyId)) {
-			DI::logger()->debug('No keyId', ['header' => $http_headers]);
+			DI::logger()->debug('No keyId', ['agent' => $http_headers['HTTP_USER_AGENT'] ?? '', 'signature' => $http_headers['HTTP_SIGNATURE'] ?? '', 'signature-input' => $http_headers['HTTP_SIGNATURE_INPUT'] ?? '']);
 			return [];
 		}
 
@@ -1344,7 +1344,7 @@ class HTTPSignature
 			if (array_key_exists($field, $headers)) {
 				$signed_data .= $field . ': ' . $headers[$field] . "\n";
 			} else {
-				DI::logger()->info('Requested header field not found', ['field' => $field, 'header' => $headers]);
+				DI::logger()->info('Requested header field not found', ['field' => $field, 'signed-headers' => $fields]);
 			}
 		}
 

@@ -54,7 +54,7 @@ class Token extends BaseApi
 		}
 
 		if (empty($request['client_id']) || empty($request['client_secret'])) {
-			$this->logger->warning('Incomplete request data', ['request' => $request]);
+			$this->logger->warning('Incomplete request data', ['provided' => array_keys(array_filter($request))]);
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Incomplete request data')));
 			;
 		}
@@ -67,7 +67,7 @@ class Token extends BaseApi
 		$grant_type = (string) $request['grant_type'];
 
 		if (!in_array($grant_type, ['client_credentials', 'authorization_code'])) {
-			$this->logger->warning('Unsupported or missing grant type', ['request' => $_REQUEST]);
+			$this->logger->warning('Unsupported or missing grant type', ['client_id' => $request['client_id'], 'grant_type' => $grant_type]);
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity($this->t('Unsupported or missing grant type')));
 		}
 
@@ -97,7 +97,7 @@ class Token extends BaseApi
 
 		$token = DBA::selectFirst('application-view', ['access_token', 'created_at', 'uid'], $condition);
 		if (!DBA::isResult($token)) {
-			$this->logger->notice('Token not found or outdated', $condition);
+			$this->logger->notice('Token not found or outdated', ['client_id' => $request['client_id'], 'redirect_uri' => $redirect_uri]);
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized());
 		}
 

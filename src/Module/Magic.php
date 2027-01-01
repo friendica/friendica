@@ -80,7 +80,7 @@ class Magic extends BaseModule
 
 		$contact = Contact::getByURL($addr ?: $dest);
 		if ($contact === [] && $owa === 0) {
-			$this->logger->info('No contact record found, no oWA, redirecting to destination.', ['request' => $request, 'server' => $_SERVER, 'dest' => $dest]);
+			$this->logger->info('No contact record found, no oWA, redirecting to destination.', ['request' => $request, 'dest' => $dest]);
 			$this->appHelper->redirect($dest);
 		}
 

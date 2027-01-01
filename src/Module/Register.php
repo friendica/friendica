@@ -338,7 +338,7 @@ class Register extends BaseModule
 
 		// Is there text in the tar pit?
 		if (!empty($post['email'])) {
-			$this->logger->info('Tar pit', $post);
+			$this->logger->info('Tar pit', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('You have entered too much information.'));
 
 			DI::baseUrl()->redirect('register/');
@@ -363,7 +363,7 @@ class Register extends BaseModule
 		}
 
 		if ($post['email'] != $post['repeat']) {
-			$this->logger->info('Mail mismatch', $post);
+			$this->logger->info('Mail mismatch', $regdata);
 			DI::sysmsg()->addNotice(DI::l10n()->t('Please enter the identical mail address in the second field.'));
 
 			DI::baseUrl()->redirect('register?' . http_build_query($regdata));
@@ -511,7 +511,7 @@ class Register extends BaseModule
 			try {
 				Model\Register::createForApproval($user['uid'], DI::config()->get('system', 'language'), $_POST['permonlybox']);
 			} catch (\Throwable) {
-				$this->logger->error('Unable to create a `register` record.', ['user' => $user]);
+				$this->logger->error('Unable to create a `register` record.', ['uid' => $user['uid']]);
 				DI::sysmsg()->addNotice(DI::l10n()->t('An internal error occured.')
 					. DI::l10n()->t('Your registration can not be processed.'));
 				$this->baseUrl->redirect('register');

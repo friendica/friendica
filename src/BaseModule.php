@@ -361,12 +361,12 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 			$request[$parameter] = $this->getRequestValue($input, $parameter, $defaultvalue);
 		}
 
-		foreach ($input as $parameter => $value) {
+		foreach (array_keys($input) as $parameter) {
 			if ($parameter == 'pagename') {
 				continue;
 			}
 			if (!in_array($parameter, array_keys($defaults))) {
-				$this->logger->notice('Unhandled request field', ['parameter' => $parameter, 'value' => $value, 'command' => $this->args->getCommand()]);
+				$this->logger->notice('Unhandled request field', ['parameter' => $parameter, 'command' => $this->args->getCommand()]);
 			}
 		}
 
@@ -489,7 +489,7 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 	{
 		if (!self::checkFormSecurityToken($typename, $formname)) {
 			DI::logger()->notice('checkFormSecurityToken failed: user ' . DI::userSession()->getLocalUserNickname() . ' - form element ' . $typename);
-			DI::logger()->debug('checkFormSecurityToken failed', ['request' => $_REQUEST]);
+			DI::logger()->debug('checkFormSecurityToken failed', ['fields' => array_keys($_REQUEST)]);
 			DI::sysmsg()->addNotice(self::getFormSecurityStandardErrorMessage());
 			DI::baseUrl()->redirect($err_redirect);
 		}
@@ -499,7 +499,7 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 	{
 		if (!self::checkFormSecurityToken($typename, $formname)) {
 			DI::logger()->notice('checkFormSecurityToken failed: user ' . DI::userSession()->getLocalUserNickname() . ' - form element ' . $typename);
-			DI::logger()->debug('checkFormSecurityToken failed', ['request' => $_REQUEST]);
+			DI::logger()->debug('checkFormSecurityToken failed', ['fields' => array_keys($_REQUEST)]);
 
 			throw new \Friendica\Network\HTTPException\ForbiddenException();
 		}

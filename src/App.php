@@ -652,7 +652,7 @@ class App
 		if ($dice_profiler_threshold > 0) {
 			$dur = floatval(microtime(true) - $stamp);
 			if ($dur >= $dice_profiler_threshold) {
-				$this->logger->notice('Dice module creation lasts too long.', ['duration' => round($dur, 3), 'module' => $moduleClass, 'parameters' => $parameters]);
+				$this->logger->notice('Dice module creation lasts too long.', ['duration' => round($dur, 3), 'module' => $moduleClass, 'command' => $this->args->getCommand()]);
 			}
 		}
 
