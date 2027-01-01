@@ -49,6 +49,34 @@ In either case, you need to commit the updated `<addon_name>/lang/C/messages.po`
 
 ## Update translations from Transifex
 
+### Using the update script
+
+`bin/dev/update_translations.sh` downloads all translations, rebuilds the `strings.php` files and commits the result to the current branch.
+It does not push anything.
+
+You need:
+- a [Transifex API token](https://app.transifex.com/user/settings/api/), either in `~/.transifexrc` (see below) or in the environment variable `TX_TOKEN`
+- `git` and `curl`
+- either a local PHP with the composer dependencies installed, or Docker
+- the [Transifex client](https://github.com/transifex/cli); on Linux x86_64 the script downloads it if `tx` is not installed
+
+Start with a new branch and run the script:
+```sh
+git switch -c translation-update
+bin/dev/update_translations.sh
+```
+
+For the addons, clone `friendica-addons` into the `addon` directory, switch it to a new branch and run:
+```sh
+bin/dev/update_translations.sh addon
+```
+
+Translations have to be added at Transifex.
+Changes which are made directly in the repository are overwritten by the next import, this is not supported.
+Languages which are not part of the repository yet are not added.
+
+### Updating a single language
+
 Please download the Transifex file "for use" in `view/lang/<language>/messages.po`.
 
 Then run `bin/console po2php view/lang/<language>/messages.po` to update the related `strings.php` file and commit both files to your working branch.
@@ -64,11 +92,9 @@ To use it, first create a configuration file with your credentials.
 On Linux this file should be placed into your home directory `~/.transifexrc`.
 The content of the file should be something like the following:
 ```toml
-[https://app.transifex.com]
-username = user
-token =
-password = p@ssw0rd
-hostname = https://app.transifex.com
+[https://api.transifex.com]
+rest_hostname = https://rest.api.transifex.com
+token = <your API token>
 ```
 
 Since Friendica version 3.5.1 we ship configuration files for the Transifex client in the core repository and the addon repository in `.tx/config`.
