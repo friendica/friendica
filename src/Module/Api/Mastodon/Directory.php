@@ -48,9 +48,9 @@ class Directory extends BaseApi
 		];
 
 		$accounts = [];
-		$contacts = DBA::select($table, ['id', 'uid'], $condition, $params);
+		$contacts = DBA::select($table, ['id'], $condition, $params);
 		while ($contact = DBA::fetch($contacts)) {
-			$accounts[] = DI::mstdnAccount()->createFromContactId($contact['id'], $contact['uid']);
+			$accounts[] = DI::mstdnAccount()->createFromContactId($contact['id']);
 		}
 		DBA::close($contacts);
 

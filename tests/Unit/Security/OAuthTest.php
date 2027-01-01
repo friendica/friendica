@@ -42,4 +42,11 @@ class OAuthTest extends TestCase
 		self::assertSame($scopes, OAuth::parseScopes($requested));
 		self::assertSame($flags, OAuth::getScopeFlags($requested));
 	}
+
+	public function testAuthorizeQueryContainsOnlyTheKnownParameters(): void
+	{
+		$request = ['state' => 'x y', 'scope' => 'read', 'force_login' => 'true', 'redirect_uri' => '', 'client_id' => ['array'], 'response_type' => 'code'];
+
+		self::assertSame('response_type=code&scope=read&state=x+y', OAuth::getAuthorizeQuery($request));
+	}
 }

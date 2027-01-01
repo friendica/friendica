@@ -25,6 +25,7 @@ use Friendica\Render\FriendicaSmartyEngine;
 use Friendica\Test\FixtureTestCase;
 use Friendica\Util\DateTimeFormat;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class OAuthConsentTest extends FixtureTestCase
 {
@@ -141,29 +142,31 @@ final class OAuthConsentTest extends FixtureTestCase
 	/**
 	 * @return string The rendered consent page
 	 */
-	private function consentPage(array $query, array $extra = []): string
+	private function consentPage(array|string $query, array $extra = []): string
 	{
 		$this->useHttpMethod(Router::GET);
 		Renderer::registerTemplateEngine(FriendicaSmartyEngine::class);
 
 		$module = new Acknowledge(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
 
-		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/acknowledge'))->withQueryParams(array_merge(['return_authorize' => http_build_query($query)], $extra)));
+		$response = $module->handleRequest((new ServerRequest('GET', 'https://friendica.local/oauth/acknowledge'))->withQueryParams(array_merge(['return_authorize' => is_array($query) ? http_build_query($query) : $query], $extra)));
 
 		return (string) $response->getBody();
 	}
 
 	/**
+	 * The form is sent to the address of the consent page
+	 *
 	 * @return string The URL the acknowledge form redirected to
 	 */
-	private function submitConsent(array $body): string
+	private function submitConsent(array|string $query, array $body): string
 	{
 		$this->useHttpMethod(Router::POST);
 
 		$module = new Acknowledge(DI::mstdnError(), $this->redirectingAppHelper(), DI::l10n(), DI::baseUrl(), DI::args(), DI::logger(), DI::profiler(), $this->newResponse(), []);
 
 		try {
-			$module->handleRequest((new ServerRequest('POST', 'https://friendica.local/oauth/acknowledge'))->withParsedBody($body));
+			$module->handleRequest((new ServerRequest('POST', 'https://friendica.local/oauth/acknowledge'))->withQueryParams(['return_authorize' => is_array($query) ? http_build_query($query) : $query])->withParsedBody($body));
 		} catch (FoundException $redirect) {
 			return $redirect->getMessage();
 		}
@@ -171,11 +174,14 @@ final class OAuthConsentTest extends FixtureTestCase
 		self::fail('The acknowledge form did not redirect');
 	}
 
-	private function acceptConsent(array $query): void
+	/**
+	 * @return string The URL the acknowledge form redirected to
+	 */
+	private function acceptConsent(array|string $query): string
 	{
-		DI::session()->set('return_path', 'oauth/authorize?' . http_build_query($query));
 		$_REQUEST['form_security_token'] = BaseModule::getFormSecurityToken('oauth_acknowledge');
-		$this->submitConsent(['form_security_token' => $_REQUEST['form_security_token']]);
+
+		return $this->submitConsent($query, ['form_security_token' => $_REQUEST['form_security_token']]);
 	}
 
 	public function testUserIsAskedWithoutExistingToken(): void
@@ -212,13 +218,21 @@ final class OAuthConsentTest extends FixtureTestCase
 		$this->consentPage($this->authorizeQuery(['client_id' => 'unknown']));
 	}
 
+	public function testConsentPageWithInvalidRequestIsNotFound(): void
+	{
+		$this->login();
+
+		$this->expectException(NotFoundException::class);
+
+		$this->consentPage([], ['return_authorize' => ['client_id' => self::CLIENT_ID]]);
+	}
+
 	public function testConsentRequiresFormToken(): void
 	{
 		$this->login();
-		DI::session()->set('return_path', 'oauth/authorize?' . http_build_query($this->authorizeQuery()));
 
 		try {
-			$this->submitConsent([]);
+			$this->submitConsent($this->authorizeQuery(), []);
 			self::fail('The consent was accepted without a form token');
 		} catch (ForbiddenException) {
 		}
@@ -226,13 +240,48 @@ final class OAuthConsentTest extends FixtureTestCase
 		self::assertNull(DI::session()->get('oauth_acknowledge'));
 	}
 
-	public function testConsentIsBoundToTheApplication(): void
+	public static function dataOtherRequests(): array
+	{
+		return [
+			'application'  => [['client_id' => self::OTHER_CLIENT, 'redirect_uri' => self::OTHER_URI]],
+			'redirect uri' => [['redirect_uri' => 'urn:ietf:wg:oauth:2.0:oob']],
+			'scope'        => [['scope' => 'read write']],
+			'state'        => [['state' => 'other']],
+		];
+	}
+
+	#[DataProvider('dataOtherRequests')]
+	public function testConsentIsBoundToTheRequest(array $other): void
 	{
 		$this->login();
-
 		$this->acceptConsent($this->authorizeQuery());
 
-		self::assertSame(self::CLIENT_ID, DI::session()->get('oauth_acknowledge'));
+		$url = $this->authorize($this->authorizeQuery($other));
+
+		self::assertStringStartsWith('oauth/acknowledge?', $url);
+	}
+
+	public function testConsentIsGivenForTheSubmittedPage(): void
+	{
+		$this->login();
+		$this->consentPage($this->authorizeQuery());
+		$this->consentPage($this->authorizeQuery(['client_id' => self::OTHER_CLIENT, 'redirect_uri' => self::OTHER_URI]));
+
+		$url = $this->acceptConsent($this->authorizeQuery());
+
+		self::assertSame('oauth/authorize?' . http_build_query($this->authorizeQuery()), $url);
+	}
+
+	public function testConsentPageShowsTheAuthorizedApplication(): void
+	{
+		$this->login();
+		$query = http_build_query($this->authorizeQuery(['client_id' => self::OTHER_CLIENT, 'redirect_uri' => self::OTHER_URI])) . '#&' . http_build_query($this->authorizeQuery());
+
+		$page = $this->consentPage($query);
+		$url  = $this->acceptConsent($query);
+
+		self::assertStringContainsString('OAuth test client', $page);
+		self::assertSame('oauth/authorize?' . http_build_query($this->authorizeQuery()), $url);
 	}
 
 	public function testCodeIsIssuedAfterConsent(): void
@@ -260,7 +309,7 @@ final class OAuthConsentTest extends FixtureTestCase
 	public function testConsentIsClearedByEveryAuthorizeRequest(): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
+		$this->acceptConsent($this->authorizeQuery());
 
 		try {
 			$this->authorize($this->authorizeQuery(['response_type' => 'invalid']));
@@ -294,7 +343,7 @@ final class OAuthConsentTest extends FixtureTestCase
 	public function testUnregisteredScopeIsRejected(): void
 	{
 		$this->login();
-		DI::session()->set('oauth_acknowledge', self::CLIENT_ID);
+		$this->acceptConsent($this->authorizeQuery(['scope' => 'read follow']));
 
 		try {
 			$this->authorize($this->authorizeQuery(['scope' => 'read follow']));
@@ -309,7 +358,7 @@ final class OAuthConsentTest extends FixtureTestCase
 	public function testGranularScopeIsCoveredByTheRegisteredScope(): void
 	{
 		$this->login();
-		$this->acceptConsent($this->authorizeQuery());
+		$this->acceptConsent($this->authorizeQuery(['scope' => 'read:follows write:follows']));
 
 		$url = $this->authorize($this->authorizeQuery(['scope' => 'read:follows write:follows']));
 

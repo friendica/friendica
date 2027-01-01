@@ -77,24 +77,26 @@ class Account extends BaseFactory
 				if ($profile_uid == $uid) {
 					$account['ap-followers_count'] = $this->getContactRelationCountForUid($uid, [Contact::FOLLOWER, Contact::FRIEND]);
 					$account['ap-following_count'] = $this->getContactRelationCountForUid($uid, [Contact::SHARING, Contact::FRIEND]);
+
+					// Create a default source object if the request is done by the profile owner
+					// Friendica doesn't support roles, so we create a dummy role object
+					$role = new \Friendica\Object\Api\Mastodon\Role(1, 'User', '#000000', '0000000', false);
+					$note = BBCode::toPlaintext($account['about'] ?? '', true);
+
+					$user = User::getById($profile_uid, ['allow_gid', 'allow_cid', 'deny_gid', 'deny_cid']);
+					if ($user['allow_gid'] || $user['allow_cid'] || $user['deny_gid'] || $user['deny_cid']) {
+						$privacy = 'private';
+					} elseif ($this->pConfig->get($uid, 'system', 'unlisted')) {
+						$privacy = 'unlisted';
+					} else {
+						$privacy = 'public';
+					}
+
+					// Suggestions are stored with the follow requests, but they aren't follow requests
+					$requests = DBA::count('intro', ['uid' => $uid, 'ignore' => false, 'suggest-cid' => null]);
+
+					$source = new \Friendica\Object\Api\Mastodon\Source([''], $note, $fields, $privacy, false, '', $requests, null, !$account['unsearchable'], !$account['unsearchable'], $role);
 				}
-				// Create a default source object if the request is done by the profile owner
-				// Friendica doesn't support roles, so we create a dummy role object
-				$role = new \Friendica\Object\Api\Mastodon\Role(1, 'User', '#000000', '0000000', false);
-				$note = BBCode::toPlaintext($account['about'] ?? '', true);
-
-				$user = User::getById($profile_uid, ['allow_gid', 'allow_cid', 'deny_gid', 'deny_cid']);
-				if ($user['allow_gid'] || $user['allow_cid'] || $user['deny_gid'] || $user['deny_cid']) {
-					$privacy = 'private';
-				} elseif ($this->pConfig->get($uid, 'system', 'unlisted')) {
-					$privacy = 'unlisted';
-				} else {
-					$privacy = 'public';
-				}
-
-				$requests = count(\Friendica\Model\Register::getPending());
-
-				$source = new \Friendica\Object\Api\Mastodon\Source([''], $note, $fields, $privacy, false, '', $requests, null, !$account['unsearchable'], !$account['unsearchable'], $role);
 			}
 		}
 

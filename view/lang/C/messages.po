@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 2026.08-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 17:06+0100\n"
+"POT-Creation-Date: 2026-12-30 10:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4266,7 +4266,7 @@ msgstr ""
 
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:66 src/Module/Register.php:138
+#: src/Module/OAuth/Acknowledge.php:61 src/Module/Register.php:138
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "No"
 msgstr ""
@@ -4274,7 +4274,7 @@ msgstr ""
 #: src/Module/Admin/Features.php:53 src/Module/Admin/Summary.php:193
 #: src/Module/Contact/Revoke.php:91
 #: src/Module/Notifications/Introductions.php:140
-#: src/Module/OAuth/Acknowledge.php:65 src/Module/Register.php:137
+#: src/Module/OAuth/Acknowledge.php:60 src/Module/Register.php:137
 #: src/Module/Settings/TwoFactor/Trusted.php:128
 msgid "Yes"
 msgstr ""
@@ -6107,26 +6107,26 @@ msgstr ""
 msgid "User registrations waiting for confirmation"
 msgstr ""
 
-#: src/Module/BaseApi.php:569 src/Module/BaseApi.php:585
-#: src/Module/BaseApi.php:601
+#: src/Module/BaseApi.php:585 src/Module/BaseApi.php:601
+#: src/Module/BaseApi.php:617
 msgid "Too Many Requests"
 msgstr ""
 
-#: src/Module/BaseApi.php:570
+#: src/Module/BaseApi.php:586
 #, php-format
 msgid "Daily posting limit of %d post reached. The post was rejected."
 msgid_plural "Daily posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:586
+#: src/Module/BaseApi.php:602
 #, php-format
 msgid "Weekly posting limit of %d post reached. The post was rejected."
 msgid_plural "Weekly posting limit of %d posts reached. The post was rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Module/BaseApi.php:602
+#: src/Module/BaseApi.php:618
 #, php-format
 msgid "Monthly posting limit of %d post reached. The post was rejected."
 msgid_plural "Monthly posting limit of %d posts reached. The post was rejected."
@@ -9415,24 +9415,24 @@ msgstr ""
 msgid "{0} and %d others requested registration"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:48 src/Module/OAuth/Token.php:64
+#: src/Module/OAuth/Acknowledge.php:45 src/Module/OAuth/Token.php:64
 msgid "Invalid data or unknown client"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:54
+#: src/Module/OAuth/Acknowledge.php:49
 msgid "The authorization code will be displayed to you, so that you can copy it into the application."
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:56
+#: src/Module/OAuth/Acknowledge.php:51
 #, php-format
 msgid "After the authorization you will be redirected to: %s"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:61
+#: src/Module/OAuth/Acknowledge.php:56
 msgid "Authorize application connection"
 msgstr ""
 
-#: src/Module/OAuth/Acknowledge.php:63
+#: src/Module/OAuth/Acknowledge.php:58
 msgid "Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?"
 msgstr ""
 
@@ -9444,7 +9444,7 @@ msgstr ""
 msgid "Incomplete request data"
 msgstr ""
 
-#: src/Module/OAuth/Authorize.php:101
+#: src/Module/OAuth/Authorize.php:95
 #, php-format
 msgid "Please copy the following authentication code into your application and close this window: %s"
 msgstr ""

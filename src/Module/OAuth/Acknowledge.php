@@ -28,32 +28,27 @@ class Acknowledge extends BaseApi
 	{
 		BaseModule::checkFormSecurityTokenForbiddenOnError('oauth_acknowledge');
 
-		// The consent is bound to the application it was given for
-		$return_path = (string) DI::session()->get('return_path');
-		parse_str((string) parse_url($return_path, PHP_URL_QUERY), $authorize);
-		if (!empty($authorize['client_id']) && is_string($authorize['client_id'])) {
-			DI::session()->set('oauth_acknowledge', $authorize['client_id']);
-		}
+		// The form is sent to the address of the page, so the consent is bound to the request that had been displayed
+		$query = $this->getAuthorizeQuery($request);
+		DI::session()->set('oauth_acknowledge', $query);
 
-		$this->appHelper->redirect($return_path);
+		$this->appHelper->redirect('oauth/authorize?' . $query);
 	}
 
 	protected function content(array $request = []): string
 	{
 		// The application name is taken from the database, so that a crafted link can't display a misleading name
-		parse_str($request['return_authorize'] ?? '', $authorize);
-		$parameter   = fn (string $name): string => is_string($authorize[$name] ?? null) ? $authorize[$name] : '';
-		$application = OAuth::getApplication($parameter('client_id'), $parameter('client_secret'), $parameter('redirect_uri'));
+		parse_str($this->getAuthorizeQuery($request), $authorize);
+		$redirect_uri = $authorize['redirect_uri'] ?? '';
+		$application  = OAuth::getApplication($authorize['client_id'] ?? '', '', $redirect_uri);
 		if (empty($application)) {
 			throw new NotFoundException(DI::l10n()->t('Invalid data or unknown client'));
 		}
 
-		DI::session()->set('return_path', 'oauth/authorize?' . $request['return_authorize']);
-
-		if ($parameter('redirect_uri') === 'urn:ietf:wg:oauth:2.0:oob') {
+		if ($redirect_uri === 'urn:ietf:wg:oauth:2.0:oob') {
 			$redirect = DI::l10n()->t('The authorization code will be displayed to you, so that you can copy it into the application.');
 		} else {
-			$redirect = DI::l10n()->t('After the authorization you will be redirected to: %s', $parameter('redirect_uri'));
+			$redirect = DI::l10n()->t('After the authorization you will be redirected to: %s', $redirect_uri);
 		}
 
 		$o = Renderer::replaceMacros(Renderer::getMarkupTemplate('oauth_authorize.tpl'), [
@@ -67,5 +62,16 @@ class Acknowledge extends BaseApi
 		]);
 
 		return $o;
+	}
+
+	/**
+	 * Returns the query of the authorize request that is displayed on this page
+	 */
+	private function getAuthorizeQuery(array $request): string
+	{
+		$return_authorize = $request['return_authorize'] ?? '';
+		parse_str(is_string($return_authorize) ? $return_authorize : '', $authorize);
+
+		return OAuth::getAuthorizeQuery($authorize);
 	}
 }

@@ -29,7 +29,7 @@ class Outbox extends BaseApi
 			throw new \Friendica\Network\HTTPException\NotFoundException();
 		}
 
-		$uid  = self::getCurrentUserID();
+		$uid  = self::getCurrentReaderID();
 		$page = $request['page'] ?? null;
 
 		if (empty($page) && empty($request['max_id']) && !empty($uid)) {

@@ -61,7 +61,7 @@ class PublicTimeline extends BaseApi
 			$this->checkAllowedScope(BaseApi::SCOPE_READ);
 		}
 
-		$uid = self::getCurrentUserID();
+		$uid = self::getCurrentReaderID();
 
 		$condition = [
 			'gravity' => [Item::GRAVITY_PARENT, Item::GRAVITY_COMMENT], 'private' => Item::PUBLIC,

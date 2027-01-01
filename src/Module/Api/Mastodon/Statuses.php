@@ -417,7 +417,7 @@ class Statuses extends BaseApi
 			return;
 		}
 
-		$uid = self::getCurrentUserID();
+		$uid = self::getCurrentReaderID();
 
 		if ($uid != 0) {
 			if ($this->notification->existsForUser($uid, ['target-uri-id' => $this->parameters['id'], 'seen' => false])) {
