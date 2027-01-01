@@ -83,6 +83,11 @@ class Security
 		$remote_contact = DI::userSession()->getRemoteContactID($owner_id);
 		$acc_sql        = '';
 
+		// Only confirmed contacts are considered here
+		if ($remote_contact && DBA::exists('contact', ['id' => $remote_contact, 'uid' => $owner_id, 'pending' => true])) {
+			$remote_contact = 0;
+		}
+
 		if ($accessible) {
 			$acc_sql = ' OR `accessible`';
 		}

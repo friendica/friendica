@@ -119,6 +119,11 @@ class PermissionSet extends BaseRepository
 				$user_contact_str   = '';
 			}
 
+			// Only confirmed contacts are considered here
+			if (!empty($user_contact_str) && $this->db->exists('contact', ['id' => $cid, 'uid' => $uid, 'pending' => true])) {
+				return new PermissionSetsCollection();
+			}
+
 			$circle_ids = [];
 			if (!empty($user_contact_str) && $this->db->exists('contact', [
 				'id'      => $cid,
