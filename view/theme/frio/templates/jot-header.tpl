@@ -478,5 +478,22 @@
 		toggleJotNav(elem[0]);
 		toggleJotNav(elemMobile[0]);
 	}
+
+	// Activate the permissions section in the jot modal
+	function jotPermissionsActive() {
+		toggleJotNav($("#jot-modal .jot-nav #jot-perms-lnk")[0]);
+		toggleJotNav($("#jot-modal .jot-nav #jot-perms-lnk-mobile")[0]);
+	}
+
+	// Show the selected visibility (icon and title) next to the share buttons
+	function updateJotVisibility() {
+		var label = $("#profile-jot-acl-wrapper input[type=radio]:checked").closest("label");
+		$("#profile-jot-form .jot-visibility").html(label.clone().find("input").remove().end().html());
+	}
+
+	$(function() {
+		$(document).on("change", "#profile-jot-acl-wrapper input[type=radio]", updateJotVisibility);
+		updateJotVisibility();
+	});
 </script>
 
