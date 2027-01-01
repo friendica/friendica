@@ -1556,3 +1556,13 @@ function update_1609(): int
 
 	return Update::SUCCESS;
 }
+
+function update_1610(): int
+{
+	// The delegation settings stored "No parent user" as 0, which is the system user.
+	if (!DBA::update('user', ['parent-uid' => null], ['parent-uid' => 0])) {
+		return Update::FAILED;
+	}
+
+	return Update::SUCCESS;
+}
