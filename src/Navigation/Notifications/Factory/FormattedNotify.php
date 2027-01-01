@@ -116,6 +116,18 @@ class FormattedNotify extends BaseFactory
 					$formattedItem['seen'],
 				);
 
+			case Activity::EMOJIREACT:
+				return new ValueObject\FormattedNotify(
+					'react',
+					$this->baseUrl . '/display/' . $formattedItem['parent-guid'],
+					$formattedItem['author-avatar'],
+					$formattedItem['author-link'],
+					$this->l10n->t("%s reacted to %s's post", $formattedItem['author-name'], $formattedItem['parent-author-name']),
+					$formattedItem['when'],
+					$formattedItem['ago'],
+					$formattedItem['seen'],
+				);
+
 			case Activity::FRIEND:
 				if (!isset($formattedItem['object'])) {
 					return new ValueObject\FormattedNotify(
