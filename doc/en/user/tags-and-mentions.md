@@ -26,11 +26,11 @@ This protocol is used by Friendica and GNU Social and several other systems like
 As the OStatus protocol allows this Friendica user can be @-mentioned by users from platforms using this protocol in conversations if the "Enable OStatus support" is activated on the Friendica node.
 These @-mentions won't be blocked, even if there is no relationship between the sender and the receiver of the message.
 
-Friendica makes no distinction between people and groups for the purpose of tagging.
-You can use @-mentions for groups like for other accounts to tag the group.
-If you want to post something exclusively to a group (e.g. the support group) please use the !-mention instead of  the @-mention.
-So !helpers will be an exclusive posting to the support group if you are connected with the group.
-If you select a group from the ACL a !-mention will be added automatically to your posting.
+To post to a group, mention it with an exclamation mark, e.g. !helpers.
+The post is then only sent to the group and not to your followers.
+With @helpers, the post is sent to the group and to your followers.
+In both cases you have to be a member of the group.
+See [Groups](help/user/accounts-groups-pages) for more details.
 
 To address a contact privately, prefix the mention with an exclamation mark after the "@" character, e.g. @!mike or @!mike@macgirvin.com.
 A new post containing such a mention is automatically sent as a private post that is only visible to the privately mentioned contacts.
