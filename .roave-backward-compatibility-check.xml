@@ -304,5 +304,23 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\StatusEditor$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to statusEditor$#</ignored-regex>
 
+        <!-- By-id media URLs carry a hash of the media URL, pass it as second argument. -->
+        <ignored-regex>#^\[BC\] ADDED\: Parameter url was added to Method getPreviewUrlForId\(\) of class Friendica\\Model\\Post\\Media$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter url was added to Method getUrlForId\(\) of class Friendica\\Model\\Post\\Media$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\Model\\Post\\Media\:\:getPreviewUrlForId\(\) changed name from size to url$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Parameter 1 of Friendica\\Model\\Post\\Media\:\:getUrlForId\(\) changed name from size to url$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Model\\Post\\Media\:\:getPreviewUrlForId\(\) increased from 1 to 2$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The number of required arguments for Friendica\\Model\\Post\\Media\:\:getUrlForId\(\) increased from 1 to 2$#</ignored-regex>
+
+        <!-- JsonLD::documentLoader() requires a string. -->
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$url of Friendica\\Util\\JsonLD\:\:documentLoader\(\) changed from no type to a non\-contravariant string$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: The parameter \$url of Friendica\\Util\\JsonLD\:\:documentLoader\(\) changed from no type to string$#</ignored-regex>
+
+        <!-- The BBCode version changes with every change of the conversion. -->
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Friendica\\Content\\Text\\BBCode\:\:VERSION changed from #</ignored-regex>
+
+        <!-- Content\Text\MarkdownParser overrides transform() with a return type, Roave reports it for the parent class. -->
+        <ignored-regex>#^\[BC\] CHANGED\: The return type of Michelf\\Markdown\#transform\(\) changed from no type to string$#</ignored-regex>
+
     </baseline>
 </roave-bc-check>

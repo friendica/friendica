@@ -229,9 +229,30 @@ This section contains backward compatibility breaks, make sure your code is comp
 
 - The default value of the parameter `$params` of `\Friendica\Content\Post\Repository\PostMedia::_select()` changed.
 
+- `\Friendica\Model\Post\Media::getUrlForId()` and `getPreviewUrlForId()` require the URL of the media as second parameter. `$size` is the third parameter now.
+
+   The URLs carry a hash of the media URL.
+   Pass the `url` field of the media record.
+   A call that still passes the size as second argument does not fail, but builds a wrong URL.
+
+   *Before*
+   ```php
+   $url = \Friendica\Model\Post\Media::getPreviewUrlForId($media['id'], \Friendica\Util\Proxy::SIZE_MEDIUM);
+   ```
+
+   *After*
+   ```php
+   $url = \Friendica\Model\Post\Media::getPreviewUrlForId($media['id'], $media['url'], \Friendica\Util\Proxy::SIZE_MEDIUM);
+   ```
+
+- The parameter `$url` of `\Friendica\Util\JsonLD::documentLoader()` has the type `string` now.
+
+- `\Friendica\Content\Text\MarkdownParser::transform()` has the return type `string` now. Overriding methods must declare it too.
+
 - The values of these constants changed. Use the constant, not its value:
 
    - `\Friendica\App::VERSION` (use `\Friendica\App::version()`)
+   - `\Friendica\Content\Text\BBCode::VERSION`
    - `\Friendica\Core\Logger\Capability\IHaveCallIntrospections::IGNORE_CLASS_LIST`
    - `\Friendica\Model\Item::DISPLAY_FIELDLIST`
    - `\Friendica\Network\HTTPClient\Client\HttpClientAccept::IMAGE`
