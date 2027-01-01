@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5bd91c19ea0119a8001996311902f8c0",
+    "content-hash": "591fe87217d811c5c54badfcf9ede66c",
     "packages": [
         {
             "name": "asika/simple-console",
@@ -10543,7 +10543,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "8.2.* || 8.3.* || 8.4.* || 8.5.*",
+        "php": "8.3.* || 8.4.* || 8.5.* || 8.6.*",
         "ext-ctype": "*",
         "ext-curl": "*",
         "ext-dom": "*",
@@ -10564,7 +10564,7 @@
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2"
+        "php": "8.3"
     },
     "plugin-api-version": "2.11.0"
 }

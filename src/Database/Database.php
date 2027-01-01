@@ -547,12 +547,12 @@ class Database
 					break;
 				}
 
-				$stmt = $this->connection->stmt_init();
+				$stmt = $this->connection->prepare($sql);
 
-				if (!$stmt->prepare($sql)) {
-					$this->error    = (string) $stmt->error;
-					$this->errorno  = (int) $stmt->errno;
-					$this->sqlState = (string) $stmt->sqlstate;
+				if ($stmt === false) {
+					$this->error    = (string) $this->connection->error;
+					$this->errorno  = (int) $this->connection->errno;
+					$this->sqlState = (string) $this->connection->sqlstate;
 					$retval         = false;
 					$is_error       = true;
 					break;
@@ -1903,7 +1903,7 @@ class Database
 
 		if (is_bool($value)) {
 			$value = ($value ? 'true' : 'false');
-		} elseif (is_float($value) || is_integer($value)) {
+		} elseif (is_float($value) || is_int($value)) {
 			$value = (string) $value;
 		} else {
 			$value = "'" . $this->escape($value) . "'";

@@ -13,7 +13,7 @@
 		"issues": "https://github.com/friendica/friendica/issues"
 	},
 	"require": {
-		"php": "8.2.* || 8.3.* || 8.4.* || 8.5.*",
+		"php": "8.3.* || 8.4.* || 8.5.* || 8.6.*",
 		"ext-ctype": "*",
 		"ext-curl": "*",
 		"ext-dom": "*",
@@ -35,7 +35,7 @@
 		"bacon/bacon-qr-code": "^3.1",
 		"bower-asset/base64": "^1.0",
 		"enyo/dropzone": "^5.9",
-		"ezyang/htmlpurifier": "^4.7",
+		"ezyang/htmlpurifier": "^4.19.1",
 		"friendica/json-ld": "^1.1.5",
 		"gapple/structured-fields": "^2.3",
 		"geekwright/po": "^2.0",
@@ -122,7 +122,7 @@
 	},
 	"config": {
 		"platform": {
-			"php": "8.2"
+			"php": "8.3"
 		},
 		"process-timeout": 0,
 		"sort-packages": true,
@@ -173,14 +173,14 @@
 		"phpstan/phpstan-mockery": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.0",
 		"phpstan/phpstan-strict-rules": "^2.0.10",
-		"phpunit/phpunit": "^11.5",
+		"phpunit/phpunit": "^11.5 || ^13.5",
 		"rector/rector": "^2.2"
 	},
 	"scripts": {
 		"addons:cs:check": "php-cs-fixer check --config=addon/.tests/.php-cs-fixer.dist.php",
 		"addons:cs:fix": "php-cs-fixer fix --config=addon/.tests/.php-cs-fixer.dist.php",
 		"addons:phpstan": "phpstan analyze --memory-limit 1024M --configuration addon/.tests/.phpstan.neon",
-		"addons:test": "phpunit -c addon/.tests/phpunit.xml",
+		"addons:test": "@php vendor/bin/phpunit -c addon/.tests/phpunit.xml",
 		"addons:rector:check": "@addons:rector:run --dry-run",
 		"addons:rector:run": "rector --config=\"addon/.tests/.rector.php\"",
 		"addons:qa": [
@@ -192,12 +192,12 @@
 			"@addons:rector:run",
 			"@addons:cs:fix"
 		],
-		"test": "phpunit -c tests/phpunit.xml",
-		"test:unit": "phpunit -c tests/phpunit.xml --testsuite unit",
-		"test:integration": "phpunit -c tests/phpunit.xml --testsuite integration",
-		"test:templates": "phpunit -c tests/phpunit.xml tests/Unit/View",
-		"test:functional": "phpunit -c tests/phpunit.xml --testsuite functional",
-		"test:legacy": "phpunit -c tests/phpunit.xml --testsuite legacy",
+		"test": "@php vendor/bin/phpunit -c tests/phpunit.xml",
+		"test:unit": "@php vendor/bin/phpunit -c tests/phpunit.xml --testsuite unit",
+		"test:integration": "@php vendor/bin/phpunit -c tests/phpunit.xml --testsuite integration",
+		"test:templates": "@php vendor/bin/phpunit -c tests/phpunit.xml tests/Unit/View",
+		"test:functional": "@php vendor/bin/phpunit -c tests/phpunit.xml --testsuite functional",
+		"test:legacy": "@php vendor/bin/phpunit -c tests/phpunit.xml --testsuite legacy",
 		"phpmd": "phpmd src/ text .phpmd-ruleset.xml --color --cache",
 		"phpstan": [
 			"@phpstan:check-ignores",
