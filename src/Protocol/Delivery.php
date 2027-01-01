@@ -277,7 +277,9 @@ class Delivery
 		} elseif ($cmd == self::SUGGESTION) {
 			$item = $target_item;
 			$atom = DFRN::fsuggest($item, $owner);
-			DI::fsuggest()->delete(new FriendSuggests([DI::fsuggest()->selectOneById($item['id'])]));
+			// The suggestion is only deleted after a successful delivery below.
+			// Deleting it here would lose it when the transmit fails, because
+			// the worker retry would no longer find the row.
 		} elseif ($cmd == self::RELOCATION) {
 			$atom = DFRN::relocate($owner, $owner['uid']);
 		} elseif ($followup) {
@@ -339,6 +341,10 @@ class Delivery
 		DI::logger()->info('DFRN Delivery', ['cmd' => $cmd, 'url' => $contact['url'], 'guid' => $target_item_id, 'return' => $deliver_status]);
 
 		if (($deliver_status >= 200) && ($deliver_status <= 299)) {
+			if ($cmd == self::SUGGESTION) {
+				self::deleteFriendSuggestion((int) $target_item['id']);
+			}
+
 			// We successfully delivered a message, the contact is alive
 			Contact::unmarkForArchival($contact);
 
@@ -359,6 +365,21 @@ class Delivery
 			$success = false;
 		}
 		return $success;
+	}
+
+	/**
+	 * Delete a friend suggestion after it was delivered successfully.
+	 *
+	 * A missing row is not an error here: a parallel delivery may have
+	 * deleted it already, and the delivery itself succeeded either way.
+	 */
+	private static function deleteFriendSuggestion(int $id): void
+	{
+		try {
+			DI::fsuggest()->delete(new FriendSuggests([DI::fsuggest()->selectOneById($id)]));
+		} catch (FriendSuggestNotFoundException) {
+			DI::logger()->info('FriendSuggestion already deleted', ['id' => $id]);
+		}
 	}
 
 	/**
