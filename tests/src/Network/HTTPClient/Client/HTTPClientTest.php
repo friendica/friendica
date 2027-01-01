@@ -169,7 +169,7 @@ class HTTPClientTest extends MockedTestCase
 		]);
 		$this->httpRequestHandler->setHandler($mock);
 
-		self::assertFalse(DI::httpClient()->get('https://mastodon.social')->isSuccess());
+		self::assertFalse(DI::httpClient()->get('https://1.1.1.1')->isSuccess());
 		self::assertCount(1, $mock, 'the redirect into the private network was followed');
 	}
 
@@ -272,7 +272,7 @@ class HTTPClientTest extends MockedTestCase
 		]);
 		$this->httpRequestHandler->setHandler($mock);
 
-		self::assertFalse(DI::httpClient()->get('https://mastodon.social')->isSuccess());
+		self::assertFalse(DI::httpClient()->get('https://1.1.1.1')->isSuccess());
 		self::assertCount(1, $mock);
 	}
 
