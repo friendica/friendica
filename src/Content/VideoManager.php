@@ -14,6 +14,9 @@ use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Contact\Repository\ContactByType;
 use Friendica\Content\Contact\Repository\OwnerThreads;
 use Friendica\Content\Contact\Service\OwnerThreadSeen;
+use Friendica\Content\Post\Collection\PostMedias;
+use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Content\Post\Repository\PostMedia as PostMediaRepository;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Plaintext;
 use Friendica\Content\Text\RenderedContent;
@@ -49,6 +52,7 @@ class VideoManager
 		private readonly L10n $l10n,
 		private readonly NewThreadCounter $counter,
 		private readonly RenderedContent $renderedContent,
+		private readonly PostMediaRepository $postMedia,
 	) {}
 
 	/**
@@ -306,6 +310,7 @@ class VideoManager
 		}
 
 		$posts     = $this->videos->getPosts($uid, $uriIds);
+		$media     = $this->postMedia->selectByUriIds($uriIds);
 		$previews  = $this->videos->getPreviews($uriIds);
 		$durations = $this->videos->getDurations($uriIds);
 		$unseen    = $this->threads->getUnseen($uid, $uriIds);
@@ -318,11 +323,14 @@ class VideoManager
 				continue;
 			}
 
-			$post = $posts[$uriId];
+			$post   = $posts[$uriId];
+			$player = $this->getPlayerMedia($uid, $post, $media[$uriId] ?? []);
 
 			$videos[] = [
 				'id'           => $uriId,
 				'display'      => $this->ownerLink->getPostLink($post['guid'], $backLink),
+				'player'       => $player ? 'media/player/' . $player->id : '',
+				'play'         => $this->l10n->t('Play'),
 				'thumb'        => isset($previews[$uriId]) ? Post\Media::getPreviewUrlForId($previews[$uriId]['id'], $previews[$uriId]['url'], Proxy::SIZE_MEDIUM) : '',
 				'duration'     => isset($durations[$uriId]) ? DateTimeFormat::formatDuration($durations[$uriId]) : '',
 				'title'        => $post['title'] ?: Plaintext::shorten(BBCode::toPlaintext($post['body'], false), 100),
@@ -338,6 +346,40 @@ class VideoManager
 		}
 
 		return $videos;
+	}
+
+	/**
+	 * Fetches the media that is played in the popup player
+	 *
+	 * @param int         $uid   User id
+	 * @param array       $post  Post with the field post-type
+	 * @param PostMedia[] $media Media of the post
+	 *
+	 * @return PostMedia|null Null when the video can't be played here, e.g. because the platform doesn't allow embedding
+	 */
+	private function getPlayerMedia(int $uid, array $post, array $media): ?PostMedia
+	{
+		// PeerTube provides several files per video, the same one as on the page of the post is used
+		$attachments = $this->postMedia->splitMedia(new PostMedias($media));
+
+		foreach ($attachments['visual'] as $entry) {
+			if ($entry->isPlayable()) {
+				return $entry;
+			}
+		}
+
+		if ((int) $post['post-type'] !== Item::PT_DOCUMENT) {
+			return null;
+		}
+
+		// Videos from video platforms (e.g. YouTube) are played in the embedded player of the page
+		foreach ($attachments['link'] as $entry) {
+			if ($entry->isEmbeddable() && $this->postMedia->mayEmbedMedia($uid, $entry)) {
+				return $entry;
+			}
+		}
+
+		return null;
 	}
 
 	/**

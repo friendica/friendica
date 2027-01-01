@@ -65,8 +65,8 @@
 					<div class="group-list-stat{{if $channel.new}} group-list-stat-unread{{/if}}"><span class="group-list-count">{{$channel.new}}</span> {{$new_label}}</div>
 				</div>
 				{{if $channel.latest}}
-				<div class="group-list-latest video-list-latest{{if $channel.latest.unseen}} unseen{{/if}}">
-					<a href="{{$channel.latest.display}}" class="video-list-latest-thumb">{{if $channel.latest.thumb}}<img src="{{$channel.latest.thumb}}" alt="" loading="lazy">{{/if}}</a>
+				<div class="group-list-latest video-list-latest{{if $channel.latest.unseen}} unseen{{/if}}" data-video="{{$channel.latest.id}}">
+					<a href="{{$channel.latest.display}}" class="video-list-latest-thumb"{{if $channel.latest.player}} data-fancybox data-type="ajax" data-src="{{$channel.latest.player}}" data-touch="false" aria-haspopup="dialog" title="{{$channel.latest.play}}"{{/if}}>{{if $channel.latest.player}}<span class="sr-only">{{$channel.latest.play}}</span>{{/if}}{{if $channel.latest.thumb}}<img src="{{$channel.latest.thumb}}" alt="" loading="lazy">{{/if}}</a>
 					<div>
 						<a href="{{$channel.latest.display}}" class="group-list-excerpt">{{$channel.latest.title}}</a>
 						<span title="{{$channel.latest.date}}">{{$channel.latest.created}}</span>

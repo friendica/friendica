@@ -305,7 +305,7 @@ class Videos
 	 * @param int   $uid    User id
 	 * @param int[] $uriIds Uri-ids of the videos
 	 *
-	 * @return array<int, array{uri-id: int, guid: string, title: string, body: string, created: string, owner-id: int, owner-name: string, owner-addr: string, owner-link: string}> Keyed by the uri-id
+	 * @return array<int, array{uri-id: int, guid: string, title: string, body: string, post-type: int, created: string, owner-id: int, owner-name: string, owner-addr: string, owner-link: string}> Keyed by the uri-id
 	 * @throws \Exception
 	 */
 	public function getPosts(int $uid, array $uriIds): array
@@ -316,7 +316,7 @@ class Videos
 
 		$posts = [];
 
-		$fields = ['uri-id', 'guid', 'title', 'body', 'created', 'owner-id', 'owner-name', 'owner-addr', 'owner-link'];
+		$fields = ['uri-id', 'guid', 'title', 'body', 'post-type', 'created', 'owner-id', 'owner-name', 'owner-addr', 'owner-link'];
 		$rows   = Post::selectForUser($uid, $fields, DBA::mergeConditions(["(`uid` = 0 OR (`uid` = ? AND NOT `global`))", $uid], ['uri-id' => $uriIds]));
 		while ($post = Post::fetch($rows)) {
 			$posts[$post['uri-id']] ??= $post;

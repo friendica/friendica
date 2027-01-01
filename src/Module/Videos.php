@@ -11,6 +11,7 @@ namespace Friendica\Module;
 
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
+use Friendica\App\Page;
 use Friendica\BaseModule;
 use Friendica\Content\Contact\FollowDialog;
 use Friendica\Content\Contact\FollowTarget;
@@ -23,6 +24,7 @@ use Friendica\Content\VideoManager;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Core\Theme;
 use Friendica\Model\Contact;
 use Friendica\Model\GServer;
 use Friendica\Network\HTTPException\ForbiddenException;
@@ -43,6 +45,7 @@ class Videos extends BaseModule
 		private readonly GroupManager $groupManager,
 		private readonly FollowDialog $followDialog,
 		private readonly IHandleUserSessions $session,
+		private readonly Page $page,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -80,6 +83,7 @@ class Videos extends BaseModule
 		}
 
 		Nav::setSelected('videos');
+		$this->page->registerFooterScript(Theme::getPathForFile('js/module/videos/videos.js'));
 		$this->followDialog->registerAssets();
 
 		$filterHost = (string) ($this->parameters['host'] ?? '');
