@@ -101,7 +101,7 @@ class Statuses extends BaseApi
 			'origin'     => true,
 		];
 
-		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network'], $condition);
+		$post = Post::selectFirst(['uri-id', 'id', 'gravity', 'verb', 'uid', 'contact-id', 'thr-parent', 'private', 'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'network'], $condition);
 		if (empty($post['id'])) {
 			throw new HTTPException\NotFoundException('Item with URI ID ' . $this->parameters['id'] . ' not found for user ' . $uid . '.');
 		}
@@ -456,6 +456,7 @@ class Statuses extends BaseApi
 		$item['object-type'] = Activity\ObjectType::IMAGE;
 		$item['post-type']   = Item::PT_IMAGE;
 		$item['attachments'] = [];
+		$file_permissions    = null;
 
 		foreach ($media_ids as $id) {
 			if (DI::mstdnAttachment()->isAttach($id) && Attach::exists(['id' => substr((string) $id, 7)])) {
@@ -468,7 +469,8 @@ class Statuses extends BaseApi
 					'name'     => $attach['filename'],
 				];
 				$item['attachments'][] = $attachment;
-				Attach::setPermissionForId((int) substr((string) $id, 7), $item['uid'], $item['allow_cid'], $item['allow_gid'], $item['deny_cid'], $item['deny_gid']);
+				$file_permissions ??= Attach::getPermissionsForPost($item);
+				Attach::setPermissionForId((int) substr((string) $id, 7), $item['uid'], $file_permissions['allow_cid'], $file_permissions['allow_gid'], $file_permissions['deny_cid'], $file_permissions['deny_gid']);
 				continue;
 			}
 

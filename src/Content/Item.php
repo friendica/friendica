@@ -1019,10 +1019,12 @@ class Item
 
 	public function finalizePost(array $post, bool $preview): array
 	{
+		$body_with_files = '';
 		if ($preview) {
 			$post['body'] = Attach::addAttachmentToBody($post['body'], $post['uid']);
 		} else {
 			Attach::setPermissionFromBody($post);
+			$body_with_files = $post['body'];
 		}
 		$post['body'] = preg_replace_callback(
 			"/\[attachment\](.*?)\[\/attachment\]/ism",
@@ -1039,6 +1041,11 @@ class Item
 		if ($post['post-type'] != ItemModel::PT_PERSONAL_NOTE) {
 			// Look for any tags and linkify them
 			$post = $this->expandTags($post);
+
+			// Mentions can make a new post private, an edited post keeps its stored permissions
+			if (empty($post['edit']) && (int) ($post['private'] ?? ItemModel::PUBLIC) === ItemModel::PRIVATE) {
+				Attach::setPermissionFromBody(['body' => $body_with_files] + $post);
+			}
 		}
 
 		return $post;
