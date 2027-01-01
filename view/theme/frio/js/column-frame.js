@@ -3,7 +3,7 @@
  * Behaviour of a page that is embedded as a column in the deck (mode=column).
  *
  * @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPLv3-or-later
- * SPDX-FileCopyrightText: 2010-2026 the Friendica project
+ * SPDX-FileCopyrightText: 2010-2027 the Friendica project
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 (function () {
