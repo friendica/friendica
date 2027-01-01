@@ -95,6 +95,8 @@ class Introductions extends BaseNotifications
 
 		$owner = User::getOwnerDataById(DI::userSession()->getLocalUserId());
 
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
+
 		// Loop through all introduction notifications.This creates an array with the output html for each
 		// introduction
 		/** @var Introduction $Introduction */
@@ -130,6 +132,7 @@ class Introductions extends BaseNotifications
 						'$ignore'                => $this->t('Ignore'),
 						'$discard'               => $this->t('Remove'),
 						'$is_mobile'             => $this->mode->isMobile(),
+						'$form_security_token'   => $formSecurityToken,
 					]);
 					break;
 
@@ -207,6 +210,7 @@ class Introductions extends BaseNotifications
 						'$discard'               => $discard,
 						'$action'                => $action,
 						'$is_mobile'             => $this->mode->isMobile(),
+						'$form_security_token'   => $formSecurityToken,
 					]);
 					break;
 			}

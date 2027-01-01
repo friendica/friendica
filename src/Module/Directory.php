@@ -57,10 +57,11 @@ class Directory extends BaseModule
 		$profiles = Profile::searchProfiles($pager->getStart(), $pager->getItemsPerPage(), $search);
 
 		if ($profiles['total'] !== 0) {
+			$formSecurityToken = self::getFormSecurityToken('contact_action');
 			foreach ($profiles['entries'] as $entry) {
 				$contact = Model\Contact::getByURLForUser($entry['url'], DI::userSession()->getLocalUserId());
 				if (!empty($contact)) {
-					$entries[] = Contact::getContactTemplateVars($contact);
+					$entries[] = Contact::getContactTemplateVars($contact, $formSecurityToken);
 				}
 			}
 		}

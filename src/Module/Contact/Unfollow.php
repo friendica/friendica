@@ -50,6 +50,12 @@ class Unfollow extends \Friendica\BaseModule
 
 		$url = trim($request['url'] ?? '');
 
+		if (isset($request['cancel']) || $url === '') {
+			$this->baseUrl->redirect('contact');
+		}
+
+		self::checkFormSecurityTokenRedirectOnError('contact/unfollow?url=' . urlencode($url), 'contact_action');
+
 		$this->process($url);
 	}
 
@@ -63,7 +69,11 @@ class Unfollow extends \Friendica\BaseModule
 		}
 
 		$uid = $this->userSession->getLocalUserId();
-		$url = trim($request['url']);
+		$url = trim($request['url'] ?? '');
+
+		if ($url === '') {
+			$this->baseUrl->redirect($base_return_path);
+		}
 
 		$condition = [
 			"`uid` = ?
@@ -94,7 +104,8 @@ class Unfollow extends \Friendica\BaseModule
 			$this->baseUrl->redirect($base_return_path);
 		}
 
-		if (!empty($request['auto'])) {
+		// Without a valid token the user has to confirm the request in the form below
+		if (!empty($request['auto']) && self::checkFormSecurityToken('contact_action', 't')) {
 			$this->process($contact['url']);
 		}
 
@@ -106,12 +117,15 @@ class Unfollow extends \Friendica\BaseModule
 			'$submit'         => $this->t('Submit Request'),
 			'$cancel'         => $this->t('Cancel'),
 			'$url'            => Contact::getProfileLink($contact),
+			'$contact_url'    => $contact['url'],
 			'$zrl'            => Contact::magicLinkByContact($contact),
 			'$url_label'      => $this->t('Profile URL'),
 			'$myaddr'         => $self['url'],
 			'$action'         => $this->baseUrl . '/contact/unfollow',
 			'$keywords'       => '',
 			'$keywords_label' => '',
+
+			'$form_security_token' => self::getFormSecurityToken('contact_action'),
 		]);
 
 		$this->page['aside'] = Widget\VCard::getHTML(Contact::getByURL($contact['url'], false), false, true);

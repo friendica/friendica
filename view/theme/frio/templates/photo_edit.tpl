@@ -7,6 +7,7 @@
 
 <form action="photos/{{$nickname}}/image/{{$resource_id}}/edit" method="post" id="photo_edit_form">
 
+	<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 	<input type="hidden" name="origaname" value="{{$album.2}}" />
 
 	{{include file="field_input.tpl" field=$album}}

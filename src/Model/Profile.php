@@ -193,13 +193,14 @@ class Profile
 	 *
 	 * @param string $nickname string
 	 * @param bool   $show_contacts
+	 * @param string $formSecurityToken Token of type "contact_action", without it the follow links open the confirmation form
 	 *
 	 * @return array Profile
 	 * @throws HTTPException\NotFoundException
 	 * @throws HTTPException\InternalServerErrorException
 	 * @throws \ImagickException
 	 */
-	public static function load(AppHelper $appHelper, string $nickname, bool $show_contacts = true, int $view_as_contact_id = 0): array
+	public static function load(AppHelper $appHelper, string $nickname, bool $show_contacts = true, int $view_as_contact_id = 0, string $formSecurityToken = ''): array
 	{
 		$profile = User::getOwnerDataByNick($nickname);
 		if (!isset($profile['account_removed']) || $profile['account_removed']) {
@@ -240,7 +241,7 @@ class Profile
 		 * By now, the contact block isn't shown, when a different profile is given
 		 * But: When this profile was on the same server, then we could display the contacts
 		 */
-		DI::page()['aside'] .= self::getVCardHtml($profile, $block, $show_contacts, $view_as_contact_id);
+		DI::page()['aside'] .= self::getVCardHtml($profile, $block, $show_contacts, $view_as_contact_id, $formSecurityToken);
 
 		return $profile;
 	}
@@ -251,9 +252,10 @@ class Profile
 	 * It is very difficult to templatise the HTML completely
 	 * because of all the conditional logic.
 	 *
-	 * @param array $profile       Profile array
-	 * @param bool  $block         Block personal details
-	 * @param bool  $show_contacts Show contact block
+	 * @param array  $profile           Profile array
+	 * @param bool   $block             Block personal details
+	 * @param bool   $show_contacts     Show contact block
+	 * @param string $formSecurityToken Token of type "contact_action", without it the follow links open the confirmation form
 	 *
 	 * @return string HTML sidebar module
 	 *
@@ -261,7 +263,7 @@ class Profile
 	 * @throws \ImagickException
 	 * @note  Returns empty string if passed $profile is wrong type or not populated
 	 */
-	public static function getVCardHtml(array $profile, bool $block, bool $show_contacts, int $view_as_contact_id = 0): string
+	public static function getVCardHtml(array $profile, bool $block, bool $show_contacts, int $view_as_contact_id = 0, string $formSecurityToken = ''): string
 	{
 		DI::statusEditor()->registerAssets();
 
@@ -327,10 +329,12 @@ class Profile
 					$follow_link = 'profile/' . $profile['nickname'] . '/remote_follow';
 				}
 			} else {
+				// Visitors from other servers get the confirmation form of their own server
+				$token_param = DI::userSession()->getLocalUserId() && $formSecurityToken !== '' ? '&t=' . $formSecurityToken : '';
 				if ($visitor_is_following) {
-					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1';
+					$unfollow_link = $visitor_base_path . '/contact/unfollow?url=' . urlencode((string) $profile_url) . '&auto=1' . $token_param;
 				} else {
-					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1';
+					$follow_link = $visitor_base_path . '/contact/follow?binurl=' . bin2hex((string) $profile_url) . '&auto=1' . $token_param;
 				}
 			}
 

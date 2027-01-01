@@ -11,6 +11,7 @@ use DateTime;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Page;
+use Friendica\App\Router;
 use Friendica\AppHelper;
 use Friendica\BaseModule;
 use Friendica\Content\Feature;
@@ -46,6 +47,12 @@ class Compose extends BaseModule
 
 	protected function post(array $request = [])
 	{
+		// The form is shown again with the submitted values, so an expired token doesn't cost the text.
+		if ($this->session->getLocalUserId() && !self::checkFormSecurityToken('action')) {
+			$this->systemMessages->addNotice(self::getFormSecurityStandardErrorMessage());
+			return;
+		}
+
 		if (!empty($request['body'])) {
 			$_REQUEST['return'] = 'network';
 			require_once 'mod/item.php';
@@ -100,7 +107,15 @@ class Compose extends BaseModule
 				$contact_deny  = $request['contact_deny']  ?? '';
 				$circle_deny   = $request['circle_deny']   ?? '';
 
-				if ($contact_allow
+				// Only a submitted form decides on the visibility, a link must not preset a public post.
+				$visibility = $this->args->getMethod() === Router::POST ? $request['visibility'] ?? '' : '';
+
+				if ($visibility === 'public') {
+					$contact_allow_list = [];
+					$circle_allow_list  = [];
+					$contact_deny_list  = [];
+					$circle_deny_list   = [];
+				} elseif ($contact_allow
 					. $circle_allow
 					. $contact_deny
 					. $circle_deny) {
@@ -108,6 +123,12 @@ class Compose extends BaseModule
 					$circle_allow_list  = $circle_allow  ? explode(',', $circle_allow)  : [];
 					$contact_deny_list  = $contact_deny  ? explode(',', $contact_deny)  : [];
 					$circle_deny_list   = $circle_deny   ? explode(',', $circle_deny)   : [];
+				} elseif ($visibility === 'custom') {
+					// Empty lists mean public, so the author is added like in Content\Item::getACL().
+					$contact_allow_list = [Contact::getPublicIdByUserId($this->session->getLocalUserId())];
+					$circle_allow_list  = [];
+					$contact_deny_list  = [];
+					$circle_deny_list   = [];
 				}
 
 				break;
@@ -136,7 +157,7 @@ class Compose extends BaseModule
 			$created_at = Temporal::getDateTimeField(
 				new DateTime(DBA::NULL_DATETIME),
 				new DateTime('now'),
-				null,
+				$this->getSubmittedDate($request, 'created_at'),
 				$this->l10n->t('Created at'),
 				'created_at',
 			);
@@ -205,7 +226,7 @@ class Compose extends BaseModule
 			'$scheduled_at' => Temporal::getDateTimeField(
 				new DateTime(),
 				new DateTime('now + 6 months'),
-				null,
+				$this->getSubmittedDate($request, 'scheduled_at'),
 				$this->l10n->t('Scheduled at'),
 				'scheduled_at',
 			),
@@ -222,8 +243,11 @@ class Compose extends BaseModule
 			'$contact_deny'  => implode(',', $contact_deny_list),
 			'$circle_deny'   => implode(',', $circle_deny_list),
 
-			'$jotplugins'   => $jotplugins,
-			'$rand_num'     => Crypto::randomDigits(12),
+			'$jotplugins' => $jotplugins,
+			'$rand_num'   => Crypto::randomDigits(12),
+
+			'$form_security_token' => self::getFormSecurityToken('action'),
+
 			'$acl_selector' => ACL::getFullSelectorHTML($this->page, $this->session->getLocalUserId(), $doesFederate, [
 				'allow_cid' => $contact_allow_list,
 				'allow_gid' => $circle_allow_list,
@@ -231,6 +255,13 @@ class Compose extends BaseModule
 				'deny_gid'  => $circle_deny_list,
 			]),
 		]);
+	}
+
+	private function getSubmittedDate(array $request, string $field): ?DateTime
+	{
+		$value = $request[$field] ?? '';
+
+		return is_string($value) ? (DateTime::createFromFormat('Y-m-d H:i', $value) ?: null) : null;
 	}
 
 	/**

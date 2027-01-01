@@ -12,6 +12,7 @@ namespace Friendica\Content\Conversation;
 use Friendica\App\Arguments;
 use Friendica\App\Mode;
 use Friendica\App\Page;
+use Friendica\BaseModule;
 use Friendica\Content\Feature;
 use Friendica\Core\ACL;
 use Friendica\Core\Config\Capability\IManageConfigValues;
@@ -195,6 +196,8 @@ final class StatusEditor
 			'$jotplugins'   => $jotplugins,
 			'$notes_cid'    => $notesContactId,
 			'$rand_num'     => Crypto::randomDigits(12),
+
+			'$form_security_token' => BaseModule::getFormSecurityToken('action'),
 
 			// ACL permissions box
 			'$acl' => $formData['acl'],

@@ -13,6 +13,7 @@
 
 	<div id="contact-edit-nav-wrapper">
 		<form action="contact/{{$contact_id}}" method="post">
+			<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 			<div id="contact-edit-links">
 				<div id="contact-edit-status-wrapper">
 					<span id="contact-edit-contact-status">{{$contact_status}}</span>

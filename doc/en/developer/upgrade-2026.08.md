@@ -54,6 +54,15 @@ This section contains backward compatibility breaks, make sure your code is comp
    AddType text/javascript .mjs
    ```
 
+- More forms require a form security token.
+
+   This affects posts and comments, contact requests, following and unfollowing, contact settings, delegation and the photo albums.
+   A request without a valid token is rejected.
+   Themes that override one of these templates have to send `form_security_token` like the core template does:
+   `jot.tpl`, `jot-header.tpl`, `item/compose.tpl`, `auto_request.tpl`, `contact_edit.tpl`, `contact/advanced.tpl`, `delegation.tpl`, `notifications/intros.tpl`, `notifications/suggestions.tpl`, `album_edit.tpl`, `photo_edit.tpl`, `photos_upload.tpl` and `confirm.tpl`.
+   Scripts that post to `item` have to add `getActionToken()` as `form_security_token`.
+   Upload addons have to use the `post_url` from the `photo_upload_form` hook unchanged.
+
 - The icon library has been changed from Font Awesome to Remix Icons. Theme developers must replace `fa-*` CSS classes with their `ri-*` equivalents.
 
    The Font Awesome dependency has been removed. Any theme or addon that relies on Font Awesome must either include it themselves or migrate to Remix Icons.

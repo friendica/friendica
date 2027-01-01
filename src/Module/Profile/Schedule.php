@@ -27,6 +27,8 @@ class Schedule extends BaseProfile
 			throw new HTTPException\ForbiddenException(DI::l10n()->t('Permission denied.'));
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('profile/' . DI::userSession()->getLocalUserNickname() . '/schedule', 'profile_schedule');
+
 		if (empty($_REQUEST['delete'])) {
 			throw new HTTPException\BadRequestException();
 		}

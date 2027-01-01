@@ -91,6 +91,7 @@
 					<div id="profile-jot-banner-end"></div>
 
 					{{* The hidden input fields which submit important values with the post *}}
+					<input type="hidden" class="action-token" name="form_security_token" value="{{$form_security_token}}" />
 					<input type="hidden" name="jot" value="{{$jot}}" />
 					<input type="hidden" name="wall" value="{{$wall}}" />
 					<input type="hidden" name="post_type" value="{{$posttype}}" />

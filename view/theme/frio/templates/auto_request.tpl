@@ -17,6 +17,9 @@
 {{/if}}
 
 	<form action="{{$action}}" method="post">
+{{if $form_security_token}}
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
+{{/if}}
 {{if $url}}
 		<dl>
 			<dt>{{$url_label}}</dt>

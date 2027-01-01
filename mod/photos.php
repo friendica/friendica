@@ -8,6 +8,7 @@
  *
  */
 
+use Friendica\BaseModule;
 use Friendica\Content\Nav;
 use Friendica\Content\Pager;
 use Friendica\Core\ACL;
@@ -37,7 +38,7 @@ function photos_init(): void
 	Nav::setSelected('home');
 
 	if (DI::args()->getArgc() > 1) {
-		$owner = Profile::load(DI::appHelper(), DI::args()->getArgv()[1], false);
+		$owner = Profile::load(DI::appHelper(), DI::args()->getArgv()[1], false, formSecurityToken: BaseModule::getFormSecurityToken('contact_action'));
 		if (!isset($owner['account_removed']) || $owner['account_removed']) {
 			throw new HTTPException\NotFoundException(DI::l10n()->t('User not found.'));
 		}
@@ -117,6 +118,8 @@ function photos_post(): void
 		DI::sysmsg()->addNotice(DI::l10n()->t('Permission denied.'));
 		System::exit();
 	}
+
+	BaseModule::checkFormSecurityTokenRedirectOnError('profile/' . $user['nickname'] . '/photos', 'photos');
 
 	$owner_record = User::getOwnerDataById($page_owner_uid);
 
@@ -436,8 +439,11 @@ function photos_content()
 
 		$uploader = '';
 
+		$formSecurityToken = BaseModule::getFormSecurityToken('photos');
+
 		$ret = [
-			'post_url'       => 'profile/' . $user['nickname'] . '/photos',
+			// Addons upload to this URL without the fields of the form
+			'post_url'       => 'profile/' . $user['nickname'] . '/photos?form_security_token=' . $formSecurityToken,
 			'addon_text'     => $uploader,
 			'default_upload' => true,
 		];
@@ -493,6 +499,7 @@ function photos_content()
 			'$uploadurl'             => $ret['post_url'],
 			'$is_album_context'      => $is_album_context,
 			'$preselected_album'     => $selname,
+			'$form_security_token'   => $formSecurityToken,
 
 			// ACL permissions box
 			'$return_path' => DI::args()->getQueryString(),
@@ -555,10 +562,11 @@ function photos_content()
 					'confirm' => DI::l10n()->t('Delete Album'),
 					'cancel'  => DI::l10n()->t('Cancel'),
 				],
-				'$method'        => 'post',
-				'$confirm_url'   => $drop_url,
-				'$confirm_name'  => 'dropalbum',
-				'$confirm_value' => 'dropalbum',
+				'$method'              => 'post',
+				'$confirm_url'         => $drop_url,
+				'$confirm_name'        => 'dropalbum',
+				'$confirm_value'       => 'dropalbum',
+				'$form_security_token' => BaseModule::getFormSecurityToken('photos'),
 			]);
 		}
 
@@ -570,11 +578,12 @@ function photos_content()
 				$album_e = $album;
 
 				$o .= Renderer::replaceMacros($edit_tpl, [
-					'$nametext' => DI::l10n()->t('New album name: '),
-					'$nickname' => $user['nickname'],
-					'$album'    => $album_e,
-					'$hexalbum' => bin2hex($album),
-					'$submit'   => DI::l10n()->t('Save changes'),
+					'$nametext'            => DI::l10n()->t('New album name: '),
+					'$nickname'            => $user['nickname'],
+					'$album'               => $album_e,
+					'$hexalbum'            => bin2hex($album),
+					'$submit'              => DI::l10n()->t('Save changes'),
+					'$form_security_token' => BaseModule::getFormSecurityToken('photos'),
 				]);
 			}
 		} elseif ($can_post) {
@@ -654,10 +663,11 @@ function photos_content()
 					'confirm' => DI::l10n()->t('Delete Photo'),
 					'cancel'  => DI::l10n()->t('Cancel'),
 				],
-				'$method'        => 'post',
-				'$confirm_url'   => $drop_url,
-				'$confirm_name'  => 'delete',
-				'$confirm_value' => 'delete',
+				'$method'              => 'post',
+				'$confirm_url'         => $drop_url,
+				'$confirm_name'        => 'delete',
+				'$confirm_value'       => 'delete',
+				'$form_security_token' => BaseModule::getFormSecurityToken('photos'),
 			]);
 		}
 
@@ -810,6 +820,8 @@ function photos_content()
 
 				'$submit' => DI::l10n()->t('Save changes'),
 				'$delete' => DI::l10n()->t('Delete Photo'),
+
+				'$form_security_token' => BaseModule::getFormSecurityToken('photos'),
 
 				// ACL permissions box
 				'$return_path' => DI::args()->getQueryString(),

@@ -26,6 +26,8 @@ class Cookie
 	public const DOMAIN = '';
 	/** @var bool True, if the cookie should only be accessible through HTTP */
 	public const HTTPONLY = true;
+	/** @var string Other sites may only cause the cookie to be sent by a top level navigation */
+	public const SAMESITE = 'Lax';
 
 	/** @var string The remote address of this node */
 	private $remoteAddr;
@@ -172,7 +174,7 @@ class Cookie
 		?int $expire = null,
 		?bool $secure = null,
 	): bool {
-		return setcookie(self::NAME, (string) $value, ['expires' => $expire, 'path' => self::PATH, 'domain' => self::DOMAIN, 'secure' => $secure, 'httponly' => self::HTTPONLY]);
+		return setcookie(self::NAME, (string) $value, ['expires' => $expire, 'path' => self::PATH, 'domain' => self::DOMAIN, 'secure' => $secure, 'httponly' => self::HTTPONLY, 'samesite' => self::SAMESITE]);
 	}
 
 	/**

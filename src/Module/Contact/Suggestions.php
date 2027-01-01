@@ -40,9 +40,10 @@ class Suggestions extends \Friendica\BaseModule
 			return $this->t('No suggestions available. If this is a new site, please try again in 24 hours.');
 		}
 
-		$entries = [];
+		$entries           = [];
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
 		foreach ($contacts as $contact) {
-			$entries[] = ModuleContact::getContactTemplateVars($contact);
+			$entries[] = ModuleContact::getContactTemplateVars($contact, $formSecurityToken);
 		}
 
 		$tpl = Renderer::getMarkupTemplate('contact/list.tpl');

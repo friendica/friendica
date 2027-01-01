@@ -300,6 +300,10 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 7 of Friendica\\BaseModule\#__construct\(\) changed name from parameters to eventDispatcher$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: The parameter \$l10n of Friendica\\BaseModule\#__construct\(\) changed from Friendica\\Core\\L10n to a non\-contravariant Friendica\\Content\\Conversation\\StatusEditor$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED\: Parameter 0 of Friendica\\BaseModule\#__construct\(\) changed name from l10n to statusEditor$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter formSecurityToken was added to Method photoMenu\(\) of class Friendica\\Model\\Contact$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter formSecurityToken was added to Method load\(\) of class Friendica\\Model\\Profile$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter formSecurityToken was added to Method getVCardHtml\(\) of class Friendica\\Model\\Profile$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter formSecurityToken was added to Method getContactTemplateVars\(\) of class Friendica\\Module\\Contact$#</ignored-regex>
 
     </baseline>
 </roave-bc-check>

@@ -72,6 +72,8 @@ class Follow extends BaseModule
 			$this->baseUrl->redirect('contact');
 		}
 
+		self::checkFormSecurityTokenRedirectOnError('contact/follow?binurl=' . bin2hex($url), 'contact_action');
+
 		$this->process($url, (int) ($request['intro_id'] ?? 0));
 	}
 
@@ -142,7 +144,8 @@ class Follow extends BaseModule
 			$contact['url'] = $contact['addr'];
 		}
 
-		if (!empty($request['auto'])) {
+		// Without a valid token the user has to confirm the request in the form below
+		if (!empty($request['auto']) && self::checkFormSecurityToken('contact_action', 't')) {
 			$this->process($contact['url']);
 		}
 
@@ -176,6 +179,8 @@ class Follow extends BaseModule
 
 			'$does_know_you' => ['knowyou', $this->t('%s knows you', $contact['name'])],
 			'$addnote_field' => ['dfrn-request-message', $this->t('Add a personal note:')],
+
+			'$form_security_token' => self::getFormSecurityToken('contact_action'),
 		]);
 
 		$this->page['aside'] = '';

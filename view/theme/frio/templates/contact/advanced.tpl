@@ -11,6 +11,7 @@
 	{{$tab_str nofilter}}
 
 	<form id="contact-advanced-form" action="contact/{{$contact_id}}/advanced" method="post">
+		<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 
 		<!-- <h4>{{$contact_name}}</h4> -->
 

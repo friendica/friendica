@@ -7,6 +7,7 @@
 
 namespace Friendica\Content\Widget;
 
+use Friendica\BaseModule;
 use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;
@@ -31,7 +32,7 @@ readonly class Hovercard
 	public function getHTML(array $contact, int $localUid = 0): string
 	{
 		if ($localUid) {
-			$actions = Contact::photoMenu($contact, $localUid);
+			$actions = Contact::photoMenu($contact, $localUid, BaseModule::getFormSecurityToken('contact_action'));
 		} else {
 			$actions = [];
 		}

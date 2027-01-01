@@ -434,7 +434,7 @@ function initTheme() {
 		commentBusy = true;
 		showPosting();
 
-		$.post("item", $form.serialize(), "json")
+		$.post("item", $form.serialize() + "&form_security_token=" + encodeURIComponent(getActionToken()), "json")
 			.done(function (data) {
 				showProcessing();
 				if (data.success) {

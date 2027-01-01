@@ -19,12 +19,14 @@
   <div class="intro-note" id="intro-note-{{$contact_id}}">{{$note}}</div>
   <div class="intro-wrapper-end" id="intro-wrapper-end-{{$contact_id}}"></div>
   <form class="intro-form" action="notification/{{$intro_id}}" method="post">
+    <input type="hidden" name="form_security_token" value="{{$form_security_token}}">
     <button class="intro-submit-ignore" type="submit" name="submit" value="ignore">{{$ignore}}</button>
     {{if $discard}}<button class="intro-submit-discard" type="submit" name="submit" value="discard">{{$discard}}</button>{{/if}}
   </form>
   <div class="intro-form-end"></div>
 
   <form class="intro-approve-form" action="{{$action}}" method="post">
+    <input type="hidden" name="form_security_token" value="{{$form_security_token}}">
   {{include file="field_checkbox.tpl" field=$hidden}}
   <div role="radiogroup" aria-labelledby="connection_type">
     <label id="connection_type">{{$lbl_connection_type}}</label>

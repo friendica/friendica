@@ -59,7 +59,7 @@ class Photos extends \Friendica\Module\BaseProfile
 	) {
 		parent::__construct($l10n, $baseUrl, $args, $logger, $profiler, $response, $server, $parameters);
 
-		$owner = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false);
+		$owner = Profile::load($this->appHelper, $this->parameters['nickname'] ?? '', false, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (!$owner || $owner['account_removed'] || $owner['account_expired']) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}
@@ -72,6 +72,8 @@ class Photos extends \Friendica\Module\BaseProfile
 		if ($this->session->getLocalUserId() != $this->owner['uid']) {
 			throw new HTTPException\ForbiddenException($this->t('Permission denied.'));
 		}
+
+		self::checkFormSecurityTokenRedirectOnError('profile/' . $this->owner['nickname'] . '/photos', 'photos');
 
 		$str_contact_allow = isset($request['contact_allow']) ? $this->aclFormatter->toString($request['contact_allow']) : $this->owner['allow_cid'] ?? '';
 		$str_circle_allow  = isset($request['circle_allow'])  ? $this->aclFormatter->toString($request['circle_allow'])  : $this->owner['allow_gid'] ?? '';

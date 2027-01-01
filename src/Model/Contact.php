@@ -1227,13 +1227,14 @@ class Contact
 	/**
 	 * Returns the data array for the photo menu of a given contact
 	 *
-	 * @param array $contact contact
-	 * @param int   $uid     Visitor user id
+	 * @param array  $contact           contact
+	 * @param int    $uid               Visitor user id
+	 * @param string $formSecurityToken Token of type "contact_action", without it the follow links open the confirmation form
 	 * @return array
 	 * @throws InternalServerErrorException
 	 * @throws \ImagickException
 	 */
-	public static function photoMenu(array $contact, int $uid): array
+	public static function photoMenu(array $contact, int $uid, string $formSecurityToken = ''): array
 	{
 		// Anonymous visitor
 		if (!$uid) {
@@ -1277,11 +1278,12 @@ class Contact
 
 		$follow_link   = '';
 		$unfollow_link = '';
+		$auto_action   = $formSecurityToken !== '' ? '&auto=1&t=' . $formSecurityToken : '';
 		if (!$contact['self'] && Protocol::supportsFollow($contact['network'])) {
 			if ($contact['uid'] && in_array($contact['rel'], [self::SHARING, self::FRIEND])) {
-				$unfollow_link = 'contact/unfollow?url=' . urlencode((string) $contact['url']) . '&auto=1';
+				$unfollow_link = 'contact/unfollow?url=' . urlencode((string) $contact['url']) . $auto_action;
 			} elseif (!$contact['pending']) {
-				$follow_link = 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . '&auto=1';
+				$follow_link = 'contact/follow?binurl=' . bin2hex((string) $contact['url']) . $auto_action;
 			}
 		}
 

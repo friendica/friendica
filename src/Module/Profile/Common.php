@@ -43,7 +43,7 @@ class Common extends BaseProfile
 
 		$nickname = $this->parameters['nickname'];
 
-		$profile = Profile::load($this->appHelper, $nickname);
+		$profile = Profile::load($this->appHelper, $nickname, formSecurityToken: self::getFormSecurityToken('contact_action'));
 		if (empty($profile)) {
 			throw new HTTPException\NotFoundException($this->t('User not found.'));
 		}
@@ -77,15 +77,17 @@ class Common extends BaseProfile
 
 		$commonFollows = Contact\Relation::listCommon($sourceId, $targetId, $condition, $pager->getItemsPerPage(), $pager->getStart());
 
+		$formSecurityToken = self::getFormSecurityToken('contact_action');
+
 		// Contact list is obtained from the visited profile user, but the contact display is visitor dependent
 		$contacts = array_map(
-			function ($contact) {
+			function ($contact) use ($formSecurityToken) {
 				$contact = Contact::selectFirst(
 					[],
 					['uri-id' => $contact['uri-id'], 'uid' => [0, $this->userSession->getLocalUserId()]],
 					['order' => ['uid' => 'DESC']],
 				);
-				return Module\Contact::getContactTemplateVars($contact);
+				return Module\Contact::getContactTemplateVars($contact, $formSecurityToken);
 			},
 			$commonFollows,
 		);

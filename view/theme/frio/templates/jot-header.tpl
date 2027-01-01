@@ -269,7 +269,7 @@
 				$(ItemsToDelete[key]).fadeTo('fast', 0.33);
 			}
 
-			$.post('item', {dropitems: checkedstr}, function (data) {
+			$.post('item', {dropitems: checkedstr, form_security_token: getActionToken()}, function (data) {
 			}).done(function () {
 				// Loop through the ItemsToDelete Object and remove
 				// corresponding item div

@@ -11,6 +11,7 @@
 
 	<div id="identity-selector-wrapper" role="menu">
 		<form action="delegation" method="post">
+			<input type="hidden" name="form_security_token" value="{{$form_security_token}}">
 
 {{foreach $identities as $identity}}
 		<div class="identity-match-wrapper {{if $identity.selected}}selected-identity{{/if}}" id="identity-match-{{$identity.uid}}">
