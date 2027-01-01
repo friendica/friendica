@@ -17,6 +17,8 @@ return \Rector\Config\RectorConfig::configure()
 		__DIR__ . '/view/php',
 		__DIR__ . '/view/theme',
 	])
+	// Code that breaks the rules of an addon on purpose
+	->withSkip([__DIR__ . '/tests/Fixtures/PHPStan'])
 	// Rector switches to an in-memory cache on CI, keep the file cache so CI can persist it.
 	->withCache(
 		cacheDirectory: sys_get_temp_dir() . '/rector_cached_files',

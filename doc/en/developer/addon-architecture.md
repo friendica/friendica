@@ -35,8 +35,8 @@ An addon of the new kind
 2. uses nothing from Friendica but `Friendica\Contracts\`,
    and of the third-party code of Friendica only the [released interfaces](#third-party-interfaces),
 3. asks for its services instead of fetching them (no `DI`, no static calls into the core),
-4. does not use PHP superglobals (`$_GET`, `$_POST`, `$_REQUEST`, `$_SERVER`, `$_SESSION`, `$_COOKIE`, `$_FILES`),
-5. does not call `header()`, `setcookie()` or `exit`.
+4. does not use PHP superglobals (`$_GET`, `$_POST`, `$_REQUEST`, `$_SERVER`, `$_SESSION`, `$_COOKIE`, `$_FILES`, `$_ENV`, `$GLOBALS`) or `global`,
+5. does not call `header()`, `header_remove()`, `http_response_code()`, `setcookie()`, `setrawcookie()`, the `session_*()` functions or `exit`.
 
 Rule 2 rules out `DBA`, `Hook`, `Renderer`, model classes and helper classes alike.
 If an addon needs something that no contract offers, the contract is missing: it is added to the core first.
@@ -230,13 +230,19 @@ It queues a job with `Service\BackgroundJobs`. The arguments must be encodable a
 
 ## Checks
 
-**Status:** planned.
+**Status:** available.
 
-A PHPStan rule reports every use of something outside of the rules above in an addon with a `bootstrap.php`.
-It runs together with the other checks of the addons.
+The PHPStan rule `Friendica\Test\PHPStan\AddonContractsRule` reports in an addon with a `bootstrap.php`:
 
-The proof of concept reports the classes of Friendica outside of `Friendica\Contracts\`.
-Third-party classes that are not released, superglobals, `header()`, `setcookie()` and `exit` are still missing.
+* classes of Friendica outside of `Friendica\Contracts\`,
+* third-party classes of Friendica that are not released,
+* functions and constants of Friendica and its libraries,
+* superglobals, `global`, the forbidden functions of rule 5 and `filter_input()` and `getallheaders()`, which read the request.
+
+Libraries an addon brings itself are not affected.
+An addon repository registers the rule in `.tests/.phpstan.neon`, then `composer run addons:phpstan` runs it.
+It reads the code only: templates and calls by a name in a string are not checked.
+A class of Friendica is reported once per file, at its first use.
 
 ## Open points
 
