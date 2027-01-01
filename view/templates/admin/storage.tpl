@@ -13,7 +13,7 @@
 		<h2>{{$label_config}}</h2>
 
 		{{foreach from=$availablestorageforms item=$storage}}
-	<form action="{{$baseurl}}/admin/storage/{{$storage.prefix}}" method="post">
+	<form action="{{$baseurl}}/admin/storage/{{$storage.name|escape:'url'}}" method="post">
 		<input type='hidden' name='form_security_token' value="{{$form_security_token}}">
 		<h3>{{$storage.name}}</h3>
 		{{if $storage.form}}
