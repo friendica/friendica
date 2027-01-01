@@ -9,14 +9,14 @@ namespace Friendica\Worker;
 
 use Exception;
 use Friendica\Core\Protocol;
-use Friendica\Event\NotifierEndEvent;
-use Friendica\Event\NotifierNormalEvent;
 use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Event\NotifierEndEvent;
+use Friendica\Event\NotifierNormalEvent;
+use Friendica\Model\Circle;
 use Friendica\Model\Contact;
 use Friendica\Model\Conversation;
-use Friendica\Model\Circle;
 use Friendica\Model\GServer;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
@@ -26,8 +26,8 @@ use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\ActivityPub\Transmitter;
-use Friendica\Protocol\Diaspora;
 use Friendica\Protocol\Delivery;
+use Friendica\Protocol\Diaspora;
 use Friendica\Util\LDSignature;
 use Friendica\Util\Strings;
 

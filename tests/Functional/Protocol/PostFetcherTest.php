@@ -14,10 +14,10 @@ use Friendica\Event\FetchItemByLinkEvent;
 use Friendica\Network\HTTPClient\Capability\ICanSendHttpRequests;
 use Friendica\Post\LinkResolver;
 use Friendica\Protocol\PostFetcher;
+use Friendica\Test\FixtureTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
-use Friendica\Test\FixtureTestCase;
 
 class PostFetcherTest extends FixtureTestCase
 {

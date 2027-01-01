@@ -12,12 +12,12 @@ use Friendica\Content\Text\BBCode;
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;
 use Friendica\DI;
+use Friendica\Model\Item;
 use Friendica\Model\Post;
+use Friendica\Model\Tag;
 use Friendica\Module\BaseProfile;
 use Friendica\Network\HTTPException;
 use Friendica\Util\DateTimeFormat;
-use Friendica\Model\Item;
-use Friendica\Model\Tag;
 
 class Schedule extends BaseProfile
 {

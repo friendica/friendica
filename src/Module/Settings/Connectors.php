@@ -19,13 +19,13 @@ use Friendica\Event\ConnectorSettingsEvent;
 use Friendica\Event\ConnectorSettingsPostEvent;
 use Friendica\Model\Item;
 use Friendica\Model\User;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Friendica\Module\BaseSettings;
 use Friendica\Module\Response;
 use Friendica\Navigation\SystemMessages;
 use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Email;
 use Friendica\Util\Profiler;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 class Connectors extends BaseSettings

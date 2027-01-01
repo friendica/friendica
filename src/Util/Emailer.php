@@ -10,15 +10,15 @@ namespace Friendica\Util;
 use Friendica\App\BaseURL;
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
+use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
 use Friendica\Event\EmailerSendEvent;
 use Friendica\Event\EmailerSendPrepareEvent;
-use Friendica\Core\PConfig\Capability\IManagePersonalConfigValues;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Object\EMail\IEmail;
 use Friendica\Protocol\Email;
 use Friendica\Util\EMailer\NotifyMailBuilder;
 use Friendica\Util\EMailer\SystemMailBuilder;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**

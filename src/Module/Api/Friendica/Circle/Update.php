@@ -8,8 +8,8 @@
 namespace Friendica\Module\Api\Friendica\Circle;
 
 use Friendica\Database\DBA;
-use Friendica\Model\Contact;
 use Friendica\Model\Circle;
+use Friendica\Model\Contact;
 use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\BadRequestException;
 

@@ -18,8 +18,8 @@ use Friendica\Moderation\Entity\Report\Post as ReportPost;
 use Friendica\Moderation\Entity\Report\Rule as ReportRule;
 use Friendica\Object\Api\Mastodon\Account as MstdnAccount;
 use Friendica\Object\Api\Mastodon\Status as MstdnStatus;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class ReportTest extends TestCase
 {

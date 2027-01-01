@@ -7,6 +7,7 @@
 
 namespace Friendica\Module\Api\Mastodon;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -17,7 +18,6 @@ use Friendica\Model\Post\SearchIndex;
 use Friendica\Model\Tag;
 use Friendica\Module\BaseApi;
 use Friendica\Util\Network;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * @see https://docs.joinmastodon.org/methods/search/

@@ -8,8 +8,8 @@
 namespace Friendica\Test\Unit\Core\Config\ValueObject;
 
 use Friendica\Core\Config\ValueObject\Cache;
-use PHPUnit\Framework\TestCase;
 use ParagonIE\HiddenString\HiddenString;
+use PHPUnit\Framework\TestCase;
 use stdClass;
 
 class CacheTest extends TestCase

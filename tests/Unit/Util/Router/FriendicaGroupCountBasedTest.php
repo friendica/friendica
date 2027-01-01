@@ -11,8 +11,8 @@ use FastRoute\DataGenerator\GroupCountBased;
 use FastRoute\RouteCollector;
 use FastRoute\RouteParser\Std;
 use Friendica\Module\Special\Options;
-use PHPUnit\Framework\TestCase;
 use Friendica\Util\Router\FriendicaGroupCountBased;
+use PHPUnit\Framework\TestCase;
 
 class FriendicaGroupCountBasedTest extends TestCase
 {

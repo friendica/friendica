@@ -11,11 +11,11 @@ use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\App\Request;
 use Friendica\BaseModule;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Security\PasswordReset\ResetLinkSender;
 use Friendica\Security\Throttle\AttemptLimiter;
 use Friendica\Security\Throttle\ValueObject\Limit;
-use Friendica\Core\L10n;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 

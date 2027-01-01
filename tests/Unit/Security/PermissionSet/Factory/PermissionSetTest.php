@@ -8,8 +8,8 @@
 namespace Friendica\Test\Unit\Security\PermissionSet\Factory;
 
 use Friendica\Security\PermissionSet\Factory\PermissionSet;
-use PHPUnit\Framework\TestCase;
 use Friendica\Util\ACLFormatter;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 class PermissionSetTest extends TestCase

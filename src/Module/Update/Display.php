@@ -9,8 +9,8 @@ namespace Friendica\Module\Update;
 
 use Friendica\Model\Post;
 use Friendica\Module\Item\Display as DisplayModule;
-use Friendica\Util\DateTimeFormat;
 use Friendica\Network\HTTPException;
+use Friendica\Util\DateTimeFormat;
 
 /**
  * Asynchronous update class for the display

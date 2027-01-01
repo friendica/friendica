@@ -13,8 +13,8 @@ use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Event\JotNetworksEvent;
 use Friendica\Event\ModulePostRecipientEvent;
-use Friendica\Model\Contact;
 use Friendica\Model\Circle;
+use Friendica\Model\Contact;
 use Friendica\Model\User;
 
 /**

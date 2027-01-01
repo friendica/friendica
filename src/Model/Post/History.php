@@ -7,8 +7,8 @@
 
 namespace Friendica\Model\Post;
 
-use Friendica\Database\DBA;
 use Friendica\Database\Database;
+use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Post;
 

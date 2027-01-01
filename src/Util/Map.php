@@ -7,10 +7,10 @@
 
 namespace Friendica\Util;
 
+use Friendica\DI;
 use Friendica\Event\GenerateMapEvent;
 use Friendica\Event\GenerateNamedMapEvent;
 use Friendica\Event\MapGetCoordinatesEvent;
-use Friendica\DI;
 
 /**
  * Leaflet Map related functions

@@ -20,6 +20,7 @@
 use Friendica\App\Router;
 use Friendica\BaseModule;
 use Friendica\Content\Conversation\ConversationRenderer;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
@@ -36,7 +37,6 @@ use Friendica\Model\Post;
 use Friendica\Model\Tag;
 use Friendica\Network\HTTPException;
 use Friendica\Util\DateTimeFormat;
-use Friendica\Content\Post\Entity\PostMedia;
 
 function item_post(): void
 {

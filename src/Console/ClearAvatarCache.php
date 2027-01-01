@@ -8,9 +8,9 @@
 namespace Friendica\Console;
 
 use Friendica\Contact\Avatar;
+use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\L10n;
 use Friendica\Model\Contact;
-use Friendica\Core\Config\Capability\IManageConfigValues;
 
 /**
  * tool to clear the avatar file cache.

@@ -7,10 +7,10 @@
 
 namespace Friendica\Model\Post;
 
-use Friendica\Database\DBA;
 use Friendica\Core\Protocol;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
+use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Item;
 use Friendica\Model\Post;

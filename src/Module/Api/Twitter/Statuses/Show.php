@@ -8,11 +8,11 @@
 namespace Friendica\Module\Api\Twitter\Statuses;
 
 use Friendica\Database\DBA;
-use Friendica\Module\BaseApi;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
+use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\BadRequestException;
 
 /**

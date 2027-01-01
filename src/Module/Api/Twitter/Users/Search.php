@@ -8,9 +8,9 @@
 namespace Friendica\Module\Api\Twitter\Users;
 
 use Friendica\Database\DBA;
-use Friendica\Module\BaseApi;
 use Friendica\DI;
 use Friendica\Model\Contact;
+use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\BadRequestException;
 use Friendica\Network\HTTPException\NotFoundException;
 

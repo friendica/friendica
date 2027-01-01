@@ -8,10 +8,10 @@
 namespace Friendica\Factory\Api\Mastodon;
 
 use Exception;
-use Friendica\Network\HTTPException;
-use Friendica\Object\Api\Mastodon\Relationship as RelationshipEntity;
 use Friendica\BaseFactory;
 use Friendica\Model\Contact;
+use Friendica\Network\HTTPException;
+use Friendica\Object\Api\Mastodon\Relationship as RelationshipEntity;
 
 class Relationship extends BaseFactory
 {

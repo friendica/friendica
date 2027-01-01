@@ -8,13 +8,13 @@
 namespace Friendica\Test\src\Security\PermissionSet\Repository;
 
 use Friendica\Database\Database;
-use Friendica\Security\PermissionSet\Collection\PermissionSets;
-use Friendica\Security\PermissionSet\Exception\PermissionSetNotFoundException;
-use Friendica\Security\PermissionSet\Repository\PermissionSet as PermissionSetRepository;
-use Friendica\Security\PermissionSet\Entity\PermissionSet;
-use Friendica\Security\PermissionSet\Factory\PermissionSet as PermissionSetFactory;
-use Friendica\Test\FixtureTestCase;
 use Friendica\DI;
+use Friendica\Security\PermissionSet\Collection\PermissionSets;
+use Friendica\Security\PermissionSet\Entity\PermissionSet;
+use Friendica\Security\PermissionSet\Exception\PermissionSetNotFoundException;
+use Friendica\Security\PermissionSet\Factory\PermissionSet as PermissionSetFactory;
+use Friendica\Security\PermissionSet\Repository\PermissionSet as PermissionSetRepository;
+use Friendica\Test\FixtureTestCase;
 
 class PermissionSetTest extends FixtureTestCase
 {

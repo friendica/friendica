@@ -11,6 +11,7 @@ use Friendica\BaseFactory;
 use Friendica\Content\ContactSelector;
 use Friendica\Content\Conversation\PostInteractionCounts;
 use Friendica\Content\Item as ContentItem;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Smilies;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\RenderedContent;
@@ -34,7 +35,6 @@ use Friendica\Util\ACLFormatter;
 use ImagickException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
-use Friendica\Content\Post\Entity\PostMedia;
 
 class Status extends BaseFactory
 {

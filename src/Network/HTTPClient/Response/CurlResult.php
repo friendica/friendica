@@ -9,8 +9,8 @@ namespace Friendica\Network\HTTPClient\Response;
 
 use Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses;
 use Friendica\Network\HTTPException\UnprocessableEntityException;
-use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\Stream;
+use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\StreamInterface;
 use Psr\Log\LoggerInterface;
 

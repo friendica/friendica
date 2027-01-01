@@ -8,10 +8,10 @@
 namespace Friendica\Console;
 
 use Console_Table;
-use Friendica\Service\Addon\AddonFactory;
 use Friendica\App\Mode;
-use Friendica\Core\L10n;
 use Friendica\Core\Addon\AddonHelper;
+use Friendica\Core\L10n;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Util\Strings;
 use RuntimeException;
 

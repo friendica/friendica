@@ -7,8 +7,8 @@
 
 namespace Friendica\Module\Api\Twitter\Lists;
 
-use Friendica\Module\BaseApi;
 use Friendica\Model\Contact;
+use Friendica\Module\BaseApi;
 
 /**
  * Returns all lists the user subscribes to.

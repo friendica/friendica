@@ -15,9 +15,9 @@ use Friendica\Object\EMail\IEmail;
 use Friendica\Test\Util\SampleMailBuilder;
 use Friendica\Test\Util\VFSTrait;
 use Friendica\Util\EMailer\MailBuilder;
-use Psr\Log\NullLogger;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * This class tests the "MailBuilder" (@see MailBuilder )

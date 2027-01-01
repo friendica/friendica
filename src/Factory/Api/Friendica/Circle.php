@@ -9,9 +9,9 @@ namespace Friendica\Factory\Api\Friendica;
 
 use Friendica\BaseFactory;
 use Friendica\Database\Database;
+use Friendica\Factory\Api\Twitter\User as TwitterUser;
 use Friendica\Network\HTTPException;
 use Psr\Log\LoggerInterface;
-use Friendica\Factory\Api\Twitter\User as TwitterUser;
 
 class Circle extends BaseFactory
 {

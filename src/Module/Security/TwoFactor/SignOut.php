@@ -14,8 +14,8 @@ use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\User\Cookie;
 use Friendica\Module\Response;
-use Friendica\Util\Profiler;
 use Friendica\Security\TwoFactor;
+use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 
 /**

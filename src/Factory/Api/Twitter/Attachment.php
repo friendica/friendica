@@ -8,10 +8,10 @@
 namespace Friendica\Factory\Api\Twitter;
 
 use Friendica\BaseFactory;
-use Friendica\Network\HTTPException;
-use Friendica\Model\Post;
-use Psr\Log\LoggerInterface;
 use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Model\Post;
+use Friendica\Network\HTTPException;
+use Psr\Log\LoggerInterface;
 
 class Attachment extends BaseFactory
 {

@@ -9,8 +9,8 @@ namespace Friendica\Test\Unit\Util;
 
 use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Util\Profiler;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class ProfilerTest extends TestCase
 {

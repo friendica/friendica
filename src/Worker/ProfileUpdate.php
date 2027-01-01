@@ -9,9 +9,9 @@ namespace Friendica\Worker;
 
 use Friendica\Core\Worker;
 use Friendica\DI;
+use Friendica\Protocol\ActivityPub;
 use Friendica\Protocol\Delivery;
 use Friendica\Protocol\Diaspora;
-use Friendica\Protocol\ActivityPub;
 
 /**
  * Send updated profile data to Diaspora and ActivityPub

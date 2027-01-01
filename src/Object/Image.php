@@ -15,10 +15,10 @@ use Friendica\Core\System;
 use Friendica\DI;
 use Friendica\Util\Images;
 use Friendica\Util\Strings;
+use GdImage;
 use Imagick;
 use ImagickDraw;
 use ImagickPixel;
-use GdImage;
 use kornrunner\Blurhash\Blurhash;
 
 /**

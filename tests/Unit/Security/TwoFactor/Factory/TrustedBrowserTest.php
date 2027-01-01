@@ -8,9 +8,9 @@
 namespace Friendica\Test\Unit\Security\TwoFactor\Factory;
 
 use Friendica\Security\TwoFactor\Factory\TrustedBrowser;
-use PHPUnit\Framework\TestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 class TrustedBrowserTest extends TestCase

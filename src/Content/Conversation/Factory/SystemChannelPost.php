@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Friendica\Content\Conversation\Factory;
 
-use Friendica\Content\Conversation\Repository\UserDefinedChannel;
-use Friendica\Content\Conversation\Factory\Activity as ActivityFactory;
-use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Content\Conversation\Entity\Channel;
+use Friendica\Content\Conversation\Factory\Activity as ActivityFactory;
+use Friendica\Content\Conversation\Repository\UserDefinedChannel;
+use Friendica\Core\Config\Capability\IManageConfigValues;
 use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;

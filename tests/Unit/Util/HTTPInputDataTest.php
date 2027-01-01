@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\Util;
 
-use PHPUnit\Framework\TestCase;
 use Friendica\Test\Util\HTTPInputDataDouble;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Testing HTTPInputData

@@ -7,8 +7,8 @@
 
 namespace Friendica\Model\Post;
 
-use Friendica\Database\DBA;
 use BadMethodCallException;
+use Friendica\Database\DBA;
 
 class DeliveryData
 {

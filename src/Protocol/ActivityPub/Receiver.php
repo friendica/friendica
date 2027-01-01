@@ -7,16 +7,17 @@
 
 namespace Friendica\Protocol\ActivityPub;
 
-use Friendica\Database\DBA;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\HTML;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Protocol;
 use Friendica\Core\System;
 use Friendica\Core\Worker;
 use Friendica\Database\Database;
+use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
 use Friendica\Model\APContact;
+use Friendica\Model\Contact;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Model\Tag;
@@ -30,7 +31,6 @@ use Friendica\Util\LDSignature;
 use Friendica\Util\Network;
 use Friendica\Util\ParseUrl;
 use Friendica\Util\Strings;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * ActivityPub Receiver Protocol class

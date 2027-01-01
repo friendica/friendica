@@ -10,14 +10,14 @@ namespace Friendica\Module\Api\Mastodon;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\AppHelper;
-use Friendica\Core\L10n;
-use Friendica\DI;
 use Friendica\Content\Conversation\Factory\Channel as ChannelFactory;
 use Friendica\Content\Conversation\Repository;
 use Friendica\Content\GroupManager;
-use Friendica\Module\BaseApi;
+use Friendica\Core\L10n;
+use Friendica\DI;
 use Friendica\Model\Circle;
 use Friendica\Module\Api\ApiResponse;
+use Friendica\Module\BaseApi;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 

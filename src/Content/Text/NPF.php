@@ -9,9 +9,9 @@ namespace Friendica\Content\Text;
 
 use DOMDocument;
 use DOMElement;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Model\Photo;
 use Friendica\Model\Post;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Tumblr Neue Post Format

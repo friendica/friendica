@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\Model\Log;
 
-use Friendica\Util\ReversedFileReader;
 use Friendica\Model\Log\ParsedLogIterator;
+use Friendica\Util\ReversedFileReader;
 use PHPUnit\Framework\TestCase;
 
 /**

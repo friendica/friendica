@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Unit\Module;
 
 use Friendica\App;
-use Friendica\Core\Event\EventDispatcher;
 use Friendica\Core\EarlyExitException;
+use Friendica\Core\Event\EventDispatcher;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Event\ParseLinkEvent;

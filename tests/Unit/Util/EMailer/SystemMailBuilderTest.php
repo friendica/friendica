@@ -13,9 +13,9 @@ use Friendica\Core\L10n;
 use Friendica\Test\Util\VFSTrait;
 use Friendica\Util\EMailer\MailBuilder;
 use Friendica\Util\EMailer\SystemMailBuilder;
-use Psr\Log\NullLogger;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 class SystemMailBuilderTest extends TestCase
 {

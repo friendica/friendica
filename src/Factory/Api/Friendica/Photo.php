@@ -15,8 +15,8 @@ use Friendica\Model\Item;
 use Friendica\Model\Photo as ModelPhoto;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException;
-use Psr\Log\LoggerInterface;
 use Friendica\Util\Images;
+use Psr\Log\LoggerInterface;
 
 class Photo extends BaseFactory
 {

@@ -7,8 +7,8 @@
 
 namespace Friendica\Render;
 
-use Smarty;
 use Friendica\Core\Renderer;
+use Smarty;
 
 /**
  * Friendica extension of the Smarty3 template engine

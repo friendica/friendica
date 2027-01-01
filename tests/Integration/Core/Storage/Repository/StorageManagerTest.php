@@ -11,30 +11,30 @@ namespace Friendica\Test\Integration\Core\Storage\Repository;
 
 use Dice\Dice;
 use Friendica\Core\Config\Capability\IManageConfigValues;
+use Friendica\Core\Config\Factory\Config;
 use Friendica\Core\Hook;
+use Friendica\Core\Hooks\HookEventBridge;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleSessions;
-use PHPUnit\Framework\MockObject\MockObject;
 use Friendica\Core\Session\Type\Memory;
-use Friendica\Core\Storage\Exception\InvalidClassStorageException;
 use Friendica\Core\Storage\Capability\ICanReadFromStorage;
 use Friendica\Core\Storage\Capability\ICanWriteToStorage;
+use Friendica\Core\Storage\Exception\InvalidClassStorageException;
 use Friendica\Core\Storage\Exception\StorageException;
 use Friendica\Core\Storage\Repository\StorageManager;
+use Friendica\Core\Storage\Type;
 use Friendica\Core\Storage\Type\Filesystem;
 use Friendica\Core\Storage\Type\SystemResource;
 use Friendica\Database\Database;
 use Friendica\DI;
-use Friendica\Core\Config\Factory\Config;
-use Friendica\Core\Hooks\HookEventBridge;
-use Friendica\Core\Storage\Type;
 use Friendica\Test\DatabaseTestCase;
 use Friendica\Test\Util\CreateDatabaseTrait;
 use Friendica\Test\Util\Database\StaticDatabase;
 use Friendica\Test\Util\FakeEventDispatcher;
-use org\bovigo\vfs\vfsStream;
-use Psr\Log\NullLogger;
 use Friendica\Test\Util\SampleStorageBackend;
+use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\NullLogger;
 
 class StorageManagerTest extends DatabaseTestCase
 {

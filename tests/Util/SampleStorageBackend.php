@@ -8,8 +8,8 @@
 namespace Friendica\Test\Util;
 
 use Friendica\Core\Hook;
-use Friendica\Core\Storage\Capability\ICanWriteToStorage;
 use Friendica\Core\L10n;
+use Friendica\Core\Storage\Capability\ICanWriteToStorage;
 
 /**
  * A backend storage example class

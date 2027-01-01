@@ -9,12 +9,12 @@ namespace Friendica\Content\Text;
 
 use DOMDocument;
 use DOMXPath;
-use Friendica\Protocol\HTTP\MediaType;
 use Friendica\Core\Renderer;
 use Friendica\Core\Search;
 use Friendica\DI;
 use Friendica\Event\HtmlToBbcodeEndEvent;
 use Friendica\Model\Contact;
+use Friendica\Protocol\HTTP\MediaType;
 use Friendica\Util\Strings;
 use Friendica\Util\XML;
 use GuzzleHttp\Psr7\Uri;

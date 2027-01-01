@@ -7,8 +7,8 @@
 
 namespace Friendica\Core;
 
-use Friendica\Service\Addon\AddonFactory;
 use Friendica\DI;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Util\Strings;
 
 /**

@@ -8,6 +8,7 @@
 namespace Friendica\Protocol;
 
 use Friendica\Content\Feature;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Cache\Enum\Duration;
@@ -40,7 +41,6 @@ use Friendica\Util\Strings;
 use Friendica\Util\XML;
 use GuzzleHttp\Psr7\Uri;
 use SimpleXMLElement;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * This class contains functions to communicate via the Diaspora protocol

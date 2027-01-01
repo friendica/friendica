@@ -8,9 +8,9 @@
 namespace Friendica\Module\Admin;
 
 use Friendica\Core\Renderer;
-use Friendica\DI;
-use Friendica\Core\Storage\Exception\InvalidClassStorageException;
 use Friendica\Core\Storage\Capability\ICanConfigureStorage;
+use Friendica\Core\Storage\Exception\InvalidClassStorageException;
+use Friendica\DI;
 use Friendica\Module\BaseAdmin;
 
 class Storage extends BaseAdmin

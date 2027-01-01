@@ -14,8 +14,8 @@ use Friendica\Model\Photo;
 use Friendica\Module\BaseSettings;
 use Friendica\Network\HTTPException;
 use Friendica\Object\Image;
-use Friendica\Util\Strings;
 use Friendica\Util\Proxy;
+use Friendica\Util\Strings;
 
 class Index extends BaseSettings
 {

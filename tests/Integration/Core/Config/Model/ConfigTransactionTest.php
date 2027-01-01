@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace Friendica\Test\Integration\Core\Config\Model;
 
 use Friendica\Core\Config\Capability\ISetConfigValuesTransactionally;
-use Friendica\Core\Config\Model\DatabaseConfig;
 use Friendica\Core\Config\Model\ConfigTransaction;
+use Friendica\Core\Config\Model\DatabaseConfig;
 use Friendica\Core\Config\ValueObject\Cache;
 use Friendica\Database\Database;
 use Friendica\Test\FixtureTestCase;

@@ -10,6 +10,7 @@ namespace Friendica\Module;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\BaseModule;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
@@ -21,7 +22,6 @@ use Friendica\Util;
 use Friendica\Util\Profiler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
-use Friendica\Content\Post\Entity\PostMedia;
 
 class ParseUrl extends BaseModule
 {

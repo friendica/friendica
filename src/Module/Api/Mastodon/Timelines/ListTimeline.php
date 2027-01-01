@@ -10,6 +10,7 @@ namespace Friendica\Module\Api\Mastodon\Timelines;
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
 use Friendica\AppHelper;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\L10n;
 use Friendica\Database\DBA;
 use Friendica\DI;
@@ -26,7 +27,6 @@ use Friendica\Object\Api\Mastodon\TimelineOrderByTypes;
 use Friendica\Protocol\Activity;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * @see https://docs.joinmastodon.org/methods/timelines/

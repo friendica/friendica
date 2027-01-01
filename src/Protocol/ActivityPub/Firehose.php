@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Friendica\Protocol\ActivityPub;
 
-use Friendica\Content\Text\HTML;
-use Friendica\Content\Item as ContentItem;
 use Friendica\Content\Conversation\Repository\UserDefinedChannel;
+use Friendica\Content\Item as ContentItem;
+use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
 use Friendica\Model\Contact;
 use Friendica\Model\Post\Engagement;

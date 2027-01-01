@@ -7,9 +7,9 @@
 
 namespace Friendica\Module\Api\Twitter\Account;
 
-use Friendica\Module\BaseApi;
 use Friendica\DI;
 use Friendica\Model\Photo;
+use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException;
 
 /**

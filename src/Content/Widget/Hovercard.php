@@ -11,10 +11,10 @@ use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
 use Friendica\Database\DBA;
 use Friendica\Model\Contact;
-use Friendica\Network\HTTPException;
-use Friendica\Util\Strings;
 use Friendica\Model\Tag;
 use Friendica\Model\User;
+use Friendica\Network\HTTPException;
+use Friendica\Util\Strings;
 
 readonly class Hovercard
 {

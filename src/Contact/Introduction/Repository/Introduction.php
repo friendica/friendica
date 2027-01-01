@@ -8,10 +8,10 @@
 namespace Friendica\Contact\Introduction\Repository;
 
 use Friendica\BaseRepository;
-use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
-use Friendica\Contact\Introduction\Exception\IntroductionPersistenceException;
 use Friendica\Contact\Introduction\Collection\Introductions as IntroductionsCollection;
 use Friendica\Contact\Introduction\Entity\Introduction as IntroductionEntity;
+use Friendica\Contact\Introduction\Exception\IntroductionNotFoundException;
+use Friendica\Contact\Introduction\Exception\IntroductionPersistenceException;
 use Friendica\Contact\Introduction\Factory\Introduction as IntroductionFactory;
 use Friendica\Database\Database;
 use Friendica\Network\HTTPException\NotFoundException;

@@ -8,8 +8,8 @@
 namespace Friendica;
 
 use Friendica\App\Router;
-use Friendica\Capabilities\ICanHandleRequests;
 use Friendica\Capabilities\ICanCreateResponses;
+use Friendica\Capabilities\ICanHandleRequests;
 use Friendica\Capabilities\IRequestHandler;
 use Friendica\Core\EarlyExitException;
 use Friendica\Core\L10n;

@@ -9,12 +9,12 @@ namespace Friendica\Profile\ProfileField\Repository;
 
 use Friendica\BaseRepository;
 use Friendica\Database\Database;
+use Friendica\Profile\ProfileField\Collection;
+use Friendica\Profile\ProfileField\Entity;
 use Friendica\Profile\ProfileField\Exception\ProfileFieldNotFoundException;
 use Friendica\Profile\ProfileField\Exception\ProfileFieldPersistenceException;
 use Friendica\Profile\ProfileField\Exception\UnexpectedPermissionSetException;
 use Friendica\Profile\ProfileField\Factory\ProfileField as ProfileFieldFactory;
-use Friendica\Profile\ProfileField\Entity;
-use Friendica\Profile\ProfileField\Collection;
 use Friendica\Security\PermissionSet\Repository\PermissionSet as PermissionSetRepository;
 use Friendica\Util\DateTimeFormat;
 use Psr\Log\LoggerInterface;

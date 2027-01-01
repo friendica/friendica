@@ -9,13 +9,13 @@ namespace Friendica\Protocol\ActivityPub;
 
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Protocol;
+use Friendica\Core\Worker;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\APContact;
-use Friendica\Model\Contact;
 use Friendica\Model\Circle;
+use Friendica\Model\Contact;
 use Friendica\Model\Item;
-use Friendica\Core\Worker;
 use Friendica\Model\Post;
 use Friendica\Model\User;
 use Friendica\Protocol\Activity;

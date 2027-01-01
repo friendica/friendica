@@ -9,8 +9,8 @@ namespace Friendica\Security;
 
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Model\Contact;
 use Friendica\Model\Circle;
+use Friendica\Model\Contact;
 use Friendica\Model\User;
 
 /**

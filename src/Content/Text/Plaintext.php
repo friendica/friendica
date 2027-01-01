@@ -7,13 +7,13 @@
 
 namespace Friendica\Content\Text;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\DI;
 use Friendica\Model\Photo;
 use Friendica\Model\Post;
 use Friendica\Util\Network;
 use IntlChar;
-use Friendica\Content\Post\Entity\PostMedia;
 
 class Plaintext
 {

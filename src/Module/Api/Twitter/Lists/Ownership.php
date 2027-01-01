@@ -13,9 +13,9 @@ use Friendica\AppHelper;
 use Friendica\Core\L10n;
 use Friendica\Database\Database;
 use Friendica\Factory\Api\Friendica\Circle as FriendicaCircle;
-use Friendica\Module\BaseApi;
 use Friendica\Model\Contact;
 use Friendica\Module\Api\ApiResponse;
+use Friendica\Module\BaseApi;
 use Friendica\Util\Profiler;
 use Psr\Log\LoggerInterface;
 

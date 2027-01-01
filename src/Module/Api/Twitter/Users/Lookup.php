@@ -7,8 +7,8 @@
 
 namespace Friendica\Module\Api\Twitter\Users;
 
-use Friendica\Module\BaseApi;
 use Friendica\DI;
+use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\NotFoundException;
 
 /**

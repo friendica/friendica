@@ -15,9 +15,9 @@ use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Item;
 use Friendica\Model\Post;
 use Friendica\Module\Response;
+use Friendica\Network\HTTPException;
 use Friendica\Protocol\DFRN;
 use Friendica\Util\Profiler;
-use Friendica\Network\HTTPException;
 use Psr\Log\LoggerInterface;
 
 /**

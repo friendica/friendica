@@ -8,16 +8,16 @@
 namespace Friendica\Module\Contact;
 
 use Friendica\App;
-use Friendica\Core\L10n;
-use Friendica\Core\Session\Capability\IHandleUserSessions;
-use Friendica\Module\Response;
-use Friendica\Util\Profiler;
-use Psr\Log\LoggerInterface;
 use Friendica\Content\Widget;
+use Friendica\Core\L10n;
 use Friendica\Core\Renderer;
+use Friendica\Core\Session\Capability\IHandleUserSessions;
 use Friendica\Model\Contact;
 use Friendica\Module\Contact as ModuleContact;
+use Friendica\Module\Response;
 use Friendica\Network\HTTPException;
+use Friendica\Util\Profiler;
+use Psr\Log\LoggerInterface;
 
 class Suggestions extends \Friendica\BaseModule
 {

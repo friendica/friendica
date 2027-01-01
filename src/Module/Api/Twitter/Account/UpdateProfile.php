@@ -8,10 +8,10 @@
 namespace Friendica\Module\Api\Twitter\Account;
 
 use Friendica\Database\DBA;
-use Friendica\Module\BaseApi;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Model\Profile;
+use Friendica\Module\BaseApi;
 
 /**
  * Update user profile

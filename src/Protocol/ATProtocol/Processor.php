@@ -11,6 +11,7 @@
 namespace Friendica\Protocol\ATProtocol;
 
 use Friendica\App\BaseURL;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Core\Protocol;
 use Friendica\Database\Database;
 use Friendica\Database\DBA;
@@ -27,7 +28,6 @@ use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Class to process AT protocol messages

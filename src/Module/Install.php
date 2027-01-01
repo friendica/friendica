@@ -23,8 +23,8 @@ use Friendica\Network\HTTPException;
 use Friendica\Util\BasePath;
 use Friendica\Util\Profiler;
 use Friendica\Util\Temporal;
-use Psr\Log\LoggerInterface;
 use GuzzleHttp\Psr7\Uri;
+use Psr\Log\LoggerInterface;
 
 class Install extends BaseModule
 {

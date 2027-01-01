@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Unit\Event;
 
-use Friendica\Event\ModulePostRecipientEvent;
 use Friendica\Core\Event\NamedEvent;
+use Friendica\Event\ModulePostRecipientEvent;
 use Friendica\Module\Smilies;
 use PHPUnit\Framework\TestCase;
 

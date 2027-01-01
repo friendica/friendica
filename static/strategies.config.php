@@ -7,8 +7,8 @@
 
 use Friendica\Core\Cache;
 use Friendica\Core\Hooks\Util\StrategiesFileManager;
-use Friendica\Core\Logger\Type;
 use Friendica\Core\KeyValueStorage;
+use Friendica\Core\Logger\Type;
 use Friendica\Core\PConfig;
 use Psr\Log;
 

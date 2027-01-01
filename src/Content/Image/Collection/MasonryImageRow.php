@@ -7,8 +7,8 @@
 
 namespace Friendica\Content\Image\Collection;
 
-use Friendica\Content\Image\Entity;
 use Friendica\BaseCollection;
+use Friendica\Content\Image\Entity;
 use Friendica\Content\Image\Entity\MasonryImage;
 
 class MasonryImageRow extends BaseCollection

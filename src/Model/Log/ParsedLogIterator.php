@@ -7,8 +7,8 @@
 
 namespace Friendica\Model\Log;
 
-use Friendica\Util\ReversedFileReader;
 use Friendica\Object\Log\ParsedLogLine;
+use Friendica\Util\ReversedFileReader;
 
 /**
  * An iterator which returns `\Friendica\Object\Log\ParsedLogLine` instances

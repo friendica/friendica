@@ -8,9 +8,9 @@
 namespace Friendica\Factory\Api\Mastodon;
 
 use Friendica\BaseFactory;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Model\Post;
 use Friendica\Network\HTTPException;
-use Friendica\Content\Post\Entity\PostMedia;
 
 class Card extends BaseFactory
 {

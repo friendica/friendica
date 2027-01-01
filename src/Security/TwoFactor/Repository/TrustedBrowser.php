@@ -8,9 +8,9 @@
 namespace Friendica\Security\TwoFactor\Repository;
 
 use Friendica\Database\Database;
+use Friendica\Security\TwoFactor\Collection\TrustedBrowsers as TrustedBrowsersCollection;
 use Friendica\Security\TwoFactor\Exception\TrustedBrowserNotFoundException;
 use Friendica\Security\TwoFactor\Exception\TrustedBrowserPersistenceException;
-use Friendica\Security\TwoFactor\Collection\TrustedBrowsers as TrustedBrowsersCollection;
 use Friendica\Security\TwoFactor\Factory\TrustedBrowser as TrustedBrowserFactory;
 use Friendica\Security\TwoFactor\Model\TrustedBrowser as TrustedBrowserModel;
 use Psr\Log\LoggerInterface;

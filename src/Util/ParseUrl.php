@@ -8,22 +8,22 @@
 namespace Friendica\Util;
 
 use DOMDocument;
-use DOMXPath;
 use DOMElement;
-use Friendica\Content\Text\HTML;
-use Friendica\Protocol\HTTP\MediaType;
-use Friendica\Database\Database;
-use Friendica\Event\GetSiteInfoEvent;
-use Friendica\Database\DBA;
-use Friendica\DI;
-use Friendica\Network\HTTPClient\Client\HttpClientAccept;
-use Friendica\Network\HTTPException;
-use Friendica\Network\HTTPClient\Client\HttpClientOptions;
-use Friendica\Network\HTTPClient\Client\HttpClientRequest;
+use DOMXPath;
 use Embera\Embera;
 use Friendica\Content\Text\BBCode;
+use Friendica\Content\Text\HTML;
 use Friendica\Core\Cache\Enum\Duration;
+use Friendica\Database\Database;
+use Friendica\Database\DBA;
+use Friendica\DI;
+use Friendica\Event\GetSiteInfoEvent;
 use Friendica\Model\Post;
+use Friendica\Network\HTTPClient\Client\HttpClientAccept;
+use Friendica\Network\HTTPClient\Client\HttpClientOptions;
+use Friendica\Network\HTTPClient\Client\HttpClientRequest;
+use Friendica\Network\HTTPException;
+use Friendica\Protocol\HTTP\MediaType;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 

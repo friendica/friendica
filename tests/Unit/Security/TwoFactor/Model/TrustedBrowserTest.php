@@ -8,9 +8,9 @@
 namespace Friendica\Test\Unit\Security\TwoFactor\Model;
 
 use Friendica\Security\TwoFactor\Model\TrustedBrowser;
-use PHPUnit\Framework\TestCase;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
+use PHPUnit\Framework\TestCase;
 
 class TrustedBrowserTest extends TestCase
 {

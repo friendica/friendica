@@ -8,8 +8,8 @@
 namespace Friendica\Factory\Api\Twitter;
 
 use Friendica\BaseFactory;
-use Friendica\Network\HTTPException;
 use Friendica\Model\Tag;
+use Friendica\Network\HTTPException;
 use Psr\Log\LoggerInterface;
 
 class Hashtag extends BaseFactory

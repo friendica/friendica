@@ -7,13 +7,13 @@
 
 namespace Friendica\Module\Api\Friendica\Profile;
 
-use Friendica\Profile\ProfileField\Collection\ProfileFields;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\Search;
 use Friendica\DI;
 use Friendica\Model\Profile;
 use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException;
+use Friendica\Profile\ProfileField\Collection\ProfileFields;
 
 /**
  * API endpoint: /api/friendica/profile/show

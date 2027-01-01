@@ -7,8 +7,8 @@
 
 namespace Friendica\Util;
 
-use Friendica\Core\Cache\Enum\Duration;
 use Exception;
+use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\System;
 use Friendica\DI;
 use Friendica\Network\HTTPClient\Client\HttpClientOptions;

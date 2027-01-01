@@ -15,6 +15,7 @@ use DOMXPath;
 use Friendica\App;
 use Friendica\Contact\LocalRelationship\Entity\LocalRelationship;
 use Friendica\Content\PageInfo;
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Content\Text\HTML;
 use Friendica\Core\Protocol;
@@ -36,7 +37,6 @@ use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
 use Friendica\Util\XML;
 use GuzzleHttp\Exception\TransferException;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * This class contain functions to import feeds (RSS/RDF/Atom)

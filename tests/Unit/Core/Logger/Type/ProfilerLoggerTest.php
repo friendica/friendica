@@ -10,10 +10,10 @@ namespace Friendica\Test\Unit\Core\Logger\Type;
 use Friendica\Core\Logger\Type\ProfilerLogger;
 use Friendica\Test\LoggerDataTrait;
 use Friendica\Util\Profiler;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 
 class ProfilerLoggerTest extends TestCase
 {

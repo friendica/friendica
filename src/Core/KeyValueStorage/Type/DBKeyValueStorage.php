@@ -7,8 +7,8 @@
 
 namespace Friendica\Core\KeyValueStorage\Type;
 
-use Friendica\Core\PConfig\Util\ValueConversion;
 use Friendica\Core\KeyValueStorage\Exceptions\KeyValueStoragePersistenceException;
+use Friendica\Core\PConfig\Util\ValueConversion;
 use Friendica\Database\Database;
 
 /**

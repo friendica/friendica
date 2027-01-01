@@ -8,8 +8,8 @@
 namespace Friendica\Contact\Introduction\Factory;
 
 use Friendica\BaseFactory;
-use Friendica\Contact\Introduction\Entity;
 use Friendica\Capabilities\ICanCreateFromTableRow;
+use Friendica\Contact\Introduction\Entity;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Strings;
 

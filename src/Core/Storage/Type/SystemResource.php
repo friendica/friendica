@@ -7,9 +7,9 @@
 
 namespace Friendica\Core\Storage\Type;
 
+use Friendica\Core\Storage\Capability\ICanReadFromStorage;
 use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Core\Storage\Exception\StorageException;
-use Friendica\Core\Storage\Capability\ICanReadFromStorage;
 
 /**
  * System resource storage class

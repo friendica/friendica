@@ -18,9 +18,9 @@ use Friendica\Security\LoginCode\CodeMail;
 use Friendica\Security\LoginCode\EmailCodeLogin;
 use Friendica\Security\LoginCode\Factory\PendingCode as PendingCodeFactory;
 use Friendica\Security\LoginCode\Repository\PendingCode as PendingCodeRepository;
+use Friendica\Security\LoginCode\ValueObject\Ticket;
 use Friendica\Security\Throttle\AttemptLimiter;
 use Friendica\Security\Throttle\Repository\Attempts;
-use Friendica\Security\LoginCode\ValueObject\Ticket;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

@@ -7,6 +7,7 @@
 
 namespace Friendica\Model\Post;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Content\Text\BBCode;
 use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
@@ -21,7 +22,6 @@ use Friendica\Protocol\Activity;
 use Friendica\Protocol\ActivityPub\Receiver;
 use Friendica\Protocol\Relay;
 use Friendica\Util\DateTimeFormat;
-use Friendica\Content\Post\Entity\PostMedia;
 
 class Engagement
 {

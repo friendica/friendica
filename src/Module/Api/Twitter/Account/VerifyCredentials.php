@@ -7,8 +7,8 @@
 
 namespace Friendica\Module\Api\Twitter\Account;
 
-use Friendica\Module\BaseApi;
 use Friendica\DI;
+use Friendica\Module\BaseApi;
 
 /**
  * Returns an HTTP 200 OK response code and a representation of the requesting user if authentication was successful;

@@ -7,6 +7,7 @@
 
 namespace Friendica\Module\Api\Mastodon;
 
+use Friendica\Content\Post\Entity\PostMedia;
 use Friendica\Database\DBA;
 use Friendica\DI;
 use Friendica\Model\Attach;
@@ -17,7 +18,6 @@ use Friendica\Model\Post;
 use Friendica\Module\BaseApi;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Util\Strings;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * @see https://docs.joinmastodon.org/methods/statuses/media/

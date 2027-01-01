@@ -7,8 +7,8 @@
 
 namespace Friendica\Test\Unit\Contact\FriendSuggest\Factory;
 
-use Friendica\Contact\FriendSuggest\Factory\FriendSuggest;
 use Friendica\Contact\FriendSuggest\Entity;
+use Friendica\Contact\FriendSuggest\Factory\FriendSuggest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

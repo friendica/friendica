@@ -7,7 +7,6 @@
 
 namespace Friendica\Module\Admin\Addons;
 
-use Friendica\Service\Addon\AddonFactory;
 use Friendica\Content\Text\Markdown;
 use Friendica\Core\Addon\AddonInfo;
 use Friendica\Core\Addon\Exception\InvalidAddonException;
@@ -15,6 +14,7 @@ use Friendica\Core\Renderer;
 use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Module\BaseAdmin;
+use Friendica\Service\Addon\AddonFactory;
 use Friendica\Util\Strings;
 
 class Details extends BaseAdmin

@@ -7,17 +7,17 @@
 
 namespace Friendica\Model;
 
+use Friendica\Content\Post\Entity\PostMedia;
+use Friendica\Core\Storage\Exception\InvalidClassStorageException;
+use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Core\System;
 use Friendica\Database\DBA;
 use Friendica\DI;
-use Friendica\Core\Storage\Exception\InvalidClassStorageException;
-use Friendica\Core\Storage\Exception\ReferenceStorageException;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Object\Image;
+use Friendica\Security\Security;
 use Friendica\Util\DateTimeFormat;
 use Friendica\Util\Mimetype;
-use Friendica\Security\Security;
-use Friendica\Content\Post\Entity\PostMedia;
 
 /**
  * Class to handle attach database table
