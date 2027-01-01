@@ -1021,7 +1021,7 @@ class Item
 	{
 		if ($preview) {
 			$post['body'] = Attach::addAttachmentToBody($post['body'], $post['uid']);
-		} else {
+		} elseif (empty($post['mirrored'])) {
 			Attach::setPermissionFromBody($post);
 		}
 		$post['body'] = preg_replace_callback(

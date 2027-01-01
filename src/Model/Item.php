@@ -216,11 +216,13 @@ class Item
 
 		DI::logger()->info('Updating per single row method', ['fields' => $fields, 'condition' => $condition]);
 
-		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'author-network', 'quote-uri-id'], $condition);
+		$items = Post::select(['id', 'origin', 'uri-id', 'uid', 'author-id', 'author-network', 'quote-uri-id'], $condition);
 
 		$notify_items = [];
 
 		while ($item = DBA::fetch($items)) {
+			$author_uid = $item['origin'] ? User::getIdForContactId($item['author-id']) : 0;
+
 			if (!empty($fields['body'])) {
 				if (!empty($item['quote-uri-id'])) {
 					$fields['body'] = BBCode::removeSharedData($fields['body']);
@@ -242,12 +244,12 @@ class Item
 
 				// Remove all media attachments from the body and store them in the post-media table
 				// @todo On shared postings (Diaspora style and commented reshare) don't fetch content from the shared part
-				$content_fields['raw-body'] = Post\Media::insertFromBody($item['uri-id'], $content_fields['raw-body']);
+				$content_fields['raw-body'] = Post\Media::insertFromBody($item['uri-id'], $content_fields['raw-body'], uid: $author_uid);
 				$content_fields['raw-body'] = self::setHashtags($content_fields['raw-body']);
 
-				Post\Media::insertFromRelevantUrl($item['uri-id'], $content_fields['raw-body'], $fields['body'], $item['author-network']);
+				Post\Media::insertFromRelevantUrl($item['uri-id'], $content_fields['raw-body'], $fields['body'], $item['author-network'], $author_uid);
 
-				Post\Media::insertFromAttachmentData($item['uri-id'], $fields['body']);
+				Post\Media::insertFromAttachmentData($item['uri-id'], $fields['body'], $author_uid);
 				$content_fields['raw-body'] = BBCode::removeAttachment($content_fields['raw-body']);
 
 				Post\Content::update($item['uri-id'], $content_fields);
@@ -262,7 +264,7 @@ class Item
 			}
 
 			if (!empty($fields['attach'])) {
-				Post\Media::insertFromAttachment($item['uri-id'], $fields['attach']);
+				Post\Media::insertFromAttachment($item['uri-id'], $fields['attach'], $author_uid);
 			}
 
 			// We only need to notify others when it is an original entry from us.
@@ -660,6 +662,9 @@ class Item
 			$item['network'] = trim((string) ($item['network'] ?? '') ?: Protocol::PHANTOM);
 		}
 
+		$mirrored = !empty($item['mirrored']);
+		unset($item['mirrored']);
+
 		/** @var array<string,mixed> */
 		$item = $itemHelper->prepareItemData($item, (bool) $notify);
 
@@ -743,7 +748,7 @@ class Item
 			}
 		}
 
-		if ($item['origin']) {
+		if ($item['origin'] && !$mirrored) {
 			if (
 				Photo::setPermissionFromBody($item['body'], $item['uid'], $item['contact-id'], $item['allow_cid'], $item['allow_gid'], $item['deny_cid'], $item['deny_gid'])
 				&& ($item['object-type'] != Activity\ObjectType::EVENT)
@@ -855,10 +860,12 @@ class Item
 			self::setOwnerforResharedItem($item);
 		}
 
+		$author_uid = $item['origin'] && !$mirrored ? User::getIdForContactId($item['author-id']) : 0;
+
 		if (isset($item['attachments'])) {
 			foreach ($item['attachments'] as $attachment) {
 				$attachment['uri-id'] = $item['uri-id'];
-				Post\Media::insert($attachment);
+				Post\Media::insert($attachment, false, $author_uid);
 			}
 			unset($item['attachments']);
 		}
@@ -884,13 +891,13 @@ class Item
 		}
 
 		// Remove all media attachments from the body and store them in the post-media table
-		$item['raw-body'] = Post\Media::insertFromBody($item['uri-id'], $item['raw-body']);
+		$item['raw-body'] = Post\Media::insertFromBody($item['uri-id'], $item['raw-body'], uid: $author_uid);
 		$item['raw-body'] = self::setHashtags($item['raw-body']);
 
 		$author = Contact::getById($item['author-id'], ['network']);
-		Post\Media::insertFromRelevantUrl($item['uri-id'], $item['raw-body'], $item['body'], $author['network'] ?? '');
+		Post\Media::insertFromRelevantUrl($item['uri-id'], $item['raw-body'], $item['body'], $author['network'] ?? '', $author_uid);
 
-		Post\Media::insertFromAttachmentData($item['uri-id'], $item['body']);
+		Post\Media::insertFromAttachmentData($item['uri-id'], $item['body'], $author_uid);
 		$item['body']     = BBCode::removeAttachment($item['body']);
 		$item['raw-body'] = BBCode::removeAttachment($item['raw-body']);
 
@@ -901,7 +908,7 @@ class Item
 
 		// Filling item related side tables
 		if (!empty($item['attach'])) {
-			Post\Media::insertFromAttachment($item['uri-id'], $item['attach']);
+			Post\Media::insertFromAttachment($item['uri-id'], $item['attach'], $author_uid);
 		}
 
 		if ($item['origin'] && empty($item['quote-uri-id'])) {
@@ -2252,6 +2259,9 @@ class Item
 		}
 
 		$datarray['contact-id'] = $self['id'];
+
+		// The content is still written by somebody else, so it must not affect the files of the user
+		$datarray['mirrored'] = true;
 
 		$datarray['author-name']   = $datarray['owner-name'] = $self['name'];
 		$datarray['author-link']   = $datarray['owner-link'] = $self['url'];

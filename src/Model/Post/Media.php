@@ -84,9 +84,10 @@ class Media
 	 *
 	 * @param array $media
 	 * @param bool  $force
+	 * @param int   $uid   User id of the local author, 0 for remote authors
 	 * @return bool
 	 */
-	public static function insert(array $media, bool $force = false): bool
+	public static function insert(array $media, bool $force = false, int $uid = 0): bool
 	{
 		if (empty($media['url']) || empty($media['uri-id']) || !isset($media['type'])) {
 			DI::logger()->warning('Incomplete media data', ['media' => $media]);
@@ -127,7 +128,7 @@ class Media
 		DI::logger()->info('Stored media', ['result' => $result, 'media' => $media]);
 		$stored = $media;
 
-		$media = self::fetchAdditionalData($media);
+		$media = self::fetchAdditionalData($media, $uid);
 		$exif  = $media['exif'] ?? null;
 		$media = self::unsetEmptyFields($media);
 		$media = DI::dbaDefinition()->truncateFieldsForTable('post-media', $media);
@@ -289,12 +290,13 @@ class Media
 	 * Fetch additional data for the provided media array
 	 *
 	 * @param array $media
+	 * @param int   $uid   User id of the local author, 0 for remote authors
 	 * @return array media array with additional data
 	 */
-	public static function fetchAdditionalData(array $media): array
+	public static function fetchAdditionalData(array $media, int $uid = 0): array
 	{
 		if (DI::baseUrl()->isLocalUrl($media['url'])) {
-			$media = self::fetchLocalData($media);
+			$media = self::fetchLocalData($media, $uid);
 			if (preg_match('|.*?/search\?(.+)|', (string) $media['url'], $matches)) {
 				return $media;
 			}
@@ -637,12 +639,16 @@ class Media
 	/**
 	 * Fetch media data from local resources
 	 * @param array $media
+	 * @param int   $uid   Files with restricted access only provide data when they belong to this user
 	 * @return array media with added data
 	 */
-	private static function fetchLocalData(array $media): array
+	private static function fetchLocalData(array $media, int $uid): array
 	{
 		if (preg_match('|.*?/attach/(\d+)|', (string) $media['url'], $matches)) {
-			$attachment = Attach::selectFirst(['id', 'filename', 'filetype', 'filesize'], ['id' => $matches[1]]);
+			$attachment = Attach::selectFirst(
+				['id', 'filename', 'filetype', 'filesize'],
+				['`id` = ? AND (`uid` = ? OR (`allow_cid` = ? AND `allow_gid` = ? AND `deny_cid` = ? AND `deny_gid` = ?))', $matches[1], $uid, '', '', '', ''],
+			);
 			if (!empty($attachment)) {
 				$media['attach-id'] = $attachment['id'];
 				$media['name']      = $attachment['filename'];
@@ -1014,9 +1020,10 @@ class Media
 	 * @param string  $body
 	 * @param bool    $endmatch
 	 * @param bool    $removepicturelinks
+	 * @param int     $uid User id of the local author, 0 for remote authors
 	 * @return string Body without media links
 	 */
-	public static function insertFromBody(int $uriid, string $body, bool $endmatch = false, bool $removepicturelinks = false): string
+	public static function insertFromBody(int $uriid, string $body, bool $endmatch = false, bool $removepicturelinks = false, int $uid = 0): string
 	{
 		$endmatchpattern = $endmatch ? '\z' : '';
 		// Simplify image codes
@@ -1145,7 +1152,7 @@ class Media
 
 				// Only store attachments that are part of the unshared body
 				if (Item::containsLink($unshared_body, $attachment['preview'] ?? $attachment['url'], $attachment['type'])) {
-					self::insert($attachment);
+					self::insert($attachment, false, $uid);
 				}
 			}
 		}
@@ -1188,9 +1195,10 @@ class Media
 	 *
 	 * @param integer $uriid
 	 * @param string $body
+	 * @param int $uid User id of the local author, 0 for remote authors
 	 * @return void
 	 */
-	public static function insertFromRelevantUrl(int $uriid, string $body, string $fullbody, string $network)
+	public static function insertFromRelevantUrl(int $uriid, string $body, string $fullbody, string $network, int $uid = 0)
 	{
 		// Remove all hashtags and mentions
 		$body = preg_replace("/([#@!])\[url\=(.*?)\](.*?)\[\/url\]/ism", '', $body);
@@ -1199,7 +1207,7 @@ class Media
 		if (preg_match_all("/\[url\](https?:.*?)\[\/url\]/ism", (string) $body, $matches)) {
 			foreach ($matches[1] as $url) {
 				DI::logger()->info('Got page url (link without description)', ['uri-id' => $uriid, 'url' => $url]);
-				$result = self::insert(['uri-id' => $uriid, 'type' => PostMedia::TYPE_UNKNOWN, 'url' => $url], false);
+				$result = self::insert(['uri-id' => $uriid, 'type' => PostMedia::TYPE_UNKNOWN, 'url' => $url], false, $uid);
 				if ($result && !in_array($network, [Protocol::ACTIVITYPUB, Protocol::DIASPORA])) {
 					self::revertHTMLType($uriid, $url, $fullbody);
 					DI::logger()->debug('Revert HTML type', ['uri-id' => $uriid, 'url' => $url]);
@@ -1215,7 +1223,7 @@ class Media
 		if (preg_match_all("#\[url=(https?://.+?)].+?\[/url]#ism", (string) $body, $matches)) {
 			foreach ($matches[1] as $url) {
 				DI::logger()->info('Got page url (link with description)', ['uri-id' => $uriid, 'url' => $url]);
-				$result = self::insert(['uri-id' => $uriid, 'type' => PostMedia::TYPE_UNKNOWN, 'url' => $url], false);
+				$result = self::insert(['uri-id' => $uriid, 'type' => PostMedia::TYPE_UNKNOWN, 'url' => $url], false, $uid);
 				if ($result && !in_array($network, [Protocol::ACTIVITYPUB, Protocol::DIASPORA])) {
 					self::revertHTMLType($uriid, $url, $fullbody);
 					DI::logger()->debug('Revert HTML type', ['uri-id' => $uriid, 'url' => $url]);
@@ -1250,9 +1258,10 @@ class Media
 	 *
 	 * @param integer $uriid
 	 * @param string $body
+	 * @param int $uid User id of the local author, 0 for remote authors
 	 * @return void
 	 */
-	public static function insertFromAttachmentData(int $uriid, string $body)
+	public static function insertFromAttachmentData(int $uriid, string $body, int $uid = 0)
 	{
 		if (!preg_match_all("/\[attachment.*?\].*?\[\/attachment\]/ism", $body, $matches)) {
 			return;
@@ -1280,7 +1289,7 @@ class Media
 			if (!empty($data['image'])) {
 				$attachment['preview'] = $data['image'];
 			}
-			self::insert($attachment);
+			self::insert($attachment, false, $uid);
 		}
 	}
 
@@ -1289,9 +1298,10 @@ class Media
 	 *
 	 * @param integer $uriid
 	 * @param string $attach
+	 * @param int $uid User id of the local author, 0 for remote authors
 	 * @return void
 	 */
-	public static function insertFromAttachment(int $uriid, string $attach)
+	public static function insertFromAttachment(int $uriid, string $attach, int $uid = 0)
 	{
 		if (!preg_match_all('|\[attach\]href=\"(.*?)\" length=\"(.*?)\" type=\"(.*?)\"(?: title=\"(.*?)\")?|', $attach, $matches, PREG_SET_ORDER)) {
 			return;
@@ -1305,7 +1315,7 @@ class Media
 			$media['mimetype']    = $attachment[3];
 			$media['description'] = $attachment[4] ?? '';
 
-			self::insert($media);
+			self::insert($media, false, $uid);
 		}
 	}
 

@@ -138,8 +138,8 @@ class Media extends BaseApi
 			$this->logAndJsonError(422, $this->errorFactory->UnprocessableEntity());
 		}
 
-		if (DI::mstdnAttachment()->isAttach($this->parameters['id']) && Attach::exists(['id' => substr((string) $this->parameters['id'], 7)])) {
-			$this->earlyJsonExit(DI::mstdnAttachment()->createFromAttach((int) substr((string) $this->parameters['id'], 7)));
+		if (DI::mstdnAttachment()->isAttach($this->parameters['id'])) {
+			$this->exitWithAttachment((int) substr((string) $this->parameters['id'], 7), $uid);
 		}
 
 		$photo = Photo::selectFirst(['resource-id'], ['id' => $this->parameters['id'], 'uid' => $uid]);
@@ -157,7 +157,7 @@ class Media extends BaseApi
 			Post\Media::updateById(['description' => $request['description']], $this->parameters['id']);
 
 			try {
-				$attachment = DI::mstdnAttachment()->createFromId((int) ($this->parameters['id'] . '1'));
+				$attachment = DI::mstdnAttachment()->createFromId((int) $this->parameters['id']);
 			} catch (InternalServerErrorException) {
 				$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
 			}
@@ -188,10 +188,20 @@ class Media extends BaseApi
 			$this->earlyJsonExit(DI::mstdnAttachment()->createFromPhoto($id));
 		}
 
-		if (DI::mstdnAttachment()->isAttach($id) && Attach::exists(['id' => substr((string) $id, 7)])) {
-			$this->earlyJsonExit(DI::mstdnAttachment()->createFromAttach((int) substr((string) $id, 7)));
+		if (DI::mstdnAttachment()->isAttach($id)) {
+			$this->exitWithAttachment((int) substr((string) $id, 7), $uid);
 		}
 
 		$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
+	}
+
+	/** Attachments of other users are answered like missing ones. */
+	private function exitWithAttachment(int $attachId, int $uid): never
+	{
+		if (!Attach::exists(['id' => $attachId, 'uid' => $uid])) {
+			$this->logAndJsonError(404, $this->errorFactory->RecordNotFound());
+		}
+
+		$this->earlyJsonExit(DI::mstdnAttachment()->createFromAttach($attachId));
 	}
 }
