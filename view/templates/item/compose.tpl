@@ -130,7 +130,6 @@
                     <h3>{{$l10n.visibility_title}}</h3>
                     {{$acl_selector nofilter}}
 
-        			{{include file="field_checkbox.tpl" field=$sensitive}}
                     {{if $scheduled_at}}{{$scheduled_at nofilter}}{{/if}}
                     {{if $created_at}}{{$created_at nofilter}}{{/if}}
                 {{else}}

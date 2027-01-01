@@ -246,6 +246,42 @@ class ItemTest extends ApiTestCase
 		self::assertSame('Edited title', $post['title']);
 	}
 
+	public function testItemEditKeepsSensitiveFlag(): void
+	{
+		$this->mockRedirectHeader()->expects(self::once());
+
+		$post = Post::selectFirst(['uri-id'], ['id' => 1501]);
+		Post\Content::update($post['uri-id'], ['sensitive' => true]);
+
+		try {
+			item_edit(1042, ['post_id' => 1501, 'body' => 'Edited sensitive post'], false, 'network');
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$post = Post::selectFirst(['body', 'sensitive'], ['id' => 1501]);
+		self::assertSame('Edited sensitive post', $post['body']);
+		self::assertTrue((bool) $post['sensitive']);
+	}
+
+	public function testItemEditChangesSensitiveFlagWithNsfwTag(): void
+	{
+		$this->mockRedirectHeader()->expects(self::exactly(2));
+
+		foreach (['Now with #nsfw content' => true, 'Without the tag' => false] as $body => $expected) {
+			try {
+				item_edit(1042, ['post_id' => 1501, 'body' => $body], false, 'network');
+				self::fail('Expected a redirect (FoundException)');
+			} catch (HTTPException\FoundException) {
+				// expected
+			}
+
+			$post = Post::selectFirst(['sensitive'], ['id' => 1501]);
+			self::assertSame($expected, (bool) $post['sensitive'], $body);
+		}
+	}
+
 	public function testItemEditWithoutReturnPathThrowsOkException(): void
 	{
 		$this->expectException(HTTPException\OKException::class);
@@ -295,6 +331,32 @@ class ItemTest extends ApiTestCase
 		self::assertEquals(Item::GRAVITY_PARENT, $stored['gravity']);
 		// A top-level post's `parent` column self-references its own id (not 0/null).
 		self::assertSame($stored['id'], $stored['parent']);
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataItemInsertSensitive')]
+	public function testItemInsertMarksPostWithNsfwTagAsSensitive(string $body, bool $expected): void
+	{
+		$this->mockRedirectHeader()->expects(self::once());
+
+		try {
+			item_insert(1042, ['body' => $body, 'title' => 'Sensitive test'], false, 'network');
+			self::fail('Expected a redirect (FoundException)');
+		} catch (HTTPException\FoundException) {
+			// expected
+		}
+
+		$stored = Post::selectFirst(['sensitive'], ['uid' => 1042, 'title' => 'Sensitive test']);
+		self::assertTrue(DBA::isResult($stored));
+		self::assertSame($expected, (bool) $stored['sensitive']);
+	}
+
+	public static function dataItemInsertSensitive(): array
+	{
+		return [
+			'nsfw tag'           => ['A post with #nsfw content', true],
+			'uppercase nsfw tag' => ['A post with #NSFW content', true],
+			'other tag'          => ['A post with #friendica content', false],
+		];
 	}
 
 	/**

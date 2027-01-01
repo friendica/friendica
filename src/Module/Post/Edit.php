@@ -91,7 +91,7 @@ class Edit extends BaseModule
 		}
 
 		$fields = [
-			'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'gravity', 'sensitive',
+			'allow_cid', 'allow_gid', 'deny_cid', 'deny_gid', 'gravity',
 			'body', 'title', 'content-warning', 'uri-id', 'wall', 'post-type', 'guid',
 		];
 

@@ -119,7 +119,6 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 	$fields = [
 		'title'           => $post['title'],
 		'content-warning' => $post['content-warning'],
-		'sensitive'       => $post['sensitive'],
 		'body'            => $post['body'],
 		'attach'          => $post['attach'],
 		'file'            => $post['file'],
@@ -137,7 +136,14 @@ function item_edit(int $uid, array $request, bool $preview, string $return_path)
 		$fields['body']         = BBCode::removeSharedData($post['body']);
 	}
 
+	$had_nsfw_tag = Tag::existsTagForPost($post['uri-id'], 'nsfw');
 	Tag::updateFromBody($post['uri-id'], $old_body, $fields['body']);
+	$has_nsfw_tag = Tag::existsTagForPost($post['uri-id'], 'nsfw');
+
+	// The flag can also be set by an API client, so it is only changed together with the tag.
+	if ($had_nsfw_tag !== $has_nsfw_tag) {
+		$fields['sensitive'] = $has_nsfw_tag;
+	}
 
 	Item::update($fields, ['id' => $post['id']]);
 	Item::updateDisplayCache($post['uri-id']);
@@ -249,7 +255,6 @@ function item_process(array $post, array $request, bool $preview, string $return
 	$post['attach']          = '';
 	$post['title']           = trim($request['title'] ?? '');
 	$post['content-warning'] = trim($request['summary'] ?? '');
-	$post['sensitive']       = !empty($request['sensitive'] ?? false);
 	$post['body']            = $request['body'] ?? '';
 	$post['location']        = trim($request['location'] ?? '');
 	$post['coord']           = trim($request['coord'] ?? '');

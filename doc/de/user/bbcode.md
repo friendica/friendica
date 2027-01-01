@@ -555,6 +555,9 @@ Die Instanz des Kontakts k&uuml;mmert sich um die Darstellung.
 Wird ein Beitrag über das ActivityPub Protokoll &uuml;bermittelt, wird der Text des Abstracts f&uuml;r das "summary" (Zusammenfassung) Feld verwendet.
 Dieses Feld wird von Mastodon f&uuml;r die Inhaltswarnung (content warning) verwendet.
 
+Um einen Beitrag als sensibel zu markieren, f&uuml;ge den Tag `#nsfw` hinzu.
+Friendica zeigt den Beitrag dann eingeklappt an, und andere Server k&ouml;nnen die Bilder ausblenden.
+
 ## Special
 
 <table class="bbcodes">
