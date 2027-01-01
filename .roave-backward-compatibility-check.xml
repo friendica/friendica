@@ -160,6 +160,9 @@ The baseline has two parts:
         <ignored-regex>#^\[BC\] ADDED\: Parameter circle was added to Method execute\(\) of class Friendica\\Worker\\AddContact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter circle was added to Method add\(\) of class Friendica\\Worker\\AddContact$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED\: Parameter private_contacts was added to Method setMentions\(\) of class Friendica\\Content\\Text\\BBCode$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter authorUrl was added to Method addEmbed\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter authorUrl was added to Method getVideoAttachment\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED\: Parameter authorUrl was added to Method getAudioAttachment\(\) of class Friendica\\Content\\Post\\Repository\\PostMedia$#</ignored-regex>
 
         <!-- Types were added or widened: overriding methods and subclasses must declare compatible types. -->
         <ignored-regex>#^\[BC\] CHANGED\: The return type of Friendica\\Core\\System\:\:httpExit\(\) changed from no type to never$#</ignored-regex>

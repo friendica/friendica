@@ -16,7 +16,12 @@ use Friendica\DI;
 use Friendica\Network\HTTPException\FoundException;
 use Friendica\Network\HTTPException\MovedPermanentlyException;
 use Friendica\Network\HTTPException\TemporaryRedirectException;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -126,5 +131,63 @@ class SystemTest extends TestCase
 		self::expectException(TemporaryRedirectException::class);
 
 		System::externalRedirect('https://example.com/temporary', 307);
+	}
+
+	/**
+	 * A remote file must not be collected in memory before it is sent.
+	 */
+	#[RunInSeparateProcess]
+	public function testEchoResponseSendsTheBodyInChunks(): void
+	{
+		$content = random_bytes(100000);
+		$largest = 0;
+		$remote  = new NoSeekStream(Utils::streamFor($content));
+		$body    = FnStream::decorate($remote, [
+			'read' => function (int $length) use ($remote, &$largest): string {
+				$largest = max($largest, $length);
+				return $remote->read($length);
+			},
+			'getContents' => fn (): string => self::fail('The body was read at once'),
+			'__toString'  => fn (): string => self::fail('The body was read at once'),
+		]);
+
+		$this->expectOutputString($content);
+
+		System::echoResponse(new Response(200, [], $body));
+
+		self::assertLessThan(strlen($content), $largest);
+	}
+
+	#[RunInSeparateProcess]
+	public function testEchoResponseSendsAnAlreadyReadBodyCompletely(): void
+	{
+		$body = Utils::streamFor('content');
+		$body->getContents();
+
+		$this->expectOutputString('content');
+
+		System::echoResponse(new Response(200, [], $body));
+	}
+
+	/**
+	 * The headers are already sent, an exception would append an error page to the file.
+	 */
+	#[RunInSeparateProcess]
+	public function testEchoResponseStopsWhenTheBodyBreaksOff(): void
+	{
+		$this->initDiWithBaseUrl($this->createMock(BaseURL::class));
+
+		$chunks = ['first'];
+		$body   = FnStream::decorate(Utils::streamFor(''), [
+			'isSeekable' => fn (): bool => false,
+			'eof'        => fn (): bool => false,
+			'read'       => function () use (&$chunks): string {
+				return array_shift($chunks) ?? throw new \RuntimeException('Unable to read from stream');
+			},
+		]);
+
+		$this->expectOutputString('first');
+
+		System::echoResponse(new Response(200, [], $body));
 	}
 }

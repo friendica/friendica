@@ -613,13 +613,14 @@ class HTTPSignature
 	 *                         'timeout' => int Timeout in seconds, default system config value or 60 seconds
 	 *                         'nobody' => only return the header
 	 *                         'cookiejar' => path to cookie jar file
+	 *                         'headers' => array Additional request headers, they are not signed
 	 *
 	 * @return \Friendica\Network\HTTPClient\Capability\ICanHandleHttpResponses CurlResult
 	 * @throws \Friendica\Network\HTTPException\InternalServerErrorException
 	 */
 	public static function fetchRaw(string $request, int $uid = 0, array $opts = [HttpClientOptions::ACCEPT_CONTENT => [HttpClientAccept::JSON_AS]])
 	{
-		$header = [];
+		$header = $opts[HttpClientOptions::HEADERS] ?? [];
 
 		if (!empty($uid)) {
 			$owner = User::getOwnerDataById($uid);

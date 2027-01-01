@@ -249,6 +249,7 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    Callers need no change, but overriding methods must add the new parameter:
 
+   - `\Friendica\Content\Post\Repository\PostMedia::addEmbed()`, `getAudioAttachment()` and `getVideoAttachment()`: `$authorUrl`
    - `\Friendica\Content\Text\BBCode::setMentions()`: `$private_contacts`
    - `\Friendica\Model\Circle::update()`: `$public`
    - `\Friendica\Module\Contact\Follow::process()`: `$introId`

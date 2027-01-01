@@ -555,6 +555,7 @@ return [
 		'/attachment/upload'       => [Module\Media\Attachment\Upload::class,  [       R::POST]],
 		'/photo/browser[/{album}]' => [Module\Media\Photo\Browser::class,      [R::GET]],
 		'/photo/upload'            => [Module\Media\Photo\Upload::class,       [       R::POST]],
+		'/stream/{id:\d+}'         => [Module\Media\Stream::class,             [R::GET]],
 	],
 
 	'/moderation' => [

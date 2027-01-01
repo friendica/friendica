@@ -25,6 +25,9 @@ use Psr\Log\LoggerInterface;
  */
 class System
 {
+	/** Bytes of a response body that are read and sent at once */
+	private const OUTPUT_CHUNK_SIZE = 8192;
+
 	public function __construct(private readonly LoggerInterface $logger, private readonly IManageConfigValues $config, private readonly string $basePath) {}
 
 	/**
@@ -296,7 +299,20 @@ class System
 			}
 		}
 
-		echo $response->getBody();
+		$body = $response->getBody();
+		if ($body->isSeekable()) {
+			$body->rewind();
+		}
+
+		try {
+			// Remote files can be larger than the memory limit, so the body is sent while it is received
+			while (!$body->eof()) {
+				echo $body->read(self::OUTPUT_CHUNK_SIZE);
+			}
+		} catch (\RuntimeException $e) {
+			// The headers are already sent, the recipient detects the missing data by the content length
+			DI::logger()->notice('Response body is incomplete', ['exception' => $e]);
+		}
 	}
 
 	/**
