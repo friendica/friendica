@@ -535,10 +535,9 @@ class ThemeManagerTest extends FixtureTestCase
 	}
 	public function testTheContainerProvidesEveryAllowedService(): void
 	{
-		$services = (new \ReflectionClassConstant(ThemeManager::class, 'ALLOWED_SERVICES'))->getValue();
-		$core     = DiceContainer::fromBasePath(dirname(__DIR__, 3));
+		$core = DiceContainer::fromBasePath(dirname(__DIR__, 3));
 
-		foreach ($services as $service) {
+		foreach (ThemeManager::ALLOWED_SERVICES as $service) {
 			$this->assertTrue($core->has($service), $service);
 		}
 	}
