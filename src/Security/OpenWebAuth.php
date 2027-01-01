@@ -48,9 +48,8 @@ class OpenWebAuth
 	public static function zrlInit()
 	{
 		$my_url = DI::userSession()->getMyUrl();
-		$my_url = Network::isUrlValid($my_url);
 
-		if (empty($my_url) || DI::userSession()->getLocalUserId()) {
+		if (!Network::isValidHttpUrl($my_url) || DI::userSession()->getLocalUserId()) {
 			return;
 		}
 
@@ -60,8 +59,10 @@ class OpenWebAuth
 		DI::eventDispatcher()->dispatch(new ArrayFilterEvent(ArrayFilterEvent::ZRL_INIT, $arr));
 
 		// Try to find the public contact entry of the visitor.
-		$contact = Contact::getByURL($my_url, null, ['id', 'url', 'gsid']);
+		$contact = Contact::getByURL($my_url, false, ['id', 'url', 'gsid']);
 		if (empty($contact)) {
+			// Probe in the background, so that the contact is known at the next request.
+			AddContact::add(Worker::PRIORITY_LOW, 0, $my_url);
 			DI::logger()->info('No contact record found', ['url' => $my_url]);
 			return;
 		}

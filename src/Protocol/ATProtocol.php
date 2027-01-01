@@ -614,7 +614,7 @@ final class ATProtocol
 	public function isValidDid(string $did, string $handle): bool
 	{
 		$data = $this->getDidDocument($did);
-		if (empty($data) || empty($data->alsoKnownAs)) {
+		if (!is_array($data->alsoKnownAs ?? null)) {
 			return false;
 		}
 

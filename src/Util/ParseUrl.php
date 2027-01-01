@@ -1013,13 +1013,15 @@ class ParseUrl
 	 */
 	private static function parseJsonLdProfilePage(array $siteinfo, array $jsonld): array
 	{
-		if (isset($jsonld['dateCreated'])) {
+		if (is_string($jsonld['dateCreated'] ?? null)) {
 			$siteinfo['atprotocol']['created'] = DateTimeFormat::utc($jsonld['dateCreated']);
 		}
 		if (!isset($jsonld['mainEntity']) || !is_array($jsonld['mainEntity'])) {
 			return $siteinfo;
 		}
-		$main = $jsonld['mainEntity'];
+
+		// All used fields are texts, pages can send lists or objects instead
+		$main = array_filter($jsonld['mainEntity'], is_string(...));
 		if (!isset($main['@type']) || $main['@type'] !== 'Person') {
 			return $siteinfo;
 		}
@@ -1168,9 +1170,10 @@ class ParseUrl
 				}
 			}
 		} elseif (!empty($jsonld['keywords'])) {
-			$content = JsonLD::fetchElementArray($jsonld, 'keywords');
-			if (is_array($content) && !empty($content)) {
-				$jsonldinfo['keywords'] = $content;
+			// A keyword is either a text or an object with a name
+			$content = array_filter(JsonLD::fetchElementArray($jsonld, 'keywords', 'name') ?? [], is_string(...));
+			if (!empty($content)) {
+				$jsonldinfo['keywords'] = array_values(array_unique($content));
 			}
 		}
 
@@ -1524,6 +1527,9 @@ class ParseUrl
 			$data = current($urldata);
 			DI::logger()->debug('Found oEmbed JSON from Embera', ['url' => $url]);
 		}
+
+		// All used fields are plain values, servers sometimes send lists or objects instead
+		$data = array_filter($data, is_scalar(...));
 
 		if (!isset($data['type']) || !isset($data['provider_url'])) {
 			return [];

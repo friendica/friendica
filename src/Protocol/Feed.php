@@ -187,10 +187,10 @@ class Feed
 					$author['author-about'] = $value;
 				}
 
-				$avatar = XML::getFirstAttributes($xpath, $atomns . ":author/' . $atomns . ':link[@rel='avatar']");
+				$avatar = XML::getFirstAttributes($xpath, $atomns . ':author/' . $atomns . ":link[@rel='avatar']");
 				if (is_object($avatar)) {
 					foreach ($avatar as $attribute) {
-						if ($attribute->name == 'href') {
+						if ($attribute->name == 'href' && $attribute->textContent != '') {
 							$author['author-avatar'] = $attribute->textContent;
 						}
 					}

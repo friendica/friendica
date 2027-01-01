@@ -14,6 +14,7 @@ use Friendica\Model\Contact;
 use Friendica\Network\HTTPException\InternalServerErrorException;
 use Friendica\Network\HTTPException\NotFoundException;
 use Friendica\Util\Network;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\Psr7\Uri;
 
 class AddContact
@@ -68,7 +69,14 @@ class AddContact
 	 */
 	public static function add($run_parameters, int $uid, string $url, string $circle = ''): int
 	{
-		if (Network::isUriBlocked(new Uri($url))) {
+		try {
+			$uri = new Uri($url);
+		} catch (MalformedUriException $e) {
+			DI::logger()->info('Malformed url', ['exception' => $e, 'uid' => $uid, 'url' => $url]);
+			return 0;
+		}
+
+		if (Network::isUriBlocked($uri)) {
 			return 0;
 		}
 

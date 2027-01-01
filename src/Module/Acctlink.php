@@ -9,6 +9,7 @@ namespace Friendica\Module;
 
 use Friendica\BaseModule;
 use Friendica\Core\System;
+use Friendica\DI;
 use Friendica\Model\Contact;
 use Friendica\Network\HTTPException\NotFoundException;
 
@@ -24,7 +25,8 @@ class Acctlink extends BaseModule
 			throw new NotFoundException('Parameter "addr" is missing or empty');
 		}
 
-		$contact = Contact::getByURL($addr, null, ['url']);
+		// Anonymous visitors only get a local lookup
+		$contact = Contact::getByURL($addr, DI::userSession()->getLocalUserId() ? null : false, ['url']);
 		if (!$contact) {
 			throw new NotFoundException('Contact not found');
 		}

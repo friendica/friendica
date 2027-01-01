@@ -260,7 +260,7 @@ class Index extends BaseSearch
 			if ($isAddr) {
 				$contact = Contact::selectFirst(['id'], ['addr' => $search, 'uid' => 0]);
 			} else {
-				$contact = Contact::getByURL($search, null, ['id']) ?: ['id' => 0];
+				$contact = Contact::getByURL($search, false, ['id']) ?: ['id' => 0];
 			}
 
 			if (DBA::isResult($contact)) {

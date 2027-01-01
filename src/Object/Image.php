@@ -14,6 +14,7 @@ use Friendica\Core\Cache\Enum\Duration;
 use Friendica\Core\System;
 use Friendica\DI;
 use Friendica\Util\Images;
+use Friendica\Util\Proxy;
 use Friendica\Util\Strings;
 use Imagick;
 use ImagickDraw;
@@ -672,6 +673,11 @@ class Image implements \Stringable
 				 */
 				$this->image->setImagePage(0, 0, 0, 0);
 			} while ($this->image->nextImage());
+
+			// The scaling has to start from the size of the selection
+			$this->width  = $this->image->getImageWidth();
+			$this->height = $this->image->getImageHeight();
+
 			return $this->scaleDown($max);
 		}
 
@@ -778,7 +784,8 @@ class Image implements \Stringable
 		$height = $image->getHeight();
 
 		if (max($width, $height) > 90) {
-			$image->scaleDown(90);
+			// The hash doesn't contain the aspect ratio, scaleDown() would keep the height of very tall images
+			$image->scale(min($width, 90), min($height, 90));
 			$width  = $image->getWidth();
 			$height = $image->getHeight();
 		}
@@ -824,7 +831,12 @@ class Image implements \Stringable
 	 */
 	public function getFromBlurHash(string $blurhash, int $width, int $height)
 	{
-		$scaled = Images::getScalingDimensions($width, $height, 90);
+		// The size can come from a remote post
+		$factor = min(1, Proxy::PIXEL_LARGE / max($width, $height, 1));
+		$width  = max(1, (int) round($width * $factor));
+		$height = max(1, (int) round($height * $factor));
+
+		$scaled = ['width' => min($width, 90), 'height' => min($height, 90)];
 		$pixels = Blurhash::decode($blurhash, $scaled['width'], $scaled['height']);
 		$draw   = null;
 
@@ -859,7 +871,7 @@ class Image implements \Stringable
 
 		$this->valid = true;
 
-		$this->scaleUp(min($width, $height));
+		$this->scale($width, $height);
 	}
 
 	/**
