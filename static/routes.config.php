@@ -598,6 +598,7 @@ return [
 		'/photo/browser[/{album}]' => [Module\Media\Photo\Browser::class,      [R::GET]],
 		'/photo/upload'            => [Module\Media\Photo\Upload::class,       [       R::POST]],
 		'/player/{id:\d+}'         => [Module\Media\Player::class,             [R::GET]],
+		'/stream/{id:\d+}'         => [Module\Media\Stream::class,             [R::GET]],
 	],
 
 	'/moderation' => [

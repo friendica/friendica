@@ -83,7 +83,8 @@ Standardmäßig ist hier "false" gesetzt.
 Um mehrfache Seiten zu erstellen, muss sich eine Person mehrfach registrieren können.
 Deine Seiteneinstellung kann Registrierungen komplett blockieren oder an Bedingungen knüpfen.
 Standardmäßig können eingeloggte Nutzer weitere Accounts für die Seitenerstellung registrieren.
-Hier ist weiterhin eine Bestätigung notwendig, wenn "REGISTER_APPROVE" ausgewählt ist.
+Diese benötigen keine Bestätigung und sind auch bei geschlossener Registrierung möglich.
+Die maximale Anzahl an Nutzern und an täglichen Registrierungen gilt aber auch für sie.
 Wenn du die Erstellung weiterer Accounts blockieren willst, dann setze die Einstellung "block_extended_register" auf "true".
 Standardmäßig ist hier "false" gesetzt.
 

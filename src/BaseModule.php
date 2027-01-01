@@ -396,12 +396,12 @@ abstract class BaseModule implements ICanHandleRequests, IRequestHandler
 			$request[$parameter] = $this->getRequestValue($input, $parameter, $defaultvalue);
 		}
 
-		foreach ($input as $parameter => $value) {
+		foreach (array_keys($input) as $parameter) {
 			if ($parameter == 'pagename') {
 				continue;
 			}
 			if (!in_array($parameter, array_keys($defaults))) {
-				$this->logger->notice('Unhandled request field', ['parameter' => $parameter, 'value' => $value, 'command' => $this->args->getCommand()]);
+				$this->logger->notice('Unhandled request field', ['parameter' => $parameter, 'command' => $this->args->getCommand()]);
 			}
 		}
 

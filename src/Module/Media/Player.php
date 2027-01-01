@@ -72,10 +72,13 @@ class Player extends BaseModule
 
 		$is_audio = $media->type === PostMedia::TYPE_AUDIO || ($media->width === 0 && $media->height === 0);
 
+		$item      = Post::selectFirst(['private', 'author-network', 'author-link'], ['uri-id' => $media->uriId, 'uid' => $uid]);
+		$authorUrl = $item ? Item::getMediaAuthorUrl($item, $uid) : '';
+
 		$this->earlyHttpExit(Renderer::replaceMacros(Renderer::getMarkupTemplate('content/player.tpl'), [
 			'$type'   => $is_audio ? 'audio' : 'video',
 			'$ratio'  => $media->width && $media->height ? $media->width . '/' . $media->height : '16/9',
-			'$player' => $this->postMediaRepository->getPlayer($media, $uid),
+			'$player' => $this->postMediaRepository->getPlayer($media, $uid, $authorUrl),
 		]));
 	}
 }

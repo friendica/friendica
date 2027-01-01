@@ -8,7 +8,7 @@
 	type="text/css" media="screen" />
 <script type="text/javascript" src="view/js/videojs/video.min.js"></script>
 <div class="video-top-wrapper lframe" id="video-top-wrapper-{{$video.id}}" style="{{$video.style}}">
-	<video id="player-{{$video.id}}" controls {{if $video.preview}}preload="auto" poster="{{$video.preview}}" {{else}}preload="metadata" {{/if}} width="{{$video.width}}" height="{{$video.height}}" title="{{$video.description}}" class="video-js vjs-normalise-time-controls">
+	<video id="player-{{$video.id}}" controls preload="{{if $video.streamed}}none{{elseif $video.preview}}auto{{else}}metadata{{/if}}" {{if $video.preview}}poster="{{$video.preview}}" {{/if}} width="{{$video.width}}" height="{{$video.height}}" title="{{$video.description}}" class="video-js vjs-normalise-time-controls">
 		<source src="{{$video.src}}" type="{{$video.mime}}">
 	</video>
 

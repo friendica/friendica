@@ -42,13 +42,13 @@ class Authorize extends BaseApi
 		// client_id and redirect_uri have to be validated first: only once we know the redirect_uri is one the
 		// application actually registered is it safe to report further errors by redirecting there (RFC 6749 4.1.2.1).
 		if (empty($request['client_id']) || empty($request['redirect_uri'])) {
-			$this->logger->warning('Incomplete request data', ['request' => $request]);
+			$this->logger->warning('Incomplete request data', ['client_id' => $request['client_id'], 'redirect_uri' => $request['redirect_uri']]);
 			$this->logAndJsonError(400, $this->errorFactory->BadRequest('invalid_request', $this->t('Incomplete request data')));
 		}
 
 		$application = OAuth::getApplication($request['client_id'], $request['client_secret'], $request['redirect_uri']);
 		if (empty($application)) {
-			$this->logger->warning('An application could not be fetched.', ['request' => $request]);
+			$this->logger->warning('An application could not be fetched.', ['client_id' => $request['client_id'], 'redirect_uri' => $request['redirect_uri']]);
 			$this->logAndJsonError(401, $this->errorFactory->Unauthorized('invalid_client', $this->t('Invalid data or unknown client')));
 		}
 
@@ -60,7 +60,7 @@ class Authorize extends BaseApi
 		}
 
 		if ($request['response_type'] != 'code') {
-			$this->logger->warning('Unsupported or missing response type', ['request' => $request]);
+			$this->logger->warning('Unsupported or missing response type', ['client_id' => $request['client_id'], 'response_type' => $request['response_type']]);
 			$this->authorizeError($request, $uid, 'unsupported_response_type', $this->t('Unsupported or missing response type'));
 		}
 
