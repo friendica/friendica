@@ -29,6 +29,18 @@ class InsertPostLocalEventTest extends TestCase
 		$this->assertSame(InsertPostLocalEvent::NAME, $event->getName());
 	}
 
+	public function testTheRequestArrayIsEmptyWithoutAForm(): void
+	{
+		$this->assertSame([], (new InsertPostLocalEvent(['id' => 1]))->getRequestArray());
+	}
+
+	public function testGetRequestArray(): void
+	{
+		$event = new InsertPostLocalEvent(['id' => 1], ['libertree_enable' => '1']);
+
+		$this->assertSame(['libertree_enable' => '1'], $event->getRequestArray());
+	}
+
 	public function testGettersAndSetters(): void
 	{
 		$event = new InsertPostLocalEvent(['id' => 1]);

@@ -678,6 +678,7 @@ Fired when a local post is being inserted.
 
 **Contained data:**
 - `getItemArray(): array` — the item record array
+- `getRequestArray(): array` — the submitted form, empty if the post doesn't come from the web interface
 
 **Modifiable:**
 - `setItemArray(array $item): void` — change the item record

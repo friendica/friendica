@@ -20,6 +20,9 @@ interface InsertPostLocalEvent
 {
 	final public const NAME = 'friendica.data.insert_post_local';
 
+	/** @return array<string, mixed> the submitted form, empty if the post doesn't come from the web interface */
+	public function getRequestArray(): array;
+
 	/** @return array<string, mixed> the fields of the post */
 	public function getItemArray(): array;
 

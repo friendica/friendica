@@ -321,7 +321,7 @@ function item_process(array $post, array $request, bool $preview, string $return
 	$eventDispatcher = DI::eventDispatcher();
 
 	$event = $eventDispatcher->dispatch(
-		new InsertPostLocalEvent($post),
+		new InsertPostLocalEvent($post, $request),
 	);
 
 	$post = $event->getItemArray();

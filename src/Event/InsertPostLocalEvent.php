@@ -20,11 +20,18 @@ final class InsertPostLocalEvent extends AbstractEvent implements \Friendica\Con
 	 * @internal
 	 *
 	 * @param array<string, mixed> $item
+	 * @param array<string, mixed> $request
 	 */
 	public function __construct(
 		private array $item,
+		private readonly array $request = [],
 	) {
 		parent::__construct(self::NAME);
+	}
+
+	public function getRequestArray(): array
+	{
+		return $this->request;
 	}
 
 	public function getItemArray(): array
