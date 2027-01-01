@@ -76,7 +76,7 @@ class Settings extends BaseAdmin
 			'$submit'  => DI::l10n()->t('Save Settings'),
 			'$clear'   => DI::l10n()->t('Clear'),
 			'$logname' => DI::config()->get('system', 'logfile'),
-			// see /help/smarty3-templates#1_1 on any Friendica node
+			// see /help/developer/smarty3-templates#1_1 on any Friendica node
 			'$debugging'           => ['debugging', DI::l10n()->t('Enable Debugging'), DI::config()->get('system', 'debugging'), !DI::config()->isWritable('system', 'debugging') ? DI::l10n()->t('<strong>Read-only</strong> because it is set by an environment variable') : '', !DI::config()->isWritable('system', 'debugging') ? 'disabled' : ''],
 			'$logfile'             => ['logfile', DI::l10n()->t('Log file'), DI::config()->get('system', 'logfile'), DI::l10n()->t('Must be writable by web server. Relative to your Friendica top-level directory.') . (!DI::config()->isWritable('system', 'logfile') ? '<br>' . DI::l10n()->t('<strong>Read-only</strong> because it is set by an environment variable') : ''), '', !DI::config()->isWritable('system', 'logfile') ? 'disabled' : ''],
 			'$loglevel'            => ['loglevel', DI::l10n()->t("Log level"), DI::config()->get('system', 'loglevel'), !DI::config()->isWritable('system', 'loglevel') ? DI::l10n()->t('<strong>Read-only</strong> because it is set by an environment variable') : '', $log_choices, !DI::config()->isWritable('system', 'loglevel') ? 'disabled' : ''],

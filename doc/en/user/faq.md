@@ -28,6 +28,7 @@ These warnings can have three reasons:
 
 We recommend to talk to the admin(s) of the affected friendica server. (Admins, please see the respective section of the [admin manual](help/admin/ssl).)
 
+<a name="upload"></a>
 ## How can I upload images, files, links, videos and sound files to posts?
 
 You can upload images from your computer using the [editor](help/user/text-editor).
