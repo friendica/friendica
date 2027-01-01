@@ -559,6 +559,32 @@ class HTTPClientTest extends MockedTestCase
 	}
 
 	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function cutOffBodyProvider(): array
+	{
+		return [
+			'direct'           => ['/og-cut'],
+			'after a redirect' => ['/redirect-cut'],
+		];
+	}
+
+	/**
+	 * A body that is shorter than its Content-Length must not look like a complete response.
+	 */
+	#[DataProvider('cutOffBodyProvider')]
+	public function testCutOffBodyIsNoSuccess(string $path): void
+	{
+		$url = $this->startServer();
+
+		$result = DI::httpClient()->get($url . $path);
+
+		self::assertFalse($result->isSuccess());
+		self::assertSame('', $result->getBodyString());
+		self::assertSame(CURLE_PARTIAL_FILE, $result->getErrorNumber());
+	}
+
+	/**
 	 * Guzzle's stream handler rejects HTTP/2, see https://github.com/friendica/friendica/issues/16567
 	 */
 	public function testStreamedRequestUsesHttp11(): void

@@ -72,7 +72,7 @@ class HTTPSignatureTest extends TestCase
 		return openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048]))['key'];
 	}
 
-	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false, string $error = '', string $code = '', bool $redirected = false): ICanHandleHttpResponses
+	private function response(bool $success, string $body = '', string $contentType = 'application/activity+json', bool $gone = false, string $error = '', string $code = '', string $redirectUrl = ''): ICanHandleHttpResponses
 	{
 		$response = $this->createMock(ICanHandleHttpResponses::class);
 		$response->method('isGone')->willReturn($gone);
@@ -81,7 +81,8 @@ class HTTPSignatureTest extends TestCase
 		$response->method('getContentType')->willReturn($contentType);
 		$response->method('getBodyString')->willReturn($body);
 		$response->method('getError')->willReturn($error);
-		$response->method('isRedirectUrl')->willReturn($redirected);
+		$response->method('isRedirectUrl')->willReturn($redirectUrl !== '');
+		$response->method('getRedirectUrl')->willReturn($redirectUrl);
 
 		return $response;
 	}
@@ -162,7 +163,7 @@ class HTTPSignatureTest extends TestCase
 
 	public function testRedirectedKeyPathIsNotUsedDirectly(): void
 	{
-		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey()), redirected: true));
+		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey()), redirectUrl: self::ACTOR . '/documents/1'));
 
 		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '/main-key', false));
 	}
@@ -175,6 +176,13 @@ class HTTPSignatureTest extends TestCase
 			['url' => self::ACTOR, 'pubkey' => '', 'type' => 'Tombstone'],
 			$this->fetchUnsignedKey(self::ACTOR),
 		);
+	}
+
+	public function testGoneFromAnotherHostReturnsNothing(): void
+	{
+		$this->httpClient->method('get')->willReturn($this->response(false, gone: true, redirectUrl: 'https://other.example.com/'));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR));
 	}
 
 	public function testFailedRequestReturnsNothing(): void
@@ -206,6 +214,13 @@ class HTTPSignatureTest extends TestCase
 		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument('https://victim.example/users/bob', self::publicKey())));
 
 		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR . '#main-key'));
+	}
+
+	public function testDocumentRedirectedToAnotherHostIsRejected(): void
+	{
+		$this->httpClient->method('get')->willReturn($this->response(true, $this->actorDocument(self::ACTOR, self::publicKey()), redirectUrl: 'https://other.example.com/'));
+
+		self::assertSame([], $this->fetchUnsignedKey(self::ACTOR));
 	}
 
 	public function testActorWithoutKeyReturnsNothing(): void

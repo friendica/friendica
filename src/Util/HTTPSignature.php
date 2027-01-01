@@ -542,7 +542,47 @@ class HTTPSignature
 			return [];
 		}
 
+		if (!self::isDeliveredByOrigin($curlResult, $content)) {
+			return [];
+		}
+
 		return $content;
+	}
+
+	/**
+	 * Checks if a redirected document was delivered by the host of its id
+	 *
+	 * @internal
+	 *
+	 * @param array<mixed> $document
+	 */
+	public static function isDeliveredByOrigin(ICanHandleHttpResponses $result, array $document): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		$id = JsonLD::fetchElement(JsonLD::compact($document), '@id');
+		if (!empty($id) && self::isAnsweredByHost($result, (string) $id)) {
+			return true;
+		}
+
+		DI::logger()->notice('The document was delivered by a different host', ['url' => $result->getUrl(), 'redirect' => $result->getRedirectUrl(), 'id' => $id]);
+		return false;
+	}
+
+	/**
+	 * Checks if the response came from the host of the given address, even after a redirect
+	 *
+	 * @internal
+	 */
+	public static function isAnsweredByHost(ICanHandleHttpResponses $result, string $url): bool
+	{
+		if (!$result->isRedirectUrl()) {
+			return true;
+		}
+
+		return strtolower((string) parse_url($result->getRedirectUrl(), PHP_URL_HOST)) === strtolower((string) parse_url($url, PHP_URL_HOST));
 	}
 
 	/**
@@ -1619,7 +1659,7 @@ class HTTPSignature
 	{
 		$start      = DI::clock()->now();
 		$curlResult = DI::httpClient()->get($url, HttpClientAccept::JSON_AS, [HttpClientOptions::REQUEST => HttpClientRequest::ACTIVITYPUB]);
-		if ($curlResult->isGone()) {
+		if ($curlResult->isGone() && self::isAnsweredByHost($curlResult, $url)) {
 			return ['url' => $url, 'pubkey' => '', 'type' => 'Tombstone'];
 		}
 
@@ -1646,6 +1686,10 @@ class HTTPSignature
 
 		$data = json_decode($curlResult->getBodyString(), true);
 		if (empty($data) || !is_array($data)) {
+			return [];
+		}
+
+		if (!self::isDeliveredByOrigin($curlResult, $data)) {
 			return [];
 		}
 
