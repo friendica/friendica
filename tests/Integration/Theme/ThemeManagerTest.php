@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Friendica\Test\Integration\Theme;
 
+use Friendica\Core\DiceContainer;
 use Friendica\Core\Hook;
 use Friendica\Core\Hooks\HookRegistry;
 use Friendica\Core\Theme;
@@ -531,5 +532,13 @@ class ThemeManagerTest extends FixtureTestCase
 		Theme::install(self::THEME);
 
 		$this->assertFalse(DI::dba()->exists('hook', ['file' => $file]));
+	}
+	public function testTheContainerProvidesEveryAllowedService(): void
+	{
+		$core = DiceContainer::fromBasePath(dirname(__DIR__, 3));
+
+		foreach (ThemeManager::ALLOWED_SERVICES as $service) {
+			$this->assertTrue($core->has($service), $service);
+		}
 	}
 }
