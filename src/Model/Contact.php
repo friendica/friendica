@@ -1658,7 +1658,7 @@ class Contact
 		}
 
 		if (empty($contact["network"]) || in_array($contact["network"], Protocol::FEDERATED)) {
-			$condition = ["(`uid` = 0 OR (`uid` = ? AND NOT `global`))", $uid];
+			$condition = Post::excludePrivateCopies(["(`uid` = 0 OR (`uid` = ? AND (NOT `global` OR `private` = ?)))", $uid, Item::PRIVATE]);
 		} else {
 			$condition = ["`uid` = ?", $uid];
 		}
