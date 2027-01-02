@@ -14,14 +14,14 @@ $a->strings['Item not found.'] = 'Élément introuvable.';
 $a->strings['Permission denied.'] = 'Permission refusée.';
 $a->strings['Messages'] = 'Messages';
 $a->strings['New Message'] = 'Nouveau message';
+$a->strings['Conversation not found.'] = 'Conversation inconnue.';
+$a->strings['Message was not deleted.'] = 'Le message n\'a pas été supprimé.';
+$a->strings['Conversation was not removed.'] = 'La conversation n\'a pas été supprimée.';
 $a->strings['No recipient selected.'] = 'Pas de destinataire sélectionné.';
 $a->strings['Unable to locate contact information.'] = 'Impossible de localiser les informations du contact.';
 $a->strings['Message could not be sent.'] = 'Impossible d\'envoyer le message.';
 $a->strings['Message collection failure.'] = 'Récupération des messages infructueuse.';
 $a->strings['Discard'] = 'Rejeter';
-$a->strings['Conversation not found.'] = 'Conversation inconnue.';
-$a->strings['Message was not deleted.'] = 'Le message n\'a pas été supprimé.';
-$a->strings['Conversation was not removed.'] = 'La conversation n\'a pas été supprimée.';
 $a->strings['Please enter a link URL:'] = 'Entrez un lien web :';
 $a->strings['Send Private Message'] = 'Envoyer un message privé';
 $a->strings['To:'] = 'À:';
@@ -379,6 +379,8 @@ $a->strings['Remove bookmark'] = 'Désépingler';
 $a->strings['Starred'] = 'Mis en avant';
 $a->strings['Add tag to post'] = 'Ajouter une étiquette à la publication';
 $a->strings['Save to folder'] = 'Sauvegarder dans le dossier';
+$a->strings['Pin to your wall'] = 'Épingler sur votre mur';
+$a->strings['Unpin from your wall'] = 'Désépingler de votre mur';
 $a->strings['Connector Message'] = 'Message du connecteur';
 $a->strings['Select'] = 'Sélectionner';
 $a->strings['Delete globally'] = 'Effacer globalement';
@@ -453,7 +455,7 @@ $a->strings['Set summary, abstract or spoiler text'] = 'Définir un résumé, un
 $a->strings['Categories (comma-separated list)'] = 'Catégories (séparées par des virgules)';
 $a->strings['Sensitive post'] = 'Publication sensible';
 $a->strings['Scheduled at'] = 'Prévu pour';
-$a->strings['Permission settings'] = 'Réglages des permissions';
+$a->strings['Permission settings'] = 'Paramètres des permissions';
 $a->strings['Message'] = 'Message';
 $a->strings['Add file'] = 'Ajouter un fichier';
 $a->strings['Open Compose page'] = 'Ouvrir la page de rédaction';
@@ -516,7 +518,7 @@ $a->strings['View Status'] = 'Voir les statuts';
 $a->strings['View Profile'] = 'Voir le profil';
 $a->strings['View Photos'] = 'Voir les photos';
 $a->strings['Posts'] = 'Publications';
-$a->strings['Settings'] = 'Réglages';
+$a->strings['Settings'] = 'Paramètres';
 $a->strings['Collapse'] = 'Réduire';
 $a->strings['Ignore user'] = 'Ignorer l\'utilisateur';
 $a->strings['Block user'] = 'Bloquer l\'utilisateur';
@@ -763,6 +765,7 @@ $a->strings['The debug logfile \'%s\' is not usable. No logging possible (error:
 $a->strings['Friendica can\'t display this page at the moment, please contact the administrator.'] = 'Friendica ne peut pas afficher cette page pour le moment. Merci de contacter l\'administrateur.';
 $a->strings['template engine cannot be registered without a name.'] = 'Le moteur de template ne peut pas être enregistré sans nom.';
 $a->strings['template engine is not registered!'] = 'le moteur de template n\'est pas enregistré!';
+$a->strings['Cannot unregister %s, because it\'s currently active.'] = 'Ne peut pas désinscrire %s, car il est actuellement actif.';
 $a->strings['Storage base path'] = 'Chemin de base du stockage';
 $a->strings['Folder where uploaded files are saved. For maximum security, This should be a path outside web server folder tree'] = 'Répertoire dans lequel les fichiers sont stockés. Pour une sécurité maximale, il devrait être situé dans un chemin hors de votre serveur web.';
 $a->strings['Enter a valid existing folder'] = 'Entrez le chemin d\'un dossier existant';
@@ -821,7 +824,7 @@ $a->strings['Relay'] = 'Relai';
 $a->strings['Disallowed profile URL.'] = 'URL de profil interdite.';
 $a->strings['Blocked domain'] = 'Domaine bloqué';
 $a->strings['Connect URL missing.'] = 'URL de connexion manquante.';
-$a->strings['The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page.'] = 'Le contact n\'a pu être ajouté. Veuillez vérifier les identifiants du réseau concerné dans la page Réglages -> Réseaux Sociaux si pertinent.';
+$a->strings['The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page.'] = 'Le contact n\'a pu être ajouté. Veuillez vérifier les identifiants du réseau concerné dans la page Paramètres -> Réseaux Sociaux.';
 $a->strings['Expected network %s does not match actual network %s'] = 'Le réseau %s espéré ne correspond pas au réseau %s actuel';
 $a->strings['This seems to be a relay account. They can\'t be followed by users.'] = 'Cela semble être un compte relai. Ils ne peuvent pas être suivi par des utilisateurs.';
 $a->strings['The handle specified does not provide adequate information.'] = 'Le pseudo indiqué ne fournit par les informations adéquates.';
@@ -1129,6 +1132,7 @@ $a->strings['
 $a->strings['User with delegates can\'t be removed, please remove delegate users first'] = 'Un utilisateur avec des délégataires ne peut pas être supprimé, veuillez d\'abord retirer les délégataires.';
 $a->strings['Addon not found.'] = 'Extension manquante.';
 $a->strings['Addon %s disabled.'] = 'Extension %s désactivée.';
+$a->strings['Addon %s could not be disabled: %s'] = 'L\'extension %s ne peut pas être désactivée : %s';
 $a->strings['Addon %s enabled.'] = 'Extension %s activée.';
 $a->strings['Disable'] = 'Désactiver';
 $a->strings['Enable'] = 'Activer';
@@ -1569,7 +1573,7 @@ $a->strings['Friendica\'s system.basepath was updated from \'%s\' to \'%s\'. Ple
 $a->strings['Friendica\'s current system.basepath \'%s\' is wrong and the config file \'%s\' isn\'t used.'] = 'Le system.basepath actuel de Friendica, \'%s\' est erroné et le fichier de configuration \'%s\' n\'est pas utilisé.';
 $a->strings['Friendica\'s current system.basepath \'%s\' is not equal to the config file \'%s\'. Please fix your configuration.'] = 'Le system.basepath \'%s\' actuel de Friendica n\'est pas le même que le fichier de configuration \'%s\'. Merci de corriger votre configuration.';
 $a->strings['Message queues'] = 'Files d\'attente des messages';
-$a->strings['Server Settings'] = 'Paramètres du site';
+$a->strings['Server Settings'] = 'Paramètres du serveur';
 $a->strings['Version'] = 'Version';
 $a->strings['Active addons'] = 'Extensions actives';
 $a->strings['Enable new addons'] = 'Activer des nouvelles extensions';
@@ -1771,7 +1775,7 @@ $a->strings['Batch Actions'] = 'Actions multiples';
 $a->strings['Posts and Comments'] = 'Publications et commentaires';
 $a->strings['Individual Posts and Replies'] = 'Publications et réponses individuelles';
 $a->strings['View all known contacts'] = 'Voir tous les contacts connus';
-$a->strings['Advanced Contact Settings'] = 'Réglages avancés du contact';
+$a->strings['Advanced Contact Settings'] = 'Paramètres avancés du Contact';
 $a->strings['Friend'] = 'Ami';
 $a->strings['Follows you'] = 'Vous suit';
 $a->strings['You follow'] = 'Vous suivez';
@@ -1994,7 +1998,7 @@ $a->strings['The Friendica system URL'] = 'L\'URL du système Friendica';
 $a->strings['Overwrite this field in case the system URL determination isn\'t right, otherwise leave it as is.'] = 'Modifiez ce champ au cas où l\'URL du système n\'est pas la bonne, sinon laissez le tel quel.';
 $a->strings['Database connection'] = 'Connexion à la base de données';
 $a->strings['In order to install Friendica we need to know how to connect to your database.'] = 'Pour installer Friendica, nous avons besoin de savoir comment contacter votre base de données.';
-$a->strings['Please contact your hosting provider or site administrator if you have questions about these settings.'] = 'Merci de vous tourner vers votre hébergeur et/ou administrateur pour toute question concernant ces réglages.';
+$a->strings['Please contact your hosting provider or site administrator if you have questions about these settings.'] = 'Merci de vous tourner vers votre hébergeur et/ou administrateur pour toute question concernant ces paramètres.';
 $a->strings['The database you specify below should already exist. If it does not, please create it before continuing.'] = 'La base de données que vous spécifierez doit exister. Si ce n\'est pas encore le cas, merci de la créer avant de continuer.';
 $a->strings['Database Server Name'] = 'Serveur de base de données';
 $a->strings['Database Login Name'] = 'Nom d\'utilisateur de la base';
@@ -2002,7 +2006,7 @@ $a->strings['Database Login Password'] = 'Mot de passe de la base';
 $a->strings['For security reasons the password must not be empty'] = 'Pour des raisons de sécurité, le mot de passe ne peut pas être vide.';
 $a->strings['Database Name'] = 'Nom de la base';
 $a->strings['Please select a default timezone for your website'] = 'Sélectionner un fuseau horaire par défaut pour votre site';
-$a->strings['Site settings'] = 'Réglages du site';
+$a->strings['Site settings'] = 'Paramètres du site';
 $a->strings['Site administrator email address'] = 'Adresse de courriel de l\'administrateur du site';
 $a->strings['Your account email address must match this in order to use the web admin panel.'] = 'Votre adresse de courriel doit correspondre à celle-ci pour pouvoir utiliser l\'interface d\'administration.';
 $a->strings['System Language:'] = 'Langue système :';
@@ -2116,6 +2120,7 @@ $a->strings['Post by %s'] = 'Publié par : %s';
 $a->strings['The feed for this item is unavailable.'] = 'Le flux pour cet objet n\'est pas disponible.';
 $a->strings['Unable to follow this item.'] = 'Erreur lors de l\'abonnement à la conversation.';
 $a->strings['No search text found for this item. This can happen when the author has set their account to be non-discoverable or their posts to be non-indexable for searches.'] = 'Aucun texte de recherche n\'a été trouvé pour cet élément. Cela peut se produire lorsque l\'auteur a configuré son compte pour qu\'il ne soit pas visible ou pour que ses publications ne soient pas indexées dans les résultats de recherche.';
+$a->strings['If the account exists, a message with a password reset link has been sent to its email address.'] = 'Si le compte existe, un message avec un lien de réinitialisation de mot de passe sera envoyé au courriel associé.';
 $a->strings['Password Reset'] = 'Réinitialiser le mot de passe';
 $a->strings['Forgot your Password?'] = 'Mot de passe oublié ?';
 $a->strings['Enter your email address and submit to have your password reset. Then check your email for further instructions.'] = 'Entrez votre adresse de courriel et validez pour réinitialiser votre mot de passe. Vous recevrez la suite des instructions par courriel.';
@@ -2327,7 +2332,7 @@ $a->strings['Please elaborate below why you submitted this report. The more deta
 $a->strings['Additional Information'] = 'Information supplémentaire';
 $a->strings['Please provide any additional information relevant to this particular report. You will be able to attach posts by this contact in the next step, but any context is welcome.'] = 'Veuillez fournir n\'importe quelle information supplémentaire utile pour ce signalement. Vous pourrez joindre des publications de ce contact dans la prochaine étape, mais n\'importe quel contenu est accepté.';
 $a->strings['Pick Rules'] = 'Sélectionner les règles';
-$a->strings['Please pick below the node rules you believe this contact violated.'] = 'Veuillez sélectionner les règles que vous estimez avoir été violées par ce contact.';
+$a->strings['Please optionally pick the node rules you believe this contact violated.'] = 'Optionnel : Sélectionnez les règles que vous estimez avoir été violées par ce contact.';
 $a->strings['Pick Posts'] = 'Sélectionner les publications';
 $a->strings['Please optionally pick posts to attach to your report.'] = 'Veuillez sélectionner, si vous le souhaitez, les publications à joindre à votre signalement.';
 $a->strings['Would you like to forward this report to the remote server?'] = 'Souhaitez-vous transmettre ce signalement au serveur distant ?';
@@ -2498,12 +2503,14 @@ $a->strings['Home Notifications'] = 'Notifications de page d\'accueil';
 $a->strings['Show unread'] = 'Afficher non-lus';
 $a->strings['{0} requested registration'] = '{0} a demandé à s\'inscrire';
 $a->strings['{0} and %d others requested registration'] = '{0} et %d autres attendent la confirmation de leur inscription.';
+$a->strings['Invalid data or unknown client'] = 'Données invalides ou client inconnu';
+$a->strings['The authorization code will be displayed to you, so that you can copy it into the application.'] = 'Le code d\'autorisation s\'affichera à l\'écran ; vous pourrez alors le copier dans l\'application.';
+$a->strings['After the authorization you will be redirected to: %s'] = 'Une fois l\'autorisation accordée, vous serez redirigé vers : %s';
 $a->strings['Authorize application connection'] = 'Autoriser l\'application à se connecter';
 $a->strings['Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?'] = 'Voulez-vous autoriser cette application à accéder à vos publications et contacts, et/ou à créer des billets à votre place?';
 $a->strings['Unsupported or missing response type'] = 'Type de réponse manquant ou non pris en charge';
 $a->strings['Incomplete request data'] = 'Requête incomplète';
 $a->strings['Please copy the following authentication code into your application and close this window: %s'] = 'Veuillez copier le code d\'identification suivant dans votre application et ensuite fermer cette fenêtre: %s';
-$a->strings['Invalid data or unknown client'] = 'Données invalides ou client inconnu';
 $a->strings['Unsupported or missing grant type'] = 'Type de "grant" manquant ou non pris en charge';
 $a->strings['Search in Friendica %s'] = 'Rechercher sur Friendica de %s';
 $a->strings['The Photo is not available.'] = 'La photo n\'est pas disponible.';
@@ -2665,10 +2672,28 @@ $a->strings['Your current password to confirm the changes'] = 'Votre mot de pass
 $a->strings['Allowed characters are a-z, A-Z, 0-9 and special characters except white spaces and accentuated letters.'] = 'Les caractères autorisés sont a-z, A-Z, 0-9 et les caractères spéciaux à l\'exception des espaces et des lettres accentuées.';
 $a->strings['Password length is limited to 72 characters.'] = 'La taille du mot de passe est limitée à 72 caractères.';
 $a->strings['Your password has been reset.'] = 'Votre mot de passe a été réinitialisé.';
+$a->strings['Please choose a new password.'] = 'Veuillez choisir un nouveau mot de passe.';
 $a->strings['Request could not be verified. (You may have previously submitted it.) Password reset failed.'] = 'La requête n\'a pas pu être vérifiée. (Vous l\'avez peut-être déjà précédemment envoyée.) La réinitialisation du mot de passe a échoué.';
 $a->strings['Request has expired, please make a new one.'] = 'La requête a expiré, veuillez la renouveler.';
+$a->strings['
+			Dear %1$s,
+				Your password has been changed as requested.
+			If you did not request this change, please contact the site administrator.'] = '
+			Cher/Chère %1$s,
+				Votre mot de passe a été modifié comme demandé.
+			Si vous n\'avez pas demandé cette modification, veuillez contacter l\'administrateur du site.';
+$a->strings['
+			The login details are as follows:
+
+			URL: %1$s
+			Username: %2$s'] = '
+			Vos informations de connexion sont les suivantes :
+
+			Adresse : %1$s
+			Nom d\'utilisateur : %2$s';
 $a->strings['Your password has been changed at %s'] = 'Votre mot de passe a été modifié à %s';
 $a->strings['Remaining recovery codes: %d'] = 'Codes de récupération restants : %d';
+$a->strings['Too many failed attempts, please try again later.'] = 'Trop de tentatives échouées. Veuillez réessayer plus tard.';
 $a->strings['Invalid code, please retry.'] = 'Code invalide, veuillez réessayer.';
 $a->strings['Two-factor recovery'] = 'Récupération d\'identification à deux facteurs';
 $a->strings['<p>You can enter one of your one-time recovery codes in case you lost access to your mobile device.</p>'] = '<p>Vous pouvez saisir l\'un de vos codes de récupération à usage unique si vous avez perdu l\'accès à votre périphérique mobile.</p>';
@@ -2718,19 +2743,19 @@ $a->strings['Your profile will also be published in the global friendica directo
 $a->strings['Account Settings'] = 'Compte';
 $a->strings['Your Identity Address is <strong>\'%s\'</strong> or \'%s\'.'] = 'L’adresse de votre profil est <strong>\'%s\'</strong> ou \'%s\'.';
 $a->strings['Save settings'] = 'Sauvegarder les paramètres';
-$a->strings['Password Settings'] = 'Réglages de mot de passe';
+$a->strings['Password Settings'] = 'Paramètres de mot de passe';
 $a->strings['Leave password fields blank unless changing'] = 'Laissez les champs de mot de passe vierges, sauf si vous désirez les changer';
 $a->strings['Password:'] = 'Mot de passe :';
 $a->strings['Your current password to confirm the changes of the email address'] = 'Votre mot de passe actuel pour confirmer les modifications de votre adresse de courriel.';
 $a->strings['Delete OpenID URL'] = 'Supprimer l\'URL OpenID';
-$a->strings['Basic Settings'] = 'Réglages de base';
+$a->strings['Basic Settings'] = 'Paramètres de base';
 $a->strings['Email Address:'] = 'Adresse courriel :';
 $a->strings['Your Timezone:'] = 'Votre fuseau horaire :';
 $a->strings['Your Language:'] = 'Votre langue :';
 $a->strings['Set the language we use to show you friendica interface and to send you emails'] = 'Détermine la langue que nous utilisons pour afficher votre interface Friendica et pour vous envoyer des courriels';
 $a->strings['Default Post Location:'] = 'Emplacement de publication par défaut:';
 $a->strings['Use browser location'] = 'Utiliser la localisation du navigateur';
-$a->strings['Security and Privacy Settings'] = 'Réglages de sécurité et vie privée';
+$a->strings['Security and Privacy Settings'] = 'Paramètres de sécurité et vie privée';
 $a->strings['Maximum Friend Requests/Day:'] = 'Nombre maximal de demandes d\'abonnement par jour :';
 $a->strings['(to prevent spam abuse)'] = '(pour limiter l\'impact du spam)';
 $a->strings['Allow your profile to be searchable globally?'] = 'Publier votre profil publiquement';
@@ -2834,12 +2859,14 @@ $a->strings['Add'] = 'Ajouter';
 $a->strings['Current Entries in the channel list'] = 'Entrées actuelles dans la liste des chaînes';
 $a->strings['Delete entry from the channel list'] = 'Supprimer l\'entrée de la liste des chaînes';
 $a->strings['Delete entry from the channel list?'] = 'Supprimer l\'entrée de la liste des chaînes ?';
+$a->strings['Invalid security setting for the email account.'] = 'Paramètre de sécurité invalide pour le compte courriel.';
 $a->strings['Failed to connect with email account using the settings provided.'] = 'Impossible de se connecter au compte courriel configuré.';
 $a->strings['Diaspora (Socialhome, Hubzilla)'] = 'Diaspora (Socialhome, Hubzilla)';
 $a->strings['Built-in support for %s connectivity is enabled'] = 'Le support intégré pour la connectivité %s est activé';
 $a->strings['Built-in support for %s connectivity is disabled'] = 'Le support intégré pour la connectivité %s est désactivé';
 $a->strings['Email access is disabled on this site.'] = 'L\'accès courriel est désactivé sur ce site.';
 $a->strings['None'] = 'Aucun(e)';
+$a->strings['The current setting "%s" is not available on this site. Saving the form switches this account to TLS.'] = 'Le paramètre "%s" n\'est pas disponible sur ce site. Sauvegarder le formulaire passera ce compte en TLS.';
 $a->strings['Default (Mastodon will display the title and a link to the post)'] = 'Par défaut (Mastodon affichera le titre et un lien vers la publication)';
 $a->strings['Use the summary (Mastodon and some others will treat it as content warning)'] = 'Utiliser le résumé (Mastodon et quelques autres le considèreront comme un avertissement de contenu)';
 $a->strings['Embed the title in the body'] = 'Intégrer le titre dans le corps du texte';
@@ -2871,6 +2898,8 @@ $a->strings['Last successful email check:'] = 'Dernière vérification réussie 
 $a->strings['IMAP server name:'] = 'Nom du serveur IMAP :';
 $a->strings['IMAP port:'] = 'Port IMAP :';
 $a->strings['Security:'] = 'Sécurité :';
+$a->strings['Don\'t verify the server certificate'] = 'Ne pas vérifier le certificat du serveur';
+$a->strings['Only for servers with a self-signed certificate. Otherwise an attacker between this server and the mail server can intercept your password.'] = 'Uniquement pour les serveurs dotés d\'un certificat auto-signé. Sinon, un pirate se trouvant entre ce serveur et le serveur de messagerie pourrait intercepter votre mot de passe.';
 $a->strings['Email login name:'] = 'Nom de connexion :';
 $a->strings['Email password:'] = 'Mot de passe :';
 $a->strings['Reply-to address:'] = 'Adresse de réponse :';
@@ -2884,11 +2913,11 @@ $a->strings['Upload a CSV file that contains the handle of your followed account
 $a->strings['Upload File'] = 'Téléverser le fichier';
 $a->strings['Your legacy ActivityPub/GNU Social account'] = 'Votre ancient compte ActivityPub/GNU Social';
 $a->strings['If you enter your old account name from an ActivityPub based system or your GNU Social/Statusnet account name here (in the format user@domain.tld), your contacts will be added in the background. This can take some time.'] = 'Si vous saisissez votre adresse de compte précédente d\'un réseau basé sur ActivityPub ou GNU Social/Statusnet (au format utilisateur@domaine.tld), vos contacts seront ajoutés en arrière-plan. Ceci peut prendre un peu de temps.';
+$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Les administrateurs délégués peuvent uniquement consulter les permissions de délégation.';
+$a->strings['Delegate user not found.'] = 'Délégué introuvable.';
 $a->strings['Delegation successfully granted.'] = 'Délégation accordée avec succès.';
 $a->strings['Parent user not found, unavailable or password doesn\'t match.'] = 'Utilisateur parent introuvable, indisponible ou mot de passe incorrect.';
 $a->strings['Delegation successfully revoked.'] = 'Délégation retirée avec succès.';
-$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Les administrateurs délégués peuvent uniquement consulter les permissions de délégation.';
-$a->strings['Delegate user not found.'] = 'Délégué introuvable.';
 $a->strings['No parent user'] = 'Pas d\'utilisateur parent';
 $a->strings['Parent User'] = 'Compte parent';
 $a->strings['Additional Accounts'] = 'Comptes supplémentaires';
@@ -2896,7 +2925,7 @@ $a->strings['Register additional accounts that are automatically connected to yo
 $a->strings['Register an additional account'] = 'Enregistrer un compte supplémentaire';
 $a->strings['Parent users have total control about this account, including the account settings. Please double check whom you give this access.'] = 'Le compte parent a un contrôle total sur ce compte, incluant les paramètres de compte. Veuillez vérifier à qui vous donnez cet accès.';
 $a->strings['Delegates'] = 'Délégataires';
-$a->strings['Delegates are able to manage all aspects of this account/page except for basic account settings. Please do not delegate your personal account to anybody that you do not trust completely.'] = 'Les délégataires seront capables de gérer tous les aspects de ce compte ou de cette page, à l\'exception des réglages de compte. Merci de ne pas déléguer votre compte principal à quelqu\'un en qui vous n\'avez pas une confiance absolue.';
+$a->strings['Delegates are able to manage all aspects of this account/page except for basic account settings. Please do not delegate your personal account to anybody that you do not trust completely.'] = 'Les délégataires seront capables de gérer tous les aspects de ce compte ou de cette page, à l\'exception des paramètres de base du compte. Merci de ne pas déléguer votre compte principal à quelqu\'un en qui vous n\'avez pas une confiance absolue.';
 $a->strings['Existing Page Delegates'] = 'Délégataires existants';
 $a->strings['Potential Delegates'] = 'Délégataires potentiels';
 $a->strings['No entries.'] = 'Aucune entrée.';
@@ -2916,7 +2945,7 @@ $a->strings['Large Image'] = 'Grande image';
 $a->strings['Automatic image size'] = 'Taille d\'image automatique';
 $a->strings['Display Settings'] = 'Affichage';
 $a->strings['Content Settings'] = 'Paramètres de contenu';
-$a->strings['Theme settings'] = 'Réglages du thème graphique';
+$a->strings['Theme settings'] = 'Paramètres du thème';
 $a->strings['Settings for %s'] = 'Paramètres pour %s';
 $a->strings['Note: If you switch the theme, you need to save changes before you can see the settings for the new theme below.'] = 'Remarque : si vous changez de thème, vous devez enregistrer les modifications avant de pouvoir voir les paramètres du nouveau thème ci-dessous.';
 $a->strings['Timelines'] = 'Flux';
@@ -3024,6 +3053,7 @@ $a->strings['Shift-reload the page or clear browser cache if the new photo does 
 $a->strings['Unable to process image'] = 'Impossible de traiter l\'image';
 $a->strings['Photo not found.'] = 'Photo introuvable.';
 $a->strings['Profile picture successfully updated.'] = 'Photo de profil mise à jour avec succès.';
+$a->strings['Do you really want to use this photo as your profile picture?'] = 'Voulez-vous vraiment utiliser cette photo comme image de profil ?';
 $a->strings['Crop Image'] = '(Re)cadrer l\'image';
 $a->strings['Please adjust the image cropping for optimum viewing.'] = 'Ajustez le cadre de l\'image pour une visualisation optimale.';
 $a->strings['Use Image As Is'] = 'Utiliser l\'image telle quelle';
@@ -3197,13 +3227,13 @@ $a->strings['We would like to offer some tips and links to help make your experi
 $a->strings['Getting Started'] = 'Bien démarrer';
 $a->strings['Friendica Walk-Through'] = 'Friendica pas-à-pas';
 $a->strings['Complete the walk-through to get a quick overview of your profile and network tabs, establish new connections and find groups to join.'] = 'Suivez le guide pour obtenir un aperçu rapide de votre profil et des onglets de votre réseau, établir de nouvelles connexions et trouver des groupes auxquels vous pouvez adhérer.';
-$a->strings['Go to Your Settings'] = 'Éditer vos Réglages';
-$a->strings['On your <em>Settings</em> page -  change your initial password. Also make a note of your Identity Address. This looks just like an email address - and will be useful in making friends on the free social web.'] = 'Sur la page des <em>Réglages</em> -     changez votre mot de passe initial. Notez bien votre Identité. Elle ressemble à une adresse de courriel - et vous sera utile pour vous faire des amis dans le web social libre.';
-$a->strings['Review the other settings, particularly the privacy settings. An unpublished directory listing is like having an unlisted phone number. In general, you should probably publish your listing - unless all of your friends and potential friends know exactly how to find you.'] = 'Vérifiez les autres réglages, tout particulièrement ceux liés à la vie privée. Un profil non listé, c\'est un peu comme un numéro sur liste rouge. En général, vous devriez probablement publier votre profil - à moins que tous vos amis (potentiels) sachent déjà comment vous trouver.';
+$a->strings['Go to Your Settings'] = 'Éditer vos Paramètres';
+$a->strings['On your <em>Settings</em> page -  change your initial password. Also make a note of your Identity Address. This looks just like an email address - and will be useful in making friends on the free social web.'] = 'Sur votre page de <em>Paramètres</em> -     changez votre mot de passe initial. Notez bien votre Identité. Elle ressemble à une adresse de courriel - elle vous sera utile pour vous faire des amis dans le web social libre.';
+$a->strings['Review the other settings, particularly the privacy settings. An unpublished directory listing is like having an unlisted phone number. In general, you should probably publish your listing - unless all of your friends and potential friends know exactly how to find you.'] = 'Vérifiez les autres paramètres, tout particulièrement ceux liés à la vie privée. Un profil non listé, c\'est un peu comme un numéro sur liste rouge. En général, vous devriez probablement publier votre profil - à moins que tous vos amis (potentiels) sachent déjà comment vous trouver.';
 $a->strings['Upload Profile Photo'] = 'Téléverser une photo de profil';
 $a->strings['Upload a profile photo if you have not done so already. Studies have shown that people with real photos of themselves are ten times more likely to make friends than people who do not.'] = 'Téléversez (envoyez) une photo de profil si vous n\'en avez pas déjà une. Les études montrent que les gens qui affichent de vraies photos d\'eux sont dix fois plus susceptibles de se faire des amis.';
 $a->strings['Edit Your Profile'] = 'Éditer votre Profil';
-$a->strings['Edit your <strong>default</strong> profile to your liking. Review the settings for hiding your list of friends and hiding the profile from unknown visitors.'] = 'Éditez votre profil <strong>par défaut</strong> à votre convenance. Vérifiez les réglages concernant la visibilité de votre liste d\'amis par les visiteurs inconnus.';
+$a->strings['Edit your <strong>default</strong> profile to your liking. Review the settings for hiding your list of friends and hiding the profile from unknown visitors.'] = 'Éditez votre profil <strong>par défaut</strong> à votre convenance. Vérifiez les paramètres concernant la visibilité de votre liste d\'amis par les visiteurs inconnus.';
 $a->strings['Profile Keywords'] = 'Mots-clés du profil';
 $a->strings['Set some public keywords for your profile which describe your interests. We may be able to find other people with similar interests and suggest friendships.'] = 'Choisissez quelques mots-clé publics pour votre profil qui décrivent vos intérêts. Nous pourrons peut-être trouver d\'autres personnes aux intérêts similaires et suggérer des abonnements.';
 $a->strings['Connecting'] = 'Connexions';
@@ -3222,6 +3252,7 @@ $a->strings['Friendica respects your privacy. By default, your posts will only s
 $a->strings['Getting Help'] = 'Obtenir de l\'aide';
 $a->strings['Go to the Help Section'] = 'Aller à la section Aide';
 $a->strings['Our <strong>help</strong> pages may be consulted for detail on other program features and resources.'] = 'Nos pages d\'<strong>aide</strong> peuvent être consultées pour davantage de détails sur les fonctionnalités ou les ressources.';
+$a->strings['{0} sent you a friend suggestion'] = '{0} vous a envoyé une suggestion d\'abonnement';
 $a->strings['{0} wants to follow you'] = '{0} souhaite vous suivre';
 $a->strings['{0} has started following you'] = '{0} a commencé à vous suivre';
 $a->strings['%s liked %s\'s post'] = '%s a aimé la publication de %s';
@@ -3282,9 +3313,9 @@ $a->strings['%s You have a new friend'] = '%s Vous avez un(e) nouvel(le) ami(e)'
 $a->strings['%1$s is your friend at %2$s'] = '%1$s est votre ami(e) sur%2$s';
 $a->strings['%s You have a new follower'] = '%s Vous avez un nouvel abonné';
 $a->strings['You have a new follower at %2$s : %1$s'] = 'Vous avez un nouvel abonné à %2$s : %1$s';
-$a->strings['%s Friend suggestion received'] = '%s Suggestion de mise en contact reçue';
-$a->strings['You\'ve received a friend suggestion from \'%1$s\' at %2$s'] = 'Vous avez reçu une suggestion de \'%1$s\' sur %2$s';
-$a->strings['You\'ve received [url=%1$s]a friend suggestion[/url] for %2$s from %3$s.'] = 'Vous avez reçu [url=%1$s]une suggestion[/url] de %3$s pour %2$s.';
+$a->strings['%s Friend suggestion received'] = '%s Suggestion d\'abonnement reçue';
+$a->strings['You\'ve received a friend suggestion from \'%1$s\' at %2$s'] = 'Vous avez reçu une suggestion d\'abonnement de \'%1$s\' sur %2$s';
+$a->strings['You\'ve received [url=%1$s]a friend suggestion[/url] for %2$s from %3$s.'] = 'Vous avez reçu [url=%1$s]une suggestion d\'abonnement[/url] de %3$s pour %2$s.';
 $a->strings['Name:'] = 'Nom :';
 $a->strings['Photo:'] = 'Photo :';
 $a->strings['Please visit %s to approve or reject the suggestion.'] = 'Merci de visiter %s pour approuver ou rejeter la suggestion.';
@@ -3352,6 +3383,27 @@ $a->strings['
 
 			Votre mot de passe ne changera pas tant que nous n\'avons pas vérifié que vous êtes
 			à l\'origine de la demande.';
+$a->strings['
+			Follow this link soon to verify your identity:
+
+			%1$s
+
+			You will then be able to choose a new password.
+
+			The login details are as follows:
+
+			URL: %2$s
+			Username: %3$s'] = '
+			Veuillez suivre ce lien pour vérifier votre identité :
+
+			%1$s
+
+			Vous pourrez ensuite choisir un nouveau mot de passe.
+
+			Vos informations de connexion sont les suivantes :
+
+			Adresse : %2$s
+			Nom d\'utilisateur : %3$s';
 $a->strings['Password reset requested at %s'] = 'Demande de réinitialisation de mot de passe depuis %s';
 $a->strings['Friendica Notification'] = 'Notification Friendica';
 $a->strings['%1$s, %2$s Administrator'] = 'L\'administrateur de %1$s, %2$s.';
