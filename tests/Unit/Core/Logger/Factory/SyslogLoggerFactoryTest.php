@@ -54,7 +54,7 @@ class SyslogLoggerFactoryTest extends TestCase
 		);
 
 		$this->expectException(LogLevelException::class);
-		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "Friendica\Core\Logger\Type\SyslogLogger".');
+		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "' . \Friendica\Core\Logger\Type\SyslogLogger::class . '".');
 
 		$factory->createLogger('unsupported-loglevel', LogChannel::DEFAULT);
 	}

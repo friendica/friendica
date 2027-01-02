@@ -226,7 +226,7 @@ class JsonLD
 			return [];
 		}
 
-		jsonld_set_document_loader('Friendica\Util\JsonLD::documentLoader');
+		jsonld_set_document_loader(self::class . '::documentLoader');
 
 		$jsonobj = json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
@@ -263,7 +263,7 @@ class JsonLD
 			return [];
 		}
 
-		jsonld_set_document_loader('Friendica\Util\JsonLD::documentLoader');
+		jsonld_set_document_loader(self::class . '::documentLoader');
 
 		$context = (object) [
 			'as'        => 'https://www.w3.org/ns/activitystreams#',
@@ -328,7 +328,7 @@ class JsonLD
 			return false;
 		}
 
-		jsonld_set_document_loader('Friendica\Util\JsonLD::documentLoader');
+		jsonld_set_document_loader(self::class . '::documentLoader');
 
 		try {
 			$expanded = jsonld_expand(json_decode(json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));

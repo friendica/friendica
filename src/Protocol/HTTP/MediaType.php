@@ -71,11 +71,11 @@ final class MediaType implements \Stringable
 
 	public function __get(string $name)
 	{
-		if (!isset($this->$name)) {
+		if (!isset($this->{$name})) {
 			throw new \InvalidArgumentException('Unknown property ' . $name);
 		}
 
-		return $this->$name;
+		return $this->{$name};
 	}
 
 	public static function fromContentType(string $contentType): self

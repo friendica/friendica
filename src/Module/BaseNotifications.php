@@ -146,7 +146,7 @@ abstract class BaseNotifications extends BaseModule
 	 * @return array with notifications TabBar data
 	 * @throws Exception
 	 */
-	private function getTabs()
+	private function getTabs(): array
 	{
 		$selected = $this->args->get(1, '');
 

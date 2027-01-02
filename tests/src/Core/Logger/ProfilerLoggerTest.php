@@ -49,7 +49,7 @@ class ProfilerLoggerTest extends MockedTestCase
 		$this->profiler->shouldReceive('startRecording')->with('file')->once();
 		$this->profiler->shouldReceive('stopRecording');
 		$this->profiler->shouldReceive('saveTimestamp');
-		$logger->$function($message, $context);
+		$logger->{$function}($message, $context);
 	}
 
 	/**

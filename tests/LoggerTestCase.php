@@ -143,7 +143,7 @@ abstract class LoggerTestCase extends MockedTestCase
 	public function testDifferentTypes($function, $message, array $context): void
 	{
 		$logger = $this->getInstance();
-		$logger->$function($message, $context);
+		$logger->{$function}($message, $context);
 
 		$text = $this->getContent();
 

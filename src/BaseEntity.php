@@ -37,7 +37,7 @@ abstract class BaseEntity extends BaseDataTransferObject
 			throw new InternalServerErrorException('Unknown property ' . $name . ' in Entity ' . static::class);
 		}
 
-		return $this->$name;
+		return $this->{$name};
 	}
 
 	/**
@@ -51,6 +51,6 @@ abstract class BaseEntity extends BaseDataTransferObject
 			throw new InternalServerErrorException('Unknown property ' . $name . ' of type ' . gettype($name) . ' in Entity ' . static::class);
 		}
 
-		return !empty($this->$name);
+		return !empty($this->{$name});
 	}
 }

@@ -71,7 +71,7 @@ class TagCloud
 	 * @return array        Alphabetical sorted array of used tags of an user.
 	 * @throws \Exception
 	 */
-	private static function tagadelic($uid, $count = 0, $owner_id = 0, $flags = '', $type = Tag::HASHTAG)
+	private static function tagadelic($uid, $count = 0, $owner_id = 0, $flags = '', $type = Tag::HASHTAG): array
 	{
 		$sql_options = Item::getPermissionsSQLByUserId($uid, 'post-user-view');
 		$limit       = $count ? sprintf('LIMIT %d', intval($count)) : '';
@@ -111,7 +111,7 @@ class TagCloud
 	 * @param array $arr Array of tags/terms with tag/term name and total count of use.
 	 * @return array     Alphabetical sorted array of used tags/terms of an user.
 	 */
-	private static function tagCalc(array $arr)
+	private static function tagCalc(array $arr): array
 	{
 		$tags = [];
 		$min  = 1000000000.0;

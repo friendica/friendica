@@ -1943,7 +1943,7 @@ class Item
 	 */
 	public static function newURI(string $guid = ''): string
 	{
-		@trigger_error('`' . __METHOD__ . '()` is deprecated since 2026.08, use \Friendica\Post\UriGenerator::newURI() instead.', E_USER_DEPRECATED);
+		@trigger_error('`' . __METHOD__ . ('()` is deprecated since 2026.08, use \\' . \Friendica\Post\UriGenerator::class . '::newURI() instead.'), E_USER_DEPRECATED);
 
 		return DI::postUriGenerator()->newURI($guid);
 	}

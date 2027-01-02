@@ -51,7 +51,7 @@ class FetchOutboxTest extends TestCase
 
 		// The activities have no type, so the receiver logs "Empty type" and returns. This is used to count them and to record their IDs.
 		$logger = new class ($this->processed, $this->processedIds) extends AbstractLogger {
-			public function __construct(private int &$processed, /** @phpstan-ignore property.onlyWritten */ private array &$ids) {}
+			public function __construct(private int &$processed, private array &$ids) {}
 
 			public function log($level, string|\Stringable $message, array $context = []): void
 			{

@@ -252,7 +252,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with cleaned version numbers
 	 */
-	private static function reformaFriendicaVersions(array $versionCounts)
+	private static function reformaFriendicaVersions(array $versionCounts): array
 	{
 		$newV  = [];
 		$newVv = [];
@@ -287,7 +287,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with cleaned version numbers
 	 */
-	private static function reformaDiasporaVersions(array $versionCounts)
+	private static function reformaDiasporaVersions(array $versionCounts): array
 	{
 		$newV  = [];
 		$newVv = [];
@@ -318,7 +318,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with cleaned version numbers
 	 */
-	private static function reformaPleromaVersions(array $versionCounts)
+	private static function reformaPleromaVersions(array $versionCounts): array
 	{
 		$compacted = [];
 		foreach ($versionCounts as $key => $value) {
@@ -354,7 +354,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with cleaned version numbers
 	 */
-	private static function removeVersionSuffixes(array $versionCounts)
+	private static function removeVersionSuffixes(array $versionCounts): array
 	{
 		$compacted = [];
 		foreach ($versionCounts as $key => $value) {
@@ -386,7 +386,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with cleaned version numbers
 	 */
-	private static function reformatRelayVersions(array $versionCounts)
+	private static function reformatRelayVersions(array $versionCounts): array
 	{
 		$compacted = [];
 		foreach ($versionCounts as $key => $value) {
@@ -416,7 +416,7 @@ class Federation extends BaseAdmin
 	 * @param array $versionCounts list of version numbers
 	 * @return array with reformatted version numbers
 	 */
-	private static function sortVersion(array $versionCounts)
+	private static function sortVersion(array $versionCounts): array
 	{
 		//
 		// clean up version numbers

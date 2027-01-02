@@ -19,7 +19,7 @@ class ParsedLogLineTest extends TestCase
 	{
 		$parsed = new ParsedLogLine(0, $logline);
 		foreach ($expected_data as $k => $v) {
-			self::assertSame($parsed->$k, $v, '"' . $k . '" does not match expectation');
+			self::assertSame($parsed->{$k}, $v, '"' . $k . '" does not match expectation');
 		}
 	}
 

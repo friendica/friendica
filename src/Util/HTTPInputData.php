@@ -103,7 +103,10 @@ class HTTPInputData
 		return $result;
 	}
 
-	private function parseRawHeader($stream, string $raw_headers, string $boundary, array $result)
+	/**
+	 * @return mixed[]
+	 */
+	private function parseRawHeader($stream, string $raw_headers, string $boundary, array $result): array
 	{
 		$variables = $result['variables'];
 		$files     = $result['files'];

@@ -272,6 +272,7 @@ The baseline has two parts:
 
         <!-- Third party: Smarty was updated. -->
         <ignored-regex>#^\[BC\] CHANGED\: Value of constant Smarty\:\:SMARTY_VERSION changed from '4\.5\.6' to '4\.6\.1'$#</ignored-regex>
+        <ignored-regex>#^\[BC\] CHANGED\: Value of constant Smarty\:\:SMARTY_VERSION changed from '4\.6\.1' to '4\.6\.5'$#</ignored-regex>
 
         <!-- BaseModule::__construct() has the new optional parameter $eventDispatcher.
              The other entries are reported for modules that inherited this constructor and got their own.
