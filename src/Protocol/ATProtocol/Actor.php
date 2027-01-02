@@ -24,6 +24,10 @@ use Psr\Log\LoggerInterface;
  */
 class Actor
 {
+	// Bound each list independently, even if the server always sends a fresh cursor.
+	private const MAX_CONTACT_PAGES = 1000;
+	private const MAX_EMPTY_PAGES   = 10;
+
 	/**
 	 * Initialize the actor service.
 	 *
@@ -37,50 +41,27 @@ class Actor
 	 * Synchronize the contacts (followers, sharers) for the given user
 	 *
 	 * @param integer $uid User ID
-	 * @return void
+	 * @return bool False if either list was incomplete and contacts were left unchanged
 	 */
-	public function syncContacts(int $uid): void
+	public function syncContacts(int $uid): bool
 	{
 		$this->logger->info('Sync contacts for user - start', ['uid' => $uid]);
 		$contacts = Contact::selectToArray(['id', 'url', 'rel'], ['uid' => $uid, 'network' => Protocol::ATPROTO, 'rel' => [Contact::FRIEND, Contact::SHARING, Contact::FOLLOWER]]);
 
-		$follows  = [];
-		$cursor   = '';
-		$profiles = [];
+		$following = $this->fetchContactDids($uid, 'app.bsky.graph.getFollows', 'follows');
+		if ($following === null) {
+			return false;
+		}
 
-		do {
-			$parameters = [
-				'actor'  => $this->atprotocol->getUserDid($uid),
-				'limit'  => 100,
-				'cursor' => $cursor,
-			];
+		$followers = $this->fetchContactDids($uid, 'app.bsky.graph.getFollowers', 'followers');
+		if ($followers === null) {
+			return false;
+		}
 
-			$data = $this->atprotocol->XRPCGet('app.bsky.graph.getFollows', $parameters, $uid);
-
-			foreach ($data->follows ?? [] as $follow) {
-				$profiles[$follow->did] = $follow;
-				$follows[$follow->did]  = Contact::SHARING;
-			}
-			$cursor = $data->cursor ?? '';
-		} while (!empty($data->follows) && !empty($data->cursor));
-
-		$cursor = '';
-
-		do {
-			$parameters = [
-				'actor'  => $this->atprotocol->getUserDid($uid),
-				'limit'  => 100,
-				'cursor' => $cursor,
-			];
-
-			$data = $this->atprotocol->XRPCGet('app.bsky.graph.getFollowers', $parameters, $uid);
-
-			foreach ($data->followers ?? [] as $follow) {
-				$profiles[$follow->did] = $follow;
-				$follows[$follow->did]  = ($follows[$follow->did] ?? 0) | Contact::FOLLOWER;
-			}
-			$cursor = $data->cursor ?? '';
-		} while (!empty($data->followers) && !empty($data->cursor));
+		$follows = array_fill_keys($following, Contact::SHARING);
+		foreach ($followers as $did) {
+			$follows[$did] = ($follows[$did] ?? 0) | Contact::FOLLOWER;
+		}
 
 		foreach ($contacts as $contact) {
 			if (empty($follows[$contact['url']])) {
@@ -95,6 +76,58 @@ class Actor
 			}
 		}
 		$this->logger->info('Sync contacts for user - done', ['uid' => $uid]);
+
+		return true;
+	}
+
+	/**
+	 * @return string[]|null All DIDs in the list, or null if a page could not be read.
+	 */
+	private function fetchContactDids(int $uid, string $method, string $list): ?array
+	{
+		$dids       = [];
+		$seen       = [];
+		$emptyPages = 0;
+		$parameters = [
+			'actor'  => $this->atprotocol->getUserDid($uid),
+			'limit'  => 100,
+			'cursor' => '',
+		];
+
+		while (true) {
+			$data = $this->atprotocol->XRPCGet($method, $parameters, $uid);
+			if (isset($data->code) || !is_array($data->$list ?? null)) {
+				$this->logger->warning('Could not fetch contact list, leaving contacts unchanged', ['uid' => $uid, 'list' => $list, 'code' => $data->code ?? null]);
+				return null;
+			}
+
+			foreach ($data->$list as $profile) {
+				if (!is_string($profile->did ?? null) || $profile->did === '') {
+					$this->logger->warning('Missing contact DID, leaving contacts unchanged', ['uid' => $uid, 'list' => $list]);
+					return null;
+				}
+				$dids[] = $profile->did;
+			}
+
+			// An empty page can still point to more contacts.
+			$cursor = $data->cursor ?? '';
+			if (!is_string($cursor) || isset($seen[$cursor])) {
+				$this->logger->warning('Invalid or repeated cursor, leaving contacts unchanged', ['uid' => $uid, 'list' => $list]);
+				return null;
+			}
+			if ($cursor === '') {
+				return $dids;
+			}
+
+			$seen[$cursor] = true;
+			$emptyPages    = $data->$list === [] ? $emptyPages + 1 : 0;
+			if ($emptyPages >= self::MAX_EMPTY_PAGES || count($seen) >= self::MAX_CONTACT_PAGES) {
+				$this->logger->warning('Contact list pagination limit reached, leaving contacts unchanged', ['uid' => $uid, 'list' => $list, 'pages' => count($seen), 'empty' => $emptyPages]);
+				return null;
+			}
+
+			$parameters['cursor'] = $cursor;
+		}
 	}
 
 	/**
