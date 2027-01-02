@@ -156,6 +156,12 @@
 							<i class="ri ri-send-plane-line ri-fw" aria-hidden="true"></i> {{$share}}
 							</button>
 						</li>
+						{{* Shows the selected visibility, filled by updateJotVisibility() *}}
+						{{if $acl}}
+						<li class="pull-right">
+							<button type="button" class="jot-visibility btn btn-link" title="{{$shortpermset}}" onclick="jotPermissionsActive();"></button>
+						</li>
+						{{/if}}
 						<li id="character-counter" class="grey jothidden text-info pull-right"></li>
 						<li id="profile-rotator-wrapper" class="pull-right" style="display: {{$visitor}};">
 							<img id="profile-rotator" src="images/rotator.gif" alt="{{$wait}}" title="{{$wait}}" style="display: none;" />
@@ -183,6 +189,11 @@
 							<i class="ri ri-send-plane-line ri-fw" aria-hidden="true"></i> {{$share}}
 							</button>
 						</li>
+						{{if $acl}}
+						<li class="pull-right">
+							<button type="button" class="jot-visibility btn btn-link" title="{{$shortpermset}}" onclick="jotPermissionsActive();"></button>
+						</li>
+						{{/if}}
 					</ul>
 				</div>
 
