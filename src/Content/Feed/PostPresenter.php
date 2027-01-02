@@ -65,7 +65,7 @@ class PostPresenter
 			return [];
 		}
 
-		$posts     = $this->threads->getPosts($uid, $uriIds, ['guid', 'title', 'body', 'plink', 'post-type', 'created', 'owner-id', 'owner-updated']);
+		$posts     = $this->threads->getPosts($uid, $uriIds, ['guid', 'title', 'body', 'plink', 'post-type', 'created', 'edited', 'owner-id', 'owner-updated']);
 		$media     = $this->postMedia->selectByUriIds(array_keys($posts), [PostMedia::TYPE_HTML, PostMedia::TYPE_IMAGE, PostMedia::TYPE_AUDIO, PostMedia::TYPE_VIDEO, PostMedia::TYPE_HLS]);
 		$durations = $this->postMedia->selectDurations($this->getPlayerMediaIds($media));
 		$unseen    = $this->threads->getUnseen($uid, $uriIds);
@@ -78,13 +78,18 @@ class PostPresenter
 
 			$post = $posts[$uriId];
 
+			// Same condition as for the edit notice in the timelines
+			$edited = strtotime($post['edited']) - strtotime($post['created']) > 1;
+
 			$result[$uriId] = array_merge($this->getTeaser($post, $uid, $media[$uriId] ?? [], $durations), [
-				'uri_id'    => $uriId,
-				'display'   => $this->ownerLink->getPostLink($post['guid'], $backLink),
-				'received'  => $this->l10n->relativeTime($post['created']),
-				'date'      => $this->l10n->fullDateTime($post['created']),
-				'timestamp' => $post['created'],
-				'unseen'    => in_array($uriId, $unseen, true),
+				'uri_id'       => $uriId,
+				'display'      => $this->ownerLink->getPostLink($post['guid'], $backLink),
+				'received'     => $this->l10n->relativeTime($post['created']),
+				'date'         => $this->l10n->fullDateTime($post['created']),
+				'updated'      => $edited ? $this->l10n->t('Updated: %s', $this->l10n->relativeTime($post['edited'])) : '',
+				'updated_date' => $edited ? $this->l10n->fullDateTime($post['edited']) : '',
+				'timestamp'    => $post['created'],
+				'unseen'       => in_array($uriId, $unseen, true),
 			]);
 		}
 

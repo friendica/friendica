@@ -1,5 +1,5 @@
 # FRIENDICA Distributed Social Network
-# Copyright (C) 2010-2026, the Friendica project
+# Copyright (C) 2010-2027, the Friendica project
 # This file is distributed under the same license as the Friendica package.
 # Mike Macgirvin, 2010
 #
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Friendica\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:48+0100\n"
+"POT-Creation-Date: 2027-01-01 13:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2310,18 +2310,23 @@ msgstr ""
 msgid "Allows anonymous visitors to consult your calendar and your public events. Contact birthday events are private to you."
 msgstr ""
 
-#: src/Content/Feed/PostPresenter.php:231
+#: src/Content/Feed/PostPresenter.php:89
+#, php-format
+msgid "Updated: %s"
+msgstr ""
+
+#: src/Content/Feed/PostPresenter.php:236
 msgid "Play"
 msgstr ""
 
-#: src/Content/Feed/PostPresenter.php:295 src/Content/Item.php:433
+#: src/Content/Feed/PostPresenter.php:300 src/Content/Item.php:433
 #: src/Model/Contact.php:1335 src/Model/Profile.php:447
 #: src/Module/BaseProfile.php:49 src/Module/Contact.php:509
 #: src/Module/Feeds.php:146
 msgid "Posts"
 msgstr ""
 
-#: src/Content/Feed/PostPresenter.php:297 src/Content/VideoManager.php:420
+#: src/Content/Feed/PostPresenter.php:302 src/Content/VideoManager.php:420
 #: src/Module/Feeds.php:147 src/Module/Videos.php:188
 #: src/Module/Videos/Channel.php:136
 msgid "New"
@@ -2359,7 +2364,7 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
-#: src/Content/Item.php:331 src/Model/Item.php:2790
+#: src/Content/Item.php:331 src/Model/Item.php:2798
 msgid "event"
 msgstr ""
 
@@ -2368,7 +2373,7 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: src/Content/Item.php:338 src/Model/Item.php:2792
+#: src/Content/Item.php:338 src/Model/Item.php:2800
 #: src/Module/Post/Tag/Add.php:119
 msgid "photo"
 msgstr ""
@@ -2906,11 +2911,11 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
-#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:135 src/Model/Item.php:3642
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:135 src/Model/Item.php:3650
 msgid "The media in this post is not displayed to visitors. To view it, please log in."
 msgstr ""
 
-#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:138 src/Model/Item.php:3640
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:138 src/Model/Item.php:3648
 #, php-format
 msgid "The media in this post is not displayed to visitors. To view it, please go to the <a href=\"%s\">original post</a>."
 msgstr ""
@@ -2929,7 +2934,7 @@ msgid_plural "%2$s like this."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:245 src/Model/Item.php:3021
+#: src/Content/ProfileTheme/ThemeHtmlRenderer.php:245 src/Model/Item.php:3029
 msgid "Sensitive content"
 msgstr ""
 
@@ -2965,8 +2970,8 @@ msgstr ""
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a> %3$s"
 msgstr ""
 
-#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3705
-#: src/Model/Item.php:3711 src/Model/Item.php:3712
+#: src/Content/Text/BBCode.php:941 src/Model/Item.php:3713
+#: src/Model/Item.php:3719 src/Model/Item.php:3720
 msgid "Link to source"
 msgstr ""
 
@@ -4116,41 +4121,41 @@ msgstr ""
 msgid "Happy Birthday %s"
 msgstr ""
 
-#: src/Model/Item.php:2794
+#: src/Model/Item.php:2802
 msgid "activity"
 msgstr ""
 
-#: src/Model/Item.php:2796
+#: src/Model/Item.php:2804
 msgid "comment"
 msgstr ""
 
-#: src/Model/Item.php:2799 src/Module/Post/Tag/Add.php:119
+#: src/Model/Item.php:2807 src/Module/Post/Tag/Add.php:119
 msgid "post"
 msgstr ""
 
-#: src/Model/Item.php:3013
+#: src/Model/Item.php:3021
 #, php-format
 msgid "%s is blocked"
 msgstr ""
 
-#: src/Model/Item.php:3015
+#: src/Model/Item.php:3023
 #, php-format
 msgid "%s is ignored"
 msgstr ""
 
-#: src/Model/Item.php:3017
+#: src/Model/Item.php:3025
 #, php-format
 msgid "Content from %s is collapsed"
 msgstr ""
 
-#: src/Model/Item.php:3613
+#: src/Model/Item.php:3621
 #, php-format
 msgid "%d attachment"
 msgid_plural "%d attachments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Model/Item.php:3688 src/Model/Item.php:3689
+#: src/Model/Item.php:3696 src/Model/Item.php:3697
 #: src/Module/Calendar/Event/Show.php:80
 msgid "View related post"
 msgstr ""
@@ -10443,19 +10448,19 @@ msgid "Public circle not found."
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:69 src/Module/Profile/Profile.php:333
-#: src/Protocol/Feed.php:1933
+#: src/Protocol/Feed.php:2185
 #, php-format
 msgid "%s's posts"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:70 src/Module/Profile/Profile.php:334
-#: src/Protocol/Feed.php:1936
+#: src/Protocol/Feed.php:2188
 #, php-format
 msgid "%s's comments"
 msgstr ""
 
 #: src/Module/Profile/Conversations.php:71 src/Module/Profile/Profile.php:335
-#: src/Protocol/Feed.php:1929
+#: src/Protocol/Feed.php:2181
 #, php-format
 msgid "%s's timeline"
 msgstr ""

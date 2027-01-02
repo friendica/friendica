@@ -1972,6 +1972,14 @@ class Item
 		}
 	}
 
+	/**
+	 * Changes the body in the same way as "insert" does before it is stored
+	 */
+	public static function getStoredBody(string $body): string
+	{
+		return self::setHashtags(BBCode::removeAttachment($body));
+	}
+
 	public static function setHashtags(string $body): string
 	{
 		$body = BBCode::performWithEscapedTags($body, ['noparse', 'pre', 'code', 'img'], function ($body) {
