@@ -1,6 +1,5 @@
 {
     "img-requires-alt": {
-        "view/templates/admin/federation.tpl": 1,
         "view/templates/calendar/event.tpl": 1,
         "view/templates/diaspora_vcard.tpl": 3,
         "view/templates/email/notify/html.tpl": 1,

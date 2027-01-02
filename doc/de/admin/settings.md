@@ -298,6 +298,13 @@ Der Abgleich der Domainnamen ist exakt, Subdomains werden nicht automatisch eben
 Deine Instanz ist ein Teil eines Netzwerks von Servern dezentraler sozialer Netzwerke, der sogenannten **Federation**.
 In diesem Bereich des Admin Panels findest du ein paar Zahlen zu dem Teil der Federation, die deine Instanz kennt.
 
+Standardmäßig werden nur Server gezählt, die deine Instanz in den letzten 180 Tagen erreicht hat.
+Server ohne Kontakt in dieser Zeit können unbemerkt verschwunden sein, vor allem wenn nur Kontakte und Server mit lokalen Daten aktualisiert werden.
+Der Reiter für alle bekannten Server schließt sie mit ein.
+
+Jede Plattform hat eine eigene Seite mit den verwendeten Versionen, der Größe der Server und den Servern mit den meisten aktiven Accounts.
+Alle Zahlen zu Accounts und Beiträgen stammen von den Servern selbst und lassen sich nicht überprüfen.
+
 ## Eintrag löschen
 
 Hier kann man als Admin einer Friendica Instanz Beiträge und ggf. damit gekoppelte Unterhaltungen von der Instanz löschen.

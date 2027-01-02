@@ -327,7 +327,11 @@ deptrac:
       - Friendica\DI
     Friendica\Module\Admin\Features:
       - Friendica\DI
-    Friendica\Module\Admin\Federation:
+    Friendica\Module\Admin\Federation\BaseFederation:
+      - Friendica\DI
+    Friendica\Module\Admin\Federation\Index:
+      - Friendica\DI
+    Friendica\Module\Admin\Federation\Platform:
       - Friendica\DI
     Friendica\Module\Admin\Logs\Settings:
       - Friendica\DI

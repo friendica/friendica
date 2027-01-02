@@ -93,6 +93,9 @@ The baseline has two parts:
         <!-- Use the module Friendica\Module\Profile\Posts with the filter "media" instead. -->
         <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Module\\Profile\\Media has been deleted$#</ignored-regex>
 
+        <!-- Split into the modules in Friendica\Module\Admin\Federation\. -->
+        <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Module\\Admin\\Federation has been deleted$#</ignored-regex>
+
         <!-- Use Friendica\Security\EJabberdAuth and Friendica\Console\EJabberdAuthDaemon instead. -->
         <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Security\\ExAuth has been deleted$#</ignored-regex>
         <ignored-regex>#^\[BC\] REMOVED\: Class Friendica\\Util\\PidFile has been deleted$#</ignored-regex>

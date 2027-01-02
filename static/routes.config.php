@@ -398,8 +398,9 @@ return [
 
 		'/dbsync[/{action}[/{update:\d+}]]' => [Module\Admin\DBSync::class, [R::GET, R::POST]],
 
-		'/features'   => [Module\Admin\Features::class,   [R::GET, R::POST]],
-		'/federation' => [Module\Admin\Federation::class, [R::GET]],
+		'/features'              => [Module\Admin\Features::class,   [R::GET, R::POST]],
+		'/federation'            => [Module\Admin\Federation\Index::class,    [R::GET]],
+		'/federation/{platform}' => [Module\Admin\Federation\Platform::class, [R::GET]],
 
 		'/logs/view' => [Module\Admin\Logs\View::class,     [R::GET]],
 		'/logs'      => [Module\Admin\Logs\Settings::class, [R::GET, R::POST]],

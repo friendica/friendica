@@ -14,6 +14,7 @@ import globals from "globals";
 // Third-party libraries pulled in through <script> tags in the head templates.
 const vendorGlobals = {
 	autosize: "readonly",   // view/theme/frio/frameworks/autosize/autosize.min.js
+	Chart: "readonly",      // view/asset/chart.js/dist/Chart.min.js
 	DOMPurify: "readonly",  // view/asset/dompurify/dist/purify.min.js
 	Dropzone: "readonly",   // vendor/enyo/dropzone/dist/min/dropzone.min.js
 	moment: "readonly",     // view/asset/moment/min/moment-with-locales.min.js

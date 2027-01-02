@@ -24,6 +24,10 @@ This section contains backward compatibility breaks, make sure your code is comp
 
    The media of a profile are shown by `\Friendica\Module\Profile\Posts` with the filter `media`.
 
+- Removed the module `\Friendica\Module\Admin\Federation`.
+
+   The statistics are shown by `\Friendica\Module\Admin\Federation\Index` and `\Friendica\Module\Admin\Federation\Platform` now.
+
 - `\Friendica\Content\Post\Repository\PostMedia::getAudioAttachment()` requires the user id as second argument.
 
    ```php
