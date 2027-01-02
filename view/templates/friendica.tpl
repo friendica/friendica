@@ -21,8 +21,8 @@
 {{/if}}
 
 {{if $block_list}}
-	<div id="about_blocklist">
-		<p>{{$block_list.title}}</p>
+	<p id="about_blocklist_title">{{$block_list.title}}</p>
+	<div id="about_blocklist" tabindex="0" role="region" aria-labelledby="about_blocklist_title">
 		<table class="table">
 			<thead>
 				<tr>
@@ -39,8 +39,8 @@
 			{{/foreach}}
 			</tbody>
 		</table>
-		<p><a rel="nofollow" href="/blocklist/domain/download" download><i class="ri ri-download-line"></i> {{$block_list.download}}</a></p>
 	</div>
+	<p><a rel="nofollow" href="/blocklist/domain/download" download><i class="ri ri-download-line"></i> {{$block_list.download}}</a></p>
 {{/if}}
 
 	{{$hooked nofilter}}
