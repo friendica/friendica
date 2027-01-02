@@ -1,0 +1,18 @@
+{
+	"@context": "https://www.w3.org/ns/activitystreams",
+	"id": "http://ap.test/note/1/activity",
+	"type": "Create",
+	"actor": "http://ap.test/actor",
+	"to": ["https://www.w3.org/ns/activitystreams#Public"],
+	"cc": ["http://ap.test/actor/followers"],
+	"published": "2026-12-01T10:00:00Z",
+	"object": {
+		"id": "http://ap.test/note/1",
+		"type": "Note",
+		"attributedTo": "http://ap.test/actor",
+		"to": ["https://www.w3.org/ns/activitystreams#Public"],
+		"cc": ["http://ap.test/actor/followers"],
+		"published": "2026-12-01T10:00:00Z",
+		"content": "<p>Hello from the fake AP server</p>"
+	}
+}
