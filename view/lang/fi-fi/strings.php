@@ -14,14 +14,14 @@ $a->strings['Item not found.'] = 'Kohdetta ei löytynyt.';
 $a->strings['Permission denied.'] = 'Käyttöoikeus evätty.';
 $a->strings['Messages'] = 'Viestit';
 $a->strings['New Message'] = 'Uusi viesti';
+$a->strings['Conversation not found.'] = 'Keskustelua ei löydy.';
+$a->strings['Message was not deleted.'] = 'Viestiä ei poistettu.';
+$a->strings['Conversation was not removed.'] = 'Keskustelua ei poistettu.';
 $a->strings['No recipient selected.'] = 'Vastaanottaja puuttuu.';
 $a->strings['Unable to locate contact information.'] = 'Yhteystietoja ei löydy.';
 $a->strings['Message could not be sent.'] = 'Viestiä ei voitu lähettää.';
 $a->strings['Message collection failure.'] = 'Viestin noutaminen epäonnistui.';
 $a->strings['Discard'] = 'Hylkää';
-$a->strings['Conversation not found.'] = 'Keskustelua ei löydy.';
-$a->strings['Message was not deleted.'] = 'Viestiä ei poistettu.';
-$a->strings['Conversation was not removed.'] = 'Keskustelua ei poistettu.';
 $a->strings['Please enter a link URL:'] = 'Lisää URL-linkki:';
 $a->strings['Send Private Message'] = 'Lähetä yksityisviesti';
 $a->strings['To:'] = 'Vastaanottaja:';
@@ -366,6 +366,8 @@ $a->strings['Remove bookmark'] = 'Pois kirjanmerkki';
 $a->strings['Starred'] = 'Tähdelliset';
 $a->strings['Add tag to post'] = 'Lisää tunniste julkaisuun';
 $a->strings['Save to folder'] = 'Tallenna kansioon';
+$a->strings['Pin to your wall'] = 'Kiinnitä seinällesi';
+$a->strings['Unpin from your wall'] = 'Poista kiinnitys seinältäsi';
 $a->strings['Connector Message'] = 'Yhdistäjäviesti';
 $a->strings['Select'] = 'Valitse';
 $a->strings['Delete globally'] = 'Poista maailmanlaajuisesti';
@@ -746,6 +748,7 @@ $a->strings['The debug logfile \'%s\' is not usable. No logging possible (error:
 $a->strings['Friendica can\'t display this page at the moment, please contact the administrator.'] = 'Friendica ei voi näyttää tätä sivua juuri nyt. Ota yhteys ylläpitoon.';
 $a->strings['template engine cannot be registered without a name.'] = 'mallinekonetta ei voi rekisteröidä ilman nimeä.';
 $a->strings['template engine is not registered!'] = 'mallinekonetta ei ole rekisteröity!';
+$a->strings['Cannot unregister %s, because it\'s currently active.'] = '%s:n rekisteröintiä ei voi poistaa, koska se on tällä hetkellä käytössä.';
 $a->strings['Storage base path'] = 'Tallennuksen kantapolku';
 $a->strings['Folder where uploaded files are saved. For maximum security, This should be a path outside web server folder tree'] = 'Kansio, johon palvelimelle lähetetyt tiedostot tallennetaan. Turvallisuuden takaamiseksi tämän pitää olla polku, joka ei ole osa verkkopalvelimen kansiorakennetta.';
 $a->strings['Enter a valid existing folder'] = 'Syötä pätevä olemassa oleva kansio';
@@ -1025,6 +1028,25 @@ $a->strings['
 
 		Kiitos ja tervetuloa! %4$s.';
 $a->strings['Registration details for %s'] = 'Rekisteröitymistiedot: %s';
+$a->strings['
+			Dear %1$s,
+			Thank you for registering at %2$s. Your account is pending for approval by the administrator.
+
+			Your login details are as follows:
+
+			URL: %3$s
+			Username: %4$s
+			Password: %5$s
+		'] = '
+			Hyvä %1$s,
+			Kiitos, että rekisteröidyit sivustolle %2$s. Tilisi odottaa ylläpitäjän hyväksyntää.
+
+			Sisäänkirjautumistietosi ovat seuraavat:
+
+			Sivuston URL-osoite: %3$s
+			Käyttäjänimi: %4$s
+			Salasana: %5$s
+		';
 $a->strings['Registration at %s'] = 'Rekisteröityminen kohteessa %s';
 $a->strings['
 				Dear %1$s,
@@ -1033,9 +1055,60 @@ $a->strings['
 				Hei %1$s
 				Kiitos rekisteröitymisestäsi sivulle %2$s. Tilisi on nyt luotu.
 			';
+$a->strings['
+			The login details are as follows:
+
+			URL: %3$s
+			Username: %1$s
+			Password: %5$s
+
+			You may change your password from your account "Settings" page after logging
+			in.
+
+			Please take a few moments to review the other account settings on that page.
+
+			You may also wish to add some basic information to your default profile
+			(on the "Profiles" page) so that other people can easily find you.
+
+			We recommend adding a profile photo, adding some profile "keywords" (very useful
+			in making new friends) - and perhaps what country you live in; if you do not wish
+			to be more specific than that.
+
+			We fully respect your right to privacy, and none of these items are necessary.
+			If you are new and do not know anybody here, they may help
+			you to make some new and interesting friends.
+
+			If you ever want to delete your account, you can do so at %6$s
+
+			Thank you and welcome to %2$s.'] = '
+			Sisäänkirjautumistietosi ovat seuraavat:
+
+			Sivuston URL-osoite: %3$s
+			Käyttäjänimi: %1$s
+			Salasana: %5$s
+
+			Kirjauduttuasi voit vaihtaa salasanasi tilisi Asetukset-sivulla.
+
+			Käytäthän myös hetken muiden tiliasetusten tarkistamiseen samalla sivulla.
+
+			Saatat myös haluta lisätä oletusprofiiliisi joitakin perustietoja
+			(”Profiilit”-sivulla), jotta muiden on helpompi löytää sinut.
+
+			Suosittelemme, että lisäät profiilikuvan, muutamia profiilin ”hakusanoja”
+			(erittäin hyödyllisiä uusien tuttavuuksien löytämisessä) ja ehkäpä asuinmaasi, 
+			jos et halua antaa sitä tarkempia tietoja.
+
+			Kunnioitamme täysin yksityisyyttäsi, eikä mikään näistä ole välttämätöntä.
+			Jos kuitenkin olet uusi etkä tunne täällä ketään, ne voivat auttaa sinua
+			löytämään uusia ja kiinnostavia tuttavuuksia.
+
+			Jos koskaan jonain päivänä poistaa tilisi, se onnistuu täällä: %6$s
+
+			Kiitos ja tervetuloa sivustolle %2$s!';
 $a->strings['User with delegates can\'t be removed, please remove delegate users first'] = 'Käyttäjää, jolla on valtuudet, ei voida poistaa. Poista valtuutetut käyttäjät ensin.';
 $a->strings['Addon not found.'] = 'Lisäosaa ei löydy.';
 $a->strings['Addon %s disabled.'] = 'Lisäosa %s poistettu käytöstä.';
+$a->strings['Addon %s could not be disabled: %s'] = 'Lisäosaa %s ei voitu poistaa käytöstä: %s';
 $a->strings['Addon %s enabled.'] = 'Lisäosa %s käytössä.';
 $a->strings['Disable'] = 'Poista käytöstä';
 $a->strings['Enable'] = 'Ota käyttöön';
@@ -1458,6 +1531,7 @@ $a->strings['There is a new version of Friendica available for download. Your cu
 $a->strings['The database update failed. Please run "php bin/console.php dbstructure update" from the command line and have a look at the errors that might appear.'] = 'Tietokannan päivitys epäonnistui. Suorita komento "php bin/console.php dbstructure update" komentoriviltä ja lue mahdolliset virheviestit.';
 $a->strings['The last update failed. Please run "php bin/console.php dbstructure update" from the command line and have a look at the errors that might appear. (Some of the errors are possibly inside the logfile.)'] = 'Viimeisin päivitys epäonnistui. Suorita komento ”php bin/console.php dbstructure update” komentoriviltä ja tarkista mahdollisesti näkyvät virheet. (Osa virheistä saattaa löytyä lokitiedostosta.)';
 $a->strings['The system.url entry is missing. This is a low level setting and can lead to unexpected behavior. Please add a valid entry as soon as possible in the config file or per console command!'] = 'system.url -merkintä puuttuu. Tämä on matalan tason asetus, joka voi aiheuttaa odottamattomia toimintahäiriöitä. Lisää kelvollinen merkintä mahdollisimman pian konfiguraatiotiedostoon tai konsolikomennolla!';
+$a->strings['The system.%s entry is set to "apcu", but APCu isn\'t available. Friendica uses a fallback driver instead. Please install and enable the APCu PHP extension or change the setting.'] = 'Järjestelmän %s-asetukseksi on määritetty ”apcu”, mutta APCu ei ole käytettävissä. Friendica käyttää sen sijaan varakäyttöajuria. Asenna ja ota käyttöön APCu-PHP-laajennus tai muuta asetusta.';
 $a->strings['The worker was never executed. Please check your database structure!'] = 'Workeriä ei ole otettu käyttöön. Tarkista tietokantasi rakenne!';
 $a->strings['The last worker execution was on %s UTC. This is older than one hour. Please check your crontab settings.'] = 'Viimeisin worker -käynnistys tapahtui klo %s UTC, eli yli tunti sitten. Tarkista crontab -asetukset.';
 $a->strings['Friendica\'s configuration now is stored in config/local.config.php, please copy config/local-sample.config.php and move your config from <code>.htconfig.php</code>. See <a href="%s">the Config help page</a> for help with the transition.'] = 'Friendican asetukset tallennetaan nyt tiedostoon config/local.config.php. Kopioi tiedosto config/local-sample.config.php ja siirrä asetuksesi tiedostosta <code>.htconfig.php</code>. Katso ohjeita siirtämiseen <a href="%s">Asetusten ohjesivulta</a>.';
@@ -2002,53 +2076,12 @@ $a->strings['Post by %s'] = 'Käyttäjän %s julkaisut';
 $a->strings['The feed for this item is unavailable.'] = 'Tämän kohteen syöte ei ole käytettävissä.';
 $a->strings['Unable to follow this item.'] = 'Tätä kohdetta ei voi seurata.';
 $a->strings['No search text found for this item. This can happen when the author has set their account to be non-discoverable or their posts to be non-indexable for searches.'] = 'Etsittyä tekstiä ei löytynyt tästä kohteesta. Näin voi käydä, kun tekijä on estänyt asetuksissa tilinsä löytämisen tai julkaisujensa indeksoinnin hakuja varten.';
-$a->strings['No valid account found.'] = 'Voimassa olevaa tiliä ei löytynyt.';
-$a->strings['Password reset request issued. Check your email.'] = 'Salasanan nollauspyyntö lähetetty. Tarkista sähköpostisi.';
-$a->strings['
-			Dear %1$s,
-				A request was recently received at "%2$s" to reset your account
-			password. In order to confirm this request, please select the verification link
-			below or paste it into your web browser address bar.
-
-			If you did NOT request this change, please DO NOT follow the link
-			provided and ignore and/or delete this email, the request will expire shortly.
-
-			Your password will not be changed unless we can verify that you
-			issued this request.'] = '
-			Hei %1$s
-				Osoitteessa "%2$s" tehtiin äskettäin pyyntö nollata tilisi salasana.
-			Vahvistaaksesi tämän pyynnön, klikkaa alla olevaa vahvistuslinkkiä 
-			tai liitä se selaimesi osoiteriville.
-
-			Jos ET ole pyytänyt tätä muutosta, ÄLÄ seuraa annettua linkkiä
-			ja jätä tämä sähköposti huomiotta ja/tai poista se. Pyyntö vanhenee pian.
-
-			Salasanaasi ei muuteta, ellei voida varmistaa, että 
-			pyyntö on tullut sinulta.';
-$a->strings['Password reset requested at %s'] = 'Salasanan nollauspyyntö kohteessa %s';
-$a->strings['Request could not be verified. (You may have previously submitted it.) Password reset failed.'] = 'Pyyntöä ei voitu vahvistaa. (Saatoit lähettää pyyntöä aikaisemmin.) Salasanan nollaus epäonnistui.';
-$a->strings['Request has expired, please make a new one.'] = 'Pyyntö on vanhentunut, lähetä uusi pyyntö.';
+$a->strings['If the account exists, a message with a password reset link has been sent to its email address.'] = 'Jos tili on olemassa, siihen liitettyyn sähköpostiin on lähetetty viesti, jossa on salasananresetointilinkki.';
+$a->strings['Password Reset'] = 'Salasanan nollaus';
 $a->strings['Forgot your Password?'] = 'Unohditko salasanasi?';
 $a->strings['Enter your email address and submit to have your password reset. Then check your email for further instructions.'] = 'Syötä sähköpostiosoitteesi salasanan nollausta varten. Lisäohjeet lähetetään sähköpostitse.';
 $a->strings['Username or email'] = 'Käyttäjänimi tai sähköposti';
 $a->strings['Reset my password'] = 'Nollaa salasanani';
-$a->strings['Password Reset'] = 'Salasanan nollaus';
-$a->strings['Your password has been reset as requested.'] = 'Salasanasi on nollattu pyynnöstäsi.';
-$a->strings['Your new password is'] = 'Uusi salasanasi on';
-$a->strings['Save or copy your new password - and then'] = 'Tallenna tai kopioi uusi salasanasi, ja sitten';
-$a->strings['click here to login'] = 'kirjaudu klikkaamalla tästä';
-$a->strings['Your password may be changed from the <em>Settings</em> page after successful login.'] = 'Salsanaa voi vaihtaa <em>asetussivulta</em> kirjautumisen jälkeen.';
-$a->strings['Your password has been reset.'] = 'Salasanasi on nollattu.';
-$a->strings['
-				Dear %1$s,
-					Your password has been changed as requested. Please retain this
-				information for your records (or change your password immediately to
-				something that you will remember).'] = '
-				Hyvä %1$s,
-					Salasanasi on vaihdettu pyynnöstäsi. Säilytäthän nämä
-				tiedot myöhempää käyttöä varten (tai vaihdathan salasanasi välittömästi
-				sellaiseksi, että muistat sen).';
-$a->strings['Your password has been changed at %s'] = 'Salasanasi on vaihdettu sivustolla %s';
 $a->strings['System down for maintenance'] = 'Järjestelmä poissa käytöstä huollon takia';
 $a->strings['This Friendica node is currently in maintenance mode, either automatically because it is self-updating or manually by the node administrator. This condition should be temporary, please come back in a few minutes.'] = 'Tämä Friendica-solmu on tällä hetkellä huollossa joko automaattisesti – koska se päivittyy itsestään – tai solmun ylläpitäjän asettamana. Tilanne on väliaikainen. Palaa muutaman minuutin kuluttua.';
 $a->strings['A Decentralized Social Network'] = 'Hajautettu sosiaalinen verkko';
@@ -2245,7 +2278,7 @@ $a->strings['Please elaborate below why you submitted this report. The more deta
 $a->strings['Additional Information'] = 'Lisätietoa';
 $a->strings['Please provide any additional information relevant to this particular report. You will be able to attach posts by this contact in the next step, but any context is welcome.'] = 'Anna lisätietoja raporttiin liittyen. Seuraavassa vaiheessa voit liittää yhteystiedon julkaisuja, mutta mikä tahansa lisäkonteksti on tervetullutta.';
 $a->strings['Pick Rules'] = 'Valitse säännöt';
-$a->strings['Please pick below the node rules you believe this contact violated.'] = 'Valitse alta ne solmun säännöt, joita tämä yhteystieto on mielestäsi rikkonut.';
+$a->strings['Please optionally pick the node rules you believe this contact violated.'] = 'Valitse halutessasi ne solmun säännöt, joita tämä kontakti mielestäsi on rikkonut.';
 $a->strings['Pick Posts'] = 'Valitse julkaisut';
 $a->strings['Please optionally pick posts to attach to your report.'] = 'Valinnaisesti valitse raporttiisi liitettäviä julkaisuja.';
 $a->strings['Would you like to forward this report to the remote server?'] = 'Haluatko edentää tämän raportin etäpalvelimeen?';
@@ -2409,12 +2442,14 @@ $a->strings['Home Notifications'] = 'Koti-ilmoitukset';
 $a->strings['Show unread'] = 'Näytä lukemattomat';
 $a->strings['{0} requested registration'] = '{0} jätti rekisteröintipyynnön';
 $a->strings['{0} and %d others requested registration'] = '{0} ja %d muuta pyysivät rekisteröitymistä';
+$a->strings['Invalid data or unknown client'] = 'Epäkelpo data tai tuntematon asiakasohjelma';
+$a->strings['The authorization code will be displayed to you, so that you can copy it into the application.'] = 'Vahvistuskoodi näytetään sinulle, jotta voit kopioida sen sovellukseen.';
+$a->strings['After the authorization you will be redirected to: %s'] = 'Valtuuttamisen jälkeen sinut ohjataan osoitteeseen: %s';
 $a->strings['Authorize application connection'] = 'Vahvista sovellusyhteys';
 $a->strings['Do you want to authorize this application to access your posts and contacts, and/or create new posts for you?'] = 'Haluatko antaa tälle sovellukselle pääsyn julkaisuhisi ja kontakteihisi ja/tai antaa sovellukselle luvan luoda uusia julkaisuja?';
 $a->strings['Unsupported or missing response type'] = 'Ei-tuettu tai puuttuva vastaustyyppi';
 $a->strings['Incomplete request data'] = 'Pyynnön tiedot puutteelliset';
 $a->strings['Please copy the following authentication code into your application and close this window: %s'] = 'Kopioi seuraava todennuskoodi sovellukseesi ja sulje tämä ikkuna: %s';
-$a->strings['Invalid data or unknown client'] = 'Epäkelpo data tai tuntematon asiakasohjelma';
 $a->strings['Unsupported or missing grant type'] = 'Ei-tuettu tai puuttuva lupatyyppi';
 $a->strings['Search in Friendica %s'] = 'Etsi Friendicasta %s';
 $a->strings['The Photo is not available.'] = 'Valokuva ei ole saatavilla.';
@@ -2574,7 +2609,29 @@ $a->strings['Current Password:'] = 'Nykyinen salasana:';
 $a->strings['Your current password to confirm the changes'] = 'Vahvista vaihdos antamallasi nykyinen salasana';
 $a->strings['Allowed characters are a-z, A-Z, 0-9 and special characters except white spaces and accentuated letters.'] = 'Sallitut merkit ovat a–z, A–Z, 0–9 ja erikoismerkit paitsi välilyönti ja tarkkeelliset kirjaimet';
 $a->strings['Password length is limited to 72 characters.'] = 'Salasanan enimmäispituus on 72 merkkiä.';
+$a->strings['Your password has been reset.'] = 'Salasanasi on nollattu.';
+$a->strings['Please choose a new password.'] = 'Valitse uusi salasana.';
+$a->strings['Request could not be verified. (You may have previously submitted it.) Password reset failed.'] = 'Pyyntöä ei voitu vahvistaa. (Saatoit lähettää pyyntöä aikaisemmin.) Salasanan nollaus epäonnistui.';
+$a->strings['Request has expired, please make a new one.'] = 'Pyyntö on vanhentunut, lähetä uusi pyyntö.';
+$a->strings['
+			Dear %1$s,
+				Your password has been changed as requested.
+			If you did not request this change, please contact the site administrator.'] = '
+			Hei %1$s,
+				Salasanasi on vaihdettu pyydetyn mukaisesti.
+			Jos et itse pyytänyt tätä muutosta, ota yhteyttä sivuston ylläpitäjään.';
+$a->strings['
+			The login details are as follows:
+
+			URL: %1$s
+			Username: %2$s'] = '
+			Sisäänkirjautumistietosi ovat seuraavat:
+
+			Sivuston URL-osoite: %1$s
+			Käyttäjänimi: %2$s';
+$a->strings['Your password has been changed at %s'] = 'Salasanasi on vaihdettu sivustolla %s';
 $a->strings['Remaining recovery codes: %d'] = 'Jäljellä olevat palautuskoodit: %d';
+$a->strings['Too many failed attempts, please try again later.'] = 'Liian monta epäonnistunutta yritystä, yritä uudestaan.';
 $a->strings['Invalid code, please retry.'] = 'Väärä koodi, yritä uudelleen.';
 $a->strings['Two-factor recovery'] = 'Kaksivaiheinen palautus';
 $a->strings['<p>You can enter one of your one-time recovery codes in case you lost access to your mobile device.</p>'] = '<p>Voit syöttää yhden kertakäyttöisistä palautuskoodeistasi, jos sinulla ei ole pääsyä mobiililaitteeseesi.</p>';
@@ -2740,12 +2797,14 @@ $a->strings['Add'] = 'Lisää';
 $a->strings['Current Entries in the channel list'] = 'Nykyiset kanavaluettelon kohteet';
 $a->strings['Delete entry from the channel list'] = 'Poista kohde kanavaluettelosta';
 $a->strings['Delete entry from the channel list?'] = 'Poistetaanko kohde kanavaluettelosta?';
+$a->strings['Invalid security setting for the email account.'] = 'Epäkelpo sähköpostin turva-asetus.';
 $a->strings['Failed to connect with email account using the settings provided.'] = 'Yhteyden muodostaminen sähköpostitiliin annettujen asetusten avulla epäonnistui.';
 $a->strings['Diaspora (Socialhome, Hubzilla)'] = 'Diaspora (Socialhome, Hubzilla)';
 $a->strings['Built-in support for %s connectivity is enabled'] = 'Sisäänrakennettu tuki %s-yhteydelle on otettu käyttöön.';
 $a->strings['Built-in support for %s connectivity is disabled'] = 'Sisäänrakennettu tuki %s-liitettävyydelle on pois käytöstä';
 $a->strings['Email access is disabled on this site.'] = 'Sähköpostikäyttö on pois käytöstä tällä sivustolla.';
 $a->strings['None'] = 'Ei mitään';
+$a->strings['The current setting "%s" is not available on this site. Saving the form switches this account to TLS.'] = 'Nykyinen asetus "%s" ei ole käytettävissä tällä sivustolla. Lomakkeen tallentaminen vaihtaa tämän tilin TLS-yhteyteen.';
 $a->strings['Default (Mastodon will display the title and a link to the post)'] = 'Oletus (Mastodon näyttää otsikon ja linkin julkaisuun)';
 $a->strings['Use the summary (Mastodon and some others will treat it as content warning)'] = 'Käytä yhteenvetoa (Mastodon ja muutama muut käsittelevät sitä sisältövaroituksena)';
 $a->strings['Embed the title in the body'] = 'Upota otsikko tekstiin';
@@ -2777,6 +2836,8 @@ $a->strings['Last successful email check:'] = 'Viimeisin onnistunut sähköposti
 $a->strings['IMAP server name:'] = 'IMAP-palvelimen nimi:';
 $a->strings['IMAP port:'] = 'IMAP-porttti:';
 $a->strings['Security:'] = 'Turvallisuus:';
+$a->strings['Don\'t verify the server certificate'] = 'Älä vahvista palvelimen varmennetta';
+$a->strings['Only for servers with a self-signed certificate. Otherwise an attacker between this server and the mail server can intercept your password.'] = 'Koskee vain palvelimia, joilla on itse allekirjoitettu varmenne. Muussa tapauksessa tämän palvelimen ja sähköpostipalvelimen välissä oleva hyökkääjä voi siepata salasanasi.';
 $a->strings['Email login name:'] = 'Sähköpostitilin käyttäjätunnus:';
 $a->strings['Email password:'] = 'Sähköpostin salasana:';
 $a->strings['Reply-to address:'] = 'Vastausosoite:';
@@ -2790,11 +2851,11 @@ $a->strings['Upload a CSV file that contains the handle of your followed account
 $a->strings['Upload File'] = 'Lähetä tiedosto';
 $a->strings['Your legacy ActivityPub/GNU Social account'] = 'Vanha ActivityPub/GNU Social -tilisi';
 $a->strings['If you enter your old account name from an ActivityPub based system or your GNU Social/Statusnet account name here (in the format user@domain.tld), your contacts will be added in the background. This can take some time.'] = 'Jos syötät tähän vanhan käyttäjätunnuksesi ActivityPub-pohjaisesta järjestelmästä tai GNU Social/Statusnet-tilisi käyttäjätunnuksen (muodossa user@domain.tld), kontaktisi lisätään taustalla. Tämä voi kestää jonkin aikaa.';
+$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Valtuutetut ylläpitäjät voivat tarkastella valtuutusoikeuksia, mutta eivät muuttaa niitä.';
+$a->strings['Delegate user not found.'] = 'Valtuutettua käyttäjää ei löytynyt.';
 $a->strings['Delegation successfully granted.'] = 'Valtuutus myönnetty onnistuneesti';
 $a->strings['Parent user not found, unavailable or password doesn\'t match.'] = 'Emokäyttäjää ei löytynyt, se ei ole saatavilla tai salasana ei täsmää.';
 $a->strings['Delegation successfully revoked.'] = 'Delegoinin kumoaminen onnistui.';
-$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Valtuutetut ylläpitäjät voivat tarkastella valtuutusoikeuksia, mutta eivät muuttaa niitä.';
-$a->strings['Delegate user not found.'] = 'Valtuutettua käyttäjää ei löytynyt.';
 $a->strings['No parent user'] = 'Ei emokäyttäjää';
 $a->strings['Parent User'] = 'Emokäyttäjä';
 $a->strings['Additional Accounts'] = 'Lisätilit';
@@ -2930,6 +2991,7 @@ $a->strings['Shift-reload the page or clear browser cache if the new photo does 
 $a->strings['Unable to process image'] = 'Kuvan käsitteleminen epäonnistui';
 $a->strings['Photo not found.'] = 'Kuvaa ei löytynyt.';
 $a->strings['Profile picture successfully updated.'] = 'Profiilikuva päivitettty onnistuneesti.';
+$a->strings['Do you really want to use this photo as your profile picture?'] = 'Haluat varmasti käyttää tätä kuvaa profiilikuvanasi?';
 $a->strings['Crop Image'] = 'Rajaa kuva';
 $a->strings['Please adjust the image cropping for optimum viewing.'] = 'Rajaa kuva sopivasti.';
 $a->strings['Use Image As Is'] = 'Käytä kuvaa sellaisenaan';
@@ -3127,6 +3189,7 @@ $a->strings['Friendica respects your privacy. By default, your posts will only s
 $a->strings['Getting Help'] = 'Miten saada apua';
 $a->strings['Go to the Help Section'] = 'Siirry ohjeosioon';
 $a->strings['Our <strong>help</strong> pages may be consulted for detail on other program features and resources.'] = 'Muista ohjelman ominaisuuksista ja resursseista saat lisätietoja <strong>Ohje</strong> -sivuiltamme.';
+$a->strings['{0} sent you a friend suggestion'] = '{0} lähetti sivunulle kaveriehdotuksen';
 $a->strings['{0} wants to follow you'] = '{0} haluaa seurata sinua';
 $a->strings['{0} has started following you'] = '{0} alkoi seurata sinua';
 $a->strings['%s liked %s\'s post'] = '%s tykkäsi julkaisusta, jonka kirjoitti %s';
@@ -3236,6 +3299,49 @@ $a->strings['Login failed because your account is blocked.'] = 'Sisäänkirjautu
 $a->strings['Welcome %s'] = 'Tervetuloa %s';
 $a->strings['Please upload a profile photo.'] = 'Lähetä profiilikuva.';
 $a->strings['OpenWebAuth: %1$s welcomes %2$s'] = 'OpenWebAuth: %1$s toivottaa tervetulleeksi %2$s';
+$a->strings['
+			Dear %1$s,
+				A request was recently received at "%2$s" to reset your account
+			password. In order to confirm this request, please select the verification link
+			below or paste it into your web browser address bar.
+
+			If you did NOT request this change, please DO NOT follow the link
+			provided and ignore and/or delete this email, the request will expire shortly.
+
+			Your password will not be changed unless we can verify that you
+			issued this request.'] = '
+			Hei %1$s
+				Osoitteessa "%2$s" tehtiin äskettäin pyyntö nollata tilisi salasana.
+			Vahvistaaksesi tämän pyynnön, klikkaa alla olevaa vahvistuslinkkiä 
+			tai liitä se selaimesi osoiteriville.
+
+			Jos ET ole pyytänyt tätä muutosta, ÄLÄ seuraa annettua linkkiä
+			ja jätä tämä sähköposti huomiotta ja/tai poista se. Pyyntö vanhenee pian.
+
+			Salasanaasi ei muuteta, ellei voida varmistaa, että 
+			pyyntö on tullut sinulta.';
+$a->strings['
+			Follow this link soon to verify your identity:
+
+			%1$s
+
+			You will then be able to choose a new password.
+
+			The login details are as follows:
+
+			URL: %2$s
+			Username: %3$s'] = '
+			Klikkaa tätä linkkiä pian henkilöllisyytesi vahvistamiseksi:
+
+			%1$s
+
+			Sen jälkeen voit valita uuden salasanan.
+
+			Kirjautumistiedot ovat seuraavat:
+
+			Sivuston URL: %2$s
+			Käyttäjänimi: %3$s';
+$a->strings['Password reset requested at %s'] = 'Salasanan nollauspyyntö kohteessa %s';
 $a->strings['Friendica Notification'] = 'Friendica-ilmoitus';
 $a->strings['%1$s, %2$s Administrator'] = '%1$s, %2$s ylläpitäjä';
 $a->strings['%s Administrator'] = '%s ylläpitäjä';

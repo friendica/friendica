@@ -14,14 +14,14 @@ $a->strings['Item not found.'] = 'Elemento no encontrado.';
 $a->strings['Permission denied.'] = 'Permiso denegado.';
 $a->strings['Messages'] = 'Mensajes';
 $a->strings['New Message'] = 'Nuevo Mensaje';
+$a->strings['Conversation not found.'] = 'Conversación no encontrada.';
+$a->strings['Message was not deleted.'] = 'Mensaje no borrado.';
+$a->strings['Conversation was not removed.'] = 'Conversación no borrada.';
 $a->strings['No recipient selected.'] = 'Ningún destinatario seleccionado';
 $a->strings['Unable to locate contact information.'] = 'No se encuentra información del contacto.';
 $a->strings['Message could not be sent.'] = 'El mensaje no ha podido ser enviado.';
 $a->strings['Message collection failure.'] = 'Fallo en recolección de mensajes.';
 $a->strings['Discard'] = 'Descartar';
-$a->strings['Conversation not found.'] = 'Conversación no encontrada.';
-$a->strings['Message was not deleted.'] = 'Mensaje no borrado.';
-$a->strings['Conversation was not removed.'] = 'Conversación no borrada.';
 $a->strings['Please enter a link URL:'] = 'Introduce una dirección URL:';
 $a->strings['Send Private Message'] = 'Enviar Mensaje Privado';
 $a->strings['To:'] = 'Para:';
@@ -539,6 +539,7 @@ $a->strings['Sign in'] = 'Ingresar';
 $a->strings['Photos'] = 'Fotos';
 $a->strings['My photos'] = 'Mis fotos';
 $a->strings['Files'] = 'Archivos';
+$a->strings['My uploaded files'] = 'Mis archivos subidos';
 $a->strings['Personal notes'] = 'Notas personales';
 $a->strings['Only you can see these'] = 'Solamente tú puedes ver estas';
 $a->strings['Profile'] = 'Perfil';
@@ -744,10 +745,18 @@ $a->strings['Url rewrite in .htaccess seems not working. Make sure you copied .h
 $a->strings['In some circumstances (like running inside containers), you can skip this error.'] = 'En algunas circunstancias (como ejecutar dentro de contenedores), puede omitir este error.';
 $a->strings['Error message from Curl when fetching'] = 'Mensaje de Error de Curl al obtener datos';
 $a->strings['Url rewrite is working'] = 'Reescritura de URL funciona';
+$a->strings['The detection of TLS to secure the communication between the browser and the new Friendica server failed.'] = 'La detección de TLS para asegurar la comunicación entre el navegador y el nuevo servidor de Friendica ha fallado.';
+$a->strings['It is highly encouraged to use Friendica only over a secure connection as sensitive information like passwords will be transmitted.'] = 'Se recomienda encarecidamente usar Friendica solamente sobre una conexión segura, ya que se transmitirá información sensible, como las contraseñas.';
+$a->strings['Please ensure that the connection to the server is secure.'] = 'Favor asegurarse de que la conexión al servidor es segura.';
+$a->strings['No TLS detected'] = 'TLS no detectada';
+$a->strings['TLS detected'] = 'TLS detectada';
 $a->strings['ImageMagick PHP extension is not installed'] = 'No está instalada la extensión ImageMagick PHP';
 $a->strings['ImageMagick PHP extension is installed'] = 'ImageMagick PHP extension is installed';
+$a->strings['APCu PHP extension is not available (optional, only needed for the "apcu" cache driver)'] = 'La extensión APCu de PHP no está disponible (opcional, se necesita solamente para el controlador de caché "apcu")';
+$a->strings['APCu PHP extension is available'] = 'La extensión APCu de PHP está disponible';
 $a->strings['Database already in use.'] = 'Base de datos ya esta en uso';
 $a->strings['Could not connect to database.'] = 'No es posible conectar con Base Datos.';
+$a->strings['%s (%s)'] = '%s (%s)';
 $a->strings['The logfile \'%s\' is not usable. No logging possible (error: \'%s\')'] = 'Tl archivo de log \'%s\' no se puede usar. No es posible el registro (error: \'%s\')';
 $a->strings['The debug logfile \'%s\' is not usable. No logging possible (error: \'%s\')'] = 'El archivo de log de debugg \'%s\' no puede usarse. No es posible el registro (error: \'%s\')';
 $a->strings['Friendica can\'t display this page at the moment, please contact the administrator.'] = 'Friendica no puede mostrar la página actualmente, contacte al administrador.';
@@ -772,6 +781,9 @@ $a->strings['
 				al developer friendica si no puedes hacerlo tu mismo. La base de datos puede estar errónea.';
 $a->strings['The error message is\n[pre]%s[/pre]'] = 'El mensaje de error es\n[pre]%s[/pre]';
 $a->strings['[Friendica Notify] Database update'] = '[Notificación Friendica] Actualización de Base de Datos';
+$a->strings['
+				The friendica database was successfully updated from %s to %s.'] = '
+				La base de datos friendica ha sido actualizada con éxito de %s a %s.';
 $a->strings['The database version had been set to %s.'] = 'Versión de la Base de Datos establecida a %s.';
 $a->strings['The post update is at version %d, it has to be at %d to safely drop the tables.'] = 'La actualización de la publicación está en versión %d, debe estar en %d para eliminar las tablas de manera segura.';
 $a->strings['No unused tables found.'] = 'No hay tablas sin usar.';
@@ -790,19 +802,32 @@ $a->strings['Another database update is currently running.'] = 'Otro update de l
 $a->strings['%s: Database update'] = '%s: Actualizar Base de Datos';
 $a->strings['%s: updating %s table.'] = '%s: actualizando %s tabla.';
 $a->strings['Record not found'] = 'Registro no encontrado';
+$a->strings['Unprocessable Entity'] = 'Entidad No Procesable';
 $a->strings['Unauthorized'] = 'No autorizado';
+$a->strings['Token is not authorized with a valid user or is missing a required scope'] = 'Ficha no autorizada con un usuario válido, o le falta un alcance';
 $a->strings['Internal Server Error'] = 'Error Interno del Servidor';
 $a->strings['Legacy module file not found: %s'] = 'Modulo legado no encontrado: %s';
+$a->strings['A deleted circle with this name was revived. Existing item permissions <strong>may</strong> apply to this circle and any future members. If this is not what you intended, please create another circle with a different name.'] = 'Un círculo borrado con este nombre ha sido resucitado. Los permisos existentes del objeto <strong>podrían</strong> aplicarse a este círculo y cualquier miembro futuro. Si no es lo que esperaba, por favor cree otro círculo con un nombre distinto.';
 $a->strings['Everybody'] = 'Todo el mundo';
 $a->strings['edit'] = 'editar';
 $a->strings['add'] = 'añadir';
+$a->strings['Edit circle'] = 'Editar círculo';
+$a->strings['Contacts not in any circle'] = 'Contactos en ningún círculo';
+$a->strings['Create a new circle'] = 'Crear un nuevo círculo';
+$a->strings['Circle Name: '] = 'Nombre de Círculo:';
+$a->strings['Edit circles'] = 'Editar círculos';
 $a->strings['Approve'] = 'Aprobar';
+$a->strings['%s has blocked you'] = '%s te ha bloqueado';
 $a->strings['Organisation'] = 'Organización';
+$a->strings['Group'] = 'Grupo';
 $a->strings['Relay'] = 'Retransmisión';
 $a->strings['Disallowed profile URL.'] = 'Dirección de perfil no permitida.';
 $a->strings['Blocked domain'] = 'Dominio bloqueado';
 $a->strings['Connect URL missing.'] = 'Falta el conector URL.';
 $a->strings['The contact could not be added. Please check the relevant network credentials in your Settings -> Social Networks page.'] = 'No pudo añadirse el contacto. Consulte las credenciales de red en Ajustes -> Redes Sociales.';
+$a->strings['Expected network %s does not match actual network %s'] = 'La red esperada %s no coincide con la red real %s';
+$a->strings['This seems to be a relay account. They can\'t be followed by users.'] = 'Esta parece ser una cuenta de relevo. No puede ser seguida por usuarios.';
+$a->strings['The handle specified does not provide adequate information.'] = 'La dirección especificada no provee información adecuada.';
 $a->strings['No compatible communication protocols or feeds were discovered.'] = 'No se ha descubierto protocolos de comunicación o fuentes compatibles.';
 $a->strings['An author or name was not found.'] = 'No se ha encontrado un autor o nombre.';
 $a->strings['No browser URL could be matched to this address.'] = 'Ninguna dirección concuerda con la suministrada.';
@@ -811,6 +836,7 @@ $a->strings['Use mailto: in front of address to force email check.'] = 'Escribe 
 $a->strings['Limited profile. This person will be unable to receive direct/personal notifications from you.'] = 'Perfil limitado. Esta persona no podrá recibir notificaciones directas/personales tuyas.';
 $a->strings['Unable to retrieve contact information.'] = 'No ha sido posible recibir la información del contacto.';
 $a->strings['Starts:'] = 'Inicio:';
+$a->strings['Ends:'] = 'Termina:';
 $a->strings['all-day'] = 'todo el día';
 $a->strings['Sun'] = 'Dom';
 $a->strings['Mon'] = 'Lun';
@@ -855,20 +881,54 @@ $a->strings['week'] = 'semana';
 $a->strings['day'] = 'día';
 $a->strings['No events to display'] = 'No hay eventos a mostrar';
 $a->strings['Access to this profile has been restricted.'] = 'El acceso a este perfil ha sido restringido.';
+$a->strings['Event not found.'] = 'Evento no encontrado.';
 $a->strings['l, F j'] = 'l, F j';
+$a->strings['Duplicate'] = 'Duplicar';
 $a->strings['Show map'] = 'Mostrar mapa';
 $a->strings['Hide map'] = 'Ocultar mapa';
 $a->strings['%s\'s birthday'] = 'Cumpleaños de %s';
 $a->strings['Happy Birthday %s'] = 'Feliz cumpleaños %s';
 $a->strings['activity'] = 'Actividad';
+$a->strings['comment'] = 'comentario';
 $a->strings['post'] = 'Publicación';
+$a->strings['%s is blocked'] = '%s se ha bloqueado';
+$a->strings['%s is ignored'] = '%s se ha ignorado';
+$a->strings['Content from %s is collapsed'] = 'El contenido de %s está colapsado';
+$a->strings['Sensitive content'] = 'Contenido sensible';
 $a->strings['bytes'] = 'bytes';
+$a->strings['The media in this post is not displayed to visitors. To view it, please go to the <a href="%s">original post</a>.'] = 'Los medios de esta publicación no son mostrados a visitantes. Para verlos, por favor ir a la <a href="%s">publicación original</a>.';
+$a->strings['The media in this post is not displayed to visitors. To view it, please log in.'] = 'Los medios de esta publicación no son mostrados a visitantes. Para verlos, por favor iniciar sesión.';
+$a->strings['%2$s (%3$d%%, %1$d vote)'] = [
+	0 => '%2$s (%3$d%%, %1$d voto)',
+	1 => '%2$s (%3$d%%, %1$d votos)',
+	2 => '%2$s (%3$d%%, %1$d votos)',
+];
+$a->strings['%2$s (%1$d vote)'] = [
+	0 => '%2$s (%1$d voto)',
+	1 => '%2$s (%1$d votos)',
+	2 => '%2$s (%1$d votos)',
+];
+$a->strings['%d voter. Poll end: %s'] = [
+	0 => '%d votante. La votación termina: %s',
+	1 => '%d votantes. La votación termina: %s',
+	2 => '%d votantes. La votación termina: %s',
+];
+$a->strings['%d voter.'] = [
+	0 => '%d votante.',
+	1 => '%d votantes.',
+	2 => '%d votantes.',
+];
+$a->strings['Poll end: %s'] = 'La votación termina: %s';
+$a->strings['View related post'] = 'Ver publicación relacionada';
 $a->strings['[no subject]'] = '[sin asunto]';
 $a->strings['Wall Photos'] = 'Foto del Perfil';
+$a->strings['Change profile picture'] = 'Cambiar imagen de perfil';
 $a->strings['Homepage:'] = 'Inicio:';
 $a->strings['About:'] = 'Acerca de:';
+$a->strings['Joined:'] = 'Se unió:';
 $a->strings['Edit profile'] = 'Editar perfil';
 $a->strings['Atom feed'] = 'Atom feed';
+$a->strings['This website has been verified to belong to the same person.'] = 'La página web ha sido verificada que pertenece a la misma persona.';
 $a->strings['[today]'] = '[hoy]';
 $a->strings['Birthday Reminders'] = 'Recordatorios de cumpleaños';
 $a->strings['Birthdays this week:'] = 'Cumpleaños esta semana:';
@@ -893,12 +953,15 @@ $a->strings['Love/romance'] = 'Amor/Romance';
 $a->strings['Work/employment'] = 'Trabajo/ocupación';
 $a->strings['School/education'] = 'Escuela/estudios';
 $a->strings['Contact information and Social Networks'] = 'Informacioń de contacto y Redes sociales';
+$a->strings['Responsible account: %s'] = 'Cuenta responsable: %s';
 $a->strings['SERIOUS ERROR: Generation of security keys failed.'] = 'ERROR GRAVE: Generación de claves de seguridad falló.';
 $a->strings['Login failed'] = 'Ingreso fallido';
 $a->strings['Not enough information to authenticate'] = 'Falta información para autenticación';
 $a->strings['Password can\'t be empty'] = 'La contraseña es requerida';
 $a->strings['Empty passwords are not allowed.'] = 'No se permiten contraseñas vacias';
 $a->strings['The new password has been exposed in a public data dump, please choose another.'] = 'La nueva contraseña ya se ha usado muchas veces, escoja otro.';
+$a->strings['The password length is limited to 72 characters.'] = 'La longitud de contraseña se limita a 72 caracteres.';
+$a->strings['The password can\'t contain white spaces nor accentuated letters'] = 'La contraseña no puede contener espacios en blanco ni letras con acentos';
 $a->strings['Passwords do not match. Password unchanged.'] = 'Las contraseñas no coinciden. La contraseña no ha sido modificada.';
 $a->strings['An invitation is required.'] = 'Se requiere de invitación.';
 $a->strings['Invitation could not be verified.'] = 'No se puede verificar la invitación.';
@@ -927,13 +990,83 @@ $a->strings['Nickname is already registered. Please choose another.'] = 'Apodo y
 $a->strings['An error occurred during registration. Please try again.'] = 'Se produjo un error durante el registro. Por favor, inténtalo de nuevo.';
 $a->strings['An error occurred creating your default profile. Please try again.'] = 'Error al crear tu perfil predeterminado. Por favor, inténtalo de nuevo.';
 $a->strings['An error occurred creating your self contact. Please try again.'] = 'Ocurrió un error creando el contacto. Vuelve a intentar.';
+$a->strings['An error occurred creating your default contact circle. Please try again.'] = 'Ocurrió un error creando tu círculo de contactos por defecto. Favor intentar nuevamente.';
 $a->strings['Profile Photos'] = 'Fotos del perfil';
 $a->strings['
 		Dear %1$s,
 			the administrator of %2$s has set up an account for you.'] = '
 		Estimado %1$s,
 			el administrador de %2$s te ha establecido una cuenta.';
+$a->strings['
+		The login details are as follows:
+
+		URL: %1$s
+		Username: %2$s
+		Password: %3$s
+
+		You may change your password from your account "Settings" page after logging
+		in.
+
+		Please take a few moments to review the other account settings on that page.
+
+		You may also wish to add some basic information to your default profile
+		(on the "Profiles" page) so that other people can easily find you.
+
+		We recommend adding a profile photo, adding some profile "keywords"
+		(very useful in making new friends) - and perhaps what country you live in;
+		if you do not wish to be more specific than that.
+
+		We fully respect your right to privacy, and none of these items are necessary.
+		If you are new and do not know anybody here, they may help
+		you to make some new and interesting friends.
+
+		If you ever want to delete your account, you can do so at %5$s
+
+		Thank you and welcome to %4$s.'] = '
+		Los detalles de ingreso son los siguientes:
+
+		URL: %1$s
+		Nombre de usuario: %2$s
+		Contraseña: %3$s
+
+		Puedes cambiar la contraseña desde los "Ajustes" de tu cuenta, después de ingresar sesión.
+
+		Por favor tome unos momentos para revisar los demás ajustes de la cuenta en esta página.
+
+		También podrías añadir alguna información básica a tu perfil por defecto
+		(en la página de "Perfiles") si quieres que otras personas te encuentren fácilmente.
+
+		Recomendamos añadir una foto de perfil, añadir algunas "palabras claves" a tu perfil
+		(algo muy útil para hacer amistades) - y quizás el país en donde vives;
+		si no deseas ser más especifico que eso.
+
+		Respetamos tu derecho a la privacidad, y ninguno de estos campos son obligatorios.
+		Si estás recién llegando y no conoces a nadie aquí, estos pueden ayudarte
+		a hacer nuevas amistades interesantes.
+
+		Si deseas borrar tu cuenta, puedes hacerlo en %5$s
+
+		Gracias y te damos la bienvenida a %4$s.';
 $a->strings['Registration details for %s'] = 'Detalles de registro para %s';
+$a->strings['
+			Dear %1$s,
+			Thank you for registering at %2$s. Your account is pending for approval by the administrator.
+
+			Your login details are as follows:
+
+			URL: %3$s
+			Username: %4$s
+			Password: %5$s
+		'] = '
+			Estimable %1$s,
+			Gracias por registrarte en %2$s. Tu cuenta está al pendiente de ser aprobada por la administración.
+
+			Tus detalles de ingreso son los siguientes:
+
+			URL: %3$s
+			Nombre de usuario: %4$s
+			Contraseña: %5$s
+		';
 $a->strings['Registration at %s'] = 'Registro en %s';
 $a->strings['
 				Dear %1$s,
@@ -1917,11 +2050,11 @@ $a->strings['Move to folder:'] = 'Mover al folder:';
 $a->strings['Importing Contacts done'] = 'Importación del contacto completada';
 $a->strings['Contact CSV file upload error'] = 'Error al subir archivo CSV';
 $a->strings['Upload File'] = 'Subir archivo';
+$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Administradores delegados pueden ver pero no cambiar permisos delegados.';
+$a->strings['Delegate user not found.'] = 'Usuario delegado no encontrado.';
 $a->strings['Delegation successfully granted.'] = 'Se autorizó delegación.';
 $a->strings['Parent user not found, unavailable or password doesn\'t match.'] = 'Usuario padre no encontrado, o no coincide contraseña.';
 $a->strings['Delegation successfully revoked.'] = 'Delegación revocada con éxito.';
-$a->strings['Delegated administrators can view but not change delegation permissions.'] = 'Administradores delegados pueden ver pero no cambiar permisos delegados.';
-$a->strings['Delegate user not found.'] = 'Usuario delegado no encontrado.';
 $a->strings['No parent user'] = 'No hay usuario padre';
 $a->strings['Parent User'] = 'Usuario Padre';
 $a->strings['Additional Accounts'] = 'Cuentas adicionales';
