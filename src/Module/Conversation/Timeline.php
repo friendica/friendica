@@ -585,7 +585,7 @@ class Timeline extends BaseModule
 	 * @throws \Exception
 	 * @TODO Move to repository/factory
 	 */
-	private function selectItems()
+	private function selectItems(): array
 	{
 		$this->order = 'received';
 

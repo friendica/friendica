@@ -165,7 +165,7 @@ class Search extends BaseApi
 	 * @throws \Friendica\Network\HTTPException\NotFoundException
 	 * @throws \ImagickException
 	 */
-	private function searchStatuses(int $uid, string $q, string $account_id, int $max_id, int $min_id, int $limit, int $offset)
+	private function searchStatuses(int $uid, string $q, string $account_id, int $max_id, int $min_id, int $limit, int $offset): array
 	{
 		$params = ['order' => ['uri-id' => true], 'limit' => [$offset, $limit]];
 

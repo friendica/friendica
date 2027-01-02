@@ -77,7 +77,7 @@ class WorkerLoggerTest extends TestCase
 
 		$logger->expects(self::once())->method($func)->with($msg, $testContext);
 
-		$workLogger->$func($msg, $context);
+		$workLogger->{$func}($msg, $context);
 	}
 
 	/**

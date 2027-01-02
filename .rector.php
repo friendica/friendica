@@ -32,4 +32,8 @@ return \Rector\Config\RectorConfig::configure()
 		\Rector\PHPUnit\Set\PHPUnitSetList::COMPOSER_BASED,
 		\Rector\PHPUnit\Set\PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES,
 	])
+	->withSkip([
+		// Since Rector 2.9.8 this adds return types to public methods, which breaks the BC promise.
+		\Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector::class,
+	])
 ;

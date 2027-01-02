@@ -2270,7 +2270,7 @@ class Receiver
 		return $interactions;
 	}
 
-	private static function getCapabilities($object)
+	private static function getCapabilities($object): array
 	{
 		$capabilities = [];
 		foreach (['pixelfed:canAnnounce', 'pixelfed:canLike', 'pixelfed:canReply'] as $element) {

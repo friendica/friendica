@@ -55,7 +55,7 @@ class HTTPException
 	 *
 	 * @return array ['$title' => ..., '$description' => ...]
 	 */
-	private function getVars(NetworkHTTPException $e)
+	private function getVars(NetworkHTTPException $e): array
 	{
 		// Explanations are mostly taken from https://en.wikipedia.org/wiki/List_of_HTTP_status_codes
 		$vars = [

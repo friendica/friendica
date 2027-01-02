@@ -260,7 +260,7 @@ class Crypto
 	 * @return array
 	 * @throws \Exception
 	 */
-	private static function encapsulateAes($data, $pubkey)
+	private static function encapsulateAes($data, $pubkey): array
 	{
 		if (!$pubkey) {
 			DI::logger()->notice('aes_encapsulate: no key. data: ' . $data);

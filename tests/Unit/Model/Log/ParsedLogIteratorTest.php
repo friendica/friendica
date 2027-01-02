@@ -21,7 +21,7 @@ class ParsedLogIteratorTest extends TestCase
 	public static function assertParsed($parsed, $expected_data)
 	{
 		foreach ($expected_data as $k => $v) {
-			self::assertSame($parsed->$k, $v, '"' . $k . '" does not match expectation');
+			self::assertSame($parsed->{$k}, $v, '"' . $k . '" does not match expectation');
 		}
 	}
 

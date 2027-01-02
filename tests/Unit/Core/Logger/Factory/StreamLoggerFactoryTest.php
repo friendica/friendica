@@ -190,7 +190,7 @@ class StreamLoggerFactoryTest extends TestCase
 		);
 
 		$this->expectException(LogLevelException::class);
-		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "Friendica\Core\Logger\Type\StreamLogger".');
+		$this->expectExceptionMessage('The log level "unsupported-loglevel" is not supported by "' . \Friendica\Core\Logger\Type\StreamLogger::class . '".');
 
 		$factory->createLogger('unsupported-loglevel', LogChannel::DEFAULT);
 	}

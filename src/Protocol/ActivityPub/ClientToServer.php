@@ -377,7 +377,7 @@ class ClientToServer
 		return self::getCollection($condition, DI::baseUrl() . '/inbox', $page, $max_id, $uid, null);
 	}
 
-	private static function getCollection(array $condition, string $path, ?int $page = null, ?int $max_id = null, ?int $uid = null, ?int $total_items = null)
+	private static function getCollection(array $condition, string $path, ?int $page = null, ?int $max_id = null, ?int $uid = null, ?int $total_items = null): array
 	{
 		$data = ['@context' => ActivityPub::CONTEXT];
 

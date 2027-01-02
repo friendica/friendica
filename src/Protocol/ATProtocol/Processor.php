@@ -620,7 +620,7 @@ class Processor
 			$type = '$type';
 			foreach ($facet->features as $feature) {
 
-				switch ($feature->$type) {
+				switch ($feature->{$type}) {
 					case 'app.bsky.richtext.facet#link':
 						$url = $feature->uri;
 						break;
@@ -640,7 +640,7 @@ class Processor
 						break;
 
 					default:
-						$this->logger->notice('Unhandled feature type', ['type' => $feature->$type, 'feature' => $feature, 'record' => $record]);
+						$this->logger->notice('Unhandled feature type', ['type' => $feature->{$type}, 'feature' => $feature, 'record' => $record]);
 						break;
 				}
 			}
@@ -663,7 +663,7 @@ class Processor
 	private function addMedia(stdClass $embed, array $item, int $protocol, int $level): array
 	{
 		$type = '$type';
-		switch ($embed->$type) {
+		switch ($embed->{$type}) {
 			case 'app.bsky.embed.images#view':
 				foreach ($embed->images as $image) {
 					$media = [
@@ -707,8 +707,8 @@ class Processor
 			case 'app.bsky.embed.record#view':
 				$original_uri = $uri = $this->getUri($embed->record);
 				$type         = '$type';
-				if (!empty($embed->record->record->$type)) {
-					$embed_type = $embed->record->record->$type;
+				if (!empty($embed->record->record->{$type})) {
+					$embed_type = $embed->record->record->{$type};
 					if ($embed_type == 'app.bsky.graph.starterpack') {
 						$this->addStarterpack($item, $embed->record);
 						break;
@@ -747,7 +747,7 @@ class Processor
 				break;
 
 			default:
-				$this->logger->notice('Unhandled embed type', ['uri-id' => $item['uri-id'], 'type' => $embed->$type, 'embed' => $embed]);
+				$this->logger->notice('Unhandled embed type', ['uri-id' => $item['uri-id'], 'type' => $embed->{$type}, 'embed' => $embed]);
 				break;
 		}
 		return $item;
@@ -814,7 +814,7 @@ class Processor
 		$type     = '$type';
 
 		foreach ($post->threadgate->record->allow as $allow) {
-			switch ($allow->$type) {
+			switch ($allow->{$type}) {
 				case 'app.bsky.feed.threadgate#followingRule':
 					// Only followers can reply.
 					if (Contact::isFollower($item['author-id'], $item['uid'])) {
