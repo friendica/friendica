@@ -319,9 +319,9 @@ class ClientToServer
 		];
 
 		if (!empty($requester)) {
-			$requester_id = Contact::getIdForURL($requester, $owner['uid']);
-			if (!empty($requester_id)) {
-				$permissionSets = DI::permissionSet()->selectByContactId($requester_id, $owner['uid']);
+			$contact = Contact::getByURL($requester, null, ['id', 'pending'], $owner['uid']);
+			if (!empty($contact) && !$contact['pending']) {
+				$permissionSets = DI::permissionSet()->selectByContactId($contact['id'], $owner['uid']);
 				if (count($permissionSets) > 0) {
 					$condition = ['psid' => array_merge(
 						$permissionSets->column('id'),

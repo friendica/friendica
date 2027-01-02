@@ -86,7 +86,10 @@ class UserSession implements IHandleUserSessions
 		$local_user = !empty($this->session->get('authenticated')) ? $this->session->get('uid') : 0;
 
 		if (empty($remote) && ($local_user != $uid) && !empty($my_address = $this->session->get('my_address'))) {
-			$remote = Contact::getIdForURL($my_address, $uid, false);
+			$contact = Contact::getByURL($my_address, false, ['id', 'pending'], $uid);
+			if (!empty($contact) && !$contact['pending']) {
+				$remote = $contact['id'];
+			}
 		}
 
 		return $remote;

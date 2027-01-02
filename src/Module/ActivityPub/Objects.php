@@ -63,7 +63,7 @@ class Objects extends BaseModule
 		if (!$validated) {
 			$requester = HTTPSignature::getSigner('', $_SERVER);
 			if (!empty($requester)) {
-				$receivers   = Item::enumeratePermissions($item, false);
+				$receivers   = Item::enumeratePermissions($item, true);
 				$receivers[] = $item['contact-id'];
 
 				$validated = in_array(Contact::getIdForURL($requester, $item['uid']), $receivers);

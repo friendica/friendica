@@ -335,6 +335,8 @@ class Contact
 	/**
 	 * Fetch all remote contacts for a given contact url
 	 *
+	 * Unconfirmed requests are left out, they don't give the visitor any permissions.
+	 *
 	 * @param string $url The URL of the contact
 	 * @param array  $fields The wanted fields
 	 *
@@ -346,7 +348,7 @@ class Contact
 	{
 		$remote = [];
 
-		$remote_contacts = DBA::select('contact', ['id', 'uid'], ['nurl' => Strings::normaliseLink($url), 'rel' => [Contact::FOLLOWER, Contact::FRIEND], 'self' => false]);
+		$remote_contacts = DBA::select('contact', ['id', 'uid'], ['nurl' => Strings::normaliseLink($url), 'rel' => [Contact::FOLLOWER, Contact::FRIEND], 'self' => false, 'pending' => false]);
 		while ($contact = DBA::fetch($remote_contacts)) {
 			if (($contact['uid'] == 0) || Contact\User::isBlocked($contact['id'], $contact['uid'])) {
 				continue;
