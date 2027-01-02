@@ -6,8 +6,9 @@
   *}}
 <ul class="video-grid">
 	{{foreach $videos as $video}}
-	<li class="video-grid-entry{{if $video.unseen}} unseen{{/if}}">
-		<a href="{{$video.display}}" class="video-grid-thumb">
+	<li class="video-grid-entry{{if $video.unseen}} unseen{{/if}}" data-video="{{$video.id}}">
+		<a href="{{$video.display}}" class="video-grid-thumb"{{if $video.player}} data-fancybox data-type="ajax" data-src="{{$video.player}}" data-touch="false" aria-haspopup="dialog" title="{{$video.play}}"{{/if}}>
+			{{if $video.player}}<span class="sr-only">{{$video.play}}</span>{{/if}}
 			{{if $video.thumb}}<img src="{{$video.thumb}}" alt="" loading="lazy">{{else}}<i class="ri ri-play-circle-line" aria-hidden="true"></i>{{/if}}
 			{{if $video.unseen}}<span class="video-grid-new">{{$new_label}}</span>{{/if}}
 			{{if $video.duration}}<span class="video-grid-duration"><span class="sr-only">{{$duration}}</span> {{$video.duration}}</span>{{/if}}

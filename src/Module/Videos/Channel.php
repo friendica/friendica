@@ -11,6 +11,7 @@ namespace Friendica\Module\Videos;
 
 use Friendica\App\Arguments;
 use Friendica\App\BaseURL;
+use Friendica\App\Page;
 use Friendica\BaseModule;
 use Friendica\Content\Contact\OwnerLink;
 use Friendica\Content\Nav;
@@ -21,6 +22,7 @@ use Friendica\Core\L10n;
 use Friendica\Core\Protocol;
 use Friendica\Core\Renderer;
 use Friendica\Core\Session\Capability\IHandleUserSessions;
+use Friendica\Core\Theme;
 use Friendica\Model\Contact;
 use Friendica\Module\Response;
 use Friendica\Navigation\SystemMessages;
@@ -42,6 +44,7 @@ class Channel extends BaseModule
 		private readonly IHandleUserSessions $session,
 		private readonly SystemMessages $systemMessages,
 		private readonly OwnerLink $ownerLink,
+		private readonly Page $page,
 		L10n $l10n,
 		BaseURL $baseUrl,
 		Arguments $args,
@@ -87,6 +90,7 @@ class Channel extends BaseModule
 		}
 
 		Nav::setSelected('videos');
+		$this->page->registerFooterScript(Theme::getPathForFile('js/module/videos/videos.js'));
 
 		$contact = $this->getChannel($uid);
 		$pcid    = $contact['id'];
